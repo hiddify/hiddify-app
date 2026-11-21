@@ -628,9 +628,9 @@
         },
         "balancerStrategy": {
           "title": "Balancer 策略",
-          "roundRobin": "Round robin",
-          "consistentHash": "Consistent hash",
-          "stickySession": "Sticky session",
+          "roundRobin": "輪詢",
+          "consistentHash": "一致性雜湊",
+          "stickySession": "黏性工作階段",
           "roundRobinDescription": "每個連線依序使用下一個伺服器，網站可能會看到您的 IP 變動",
           "consistentHashDescription": "每個網站一律使用同一個伺服器",
           "stickySessionDescription": "每個網站使用一個隨機伺服器，直到您重新連線"

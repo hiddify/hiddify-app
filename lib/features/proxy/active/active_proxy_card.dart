@@ -368,7 +368,10 @@ class _ProxyRow extends ConsumerWidget {
                     color: s.primary,
                   ),
                   const Gap(2),
-                  Text(group, style: theme.textTheme.labelMedium?.copyWith(color: s.primary, letterSpacing: .3)),
+                  Text(
+                    groupDisplayName(group, t),
+                    style: theme.textTheme.labelMedium?.copyWith(color: s.primary, letterSpacing: .3),
+                  ),
                   Text('  ·  ', style: theme.textTheme.labelMedium?.copyWith(color: s.outline)),
                   Flexible(
                     child: group == balanceGroupTag

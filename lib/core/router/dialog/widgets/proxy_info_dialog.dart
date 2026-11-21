@@ -277,7 +277,11 @@ class _Header extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SelectableText(proxy.tagDisplay, maxLines: 2, style: theme.textTheme.titleMedium),
+              SelectableText(
+                proxy.isGroup ? groupDisplayName(proxy.tagDisplay, t) : proxy.tagDisplay,
+                maxLines: 2,
+                style: theme.textTheme.titleMedium,
+              ),
               const Gap(6),
               Wrap(
                 spacing: 6,

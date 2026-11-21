@@ -154,7 +154,7 @@ class ConnectionHealthSheet extends ConsumerWidget {
             balanceGroupTag => Icons.call_split_rounded,
             _ => Icons.layers_outlined,
           },
-          title: group ?? h.yourServer,
+          title: group == null ? h.yourServer : groupDisplayName(group, t),
           detail: switch (health.pick) {
             HealthState.ok when group == balanceGroupTag => ref.watch(ConfigOptions.balancerStrategy).present(t),
             HealthState.ok => _serverDetail(health.server!),

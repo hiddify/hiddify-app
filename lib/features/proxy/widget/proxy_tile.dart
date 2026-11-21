@@ -104,7 +104,7 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
 
     final tile = ListTile(
       title: Text(
-        proxy.nameWithDetour,
+        proxy.displayName(t),
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontFamily: PlatformUtils.isWindows ? FontFamily.emoji : null,
@@ -143,8 +143,7 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
             child: ProxyTypeLabel(
               proxy.typeWithoutStatus,
               suffix: [
-                if (proxy.isGroup)
-                  TextSpan(text: ' (${proxy.groupSelectedTagDisplay.trim()})', style: theme.textTheme.bodySmall),
+                if (proxy.isGroup) TextSpan(text: ' (${proxy.groupNowDisplay(t)})', style: theme.textTheme.bodySmall),
               ],
               style: faded ? TextStyle(color: theme.colorScheme.onSurfaceVariant.withValues(alpha: _fadedAlpha)) : null,
             ),
