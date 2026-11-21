@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
 import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
+import 'package:hiddify/core/widget/arrow_keys_leave_text_field.dart';
 import 'package:hiddify/features/window/notifier/window_notifier.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -68,7 +69,8 @@ class ShortcutWrapper extends HookConsumerWidget {
             },
           ),
         },
-        child: child,
+        // a TV remote's arrows leave a text field once the caret cannot move, as in an Android EditText
+        child: ArrowKeysLeaveTextField(enabled: !kIsWeb && Platform.isAndroid, child: child),
       ),
     );
   }
