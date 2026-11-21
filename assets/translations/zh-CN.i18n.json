@@ -171,6 +171,8 @@
         "restingHint": "休眠的代理不会被加载。点按即可唤醒：它会被加载并测试。长按可将其固定。",
         "restingTitle": "$n 个代理正在小憩",
         "restingWhy": "只有最快的代理保持唤醒，这样您的设备更流畅，也更省电省流量。点按任意一个即可唤醒。",
+        "retest": "重新测试",
+        "retesting": "测试中… 剩余 $n 个",
         "fasterElsewhere": "其他地区有 $n 个代理更快",
         "anyRegion": "显示所有地区",
         "running": "运行中",
@@ -224,6 +226,23 @@
         "editConfirm": "复制并编辑",
         "savedAsProfile": "已复制到新配置文件“${name}”",
         "failed": "无法读取此代理的配置"
+      },
+      "deepSearch": {
+        "title": "继续搜索？",
+        "message": "${name} 花了几分钟寻找可用的通道（WARP 端点或 Psiphon 路线），但没有找到。深度搜索会不限时间地继续寻找，可能需要数小时，并消耗大量电量和 CPU。",
+        "start": "深度搜索",
+        "notNow": "以后再说",
+        "failed": "无法开始深度搜索。"
+      },
+      "insecure": {
+        "badge": "不安全",
+        "title": "此代理不安全",
+        "plaintext": "此设备与代理服务器之间的流量没有任何加密：它不使用 TLS，自身也没有加密。您的网络、运营商或任何过滤它的人都可以读取和篡改您发送和接收的内容。",
+        "noCipher": "此代理的加密已关闭（方法为 \"none\"），也没有 TLS 代替。您的网络、运营商或任何过滤它的人都可以读取和篡改您发送和接收的内容。",
+        "weakCipher": "此代理只用一种弱方法（如 table、rc4 或 xor）打乱流量，途中任何人都能还原，因此流量可以被读取和篡改。",
+        "tlsInsecure": "此代理以不安全模式使用 TLS，且没有固定证书：它接受任何证书，因此途中任何人都可以冒充服务器，读取或篡改您的流量。",
+        "unknown": "核心将此代理标记为不安全（$reason）。",
+        "advice": "使用 HTTPS 的网站仍受保护，但其他一切，包括 DNS 和您访问的网站，都可能被看到。请优先使用带 TLS、REALITY 或自身加密的代理，或向您的服务商索取安全的配置。"
       }
     },
     "profiles": {
@@ -382,7 +401,14 @@
       "buffer": "缓冲区",
       "diagnostics": "诊断报告",
       "diagnosticsMsg": "崩溃报告、日志和不含服务器与密码的设置，打包为一个 zip",
-      "fullReport": "完整报告"
+      "fullReport": "完整报告",
+      "toPhone": {
+        "title": "在手机上下载",
+        "scan": "用手机相机扫描此二维码以下载 $name。",
+        "sameNetwork": "您的手机和这台电视必须连接到同一个 Wi-Fi 网络。",
+        "noNetwork": "这台电视未连接到局域网。请将其连接到 Wi-Fi，以便在手机上下载文件。",
+        "downloaded": "已下载到您的手机"
+      }
     },
     "about": {
       "title": "关于",
@@ -1105,7 +1131,8 @@
       "tapToTest": "点击测试",
       "error": "失败原因",
       "keepLoaded": "固定代理",
-      "keepLoadedBody": "无论延迟多高，它都会和最快的代理一起保持加载并接受测试。"
+      "keepLoadedBody": "无论延迟多高，它都会和最快的代理一起保持加载并接受测试。",
+      "changeCountry": "更改国家"
     },
     "windowClosing": {
       "askEachTime": "每次询问",

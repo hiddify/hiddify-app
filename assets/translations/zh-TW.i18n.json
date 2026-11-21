@@ -171,6 +171,8 @@
         "restingHint": "休眠的代理不會被載入。點一下即可喚醒：它會被載入並測試。長按可將其固定。",
         "restingTitle": "$n 個代理正在小憩",
         "restingWhy": "只有最快的代理保持喚醒，這樣您的裝置更流暢，也更省電省流量。點一下任一個即可喚醒。",
+        "retest": "重新測試",
+        "retesting": "測試中… 剩餘 $n 個",
         "fasterElsewhere": "其他地區有 $n 個代理更快",
         "anyRegion": "顯示所有地區",
         "running": "執行中",
@@ -224,6 +226,23 @@
         "editConfirm": "複製並編輯",
         "savedAsProfile": "已複製到新設定檔「${name}」",
         "failed": "無法讀取此代理的設定"
+      },
+      "deepSearch": {
+        "title": "繼續搜尋？",
+        "message": "${name} 花了幾分鐘尋找可用的通道（WARP 端點或 Psiphon 路線），但沒有找到。深度搜尋會不限時間地繼續尋找，可能需要數小時，並消耗大量電量和 CPU。",
+        "start": "深度搜尋",
+        "notNow": "稍後再說",
+        "failed": "無法開始深度搜尋。"
+      },
+      "insecure": {
+        "badge": "不安全",
+        "title": "此代理不安全",
+        "plaintext": "此裝置與代理伺服器之間的流量沒有任何加密：它不使用 TLS，本身也沒有加密。您的網路、ISP 或任何過濾它的人都可以讀取和竄改您傳送和接收的內容。",
+        "noCipher": "此代理的加密已關閉（方法為 \"none\"），也沒有 TLS 取代。您的網路、ISP 或任何過濾它的人都可以讀取和竄改您傳送和接收的內容。",
+        "weakCipher": "此代理只用一種弱方法（如 table、rc4 或 xor）打亂流量，途中任何人都能還原，因此流量可以被讀取和竄改。",
+        "tlsInsecure": "此代理以不安全模式使用 TLS，且沒有固定憑證：它接受任何憑證，因此途中任何人都可以冒充伺服器，讀取或竄改您的流量。",
+        "unknown": "核心將此代理標記為不安全（$reason）。",
+        "advice": "使用 HTTPS 的網站仍受保護，但其他一切，包括 DNS 和您造訪的網站，都可能被看到。請優先使用帶 TLS、REALITY 或本身加密的代理，或向您的服務商索取安全的設定。"
       }
     },
     "profiles": {
@@ -382,7 +401,14 @@
       "buffer": "緩衝區",
       "diagnostics": "診斷報告",
       "diagnosticsMsg": "當機報告、日誌和您的設定（不含伺服器和密碼），打包為一個 zip",
-      "fullReport": "完整報告"
+      "fullReport": "完整報告",
+      "toPhone": {
+        "title": "在手機上下載",
+        "scan": "用手機相機掃描此 QR 碼以下載 $name。",
+        "sameNetwork": "您的手機和這台電視必須連線到同一個 Wi-Fi 網路。",
+        "noNetwork": "這台電視未連線到區域網路。請將它連線到 Wi-Fi，以便在手機上下載檔案。",
+        "downloaded": "已下載到您的手機"
+      }
     },
     "about": {
       "title": "關於",
@@ -1105,7 +1131,8 @@
       "tapToTest": "點擊測試",
       "error": "失敗原因",
       "keepLoaded": "固定代理",
-      "keepLoadedBody": "無論延遲多高，它都會和最快的代理一起保持載入並接受測試。"
+      "keepLoadedBody": "無論延遲多高，它都會和最快的代理一起保持載入並接受測試。",
+      "changeCountry": "變更國家"
     },
     "windowClosing": {
       "askEachTime": "每次詢問",
