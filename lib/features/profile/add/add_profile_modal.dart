@@ -7,11 +7,13 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
+import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/features/profile/add/phone_import/phone_import_notifier.dart';
 import 'package:hiddify/features/profile/add/phone_import/phone_import_panel.dart';
 import 'package:hiddify/features/profile/add/phone_import/phone_import_server.dart';
 import 'package:hiddify/features/profile/add/widgets/free_btns.dart';
 import 'package:hiddify/features/profile/add/widgets/widgets.dart';
+import 'package:hiddify/features/profile/config_editor/pages/manual_profile_page.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
 import 'package:hiddify/utils/utils.dart';
@@ -204,6 +206,28 @@ class AddProfileManual extends HookConsumerWidget {
             ),
           ),
           Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: _BuildProfileCard(
+              title: t.pages.configEditor.manual.entry,
+              subtitle: t.pages.configEditor.manual.entryHint,
+              onTap: () {
+                // the sheet closes and the editor opens as a page of its own
+                Navigator.of(context).pop();
+                rootNavKey.currentState?.push(MaterialPageRoute<void>(builder: (_) => const ManualProfilePage()));
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                t.pages.configEditor.manual.subscriptionTitle,
+                style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary),
+              ),
+            ),
+          ),
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: CustomTextFormField(
               maxLines: 1,
@@ -306,6 +330,57 @@ class AddProfileManual extends HookConsumerWidget {
           ),
           // const Gap(16),
         ],
+      ),
+    );
+  }
+}
+
+/// The way into the config editor for a profile made by hand: a card above the subscription link's form.
+class _BuildProfileCard extends StatelessWidget {
+  const _BuildProfileCard({required this.title, required this.subtitle, required this.onTap});
+
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Material(
+      color: scheme.primaryContainer.withValues(alpha: .55),
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(14)),
+                child: Icon(Icons.tune_rounded, color: scheme.onPrimary),
+              ),
+              const Gap(14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: theme.textTheme.titleSmall?.copyWith(color: scheme.onPrimaryContainer)),
+                    const Gap(2),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.onPrimaryContainer.withValues(alpha: .8)),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: scheme.onPrimaryContainer),
+            ],
+          ),
+        ),
       ),
     );
   }

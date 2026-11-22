@@ -150,6 +150,27 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     });
   }
 
+  /// Adds a config the user built in the config editor as a local profile named [name].
+  Future<void> addConfig(String content, {required String name}) async {
+    if (state.isLoading) return;
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      return await _profilesRepo
+          .addLocal(content, userOverride: UserOverride(name: name))
+          .match(
+            (err) {
+              loggy.warning("failed to add the profile built in the editor", err);
+              throw err;
+            },
+            (_) {
+              loggy.info("successfully added the profile built in the editor");
+              return unit;
+            },
+          )
+          .run();
+    });
+  }
+
   Future<void> addManual({required String url, required UserOverride userOverride}) async {
     if (state.isLoading) return;
     state = const AsyncLoading();
