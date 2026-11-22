@@ -84,6 +84,10 @@ translate:
 	dart run slang
 endif
 
+# the config editor's schema and field docs, from hiddify-core/hiddify-sing-box/docs
+config-editor-assets:
+	python3 tool/config_editor/gen_config_editor_assets.py -q
+
 
 
 prepare:

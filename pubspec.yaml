@@ -180,6 +180,9 @@ flutter:
     - assets/images/disconnect_norouz.PNG
     - assets/images/world_map.png
     - assets/images/source/ic_launcher_border.png
+    # the config editor's schema and field docs (make config-editor-assets)
+    - assets/config_editor/config_schema.json
+    - assets/config_editor/config_field_docs.json
 
   fonts:
     - family: Shabnam
