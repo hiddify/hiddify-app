@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:hiddify/core/analytics/analytics_filter.dart';
 import 'package:hiddify/core/logger/sinks/sentry_sink.dart';
 
@@ -67,9 +70,22 @@ class AnalyticsController extends _$AnalyticsController with AppLogger {
       loggy.debug("disabling analytics");
       state = const AsyncLoading();
       await _preferences.setBool(enableAnalyticsPrefKey, false);
+      if (Platform.isAndroid) await _closeNativeSentry();
       await Sentry.close();
       logDisableSentry();
       state = const AsyncData(false);
+    }
+  }
+
+  /// Closes the native Android SDK off the main thread, without flushing what it has not sent.
+  /// sentry_flutter's own close runs sentry-java's on the main thread, which waits up to 17 s for
+  /// a send that a blocked network holds, and the app stops responding (#2645). After this, the
+  /// native close in [Sentry.close] finds nothing left to close.
+  Future<void> _closeNativeSentry() async {
+    try {
+      await const MethodChannel("com.hiddify.app/platform").invokeMethod<void>("close_native_sentry");
+    } on PlatformException catch (e) {
+      loggy.warning("closing the native Sentry SDK failed", e);
     }
   }
 }
