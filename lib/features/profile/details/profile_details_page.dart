@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
@@ -11,7 +10,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/model/failures.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
-import 'package:hiddify/features/profile/details/json_editor.dart';
+import 'package:hiddify/features/profile/config_editor/widgets/config_editor.dart';
 import 'package:hiddify/features/profile/details/profile_details_notifier.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/utils/utils.dart';
@@ -291,19 +290,10 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                       child: switch (data.config) {
                         AsyncData(value: final config) =>
                           config.isJson
-                              ? JsonEditor(
-                                  expandedObjects: const ["outbounds", "endpoints"],
-                                  onChanged: (value) {
-                                    if (value == null) return;
-                                    try {
-                                      const encoder = JsonEncoder.withIndent('  ');
-                                      ref.read(provider.notifier).setContent(encoder.convert(value));
-                                    } catch (e) {
-                                      ref.read(provider.notifier).setContent("$value");
-                                    }
-                                  },
-                                  enableHorizontalScroll: true,
+                              // the proxies as a list, each edited in a form built from the core's schema
+                              ? ConfigEditor(
                                   json: config.text,
+                                  onChanged: (json) => ref.read(provider.notifier).setContent(json),
                                 )
                               : TextFormField(
                                   initialValue: config.text,
