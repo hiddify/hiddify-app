@@ -47,6 +47,14 @@ CrashExcerpt? readCrashExcerpt(Directory workingDir, CrashReport report) {
           headline: 'The core ran out of memory',
           text: 'The core ran out of memory (oom_reports/${report.name}).',
         );
+      case 'unclean_exits':
+        // the core's heartbeat of a run that ended while it ran, with no stop (hcore heartbeat.go)
+        return (
+          headline: 'The VPN service ended without stopping',
+          text:
+              'The system ended the VPN service, or it crashed, while it ran (unclean_exits/${report.name}). '
+              'The report holds its last memory use.',
+        );
       case 'crash_reports':
         content = File(p.join(workingDir.path, 'crash_reports', report.name, 'go.log')).readAsStringSync();
       default:
