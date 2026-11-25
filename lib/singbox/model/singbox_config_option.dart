@@ -20,6 +20,7 @@ class SingboxConfigOption with _$SingboxConfigOption {
     @Default(DefaultProxy.balance) DefaultProxy defaultProxy,
     // required bool blockAds,
     @Default(true) bool useSystemTlsEngine,
+    @Default(CertificateStore.chrome) CertificateStore certificateStore,
     required bool executeConfigAsIs,
     required LogLevel logLevel,
 

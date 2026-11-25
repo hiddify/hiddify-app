@@ -159,6 +159,14 @@ class GeneralPage extends HookConsumerWidget {
               value: ref.watch(ConfigOptions.useSystemTlsEngine),
               onChanged: ref.read(ConfigOptions.useSystemTlsEngine.notifier).update,
             ),
+          ChoicePreferenceWidget(
+            selected: ref.watch(ConfigOptions.certificateStore),
+            preferences: ref.watch(ConfigOptions.certificateStore.notifier),
+            choices: CertificateStore.values,
+            title: t.pages.settings.general.certificateStore.title,
+            icon: Icons.policy_rounded,
+            presentChoice: (value) => value.present(t),
+          ),
         ],
       ),
     );

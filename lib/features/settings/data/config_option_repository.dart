@@ -51,6 +51,12 @@ abstract class ConfigOptions {
     mapTo: (value) => value.name,
   );
   static final useSystemTlsEngine = PreferencesNotifier.create<bool, bool>("use-system-tls-engine", true);
+  static final certificateStore = PreferencesNotifier.create<CertificateStore, String>(
+    "certificate-store",
+    CertificateStore.chrome,
+    mapFrom: CertificateStore.fromKey,
+    mapTo: (value) => value.key,
+  );
   // static final blockAds = PreferencesNotifier.create<bool, bool>("block-ads", false);
   static final logLevel = PreferencesNotifier.create<LogLevel, String>(
     "log-level",
@@ -502,6 +508,7 @@ abstract class ConfigOptions {
     "default-proxy": defaultProxy,
     // "block-ads": blockAds,
     "use-system-tls-engine": useSystemTlsEngine,
+    "certificate-store": certificateStore,
     "service-mode": serviceMode,
     "log-level": logLevel,
     "resolve-destination": resolveDestination,
@@ -646,6 +653,7 @@ abstract class ConfigOptions {
       defaultProxy: ref.watch(defaultProxy),
       // blockAds: ref.watch(blockAds),
       useSystemTlsEngine: ref.watch(useSystemTlsEngine),
+      certificateStore: ref.watch(certificateStore),
       executeConfigAsIs: false,
       logLevel: level,
       logLevelUntil: traceEnds ? traceUntil.toUtc() : null,

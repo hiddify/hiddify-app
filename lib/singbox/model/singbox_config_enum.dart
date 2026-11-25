@@ -68,6 +68,27 @@ enum ServiceMode {
   };
 }
 
+/// The root certificates the core's TLS trusts (`certificate-store`). Chrome's list leaves out the
+/// roots a vendor or a state adds to a device.
+@JsonEnum(valueField: 'key')
+enum CertificateStore {
+  chrome("chrome"),
+  mozilla("mozilla"),
+  system("system");
+
+  const CertificateStore(this.key);
+
+  final String key;
+
+  static CertificateStore fromKey(String key) => values.firstWhere((e) => e.key == key, orElse: () => chrome);
+
+  String present(TranslationsEn t) => switch (this) {
+    chrome => t.pages.settings.general.certificateStore.chrome,
+    mozilla => t.pages.settings.general.certificateStore.mozilla,
+    system => t.pages.settings.general.certificateStore.system,
+  };
+}
+
 @JsonEnum(valueField: 'key')
 enum BalancerStrategy {
   roundRobin("round-robin"),

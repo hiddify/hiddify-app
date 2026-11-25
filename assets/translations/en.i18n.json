@@ -573,6 +573,12 @@
         "clashApiPort": "Clash API port",
         "useSystemTlsEngine": "Use the system’s TLS when available",
         "useSystemTlsEngineMsg": "Connections without a TLS fingerprint use the TLS of macOS, iOS, or Windows once it passes a check on this device; otherwise they look like Chrome.",
+        "certificateStore": {
+          "title": "Trusted root certificates",
+          "chrome": "Chrome’s list (recommended)",
+          "mozilla": "Mozilla’s list",
+          "system": "This device’s list"
+        },
         "uploadTestSize": "Upload test size",
         "megabytes": "$n MB",
         "speedTest": "Speed test"
