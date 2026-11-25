@@ -60,6 +60,7 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
             CanInstallApks("can_install_apks"),
             CloseNativeSentry("close_native_sentry"),
             RegionHints("region_hints"),
+            OpenVpnSettings("open_vpn_settings"),
         }
     }
 
@@ -239,6 +240,18 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
             // Hints at the user's country for the leak test, which never leave the device: the
             // mobile network's and the SIM's country (no permission needed; empty without one, as
             // on a TV) and the time zone's IANA name, which Dart does not give.
+            // Android's own VPN settings, for Always-on VPN and Block connections without VPN,
+            // which no app can turn on: the kill switch points the user there
+            Trigger.OpenVpnSettings.method -> {
+                result.answerNow(call.method) {
+                    val context = activity ?: Application.application
+                    context.startActivity(
+                        Intent(android.provider.Settings.ACTION_VPN_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                    true
+                }
+            }
+
             Trigger.RegionHints.method -> {
                 result.answerNow(call.method) {
                     val telephony = Application.application.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager

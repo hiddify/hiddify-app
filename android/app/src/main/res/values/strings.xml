@@ -4,6 +4,8 @@
     <string name="quick_toggle">Toggle</string>
     <string name="status_starting">Connecting…</string>
     <string name="status_started">Connected</string>
+    <!-- the kill switch holds all traffic back while the core is down -->
+    <string name="status_blocked">Kill switch: traffic blocked until you connect again</string>
     <string name="mode_vpn">VPN</string>
     <string name="mode_proxy">Proxy</string>
     <!-- the home screen widget; the app sends its own texts in its language once it runs -->

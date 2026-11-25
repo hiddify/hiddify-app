@@ -63,7 +63,7 @@ class TileService : TileService(), ServiceConnection.Callback {
             }
             Status.Started -> {
                 // with the kill switch on, the tile opens the app, where holding the button stops
-                if (KillSwitch.on) {
+                if (KillSwitch.holdToStop) {
                     openApp()
                     return
                 }

@@ -27,7 +27,7 @@ class ShortcutActivity : Activity(), ServiceConnection.Callback {
         super.onCreate(savedInstanceState)
         if (intent.action == ACTION_STOP) {
             // the notification's Stop
-            if (KillSwitch.on) startActivity(KillSwitch.openAppIntent(this)) else BoxService.stop()
+            if (KillSwitch.holdToStop) startActivity(KillSwitch.openAppIntent(this)) else BoxService.stop()
             finish()
             return
         }
@@ -65,7 +65,7 @@ class ShortcutActivity : Activity(), ServiceConnection.Callback {
     override fun onServiceStatusChanged(status: Status) {
         when (status) {
             // with the kill switch on, the shortcut and the widget open the app, where holding the button stops
-            Status.Started -> if (KillSwitch.on) startActivity(KillSwitch.openAppIntent(this)) else BoxService.stop()
+            Status.Started -> if (KillSwitch.holdToStop) startActivity(KillSwitch.openAppIntent(this)) else BoxService.stop()
             Status.Stopped -> {
                 if (intent.action == HomeWidget.ACTION_TOGGLE && needsApp()) {
                     // the app asks for what is missing, then connects

@@ -269,6 +269,8 @@ class BoxService(
     suspend fun serviceReload0() {
         notification.close()
         status.postValue(Status.Starting)
+        // the kill switch: nothing goes out around the tunnel while the core starts again
+        if (KillSwitch.on && service is VPNService) service.blockAll()
 
         val pfd = fileDescriptor
         if (pfd != null) {
@@ -339,7 +341,9 @@ class BoxService(
     private var startJob: Job? = null
 
     private fun stopService() {
-        if (status.value == Status.Stopped || status.value == Status.Stopping) return
+        // a stop while the kill switch blocks: the user lets the traffic out
+        if (status.value == Status.Stopped) return releaseBlock()
+        if (status.value == Status.Stopping) return
         status.value = Status.Stopping
         notification.close()
         val start = startJob
@@ -358,9 +362,14 @@ class BoxService(
      * Running it twice is harmless.
      */
     private suspend fun teardown(failure: StartFailure?) = withContext(NonCancellable) {
+        // The kill switch: the core went down without the user stopping it (a crash, a failed
+        // start or reload), so a TUN that drops everything takes the core's place, before the
+        // core's goes down, and stays until the core is back or the user stops.
+        val block = failure != null && KillSwitch.on && service is VPNService && service.blockAll()
         Settings.startedByUser = false
         withContext(Dispatchers.Main) {
-            if (receiverRegistered) {
+            // still listening while blocked: the user's stop must reach the service
+            if (receiverRegistered && !block) {
                 service.unregisterReceiver(receiver)
                 receiverRegistered = false
             }
@@ -370,6 +379,7 @@ class BoxService(
             it.close()
             fileDescriptor = null
         }
+        if (!block && service is VPNService) service.releaseBlock()
         if (activePlatformInterface === platformInterface) activePlatformInterface = null
         Mobile.setCoreStoppedListener(null) // its own close is not a stop to report
         // Close the mode we actually started. Old code always closed 4 (insecure), so
@@ -392,8 +402,38 @@ class BoxService(
             }
             status.value = Status.Stopped
             notification.close()
-            service.stopSelf()
+            if (block) {
+                // in the foreground, saying so, for as long as it blocks
+                notification.show(activeProfileName, R.string.status_blocked)
+                watchKillSwitch()
+            } else {
+                service.stopSelf()
+            }
         }
+    }
+
+    /** Turning the kill switch off lets the traffic out of a block. */
+    private var killSwitchWatch: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    private fun watchKillSwitch() {
+        if (killSwitchWatch != null) return
+        killSwitchWatch = Settings.watchKillSwitchOff {
+            if (status.value == Status.Stopped) releaseBlock()
+        }
+    }
+
+    /** Ends a block of the kill switch: the TUN, the notification and the service go. Main thread. */
+    private fun releaseBlock() {
+        killSwitchWatch?.let { Settings.unwatch(it) }
+        killSwitchWatch = null
+        if (service !is VPNService || !service.blocking) return
+        service.releaseBlock()
+        if (receiverRegistered) {
+            service.unregisterReceiver(receiver)
+            receiverRegistered = false
+        }
+        notification.close()
+        service.stopSelf()
     }
 
     @OptIn(DelicateCoroutinesApi::class)
@@ -443,8 +483,13 @@ class BoxService(
             receiverRegistered = true
         }
 
+        // a new start watches nothing: the block, if any, stays until the core's TUN replaces it
+        killSwitchWatch?.let { Settings.unwatch(it) }
+        killSwitchWatch = null
         startJob = GlobalScope.launch(Dispatchers.IO) {
             Settings.startedByUser = true
+            // the kill switch: nothing goes out around the tunnel while the core starts
+            if (KillSwitch.on && service is VPNService) service.blockAll()
             initialize()
             startedCore = startCore
             startService(startCore)?.let { teardown(it) }
