@@ -34,7 +34,7 @@ String homeWidgetLinkLocation(Ref ref, Uri uri) {
         final wanted = action == 'connect' ? status is Disconnected : status.isRunning || status is Connecting;
         if (!wanted) return;
         // the kill switch stops only by holding the button
-        if (action == 'disconnect' && ref.read(ConfigOptions.killSwitch)) return _killSwitchHint(ref);
+        if (action == 'disconnect' && ref.read(ConfigOptions.killSwitchHoldToStop)) return _killSwitchHint(ref);
         await ref.read(connectionNotifierProvider.notifier).toggleConnection();
     }
   });
@@ -43,5 +43,5 @@ String homeWidgetLinkLocation(Ref ref, Uri uri) {
 
 Future<void> _killSwitchHint(Ref ref) async {
   final t = await ref.read(translationsProvider.future);
-  ref.read(inAppNotificationControllerProvider).showInfoToast(t.pages.settings.inbound.killSwitch.stopHint);
+  ref.read(inAppNotificationControllerProvider).showInfoToast(t.pages.killSwitch.stopHint);
 }

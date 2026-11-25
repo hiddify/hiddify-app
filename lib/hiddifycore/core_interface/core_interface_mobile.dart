@@ -17,6 +17,21 @@ import 'package:hiddify/utils/utils.dart';
 import 'package:rxdart/rxdart.dart';
 
 class CoreInterfaceMobile extends CoreInterface with InfraLogger {
+  // iOS: VPNManager.applyKillSwitch sets includeAllNetworks on the VPN profile. Android keeps a
+  // blocking VPN of its own (bg/KillSwitch.kt), which is no system kill switch.
+  @override
+  bool get killSwitchBySystem => Platform.isIOS;
+
+  @override
+  Future<void> killSwitchChanged({required bool on, required bool allowLan}) async {
+    if (!Platform.isIOS) return;
+    try {
+      await methodChannel.invokeMethod<void>('set_kill_switch', {'on': on, 'allowLan': allowLan});
+    } catch (error) {
+      loggy.warning('kill switch: the VPN profile was not updated: $error');
+    }
+  }
+
   @override
   bool get coreSharesProcess => Platform.isAndroid;
 

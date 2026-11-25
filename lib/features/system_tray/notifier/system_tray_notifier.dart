@@ -211,10 +211,10 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     } else if (menuItem.key == 'connection') {
       // with the kill switch on, only holding the home button stops the connection
       final status = ref.read(connectionNotifierProvider).valueOrNull;
-      if (ref.read(ConfigOptions.killSwitch) && status != null && status is! Disconnected) {
+      if (ref.read(ConfigOptions.killSwitchHoldToStop) && status != null && status is! Disconnected) {
         await ref.read(windowNotifierProvider.notifier).show();
         final t = await ref.read(translationsProvider.future);
-        ref.read(inAppNotificationControllerProvider).showInfoToast(t.pages.settings.inbound.killSwitch.stopHint);
+        ref.read(inAppNotificationControllerProvider).showInfoToast(t.pages.killSwitch.stopHint);
         return;
       }
       await ref.read(connectionNotifierProvider.notifier).toggleConnection();

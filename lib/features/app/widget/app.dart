@@ -28,6 +28,7 @@ import 'package:hiddify/features/connection/widget/connection_wrapper.dart';
 import 'package:hiddify/features/crash_report/notifier/crash_report_notifier.dart';
 import 'package:hiddify/features/crash_report/notifier/trace_session_notifier.dart';
 import 'package:hiddify/features/home_widget/home_widget_sync.dart';
+import 'package:hiddify/features/kill_switch/data/kill_switch_firewall.dart';
 import 'package:hiddify/features/profile/notifier/profiles_update_notifier.dart';
 import 'package:hiddify/features/shortcut/shortcut_wrapper.dart';
 import 'package:hiddify/features/system_tray/notifier/system_tray_notifier.dart';
@@ -78,6 +79,8 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
     ref.listen(traceSessionProvider, (_, _) {});
     if (PlatformUtils.isAndroid) ref.listen(appBasedRoutingProvider, (_, _) {});
     if (PlatformUtils.isDesktop) ref.listen(systemTrayNotifierProvider, (_, _) {});
+    // a kill switch firewall rule left after a crash goes once the user has turned it off
+    if (PlatformUtils.isDesktop) ref.listen(killSwitchFirewallReconcilerProvider, (_, _) {});
     if (PlatformUtils.isAndroid || PlatformUtils.isIOS) ref.listen(homeWidgetSyncProvider, (_, _) {});
 
     // a crash in the previous run is offered for sending once the first frame is up

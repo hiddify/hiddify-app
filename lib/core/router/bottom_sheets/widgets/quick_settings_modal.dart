@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/features/chain/overview/chain_quick_settings.dart';
 import 'package:hiddify/features/chain/overview/chain_quick_toggles.dart';
+import 'package:hiddify/features/kill_switch/widget/kill_switch_controls.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
-import 'package:hiddify/features/settings/widget/kill_switch_tile.dart';
 import 'package:hiddify/features/settings/widget/lan_sharing_tile.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -35,7 +35,7 @@ class QuickSettingsModal extends HookConsumerWidget {
                         value: e,
                         enabled: !killSwitch || e == ServiceMode.tun || e == ServiceMode.router,
                         tooltip: killSwitch && e != ServiceMode.tun && e != ServiceMode.router
-                            ? t.pages.settings.inbound.killSwitch.modeLocked
+                            ? t.pages.killSwitch.modeLocked
                             : null,
                         label: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -49,11 +49,11 @@ class QuickSettingsModal extends HookConsumerWidget {
               ),
             ),
             const Divider(height: 2, thickness: 2),
-            const KillSwitchTile(showLeading: false),
-            const Divider(height: 2, thickness: 2),
             const LanSharingPreferenceWidget(showLeading: false),
             const Divider(height: 2, thickness: 2),
             if (_classicChainLayout) const ChainQuickSettings() else const ChainQuickToggles(),
+            // its own divider: the row is there only while on, or when the user keeps it there
+            const KillSwitchQuickRow(),
             // const Gap(12),
             // ListTile(
             //   leading: const Icon(Icons.cloud_rounded),

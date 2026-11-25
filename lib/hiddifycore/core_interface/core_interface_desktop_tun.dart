@@ -651,6 +651,72 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   }
 
   @override
+  bool get hasKillSwitchFirewall => true;
+
+  @override
+  Future<AdminBgResponse?> adminServiceStatus() => _askService((client) => client.status(Empty()));
+
+  @override
+  Future<AdminBgResponse?> releaseKillSwitchFirewall({bool elevate = false}) async {
+    final answer = await _askService((client) => client.releaseKillSwitch(Empty()));
+    if (answer != null || !elevate) return answer;
+    // The service does not answer: on Linux the administrator prompt removes the rule through the
+    // command line (the AppImage's own image, whose service ended with the app before). Windows has
+    // none without a PowerShell child, which antivirus scores against the app: its service starts
+    // again by itself after a crash (its recovery action), and the caller asks again.
+    if (!Platform.isLinux) return null;
+    final command = _isAppImage
+        ? [Platform.environment['APPIMAGE']!, 'HiddifyCli', 'admin_bgservice', 'killswitch', 'release']
+        : [_cliPath, 'admin_bgservice', 'killswitch', 'release'];
+    try {
+      final result = await Process.run('pkexec', command);
+      if (result.exitCode != 0) {
+        loggy.warning('kill switch: the firewall could not be removed: ${result.stderr}');
+        return null;
+      }
+      return AdminBgResponse(message: 'OK', killSwitchFirewall: false);
+    } catch (error) {
+      loggy.warning('kill switch: no administrator prompt to remove the firewall: $error');
+      return null;
+    }
+  }
+
+  /// Asks the VPN service on a channel of its own, connected or not: the installed service with its
+  /// secret file, or the AppImage's while it runs. Null when it does not answer.
+  Future<AdminBgResponse?> _askService(Future<AdminBgResponse> Function(HiddifyAdminBGClient client) ask) async {
+    final int port;
+    final String secret;
+    if (_isAppImage) {
+      final service = _appImageService;
+      if (service == null || !service.running) return null;
+      port = AppImageService.port;
+      secret = service.secret;
+    } else {
+      try {
+        secret = (await File(_secretPath).readAsString()).trim();
+      } catch (_) {
+        return null;
+      }
+      port = _servicePort;
+    }
+    final channel = ClientChannel(
+      '127.0.0.1',
+      port: port,
+      options: const ChannelOptions(credentials: ChannelCredentials.insecure()),
+    );
+    try {
+      return await ask(
+        HiddifyAdminBGClient(channel, options: CallOptions(metadata: {'x-hiddify-secret': secret})),
+      ).timeout(const Duration(seconds: 5));
+    } catch (error) {
+      loggy.debug('the VPN service did not answer: $error');
+      return null;
+    } finally {
+      unawaited(channel.shutdown().catchError((_) {}));
+    }
+  }
+
+  @override
   Future<void> shutdown() async {
     // the AppImage's root service stops its engine and exits with the app; asked first, so it is
     // done before the image's files go away with the app

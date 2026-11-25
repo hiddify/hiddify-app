@@ -50,6 +50,9 @@ class DialogNotifier extends _$DialogNotifier {
   @override
   void build() {}
 
+  /// Shows [child], a dialog of a feature's own, and answers what it pops with.
+  Future<T?> show<T>(Widget child) => _show<T>(child);
+
   Future<T?> _show<T>(Widget child) async {
     final context = rootNavKey.currentContext;
     if (context == null) return null;

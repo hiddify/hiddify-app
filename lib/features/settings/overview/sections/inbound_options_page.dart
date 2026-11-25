@@ -5,7 +5,6 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/environment.dart';
 import 'package:hiddify/features/common/qr_code_dialog.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
-import 'package:hiddify/features/settings/widget/kill_switch_tile.dart';
 import 'package:hiddify/features/settings/widget/lan_sharing_tile.dart';
 import 'package:hiddify/features/settings/widget/preference_tile.dart';
 import 'package:hiddify/features/settings/widget/proxy_secret_editor.dart';
@@ -45,7 +44,6 @@ class InboundOptionsPage extends HookConsumerWidget with AppLogger {
       appBar: AppBar(title: Text(text.title)),
       body: ListView(
         children: [
-          const KillSwitchTile(),
           // the kill switch keeps VPN mode and strict routes
           ChoicePreferenceWidget(
             selected: mode,

@@ -1,0 +1,281 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/features/kill_switch/data/kill_switch_firewall.dart';
+import 'package:hiddify/features/kill_switch/widget/kill_switch_controls.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
+import 'package:hiddify/utils/utils.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+/// The kill switch's row in the settings: its shield, and whether it is on.
+class KillSwitchSection extends ConsumerWidget {
+  const KillSwitchSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final k = ref.watch(translationsProvider).requireValue.pages.killSwitch;
+    final on = ref.watch(ConfigOptions.killSwitch);
+    final theme = Theme.of(context);
+    return ListTile(
+      leading: KillSwitchIcon(on: on, size: 22),
+      title: Text(k.title),
+      subtitle: Text(
+        on ? '${k.on} · ${k.tipBlocks}' : k.subtitle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: on ? TextStyle(color: killSwitchColor, fontWeight: theme.textTheme.bodyMedium?.fontWeight) : null,
+      ),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () => context.go(context.namedLocation('killSwitchOptions')),
+    );
+  }
+}
+
+/// The kill switch and its options: the switch on a card that turns rose while on, how it protects,
+/// the firewall rule and its check (desktop), the local network, holding to stop, the quick
+/// settings row, Android's Always-on VPN, and the leak test.
+class KillSwitchPage extends ConsumerWidget {
+  const KillSwitchPage({super.key});
+
+  static const _platform = MethodChannel('com.hiddify.app/platform');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final k = ref.watch(translationsProvider).requireValue.pages.killSwitch;
+    final on = ref.watch(ConfigOptions.killSwitch);
+    final theme = Theme.of(context);
+    // which kill switch this build has: Apple's own (iOS, the Network Extension and the Mac App
+    // Store build), our firewall rule (a desktop privileged service), or Android's blocking VPN
+    final core = ref.watch(hiddifyCoreServiceProvider).core;
+
+    Widget option({
+      required IconData icon,
+      required String title,
+      required String subtitle,
+      required bool value,
+      required ValueChanged<bool> onChanged,
+    }) => SwitchListTile.adaptive(
+      secondary: Icon(icon),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      value: value,
+      activeTrackColor: killSwitchColor,
+      onChanged: onChanged,
+    );
+
+    return Scaffold(
+      appBar: AppBar(title: Text(k.title)),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 24),
+        children: [
+          _Hero(on: on),
+          _Heading(k.how.title),
+          _Point(Icons.vpn_lock_rounded, k.how.vpn),
+          _Point(Icons.public_rounded, k.how.region),
+          _Point(Icons.wifi_off_rounded, k.how.drop),
+          if (ref.watch(ConfigOptions.killSwitchHold)) _Point(Icons.touch_app_rounded, k.how.hold),
+          _Heading(k.options),
+          if (core.killSwitchBySystem)
+            ListTile(
+              leading: const Icon(Icons.verified_user_rounded),
+              title: Text(k.bySystem),
+              subtitle: Text(k.bySystemSubtitle),
+            )
+          else if (core.hasKillSwitchFirewall) ...[
+            option(
+              icon: Icons.local_fire_department_rounded,
+              title: k.firewall,
+              subtitle: k.firewallSubtitle,
+              value: ref.watch(ConfigOptions.killSwitchFirewall),
+              onChanged: (value) => setKillSwitchFirewall(ref, value),
+            ),
+            const _FirewallCheck(),
+          ],
+          option(
+            icon: Icons.lan_rounded,
+            title: k.allowLan,
+            subtitle: k.allowLanSubtitle,
+            value: ref.watch(ConfigOptions.killSwitchAllowLan),
+            onChanged: (value) => setKillSwitchAllowLan(ref, value),
+          ),
+          option(
+            icon: Icons.touch_app_rounded,
+            title: k.hold,
+            subtitle: k.holdSubtitle,
+            value: ref.watch(ConfigOptions.killSwitchHold),
+            onChanged: ref.read(ConfigOptions.killSwitchHold.notifier).update,
+          ),
+          option(
+            icon: Icons.tune_rounded,
+            title: k.quick,
+            subtitle: k.quickSubtitle,
+            value: ref.watch(ConfigOptions.killSwitchInQuickSettings),
+            onChanged: ref.read(ConfigOptions.killSwitchInQuickSettings.notifier).update,
+          ),
+          // only Android itself keeps the traffic in while Hiddify is not running at all
+          if (PlatformUtils.isAndroid)
+            ListTile(
+              leading: const Icon(Icons.phonelink_lock_rounded),
+              title: Text(k.alwaysOn),
+              subtitle: Text(k.alwaysOnSubtitle),
+              trailing: const Icon(Icons.open_in_new_rounded),
+              onTap: () => _platform.invokeMethod<bool>('open_vpn_settings'),
+            ),
+          const Divider(indent: 16, endIndent: 16),
+          ListTile(
+            leading: Icon(Icons.travel_explore_rounded, color: theme.colorScheme.primary),
+            title: Text(k.leakTest),
+            subtitle: Text(k.leakTestSubtitle),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.goNamed('leakTest'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The switch on a card: grey and calm while off; while on, a rose glow, the closed shield and
+/// what it does.
+class _Hero extends ConsumerWidget {
+  const _Hero({required this.on});
+  final bool on;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final k = ref.watch(translationsProvider).requireValue.pages.killSwitch;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 380),
+        curve: Curves.easeOutCubic,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: LinearGradient(
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
+            colors: on
+                ? [killSwitchColor.withValues(alpha: .22), killSwitchColor.withValues(alpha: .06)]
+                : [scheme.surfaceContainerHighest, scheme.surfaceContainerHigh],
+          ),
+          border: Border.all(color: on ? killSwitchColor.withValues(alpha: .45) : scheme.outlineVariant),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () => setKillSwitch(ref, !on),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 16, 20),
+            child: Row(
+              children: [
+                KillSwitchIcon(on: on, size: 36),
+                const Gap(16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        on ? k.on : k.off,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: on ? killSwitchColor : scheme.onSurfaceVariant,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                      const Gap(2),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        child: Text(on ? k.heroOn : k.heroOff, key: ValueKey(on), style: theme.textTheme.titleMedium),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch.adaptive(
+                  value: on,
+                  activeTrackColor: killSwitchColor,
+                  onChanged: (value) => setKillSwitch(ref, value),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The firewall rule as the privileged core reports it, and a button to ask again.
+class _FirewallCheck extends ConsumerWidget {
+  const _FirewallCheck();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final k = ref.watch(translationsProvider).requireValue.pages.killSwitch;
+    final theme = Theme.of(context);
+    final state = ref.watch(killSwitchFirewallProvider);
+    final (text, color, icon) = switch (state.valueOrNull) {
+      KillSwitchFirewallState.active => (k.firewallActive, Colors.green.shade600, Icons.verified_user_rounded),
+      KillSwitchFirewallState.inactive => (
+        k.firewallInactive,
+        theme.colorScheme.onSurfaceVariant,
+        Icons.shield_outlined,
+      ),
+      _ => (k.firewallUnknown, theme.colorScheme.onSurfaceVariant, Icons.help_outline_rounded),
+    };
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(72, 0, 16, 8),
+      child: Row(
+        children: [
+          if (state.isLoading)
+            const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+          else
+            Icon(icon, size: 18, color: color),
+          const Gap(8),
+          Expanded(
+            child: Text('${k.firewallStatus}: $text', style: theme.textTheme.bodySmall?.copyWith(color: color)),
+          ),
+          TextButton(onPressed: () => ref.invalidate(killSwitchFirewallProvider), child: Text(k.firewallCheck)),
+        ],
+      ),
+    );
+  }
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 4),
+      child: Text(text, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
+    );
+  }
+}
+
+class _Point extends StatelessWidget {
+  const _Point(this.icon, this.text);
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 16, 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: killSwitchColor.withValues(alpha: .85)),
+          const Gap(14),
+          Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
+        ],
+      ),
+    );
+  }
+}

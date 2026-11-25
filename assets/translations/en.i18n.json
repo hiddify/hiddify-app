@@ -848,14 +848,7 @@
         "lanGroup": "Local network sharing",
         "lanSharingPort": "Sharing port",
         "otherPorts": "Other ports",
-        "closedInVpnLocal": "closed in VPN mode",
-        "killSwitch": {
-          "title": "Kill switch and no leak",
-          "subtitle": "VPN mode with strict routes and no region bypass. Hold the connect button to stop.",
-          "modeLocked": "The kill switch keeps VPN mode on",
-          "stopHint": "The kill switch is on. Hold the button to stop, or turn the kill switch off in quick settings.",
-          "holdToStop": "Hold to stop"
-        }
+        "closedInVpnLocal": "closed in VPN mode"
       },
       "tlsTricks": {
         "title": "TLS tricks",
@@ -1133,6 +1126,63 @@
       },
       "copied": "Copied",
       "privacy": "The test asks bash.ws, ip.sb and the STUN servers of Google and Cloudflare. Nothing goes to Hiddify."
+    },
+    "killSwitch": {
+      "title": "Kill switch",
+      "subtitle": "No leaks, even if the VPN drops",
+      "on": "On",
+      "off": "Off",
+      "modeLocked": "The kill switch keeps VPN mode on",
+      "stopHint": "The kill switch is on. Hold the button to stop, or turn the kill switch off in its settings.",
+      "holdToStop": "Hold to stop",
+      "tipBlocks": "Nothing gets out around the VPN",
+      "tipHold": "Hold the connect button to stop",
+      "tipStrict": "VPN mode, strict routes, no region bypass",
+      "heroOn": "Your traffic can only leave through the VPN",
+      "heroOff": "Turn it on so nothing leaves outside the VPN",
+      "how": {
+        "title": "How it protects you",
+        "vpn": "Runs in VPN mode with strict routes, so every app goes through the tunnel.",
+        "region": "Sites of your region go through the proxy too, not around it.",
+        "drop": "While the VPN connects, and if it drops or Hiddify stops by itself, traffic is blocked instead of going out directly.",
+        "hold": "The connection stops only when you hold the connect button."
+      },
+      "options": "Options",
+      "firewall": "Firewall block",
+      "firewallSubtitle": "A system firewall rule blocks everything outside the tunnel, also if the core crashes.",
+      "firewallStatus": "Firewall",
+      "firewallActive": "Active: traffic outside the tunnel is blocked",
+      "firewallInactive": "Not active",
+      "firewallUnknown": "Can't tell: connect once to check",
+      "firewallCheck": "Check",
+      "allowLan": "Allow local network",
+      "allowLanSubtitle": "Printers, a NAS and your router still work while traffic is blocked.",
+      "hold": "Hold to stop",
+      "holdSubtitle": "A tap on the connect button, the tray, the notification or the tile doesn't stop the VPN.",
+      "quick": "Show in quick settings",
+      "quickSubtitle": "Always shown there while it's on.",
+      "alwaysOn": "Always-on VPN",
+      "alwaysOnSubtitle": "Also turn on Block connections without VPN in Android's settings, so traffic stays blocked even when Hiddify isn't running.",
+      "leakTest": "Check for leaks",
+      "leakTestSubtitle": "See what sites can learn about you",
+      "warning": {
+        "title": "Turn on the kill switch?",
+        "intro": "Hiddify will keep every byte inside the VPN. That also means:",
+        "noInternet": "If the VPN drops or can't connect, you have no internet until it connects again or you turn the kill switch off.",
+        "vpnMode": "VPN mode is required and can't be changed while it's on.",
+        "admin": "On this computer it runs with administrator rights, to keep a firewall rule in place.",
+        "region": "Sites of your region also go through the proxy, so they may be slower.",
+        "hold": "To disconnect, hold the connect button.",
+        "confirm": "Turn on",
+        "system": "Apple's VPN sends all traffic into the tunnel and blocks it while the tunnel is down. No firewall rule or administrator rights needed."
+      },
+      "bySystem": "Kept by the system",
+      "bySystemSubtitle": "Apple's VPN sends all traffic into the tunnel and blocks it while the tunnel is down. No firewall rule or administrator rights needed.",
+      "releaseFailed": {
+        "title": "The firewall is still on",
+        "msg": "Hiddify's VPN service didn't answer, so its firewall rule may still block your internet. Hiddify keeps trying as the service starts again. To remove it now, run as administrator: HiddifyCli admin_bgservice killswitch release",
+        "ok": "OK"
+      }
     }
   },
   "components": {

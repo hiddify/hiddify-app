@@ -92,4 +92,17 @@ void main() {
       expect(out['region'], 'other');
     });
   });
+
+  test('a profile does not set the kill switch, its firewall or its local network exception', () {
+    final own = {'kill-switch': true, 'kill-switch-firewall': true, 'kill-switch-allow-lan': false, 'region': 'ir'};
+    final merged = ProfileParser.applyProfileOverride(
+      {...own},
+      jsonEncode({'kill-switch': false, 'kill-switch-firewall': false, 'kill-switch-allow-lan': true, 'region': 'ru'}),
+    );
+    final out = ConfigOptionRepository.keepOwnKillSwitch(own, merged);
+    expect(out['kill-switch'], true);
+    expect(out['kill-switch-firewall'], true);
+    expect(out['kill-switch-allow-lan'], false);
+    expect(out['region'], 'ru', reason: 'the rest of the profile still applies');
+  });
 }

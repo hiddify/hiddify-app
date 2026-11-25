@@ -247,6 +247,8 @@ class AdminBgResponse extends $pb.GeneratedMessage {
     $core.String? message,
     $core.String? systemProxy,
     $core.bool? systemProxySocks,
+    $core.bool? killSwitchFirewall,
+    $core.String? killSwitchDetail,
   }) {
     final $result = create();
     if (message != null) {
@@ -258,6 +260,12 @@ class AdminBgResponse extends $pb.GeneratedMessage {
     if (systemProxySocks != null) {
       $result.systemProxySocks = systemProxySocks;
     }
+    if (killSwitchFirewall != null) {
+      $result.killSwitchFirewall = killSwitchFirewall;
+    }
+    if (killSwitchDetail != null) {
+      $result.killSwitchDetail = killSwitchDetail;
+    }
     return $result;
   }
   AdminBgResponse._() : super();
@@ -268,6 +276,8 @@ class AdminBgResponse extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'message')
     ..aOS(2, _omitFieldNames ? '' : 'systemProxy')
     ..aOB(3, _omitFieldNames ? '' : 'systemProxySocks')
+    ..aOB(4, _omitFieldNames ? '' : 'killSwitchFirewall')
+    ..aOS(5, _omitFieldNames ? '' : 'killSwitchDetail')
     ..hasRequiredFields = false
   ;
 
@@ -320,6 +330,28 @@ class AdminBgResponse extends $pb.GeneratedMessage {
   $core.bool hasSystemProxySocks() => $_has(2);
   @$pb.TagNumber(3)
   void clearSystemProxySocks() => clearField(3);
+
+  /// Whether the kill switch's firewall rule (WFP, nftables, pf) is in place: nothing leaves the
+  /// computer outside the tunnel. It stays when the engine or the service dies, and goes when the
+  /// user stops, the kill switch is turned off, or ReleaseKillSwitch is called.
+  @$pb.TagNumber(4)
+  $core.bool get killSwitchFirewall => $_getBF(3);
+  @$pb.TagNumber(4)
+  set killSwitchFirewall($core.bool v) { $_setBool(3, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasKillSwitchFirewall() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearKillSwitchFirewall() => clearField(4);
+
+  /// A line on the rule for the user: what it lets through, or why it is not in place.
+  @$pb.TagNumber(5)
+  $core.String get killSwitchDetail => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set killSwitchDetail($core.String v) { $_setString(4, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasKillSwitchDetail() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearKillSwitchDetail() => clearField(5);
 }
 
 

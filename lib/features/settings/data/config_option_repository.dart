@@ -161,6 +161,25 @@ abstract class ConfigOptions {
   /// never turns it on or off.
   static final killSwitch = PreferencesNotifier.create<bool, bool>("kill-switch", false);
 
+  /// While the kill switch blocks the traffic (the core starting, or down without the user
+  /// stopping it), the local network still gets through: printers, a NAS, the router.
+  static final killSwitchAllowLan = PreferencesNotifier.create<bool, bool>("kill-switch-allow-lan", true);
+
+  /// Desktop: the privileged core keeps a system firewall rule (WFP, pf, nftables) that blocks
+  /// everything outside the tunnel while the kill switch is on, so a core that crashes or is still
+  /// starting lets nothing out either.
+  static final killSwitchFirewall = PreferencesNotifier.create<bool, bool>("kill-switch-firewall", true);
+
+  /// Only holding the home button stops the VPN; a tap there, the tray, the notification, the tile
+  /// and the widget do not.
+  static final killSwitchHold = PreferencesNotifier.create<bool, bool>("kill-switch-hold", true);
+
+  /// The kill switch has a row in the quick settings also while off; while on it always has one.
+  static final killSwitchInQuickSettings = PreferencesNotifier.create<bool, bool>("kill-switch-quick", false);
+
+  /// The kill switch is on and only a hold stops the VPN.
+  static final killSwitchHoldToStop = Provider<bool>((ref) => ref.watch(killSwitch) && ref.watch(killSwitchHold));
+
   static final connectionTestUrl = PreferencesNotifier.create<String, String>(
     "connection-test-url",
     "http://captive.apple.com/hotspot-detect.html",
@@ -654,6 +673,9 @@ abstract class ConfigOptions {
       clashApiPort: ref.watch(clashApiPort),
       enableTun: mode == ServiceMode.tun || mode == ServiceMode.router,
       routerMode: mode == ServiceMode.router,
+      killSwitch: ref.watch(killSwitch),
+      killSwitchAllowLan: ref.watch(killSwitchAllowLan),
+      killSwitchFirewall: ref.watch(killSwitchFirewall),
       // enableTunService: mode == false, //ServiceMode.tunService,
       setSystemProxy: mode == ServiceMode.systemProxy,
       // bypassLan: ref.watch(bypassLan),
@@ -746,10 +768,20 @@ class ConfigOptionRepository with ExceptionHandler, InfraLogger {
             own,
             ProfileParser.applyProfileOverride(options.toJson(), profileOverride),
           );
-          // a profile does not undo the kill switch
-          return SingboxConfigOption.fromJson(_killSwitch() ? withKillSwitch(merged) : merged);
+          // a profile does not undo the kill switch, nor turn it or its firewall on or off
+          final kept = keepOwnKillSwitch(own, merged);
+          return SingboxConfigOption.fromJson(_killSwitch() ? withKillSwitch(kept) : kept);
         }, ConfigOptionFailure.unexpected),
       );
+
+  /// The kill switch is the user's alone: a profile that sets it, its firewall or its local
+  /// network exception gets the user's own values back. A profile could otherwise turn the
+  /// firewall off under a user who relies on it, or on without the user's consent.
+  @visibleForTesting
+  static Map<String, dynamic> keepOwnKillSwitch(Map<String, dynamic> own, Map<String, dynamic> merged) => {
+    ...merged,
+    for (final key in const ['kill-switch', 'kill-switch-allow-lan', 'kill-switch-firewall']) key: own[key],
+  };
 
   /// The kill switch on [options]: VPN mode (router mode stays, it is a VPN for the network), routes
   /// that no app goes around, and no region bypass, by the core's region rules or the region rule

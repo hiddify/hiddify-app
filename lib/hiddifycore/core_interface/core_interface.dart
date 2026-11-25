@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:hiddify/core/model/directories.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/adminbgservice/admin_bg.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore_service.pbgrpc.dart';
 import 'package:hiddify/singbox/model/core_status.dart';
@@ -147,6 +148,31 @@ class CoreInterface {
   Future<bool> resetTunnel() async {
     return false;
   }
+
+  /// Whether a privileged VPN service keeps the kill switch's firewall rule here: Windows, Linux and
+  /// the macOS tunnel service, not a phone or a Network Extension.
+  bool get hasKillSwitchFirewall => false;
+
+  /// Whether the system itself keeps the kill switch: Apple's VPN (iOS, and macOS with the Network
+  /// Extension, the Mac App Store build among them) routes all traffic into the tunnel and drops it
+  /// while the tunnel is down (includeAllNetworks), with no firewall rule of ours.
+  bool get killSwitchBySystem => false;
+
+  /// The privileged VPN service's status, with the kill switch's firewall rule; null when there is
+  /// no service or it does not answer.
+  Future<AdminBgResponse?> adminServiceStatus() async => null;
+
+  /// Asks the privileged VPN service to remove the kill switch's firewall rule now (the user turned
+  /// the kill switch or its firewall off while disconnected); null when it does not answer.
+  ///
+  /// With [elevate], a service that does not answer (crashed and not back yet, or the AppImage's,
+  /// which ends with the app) is gone around: the system's administrator prompt runs
+  /// `admin_bgservice killswitch release`, which removes the rule itself.
+  Future<AdminBgResponse?> releaseKillSwitchFirewall({bool elevate = false}) async => null;
+
+  /// Tells the VPN profile that the kill switch changed (Apple: includeAllNetworks), so turning it
+  /// off lets the traffic out also while the tunnel is down, not only from the next connect.
+  Future<void> killSwitchChanged({required bool on, required bool allowLan}) async {}
 
   Future<bool> isActiveFg() async {
     return true;

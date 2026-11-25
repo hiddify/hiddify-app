@@ -72,12 +72,12 @@ class ConnectionButton extends HookConsumerWidget {
     };
     // With the kill switch on, a tap does not stop the connection: only holding the button until
     // its ring fills does, so a stray tap never sends the traffic out unprotected.
-    final killSwitch = ref.watch(ConfigOptions.killSwitch);
+    final killSwitch = ref.watch(ConfigOptions.killSwitchHoldToStop);
     final holdToStop = killSwitch && stop != null;
     final onTap = switch (status) {
       AsyncData(value: Disconnected()) || AsyncError() => () => _connect(ref),
       _ when holdToStop =>
-        () => ref.read(inAppNotificationControllerProvider).showInfoToast(t.pages.settings.inbound.killSwitch.stopHint),
+        () => ref.read(inAppNotificationControllerProvider).showInfoToast(t.pages.killSwitch.stopHint),
       _ => stop,
     };
 
@@ -131,7 +131,7 @@ class ConnectionButton extends HookConsumerWidget {
       },
       hint: switch (look) {
         _Look.failed => t.connection.tapToRetry,
-        _ when holdToStop => t.pages.settings.inbound.killSwitch.holdToStop,
+        _ when holdToStop => t.pages.killSwitch.holdToStop,
         _ => null,
       },
       searching: hopPending,

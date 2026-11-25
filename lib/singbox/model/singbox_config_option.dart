@@ -71,6 +71,13 @@ class SingboxConfigOption with _$SingboxConfigOption {
 
     /// Router mode (`router-mode`): the TUN, for the whole network this Linux device routes.
     @Default(false) bool routerMode,
+
+    /// The kill switch (`kill-switch`): on a computer the VPN service keeps a firewall rule that
+    /// blocks everything outside the tunnel while [killSwitchFirewall] is on too (hiddify-core
+    /// v2/killswitch), letting the local network through while [killSwitchAllowLan] is on.
+    @Default(false) bool killSwitch,
+    @Default(true) bool killSwitchAllowLan,
+    @Default(true) bool killSwitchFirewall,
     // required bool enableTunService,
     required bool setSystemProxy,
     // required bool bypassLan,
