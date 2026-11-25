@@ -120,6 +120,7 @@ class VPNManager: ObservableObject {
     private func enableVPNManager() async throws {
         manager.isEnabled = true
         applyOnDemand(VPNConfig.shared.alwaysOn)
+        applyKillSwitch()
 
         do {
             try await manager.saveToPreferences()
@@ -129,6 +130,38 @@ class VPNManager: ObservableObject {
         }
     }
     
+    /// The kill switch, the way Apple provides one to a VPN app: with includeAllNetworks, iOS sends
+    /// all traffic into the tunnel and drops it while the tunnel is down, until the user
+    /// disconnects; excludeLocalNetworks lets the local network through when the user allows it.
+    /// The settings are the app's own (ConfigOptions.killSwitch*), which Flutter's
+    /// shared_preferences keeps in the standard user defaults with a "flutter." prefix.
+    private func applyKillSwitch() {
+        let defaults = UserDefaults.standard
+        applyKillSwitch(
+            on: defaults.object(forKey: "flutter.kill-switch") as? Bool ?? false,
+            allowLan: defaults.object(forKey: "flutter.kill-switch-allow-lan") as? Bool ?? true
+        )
+    }
+
+    private func applyKillSwitch(on: Bool, allowLan: Bool) {
+        guard let proto = manager.protocolConfiguration else { return }
+        proto.includeAllNetworks = on
+        proto.excludeLocalNetworks = on && allowLan
+    }
+
+    /// The user turned the kill switch on or off: the saved profile follows at once. Off, iOS stops
+    /// holding the traffic back for a tunnel that is down (a crashed extension that On-Demand keeps
+    /// trying to bring back), instead of only from the next connect.
+    func setKillSwitch(on: Bool, allowLan: Bool) async {
+        guard loaded else { return }
+        applyKillSwitch(on: on, allowLan: allowLan)
+        do {
+            try await manager.saveToPreferences()
+        } catch {
+            print(error.localizedDescription)
+        }
+    }
+
     /// Always-on is iOS On-Demand with a rule that connects on any network. It is turned on
     /// only by connect, and disconnect() turns it off, so the system never brings the tunnel
     /// back after the user stopped it.
