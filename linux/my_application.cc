@@ -16,6 +16,22 @@ struct _MyApplication
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 #define ICON_PATH "./hiddify.png"
 
+// True when the session is GNOME, where a client-side header bar is the native
+// style. XDG_CURRENT_DESKTOP is a colon-separated list such as "ubuntu:GNOME".
+static gboolean is_gnome_desktop()
+{
+  const gchar *desktop = g_getenv("XDG_CURRENT_DESKTOP");
+  if (desktop == nullptr)
+    return FALSE;
+  g_auto(GStrv) names = g_strsplit(desktop, ":", -1);
+  for (gchar **name = names; *name != nullptr; name++)
+  {
+    if (g_ascii_strcasecmp(*name, "GNOME") == 0)
+      return TRUE;
+  }
+  return FALSE;
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication *application)
 {
@@ -32,23 +48,19 @@ static void my_application_activate(GApplication *application)
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
   gtk_window_set_icon_from_file(window, ICON_PATH, NULL);
 
-  // Use a header bar when running in GNOME as this is the common style used
-  // by applications and is the setup most users will be using (e.g. Ubuntu
-  // desktop).
-  // If running on X and not using GNOME then just use a traditional title bar
-  // in case the window manager does more exotic layout, e.g. tiling.
-  // If running on Wayland assume the header bar will work (may need changing
-  // if future cases occur).
-  gboolean use_header_bar = TRUE;
+  // Use a header bar only in GNOME, where it is the native style. Everywhere
+  // else use a plain title, so the window manager draws its own frame: on X11
+  // the WM decorates the window, and on Wayland GTK asks the compositor for
+  // server-side decorations (KWin and others draw their native title bar), and
+  // falls back to its own title bar when the compositor has none.
+  // A header bar on KDE Wayland showed an Adwaita bar with no window buttons.
+  gboolean use_header_bar = is_gnome_desktop();
 #ifdef GDK_WINDOWING_X11
   GdkScreen *screen = gtk_window_get_screen(window);
   if (GDK_IS_X11_SCREEN(screen))
   {
     const gchar *wm_name = gdk_x11_screen_get_window_manager_name(screen);
-    if (g_strcmp0(wm_name, "GNOME Shell") != 0)
-    {
-      use_header_bar = FALSE;
-    }
+    use_header_bar = g_strcmp0(wm_name, "GNOME Shell") == 0;
   }
 #endif
   if (use_header_bar)
