@@ -2,7 +2,7 @@
 set -euo pipefail
 
 bundle_id="apple.hiddify.com"
-app_bundle="build/ios/iphonesimulator/Runner.app"
+app_bundle="build/ios/iphonesimulator/Hiddify.app"
 
 make ios-simulator-validate
 
@@ -53,7 +53,7 @@ if ! xcrun simctl spawn "$device_id" launchctl list |
   awk -v bundle_id="$bundle_id" '$1 ~ /^[0-9]+$/ && index($3, bundle_id) { found = 1 } END { exit !found }'; then
   echo "The production app exited after launch" >&2
   xcrun simctl spawn "$device_id" log show --last 30s --style compact \
-    --predicate 'process == "Runner"' || true
+    --predicate 'process == "Hiddify"' || true
   exit 1
 fi
 
