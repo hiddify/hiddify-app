@@ -116,6 +116,61 @@ void main() {
     });
   });
 
+  group('the DNS server of the settings', () {
+    const exit = [IpGeo(ip: '203.0.113.7', countryCode: 'de', asn: 24940, org: 'Hetzner')];
+    const mine = IpGeo(ip: '94.140.14.14', countryCode: 'cy', asn: 212772, org: 'AdGuard');
+    const google = IpGeo(ip: '172.253.0.1', countryCode: 'us', asn: 15169);
+    ClassifiedAddress resolver(IpGeo geo) =>
+        ClassifiedAddress(geo, LeakTestService.classify(geo, exit: exit, resolver: true, configuredDns: mine));
+
+    test("its network answering is the user's choice, and safe", () {
+      final result = DnsLeakResult(
+        servers: [resolver(const IpGeo(ip: '94.140.15.1', asn: 212772))],
+        configuredAddress: 'https://dns.adguard-dns.com/dns-query',
+        configured: mine,
+      );
+      expect(result.servers.single.kind, AddressKind.configuredDns);
+      expect(result.configuredAnswered, true);
+      expect(result.verdict, LeakVerdict.safe);
+    });
+
+    test('a fallback answering in its place is for the user to know (hiddify-app#2682)', () {
+      final result = DnsLeakResult(
+        servers: [resolver(google)],
+        configuredAddress: 'https://dns.adguard-dns.com/dns-query',
+        configured: mine,
+      );
+      expect(result.servers.single.kind, AddressKind.publicDns);
+      expect(result.configuredAnswered, false);
+      expect(result.verdict, LeakVerdict.unsure);
+    });
+
+    test('not checked when it can not be found', () {
+      final result = DnsLeakResult(servers: [resolver(google)], configuredAddress: 'https://dns.example/dns-query');
+      expect(result.configuredAnswered, isNull);
+      expect(result.verdict, LeakVerdict.safe);
+    });
+
+    test('its host, from every way the settings give it', () {
+      expect(LeakTestService.dnsHost('https://dns.example/dns-query'), 'dns.example');
+      expect(LeakTestService.dnsHost('tls://1.1.1.1'), '1.1.1.1');
+      expect(LeakTestService.dnsHost('8.8.8.8'), '8.8.8.8');
+      expect(LeakTestService.dnsHost('tcp://[2606:4700::1111]:53'), '2606:4700::1111');
+      expect(LeakTestService.dnsHost('local'), isNull);
+      expect(LeakTestService.dnsHost(''), isNull);
+    });
+
+    test('the query the lookups send through the local proxy', () {
+      final query = LeakTestService.dnsQuery('a1.b.bash.ws', 0x1234);
+      expect(query.sublist(0, 12), [0x12, 0x34, 0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, 0]);
+      expect(query.sublist(12), [2, 97, 49, 1, 98, 4, 98, 97, 115, 104, 2, 119, 115, 0, 0, 1, 0, 1]);
+      final reply = Uint8List.fromList([0x12, 0x34, 0x81, 0x80, ...List.filled(8, 0)]);
+      expect(LeakTestService.isDnsReply(reply, 0x1234), true);
+      expect(LeakTestService.isDnsReply(reply, 0x1235), false);
+      expect(LeakTestService.isDnsReply(query, 0x1234), false, reason: 'a query is no reply');
+    });
+  });
+
   test('the worst verdict wins, and a running check holds the summary', () {
     expect(LeakVerdict.worst([LeakVerdict.safe, LeakVerdict.unsure]), LeakVerdict.unsure);
     expect(LeakVerdict.worst([LeakVerdict.unknown, LeakVerdict.leak]), LeakVerdict.leak);

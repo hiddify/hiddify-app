@@ -15,6 +15,7 @@ import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/theme/theme_extensions.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/leak_test/data/leak_test_service.dart';
 import 'package:hiddify/features/leak_test/data/region_hints.dart';
 import 'package:hiddify/features/leak_test/model/leak_test_result.dart';
 import 'package:hiddify/features/leak_test/notifier/leak_test_notifier.dart';
@@ -563,6 +564,7 @@ class _KindChip extends ConsumerWidget {
     final (label, icon) = switch (kind) {
       AddressKind.proxy => (k.proxy, Icons.shield_rounded),
       AddressKind.publicDns => (k.publicDns, Icons.public_rounded),
+      AddressKind.configuredDns => (k.configuredDns, Icons.dns_rounded),
       AddressKind.yours => (k.yours, Icons.home_rounded),
       AddressKind.yourCountry => (k.yourCountry, Icons.place_rounded),
       AddressKind.other => (k.other, Icons.help_outline_rounded),
@@ -836,6 +838,11 @@ class _DnsCard extends ConsumerWidget {
     final color = leakColor(context, verdict);
     final servers = report.dns?.servers ?? const [];
     final unsure = servers.where((s) => s.kind == AddressKind.other).firstOrNull;
+    // the DNS server of the settings, and whether it is the one answering
+    final configuredAddress = report.dns?.configuredAddress;
+    final configured = report.dns?.configured;
+    final answered = report.dns?.configuredAnswered;
+    final configuredName = LeakTestService.dnsHost(configuredAddress ?? '') ?? configuredAddress ?? '';
     final dnsSettings = _Actions.open(
       context,
       route: 'dnsOptions',
@@ -850,6 +857,7 @@ class _DnsCard extends ConsumerWidget {
       summary: switch (verdict) {
         LeakVerdict.pending => d.checking,
         LeakVerdict.safe => d.safe,
+        LeakVerdict.unsure when unsure == null && answered == false => d.notAnswered,
         LeakVerdict.unsure => d.unsure,
         LeakVerdict.leak when !servers.any((s) => s.kind == AddressKind.yours) => d.leakCountry,
         LeakVerdict.leak => d.leak,
@@ -868,7 +876,27 @@ class _DnsCard extends ConsumerWidget {
             text: d.unsureTip(org: unsure.geo.org.isEmpty ? unsure.geo.ip : unsure.geo.org),
             color: color,
             actions: [dnsSettings],
+          )
+        else if (answered == false)
+          _Fix(
+            text: d.notAnsweredTip(server: configuredName),
+            color: color,
+            actions: [dnsSettings],
           ),
+        if (configuredAddress != null) ...[
+          _SubHeading(d.yourServer),
+          _AddressTile(
+            label: configuredAddress,
+            geo: configured,
+            kind: answered == true ? AddressKind.configuredDns : null,
+            missing: d.notFound,
+          ),
+          if (answered != null)
+            Text(
+              answered ? d.answered : d.notAnsweredShort,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: answered ? null : color),
+            ),
+        ],
         if (servers.isNotEmpty) ...[
           _SubHeading(d.servers),
           for (final (server, count) in _grouped(servers))
@@ -1034,6 +1062,7 @@ int _rank(AddressKind kind) => switch (kind) {
   AddressKind.other => 2,
   AddressKind.proxy => 3,
   AddressKind.publicDns => 4,
+  AddressKind.configuredDns => 5,
 };
 
 /// A server by its network's name, or its country where the network is not known.

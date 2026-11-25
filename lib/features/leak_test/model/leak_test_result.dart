@@ -58,6 +58,9 @@ enum AddressKind {
   /// A public DNS service, such as Cloudflare's or Google's, which tells nothing of the user.
   publicDns,
 
+  /// The network of the remote DNS server in the settings: the one the user chose answers.
+  configuredDns,
+
   /// The user's own network: the same network as the address seen without the proxy.
   yours,
 
@@ -69,7 +72,7 @@ enum AddressKind {
   other;
 
   LeakVerdict get verdict => switch (this) {
-    proxy || publicDns => LeakVerdict.safe,
+    proxy || publicDns || configuredDns => LeakVerdict.safe,
     yours || yourCountry => LeakVerdict.leak,
     other => LeakVerdict.unsure,
   };
@@ -83,11 +86,28 @@ class ClassifiedAddress {
 
 /// The DNS servers that resolved the test's names on the device's behalf.
 class DnsLeakResult {
-  const DnsLeakResult({required this.servers});
+  const DnsLeakResult({required this.servers, this.configuredAddress, this.configured});
   final List<ClassifiedAddress> servers;
 
-  LeakVerdict get verdict =>
-      servers.isEmpty ? LeakVerdict.unknown : LeakVerdict.worst(servers.map((s) => s.kind.verdict));
+  /// The remote DNS of the settings, as given there; null where the test does not check it (proxy
+  /// mode, whose lookups do not go through it, or the system's resolver).
+  final String? configuredAddress;
+
+  /// Where [configuredAddress] is; null when it could not be found.
+  final IpGeo? configured;
+
+  /// Whether the DNS server of the settings answered any of the test's names; null when that can
+  /// not be told. When it did not, a fallback did: the core tries others when it fails.
+  bool? get configuredAnswered =>
+      configured == null || servers.isEmpty ? null : servers.any((s) => s.kind == AddressKind.configuredDns);
+
+  LeakVerdict get verdict => servers.isEmpty
+      ? LeakVerdict.unknown
+      : LeakVerdict.worst([
+          ...servers.map((s) => s.kind.verdict),
+          // the user's choice is not what answers: they want to know
+          if (configuredAnswered == false) LeakVerdict.unsure,
+        ]);
 }
 
 /// The address WebRTC would hand to sites, per address family; null where UDP of that family does

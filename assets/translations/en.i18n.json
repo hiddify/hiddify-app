@@ -1064,7 +1064,8 @@
         "publicDns": "Public DNS",
         "yours": "Your network",
         "other": "Not your proxy",
-        "yourCountry": "Your country"
+        "yourCountry": "Your country",
+        "configuredDns": "Your DNS"
       },
       "source": {
         "network": "mobile network",
@@ -1085,7 +1086,13 @@
         "servers": "Servers that answered",
         "unsureTip": "If ${org} is your internet provider, your DNS leaks. If not, your proxy chose this server, and it doesn’t reveal you.",
         "leakTipProxy": "In proxy mode, apps that aren’t set to use the proxy look up names themselves. VPN mode sends the DNS of every app through the proxy.",
-        "leakTipVpn": "Names are looked up outside the proxy. Set the remote DNS to a public server, such as 1.1.1.1."
+        "leakTipVpn": "Names are looked up outside the proxy. Set the remote DNS to a public server, such as 1.1.1.1.",
+        "notAnswered": "Your DNS server isn’t the one answering",
+        "notAnsweredTip": "${server} didn’t answer through your proxy, so Hiddify asked a fallback DNS server. Your lookups still go through the proxy. Check the address, or pick another DNS server.",
+        "yourServer": "Your DNS server",
+        "answered": "Answers your lookups, through your proxy",
+        "notAnsweredShort": "Didn’t answer: a fallback server did",
+        "notFound": "Couldn’t find its address"
       },
       "webrtc": {
         "title": "WebRTC",

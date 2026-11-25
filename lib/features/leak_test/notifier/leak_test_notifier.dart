@@ -6,6 +6,8 @@ import 'package:hiddify/core/http_client/http_client_provider.dart';
 import 'package:hiddify/features/leak_test/data/leak_test_service.dart';
 import 'package:hiddify/features/leak_test/data/region_hints.dart';
 import 'package:hiddify/features/leak_test/model/leak_test_result.dart';
+import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/settings/data/config_option_data_providers.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
@@ -101,8 +103,12 @@ class LeakTestNotifier extends AutoDisposeNotifier<LeakTestState> with AppLogger
     loggy.info('leak test started, proxy mode: $proxyMode');
     final exitFuture = service.exitAddress(cancel);
     final realFuture = proxyMode || outsideVpn ? service.realAddress(cancel) : Future<IpGeo?>.value();
+    // the remote DNS the core uses, the profile's own when it has one; in proxy mode the lookups do
+    // not go through it
+    final dnsAddress = proxyMode ? null : _remoteDns();
+    final configuredFuture = dnsAddress == null ? Future<IpGeo?>.value() : service.dnsServer(dnsAddress, cancel);
     final dnsFuture = service
-        .dnsServers(cancel, lookups: !proxyMode && !outsideVpn)
+        .dnsServers(cancel, lookups: !proxyMode && !outsideVpn, socks: socks)
         .then<({List<IpGeo> servers, List<IpGeo> seen})?>((r) => r)
         .catchError((Object e) {
           if (!cancel.isCancelled) loggy.warning('leak test: dns test failed', e);
@@ -122,6 +128,7 @@ class LeakTestNotifier extends AutoDisposeNotifier<LeakTestState> with AppLogger
     ];
 
     final dns = await dnsFuture;
+    final configured = await configuredFuture;
     if (cancel.isCancelled) return;
     if (dns == null) {
       publish(report.copyWith(dnsError: true, real: real));
@@ -132,6 +139,8 @@ class LeakTestNotifier extends AutoDisposeNotifier<LeakTestState> with AppLogger
           exit: all,
           real: real,
           dns: DnsLeakResult(
+            configuredAddress: LeakTestService.dnsHost(dnsAddress ?? '') == null ? null : dnsAddress,
+            configured: configured,
             servers: [
               for (final s in dns.servers)
                 ClassifiedAddress(
@@ -142,6 +151,7 @@ class LeakTestNotifier extends AutoDisposeNotifier<LeakTestState> with AppLogger
                     real: real,
                     homeCountries: report.region.countries,
                     resolver: true,
+                    configuredDns: configured,
                   ),
                 ),
             ],
@@ -170,5 +180,15 @@ class LeakTestNotifier extends AutoDisposeNotifier<LeakTestState> with AppLogger
     );
     loggy.info('leak test done: dns ${report.dnsVerdict.name}, webrtc ${report.webRtcVerdict.name}');
     state = LeakTestState(report: report);
+  }
+
+  /// The remote DNS of the settings, with the active profile's on top, as the core gets it.
+  String? _remoteDns() {
+    final profile = ref.read(activeProfileProvider).valueOrNull;
+    return ref
+        .read(configOptionRepositoryProvider)
+        .fullOptionsOverrided(profile?.profileOverride())
+        .map((options) => options.remoteDnsAddress)
+        .getOrElse((_) => ref.read(ConfigOptions.remoteDnsAddress));
   }
 }
