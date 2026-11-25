@@ -40,6 +40,17 @@ postinstall_scripts:
 # ~/.local/share/hiddify when an older version made that one first (path_provider's fallback).
 postuninstall_scripts:
   - |
+    # The kill switch's firewall rule (an nftables table) outlives the app and its service: with
+    # the package gone nothing would remove it, and the computer would stay offline. Not on an
+    # upgrade, whose new service keeps it.
+    case "$1" in
+      remove|purge)
+        if command -v nft >/dev/null 2>&1; then
+          nft delete table inet hiddify-killswitch 2>/dev/null || true
+        fi
+        rm -f /var/lib/hiddify-admin-bgservice/killswitch.json
+        ;;
+    esac
     case "$1" in
       purge)
         for data_home in /home/*/.local/share /root/.local/share; do

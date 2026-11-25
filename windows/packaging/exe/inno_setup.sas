@@ -119,6 +119,13 @@ Root: HKLM; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags
 ; failing with error 740.
 Filename: "{app}\{{EXECUTABLE_NAME}}"; Description: "{cm:LaunchProgram,{{DISPLAY_NAME}}}"; Flags: {% if PRIVILEGES_REQUIRED == 'admin' %}runascurrentuser{% endif %} shellexec nowait postinstall skipifsilent
 
+[UninstallRun]
+; The kill switch's firewall rule (persistent WFP filters) outlives the app and its service: without
+; them nothing would remove it, and the computer would stay offline. The uninstaller runs elevated,
+; so the command removes it itself when the service does not answer. One of the two launchers exists.
+Filename: "{app}\HiddifyCore.exe"; Parameters: "admin_bgservice killswitch release"; Flags: runhidden waituntilterminated skipifdoesntexist; RunOnceId: "KillSwitchRelease"
+Filename: "{app}\HiddifyCli.exe"; Parameters: "admin_bgservice killswitch release"; Flags: runhidden waituntilterminated skipifdoesntexist; RunOnceId: "KillSwitchReleaseCli"
+
 [UninstallDelete]
 Type: filesandordirs; Name: "{userappdata}\Hiddify"
 
