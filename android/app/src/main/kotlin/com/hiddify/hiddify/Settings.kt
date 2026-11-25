@@ -67,6 +67,10 @@ object Settings {
         get() = preferences.getString(SettingsKey.SERVICE_MODE, ServiceMode.VPN)!!
         set(value) = preferences.edit().putString(SettingsKey.SERVICE_MODE, value).apply()
 
+    /** The kill switch (ConfigOptions.killSwitch): only holding the app's connect button stops the VPN. */
+    val killSwitch: Boolean
+        get() = preferences.getBoolean(SettingsKey.KILL_SWITCH, false)
+
     var configOptions: String
         get() = preferences.getString(SettingsKey.CONFIG_OPTIONS, "")!!
         set(value) = preferences.edit().putString(SettingsKey.CONFIG_OPTIONS, value).apply()

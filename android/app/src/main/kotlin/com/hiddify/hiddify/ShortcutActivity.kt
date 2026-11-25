@@ -12,6 +12,7 @@ import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.hiddify.hiddify.bg.BoxService
+import com.hiddify.hiddify.bg.KillSwitch
 import com.hiddify.hiddify.bg.ServiceConnection
 import com.hiddify.hiddify.constant.ServiceMode
 import com.hiddify.hiddify.constant.Status
@@ -24,6 +25,12 @@ class ShortcutActivity : Activity(), ServiceConnection.Callback {
     override fun onCreate(savedInstanceState: Bundle?) {
         Application.initialize(this)
         super.onCreate(savedInstanceState)
+        if (intent.action == ACTION_STOP) {
+            // the notification's Stop
+            if (KillSwitch.on) startActivity(KillSwitch.openAppIntent(this)) else BoxService.stop()
+            finish()
+            return
+        }
         if (intent.action == Intent.ACTION_CREATE_SHORTCUT) {
             setResult(
                 RESULT_OK, ShortcutManagerCompat.createShortcutResultIntent(
@@ -57,7 +64,8 @@ class ShortcutActivity : Activity(), ServiceConnection.Callback {
 
     override fun onServiceStatusChanged(status: Status) {
         when (status) {
-            Status.Started -> BoxService.stop()
+            // with the kill switch on, the shortcut and the widget open the app, where holding the button stops
+            Status.Started -> if (KillSwitch.on) startActivity(KillSwitch.openAppIntent(this)) else BoxService.stop()
             Status.Stopped -> {
                 if (intent.action == HomeWidget.ACTION_TOGGLE && needsApp()) {
                     // the app asks for what is missing, then connects
@@ -85,4 +93,8 @@ class ShortcutActivity : Activity(), ServiceConnection.Callback {
         super.onDestroy()
     }
 
+    companion object {
+        /** The notification's Stop: stops the VPN, or opens the app with the kill switch on. */
+        const val ACTION_STOP = "com.hiddify.app.NOTIFICATION_STOP"
+    }
 }
