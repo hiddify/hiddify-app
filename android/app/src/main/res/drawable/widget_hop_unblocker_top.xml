@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the chain hop's row on the proxy card, on its chain's tint -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#24F07A2B" />
+    <corners android:topLeftRadius="16dp" android:topRightRadius="16dp" />
+</shape>

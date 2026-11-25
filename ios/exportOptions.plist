@@ -14,6 +14,8 @@
 		<string>dist.apple.apple.hiddify.com</string>
 		<key>apple.hiddify.com.HiddifyPacketTunnel</key>
 		<string>dist.apple.apple.hiddify.com.hiddifypackettunnel</string>
+		<key>apple.hiddify.com.HiddifyWidget</key>
+		<string>dist.apple.apple.hiddify.com.hiddifywidget</string>
 	</dict>
 	<key>signingCertificate</key>
 	<string>Apple Distribution</string>

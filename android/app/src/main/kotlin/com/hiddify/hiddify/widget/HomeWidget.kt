@@ -1,0 +1,454 @@
+package com.hiddify.hiddify.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.graphics.Typeface
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
+import android.util.SizeF
+import android.view.View
+import android.widget.RemoteViews
+import com.hiddify.hiddify.MainActivity
+import com.hiddify.hiddify.R
+import com.hiddify.hiddify.ShortcutActivity
+import com.hiddify.hiddify.constant.Status
+import org.json.JSONObject
+
+/**
+ * The home screen widget. It shows what the app last told it ([HomeWidget.saveSnapshot]), and the
+ * VPN service's own status when that changed later ([HomeWidget.onServiceStatus]), so it stays
+ * right while no app UI runs. It never wakes itself: no update period, no polling, no work while
+ * nothing changes.
+ */
+class HiddifyWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        HomeWidget.update(context, manager, ids)
+    }
+
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        // From Android 12 the launcher picks the layout for each size itself; before, a resize does.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) HomeWidget.update(context, manager, intArrayOf(id))
+    }
+}
+
+/**
+ * The layouts, from a 2x1 bar to 4x3 and up; each larger one shows more. Each has a Persian copy
+ * in the app's Persian font (tool/gen_widget_fa_layouts.py).
+ */
+internal enum class WidgetSize(val layout: Int, val layoutFa: Int) {
+    Tiny(R.layout.widget_tiny, R.layout.widget_tiny_fa),
+    Small(R.layout.widget_small, R.layout.widget_small_fa),
+    Medium(R.layout.widget_medium, R.layout.widget_medium_fa),
+    Large(R.layout.widget_large, R.layout.widget_large_fa),
+    LargeTall(R.layout.widget_large_tall, R.layout.widget_large_tall_fa),
+}
+
+/** What the widget shows: the app's snapshot (lib/features/home_widget/home_widget_sync.dart). */
+internal class WidgetState(private val json: JSONObject, val status: String, val statusText: String, val ping: Int?) {
+    val profile: String? = json.text("profile")
+    val proxy: String? = json.text("proxy")
+    /** The proxy shown is the one of the last connection: the core is not running now. */
+    val proxyStale: Boolean = json.optBoolean("proxyStale")
+    val group: String? = json.text("group")
+    val type: String? = json.text("type")
+    val flag: String? = json.text("flag")
+    val insecure: Boolean = json.optBoolean("insecure")
+    val usage: Double? = if (json.has("usage")) json.optDouble("usage") else null
+    val usageText: String? = json.text("usageText")
+    val remainText: String? = json.text("remainText")
+    val subWarn: Boolean = json.optBoolean("subWarn")
+    val rtl: Boolean = json.optBoolean("rtl")
+    /** The app shows Persian in Shabnam: the widget does too. */
+    val fa: Boolean = json.optBoolean("fa")
+    /** The chain hop: "extra" or "unblocker", null when off; its name and mode, and its state. */
+    val chain: String? = json.text("chain")
+    val chainText: String? = json.text("chainText")
+    val chainState: String = json.optString("chainState", "off")
+    val chainName: String? = json.text("chainName")
+    val chainIp: String? = json.text("chainIp")
+    val chainFlag: String? = json.text("chainFlag")
+
+    val running get() = status == "on" || status == "waiting" || status == "error"
+    val busy get() = status == "connecting" || status == "disconnecting"
+
+    fun label(context: Context, key: String): String =
+        json.optJSONObject("l")?.text(key) ?: context.getString(defaultLabels[key] ?: R.string.widget_off)
+
+    companion object {
+        private val defaultLabels = mapOf(
+            "off" to R.string.widget_off,
+            "connecting" to R.string.widget_connecting,
+            "disconnecting" to R.string.widget_disconnecting,
+            "on" to R.string.widget_on,
+            "profile" to R.string.widget_profile,
+            "proxy" to R.string.widget_proxy,
+            "connect" to R.string.widget_connect,
+            "disconnect" to R.string.widget_disconnect,
+            "timeout" to R.string.widget_timeout,
+            "insecure" to R.string.widget_insecure,
+            "addProfile" to R.string.widget_add_profile,
+            "ping" to R.string.widget_ping,
+        )
+    }
+}
+
+private fun JSONObject.text(key: String): String? = optString(key, "").takeIf { it.isNotEmpty() }
+
+object HomeWidget {
+    const val ACTION_TOGGLE = "com.hiddify.app.WIDGET_TOGGLE"
+
+    private const val PREFS = "hiddify_widget"
+    private const val KEY_SNAPSHOT = "snapshot"
+    private const val KEY_SNAPSHOT_AT = "snapshot_at"
+    private const val KEY_SERVICE = "service"
+    private const val KEY_SERVICE_AT = "service_at"
+
+    /** The url-test delay from which a ping is a timeout (ConnectionConst.maxDelay). */
+    private const val MAX_DELAY = 65000
+
+    private const val COLOR_GOOD = 0xFF2EAD4B.toInt()
+    private const val COLOR_MID = 0xFFF29D0C.toInt()
+    private const val COLOR_BAD = 0xFFE5484D.toInt()
+
+    // the Hi mark on the app's connect button (lib/features/home/widget/connection_button.dart)
+    private const val COLOR_HI_OFF = 0xFF4A4D8B.toInt()
+    private const val COLOR_HI_BUSY = 0xFF455FE9.toInt()
+    private const val COLOR_HI_ON = 0xFF44A334.toInt()
+    private const val COLOR_HI_DEGRADED = 0xFFE3A63A.toInt()
+    private const val COLOR_HI_ERROR = 0xFFE53935.toInt()
+
+    // the chain hop (ChainType.colors)
+    private const val COLOR_EXTRA = 0xFF34C077.toInt()
+    private const val COLOR_UNBLOCKER = 0xFFFF8A3D.toInt()
+    private const val COLOR_CHAIN_IDLE = 0xFF8E8E99.toInt()
+    private const val COLOR_EXTRA_TEXT = 0xFF2EAD66.toInt()
+    private const val COLOR_UNBLOCKER_TEXT = 0xFFF07A2B.toInt()
+
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /**
+     * Stores the app's new snapshot and redraws the widgets. While the core does not run the app
+     * sends no proxy; the last one is kept, marked, so the widget still says which proxy the next
+     * connection uses, as long as the profile is the same.
+     */
+    fun saveSnapshot(context: Context, snapshot: String) {
+        val prefs = prefs(context)
+        var stored = snapshot
+        runCatching {
+            val next = JSONObject(snapshot)
+            val last = prefs.getString(KEY_SNAPSHOT, null)?.let(::JSONObject)
+            if (!next.has("proxy") && last != null && last.has("proxy") && last.optString("profile") == next.optString("profile")) {
+                for (key in listOf("proxy", "group", "type", "flag", "insecure")) {
+                    if (last.has(key)) next.put(key, last.get(key))
+                }
+                next.put("proxyStale", true)
+                stored = next.toString()
+            }
+        }
+        prefs.edit().putString(KEY_SNAPSHOT, stored).putLong(KEY_SNAPSHOT_AT, System.currentTimeMillis()).apply()
+        refresh(context)
+    }
+
+    /** The VPN service's status, which the widget follows also while no app UI runs. */
+    fun onServiceStatus(context: Context, status: Status) {
+        val prefs = prefs(context)
+        if (prefs.getString(KEY_SERVICE, null) == status.name) return
+        prefs.edit().putString(KEY_SERVICE, status.name).putLong(KEY_SERVICE_AT, System.currentTimeMillis()).apply()
+        refresh(context)
+    }
+
+    /** Redraws the widgets on the home screen; nothing when there are none. */
+    fun refresh(context: Context) {
+        val manager = AppWidgetManager.getInstance(context) ?: return
+        val ids = runCatching {
+            manager.getAppWidgetIds(ComponentName(context, HiddifyWidgetProvider::class.java))
+        }.getOrNull()
+        if (ids == null || ids.isEmpty()) return
+        update(context, manager, ids)
+    }
+
+    internal fun update(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        val state = load(context)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // the launcher shows the largest of these that fits, and switches on resize by itself
+            val views = RemoteViews(
+                mapOf(
+                    SizeF(110f, 40f) to build(context, state, WidgetSize.Tiny),
+                    SizeF(110f, 110f) to build(context, state, WidgetSize.Small),
+                    SizeF(250f, 110f) to build(context, state, WidgetSize.Medium),
+                    SizeF(250f, 250f) to build(context, state, WidgetSize.Large),
+                    SizeF(250f, 330f) to build(context, state, WidgetSize.LargeTall),
+                )
+            )
+            for (id in ids) manager.updateAppWidget(id, views)
+        } else {
+            for (id in ids) manager.updateAppWidget(id, build(context, state, sizeOf(manager.getAppWidgetOptions(id))))
+        }
+    }
+
+    private fun sizeOf(options: Bundle?): WidgetSize {
+        val width = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
+        val height = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
+        return when {
+            width == 0 || height == 0 -> WidgetSize.Medium
+            height < 110 -> WidgetSize.Tiny
+            width < 250 -> WidgetSize.Small
+            height < 250 -> WidgetSize.Medium
+            height < 330 -> WidgetSize.Large
+            else -> WidgetSize.LargeTall
+        }
+    }
+
+    /**
+     * The app's snapshot, with the service's status when that changed after it: the app may not
+     * run (the service started from the quick settings tile, or stopped from its notification).
+     */
+    internal fun load(context: Context): WidgetState {
+        val prefs = prefs(context)
+        val json = prefs.getString(KEY_SNAPSHOT, null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
+        var status = json.optString("status", "off")
+        var ping: Int? = if (json.has("ping")) json.optInt("ping") else null
+        var statusText = json.text("statusText")
+        val service = prefs.getString(KEY_SERVICE, null)?.let { name -> Status.values().firstOrNull { it.name == name } }
+        if (service != null && prefs.getLong(KEY_SERVICE_AT, 0) > prefs.getLong(KEY_SNAPSHOT_AT, 0)) {
+            val fromService = when (service) {
+                Status.Started -> "on"
+                Status.Starting -> "connecting"
+                Status.Stopping -> "disconnecting"
+                Status.Stopped -> "off"
+            }
+            if (phase(fromService) != phase(status)) {
+                status = fromService
+                ping = null
+                statusText = null
+            }
+        }
+        val state = WidgetState(json, status, statusText ?: "", ping)
+        return if (statusText != null) state else WidgetState(json, status, state.label(context, status), ping)
+    }
+
+    /** 0 stopped, 1 starting, 2 running, 3 stopping. */
+    private fun phase(status: String) = when (status) {
+        "off" -> 0
+        "connecting" -> 1
+        "disconnecting" -> 3
+        else -> 2
+    }
+
+    /**
+     * One layout filled in. The layouts follow the app's home page: the profile on top, the Hi
+     * button in the middle (a tap connects or disconnects), the state and the ping under it, and
+     * the active proxy at the bottom. Views a layout does not have are skipped by RemoteViews.
+     */
+    internal fun build(context: Context, s: WidgetState, size: WidgetSize): RemoteViews {
+        val v = RemoteViews(context.packageName, if (s.fa) size.layoutFa else size.layout)
+        val root = android.R.id.background
+        if (s.rtl) v.setInt(root, "setLayoutDirection", View.LAYOUT_DIRECTION_RTL)
+
+        // the Hi button, its mark in the state's color as on the app's connect button
+        v.setInt(
+            R.id.widget_hi,
+            "setColorFilter",
+            when {
+                s.status == "on" && (s.ping ?: 0) >= MAX_DELAY -> COLOR_HI_DEGRADED
+                s.status == "on" -> COLOR_HI_ON
+                s.status == "error" -> COLOR_HI_ERROR
+                s.status == "waiting" -> COLOR_HI_DEGRADED
+                s.busy -> COLOR_HI_BUSY
+                else -> COLOR_HI_OFF
+            }
+        )
+        v.setTextViewText(R.id.widget_status, s.statusText)
+        val actionText = s.label(context, if (s.running || s.busy) "disconnect" else "connect")
+        v.setContentDescription(R.id.widget_hi_tap, "$actionText · ${s.statusText}")
+
+        // the chain hop, as the badge on the app's button: extra security a shield in green, the
+        // unblocker a door in orange; red when it failed, grey while it waits
+        if (s.chain == null) {
+            v.setViewVisibility(R.id.widget_chain, View.GONE)
+        } else {
+            val unblocker = s.chain == "unblocker"
+            val glyph = when {
+                unblocker && (s.chainState == "on" || s.chainState == "connecting") -> R.drawable.widget_chain_door_open
+                unblocker -> R.drawable.widget_chain_door
+                s.chainState == "on" -> R.drawable.widget_chain_shield_ok
+                s.chainState == "failed" -> R.drawable.widget_chain_shield_bad
+                else -> R.drawable.widget_chain_shield
+            }
+            val color = when (s.chainState) {
+                "failed" -> COLOR_BAD
+                "waiting", "off" -> COLOR_CHAIN_IDLE
+                else -> if (unblocker) COLOR_UNBLOCKER else COLOR_EXTRA
+            }
+            v.setViewVisibility(R.id.widget_chain, View.VISIBLE)
+            v.setImageViewResource(R.id.widget_chain_icon, glyph)
+            v.setInt(R.id.widget_chain_icon, "setColorFilter", color)
+            v.setContentDescription(R.id.widget_chain, s.chainText)
+
+            // the hop's row on the proxy card, as in the app: the unblocker above the server (the
+            // server dials through it), extra security below (it dials through the server). The 4x2
+            // shows it small, without the line over the server's name; the short 4x4 has no room and
+            // names the hop over the server.
+            val tint = when (s.chainState) {
+                "failed" -> COLOR_BAD
+                "waiting", "off" -> COLOR_CHAIN_IDLE
+                else -> if (unblocker) COLOR_UNBLOCKER_TEXT else COLOR_EXTRA_TEXT
+            }
+            val kind = when (s.chainState) {
+                "failed" -> "failed"
+                "waiting", "off" -> "idle"
+                else -> if (unblocker) "unblocker" else "extra"
+            }
+            if (size == WidgetSize.LargeTall || size == WidgetSize.Medium) {
+                if (size == WidgetSize.Medium) v.setViewVisibility(R.id.widget_proxy_detail, View.GONE)
+                val top = unblocker
+                val row = if (top) R.id.widget_hop_t else R.id.widget_hop_b
+                v.setViewVisibility(row, View.VISIBLE)
+                v.setInt(row, "setBackgroundResource", hopBackground(kind, top))
+                val flag = if (top) R.id.widget_hop_flag_t else R.id.widget_hop_flag_b
+                v.setTextViewText(flag, s.chainFlag ?: "")
+                val ip = if (top) R.id.widget_hop_ip_t else R.id.widget_hop_ip_b
+                // the 4x2 has room for the flag and the name; the IP waits for the 4x4
+                v.setTextViewText(ip, if (size == WidgetSize.Medium) "" else s.chainIp ?: "")
+                v.setTextColor(ip, tint)
+                val chip = if (top) R.id.widget_hop_chip_t else R.id.widget_hop_chip_b
+                v.setInt(chip, "setBackgroundResource", hopChip(kind))
+                val icon = if (top) R.id.widget_hop_icon_t else R.id.widget_hop_icon_b
+                v.setImageViewResource(icon, glyph)
+                v.setInt(icon, "setColorFilter", tint)
+                val name = if (top) R.id.widget_hop_name_t else R.id.widget_hop_name_b
+                v.setTextViewText(name, s.chainName ?: "")
+                v.setTextColor(name, tint)
+                v.setContentDescription(row, listOfNotNull(s.chainName, s.chainIp).joinToString(" "))
+            } else if (size == WidgetSize.Large) {
+                v.setTextViewText(R.id.widget_proxy_detail, s.chainName ?: s.label(context, "proxy"))
+                v.setTextColor(R.id.widget_proxy_detail, tint)
+            }
+        }
+
+        // ping
+        val ping = s.ping?.takeIf { s.running && it > 0 }
+        if (ping == null) {
+            v.setViewVisibility(R.id.widget_ping_chip, View.GONE)
+        } else {
+            val timeout = ping >= MAX_DELAY
+            val color = when {
+                timeout || ping >= 1500 -> COLOR_BAD
+                ping >= 800 -> COLOR_MID
+                else -> COLOR_GOOD
+            }
+            v.setViewVisibility(R.id.widget_ping_chip, View.VISIBLE)
+            v.setTextViewText(R.id.widget_ping, if (timeout) s.label(context, "timeout") else pingText(ping))
+            v.setInt(R.id.widget_ping_icon, "setColorFilter", color)
+            v.setContentDescription(R.id.widget_ping_chip, "${s.label(context, "ping")} ${if (timeout) s.label(context, "timeout") else "$ping ms"}")
+            // the 2x2 has no room for both: its green mark already says connected
+            if (size == WidgetSize.Small) v.setViewVisibility(R.id.widget_status, View.GONE)
+        }
+
+        // profile
+        v.setTextViewText(R.id.widget_profile_name, s.profile ?: s.label(context, "addProfile"))
+        v.setViewVisibility(R.id.widget_profile_add, if (s.profile == null) View.VISIBLE else View.GONE)
+        v.setContentDescription(R.id.widget_profile_card, "${s.label(context, "profile")}: ${s.profile ?: s.label(context, "addProfile")}")
+        if (s.profile != null && s.usageText != null) {
+            v.setViewVisibility(R.id.widget_sub, View.VISIBLE)
+            val usage = s.usage
+            v.setViewVisibility(R.id.widget_usage, if (usage != null && !s.subWarn) View.VISIBLE else View.GONE)
+            v.setViewVisibility(R.id.widget_usage_warn, if (usage != null && s.subWarn) View.VISIBLE else View.GONE)
+            val progress = ((usage ?: 0.0) * 1000).toInt().coerceIn(0, 1000)
+            v.setProgressBar(if (s.subWarn) R.id.widget_usage_warn else R.id.widget_usage, 1000, progress, false)
+            v.setTextViewText(R.id.widget_usage_text, s.usageText)
+            v.setTextViewText(R.id.widget_remain_text, s.remainText ?: "")
+            // the 4x2's card has room for the use alone
+            if (size == WidgetSize.Medium && s.usage != null) v.setViewVisibility(R.id.widget_remain_text, View.GONE)
+            // the layout's own color follows the night mode; only one that reads on both is set here
+            if (s.subWarn) v.setTextColor(R.id.widget_remain_text, COLOR_BAD)
+        } else {
+            v.setViewVisibility(R.id.widget_sub, View.GONE)
+        }
+
+        // proxy
+        val proxyName = s.proxy ?: "—"
+        if (size == WidgetSize.Tiny || size == WidgetSize.Small) {
+            // one line under the state: the proxy, else the profile on the bar
+            v.setTextViewText(
+                R.id.widget_proxy_name,
+                listOfNotNull(s.flag, s.proxy ?: if (size == WidgetSize.Tiny) s.profile else null).joinToString(" ")
+            )
+        } else {
+            v.setTextViewText(R.id.widget_proxy_name, proxyName)
+            // the medium card names what it is; the large one shows the type there, as the app
+            val detail = listOfNotNull(s.type, s.group).joinToString(" · ")
+            // the 4x2 and the short 4x4 put the hop's name here, set with the chain above
+            if (s.chain == null || size == WidgetSize.LargeTall) {
+                v.setTextViewText(
+                    R.id.widget_proxy_detail,
+                    if ((size == WidgetSize.Large || size == WidgetSize.LargeTall) && detail.isNotEmpty()) detail else s.label(context, "proxy")
+                )
+            }
+        }
+        // the last connection's proxy, faded while the core does not run
+        if (s.proxyStale || s.proxy == null) v.setFloat(R.id.widget_proxy_name, "setAlpha", 0.55f)
+        v.setViewVisibility(R.id.widget_proxy_flag, if (s.flag != null) View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.widget_proxy_globe, if (s.flag != null) View.GONE else View.VISIBLE)
+        v.setTextViewText(R.id.widget_proxy_flag, s.flag ?: "")
+        v.setViewVisibility(R.id.widget_insecure, if (s.insecure && (size == WidgetSize.Large || size == WidgetSize.LargeTall)) View.VISIBLE else View.GONE)
+        v.setTextViewText(R.id.widget_insecure, s.label(context, "insecure"))
+        v.setContentDescription(R.id.widget_proxy_card, "${s.label(context, "proxy")}: $proxyName")
+
+        // taps: the Hi button connects or disconnects, the profile and the proxy open their lists
+        v.setOnClickPendingIntent(root, link(context, "home", 1))
+        v.setOnClickPendingIntent(R.id.widget_hi_tap, if (s.profile == null) link(context, "add", 2) else toggleIntent(context))
+        v.setOnClickPendingIntent(R.id.widget_profile_card, link(context, if (s.profile == null) "add" else "profiles", 3))
+        v.setOnClickPendingIntent(R.id.widget_proxy_card, link(context, "proxies", 4))
+        return v
+    }
+
+    private fun hopBackground(kind: String, top: Boolean) = when (kind) {
+        "extra" -> if (top) R.drawable.widget_hop_extra_top else R.drawable.widget_hop_extra_bottom
+        "unblocker" -> if (top) R.drawable.widget_hop_unblocker_top else R.drawable.widget_hop_unblocker_bottom
+        "failed" -> if (top) R.drawable.widget_hop_failed_top else R.drawable.widget_hop_failed_bottom
+        else -> if (top) R.drawable.widget_hop_idle_top else R.drawable.widget_hop_idle_bottom
+    }
+
+    private fun hopChip(kind: String) = when (kind) {
+        "extra" -> R.drawable.widget_hop_extra_chip
+        "unblocker" -> R.drawable.widget_hop_unblocker_chip
+        "failed" -> R.drawable.widget_hop_failed_chip
+        else -> R.drawable.widget_hop_idle_chip
+    }
+
+    /** "86 ms", the number bold and the unit smaller, as the app's pill. */
+    private fun pingText(ping: Int): CharSequence {
+        val number = ping.toString()
+        return SpannableString("$number ms").apply {
+            setSpan(StyleSpan(Typeface.BOLD), 0, number.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(RelativeSizeSpan(0.85f), number.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
+    /** Opens the app at `hiddify://widget/<action>` (lib/features/home_widget/home_widget_links.dart). */
+    private fun link(context: Context, action: String, requestCode: Int): PendingIntent = PendingIntent.getActivity(
+        context,
+        requestCode,
+        Intent(Intent.ACTION_VIEW, Uri.parse("hiddify://widget/$action"), context, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    /** Starts or stops the VPN without opening the app, as the quick settings tile does. */
+    private fun toggleIntent(context: Context): PendingIntent = PendingIntent.getActivity(
+        context,
+        10,
+        Intent(context, ShortcutActivity::class.java).setAction(ACTION_TOGGLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+}
