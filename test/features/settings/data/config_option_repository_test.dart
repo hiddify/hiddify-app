@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
+import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 
 void main() {
@@ -45,6 +46,50 @@ void main() {
       final merged = merge(own(chain: 'extra_security'), {'connection-test-url': 'https://example.com'});
       expect(merged['remote-dns-address'], 'udp://9.9.9.9');
       expect(merged['connection-test-url'], 'https://example.com');
+    });
+  });
+
+  group('ConfigOptionRepository.withKillSwitch', () {
+    Map<String, dynamic> options({bool router = false}) => {
+      'enable-tun': false,
+      'router-mode': router,
+      'set-system-proxy': true,
+      'strict-route': false,
+      'region': 'ir',
+      'route-rule': {
+        'rules': [
+          {'name': BuiltinRule.bypassLan.key, 'enabled': true, 'outbound': 'direct'},
+          {'name': BuiltinRule.bypassRegion.key, 'enabled': true, 'outbound': 'direct'},
+          {'name': 'mine', 'enabled': true, 'outbound': 'proxy'},
+        ],
+      },
+    };
+
+    test('VPN mode, strict routes, no region bypass', () {
+      final out = ConfigOptionRepository.withKillSwitch(options());
+      expect(out['enable-tun'], true);
+      expect(out['set-system-proxy'], false);
+      expect(out['strict-route'], true);
+      expect(out['region'], 'other');
+      final names = [for (final rule in (out['route-rule'] as Map)['rules'] as List) (rule as Map)['name']];
+      expect(names, [BuiltinRule.bypassLan.key, 'mine']);
+    });
+
+    test('router mode stays a VPN for the network', () {
+      final out = ConfigOptionRepository.withKillSwitch(options(router: true));
+      expect(out['router-mode'], true);
+      expect(out['enable-tun'], true);
+    });
+
+    test('a profile that asks for the system proxy or a region does not undo it', () {
+      final merged = ProfileParser.applyProfileOverride(
+        ConfigOptionRepository.withKillSwitch(options()),
+        jsonEncode({'set-system-proxy': true, 'enable-tun': false, 'region': 'ru'}),
+      );
+      final out = ConfigOptionRepository.withKillSwitch(merged);
+      expect(out['enable-tun'], true);
+      expect(out['set-system-proxy'], false);
+      expect(out['region'], 'other');
     });
   });
 }

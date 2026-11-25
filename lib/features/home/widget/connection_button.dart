@@ -6,6 +6,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
@@ -23,6 +24,7 @@ import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/model/connection_health.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/stats/notifier/stats_notifier.dart';
 import 'package:hiddify/gen/assets.gen.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -63,11 +65,20 @@ class ConnectionButton extends HookConsumerWidget {
     // What a tap does follows the core alone, and the core can be stopped whatever it is doing: a
     // tunnel that is up, a start in progress, and a hot reload all turn off at once, and the core
     // cancels what it was busy with.
-    final onTap = switch (status) {
-      AsyncData(value: Disconnected()) || AsyncError() => () => _connect(ref),
+    final stop = switch (status) {
       AsyncData(value: Connected() || Waiting() || NoAvailableProxies() || Connecting() || HotReloading()) =>
         () => ref.read(connectionNotifierProvider.notifier).toggleConnection(),
       _ => null,
+    };
+    // With the kill switch on, a tap does not stop the connection: only holding the button until
+    // its ring fills does, so a stray tap never sends the traffic out unprotected.
+    final killSwitch = ref.watch(ConfigOptions.killSwitch);
+    final holdToStop = killSwitch && stop != null;
+    final onTap = switch (status) {
+      AsyncData(value: Disconnected()) || AsyncError() => () => _connect(ref),
+      _ when holdToStop =>
+        () => ref.read(inAppNotificationControllerProvider).showInfoToast(t.pages.settings.inbound.killSwitch.stopHint),
+      _ => stop,
     };
 
     final failure = switch (status) {
@@ -96,6 +107,7 @@ class ConnectionButton extends HookConsumerWidget {
     final button = _ConnectionButton(
       look: look,
       onTap: onTap,
+      onHold: holdToStop ? stop : null,
       onErrorDetails: failure == null
           ? null
           : () => ref.read(dialogNotifierProvider.notifier).showCustomAlertFromErr(failure.present(t)),
@@ -117,7 +129,11 @@ class ConnectionButton extends HookConsumerWidget {
         _Look.disconnecting => t.connection.disconnecting,
         _Look.failed => t.connection.failed,
       },
-      hint: look == _Look.failed ? t.connection.tapToRetry : null,
+      hint: switch (look) {
+        _Look.failed => t.connection.tapToRetry,
+        _ when holdToStop => t.pages.settings.inbound.killSwitch.holdToStop,
+        _ => null,
+      },
       searching: hopPending,
       // the chain hop, while the core runs with the chain on
       hop: {_Look.connected, _Look.noProxies, _Look.waiting}.contains(look)
@@ -216,6 +232,7 @@ class _ConnectionButton extends HookWidget {
   const _ConnectionButton({
     required this.look,
     required this.onTap,
+    required this.onHold,
     required this.onErrorDetails,
     required this.errorDetailsLabel,
     required this.download,
@@ -234,6 +251,13 @@ class _ConnectionButton extends HookWidget {
 
   final _Look look;
   final VoidCallback? onTap;
+
+  /// Called once the button has been held until its ring fills; null where holding does nothing.
+  /// The kill switch stops the connection this way only.
+  final VoidCallback? onHold;
+
+  /// How long the button is held to call [onHold].
+  static const _holdFor = Duration(milliseconds: 1500);
 
   /// Shows what went wrong; null when nothing did.
   final VoidCallback? onErrorDetails;
@@ -307,6 +331,24 @@ class _ConnectionButton extends HookWidget {
     double now() => clock.elapsedMicroseconds / 1e6;
     // keyboard / TV remote focus: a ring round the button, so the face and its logo stay visible
     final focused = useState(false);
+    // how far the hold to stop has come: fills while the button is pressed, drains when let go
+    final hold = useAnimationController(duration: _holdFor, reverseDuration: _holdFor ~/ 4);
+    final onHoldNow = useRef(onHold)..value = onHold;
+    useEffect(() {
+      void done(AnimationStatus status) {
+        if (status != AnimationStatus.completed) return;
+        hold.value = 0;
+        onHoldNow.value?.call();
+      }
+
+      hold.addStatusListener(done);
+      return () => hold.removeStatusListener(done);
+    }, [hold]);
+    // nothing to hold for any more (the connection went down): the ring empties at once
+    useEffect(() {
+      if (onHold == null) hold.value = 0;
+      return null;
+    }, [onHold == null]);
 
     // when the look last changed, and from what
     final eclipseLook = _eclipseLook;
@@ -401,6 +443,7 @@ class _ConnectionButton extends HookWidget {
         Semantics(
           button: true,
           enabled: onTap != null,
+          onLongPress: onHold,
           label: label,
           hint: hint,
           // drawn at full size, then scaled as a whole (light and badges too) to fit short screens
@@ -469,21 +512,44 @@ class _ConnectionButton extends HookWidget {
                         ),
                       ),
                       // the ink only tints the face a little: a solid hover or focus color would hide the logo
-                      Material(
-                        key: const ValueKey("home_connection_button"),
-                        shape: const CircleBorder(),
-                        color: Colors.transparent,
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: onTap,
-                          onFocusChange: (value) => focused.value = value,
-                          focusColor: Colors.transparent,
-                          hoverColor: Colors.black.withValues(alpha: .05),
-                          highlightColor: Colors.black.withValues(alpha: .06),
-                          splashColor: Colors.black.withValues(alpha: .08),
-                          child: useImage ? Padding(padding: const EdgeInsets.all(36), child: image.image()) : null,
+                      Listener(
+                        onPointerDown: onHold == null ? null : (_) => hold.forward(),
+                        onPointerUp: onHold == null ? null : (_) => hold.reverse(),
+                        onPointerCancel: onHold == null ? null : (_) => hold.reverse(),
+                        child: Material(
+                          key: const ValueKey("home_connection_button"),
+                          shape: const CircleBorder(),
+                          color: Colors.transparent,
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: onTap,
+                            // a hold is not also a tap when it is let go
+                            onLongPress: onHold == null ? null : () {},
+                            onFocusChange: (value) => focused.value = value,
+                            focusColor: Colors.transparent,
+                            hoverColor: Colors.black.withValues(alpha: .05),
+                            highlightColor: Colors.black.withValues(alpha: .06),
+                            splashColor: Colors.black.withValues(alpha: .08),
+                            child: useImage ? Padding(padding: const EdgeInsets.all(36), child: image.image()) : null,
+                          ),
                         ),
                       ),
+                      // the hold to stop: the face fills from below and a ring closes round it
+                      if (onHold != null)
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: RepaintBoundary(
+                              child: AnimatedBuilder(
+                                animation: hold,
+                                builder: (context, _) => hold.value == 0
+                                    ? const SizedBox.shrink()
+                                    : CustomPaint(
+                                        painter: _HoldPainter(progress: hold.value, color: theme.colorScheme.error),
+                                      ),
+                              ),
+                            ),
+                          ),
+                        ),
                       Positioned.fill(
                         child: IgnorePointer(
                           child: AnimatedOpacity(
@@ -551,6 +617,43 @@ class _ConnectionButton extends HookWidget {
       ],
     );
   }
+}
+
+/// The hold to stop at [progress], 0 to 1: the face filling from below in [color], and a ring
+/// closing round the button clockwise from the top.
+class _HoldPainter extends CustomPainter {
+  const _HoldPainter({required this.progress, required this.color});
+  final double progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2;
+    final face = Rect.fromCircle(center: center, radius: radius);
+    canvas
+      ..save()
+      ..clipPath(Path()..addOval(face))
+      ..drawRect(
+        Rect.fromLTRB(face.left, face.bottom - face.height * progress, face.right, face.bottom),
+        Paint()..color = color.withValues(alpha: .35),
+      )
+      ..restore()
+      ..drawArc(
+        Rect.fromCircle(center: center, radius: radius + 8),
+        -math.pi / 2,
+        2 * math.pi * progress,
+        false,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 6
+          ..strokeCap = StrokeCap.round,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_HoldPainter old) => old.progress != progress || old.color != color;
 }
 
 /// The light's own clock and the traffic it shows, which go on only while the light moves.

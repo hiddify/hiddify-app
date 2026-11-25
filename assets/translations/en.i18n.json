@@ -848,7 +848,14 @@
         "lanGroup": "Local network sharing",
         "lanSharingPort": "Sharing port",
         "otherPorts": "Other ports",
-        "closedInVpnLocal": "closed in VPN mode"
+        "closedInVpnLocal": "closed in VPN mode",
+        "killSwitch": {
+          "title": "Kill switch and no leak",
+          "subtitle": "VPN mode with strict routes and no region bypass. Hold the connect button to stop.",
+          "modeLocked": "The kill switch keeps VPN mode on",
+          "stopHint": "The kill switch is on. Hold the button to stop, or turn the kill switch off in quick settings.",
+          "holdToStop": "Hold to stop"
+        }
       },
       "tlsTricks": {
         "title": "TLS tricks",

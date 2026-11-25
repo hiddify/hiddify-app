@@ -155,6 +155,12 @@ abstract class ConfigOptions {
 
   static final strictRoute = PreferencesNotifier.create<bool, bool>("strict-route", true);
 
+  /// Kill switch and no leak: VPN mode with strict routes and no region bypass, whatever the
+  /// other settings and the profile say, and the home button stops the connection only when held
+  /// (see [ConfigOptionRepository.withKillSwitch]). Not in [preferences]: an imported settings file
+  /// never turns it on or off.
+  static final killSwitch = PreferencesNotifier.create<bool, bool>("kill-switch", false);
+
   static final connectionTestUrl = PreferencesNotifier.create<String, String>(
     "connection-test-url",
     "http://captive.apple.com/hotspot-detect.html",
@@ -600,6 +606,13 @@ abstract class ConfigOptions {
     //   _ => <SingboxRule>[],
     // };
 
+    final options = _singboxConfigOptions(ref);
+    return ref.watch(killSwitch)
+        ? SingboxConfigOption.fromJson(ConfigOptionRepository.withKillSwitch(options.toJson()))
+        : options;
+  });
+
+  static SingboxConfigOption _singboxConfigOptions(Ref ref) {
     final mode = ref.watch(serviceMode);
     final level = ref.watch(logLevel);
     // a trace session's end goes with trace only: the session starts before the level changes and
@@ -703,15 +716,22 @@ abstract class ConfigOptions {
       ),
       routeRule: RouteRule(rules: ref.watch(rulesNotifierProvider)).toProto3Json()! as Map<String, dynamic>,
     );
-  });
+  }
 }
 
 class ConfigOptionRepository with ExceptionHandler, InfraLogger {
-  ConfigOptionRepository({required this.preferences, required SingboxConfigOption Function() getConfigOptions})
-    : _getConfigOptions = getConfigOptions;
+  ConfigOptionRepository({
+    required this.preferences,
+    required SingboxConfigOption Function() getConfigOptions,
+    bool Function() killSwitch = _off,
+  }) : _getConfigOptions = getConfigOptions,
+       _killSwitch = killSwitch;
 
   final SharedPreferences preferences;
   final SingboxConfigOption Function() _getConfigOptions;
+  final bool Function() _killSwitch;
+
+  static bool _off() => false;
 
   Either<ConfigOptionFailure, SingboxConfigOption> fullOptions() =>
       Either.tryCatch(() => _getConfigOptions(), ConfigOptionFailure.unexpected);
@@ -722,10 +742,38 @@ class ConfigOptionRepository with ExceptionHandler, InfraLogger {
       Either.tryCatch(() => _getConfigOptions(), ConfigOptionFailure.unexpected).flatMap(
         (options) => Either.tryCatch(() {
           final own = options.toJson();
-          final merged = ProfileParser.applyProfileOverride(options.toJson(), profileOverride);
-          return SingboxConfigOption.fromJson(keepOwnDnsBehindExtraSecurity(own, merged));
+          final merged = keepOwnDnsBehindExtraSecurity(
+            own,
+            ProfileParser.applyProfileOverride(options.toJson(), profileOverride),
+          );
+          // a profile does not undo the kill switch
+          return SingboxConfigOption.fromJson(_killSwitch() ? withKillSwitch(merged) : merged);
         }, ConfigOptionFailure.unexpected),
       );
+
+  /// The kill switch on [options]: VPN mode (router mode stays, it is a VPN for the network), routes
+  /// that no app goes around, and no region bypass, by the core's region rules or the region rule
+  /// of the routing list. Without these, a proxy-mode app, a route around the TUN or a site of the
+  /// region shows the user's own network.
+  @visibleForTesting
+  static Map<String, dynamic> withKillSwitch(Map<String, dynamic> options) {
+    final rules = options['route-rule'] is Map ? (options['route-rule'] as Map)['rules'] : null;
+    return {
+      ...options,
+      'enable-tun': true,
+      'set-system-proxy': false,
+      'strict-route': true,
+      'region': Region.other.name,
+      if (rules is List)
+        'route-rule': {
+          ...(options['route-rule'] as Map).cast<String, dynamic>(),
+          'rules': [
+            for (final rule in rules)
+              if (rule is! Map || rule['name'] != BuiltinRule.bypassRegion.key) rule,
+          ],
+        },
+    };
+  }
 
   /// Behind extra security the remote DNS answers through the hop, which a profile's own resolver
   /// was never meant for. So whenever extra security is on when connecting, from the user's
