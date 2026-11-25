@@ -1022,6 +1022,103 @@
           "conduitPairingId": "Conduit pairing ID"
         }
       }
+    },
+    "leakTest": {
+      "title": "Leak test",
+      "entry": "Check for leaks",
+      "again": "Test again",
+      "hero": {
+        "running": "Checking your connection…",
+        "progress": "${done} of ${total} checks done",
+        "safe": "No leaks found",
+        "safeMsg": "Sites see your proxy, not you.",
+        "unsure": "Check one thing",
+        "unsureMsg": "A server outside your proxy shows up. See below whether it’s yours.",
+        "leak": "Your connection leaks",
+        "leakMsg": "Sites can see your own network. See below how to fix it.",
+        "unknown": "The test didn’t finish",
+        "unknownMsg": "A test server didn’t answer. Try again in a moment.",
+        "disconnected": "Connect to run the test",
+        "disconnectedMsg": "The test checks what sites can learn about you while you’re connected.",
+        "waiting": "Waiting for the connection…",
+        "localProxy": "One step before the test",
+        "localProxyMsg": "Android keeps Hiddify itself outside the VPN, so the test goes through Hiddify’s local proxy. Let it stay open while the VPN runs.",
+        "allowLocalProxy": "Open and test"
+      },
+      "route": {
+        "you": "You",
+        "proxy": "Proxy",
+        "sites": "Sites"
+      },
+      "identity": {
+        "title": "What sites see",
+        "throughProxy": "Your address through the proxy",
+        "withoutProxy": "Your own address",
+        "notFound": "Couldn’t find out",
+        "hint": "Tap an address to show it, hold to copy it.",
+        "region": "Your region",
+        "regionFrom": "From your ${sources}"
+      },
+      "kind": {
+        "proxy": "Your proxy",
+        "publicDns": "Public DNS",
+        "yours": "Your network",
+        "other": "Not your proxy",
+        "yourCountry": "Your country"
+      },
+      "source": {
+        "network": "mobile network",
+        "sim": "SIM card",
+        "timeZone": "time zone",
+        "setting": "region setting",
+        "language": "language"
+      },
+      "dns": {
+        "title": "DNS",
+        "about": "DNS turns the names of sites into addresses. Whoever answers can see every site you visit.",
+        "checking": "Checking which servers answer…",
+        "safe": "Site names are looked up through your proxy",
+        "unsure": "A DNS server outside your proxy answers",
+        "leak": "Your own network sees the sites you visit",
+        "leakCountry": "A DNS server in your country sees the sites you visit",
+        "unknown": "The DNS test server didn’t answer",
+        "servers": "Servers that answered",
+        "unsureTip": "If ${org} is your internet provider, your DNS leaks. If not, your proxy chose this server, and it doesn’t reveal you.",
+        "leakTipProxy": "In proxy mode, apps that aren’t set to use the proxy look up names themselves. VPN mode sends the DNS of every app through the proxy.",
+        "leakTipVpn": "Names are looked up outside the proxy. Set the remote DNS to a public server, such as 1.1.1.1."
+      },
+      "webrtc": {
+        "title": "WebRTC",
+        "about": "Browsers use WebRTC for calls. Any site can ask it for your address, even through a proxy.",
+        "checking": "Asking STUN servers for your address…",
+        "safe": "WebRTC shows only your proxy’s address",
+        "blocked": "No UDP gets out, so WebRTC shows no address",
+        "blockedTip": "Calls in the browser may not work while UDP is blocked.",
+        "unsure": "WebRTC shows an address that isn’t your proxy’s",
+        "leak": "WebRTC shows your own address",
+        "leakCountry": "WebRTC shows an address in your country",
+        "noAnswer": "No answer",
+        "unsureTip": "If ${org} is your internet provider, WebRTC reveals you.",
+        "leakTipProxy": "In proxy mode, UDP doesn’t go through the proxy. Use VPN mode, or turn off WebRTC in your browser.",
+        "leakTipV6": "Your IPv6 traffic goes around the proxy. Turn on IPv6 in the routing settings, or turn off IPv6 on this device.",
+        "leakTipVpn": "UDP goes around the proxy. Turn off WebRTC in your browser, or use an extension that blocks it."
+      },
+      "browser": {
+        "title": "Cookies and fingerprint",
+        "verdict": "Up to your browser, not the proxy",
+        "about": "Sites can recognize you by cookies and by the details of your browser, whatever your address. A proxy can’t change that, but your browser can.",
+        "tipPrivate": "Use a private window for sites you don’t want linked to you.",
+        "tipCookies": "Block third-party cookies and turn on tracking protection.",
+        "tipTest": "See how unique your browser looks to sites.",
+        "test": "Test your browser"
+      },
+      "action": {
+        "useVpn": "Use VPN mode",
+        "dnsSettings": "DNS settings",
+        "routingSettings": "Routing settings"
+      },
+      "copied": "Copied",
+      "privacy": "The test asks bash.ws, ip.sb and the STUN servers of Google and Cloudflare. Nothing goes to Hiddify."
     }
   },
   "components": {

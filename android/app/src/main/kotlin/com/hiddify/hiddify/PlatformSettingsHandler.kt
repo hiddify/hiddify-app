@@ -13,6 +13,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
 import android.os.Build
+import android.telephony.TelephonyManager
 import android.util.Base64
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
@@ -31,6 +32,7 @@ import com.hiddify.hiddify.utils.answerNow
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
+import java.util.TimeZone
 
 
 class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware,
@@ -57,6 +59,7 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
             InstallApk("install_apk"),
             CanInstallApks("can_install_apks"),
             CloseNativeSentry("close_native_sentry"),
+            RegionHints("region_hints"),
         }
     }
 
@@ -230,6 +233,20 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
                     options.shutdownTimeoutMillis = 0
                     Sentry.close()
                     null
+                }
+            }
+
+            // Hints at the user's country for the leak test, which never leave the device: the
+            // mobile network's and the SIM's country (no permission needed; empty without one, as
+            // on a TV) and the time zone's IANA name, which Dart does not give.
+            Trigger.RegionHints.method -> {
+                result.answerNow(call.method) {
+                    val telephony = Application.application.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+                    mapOf(
+                        "network_country" to (telephony?.networkCountryIso ?: ""),
+                        "sim_country" to (telephony?.simCountryIso ?: ""),
+                        "time_zone" to TimeZone.getDefault().id,
+                    )
                 }
             }
 

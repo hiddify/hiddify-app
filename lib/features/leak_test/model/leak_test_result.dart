@@ -1,0 +1,158 @@
+import 'package:hiddify/features/leak_test/data/region_hints.dart';
+
+/// An address with where it is and whose network it belongs to.
+class IpGeo {
+  const IpGeo({required this.ip, this.countryCode = '', this.asn = 0, this.org = ''});
+
+  final String ip;
+
+  /// Lower case, empty when unknown.
+  final String countryCode;
+
+  /// 0 when unknown.
+  final int asn;
+  final String org;
+
+  bool get isV6 => ip.contains(':');
+
+  /// The same network: the same autonomous system, or the same address.
+  bool sameNetwork(IpGeo other) => ip == other.ip || (asn != 0 && asn == other.asn);
+
+  IpGeo withGeo(IpGeo? geo) =>
+      geo == null ? this : IpGeo(ip: ip, countryCode: geo.countryCode, asn: geo.asn, org: geo.org);
+}
+
+/// What one check found.
+enum LeakVerdict {
+  /// Not run yet, or running.
+  pending,
+
+  /// Nothing leaks.
+  safe,
+
+  /// Something answers from outside the proxy's network, and whether it is the user's own
+  /// network cannot be told: the user knows.
+  unsure,
+
+  /// The user's own network shows.
+  leak,
+
+  /// The check could not run, such as a test server that did not answer.
+  unknown;
+
+  /// The worst of [verdicts], for the summary.
+  static LeakVerdict worst(Iterable<LeakVerdict> verdicts) {
+    if (verdicts.contains(pending)) return pending;
+    for (final verdict in [leak, unsure, unknown]) {
+      if (verdicts.contains(verdict)) return verdict;
+    }
+    return safe;
+  }
+}
+
+/// Why an address counts as safe or not, for its chip.
+enum AddressKind {
+  /// The proxy's own exit, or its network.
+  proxy,
+
+  /// A public DNS service, such as Cloudflare's or Google's, which tells nothing of the user.
+  publicDns,
+
+  /// The user's own network: the same network as the address seen without the proxy.
+  yours,
+
+  /// In the user's country, by the mobile network, the SIM, the time zone, the region setting or
+  /// the language, while the proxy is elsewhere.
+  yourCountry,
+
+  /// Neither the proxy's nor known to be the user's.
+  other;
+
+  LeakVerdict get verdict => switch (this) {
+    proxy || publicDns => LeakVerdict.safe,
+    yours || yourCountry => LeakVerdict.leak,
+    other => LeakVerdict.unsure,
+  };
+}
+
+class ClassifiedAddress {
+  const ClassifiedAddress(this.geo, this.kind);
+  final IpGeo geo;
+  final AddressKind kind;
+}
+
+/// The DNS servers that resolved the test's names on the device's behalf.
+class DnsLeakResult {
+  const DnsLeakResult({required this.servers});
+  final List<ClassifiedAddress> servers;
+
+  LeakVerdict get verdict =>
+      servers.isEmpty ? LeakVerdict.unknown : LeakVerdict.worst(servers.map((s) => s.kind.verdict));
+}
+
+/// The address WebRTC would hand to sites, per address family; null where UDP of that family does
+/// not get out.
+class WebRtcLeakResult {
+  const WebRtcLeakResult({this.v4, this.v6});
+  final ClassifiedAddress? v4;
+  final ClassifiedAddress? v6;
+
+  /// No UDP gets out at all: WebRTC has nothing to show, and calls in the browser may not work.
+  bool get udpBlocked => v4 == null && v6 == null;
+
+  LeakVerdict get verdict => LeakVerdict.worst([
+    for (final probe in [v4, v6])
+      if (probe != null) probe.kind.verdict,
+  ]);
+}
+
+/// One run of the leak test.
+class LeakTestReport {
+  const LeakTestReport({
+    this.exit = const [],
+    this.real,
+    this.dns,
+    this.dnsError = false,
+    this.webRtc,
+    this.region = const RegionHints([]),
+    this.proxyMode = false,
+  });
+
+  /// The addresses sites see the device come from, through the proxy.
+  final List<IpGeo> exit;
+
+  /// The address seen without the proxy; known in proxy mode only, where the app can go around it.
+  final IpGeo? real;
+
+  final DnsLeakResult? dns;
+
+  /// The DNS test server could not be reached.
+  final bool dnsError;
+  final WebRtcLeakResult? webRtc;
+
+  /// The countries the user is likely in or from.
+  final RegionHints region;
+
+  /// The proxy or system proxy mode, which covers only apps pointed at it: UDP and the DNS of other
+  /// apps go around it.
+  final bool proxyMode;
+
+  LeakVerdict get dnsVerdict => dnsError ? LeakVerdict.unknown : dns?.verdict ?? LeakVerdict.pending;
+  LeakVerdict get webRtcVerdict => webRtc?.verdict ?? LeakVerdict.pending;
+
+  LeakTestReport copyWith({
+    List<IpGeo>? exit,
+    IpGeo? real,
+    DnsLeakResult? dns,
+    bool? dnsError,
+    WebRtcLeakResult? webRtc,
+  }) => LeakTestReport(
+    exit: exit ?? this.exit,
+    real: real ?? this.real,
+    dns: dns ?? this.dns,
+    dnsError: dnsError ?? this.dnsError,
+    webRtc: webRtc ?? this.webRtc,
+    region: region,
+    proxyMode: proxyMode,
+  );
+}

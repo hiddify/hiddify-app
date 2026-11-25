@@ -113,10 +113,12 @@ class DioHttpClient with InfraLogger {
     String? userAgent,
     ({String username, String password})? credentials,
     bool proxyOnly = false,
+    // around the local proxy, as an app not pointed at it goes; in VPN mode the VPN still carries it
+    bool directOnly = false,
     ResponseType? responseType,
   }) async {
     // in VPN mode the local port is closed, and the VPN carries the request instead
-    final portOpen = await isPortOpen("127.0.0.1", port);
+    final portOpen = !directOnly && await isPortOpen("127.0.0.1", port);
     final mode = proxyOnly && portOpen
         ? "proxy"
         : portOpen
