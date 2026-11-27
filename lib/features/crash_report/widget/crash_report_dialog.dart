@@ -17,6 +17,7 @@ import 'package:hiddify/features/crash_report/data/diagnostics_exporter.dart';
 import 'package:hiddify/features/crash_report/data/diagnostics_sender.dart';
 import 'package:hiddify/features/crash_report/data/telegram_report_link.dart';
 import 'package:hiddify/features/crash_report/notifier/crash_report_notifier.dart';
+import 'package:hiddify/features/crash_report/notifier/report_draft_notifier.dart';
 import 'package:hiddify/features/crash_report/notifier/trace_session_notifier.dart';
 import 'package:hiddify/features/crash_report/widget/trace_session_view.dart';
 import 'package:hiddify/features/log/overview/logs_modals.dart';
@@ -135,6 +136,10 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
   /// only read at its first use, which was dispose.
   late final TraceSessionNotifier _trace;
 
+  /// What was written and not sent: the dialog is left to make the problem happen, and opens again
+  /// with it. Read in initState for dispose, like [_trace].
+  late final ReportDraftNotifier _draft;
+
   /// On the second page: the report is being made, or is made.
   var _sending = false;
   var _channel = ReportChannel.telegram;
@@ -177,12 +182,21 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
   void initState() {
     super.initState();
     _trace = ref.read(traceSessionProvider.notifier);
+    _draft = ref.read(reportDraftProvider.notifier);
+    _description.text = ref.read(reportDraftProvider);
+    _description.addListener(_keepDraft);
   }
+
+  void _keepDraft() => unawaited(_draft.update(_description.text));
+
+  /// The report left the device by one of the ways: its text is not a draft any more.
+  bool get _delivered => _upload == _Upload.sent || _saved || _opened.isNotEmpty;
 
   @override
   void dispose() {
     // the detailed logs are in the report now: no reason to keep the core on trace
     if (_report != null && _trace.active) unawaited(_trace.stop());
+    if (_delivered) unawaited(_draft.clear());
     _description.dispose();
     super.dispose();
   }
