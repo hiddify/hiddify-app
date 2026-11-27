@@ -32,6 +32,29 @@ static gboolean is_gnome_desktop()
   return FALSE;
 }
 
+// Chooses Flutter's software renderer when GTK cannot give the window an OpenGL
+// context. Flutter's view makes the same call when it is realized, and when it
+// fails the view has no compositor and stays black: it does not fall back by
+// itself. On Wayland with Mesa 26.3.1, GTK 3 fails with "No available
+// configurations for the given pixel format", for hardware and software GL.
+// The engine reads FLUTTER_LINUX_RENDERER when fl_view_new creates it, so this
+// must run before that, on a realized window. A value the user set is kept.
+static void use_software_renderer_without_opengl(GtkWindow *window)
+{
+  if (g_getenv("FLUTTER_LINUX_RENDERER") != nullptr)
+    return;
+
+  g_autoptr(GError) error = nullptr;
+  g_autoptr(GdkGLContext) context = gdk_window_create_gl_context(
+      gtk_widget_get_window(GTK_WIDGET(window)), &error);
+  if (context != nullptr && gdk_gl_context_realize(context, &error))
+    return;
+
+  g_warning("OpenGL is not available (%s), so Flutter's software renderer is used",
+            error != nullptr ? error->message : "unknown error");
+  g_setenv("FLUTTER_LINUX_RENDERER", "software", TRUE);
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication *application)
 {
@@ -78,6 +101,7 @@ static void my_application_activate(GApplication *application)
 
   gtk_window_set_default_size(window, 1280, 720);
   gtk_widget_show(GTK_WIDGET(window));
+  use_software_renderer_without_opengl(window);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(project, self->dart_entrypoint_arguments);
