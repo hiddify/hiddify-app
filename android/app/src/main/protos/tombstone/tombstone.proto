@@ -1,0 +1,52 @@
+// The part of Android's tombstone (system/core/debuggerd/proto/tombstone.proto) that
+// AppCrashRecorder reads: what ApplicationExitInfo.getTraceInputStream() returns for a native
+// crash from Android 12 on. The field numbers are Android's; the fields left out (registers,
+// memory, maps, logcat, open files) are skipped when decoding, and stay out of the report.
+syntax = "proto3";
+
+package tombstone;
+option java_package = "com.hiddify.hiddify.tombstone";
+
+message Tombstone {
+  uint32 pid = 5;
+  uint32 tid = 6;
+  uint32 process_uptime = 20;
+  Signal signal_info = 10;
+  string abort_message = 14;
+  repeated Cause causes = 15;
+  map<uint32, Thread> threads = 16;
+}
+
+message Signal {
+  int32 number = 1;
+  string name = 2;
+  int32 code = 3;
+  string code_name = 4;
+  bool has_sender = 5;
+  int32 sender_uid = 6;
+  int32 sender_pid = 7;
+  bool has_fault_address = 8;
+  uint64 fault_address = 9;
+}
+
+message Cause {
+  string human_readable = 1;
+}
+
+message Thread {
+  int32 id = 1;
+  string name = 2;
+  repeated string backtrace_note = 7;
+  repeated BacktraceFrame current_backtrace = 4;
+}
+
+message BacktraceFrame {
+  uint64 rel_pc = 1;
+  uint64 pc = 2;
+  uint64 sp = 3;
+  string function_name = 4;
+  uint64 function_offset = 5;
+  string file_name = 6;
+  uint64 file_map_offset = 7;
+  string build_id = 8;
+}
