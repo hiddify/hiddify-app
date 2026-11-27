@@ -13,6 +13,7 @@ class ProxyService :
     override fun onCreate() {
         Application.initialize(this)
         super.onCreate()
+        service.onCreate()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int) = service.onStartCommand(intent)

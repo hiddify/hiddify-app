@@ -148,9 +148,10 @@ class BoxService(
     private val binder = ServiceBinder(status)
     private val notification = ServiceNotification(status, service)
 
-    // The home screen widget follows the service, also while no app UI runs.
+    // The home screen widget follows the service, also while no app UI runs. It is registered in
+    // onCreate, not here: BoxService is built in the service's constructor, before Android gives
+    // the service its Context, and observeForever calls the observer at once.
     private val widgetObserver = Observer<Status> { HomeWidget.onServiceStatus(service, it) }
-        .also { status.observeForever(it) }
 //    private var boxService: BoxService? = null
     private var commandServer: CommandServer? = null
     private var receiverRegistered = false
@@ -501,7 +502,13 @@ class BoxService(
         return binder
     }
 
+    /** From the service's onCreate, once its Context is attached. */
+    fun onCreate() {
+        status.observeForever(widgetObserver)
+    }
+
     fun onDestroy() {
+        status.removeObserver(widgetObserver)
         if (activePlatformInterface === platformInterface) activePlatformInterface = null
         binder.close()
     }
