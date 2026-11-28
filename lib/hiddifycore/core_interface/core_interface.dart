@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:grpc/grpc.dart';
 import 'package:hiddify/core/model/directories.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/adminbgservice/admin_bg.pb.dart';
@@ -135,6 +136,18 @@ class CoreInterface {
   bool isSingleChannel() {
     // return true;
     return fgClient == bgClient;
+  }
+
+  /// The background core's own diagnostics zip, for the app's report: its crash reports, the
+  /// previous run's goroutines and its log. Null when there is no background core apart from
+  /// [fgClient]. It may not run at all, so it gets a few seconds; an error is its failure to answer.
+  Future<List<int>?> backgroundDiagnostics(ExportDiagnosticsRequest request) async {
+    if (isSingleChannel()) return null;
+    final response = await bgClient.exportDiagnostics(
+      request,
+      options: CallOptions(timeout: const Duration(seconds: 5)),
+    );
+    return response.content;
   }
 
   /// Whether the two channels reach one core process, so its log comes down both of them. On

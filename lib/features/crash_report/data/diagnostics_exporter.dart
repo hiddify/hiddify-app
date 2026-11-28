@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:grpc/grpc.dart';
 import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/logger/logger_setup.dart';
 import 'package:hiddify/features/crash_report/data/app_diagnostics.dart';
@@ -86,26 +85,24 @@ class DiagnosticsExporter {
       }
     }
 
-    if (!core.isSingleChannel()) {
-      // the background core may not run at all: a few seconds, then go on without it
-      final options = CallOptions(timeout: const Duration(seconds: 5));
-      try {
-        final response = await core.bgClient.exportDiagnostics(
-          // in the clear: it goes inside this report's sensitive part, which is encrypted itself
-          ExportDiagnosticsRequest(inline: true, unencrypted: true),
-          options: options,
-        );
+    // the background core may not run at all: a few seconds, then go on without it
+    try {
+      final content = await core.backgroundDiagnostics(
+        // in the clear: it goes inside this report's sensitive part, which is encrypted itself
+        ExportDiagnosticsRequest(inline: true, unencrypted: true),
+      );
+      if (content != null) {
         final room =
             _maxRequestSize -
             [...extraFiles.values, ...genericFiles.values].fold(0, (sum, content) => sum + content.length);
-        if (response.content.length <= _maxBackgroundZipSize && response.content.length <= room) {
-          extraFiles['background-core.zip'] = response.content;
+        if (content.length <= _maxBackgroundZipSize && content.length <= room) {
+          extraFiles['background-core.zip'] = content;
         } else {
-          _log.info('the background core zip is too large to include: ${response.content.length} bytes');
+          _log.info('the background core zip is too large to include: ${content.length} bytes');
         }
-      } catch (e) {
-        _log.info('no diagnostics from the background core: $e');
       }
+    } catch (e) {
+      _log.info('no diagnostics from the background core: $e');
     }
 
     final response = await core.fgClient.exportDiagnostics(

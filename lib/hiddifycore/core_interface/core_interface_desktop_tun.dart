@@ -684,19 +684,26 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   /// Asks the VPN service on a channel of its own, connected or not: the installed service with its
   /// secret file, or the AppImage's while it runs. Null when it does not answer.
   Future<AdminBgResponse?> _askService(Future<AdminBgResponse> Function(HiddifyAdminBGClient client) ask) async {
+    try {
+      return await _onServiceChannel((channel, options) => ask(HiddifyAdminBGClient(channel, options: options)));
+    } catch (error) {
+      loggy.debug('the VPN service did not answer: $error');
+      return null;
+    }
+  }
+
+  /// Runs [call] on a channel of its own to the VPN service (see [_askService]), within 5 seconds.
+  /// Throws when the service is not there or does not answer.
+  Future<T> _onServiceChannel<T>(Future<T> Function(ClientChannel channel, CallOptions options) call) async {
     final int port;
     final String secret;
     if (_isAppImage) {
       final service = _appImageService;
-      if (service == null || !service.running) return null;
+      if (service == null || !service.running) throw StateError('the VPN service does not run');
       port = AppImageService.port;
       secret = service.secret;
     } else {
-      try {
-        secret = (await File(_secretPath).readAsString()).trim();
-      } catch (_) {
-        return null;
-      }
+      secret = (await File(_secretPath).readAsString()).trim();
       port = _servicePort;
     }
     final channel = ClientChannel(
@@ -705,15 +712,25 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
       options: const ChannelOptions(credentials: ChannelCredentials.insecure()),
     );
     try {
-      return await ask(
-        HiddifyAdminBGClient(channel, options: CallOptions(metadata: {'x-hiddify-secret': secret})),
+      return await call(
+        channel,
+        CallOptions(metadata: {'x-hiddify-secret': secret}),
       ).timeout(const Duration(seconds: 5));
-    } catch (error) {
-      loggy.debug('the VPN service did not answer: $error');
-      return null;
     } finally {
       unawaited(channel.shutdown().catchError((_) {}));
     }
+  }
+
+  /// A VPN service the app no longer follows (it stopped unexpectedly, and the system started it
+  /// again) keeps its crash reports and its log: the app's report needs them to show why it stopped.
+  @override
+  Future<List<int>?> backgroundDiagnostics(ExportDiagnosticsRequest request) async {
+    if (_usingAdminBg || !isSingleChannel()) return super.backgroundDiagnostics(request);
+    if (!_isAppImage && !File(_secretPath).existsSync()) return null;
+    final response = await _onServiceChannel(
+      (channel, options) => CoreClient(channel, options: options).exportDiagnostics(request),
+    );
+    return response.content;
   }
 
   @override
