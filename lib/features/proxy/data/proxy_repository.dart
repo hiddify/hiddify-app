@@ -112,6 +112,7 @@ class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRep
     ('https://ipapi.co/json/', IpInfo.fromIpApiJson),
     ('https://ipinfo.io/json', IpInfo.fromIpInfoIoJson),
     ('https://ifconfig.co/json', IpInfo.fromIfconfigCoJson),
+    ('https://api.internetdata.io/myip', IpInfo.fromInternetDataJson),
   ];
 
   @override
