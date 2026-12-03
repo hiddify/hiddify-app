@@ -553,7 +553,7 @@ class _WaitingShimmer extends StatelessWidget {
   );
 }
 
-/// The flag of [proxy]'s IP. This run's IP: the flag, popping in on arrival. Only the last run's
+/// The provider flag when present. Otherwise, this run's IP flag pops in on arrival. Only the last run's
 /// IP: that flag, faded and shimmering. No IP while waiting: a shimmering placeholder; after a failure:
 /// the plain empty square. With [reconnectingBadge] the flag fades and wears the spinning sync.
 class _FlagSlot extends StatelessWidget {
@@ -571,7 +571,8 @@ class _FlagSlot extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     final ip = proxy.ipinfo;
-    final flag = IPCountryFlag(countryCode: ip.countryCode, organization: ip.org, size: size);
+    final preferred = proxy.providerCountryCode;
+    final flag = IPCountryFlag(countryCode: proxy.badgeCountryCode, organization: ip.org, size: size);
     final state = proxy.rowState;
     final gaveUp = state == ProxyRowState.pingFailed || state == ProxyRowState.failed;
     // the shimmer says a result is on its way: only while the row is still being tested. A row
@@ -588,7 +589,7 @@ class _FlagSlot extends StatelessWidget {
     final still = !waiting || quiet || MediaQuery.disableAnimationsOf(context);
 
     final (Object key, Widget child) = switch (proxy) {
-      _ when reconnectingBadge && ip.countryCode.isNotEmpty => (
+      _ when reconnectingBadge && proxy.badgeCountryCode.isNotEmpty => (
         'reconnecting',
         Stack(
           clipBehavior: Clip.none,
@@ -627,6 +628,7 @@ class _FlagSlot extends StatelessWidget {
           ],
         ),
       ),
+      _ when preferred != null => ('flag', flag),
       _ when ip.ip.isNotEmpty && still => ('cached', Opacity(opacity: .35, child: flag)),
       _ when ip.ip.isNotEmpty => (
         'cached',
