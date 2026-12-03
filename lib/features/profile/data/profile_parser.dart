@@ -67,6 +67,7 @@ class ProfileParser with InfraLogger {
   ];
   static const allowedProfileHeaders = [
     'profile-title',
+    'announce',
     'content-disposition',
     'subscription-userinfo',
     'profile-update-interval',
@@ -424,13 +425,12 @@ class ProfileParser with InfraLogger {
     return '';
   }
 
-  /// Decode the value of a `profile-title: base64:<value>` header.
+  /// Decode UTF-8 subscription metadata after its `base64:` prefix.
   ///
   /// Accepts the value without `=` padding, which some servers send. Returns ''
-  /// when it is not valid base64 or not UTF-8, so the name falls through to the
-  /// next source instead of failing the whole profile parse.
+  /// when it is not valid base64 or not UTF-8.
   @visibleForTesting
-  static String decodeBase64Title(String value) {
+  static String decodeBase64Header(String value) {
     try {
       return utf8.decode(base64.decode(base64.normalize(value.trim()))).trim();
     } on FormatException {
@@ -449,7 +449,7 @@ class ProfileParser with InfraLogger {
 
         if (headers['profile-title'] case final String titleHeader when name.isBlank) {
           if (titleHeader.startsWith("base64:")) {
-            name = decodeBase64Title(titleHeader.replaceFirst("base64:", ""));
+            name = decodeBase64Header(titleHeader.replaceFirst("base64:", ""));
           } else {
             name = titleHeader.trim();
           }

@@ -44,6 +44,14 @@ sealed class ProfileEntity with _$ProfileEntity {
 
   String profileOverride() =>
       ProfileParser.profileOverride(populatedHeaders: populatedHeaders, userOverride: userOverride);
+
+  String? get announcement {
+    final value = populatedHeaders?['announce'];
+    if (value is! String) return null;
+    final text = value.trim();
+    final decoded = text.startsWith('base64:') ? ProfileParser.decodeBase64Header(text.substring(7)) : text;
+    return decoded.isEmpty ? null : decoded;
+  }
 }
 
 @freezed
