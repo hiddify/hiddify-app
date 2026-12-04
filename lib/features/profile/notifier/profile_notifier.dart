@@ -22,7 +22,6 @@ import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/riverpod_utils.dart';
 import 'package:hiddify/utils/utils.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'profile_notifier.g.dart';
@@ -61,8 +60,11 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
       _cancelToken?.cancel();
     });
     listenSelf((previous, next) {
-      // a failed attempt is shown only while the add it belongs to runs
-      if (previous?.isLoading != next.isLoading) ref.read(addProfileRetryProvider.notifier).set(null);
+      // a failed attempt is shown only while the add it belongs to runs. Riverpod 3 also calls
+      // this for the first value, while the provider builds, when no other provider may change
+      if (previous != null && previous.isLoading != next.isLoading) {
+        ref.read(addProfileRetryProvider.notifier).set(null);
+      }
       final t = ref.read(translationsProvider).requireValue;
       final notification = ref.read(inAppNotificationControllerProvider);
       switch (next) {
@@ -76,6 +78,8 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           } else {
             showProfileFailure(ref, t, error, action: t.pages.profiles.msg.add.failure);
           }
+        default:
+          break;
       }
     });
     ref.onDispose(() {

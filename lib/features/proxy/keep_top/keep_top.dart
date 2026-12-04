@@ -15,7 +15,6 @@ import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/utils.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'keep_top.g.dart';
@@ -182,7 +181,7 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
   Future<List<(String, int)>> countries(ProfileEntity profile) async {
     final proxies = await readProfileProxies(ref.read(profilePathResolverProvider).file(profile.id));
     final live = {
-      for (final e in ref.read(proxiesOverviewNotifierProvider).valueOrNull?.items ?? const <OutboundInfo>[]) e.tag: e,
+      for (final e in ref.read(proxiesOverviewNotifierProvider).value?.items ?? const <OutboundInfo>[]) e.tag: e,
     };
     final counts = <String, int>{};
     for (final proxy in proxies) {

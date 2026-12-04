@@ -7,9 +7,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   battery_plus
   dynamic_color
   screen_retriever_windows
-  sentry_flutter
   share_plus
-  sqlite3_flutter_libs
   tray_manager
   url_launcher_windows
   vclibs

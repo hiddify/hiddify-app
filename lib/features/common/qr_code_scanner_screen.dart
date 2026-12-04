@@ -233,7 +233,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 //             ),
 //         actions: [
 //           IconButton(
-//             icon: const Icon(FluentIcons.flash_24_regular),
+//             icon: const Icon(Icons.bolt_outlined),
 //             tooltip: t.profile.add.qrScanner.torchSemanticLabel,
 //             onPressed: () => controller.toggleTorch(),
 //           ),
@@ -244,12 +244,12 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 //           //       switch (state) {
 //           //         case TorchState.off:
 //           //           return const Icon(
-//           //             FluentIcons.flash_off_24_regular,
+//           //             Icons.flash_off_rounded,
 //           //             color: Colors.grey,
 //           //           );
 //           //         case TorchState.on:
 //           //           return const Icon(
-//           //             FluentIcons.flash_24_regular,
+//           //             Icons.bolt_outlined,
 //           //             color: Colors.yellow,
 //           //           );
 //           //       }
@@ -259,7 +259,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 //           //   onPressed: () => controller.toggleTorch(),
 //           // ),
 //           IconButton(
-//             icon: const Icon(FluentIcons.camera_switch_24_regular),
+//             icon: const Icon(Icons.cameraswitch_outlined),
 //             tooltip: t.profile.add.qrScanner.facingSemanticLabel,
 //             onPressed: () => controller.switchCamera(),
 //           ),
@@ -295,7 +295,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 //                     const Padding(
 //                       padding: EdgeInsets.only(bottom: 8),
 //                       child: Icon(
-//                         FluentIcons.error_circle_24_regular,
+//                         Icons.error_outline_rounded,
 //                         color: Colors.white,
 //                       ),
 //                     ),
@@ -418,7 +418,7 @@ class QrCodeScannerDialog extends HookConsumerWidget {
     Future<void> scanImage() async {
       // No compression (file_picker's default is 30): it re-encodes the image into the public Pictures
       // folder, which Android 10+ does not let the app write, and a blurred copy reads QR codes worse.
-      final result = await FilePicker.platform.pickFiles(type: FileType.image, compressionQuality: 0);
+      final result = await FilePicker.platform.pickFiles(type: FileType.image);
       final path = result?.files.single.path;
       if (path == null) return;
       final capture = await controller.analyzeImage(path).catchError((_) => null);
