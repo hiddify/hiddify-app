@@ -12,6 +12,7 @@ import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/proxy/keep_top/country_names.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
+import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/proxy/widget/proxy_tile.dart';
 import 'package:hiddify/features/proxy/widget/upload_test_dialog.dart';
@@ -79,18 +80,6 @@ String protocolName(String type) => switch (type) {
   '' => '?',
   _ => type[0].toUpperCase() + type.substring(1),
 };
-
-/// The country of a proxy's [tag] by the flag in it: its two letters, or null without a flag.
-String? countryOf(String tag) {
-  bool regional(int rune) => rune >= 0x1F1E6 && rune <= 0x1F1FF;
-  final runes = tag.runes.toList();
-  for (var i = 0; i + 1 < runes.length; i++) {
-    if (regional(runes[i]) && regional(runes[i + 1])) {
-      return String.fromCharCodes([runes[i] - 0x1F1E6 + 0x41, runes[i + 1] - 0x1F1E6 + 0x41]);
-    }
-  }
-  return null;
-}
 
 /// The flag of a two-letter country [code].
 String flagOf(String code) => String.fromCharCodes(code.codeUnits.map((c) => c - 0x41 + 0x1F1E6));

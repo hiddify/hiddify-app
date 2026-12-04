@@ -38,6 +38,31 @@ ActiveProxyCardData? _card(List<OutboundGroup> groups, {ChainStatus chain = Chai
     );
 
 void main() {
+  test('proxy badges prefer the provider flag and fall back to the measured country', () {
+    final provider = OutboundInfo(
+      tag: '🇷🇸 Belgrade § 3',
+      ipinfo: IpInfo(countryCode: 'BY'),
+    );
+    expect(provider.badgeCountryCode, 'RS');
+    expect(provider.ipinfo.countryCode, 'BY');
+    expect(OutboundInfo(tag: '🇨🇭 Basel').badgeCountryCode, 'CH');
+    expect(
+      OutboundInfo(
+        tag: '🇧 London',
+        ipinfo: IpInfo(countryCode: 'GB'),
+      ).badgeCountryCode,
+      'GB',
+    );
+    expect(
+      OutboundInfo(
+        tag: '🇷🇸 Automatic',
+        isGroup: true,
+        ipinfo: IpInfo(countryCode: 'BY'),
+      ).badgeCountryCode,
+      'BY',
+    );
+  });
+
   test('no selection yet', () {
     expect(_card([]), isNull);
     expect(_card([_group('select', [])]), isNull);

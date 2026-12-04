@@ -875,7 +875,7 @@ class _FlagSlot extends StatelessWidget {
                     .scaleXY(begin: 1, end: 1.7, duration: 700.ms, curve: Curves.easeOut)
                     .fadeOut(duration: 700.ms),
                 IPCountryFlag(
-                      countryCode: info.ipinfo.countryCode,
+                      countryCode: info.badgeCountryCode,
                       organization: info.ipinfo.org,
                       size: size,
                       radius: radius,
@@ -884,6 +884,12 @@ class _FlagSlot extends StatelessWidget {
                     .scaleXY(begin: .4, end: 1, duration: 500.ms, curve: Curves.easeOutBack)
                     .fadeIn(duration: 200.ms),
               ],
+            ),
+            OutboundInfo() when info.providerCountryCode != null => IPCountryFlag(
+              key: const ValueKey('flag'),
+              countryCode: info.providerCountryCode,
+              size: size,
+              radius: radius,
             ),
             _ when dim => Center(
               key: const ValueKey('dim'),

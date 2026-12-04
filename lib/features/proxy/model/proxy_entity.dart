@@ -171,6 +171,11 @@ extension OutboundInfoCard on OutboundInfo {
   /// The name, without the core's hidden suffix.
   String get name => _sanitizedTag(tag);
 
+  /// A flag provided in a proxy name describes the advertised location.
+  String? get providerCountryCode => isGroup ? null : countryOf(name);
+
+  String get badgeCountryCode => providerCountryCode ?? ipinfo.countryCode;
+
   /// The name, and the user's own proxy it dials through ("A → B"). The app's own hidden ones,
   /// such as the chain hop, are left out.
   String get nameWithDetour =>
@@ -204,6 +209,18 @@ extension OutboundInfoCard on OutboundInfo {
   /// A config the core could not read: it folds the reason into the type ("Invalid: bad uuid";
   /// hiddify-sing-box adapter/h_display.go).
   bool get isInvalid => _invalidType.hasMatch(typeWithoutStatus);
+}
+
+/// The two-letter country code of the first regional-indicator pair in [tag].
+String? countryOf(String tag) {
+  bool regional(int rune) => rune >= 0x1F1E6 && rune <= 0x1F1FF;
+  final runes = tag.runes.toList();
+  for (var i = 0; i + 1 < runes.length; i++) {
+    if (regional(runes[i]) && regional(runes[i + 1])) {
+      return String.fromCharCodes([runes[i] - 0x1F1E6 + 0x41, runes[i + 1] - 0x1F1E6 + 0x41]);
+    }
+  }
+  return null;
 }
 
 final _invalidType = RegExp(r'^Invalid:?\s+\S');
