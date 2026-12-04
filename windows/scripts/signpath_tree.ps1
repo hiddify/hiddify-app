@@ -12,7 +12,8 @@
 #                  replaced when it is byte-identical to the one that was signed, so a
 #                  rebuild that changed a binary fails the job instead of shipping it unsigned.
 #
-# -Extra names PE files built outside the tree that ship too. They go to SignPath with the tree
+# -Extra names PE files built outside the tree that ship too: the portable zip's launcher
+# (windows/launcher), which the Makefile copies into the zip. They go to SignPath with the tree
 # and Apply puts them back where they were built; their manifest path is the -Extra path.
 #
 # See docs/windows-code-signing.md (SignPath).
@@ -24,7 +25,7 @@ param(
     [string]$Stage = $env:SIGNPATH_STAGE_DIR,
     [string]$Signed = $env:SIGNPATH_SIGNED_DIR,
     [string]$Manifest = $env:SIGNPATH_MANIFEST,
-    [string[]]$Extra = @()
+    [string[]]$Extra = @('build\windows\x64\launcher\Release\HiddifyPortableLauncher.exe')
 )
 
 $ErrorActionPreference = 'Stop'
