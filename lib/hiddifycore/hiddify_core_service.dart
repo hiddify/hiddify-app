@@ -802,14 +802,17 @@ class HiddifyCoreService with InfraLogger {
       return;
     }
     await listenSingle<LogMessage>(listenKey, () {
-      return cc.logListener(LogRequest(level: coreLogLevel), options: grpcOptions).cancelOnUnsubscribe.map((event) {
-        // Handle incoming event
-        // One message becomes one record. The old code split on newlines
-        // first, but the engine already sends one line per message, so the
-        // split only allocated a list and multiplied the work per burst.
-        coreLogFor(event.type).log(getLogLevel(event.level), event.message);
-        return event;
-      });
+      // every line counts here, unlike the state streams: a paused listener gets up to 1000 back
+      return cc.logListener(LogRequest(level: coreLogLevel), options: grpcOptions).cancelOnUnsubscribeKeeping(1000).map(
+        (event) {
+          // Handle incoming event
+          // One message becomes one record. The old code split on newlines
+          // first, but the engine already sends one line per message, so the
+          // split only allocated a list and multiplied the work per burst.
+          coreLogFor(event.type).log(getLogLevel(event.level), event.message);
+          return event;
+        },
+      );
     });
   }
 

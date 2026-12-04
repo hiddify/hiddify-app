@@ -18,6 +18,14 @@ class _ChattyCore extends CoreServiceBase {
     }
   }
 
+  /// 100 states, then the end of the call.
+  @override
+  Stream<OutboundGroupList> outboundsInfo(ServiceCall call, Empty request) async* {
+    for (var i = 0; i < 100; i++) {
+      yield OutboundGroupList(items: [OutboundGroup(tag: '$i')]);
+    }
+  }
+
   @override
   Future<CoreInfoResponse> stop(ServiceCall call, Empty request) async =>
       CoreInfoResponse(coreState: CoreStates.STOPPING);
@@ -60,6 +68,44 @@ void main() {
 
     final response = await client.stop(Empty()).timeout(const Duration(seconds: 3));
     expect(response.coreState, CoreStates.STOPPING);
+  });
+
+  // Riverpod 3 pauses a provider's stream while nothing visible listens to it: the proxy list
+  // under the proxies page. A pause passed on to the call left its data unread, and the full
+  // window then stalled every call on the channel: the page showed no proxies, selecting timed out.
+  test('a paused stream does not stall the channel, and resumes with the latest events', () async {
+    final received = <LogMessage>[];
+    final subscription = client.logListener(LogRequest()).cancelOnUnsubscribe.listen(received.add);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    subscription.pause();
+    // well past the 64 KB window: the core sends 1 KB per event as fast as it can
+    await Future<void>.delayed(const Duration(seconds: 1));
+
+    final response = await client.stop(Empty()).timeout(const Duration(seconds: 3));
+    expect(response.coreState, CoreStates.STOPPING);
+
+    final beforeResume = received.length;
+    subscription.resume();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(received.length, greaterThan(beforeResume));
+    await subscription.cancel();
+  });
+
+  test('while paused only the last events are kept, and the stream still ends', () async {
+    final received = <int>[];
+    final subscription = client
+        .outboundsInfo(Empty())
+        .cancelOnUnsubscribeKeeping(2)
+        .listen((list) => received.add(int.parse(list.items.single.tag)));
+    subscription.pause();
+    // the core sends all of its 100 states and ends the call meanwhile
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    final done = Completer<void>();
+    subscription.onDone(done.complete);
+    subscription.resume();
+    await done.future.timeout(const Duration(seconds: 3));
+    expect(received, [98, 99]);
+    await subscription.cancel();
   });
 
   test('a stream that is read stays usable', () async {
