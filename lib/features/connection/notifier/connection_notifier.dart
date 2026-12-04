@@ -17,7 +17,9 @@ import 'package:hiddify/features/profile/data/profile_path_resolver.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/stats/notifier/stats_notifier.dart';
 import 'package:hiddify/features/window/notifier/window_notifier.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/singbox/model/core_status.dart';
 import 'package:hiddify/utils/utils.dart';
@@ -28,8 +30,56 @@ import 'package:sentry/sentry.dart';
 
 part 'connection_notifier.g.dart';
 
+/// Google Play's review prompt, once, after the user has really used a connection: connected for
+/// [_reviewAfter] with more than [_reviewMinDownload] downloaded through it. The app keeps its own
+/// once-only flag and its own conditions, so none of the package's (installed for days, launched
+/// often, ...) holds it back.
+const _reviewAfter = Duration(minutes: 5);
+const _reviewMinDownload = 5 * 1024 * 1024;
+final _storeReview = AdvancedInAppReview()
+  ..setMinDaysAfterInstall(0)
+  ..setMinLaunchTimes(0)
+  ..setMinDaysBeforeRemind(0)
+  ..setMinSecondsBeforeShowDialog(0);
+
 @Riverpod(keepAlive: true)
 class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
+  ProviderSubscription<AsyncValue<SystemInfo>>? _storeReviewWatch;
+
+  /// Follows the connection's traffic and asks for the review once it has been up for
+  /// [_reviewAfter] and downloaded [_reviewMinDownload]. Android only, and only until it was asked.
+  void _watchForStoreReview() {
+    _stopStoreReviewWatch();
+    if (!Platform.isAndroid || ref.read(Preferences.storeReviewedByUser)) return;
+    final connectedAt = DateTime.now();
+    var asking = false;
+    _storeReviewWatch = ref.listen(statsNotifierProvider, (_, stats) async {
+      // the core counts from the start of its service, so this is this connection's download
+      final downloaded = stats.value?.downlinkTotal.toInt() ?? 0;
+      if (asking || downloaded < _reviewMinDownload || DateTime.now().difference(connectedAt) < _reviewAfter) {
+        return;
+      }
+      asking = true;
+      final result = await _storeReview.requestReviewIfEligible();
+      switch (result.status) {
+        case ReviewRequestStatus.requested:
+          await ref.read(Preferences.storeReviewedByUser.notifier).update(true);
+          _stopStoreReviewWatch();
+        // in the background, or a request still open: a later update tries again
+        case ReviewRequestStatus.appNotActive || ReviewRequestStatus.alreadyPending:
+          asking = false;
+        default:
+          loggy.debug("store review not requested: $result");
+          _stopStoreReviewWatch();
+      }
+    });
+  }
+
+  void _stopStoreReviewWatch() {
+    _storeReviewWatch?.close();
+    _storeReviewWatch = null;
+  }
+
   @override
   Stream<ConnectionStatus> build() async* {
     if (Platform.isIOS) {
@@ -38,22 +88,15 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
       }).run();
     }
 
-    listenSelf((previous, next) async {
+    // Riverpod closes what ref.listen opened as the notifier rebuilds or goes
+    ref.onDispose(() => _storeReviewWatch = null);
+    listenSelf((previous, next) {
       if (previous == next) return;
-      if (previous case AsyncData(:final value) when !value.isConnected) {
-        if (next case AsyncData(value: final Connected _)) {
-          if (Platform.isAndroid && !ref.read(Preferences.storeReviewedByUser)) {
-            // the app keeps its own once-only flag, so none of the package's conditions hold it back
-            final review = AdvancedInAppReview()
-              ..setMinDaysAfterInstall(0)
-              ..setMinLaunchTimes(0)
-              ..setMinDaysBeforeRemind(0)
-              ..setMinSecondsBeforeShowDialog(0);
-            if ((await review.requestReviewIfEligible()).status == ReviewRequestStatus.requested) {
-              ref.read(Preferences.storeReviewedByUser.notifier).update(true);
-            }
-          }
-        }
+      if (next case AsyncData(value: Connected())) {
+        if (previous case AsyncData(:final value) when !value.isConnected) _watchForStoreReview();
+      } else {
+        // every new connection starts its minutes and its download from zero
+        _stopStoreReviewWatch();
       }
     });
 
