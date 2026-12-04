@@ -1,0 +1,20 @@
+name: launch_at_startup
+description: This plugin allows Flutter desktop apps to Auto launch on startup / login.
+version: 0.5.1+hiddify
+homepage: https://leanflutter.dev/documentation/launch_at_startup
+repository: https://github.com/leanflutter/launch_at_startup
+publish_to: none
+
+platforms:
+  linux:
+  macos:
+  windows:
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+  flutter: ">=3.3.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  win32_registry: ^3.0.3

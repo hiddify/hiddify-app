@@ -26,12 +26,12 @@ class ArrowKeysLeaveTextField extends StatelessWidget {
         ExtendSelectionByCharacterIntent: _LeaveAtEdge<ExtendSelectionByCharacterIntent>(
           (intent) => intent.forward ? TraversalDirection.right : TraversalDirection.left,
         ),
-        // EditableText looks the up and down arrows' override up by the action's type argument,
-        // which is this base class; the line intent stays in case that becomes the exact type
+        // The up and down arrows' override is found under this base class before Flutter 3.50 and
+        // under the line intent since. Both keep the base class as the type argument: the field's
+        // own action, which callingAction is cast to, is typed with it, and a line-intent type
+        // argument fails that cast on every up or down arrow.
         DirectionalCaretMovementIntent: _LeaveAtEdge<DirectionalCaretMovementIntent>(_vertical),
-        ExtendSelectionVerticallyToAdjacentLineIntent: _LeaveAtEdge<ExtendSelectionVerticallyToAdjacentLineIntent>(
-          _vertical,
-        ),
+        ExtendSelectionVerticallyToAdjacentLineIntent: _LeaveAtEdge<DirectionalCaretMovementIntent>(_vertical),
       },
       child: child,
     );

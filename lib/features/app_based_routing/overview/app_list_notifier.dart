@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:dartx/dartx_io.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -71,10 +69,9 @@ class AppList extends _$AppList with AppLogger {
   Future<bool> importFile() async {
     final t = ref.read(translationsProvider).requireValue;
     try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['json']);
-      final file = File(result!.files.single.path!);
-      if (!await file.exists()) throw Exception('File does not exist: path = ${file.path}');
-      final bytes = await file.readAsBytes();
+      final picked = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['json']);
+      if (picked == null) throw Exception('no file picked');
+      final bytes = await picked.readAsBytes();
       await _importJson(jsonDecode(utf8.decode(bytes)).toString());
       ref.read(inAppNotificationControllerProvider).showSuccessToast(t.common.msg.import.success);
       return true;
@@ -107,19 +104,9 @@ class AppList extends _$AppList with AppLogger {
     try {
       final json = await _exportJson();
       final bytes = utf8.encode(jsonEncode(json));
-      final outputFile = await FilePicker.platform.saveFile(
-        fileName: 'app-based routing.json',
-        type: FileType.custom,
-        allowedExtensions: ['json'],
-        bytes: bytes,
-      );
+      // the picker writes the bytes itself, on every platform
+      final outputFile = await FilePicker.saveFile(fileName: 'app-based routing.json', bytes: bytes);
       if (outputFile == null) return false;
-      if (PlatformUtils.isDesktop) {
-        final file = File(outputFile);
-        if (file.extension != '.json') return false;
-        if (!await file.exists()) await file.parent.create(recursive: true);
-        await file.writeAsBytes(bytes);
-      }
       ref.read(inAppNotificationControllerProvider).showSuccessToast(t.common.msg.export.file.success);
       return true;
     } catch (e, st) {

@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/features/crash_report/notifier/trace_session_notifier.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _motion = Duration(milliseconds: 280);
 

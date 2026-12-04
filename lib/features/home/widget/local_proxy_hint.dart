@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// In proxy mode, a "Manual" tab beside the quick settings one, a size smaller and tinted in the
 /// theme's error color: the mode routes nothing by itself, each app is pointed at the local proxy

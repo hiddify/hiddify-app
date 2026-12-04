@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:hiddify/features/leak_test/model/leak_test_result.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The leak test's emblem: a shield that a radar sweeps while the test runs, and that fills with
 /// the verdict's color and glyph once it is done.

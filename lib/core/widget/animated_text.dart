@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Text that changes with Material's fade through: the old text fades out first, then the new one
 /// fades in, growing slightly. Nothing slides, so a change reads calmly.

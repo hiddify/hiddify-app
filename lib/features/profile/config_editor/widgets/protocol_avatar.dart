@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:hiddify/features/profile/config_editor/model/config_document.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _initials = {
   'shadowsocks': 'SS',

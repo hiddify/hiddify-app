@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:accessibility_tools/accessibility_tools.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
@@ -36,6 +35,7 @@ import 'package:hiddify/features/window/widget/window_wrapper.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:upgrader/upgrader.dart';
 
 bool _debugAccessibility = false;
@@ -182,13 +182,21 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
                   title: Constants.appName,
                   builder: (context, child) {
                     final theme = Theme.of(context);
+                    // flutter_markdown_plus and window_manager still read the theme of
+                    // package:flutter/material.dart, which this app no longer provides: without the
+                    // bridge, markdown in the dark theme is drawn with the light theme's colors. No
+                    // legacy widget left reads MaterialLocalizations, so no delegates: the legacy ones
+                    // would warn for the languages Flutter lacks, such as Turkmen. Remove the bridge
+                    // once those packages move to material_ui.
+                    // ignore: deprecated_member_use
+                    final page = MaterialUiCompatibilityBridge(delegates: const [], child: child ?? const SizedBox());
                     final content = SnackBarHost(
                       child: upgrader == null
-                          ? child ?? const SizedBox()
+                          ? page
                           : UpgradeAlert(
                               upgrader: upgrader,
                               navigatorKey: router.routerDelegate.navigatorKey,
-                              child: child ?? const SizedBox(),
+                              child: page,
                             ),
                     );
                     if (kDebugMode && _debugAccessibility) {

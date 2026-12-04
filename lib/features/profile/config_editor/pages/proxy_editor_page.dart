@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -13,6 +12,7 @@ import 'package:hiddify/features/profile/config_editor/widgets/schema_fields.dar
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
 import 'package:hiddify/utils/uri_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The objects of an item that get a panel of their own, in the order the editor shows them.
 const _sections = ['tls', 'transport', 'multiplex'];
@@ -62,7 +62,7 @@ class ProxyEditorPage extends HookConsumerWidget {
       edits.value++;
     }
 
-    final docs = data.valueOrNull?.docs ?? FieldDocs.empty;
+    final docs = data.value?.docs ?? FieldDocs.empty;
     final type = draft['type'] as String? ?? '';
     final info = docs.protocol(type);
     final title = isNew ? s.newItem(protocol: info.displayName) : (draft['tag'] as String? ?? s.editItem);

@@ -47,13 +47,13 @@ dependencies:
   mobile_scanner: ^7.2.0
   # protocol_handler: ^0.2.0
   flutter_native_splash: ^2.3.10
-  share_plus: ^10.1.0
+  share_plus: ^13.3.1
   window_manager: ^0.5.0
   tray_manager: ^0.5.3
   # get list of connected monitors (on Desktops), including their size and position
   screen_retriever: ^0.2.0
 
-  package_info_plus: ^8.1.0
+  package_info_plus: ^10.2.2
 
   url_launcher: ^6.2.5
   vclibs: ^0.1.2
@@ -68,27 +68,27 @@ dependencies:
   dartx: ^1.2.0
   uuid: ^4.3.3
   tint: ^2.0.1
-  accessibility_tools: ^2.2.3
+  accessibility_tools: ^3.0.0
   neat_periodic_task: ^2.0.1
-  go_router: ^16.2.4
+  go_router: ^18.1.5
   flutter_animate: ^4.5.0
   flutter_svg: ^2.0.10+1
   gap: ^3.0.1
   # percent_indicator_premium: ^0.0.2
   sliver_tools: ^0.2.12
-  upgrader: ^11.3.0
+  upgrader: ^14.0.0
   version: ^3.0.2
   qr_flutter: ^4.1.0
   flutter_displaymode: ^0.6.0
   dio_smart_retry: ^7.0.1
   cupertino_http: ^2.0.1
   dart_mappable: ^4.10.0
-  json_path: ^0.7.1
+  json_path: ^0.9.0
   # permission_handler: ^11.3.0 # is not compatible with windows
   #flutter_easy_permission: ^1.1.2
   # flutter_easy_permission:
   #   git: https://github.com/MichaelStH/flutter_easy_permission.git
-  in_app_review: ^2.0.10
+  advanced_in_app_review: ^2.1.0
   world_flags: ^3.6.0
   fixnum: ^1.1.0
   # # for using protobuf install protoc from this link -> https://github.com/protocolbuffers/protobuf/releases
@@ -97,15 +97,15 @@ dependencies:
   # # then add path to "environment variable" e.g. -> C:\Users\%USERPROFILE%\AppData\Local\Pub\Cache\global_packages\protoc_plugin\bin
   protobuf: ^5.0.0
   grpc: ^4.0.1
-  dynamic_color: ^1.8.1
-  flutter_typeahead: ^5.0.1
+  dynamic_color: ^2.1.0
+  flutter_typeahead: ^7.0.1
   # flutter_platform_widgets: ^7.0.1
   basic_utils: ^5.7.0
   text_scroll: ^0.2.0
   flutter_markdown_plus: ^1.0.6
   # platform-specific  settings
   # https://github.com/miguelpruivo/flutter_file_picker/wiki/Setup
-  file_picker: ^10.3.10
+  file_picker: ^13.1.0
   # Used for reading the .zip files picked in the profile file import
   archive: ^4.0.4
   installed_apps: ^2.2.1
@@ -117,11 +117,13 @@ dependencies:
   # Used for managing deep links on desktop platforms
   # platform-specific settings
   # https://github.com/llfbandit/app_links/tree/master/doc
-  app_links: ^6.4.0
+  app_links: ^7.2.2
   # Used for registering custom schemes in the Windows registry
-  win32: ^5.12.0
+  win32: ^6.4.0
   humanizer: ^3.0.1
   battery_plus: ^7.1.2
+  material_ui: ^1.12.0
+  cupertino_ui: ^1.1.7
 
 dev_dependencies:
   flutter_test:
@@ -140,6 +142,8 @@ dev_dependencies:
   # google_protobuf: ^3.20.1;
   # the tests build the HTTP/2 errors grpc reports; the version is the override below
   http2: any
+  # the update digest test fakes the downloads folder
+  path_provider_platform_interface: any
 
 # grpc still allows only http2 2.x, but http2 3.1.0 fixes a cancelled call
 # taking down the whole connection (dart-lang/http#1799). Remove this once
@@ -153,6 +157,11 @@ dependency_overrides:
   # PR #166 (drive(CurveTween)); drop the override once a release carries it.
   flutter_animate:
     path: third_party/flutter_animate
+  # launch_at_startup 0.5.1 pins win32 5, which the Android plugins with AGP's built-in Kotlin
+  # (share_plus, package_info_plus) no longer allow: third_party/launch_at_startup is 0.5.1 on
+  # win32_registry 3 (see its HIDDIFY.md).
+  launch_at_startup:
+    path: third_party/launch_at_startup
 
 flutter:
   uses-material-design: true

@@ -19,8 +19,6 @@ import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import com.hiddify.hiddify.Application.Companion.packageManager
 import io.flutter.embedding.engine.plugins.FlutterPlugin
-import io.sentry.HubAdapter
-import io.sentry.Sentry
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.MethodCall
@@ -58,7 +56,6 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
             OsVersion("os_version"),
             InstallApk("install_apk"),
             CanInstallApks("can_install_apks"),
-            CloseNativeSentry("close_native_sentry"),
             RegionHints("region_hints"),
             OpenVpnSettings("open_vpn_settings"),
         }
@@ -217,24 +214,6 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
 
             Trigger.SupportedAbis.method -> {
                 result.answerNow(call.method) { Build.SUPPORTED_ABIS.toList() }
-            }
-
-            // Turning analytics off closes the native Sentry SDK here, on this channel's background
-            // queue. sentry_flutter closes it on the main thread, and sentry-java's close waits for
-            // its executor (2 s) and for the transport to flush (15 s): on a network that blocks
-            // Sentry the send in flight holds the main thread until then, and Android shows "not
-            // responding" (#2645). After the user opts out nothing more is sent, so nothing is
-            // flushed: an envelope in flight goes to the disk cache, which only a new init sends.
-            // Sentry.close leaves a no-op hub, so sentry_flutter's own close after this one returns
-            // at once.
-            Trigger.CloseNativeSentry.method -> {
-                result.answerNow(call.method) {
-                    val options = HubAdapter.getInstance().options
-                    options.flushTimeoutMillis = 0
-                    options.shutdownTimeoutMillis = 0
-                    Sentry.close()
-                    null
-                }
             }
 
             // Hints at the user's country for the leak test, which never leave the device: the

@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart' show Archive, ZipDecoder;
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
+import 'package:material_ui/material_ui.dart';
 
 extension TextAlignX on BuildContext {
   bool get isRtl => Directionality.of(this) == TextDirection.rtl;

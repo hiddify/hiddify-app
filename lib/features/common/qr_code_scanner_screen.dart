@@ -1,10 +1,10 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 // // const permissions = [Permissions.CAMERA];
@@ -418,8 +418,8 @@ class QrCodeScannerDialog extends HookConsumerWidget {
     Future<void> scanImage() async {
       // No compression (file_picker's default is 30): it re-encodes the image into the public Pictures
       // folder, which Android 10+ does not let the app write, and a blurred copy reads QR codes worse.
-      final result = await FilePicker.platform.pickFiles(type: FileType.image);
-      final path = result?.files.single.path;
+      final picked = await FilePicker.pickFile(type: FileType.image);
+      final path = picked?.path;
       if (path == null) return;
       final capture = await controller.analyzeImage(path).catchError((_) => null);
       final rawData = capture?.barcodes.firstOrNull?.rawValue;

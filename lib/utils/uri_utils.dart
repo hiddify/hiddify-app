@@ -61,7 +61,9 @@ abstract class UriUtils {
       // non-ASCII letter pointed at a file that does not exist
       final path = uri.scheme.isEmpty || uri.isScheme('file') ? uri.toFilePath() : uri.path;
       final file = XFile(path, mimeType: mimeType);
-      final result = await Share.shareXFiles([file], subject: subject, text: text, sharePositionOrigin: _shareOrigin());
+      final result = await SharePlus.instance.share(
+        ShareParams(files: [file], subject: subject, text: text, sharePositionOrigin: _shareOrigin()),
+      );
       loggy.debug("share result: ${result.raw}");
       return result.status == ShareResultStatus.success;
     } catch (e, stackTrace) {

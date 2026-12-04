@@ -45,7 +45,7 @@ final leakTestServiceProvider = Provider.autoDispose((ref) => LeakTestService(re
 
 final leakTestNotifierProvider = NotifierProvider.autoDispose<LeakTestNotifier, LeakTestState>(LeakTestNotifier.new);
 
-class LeakTestNotifier extends AutoDisposeNotifier<LeakTestState> with AppLogger {
+class LeakTestNotifier extends Notifier<LeakTestState> with AppLogger {
   CancelToken? _cancel;
 
   @override
@@ -184,7 +184,7 @@ class LeakTestNotifier extends AutoDisposeNotifier<LeakTestState> with AppLogger
 
   /// The remote DNS of the settings, with the active profile's on top, as the core gets it.
   String? _remoteDns() {
-    final profile = ref.read(activeProfileProvider).valueOrNull;
+    final profile = ref.read(activeProfileProvider).value;
     return ref
         .read(configOptionRepositoryProvider)
         .fullOptionsOverrided(profile?.profileOverride())

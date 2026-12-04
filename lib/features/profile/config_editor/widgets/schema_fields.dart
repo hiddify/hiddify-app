@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
@@ -8,6 +7,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/features/profile/config_editor/model/config_document.dart';
 import 'package:hiddify/features/profile/config_editor/model/config_schema.dart';
 import 'package:hiddify/features/profile/config_editor/model/field_docs.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// What every field of one item's form shares: the item's protocol, the docs, the tags a detour can name, and
 /// the callback that tells the form a value changed. Fields change the item's maps in place.

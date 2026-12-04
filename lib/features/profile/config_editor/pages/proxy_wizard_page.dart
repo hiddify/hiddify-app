@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -12,6 +11,7 @@ import 'package:hiddify/features/profile/config_editor/widgets/protocol_avatar.d
 import 'package:hiddify/features/profile/config_editor/widgets/schema_fields.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum _Step { basics, credentials, transport, security, review }
 

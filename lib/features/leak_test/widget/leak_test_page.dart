@@ -1,7 +1,5 @@
 import 'dart:io';
 
-import 'package:circle_flags/circle_flags.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -26,6 +24,7 @@ import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/uri_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A browser fingerprint and tracker test by the EFF, for what a proxy cannot test.
 final _browserTestUrl = Uri.parse('https://coveryourtracks.eff.org/');
@@ -52,7 +51,7 @@ class LeakTestPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final lt = t.pages.leakTest;
-    final status = ref.watch(connectionNotifierProvider).valueOrNull;
+    final status = ref.watch(connectionNotifierProvider).value;
     final connected = status?.isConnected ?? false;
     final state = ref.watch(leakTestNotifierProvider);
     final notifier = ref.read(leakTestNotifierProvider.notifier);
@@ -415,7 +414,7 @@ class _Flag extends StatelessWidget {
     }
     return Tooltip(
       message: countryNames[countryCode.toUpperCase()] ?? countryCode.toUpperCase(),
-      child: CircleFlag(countryCode == 'ir' ? 'ir-shir' : countryCode, size: size),
+      child: countryFlag(countryCode, size: size),
     );
   }
 }

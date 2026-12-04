@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One line whose text changes in turn: the old text fades out in the first half, then the new one
 /// fades in with a small lift, so the two never share the line.

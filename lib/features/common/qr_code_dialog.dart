@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
@@ -19,9 +18,9 @@ import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/gen/assets.gen.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
-import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hiddify/utils/uri_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -392,15 +391,9 @@ class _ConfigActions extends HookConsumerWidget {
     Future<void> save() async {
       try {
         final bytes = utf8.encode(json);
-        final path = await FilePicker.platform.saveFile(
-          fileName: _fileName,
-          type: FileType.custom,
-          allowedExtensions: ['json'],
-          bytes: bytes,
-        );
-        if (path == null) return;
-        // on desktop the picker only names the file
-        if (PlatformUtils.isDesktop) await File(path).writeAsBytes(bytes);
+        // the picker writes the bytes itself, on every platform
+        final saved = await FilePicker.saveFile(fileName: _fileName, bytes: bytes);
+        if (saved == null) return;
         notifications.showSuccessToast(t.common.msg.export.file.success);
       } catch (_) {
         notifications.showErrorToast(t.common.msg.export.file.failure);

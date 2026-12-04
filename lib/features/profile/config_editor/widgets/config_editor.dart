@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -15,6 +14,7 @@ import 'package:hiddify/features/profile/config_editor/widgets/protocol_avatar.d
 import 'package:hiddify/features/profile/details/json_editor.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The proxies and endpoints of a config as a list: a tap edits one in a form built from the core's schema, and
 /// "Add proxy" picks a protocol and walks through a short wizard. [onChanged] gets the whole config as JSON
@@ -37,7 +37,7 @@ class ConfigEditor extends HookConsumerWidget {
     final searching = useState(false);
     final edits = useState(0);
     final doc = document.value;
-    final docs = data.valueOrNull?.docs ?? FieldDocs.empty;
+    final docs = data.value?.docs ?? FieldDocs.empty;
 
     void commit() {
       edits.value++;

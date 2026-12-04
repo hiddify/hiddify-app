@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:advanced_in_app_review/advanced_in_app_review.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:hiddify/core/haptic/haptic_service.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -21,7 +22,6 @@ import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/singbox/model/core_status.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:in_app_review/in_app_review.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:sentry/sentry.dart';
@@ -43,8 +43,13 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
       if (previous case AsyncData(:final value) when !value.isConnected) {
         if (next case AsyncData(value: final Connected _)) {
           if (Platform.isAndroid && !ref.read(Preferences.storeReviewedByUser)) {
-            if (await InAppReview.instance.isAvailable()) {
-              InAppReview.instance.requestReview();
+            // the app keeps its own once-only flag, so none of the package's conditions hold it back
+            final review = AdvancedInAppReview()
+              ..setMinDaysAfterInstall(0)
+              ..setMinLaunchTimes(0)
+              ..setMinDaysBeforeRemind(0)
+              ..setMinSecondsBeforeShowDialog(0);
+            if ((await review.requestReviewIfEligible()).status == ReviewRequestStatus.requested) {
               ref.read(Preferences.storeReviewedByUser.notifier).update(true);
             }
           }

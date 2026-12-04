@@ -155,6 +155,7 @@ class _DownloadClient extends DioHttpClient {
     String path, {
     CancelToken? cancelToken,
     String? userAgent,
+    Map<String, String> headers = const {},
     ({String username, String password})? credentials,
     bool proxyOnly = false,
     ProgressCallback? onReceiveProgress,

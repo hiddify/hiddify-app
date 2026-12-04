@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
@@ -14,6 +13,7 @@ import 'package:hiddify/gen/assets.gen.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
@@ -211,7 +211,7 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
       await ref.read(windowNotifierProvider.notifier).show();
     } else if (menuItem.key == 'connection') {
       // with the kill switch on, only holding the home button stops the connection
-      final status = ref.read(connectionNotifierProvider).valueOrNull;
+      final status = ref.read(connectionNotifierProvider).value;
       if (ref.read(ConfigOptions.killSwitchHoldToStop) && status != null && status is! Disconnected) {
         await ref.read(windowNotifierProvider.notifier).show();
         final t = await ref.read(translationsProvider.future);

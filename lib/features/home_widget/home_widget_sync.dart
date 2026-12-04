@@ -23,16 +23,16 @@ import 'package:intl/intl.dart' show Bidi;
 /// widgets speak the language picked in the app, not the system's. It holds no time: the native
 /// side stamps it when it arrives, so the same state is the same string and is never sent twice.
 final homeWidgetSnapshotProvider = Provider<String?>((ref) {
-  final t = ref.watch(translationsProvider).valueOrNull;
+  final t = ref.watch(translationsProvider).value;
   if (t == null) return null;
-  final status = ref.watch(connectionNotifierProvider).valueOrNull ?? const ConnectionStatus.disconnected();
+  final status = ref.watch(connectionNotifierProvider).value ?? const ConnectionStatus.disconnected();
   final running = status.isRunning;
 
   // Each watch picks only what the widgets show: the core sends its proxy list many times a
   // minute, and the snapshot is built again only when one of these values changes.
   final profile = ref.watch(
     activeProfileProvider.select((p) {
-      final profile = p.valueOrNull;
+      final profile = p.value;
       return profile == null
           ? null
           : (name: profile.name, sub: profile is RemoteProfileEntity ? profile.subInfo : null);
@@ -71,9 +71,7 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
         )
       : null;
   final hopStatus = hop?.status;
-  final delay = running
-      ? ref.watch(activeProxyNotifierProvider.select((p) => p.valueOrNull?.urlTestDelay ?? 0))
-      : 0;
+  final delay = running ? ref.watch(activeProxyNotifierProvider.select((p) => p.value?.urlTestDelay ?? 0)) : 0;
 
   final code = switch (status) {
     Disconnected() => 'off',

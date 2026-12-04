@@ -1,10 +1,9 @@
 
 plugins { 
     id "com.android.application" 
-    id "org.jetbrains.kotlin.android" 
     id "dev.flutter.flutter-gradle-plugin" 
     id "com.google.protobuf" version "0.10.0" 
-    id "com.squareup.wire" version "5.3.1"
+    id "com.squareup.wire" version "6.4.7"
 }
 
 wire {
@@ -164,7 +163,7 @@ dependencies {
     implementation 'androidx.activity:activity-ktx:1.10.1'
     implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.8.7'
     implementation "androidx.compose.ui:ui:1.7.8"
-    implementation("com.squareup.wire:wire-grpc-client:5.3.1")
+    implementation("com.squareup.wire:wire-grpc-client:6.4.7")
 
     implementation 'io.grpc:grpc-okhttp:1.64.0'
     implementation 'io.grpc:grpc-protobuf-lite:1.64.0'

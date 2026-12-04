@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:dartx/dartx.dart';
-import 'package:flutter/material.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/haptic/haptic_service.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -17,6 +16,7 @@ import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:humanizer/humanizer.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GeneralPage extends HookConsumerWidget {
   const GeneralPage({super.key});

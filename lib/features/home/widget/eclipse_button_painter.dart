@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// What the connect button shows. Each look animates on its own clock, [EclipseFrame.since].
 enum EclipseLook { idle, starting, waiting, connected, stopping, error }

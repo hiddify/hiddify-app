@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -8,6 +7,7 @@ import 'package:hiddify/features/profile/config_editor/model/config_schema.dart'
 import 'package:hiddify/features/profile/config_editor/model/field_docs.dart';
 import 'package:hiddify/features/profile/config_editor/widgets/protocol_avatar.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 typedef PickedProtocol = ({ConfigItemKind kind, String type});
 
