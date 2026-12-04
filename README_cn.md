@@ -90,12 +90,22 @@ Hiddify 应用是一款免费、开源、无广告的代理和 VPN 客户端，�
             <td>Linux</td>
             <td>
                 <a href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Linux-x64.AppImage"><img src="https://img.shields.io/badge/AppImage-x64-f84e29.svg?logo=linux"></a><br>
-                <a href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Debian-x64.deb"><img src="https://img.shields.io/badge/Deb_Package-x64-FF9966.svg?logo=debian"></a>
+                <a href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Debian-x64.deb"><img src="https://img.shields.io/badge/Deb_Package-x64-FF9966.svg?logo=debian"></a><br>
+                <a href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Linux-arm64.AppImage"><img src="https://img.shields.io/badge/AppImage-arm64-f84e29.svg?logo=linux"></a><br>
+                <a href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Debian-arm64.deb"><img src="https://img.shields.io/badge/Deb_Package-arm64-FF9966.svg?logo=debian"></a><br>
+                <a href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-rpm-x64.rpm"><img src="https://img.shields.io/badge/RPM-x64-294172.svg?logo=fedora"></a><br>
+                <a href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-rpm-arm64.rpm"><img src="https://img.shields.io/badge/RPM-arm64-294172.svg?logo=fedora"></a>
             </td>
         </tr>
     </tbody>
 </table>
 </div>
+
+在 macOS 和 Linux 上，也可以用一条命令安装：
+
+```bash
+bash <(curl -fsSL https://github.com/hiddify/hiddify-app/releases/latest/download/install.sh)
+```
 
 ## ⚙️ 安装和教程
 
