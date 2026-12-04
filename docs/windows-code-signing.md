@@ -165,7 +165,10 @@ What the job does with SignPath:
 2. `windows/scripts/signpath_tree.ps1 -Mode Collect` copies the tree's PE files
    that have no trusted signature (the MSVC runtimes are Microsoft-signed and
    stay out) into a flat folder and records their SHA-256; the engine goes in as
-   `uninst-….exe`, because SignPath recognises PE files by extension.
+   `uninst-….exe`, because SignPath recognises PE files by extension. The
+   portable zip's launcher (`windows/launcher`, built outside the tree as
+   `HiddifyPortableLauncher.exe`) goes along (`-Extra`) and is put back where
+   it was built, so the zip carries it signed as `Hiddify.exe`.
 3. SignPath signs them (`release-tree`). `-Mode Apply` puts the tree files back
    and the signed engine replaces the `.e32`; the Inno compiler checks it is the
    unsigned file plus a signature and embeds it.
