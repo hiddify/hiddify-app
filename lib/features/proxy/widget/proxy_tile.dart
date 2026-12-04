@@ -626,8 +626,9 @@ class _FlagSlot extends StatelessWidget {
           ],
         ),
       ),
-      _ when ip.ip.isNotEmpty && still => ('cached', Opacity(opacity: .35, child: flag)),
-      _ when ip.ip.isNotEmpty => (
+      // a country without an IP is cached too: the core takes it from a flag in the proxy's name
+      _ when ip.countryCode.isNotEmpty && still => ('cached', Opacity(opacity: .35, child: flag)),
+      _ when ip.countryCode.isNotEmpty => (
         'cached',
         _WaitingShimmer(
           color: s.primary.withValues(alpha: .5),
