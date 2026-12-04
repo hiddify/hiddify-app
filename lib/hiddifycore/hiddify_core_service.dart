@@ -11,6 +11,7 @@ import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/features/connection/model/connection_failure.dart';
 import 'package:hiddify/features/log/model/log_level.dart' as config_log_level;
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface_wrapper_stub.dart'
     if (dart.library.io) 'package:hiddify/hiddifycore/core_interface/core_interface_wrapper.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
@@ -28,11 +29,10 @@ import 'package:logging/logging.dart' as logging;
 import 'package:rxdart/rxdart.dart';
 
 class HiddifyCoreService with InfraLogger {
-  HiddifyCoreService(this.ref);
+  HiddifyCoreService(this.ref, {CoreInterface? core}) : core = core ?? getCoreInterface();
   final Ref ref;
 
-  // CoreHiddifyCoreService() {}
-  final core = getCoreInterface();
+  final CoreInterface core;
 
   CoreStatus currentState = const CoreStatus.stopped();
   final statusController = BehaviorSubject<CoreStatus>();
@@ -47,6 +47,20 @@ class HiddifyCoreService with InfraLogger {
   // before the old channel is closed, so the end of the old listener's stream isn't taken for the
   // core stopping; the new listener reports the core's real state first thing.
   int _statusListener = 0;
+
+  // The end of the last setup or close of the app's own core. Going to the background closes the
+  // core's server and coming back sets it up again, and neither waited for the other: a quick
+  // switch away and back set up while the close was still on its way, found the server still up
+  // and kept it, and the close then stopped it. Every call to the core failed after that,
+  // refused, until the app was closed (hiddify/Hiddify-Manager#5723).
+  Future<void> _frontInOrder = Future.value();
+
+  /// Runs [action] once the setups and closes before it have ended.
+  Future<T> _inFrontOrder<T>(Future<T> Function() action) {
+    final result = _frontInOrder.then((_) => action());
+    _frontInOrder = result.then<void>((_) {}, onError: (_) {});
+    return result;
+  }
 
   Future<void> init() async {
     await setup()
@@ -111,43 +125,45 @@ class HiddifyCoreService with InfraLogger {
   }
 
   TaskEither<String, Unit> setup() {
-    return TaskEither(() async {
-      // the status listener in place stops counting before its channel is replaced
-      _statusListener++;
-      try {
-        final directories = ref.read(appDirectoriesProvider).requireValue;
-        final debug = kDebugMode || ref.read(ConfigOptions.logLevel).isVerbose;
-        // 1 = GRPC_NORMAL (mTLS); 3 = GRPC_NORMAL_INSECURE
-        final setupResponse = await core.setup(directories, debug, 1);
+    return TaskEither(() => _inFrontOrder(_setup));
+  }
 
-        if (setupResponse.isNotEmpty) {
-          return left(setupResponse);
-        }
+  Future<Either<String, Unit>> _setup() async {
+    // the status listener in place stops counting before its channel is replaced
+    _statusListener++;
+    try {
+      final directories = ref.read(appDirectoriesProvider).requireValue;
+      final debug = kDebugMode || ref.read(ConfigOptions.logLevel).isVerbose;
+      // 1 = GRPC_NORMAL (mTLS); 3 = GRPC_NORMAL_INSECURE
+      final setupResponse = await core.setup(directories, debug, 1);
 
-        await startListeningLogs("fg", core.fgClient);
-        if (core.clientChanges != null && !subscriptions.containsKey('managedClients')) {
-          subscriptions['managedClients'] = core.clientChanges!.listen((_) async {
-            await startListeningLogs('bg', core.bgClient);
-            ref.read(coreRestartSignalProvider.notifier).restart();
-          });
-        }
-        // await startListeningStatus("fg", core.fgClient);
-        if (!core.isSingleChannel()) {
-          await startListeningLogs("bg", core.bgClient);
-        }
-        // Prefer managedStatus (already seeded from native VPN sync on mobile) over
-        // replaying a stale currentState; publishing Stopped here made the home
-        // connect button jump on resume from Recent Apps.
-        if (core.managedStatus == null) {
-          statusController.add(currentState);
-        }
-        await startListeningStatus("bg", core.bgClient);
-        // ref.read(coreRestartSignalProvider.notifier).restart();
-        return right(unit);
-      } catch (e) {
-        return left(e.toString());
+      if (setupResponse.isNotEmpty) {
+        return left(setupResponse);
       }
-    });
+
+      await startListeningLogs("fg", core.fgClient);
+      if (core.clientChanges != null && !subscriptions.containsKey('managedClients')) {
+        subscriptions['managedClients'] = core.clientChanges!.listen((_) async {
+          await startListeningLogs('bg', core.bgClient);
+          ref.read(coreRestartSignalProvider.notifier).restart();
+        });
+      }
+      // await startListeningStatus("fg", core.fgClient);
+      if (!core.isSingleChannel()) {
+        await startListeningLogs("bg", core.bgClient);
+      }
+      // Prefer managedStatus (already seeded from native VPN sync on mobile) over
+      // replaying a stale currentState; publishing Stopped here made the home
+      // connect button jump on resume from Recent Apps.
+      if (core.managedStatus == null) {
+        statusController.add(currentState);
+      }
+      await startListeningStatus("bg", core.bgClient);
+      // ref.read(coreRestartSignalProvider.notifier).restart();
+      return right(unit);
+    } catch (e) {
+      return left(e.toString());
+    }
   }
 
   TaskEither<String, Unit> changeOptions(SingboxConfigOption options) {
@@ -878,7 +894,9 @@ class HiddifyCoreService with InfraLogger {
     };
   }
 
-  Future<void> closeFront() async {
+  Future<void> closeFront() => _inFrontOrder(_closeFront);
+
+  Future<void> _closeFront() async {
     if (!core.isInitialized()) {
       return;
     }
