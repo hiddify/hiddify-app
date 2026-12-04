@@ -16,10 +16,17 @@ import 'package:hiddify/core/logger/ring/log_ring.dart';
 import 'package:hiddify/core/logger/sinks/file_sink.dart';
 import 'package:logging/logging.dart';
 
-/// one place that turns a record into one line of text
+/// One place that turns a record into one line of text.
+///
+/// The error goes on the line too: "failed to update profile" alone says that
+/// something failed but not what, and the shared logs and reports are read from
+/// these lines. It is left out when the message already quotes it.
 String formatRecord(LogRecord r) {
   final time = r.time.toIso8601String().split('T')[1];
-  return '$time [${r.level.shortName.toUpperCase()}] [${r.loggerName}] ${messageOf(r)}';
+  final line = '$time [${r.level.shortName.toUpperCase()}] [${r.loggerName}] ${messageOf(r)}';
+  final error = r.error?.toString().replaceAll('\n', ' ').trim();
+  if (error == null || error.isEmpty || r.message.contains(error)) return line;
+  return '$line: $error';
 }
 
 /// The message, with the origin appended when the record carries a stack.
@@ -155,9 +162,7 @@ void _toConsole(LogRecord r) {
 /// thousand.
 void _toFile(LogRecord r) {
   if (r.level < Level.SEVERE) return;
-  // the error itself, or the line says that something failed but not what
-  final error = r.error;
-  writeLogLine(error == null ? formatRecord(r) : '${formatRecord(r)}: ${'$error'.replaceAll('\n', ' ')}');
+  writeLogLine(formatRecord(r));
 }
 
 /// Marks where a run begins, since the file now spans several of them.
