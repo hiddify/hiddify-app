@@ -621,7 +621,9 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     } catch (error) {
       loggy.warning('stopping the core failed: $error');
     }
-    if (engine != null) {
+    // also an engine still starting, or one an earlier stop is still waiting for: the leftovers are
+    // cleared once it has exited, not while it still runs
+    if (engine != null || engineActive) {
       await stopEngine();
       // the engine restores the system proxy as it exits; one killed when it did not exit in time
       // could not
