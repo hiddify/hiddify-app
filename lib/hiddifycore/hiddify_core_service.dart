@@ -75,7 +75,10 @@ class HiddifyCoreService with InfraLogger {
         final response = await core.fgClient.parse(ParseRequest(tempPath: tempPath, configPath: path, debug: false));
         if (response.responseCode != ResponseCode.OK) return left("${response.responseCode} ${response.message}");
       } catch (e) {
-        await setup().run();
+        // the core may not be set up (its setup failed at start): a failed setup is the error to
+        // show, its client was never made (hiddify-app#2707)
+        final setupResult = await setup().run();
+        if (setupResult.isLeft()) return left(setupResult.getLeft().toNullable()!);
         final response = await core.fgClient.parse(ParseRequest(tempPath: tempPath, configPath: path, debug: false));
         if (response.responseCode != ResponseCode.OK) return left("${response.responseCode} ${response.message}");
       }
