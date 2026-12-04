@@ -382,7 +382,14 @@
       "buffer": "缓冲区",
       "diagnostics": "诊断报告",
       "diagnosticsMsg": "崩溃报告、日志和不含服务器与密码的设置，打包为一个 zip",
-      "fullReport": "完整报告"
+      "fullReport": "完整报告",
+      "toPhone": {
+        "title": "下载到手机",
+        "scan": "用手机摄像头扫描此二维码即可下载 $name。",
+        "sameNetwork": "手机和电视必须连接到同一 Wi-Fi 网络。",
+        "noNetwork": "电视未连接到局域网。请先将电视连接到 Wi-Fi，再用手机下载文件。",
+        "downloaded": "已下载到手机"
+      }
     },
     "about": {
       "title": "关于",
