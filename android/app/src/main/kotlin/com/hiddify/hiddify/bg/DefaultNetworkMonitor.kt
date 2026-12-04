@@ -4,17 +4,14 @@ import android.net.Network
 import android.os.Build
 import com.hiddify.hiddify.Application
 import com.hiddify.core.libbox.InterfaceUpdateListener
-import com.hiddify.hiddify.constant.Bugs
-
-
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
 import java.net.NetworkInterface
 
 object DefaultNetworkMonitor {
 
+    @Volatile
     var defaultNetwork: Network? = null
+
+    @Volatile
     private var listener: InterfaceUpdateListener? = null
 
     suspend fun start() {
@@ -46,23 +43,51 @@ object DefaultNetworkMonitor {
         checkDefaultInterfaceUpdate(defaultNetwork)
     }
 
+    // Runs on DefaultNetworkListener's own thread (or the core's, from setListener), never on
+    // the main thread: the core's update can take long.
     private fun checkDefaultInterfaceUpdate(newNetwork: Network?) {
         val listener = listener ?: return
         if (newNetwork != null) {
             val interfaceName =
                 (Application.connectivity.getLinkProperties(newNetwork) ?: return).interfaceName
-            for (times in 0 until 10) {
-                var interfaceIndex: Int
-                try {
-                    interfaceIndex = NetworkInterface.getByName(interfaceName).index
-                } catch (e: Exception) {
-                    Thread.sleep(100)
-                    continue
-                }
-                listener.updateDefaultInterface(interfaceName, interfaceIndex, false, false)
-            }
+                    ?: return
+            pushDefaultInterface(
+                interfaceName,
+                indexOf = { NetworkInterface.getByName(it)?.index },
+                sleep = { Thread.sleep(it) },
+                update = { name, index -> listener.updateDefaultInterface(name, index, false, false) },
+            )
         } else {
             listener.updateDefaultInterface("", -1, false, false)
         }
+    }
+
+    /**
+     * Tells the core the default interface once its index is known. A new network's interface
+     * may not be up yet, so its index is looked up again, up to [attempts] times [retryMillis]
+     * apart. The core is told once: each update makes it read every interface again and may reset
+     * its connections, and the loop used to repeat it [attempts] times for every network change.
+     */
+    internal fun pushDefaultInterface(
+        interfaceName: String,
+        indexOf: (String) -> Int?,
+        sleep: (Long) -> Unit,
+        update: (String, Int) -> Unit,
+        attempts: Int = 10,
+        retryMillis: Long = 100,
+    ): Boolean {
+        repeat(attempts) {
+            val index = try {
+                indexOf(interfaceName)
+            } catch (e: Exception) {
+                null
+            }
+            if (index != null) {
+                update(interfaceName, index)
+                return true
+            }
+            sleep(retryMillis)
+        }
+        return false
     }
 }

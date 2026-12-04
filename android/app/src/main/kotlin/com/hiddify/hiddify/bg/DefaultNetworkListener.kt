@@ -7,7 +7,7 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Build
 import android.os.Handler
-import android.os.Looper
+import android.os.HandlerThread
 import com.hiddify.hiddify.Application
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -121,7 +121,8 @@ object DefaultNetworkListener {
 
     suspend fun stop(key: Any) = networkActor.send(NetworkMessage.Stop(key))
 
-    // NB: this runs in ConnectivityThread, and this behavior cannot be changed until API 26
+    // Runs on [handler]'s thread from API 26 and in ConnectivityThread below it; never on the
+    // main thread, as the listeners call into the core.
     private object Callback : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) = runBlocking {
             networkActor.send(
@@ -155,7 +156,18 @@ object DefaultNetworkListener {
                 removeCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL)
             }
         }.build()
-    private val mainHandler = Handler(Looper.getMainLooper())
+
+    /**
+     * The thread the network callbacks run on. The listeners run on it too (the actor is
+     * unconfined), and DefaultNetworkMonitor's listener tells the core the new default
+     * interface: a call that reads every interface and resets the core's connections, and blocks
+     * while the core is busy. On the main thread, as it was, that held up the app's broadcasts
+     * and UI until Android reported the app not responding. One thread keeps the updates in the
+     * order they came.
+     */
+    private val handler by lazy {
+        Handler(HandlerThread("DefaultNetworkListener").apply { start() }.looper)
+    }
 
     /**
      * Unfortunately registerDefaultNetworkCallback is going to return VPN interface since Android P DP1:
@@ -175,20 +187,20 @@ object DefaultNetworkListener {
                     Application.connectivity.registerBestMatchingNetworkCallback(
                         request,
                         Callback,
-                        mainHandler,
+                        handler,
                     )
                 }
 
             in 28 until 31 ->
                 @TargetApi(28)
                 { // we want REQUEST here instead of LISTEN
-                    Application.connectivity.requestNetwork(request, Callback, mainHandler)
+                    Application.connectivity.requestNetwork(request, Callback, handler)
                 }
 
             in 26 until 28 ->
                 @TargetApi(26)
                 {
-                    Application.connectivity.registerDefaultNetworkCallback(Callback, mainHandler)
+                    Application.connectivity.registerDefaultNetworkCallback(Callback, handler)
                 }
 
             in 24 until 26 ->
