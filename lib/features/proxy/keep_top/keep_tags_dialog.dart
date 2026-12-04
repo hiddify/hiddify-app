@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
@@ -145,7 +144,7 @@ class KeepTagsDialog extends HookConsumerWidget {
     final showChosen = useState(true);
 
     // what the core knows of the proxies it runs: ping, speeds
-    final group = ref.watch(proxiesOverviewNotifierProvider).valueOrNull;
+    final group = ref.watch(proxiesOverviewNotifierProvider).value;
     final live = {
       for (final e in group?.items ?? const <OutboundInfo>[])
         if (!e.isGroup) e.tag: e,
@@ -623,7 +622,7 @@ class KeepTagsDialog extends HookConsumerWidget {
                               heroTag: 'keep-tags-ping',
                               onPressed: shownLive.isEmpty ? null : ping,
                               tooltip: t.pages.proxies.testDelay,
-                              child: const Icon(FluentIcons.flash_24_filled),
+                              child: const Icon(Icons.bolt_rounded),
                             ),
                           ],
                         ),
@@ -1045,7 +1044,7 @@ class _ConnectCard extends ConsumerWidget {
     final text = t.dialogs.keepTags;
     final theme = Theme.of(context);
     final s = theme.colorScheme;
-    final status = ref.watch(connectionNotifierProvider).valueOrNull;
+    final status = ref.watch(connectionNotifierProvider).value;
     // connected, the proxies are on their way
     final connecting = status != null && status is! Disconnected;
     return Container(

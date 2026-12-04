@@ -24,7 +24,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:sentry/sentry.dart';
 
 part 'connection_notifier.g.dart';
 
@@ -140,7 +140,7 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
           loggy.info("startup connect: user stopped it, not retrying");
           return;
         }
-        if (state.valueOrNull case final value? when value is! Disconnected) {
+        if (state.value case final value? when value is! Disconnected) {
           loggy.info("startup connect: status is ${value.runtimeType}, not retrying");
           return;
         }
@@ -216,7 +216,7 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
   Future<ConnectionFailure?> _connect({bool reportFailure = true, bool showWindowOnFailure = false}) async {
     // UI can show Disconnected while a native start is still blocked on the macOS
     // serial queue. Stacking another start made that worse; cancel once, then retry.
-    if (_singleStart.isRunning && (state.valueOrNull is Disconnected || _singleStart.isStale)) {
+    if (_singleStart.isRunning && (state.value is Disconnected || _singleStart.isStale)) {
       loggy.warning("connect was blocked by a stuck in-flight start; cancelling then retrying");
       _connectEpoch++;
       _singleStart.reset();
@@ -334,7 +334,7 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
 @Riverpod(keepAlive: true)
 bool serviceRunning(Ref ref) {
   // ref.watch(coreRestartSignalProvider);
-  return ref.watch(connectionNotifierProvider).valueOrNull?.isRunning ?? false;
+  return ref.watch(connectionNotifierProvider).value?.isRunning ?? false;
 }
 
 class SingleCall {

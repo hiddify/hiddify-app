@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -41,7 +40,7 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
     final provider = profileDetailsNotifierProvider(id);
 
     return ref
-        .watch(ProfileDetailsNotifierProvider(id))
+        .watch(profileDetailsNotifierProvider(id))
         .when(
           data: (data) {
             final isLoading = data.loadingState is AsyncLoading;
@@ -103,7 +102,7 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                   validator: (value) =>
                                       (value?.isEmpty ?? true) ? t.pages.profileDetails.form.emptyName : null,
                                   onChanged: (value) => ref
-                                      .read(ProfileDetailsNotifierProvider(id).notifier)
+                                      .read(profileDetailsNotifierProvider(id).notifier)
                                       .setUserOverride(userOverride.copyWith(name: value)),
                                   label: t.common.name,
                                   hint: t.pages.profileDetails.form.nameHint,
@@ -142,7 +141,7 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                   ),
                                   value: userOverride.isAutoUpdateDisable,
                                   onChanged: (value) => ref
-                                      .read(ProfileDetailsNotifierProvider(id).notifier)
+                                      .read(profileDetailsNotifierProvider(id).notifier)
                                       .setUserOverride(userOverride.copyWith(isAutoUpdateDisable: value)),
                                 ),
                                 AnimatedSize(
@@ -189,7 +188,7 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                                 divisions: _intervalSlider(userOverride, options).max.toInt(),
                                                 label: (userOverride.updateInterval ?? 0).toString(),
                                                 onChanged: (double value) => ref
-                                                    .read(ProfileDetailsNotifierProvider(id).notifier)
+                                                    .read(profileDetailsNotifierProvider(id).notifier)
                                                     .setUserOverride(
                                                       userOverride.copyWith(updateInterval: value.toInt()),
                                                     ),
@@ -215,7 +214,7 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                       ? null
                                       : TextButton(
                                           onPressed: () => ref
-                                              .read(ProfileDetailsNotifierProvider(id).notifier)
+                                              .read(profileDetailsNotifierProvider(id).notifier)
                                               .setUserOverride(
                                                 userOverride.copyWith(adminPreference: UserAdminPreference.unset),
                                               ),
@@ -226,7 +225,7 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                               if (Platform.isWindows || Platform.isLinux) const Divider(indent: 16, endIndent: 16),
                               ListTile(
                                 title: Text(t.pages.profileDetails.lastUpdate),
-                                leading: const Icon(FluentIcons.history_24_regular),
+                                leading: const Icon(Icons.history_rounded),
                                 subtitle: Text(data.profile.lastUpdate.format()),
                                 dense: true,
                               ),
@@ -244,19 +243,19 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                           TextSpan(
                                             children: [
                                               _buildSubProp(
-                                                FluentIcons.arrow_upload_16_regular,
+                                                Icons.vertical_align_top_rounded,
                                                 subInfo.upload.size(),
                                                 t.components.subscriptionInfo.upload,
                                               ),
                                               const TextSpan(text: "     "),
                                               _buildSubProp(
-                                                FluentIcons.arrow_download_16_regular,
+                                                Icons.vertical_align_bottom_rounded,
                                                 subInfo.download.size(),
                                                 t.components.subscriptionInfo.download,
                                               ),
                                               const TextSpan(text: "     "),
                                               _buildSubProp(
-                                                FluentIcons.arrow_bidirectional_up_down_16_regular,
+                                                Icons.swap_vert_rounded,
                                                 subInfo.total.size(),
                                                 t.components.subscriptionInfo.total,
                                               ),
@@ -269,7 +268,7 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                           TextSpan(
                                             children: [
                                               _buildSubProp(
-                                                FluentIcons.clock_dismiss_20_regular,
+                                                Icons.timer_off_outlined,
                                                 subInfo.expire.format(),
                                                 t.components.subscriptionInfo.expireDate,
                                               ),
@@ -334,7 +333,7 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(FluentIcons.error_circle_12_filled),
+                  const Icon(Icons.error_rounded),
                   Text(t.presentShortError(error)),
                   Text(error.toString()),
                 ],
