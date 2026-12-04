@@ -308,6 +308,10 @@ windows-release: windows-zip-release windows-exe-release windows-msix-release
 windows-validate:
 	flutter build windows --release --target $(TARGET) $(BUILD_ARGS)
 
+# The portable zip unpacks to Hiddify\Hiddify.exe (windows/launcher) and Hiddify\app\ (the
+# Release tree); the app keeps its data in Hiddify\data, so a new release replaces only app\.
+WINDOWS_PORTABLE_LAUNCHER=build/windows/x64/launcher/Release/HiddifyPortableLauncher.exe
+
 windows-zip-release:
 	fastforge package \
 	  --platform windows \
@@ -318,16 +322,19 @@ windows-zip-release:
 	  --build-dart-define=portable=true \
 	  $(WINDOWS_PACKAGE_HOOK)
 # 	repacking needs Windows' own tar.exe: GNU tar from Git Bash ignores -a for .zip and writes a plain tar
-	@FULL_PATH=$$(ls dist/*/*.zip | head -n 1); \
+	@LAUNCHER="$$(pwd)/$(WINDOWS_PORTABLE_LAUNCHER)"; \
+	test -f "$$LAUNCHER" || { echo "missing $(WINDOWS_PORTABLE_LAUNCHER)"; exit 1; }; \
+	FULL_PATH=$$(ls dist/*/*.zip | head -n 1); \
 	ZIP_DIR=$$(dirname "$$FULL_PATH"); \
 	ZIP_FILE=$$(basename "$$FULL_PATH"); \
 	FILE_NAME=$${ZIP_FILE%.*}; \
 	$(YELLOW)Post-processing Windows portable$(DONE); \
 	cd "$$ZIP_DIR"; \
 	$(BLUE)Extracting and Repacking...$(DONE); \
-	mkdir -p Hiddify; \
-	unzip -q "$$ZIP_FILE" -d Hiddify/; \
+	mkdir -p Hiddify/app; \
+	unzip -q "$$ZIP_FILE" -d Hiddify/app/; \
 	rm "$$ZIP_FILE"; \
+	cp "$$LAUNCHER" Hiddify/Hiddify.exe; \
 	if command -v 7z > /dev/null 2>&1; then \
 	  7z a -tzip -bso0 -bsp0 "$$FILE_NAME.zip" Hiddify; \
 	else \

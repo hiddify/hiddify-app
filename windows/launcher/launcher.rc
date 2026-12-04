@@ -1,0 +1,3 @@
+// The app's icon, so the launcher looks like Hiddify in Explorer and the taskbar pin list.
+#define IDI_APP_ICON 101
+IDI_APP_ICON ICON "../runner/resources/app_icon.ico"
