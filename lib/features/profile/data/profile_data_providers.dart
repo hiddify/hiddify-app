@@ -7,6 +7,7 @@ import 'package:hiddify/features/profile/data/profile_data_source.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/data/profile_path_resolver.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
+import 'package:hiddify/features/profile/data/subscription_identity.dart';
 import 'package:hiddify/features/settings/data/config_option_data_providers.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -42,10 +43,16 @@ ProfileParser profileParser(Ref ref) {
   final core = ref.watch(hiddifyCoreServiceProvider);
   return ProfileParser(
     httpClient: ref.watch(httpClientProvider),
-    coreFetch: (url, userAgent, {required cancel}) {
-      final call = core.fetchUrl(url, userAgent: userAgent, timeout: const Duration(seconds: 30));
+    coreFetch: (url, identity, {required cancel}) {
+      final call = core.fetchUrl(
+        url,
+        userAgent: identity.userAgent,
+        headers: identity.headersFor(url),
+        timeout: const Duration(seconds: 30),
+      );
       unawaited(cancel.then((_) => call.cancel()));
       return call;
     },
+    identity: () async => ref.read(subscriptionIdentityProvider),
   );
 }

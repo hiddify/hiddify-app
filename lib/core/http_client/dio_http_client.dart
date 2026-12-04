@@ -111,6 +111,7 @@ class DioHttpClient with InfraLogger {
     String url, {
     CancelToken? cancelToken,
     String? userAgent,
+    Map<String, String> headers = const {},
     ({String username, String password})? credentials,
     bool proxyOnly = false,
     // around the local proxy, as an app not pointed at it goes; in VPN mode the VPN still carries it
@@ -129,7 +130,13 @@ class DioHttpClient with InfraLogger {
     return dio.get<T>(
       url,
       cancelToken: cancelToken,
-      options: _options(url, userAgent: userAgent, credentials: credentials, responseType: responseType),
+      options: _options(
+        url,
+        userAgent: userAgent,
+        headers: headers,
+        credentials: credentials,
+        responseType: responseType,
+      ),
     );
   }
 
@@ -138,6 +145,7 @@ class DioHttpClient with InfraLogger {
     String path, {
     CancelToken? cancelToken,
     String? userAgent,
+    Map<String, String> headers = const {},
     ({String username, String password})? credentials,
     bool proxyOnly = false,
     ProgressCallback? onReceiveProgress,
@@ -155,13 +163,14 @@ class DioHttpClient with InfraLogger {
       path,
       cancelToken: cancelToken,
       onReceiveProgress: onReceiveProgress,
-      options: _options(url, userAgent: userAgent, credentials: credentials)..disableRetry = !retry,
+      options: _options(url, userAgent: userAgent, headers: headers, credentials: credentials)..disableRetry = !retry,
     );
   }
 
   Options _options(
     String url, {
     String? userAgent,
+    Map<String, String> headers = const {},
     ({String username, String password})? credentials,
     ResponseType? responseType,
   }) {
@@ -182,6 +191,7 @@ class DioHttpClient with InfraLogger {
     return Options(
       responseType: responseType,
       headers: {
+        ...headers,
         "User-Agent": userAgent ?? this.userAgent,
         if (basicAuth != null) "authorization": basicAuth,
         // "Accept": "application/json",

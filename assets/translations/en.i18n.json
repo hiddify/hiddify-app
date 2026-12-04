@@ -581,7 +581,16 @@
         },
         "uploadTestSize": "Upload test size",
         "megabytes": "$n MB",
-        "speedTest": "Speed test"
+        "speedTest": "Speed test",
+        "subscriptionUserAgent": "Subscription user agent",
+        "subscriptionUserAgentDefault": "Default: $userAgent",
+        "sendHwid": "Send device ID (HWID)",
+        "sendHwidMsg": "Lets your provider count your devices, for subscriptions limited to a number of devices",
+        "hwid": "Device ID (HWID)",
+        "hwidMsg": "Each subscription domain gets its own ID made from this one. Set it to any value, or reset to make a new random one.",
+        "hwidAsIsMsg": "Sent as is to every subscription. Set it to any value, such as the HWID of another app, or reset to make a new random one.",
+        "uniqueHwid": "A different device ID for each provider",
+        "uniqueHwidMsg": "Two providers cannot tell they see the same device. Turn off to send the device ID below as is."
       },
       "routing": {
         "title": "Routing",

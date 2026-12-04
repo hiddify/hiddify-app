@@ -3565,6 +3565,7 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
     $core.String? url,
     $core.String? userAgent,
     $core.int? timeoutMs,
+    $core.Iterable<HttpHeader>? headers,
   }) {
     final $result = create();
     if (url != null) {
@@ -3576,6 +3577,9 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
     if (timeoutMs != null) {
       $result.timeoutMs = timeoutMs;
     }
+    if (headers != null) {
+      $result.headers.addAll(headers);
+    }
     return $result;
   }
   FetchUrlRequest._() : super();
@@ -3586,6 +3590,7 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'url')
     ..aOS(2, _omitFieldNames ? '' : 'userAgent')
     ..a<$core.int>(3, _omitFieldNames ? '' : 'timeoutMs', $pb.PbFieldType.O3)
+    ..pc<HttpHeader>(4, _omitFieldNames ? '' : 'headers', $pb.PbFieldType.PM, subBuilder: HttpHeader.create)
     ..hasRequiredFields = false
   ;
 
@@ -3639,6 +3644,10 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
   $core.bool hasTimeoutMs() => $_has(2);
   @$pb.TagNumber(3)
   void clearTimeoutMs() => clearField(3);
+
+  /// Sent with the request as they are, such as the device id (x-hwid) a panel limits devices by.
+  @$pb.TagNumber(4)
+  $core.List<HttpHeader> get headers => $_getList(3);
 }
 
 class HttpHeader extends $pb.GeneratedMessage {

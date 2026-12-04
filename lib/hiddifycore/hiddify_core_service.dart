@@ -88,8 +88,19 @@ class HiddifyCoreService with InfraLogger {
 
   /// Downloads [url] in the core, with the TLS handshake of Chrome; cancel the returned call to
   /// stop it. A status other than 2xx is a response, not an error.
-  ResponseFuture<FetchUrlResponse> fetchUrl(String url, {required String userAgent, required Duration timeout}) =>
-      core.fgClient.fetchUrl(FetchUrlRequest(url: url, userAgent: userAgent, timeoutMs: timeout.inMilliseconds));
+  ResponseFuture<FetchUrlResponse> fetchUrl(
+    String url, {
+    required String userAgent,
+    required Duration timeout,
+    Map<String, String> headers = const {},
+  }) => core.fgClient.fetchUrl(
+    FetchUrlRequest(
+      url: url,
+      userAgent: userAgent,
+      timeoutMs: timeout.inMilliseconds,
+      headers: [for (final MapEntry(:key, :value) in headers.entries) HttpHeader(name: key, value: value)],
+    ),
+  );
 
   TaskEither<String, String> generateFullConfigByPath(String path) {
     return TaskEither(() async {

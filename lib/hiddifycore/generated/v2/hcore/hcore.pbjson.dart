@@ -934,13 +934,15 @@ const FetchUrlRequest$json = {
     {'1': 'url', '3': 1, '4': 1, '5': 9, '10': 'url'},
     {'1': 'user_agent', '3': 2, '4': 1, '5': 9, '10': 'userAgent'},
     {'1': 'timeout_ms', '3': 3, '4': 1, '5': 5, '10': 'timeoutMs'},
+    {'1': 'headers', '3': 4, '4': 3, '5': 11, '6': '.hcore.HttpHeader', '10': 'headers'},
   ],
 };
 
 /// Descriptor for `FetchUrlRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List fetchUrlRequestDescriptor = $convert.base64Decode(
     'Cg9GZXRjaFVybFJlcXVlc3QSEAoDdXJsGAEgASgJUgN1cmwSHQoKdXNlcl9hZ2VudBgCIAEoCV'
-    'IJdXNlckFnZW50Eh0KCnRpbWVvdXRfbXMYAyABKAVSCXRpbWVvdXRNcw==');
+    'IJdXNlckFnZW50Eh0KCnRpbWVvdXRfbXMYAyABKAVSCXRpbWVvdXRNcxIrCgdoZWFkZXJzGAQg'
+    'AygLMhEuaGNvcmUuSHR0cEhlYWRlclIHaGVhZGVycw==');
 
 @$core.Deprecated('Use httpHeaderDescriptor instead')
 const HttpHeader$json = {

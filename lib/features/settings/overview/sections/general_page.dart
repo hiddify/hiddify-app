@@ -2,12 +2,14 @@ import 'dart:io';
 
 import 'package:dartx/dartx.dart';
 import 'package:flutter/material.dart';
+import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/haptic/haptic_service.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/auto_start/notifier/auto_start_notifier.dart';
 import 'package:hiddify/features/common/general_pref_tiles.dart';
+import 'package:hiddify/features/profile/data/subscription_identity.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/widget/preference_tile.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface_mobile.dart';
@@ -166,6 +168,48 @@ class GeneralPage extends HookConsumerWidget {
             title: t.pages.settings.general.certificateStore.title,
             icon: Icons.policy_rounded,
             presentChoice: (value) => value.present(t),
+          ),
+          // what subscription requests tell the provider: the user agent a panel picks the format
+          // by, and the device id a panel limits the devices of a subscription by
+          ValuePreferenceWidget(
+            value: ref.watch(SubscriptionPreferences.userAgent),
+            preferences: ref.watch(SubscriptionPreferences.userAgent.notifier),
+            title: t.pages.settings.general.subscriptionUserAgent,
+            icon: Icons.badge_rounded,
+            presentValue: (value) => value.trim().isNotEmpty
+                ? value
+                : t.pages.settings.general.subscriptionUserAgentDefault(
+                    userAgent: ref.watch(appInfoProvider).requireValue.userAgent,
+                  ),
+            validateInput: isValidUserAgent,
+          ),
+          SwitchListTile.adaptive(
+            title: Text(t.pages.settings.general.sendHwid),
+            subtitle: Text(t.pages.settings.general.sendHwidMsg),
+            secondary: const Icon(Icons.devices_rounded),
+            value: ref.watch(SubscriptionPreferences.sendHwid),
+            onChanged: ref.read(SubscriptionPreferences.sendHwid.notifier).update,
+          ),
+          SwitchListTile.adaptive(
+            title: Text(t.pages.settings.general.uniqueHwid),
+            subtitle: Text(t.pages.settings.general.uniqueHwidMsg),
+            secondary: const Icon(Icons.shield_rounded),
+            value: ref.watch(SubscriptionPreferences.uniqueHwid),
+            onChanged: ref.watch(SubscriptionPreferences.sendHwid)
+                ? ref.read(SubscriptionPreferences.uniqueHwid.notifier).update
+                : null,
+          ),
+          ValuePreferenceWidget(
+            value: ref.watch(SubscriptionPreferences.hwid),
+            preferences: ref.watch(SubscriptionPreferences.hwid.notifier),
+            enabled: ref.watch(SubscriptionPreferences.sendHwid),
+            title: t.pages.settings.general.hwid,
+            icon: Icons.fingerprint_rounded,
+            presentValue: (value) => ref.watch(SubscriptionPreferences.uniqueHwid)
+                ? '$value\n${t.pages.settings.general.hwidMsg}'
+                : '$value\n${t.pages.settings.general.hwidAsIsMsg}',
+            validateInput: (value) => isValidHwid(value.trim()),
+            inputToValue: (input) => input.trim(),
           ),
         ],
       ),

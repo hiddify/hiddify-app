@@ -8,6 +8,7 @@ import 'package:hiddify/core/db/db.dart';
 import 'package:hiddify/core/http_client/dio_http_client.dart';
 import 'package:hiddify/core/model/optional_range.dart';
 import 'package:hiddify/features/profile/data/profile_data_mapper.dart';
+import 'package:hiddify/features/profile/data/subscription_identity.dart';
 import 'package:hiddify/features/profile/model/download_problem.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
@@ -33,8 +34,12 @@ import 'package:meta/meta.dart';
 /// since local profiles have no url. Every step treats a whitespace-only result
 /// as blank, so it falls through to the next step.
 
-/// Downloads a URL in the core with the user agent given; [cancel] completing stops it.
-typedef CoreFetch = Future<FetchUrlResponse> Function(String url, String userAgent, {required Future<void> cancel});
+/// Downloads a URL in the core with the user agent and headers given; [cancel] completing stops it.
+typedef CoreFetch =
+    Future<FetchUrlResponse> Function(String url, SubscriptionIdentity identity, {required Future<void> cancel});
+
+/// The user agent and device headers of a subscription request, as the settings have them now.
+typedef SubscriptionIdentityReader = Future<SubscriptionIdentity> Function();
 
 /// Told that a download attempt failed with [failure] and attempt [next] of [of] begins.
 typedef DownloadRetryCallback = void Function(ProfileDownloadFailure failure, int next, int of);
@@ -80,10 +85,16 @@ class ProfileParser with InfraLogger {
 
   final DioHttpClient _httpClient;
   final CoreFetch? _coreFetch;
+  final SubscriptionIdentityReader? _identity;
 
-  ProfileParser({required DioHttpClient httpClient, CoreFetch? coreFetch})
+  ProfileParser({required DioHttpClient httpClient, CoreFetch? coreFetch, SubscriptionIdentityReader? identity})
     : _httpClient = httpClient,
-      _coreFetch = coreFetch;
+      _coreFetch = coreFetch,
+      _identity = identity;
+
+  /// The app's user agent and no headers when no settings were given.
+  Future<SubscriptionIdentity> _readIdentity() async =>
+      await _identity?.call() ?? SubscriptionIdentity(userAgent: _httpClient.userAgent);
   TaskEither<ProfileFailure, ProfileEntriesCompanion> addLocal({
     required String id,
     required String content,
@@ -208,10 +219,11 @@ class ProfileParser with InfraLogger {
     final link = url.trim();
     final problems = <(DownloadProblem, int?)>[];
     final details = <String>[];
+    final identity = await _readIdentity();
 
     if (_coreFetch case final coreFetch?) {
       try {
-        final rs = await coreFetch(link, _httpClient.userAgent, cancel: token.whenCancel.then((_) {}));
+        final rs = await coreFetch(link, identity, cancel: token.whenCancel.then((_) {}));
         if (DownloadProblem.ofCore(rs) case final problem?) {
           final hasStatus = rs.error == FetchUrlError.FETCH_URL_ERROR_NONE;
           problems.add((problem, hasStatus ? rs.statusCode : null));
@@ -236,7 +248,14 @@ class ProfileParser with InfraLogger {
     }
 
     try {
-      final rs = await _httpClient.download(link, tempFilePath, cancelToken: token, retry: false);
+      final rs = await _httpClient.download(
+        link,
+        tempFilePath,
+        cancelToken: token,
+        userAgent: identity.userAgent,
+        headers: identity.headersFor(link),
+        retry: false,
+      );
       return _flattenHeaders(rs.headers.map);
     } on DioException catch (err) {
       if (CancelToken.isCancel(err)) throw _cancelled;
@@ -262,6 +281,8 @@ class ProfileParser with InfraLogger {
 
     final results = List<String?>.filled(lines.length, null);
     int index = 0;
+    // the links in a subscription are subscriptions too, of the same provider or another
+    final identity = await _readIdentity();
 
     Future<void> worker() async {
       while (true) {
@@ -280,6 +301,8 @@ class ProfileParser with InfraLogger {
           final response = await _httpClient.get<String>(
             line.trimRight(),
             cancelToken: cancelToken,
+            userAgent: identity.userAgent,
+            headers: identity.headersFor(line),
             responseType: ResponseType.plain,
           );
           results[currentIndex] = (response.data ?? '').trim();

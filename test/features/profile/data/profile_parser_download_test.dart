@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/http_client/dio_http_client.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
+import 'package:hiddify/features/profile/data/subscription_identity.dart';
 import 'package:hiddify/features/profile/model/download_problem.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/gen/translations.g.dart';
@@ -16,6 +17,7 @@ void main() {
   late Directory dir;
   late String tempFilePath;
   var directRequests = 0;
+  HttpHeaders? directHeaders;
 
   setUp(() async {
     directRequests = 0;
@@ -24,6 +26,7 @@ void main() {
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     server.listen((request) async {
       directRequests++;
+      directHeaders = request.headers;
       switch (request.uri.path) {
         case '/ok':
           request.response.headers.set('profile-title', 'direct');
@@ -45,10 +48,15 @@ void main() {
 
   String url(String path) => 'http://127.0.0.1:${server.port}$path';
 
-  ProfileParser parser(CoreFetch? coreFetch) => ProfileParser(
+  ProfileParser parser(CoreFetch? coreFetch, {SubscriptionIdentity? identity}) => ProfileParser(
     httpClient: DioHttpClient(timeout: const Duration(seconds: 5), userAgent: 'HiddifyTest/1', debug: false),
     coreFetch: coreFetch,
+    identity: identity == null ? null : () async => identity,
   );
+
+  const panelIdentity = SubscriptionIdentity(userAgent: 'Custom/2', hwidBase: 'UE42LJXu4DbiCaBv');
+  // the device id the test server is sent: that of its host
+  final hwid = hwidForHost('UE42LJXu4DbiCaBv', '127.0.0.1');
 
   FetchUrlResponse coreResponse({int status = 200}) => FetchUrlResponse(
     statusCode: status,
@@ -64,8 +72,8 @@ void main() {
   test('the core downloads it, with the app user agent, and nothing is downloaded here', () async {
     String? sentUserAgent;
     final name = await addRemote(
-      parser((link, userAgent, {required cancel}) async {
-        sentUserAgent = userAgent;
+      parser((link, identity, {required cancel}) async {
+        sentUserAgent = identity.userAgent;
         return coreResponse();
       }),
       url('/ok'),
@@ -78,7 +86,7 @@ void main() {
 
   test('when the core fails, it is downloaded here', () async {
     final name = await addRemote(
-      parser((link, userAgent, {required cancel}) async => throw StateError('core failed')),
+      parser((link, identity, {required cancel}) async => throw StateError('core failed')),
       url('/ok'),
     );
     expect(name, 'direct');
@@ -87,7 +95,7 @@ void main() {
 
   test('a core response other than 2xx counts as a failure', () async {
     final name = await addRemote(
-      parser((link, userAgent, {required cancel}) async => coreResponse(status: 404)),
+      parser((link, identity, {required cancel}) async => coreResponse(status: 404)),
       url('/ok'),
     );
     expect(name, 'direct');
@@ -105,7 +113,7 @@ void main() {
     var coreCalls = 0;
     final watch = Stopwatch()..start();
     final err = await failure(
-      (link, userAgent, {required cancel}) {
+      (link, identity, {required cancel}) {
         coreCalls++;
         return Future.error(StateError('core failed'));
       },
@@ -133,7 +141,7 @@ void main() {
 
   test('an answer from the server tells more than a cut connection', () async {
     final err = await failure(
-      (link, userAgent, {required cancel}) async => FetchUrlResponse(
+      (link, identity, {required cancel}) async => FetchUrlResponse(
         error: FetchUrlError.FETCH_URL_ERROR_RESET,
         errorDetail: 'tls handshake: read: connection reset by peer',
       ),
@@ -150,7 +158,7 @@ void main() {
     final port = closed.port;
     await closed.close();
     final err = await failure(
-      (link, userAgent, {required cancel}) async =>
+      (link, identity, {required cancel}) async =>
           FetchUrlResponse(error: FetchUrlError.FETCH_URL_ERROR_RESET, errorDetail: 'connection reset by peer'),
       'http://127.0.0.1:$port/sub',
     );
@@ -186,7 +194,7 @@ void main() {
   test('cancelling stops the core download and does not fall back', () async {
     final token = CancelToken();
     final coreCancelled = Completer<void>();
-    final result = parser((link, userAgent, {required cancel}) async {
+    final result = parser((link, identity, {required cancel}) async {
       await cancel;
       coreCancelled.complete();
       throw StateError('cancelled');
@@ -202,5 +210,48 @@ void main() {
 
   test('without a core, it is downloaded here', () async {
     expect(await addRemote(parser(null), url('/ok')), 'direct');
+  });
+
+  test('with the device id off, no device header is sent', () async {
+    const off = SubscriptionIdentity(userAgent: 'Custom/2');
+    expect(await addRemote(parser(null, identity: off), url('/ok')), 'direct');
+    expect(directHeaders?.value('user-agent'), 'Custom/2');
+    expect(directHeaders?.value('x-hwid'), isNull);
+  });
+
+  test('with a different id per provider off, the device id goes as it is', () async {
+    const asIs = SubscriptionIdentity(userAgent: 'Custom/2', hwidBase: 'another-app-hwid', hwidPerHost: false);
+    expect(await addRemote(parser(null, identity: asIs), url('/ok')), 'direct');
+    expect(directHeaders?.value('x-hwid'), 'another-app-hwid');
+  });
+
+  test('the core is given the user agent and device headers of the settings', () async {
+    SubscriptionIdentity? sent;
+    await addRemote(
+      parser((link, identity, {required cancel}) async {
+        sent = identity;
+        return coreResponse();
+      }, identity: panelIdentity),
+      url('/ok'),
+    );
+    expect(sent?.userAgent, 'Custom/2');
+    expect(sent?.headersFor(url('/ok')), {'x-hwid': hwid});
+  });
+
+  test('downloaded here, it carries the user agent and device headers of the settings', () async {
+    expect(await addRemote(parser(null, identity: panelIdentity), url('/ok')), 'direct');
+    expect(directHeaders?.value('user-agent'), 'Custom/2');
+    expect(directHeaders?.value('x-hwid'), hwid);
+    // nothing else about the device
+    expect(directHeaders?.value('x-device-os'), isNull);
+    expect(directHeaders?.value('x-ver-os'), isNull);
+    expect(directHeaders?.value('x-device-model'), isNull);
+  });
+
+  test('a link inside a subscription is downloaded with them too', () async {
+    final text = await parser(null, identity: panelIdentity).expandLinks(url('/ok'), CancelToken());
+    expect(text, 'vless://direct');
+    expect(directHeaders?.value('user-agent'), 'Custom/2');
+    expect(directHeaders?.value('x-hwid'), hwid);
   });
 }
