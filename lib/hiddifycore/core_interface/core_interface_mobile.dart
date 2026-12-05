@@ -46,6 +46,15 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
   /// reports a start that runs 15 s.
   static const _hangCheckAfter = Duration(seconds: 8);
 
+  /// A stop that took this long left a hung start behind (the core gives it 5 s): its report is
+  /// written by then.
+  static const _leftBehindAfter = Duration(seconds: 4);
+
+  /// After the core reports a start that runs 15 s. The platform service says Started as soon as
+  /// it is up, before the core's start ends, so the wait for its status does not tell a hung start.
+  static const _startHangCheckAfter = Duration(seconds: 20);
+  Timer? _startHangCheck;
+
   void _checkForHang() => _crashes.add(null);
 
   static const channelPrefix = "com.hiddify.app";
@@ -229,6 +238,8 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
       'startBg': true,
       'debug': _debug,
     });
+    _startHangCheck?.cancel();
+    _startHangCheck = Timer(_startHangCheckAfter, _checkForHang);
 
     _isBgClientAvailable = true;
     loggy.info('Waiting for starting core');
@@ -249,7 +260,6 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
       if (res is CoreStopped) return res;
     } on TimeoutException {
       loggy.warning('no start status from the service in 20 s');
-      _checkForHang();
     }
     loggy.info('Waiting for starting core finished after ${DateTime.now().difference(waitingSince).inMilliseconds}ms');
 
@@ -269,6 +279,8 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
     // MethodChannel stop already waits until the VPN service reports Stopped
     // (after Mobile.close), so only briefly poll the gRPC port.
     // A stop that waits long is held by a start that hung: its report is ready by then.
+    _startHangCheck?.cancel();
+    final began = DateTime.now();
     final slow = Timer(_hangCheckAfter, _checkForHang);
     try {
       await stopMethodChannel();
@@ -287,7 +299,10 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
       _isBgClientAvailable = false;
       return true;
     } finally {
-      slow.cancel();
+      if (slow.isActive) {
+        slow.cancel();
+        if (DateTime.now().difference(began) >= _leftBehindAfter) _checkForHang();
+      }
     }
   }
 
