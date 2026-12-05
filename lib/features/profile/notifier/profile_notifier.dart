@@ -27,11 +27,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'profile_notifier.g.dart';
 
 /// The failure dialog of an add or an update: a download that failed explains itself in its own
-/// dialog, with its problem as the title.
+/// dialog, with its problem as the title, and so does a profile that holds no config, with what was
+/// received in its details.
 void showProfileFailure(Ref ref, TranslationsEn t, Object error, {required String action}) {
   final dialogs = ref.read(dialogNotifierProvider.notifier);
   if (error is ProfileDownloadFailure) {
     dialogs.showDownloadFailure(error, action: action);
+  } else if (error case ProfileInvalidConfigFailure(:final received?)) {
+    dialogs.showInvalidProfile(error, received: received, action: action);
   } else {
     dialogs.showCustomAlertFromErr(t.presentError(error, action: action));
   }

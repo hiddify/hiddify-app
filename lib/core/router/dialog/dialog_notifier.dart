@@ -29,9 +29,11 @@ import 'package:hiddify/features/common/qr_code_scanner_screen.dart';
 import 'package:hiddify/features/crash_report/widget/crash_report_dialog.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
+import 'package:hiddify/features/profile/model/received_subscription.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/profile/overview/remove_inactive_profiles_dialog.dart';
 import 'package:hiddify/features/profile/widget/download_failure_dialog.dart';
+import 'package:hiddify/features/profile/widget/invalid_profile_dialog.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
@@ -359,6 +361,15 @@ class DialogNotifier extends _$DialogNotifier {
 
   /// Mode B: VPN needs elevated admin_bgservice.
   Future<VpnAdminBgDialogResult> showVpnAdminBgService({bool waiting = false}) async {
+  /// A profile that holds no config the app can read, with what was received in its details.
+  Future<void> showInvalidProfile(
+    ProfileInvalidConfigFailure failure, {
+    required ReceivedSubscription received,
+    String? action,
+  }) async {
+    return await _show<void>(InvalidProfileDialog(failure: failure, received: received, action: action));
+  }
+
     return await _show<VpnAdminBgDialogResult?>(VpnAdminBgServiceDialog(waiting: waiting)) ??
         VpnAdminBgDialogResult.cancel;
   }

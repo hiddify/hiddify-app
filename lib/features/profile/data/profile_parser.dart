@@ -12,6 +12,7 @@ import 'package:hiddify/features/profile/data/subscription_identity.dart';
 import 'package:hiddify/features/profile/model/download_problem.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
+import 'package:hiddify/features/profile/model/received_subscription.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/singbox/model/singbox_proxy_type.dart';
@@ -43,6 +44,9 @@ typedef SubscriptionIdentityReader = Future<SubscriptionIdentity> Function();
 
 /// Told that a download attempt failed with [failure] and attempt [next] of [of] begins.
 typedef DownloadRetryCallback = void Function(ProfileDownloadFailure failure, int next, int of);
+
+/// Told what the server sent for a subscription, before it is read: its body and its headers.
+typedef ReceivedCallback = void Function(ReceivedSubscription received);
 
 /// The longest update interval a subscription can ask for, in hours: a year.
 const maxUpdateIntervalHours = 24 * 365;
@@ -129,8 +133,9 @@ class ProfileParser with InfraLogger {
     DownloadRetryCallback? onRetry,
   }) => _downloadProfile(url, tempFilePath, cancelToken, onRetry).flatMap(
     (remoteHeaders) =>
+    ReceivedCallback? onReceived,
         TaskEither.fromEither(
-          populateHeaders(content: File(tempFilePath).readAsStringSync(), remoteHeaders: remoteHeaders),
+          populateHeaders(content: _received(tempFilePath, remoteHeaders, onReceived), remoteHeaders: remoteHeaders),
         ).flatMap(
           (populatedHeaders) => _expandLinksInFile(tempFilePath, cancelToken).flatMap(
             (_) => TaskEither.fromEither(
@@ -158,8 +163,9 @@ class ProfileParser with InfraLogger {
     DownloadRetryCallback? onRetry,
   }) => _downloadProfile(rp.url, tempFilePath, cancelToken, onRetry).flatMap(
     (remoteHeaders) =>
+    ReceivedCallback? onReceived,
         TaskEither.fromEither(
-          populateHeaders(content: File(tempFilePath).readAsStringSync(), remoteHeaders: remoteHeaders),
+          populateHeaders(content: _received(tempFilePath, remoteHeaders, onReceived), remoteHeaders: remoteHeaders),
         ).flatMap(
           (populatedHeaders) => _expandLinksInFile(tempFilePath, cancelToken).flatMap(
             (_) => TaskEither.fromEither(
@@ -174,6 +180,14 @@ class ProfileParser with InfraLogger {
 
   Either<ProfileFailure, ProfileEntriesCompanion> offlineUpdate({
     required ProfileEntity profile,
+  /// The downloaded body as text; [onReceived] is told the body and [headers] as they came, before
+  /// the links in the body are expanded in the same file.
+  static String _received(String tempFilePath, Map<String, dynamic> headers, ReceivedCallback? onReceived) {
+    final body = File(tempFilePath).readAsBytesSync();
+    onReceived?.call(ReceivedSubscription(body: body, headers: Map.of(headers)));
+    return utf8.decode(body, allowMalformed: true);
+  }
+
     required String tempFilePath,
   }) => profile
       .map(

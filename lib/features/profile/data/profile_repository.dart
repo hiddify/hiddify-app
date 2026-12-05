@@ -12,6 +12,7 @@ import 'package:hiddify/features/profile/data/profile_path_resolver.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
+import 'package:hiddify/features/profile/model/received_subscription.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
@@ -187,25 +188,35 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
         final id = profEntity?.id ?? const Uuid().v4();
         final file = _profilePathResolver.file(id);
         final tempFile = _profilePathResolver.tempFile(id);
+        // what the server sent, for the details of a profile that can not be read
+        ReceivedSubscription? received;
         final TaskEither<ProfileFailure, Unit> task;
         if (profEntity != null && profEntity is RemoteProfileEntity) {
           // Update
           final remote = userOverride != null ? profEntity.copyWith(userOverride: userOverride) : profEntity;
           task = _profileParser
-              .updateRemote(rp: remote, tempFilePath: tempFile.path, cancelToken: cancelToken, onRetry: onRetry)
+              .updateRemote(
+                rp: remote,
+                tempFilePath: tempFile.path,
+                cancelToken: cancelToken,
+                onRetry: onRetry,
+                onReceived: (r) => received = r,
+              )
               .flatMap(
                 (profEntity) =>
                     validateConfig(
-                      file.path,
-                      tempFile.path,
-                      ProfileParser.profileOverrideHelper(profile: profEntity),
-                      false,
-                    ).flatMap(
-                      (unit) => TaskEither.tryCatch(() async {
-                        await _profileDataSource.edit(id, profEntity);
-                        return unit;
-                      }, ProfileFailure.unexpected),
-                    ),
+                          file.path,
+                          tempFile.path,
+                          ProfileParser.profileOverrideHelper(profile: profEntity),
+                          false,
+                        )
+                        .mapLeft((failure) => _withReceived(failure, received))
+                        .flatMap(
+                          (unit) => TaskEither.tryCatch(() async {
+                            await _profileDataSource.edit(id, profEntity);
+                            return unit;
+                          }, ProfileFailure.unexpected),
+                        ),
               );
         } else {
           // Add
@@ -217,20 +228,23 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                 userOverride: userOverride,
                 cancelToken: cancelToken,
                 onRetry: onRetry,
+                onReceived: (r) => received = r,
               )
               .flatMap(
                 (profEntity) =>
                     validateConfig(
-                      file.path,
-                      tempFile.path,
-                      ProfileParser.profileOverrideHelper(profile: profEntity),
-                      false,
-                    ).flatMap(
-                      (unit) => TaskEither.tryCatch(() async {
-                        await _profileDataSource.insert(profEntity);
-                        return unit;
-                      }, ProfileFailure.unexpected),
-                    ),
+                          file.path,
+                          tempFile.path,
+                          ProfileParser.profileOverrideHelper(profile: profEntity),
+                          false,
+                        )
+                        .mapLeft((failure) => _withReceived(failure, received))
+                        .flatMap(
+                          (unit) => TaskEither.tryCatch(() async {
+                            await _profileDataSource.insert(profEntity);
+                            return unit;
+                          }, ProfileFailure.unexpected),
+                        ),
               );
         }
         // The task is lazy: run it inside the try, so finally runs after it, not before.
@@ -256,16 +270,18 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
               .flatMap(
                 (profEntity) =>
                     validateConfig(
-                      file.path,
-                      tempFile.path,
-                      ProfileParser.profileOverrideHelper(profile: profEntity),
-                      false,
-                    ).flatMap(
-                      (_) => TaskEither.tryCatch(() async {
-                        await _profileDataSource.insert(profEntity);
-                        return id;
-                      }, ProfileFailure.unexpected),
-                    ),
+                          file.path,
+                          tempFile.path,
+                          ProfileParser.profileOverrideHelper(profile: profEntity),
+                          false,
+                        )
+                        .mapLeft((failure) => _withReceived(failure, ReceivedSubscription.text(content)))
+                        .flatMap(
+                          (_) => TaskEither.tryCatch(() async {
+                            await _profileDataSource.insert(profEntity);
+                            return id;
+                          }, ProfileFailure.unexpected),
+                        ),
               );
           return (await task.run()).getOrElse((l) => throw l);
         } finally {
@@ -296,16 +312,18 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                   ).flatMap(
                     (profEntity) =>
                         validateConfig(
-                          file.path,
-                          tempFile.path,
-                          ProfileParser.profileOverrideHelper(profile: profEntity),
-                          false,
-                        ).flatMap(
-                          (unit) => TaskEither.tryCatch(() async {
-                            await _profileDataSource.edit(id, profEntity);
-                            return unit;
-                          }, ProfileFailure.unexpected),
-                        ),
+                              file.path,
+                              tempFile.path,
+                              ProfileParser.profileOverrideHelper(profile: profEntity),
+                              false,
+                            )
+                            .mapLeft((failure) => _withReceived(failure, ReceivedSubscription.text(nContent)))
+                            .flatMap(
+                              (unit) => TaskEither.tryCatch(() async {
+                                await _profileDataSource.edit(id, profEntity);
+                                return unit;
+                              }, ProfileFailure.unexpected),
+                            ),
                   ),
             );
         // The task is lazy: run it inside the try, so finally runs after it, not before.
@@ -317,6 +335,14 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
           }
         });
       });
+
+  /// A profile the core can not read carries what was read, for the user to see in the details.
+  static ProfileFailure _withReceived(ProfileFailure failure, ReceivedSubscription? received) => switch (failure) {
+    ProfileInvalidConfigFailure(configOptionFailure: null, received: null) when received != null => failure.copyWith(
+      received: received,
+    ),
+    _ => failure,
+  };
 
   @override
   TaskEither<ProfileFailure, Unit> validateConfig(String path, String tempPath, String? profileOverride, bool debug) =>

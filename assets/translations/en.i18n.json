@@ -1654,7 +1654,32 @@
       "notFound": "Profile not found",
       "invalidConfig": "Invalid configuration",
       "invalidUrl": "Invalid URL",
-      "canceledByUser": "Canceled by user"
+      "canceledByUser": "Canceled by user",
+      "content": {
+        "empty": {
+          "title": "The subscription is empty",
+          "why": "The VPN provider’s server sent nothing at this link."
+        },
+        "html": {
+          "title": "The link opened a web page",
+          "why": "The VPN provider’s server sent a web page, not a subscription. The link may be wrong, or the page asks you to sign in."
+        },
+        "unreadable": {
+          "title": "No server found in the subscription",
+          "why": "Hiddify could not read any server in what it received."
+        },
+        "tips": [
+          "Get the link again from your VPN provider and copy it whole",
+          "The link may be made for another app: ask your VPN provider for a link that works in Hiddify"
+        ],
+        "received": "What was received",
+        "headers": "Headers",
+        "body": "Content",
+        "noHeaders": "No headers: the content was pasted or opened",
+        "truncated": "The first $shown of $total bytes",
+        "copy": "Copy what was received",
+        "reason": "Reason"
+      }
     },
     "download": {
       "details": "Details",
