@@ -73,6 +73,7 @@ class ProfileParser with InfraLogger {
     'keep-top-countries',
     'keep-top-pinned',
     'keep-tags',
+    'block-quic',
   ];
   static const allowedProfileHeaders = [
     'profile-title',
@@ -85,6 +86,7 @@ class ProfileParser with InfraLogger {
     'extra-security',
     'fragment',
     'keep-top',
+    'block-quic',
   ];
 
   final DioHttpClient _httpClient;
@@ -644,6 +646,14 @@ class ProfileParser with InfraLogger {
     return keepTop;
   }
 
+  /// A `block-quic` header: only `true` or `1` turns it on. Anything else is no header at all, as
+  /// a subscription may only ask for it; whether it is off is the user's choice.
+  @visibleForTesting
+  static bool blockQuicHeader(String? value) => switch (value?.trim().toLowerCase()) {
+    'true' || '1' => true,
+    _ => false,
+  };
+
   /// Build the `tls-tricks` map from a subscription `fragment` header.
   ///
   /// Mirrors the per-proxy `fragment` parameter, which needs a full triplet —
@@ -674,6 +684,7 @@ class ProfileParser with InfraLogger {
     final fragmentInput = headers.remove('fragment')?.toString();
     final extraSecurityInput = headers.remove('extra-security')?.toString();
     final keepTopInput = headers.remove('keep-top')?.toString();
+    final blockQuicInput = headers.remove('block-quic')?.toString();
     // the user's choices only, never a subscription's
     headers.remove('keep-top-quick');
     headers.remove('keep-top-countries');
@@ -695,6 +706,12 @@ class ProfileParser with InfraLogger {
       headers['tls-tricks'] = {'enable-fragment': true};
     } else if (fragmentTricks(fragmentInput) case final tricks?) {
       headers['tls-tricks'] = tricks;
+    }
+
+    // block-quic: the subscription can turn it on; the user's own choice in the routing settings
+    // wins over it (ConfigOptionRepository.keepOwnBlockQuic)
+    if (blockQuicHeader(blockQuicInput)) {
+      headers['block-quic'] = true;
     }
 
     // keep-top: the user's choice, else the subscription's, else the fastest few; -1 runs every proxy

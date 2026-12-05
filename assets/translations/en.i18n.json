@@ -808,6 +808,16 @@
           "ipv4OnlyDescription": "Apps use IPv4 only. IPv6 is refused at once.",
           "preferIpv4Description": "IPv4 first. IPv6 only through a proxy verified to carry it.",
           "preferIpv6Description": "IPv6 first, only through a proxy verified to carry it."
+        },
+        "blockQuic": "Block QUIC",
+        "blockQuicHelp": "QUIC (HTTP/3) runs over UDP. When the connection to your server runs over TCP (XHTTP, WebSocket or gRPC, for example), QUIC inside it is slow, and apps wait before they fall back to TCP.\n\nBlocking QUIC refuses it at once, so apps use TCP right away. Traffic that goes direct keeps its QUIC.\n\nBy default your subscription decides.",
+        "blockQuicModes": {
+          "profile": "By subscription",
+          "on": "On",
+          "off": "Off",
+          "profileDescription": "Blocked only when your subscription asks for it.",
+          "onDescription": "QUIC through the proxy is refused, apps use TCP.",
+          "offDescription": "QUIC goes through the proxy, whatever the subscription says."
         }
       },
       "dns": {

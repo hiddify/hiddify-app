@@ -64,6 +64,14 @@ abstract class ConfigOptions {
 
   static final resolveDestination = PreferencesNotifier.create<bool, bool>("resolve-destination", false);
 
+  /// Whether QUIC bound for the proxy is rejected; left to the profile unless chosen (#2735).
+  static final blockQuic = PreferencesNotifier.create<BlockQuicMode, String>(
+    "block-quic",
+    BlockQuicMode.profile,
+    mapFrom: BlockQuicMode.fromKey,
+    mapTo: (value) => value.key,
+  );
+
   static final ipv6Mode = PreferencesNotifier.create<IPv6Mode, String>(
     "ipv6-mode",
     IPv6Mode.ipv4Only,
@@ -518,6 +526,7 @@ abstract class ConfigOptions {
     "service-mode": serviceMode,
     "log-level": logLevel,
     "resolve-destination": resolveDestination,
+    "block-quic": blockQuic,
     "ipv6-mode": ipv6Mode,
     "remote-dns-address": remoteDnsAddress,
     "remote-dns-domain-strategy": remoteDnsDomainStrategy,
@@ -664,6 +673,7 @@ abstract class ConfigOptions {
       logLevelUntil: traceEnds ? traceUntil.toUtc() : null,
       logLevelAfter: traceEnds ? traceAfter : null,
       resolveDestination: ref.watch(resolveDestination),
+      blockQuic: ref.watch(blockQuic).blockQuic,
       ipv6Mode: ref.watch(ipv6Mode),
       remoteDnsAddress: ref.watch(remoteDnsAddress),
       remoteDnsDomainStrategy: ref.watch(remoteDnsDomainStrategy),
@@ -782,7 +792,7 @@ class ConfigOptionRepository with ExceptionHandler, InfraLogger {
             ProfileParser.applyProfileOverride(options.toJson(), profileOverride),
           );
           // a profile does not undo the kill switch, nor turn it or its firewall on or off
-          final kept = keepOwnKillSwitch(own, merged);
+          final kept = keepOwnBlockQuic(own, keepOwnKillSwitch(own, merged));
           return SingboxConfigOption.fromJson(_killSwitch() ? withKillSwitch(kept) : kept);
         }, ConfigOptionFailure.unexpected),
       );
@@ -795,6 +805,12 @@ class ConfigOptionRepository with ExceptionHandler, InfraLogger {
     ...merged,
     for (final key in const ['kill-switch', 'kill-switch-allow-lan', 'kill-switch-firewall']) key: own[key],
   };
+
+  /// Block QUIC is the user's when chosen, on or off; left to the profile (null), a subscription's
+  /// `block-quic` header may turn it on.
+  @visibleForTesting
+  static Map<String, dynamic> keepOwnBlockQuic(Map<String, dynamic> own, Map<String, dynamic> merged) =>
+      own['block-quic'] == null ? merged : {...merged, 'block-quic': own['block-quic']};
 
   /// The kill switch on [options]: VPN mode (router mode stays, it is a VPN for the network), routes
   /// that no app goes around, and no region bypass, by the core's region rules or the region rule

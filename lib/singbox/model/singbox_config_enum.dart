@@ -181,6 +181,39 @@ enum IPv6Mode {
   };
 }
 
+/// Whether QUIC bound for the proxy is rejected, so apps fall back to TCP at once (#2735). Left to
+/// the profile unless chosen: a subscription's `block-quic` header then turns it on.
+enum BlockQuicMode {
+  profile("profile"),
+  on("on"),
+  off("off");
+
+  const BlockQuicMode(this.key);
+
+  final String key;
+
+  static BlockQuicMode fromKey(String? key) => values.firstWhere((e) => e.key == key, orElse: () => profile);
+
+  /// The core's `block-quic`: null leaves it to the profile.
+  bool? get blockQuic => switch (this) {
+    profile => null,
+    on => true,
+    off => false,
+  };
+
+  String present(TranslationsEn t) => switch (this) {
+    profile => t.pages.settings.routing.blockQuicModes.profile,
+    on => t.pages.settings.routing.blockQuicModes.on,
+    off => t.pages.settings.routing.blockQuicModes.off,
+  };
+
+  String describe(TranslationsEn t) => switch (this) {
+    profile => t.pages.settings.routing.blockQuicModes.profileDescription,
+    on => t.pages.settings.routing.blockQuicModes.onDescription,
+    off => t.pages.settings.routing.blockQuicModes.offDescription,
+  };
+}
+
 @JsonEnum(valueField: 'key')
 enum DomainStrategy {
   auto(""),

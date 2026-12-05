@@ -540,6 +540,17 @@ class _PinnedOptions extends ConsumerWidget {
             return turnOn ?? false;
           },
         ),
+        divider,
+        _MenuOption(
+          title: routing.blockQuic,
+          helpTitle: routing.blockQuic,
+          help: routing.blockQuicHelp,
+          selected: ref.watch(ConfigOptions.blockQuic),
+          choices: BlockQuicMode.values,
+          present: (value) => value.present(t),
+          onSelected: ref.read(ConfigOptions.blockQuic.notifier).update,
+          describe: (value) => value.describe(t),
+        ),
         const Divider(height: 3, thickness: 3),
       ],
     );

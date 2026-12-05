@@ -105,4 +105,29 @@ void main() {
     expect(out['kill-switch-allow-lan'], false);
     expect(out['region'], 'ru', reason: 'the rest of the profile still applies');
   });
+
+  group('ConfigOptionRepository.keepOwnBlockQuic (#2735)', () {
+    Map<String, dynamic> resolve(bool? own, Map<String, dynamic> headers) {
+      final options = {'block-quic': own, 'region': 'ir'};
+      final override = ProfileParser.profileOverride(populatedHeaders: headers, userOverride: null);
+      final merged = ProfileParser.applyProfileOverride({...options}, override);
+      return ConfigOptionRepository.keepOwnBlockQuic(options, merged);
+    }
+
+    test('left to the profile, the subscription turns it on', () {
+      expect(resolve(null, {'block-quic': 'true'})['block-quic'], true);
+    });
+
+    test('left to the profile and no header, it stays unset', () {
+      expect(resolve(null, {})['block-quic'], isNull);
+    });
+
+    test("the user's off wins over the subscription", () {
+      expect(resolve(false, {'block-quic': 'true'})['block-quic'], false);
+    });
+
+    test("the user's on stays on without a header", () {
+      expect(resolve(true, {})['block-quic'], true);
+    });
+  });
 }

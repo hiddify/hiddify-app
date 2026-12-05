@@ -738,6 +738,31 @@ void main() {
     });
   });
 
+  group("profileOverride - block-quic header (#2735)", () {
+    test("true or 1 turns it on, as a bool", () {
+      expect(decodeOverride(headers: {"block-quic": "true"})["block-quic"], isTrue);
+      expect(decodeOverride(headers: {"block-quic": " 1 "})["block-quic"], isTrue);
+      expect(decodeOverride(headers: {"block-quic": "TRUE"})["block-quic"], isTrue);
+    });
+
+    test("anything else is no header: a subscription cannot turn it off", () {
+      for (final value in ["false", "0", "yes", "", "quic"]) {
+        expect(decodeOverride(headers: {"block-quic": value}).containsKey("block-quic"), isFalse, reason: value);
+      }
+    });
+
+    test("no header leaves it unset", () {
+      expect(decodeOverride(headers: {}).containsKey("block-quic"), isFalse);
+    });
+
+    test("is kept from the HTTP headers and from a content line", () {
+      final remote = ProfileParser.populateHeaders(content: '', remoteHeaders: {"block-quic": "true"});
+      expect(remote.getOrElse((_) => {})["block-quic"], "true");
+      final content = ProfileParser.populateHeaders(content: "#block-quic: true\nvless://x@1.2.3.4:443#a");
+      expect(content.getOrElse((_) => {})["block-quic"], "true");
+    });
+  });
+
   group("profileOverride - old boolean headers are dropped", () {
     test("enable-warp is ignored", () {
       expect(decodeOverride(headers: {"enable-warp": "true"}).containsKey("chain-status"), isFalse);
