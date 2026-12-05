@@ -743,7 +743,8 @@ class _RailPainter extends CustomPainter {
       old.next != next || old.track != track || old.dash != dash || old.green != green || old.error != error;
 }
 
-/// Balance's strategy as a small button; its menu switches the strategy.
+/// What the balance group does, its auto select goal, as a small button; its menu switches the
+/// goal, and picking fastest moves to the lowest group (#2522).
 class _StrategyChip extends ConsumerWidget {
   const _StrategyChip();
 
@@ -752,16 +753,16 @@ class _StrategyChip extends ConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     final theme = Theme.of(context);
     final s = theme.colorScheme;
-    final current = ref.watch(ConfigOptions.balancerStrategy);
+    final current = ref.watch(ConfigOptions.defaultProxy).balanceGroupMode;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: AdaptiveMenu(
         items: [
-          for (final strategy in BalancerStrategy.values)
+          for (final mode in DefaultProxy.values)
             AdaptiveMenuItem(
-              title: strategy.present(t),
-              leadingIcon: Icon(strategy == current ? Icons.check_rounded : null, size: 18),
-              onTap: () => ref.read(ConfigOptions.balancerStrategy.notifier).update(strategy),
+              title: mode.present(t),
+              leadingIcon: Icon(mode == current ? Icons.check_rounded : null, size: 18),
+              onTap: () => ref.read(mainOutboundsNotifierProvider.notifier).chooseAutoMode(mode),
             ),
         ],
         builder: (context, toggleVisibility, _) => Material(

@@ -42,6 +42,10 @@ abstract class Preferences {
     false,
   );
 
+  // Set when the user picks an auto mode, until the main group is moved to the mode's group: the
+  // core keeps the main group's last pick over the mode, also across a restart (#2522).
+  static final autoModeSelectPending = PreferencesNotifier.create<bool, bool>("auto_mode_select_pending", false);
+
   static final includeApps = PreferencesNotifier.create<List<String>, List<String>>(
     "per_app_proxy_include_list",
     <String>[],

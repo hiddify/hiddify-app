@@ -466,7 +466,6 @@
         "memoryLimit": "内存限制",
         "memoryLimitMsg": "如果您遇到内存不足错误或应用频繁崩溃，请开启此选项",
         "connectionTestUrl": "连接测试 URL",
-        "urlTestInterval": "URL 测试间隔",
         "clashApiPort": "Clash API 端口",
         "useSystemTlsEngine": "可用时使用系统 TLS",
         "useSystemTlsEngineMsg": "没有 TLS 指纹的连接，会在系统 TLS 通过本设备上的检查后，使用 macOS、iOS 或 Windows 的 TLS；否则看起来像 Chrome。",
@@ -651,24 +650,6 @@
           "tr": "土耳其 (tr)",
           "br": "巴西 (br)",
           "other": "其他"
-        },
-        "balancerStrategy": {
-          "title": "Balancer 策略",
-          "roundRobin": "轮询",
-          "consistentHash": "一致性哈希",
-          "stickySession": "粘性会话",
-          "roundRobinDescription": "每个连接依次使用下一个服务器，网站可能会看到您的 IP 变化",
-          "consistentHashDescription": "每个网站始终使用同一个服务器",
-          "stickySessionDescription": "每个网站使用一个随机服务器，直到您重新连接"
-        },
-        "defaultProxy": {
-          "title": "默认代理",
-          "lowest": "最低延迟",
-          "balance": "均衡",
-          "first": "第一个代理",
-          "lowestDescription": "在您选择代理之前，使用最快的那个",
-          "balanceDescription": "在您选择代理之前，连接会分散到所有代理上",
-          "firstDescription": "在您选择代理之前，使用配置文件中的第一个"
         },
         "resolveDestination": "解析目的地",
         "ipv6Route": "IPv6",

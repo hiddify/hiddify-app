@@ -440,7 +440,6 @@
         "memoryLimit": "Limite de mémoire",
         "memoryLimitMsg": "Activer si vous rencontrez des erreurs de mémoire insuffisante ou des plantages fréquents de l'application",
         "connectionTestUrl": "URL de test de connexion",
-        "urlTestInterval": "Intervalle de test de l'URL",
         "clashApiPort": "Port de l'API Clash",
         "useSystemTlsEngine": "Utiliser le TLS du système si disponible",
         "useSystemTlsEngineMsg": "Les connexions sans empreinte TLS utilisent le TLS de macOS, iOS ou Windows une fois qu’il a réussi une vérification sur cet appareil ; sinon, elles ressemblent à Chrome.",
@@ -625,24 +624,6 @@
           "tr": "Turquie (tr)",
           "br": "Brésil (br)",
           "other": "Autre"
-        },
-        "balancerStrategy": {
-          "title": "Stratégie de Balancer",
-          "roundRobin": "Round robin",
-          "consistentHash": "Consistent hash",
-          "stickySession": "Sticky session",
-          "roundRobinDescription": "Chaque connexion utilise le serveur suivant, les sites peuvent donc voir votre IP changer",
-          "consistentHashDescription": "Chaque site utilise toujours le même serveur",
-          "stickySessionDescription": "Chaque site garde un serveur aléatoire jusqu'à ce que vous vous reconnectiez"
-        },
-        "defaultProxy": {
-          "title": "Proxy par défaut",
-          "lowest": "Ping le plus bas",
-          "balance": "Répartition",
-          "first": "Premier proxy",
-          "lowestDescription": "Tant que vous ne choisissez pas de proxy, le plus rapide est utilisé",
-          "balanceDescription": "Tant que vous ne choisissez pas de proxy, les connexions sont réparties entre tous",
-          "firstDescription": "Tant que vous ne choisissez pas de proxy, le premier du profil est utilisé"
         },
         "resolveDestination": "Résoudre la destination",
         "ipv6Route": "IPv6",

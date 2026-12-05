@@ -16,8 +16,7 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
   const factory SingboxConfigOption({
     required String region,
-    required BalancerStrategy balancerStrategy,
-    @Default(DefaultProxy.balance) DefaultProxy defaultProxy,
+    @Default(DefaultProxy.lowest) DefaultProxy defaultProxy,
     // required bool blockAds,
     @Default(true) bool useSystemTlsEngine,
     @Default(CertificateStore.chrome) CertificateStore certificateStore,

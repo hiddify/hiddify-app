@@ -156,7 +156,7 @@ class ConnectionHealthSheet extends ConsumerWidget {
           },
           title: group == null ? h.yourServer : groupDisplayName(group, t),
           detail: switch (health.pick) {
-            HealthState.ok when group == balanceGroupTag => ref.watch(ConfigOptions.balancerStrategy).present(t),
+            HealthState.ok when group == balanceGroupTag => ref.watch(ConfigOptions.defaultProxy).balanceGroupMode.present(t),
             HealthState.ok => _serverDetail(health.server!),
             HealthState.failed when group != null => h.notResponding,
             HealthState.failed => '${health.server?.name ?? ''}  ·  ${h.notResponding}',

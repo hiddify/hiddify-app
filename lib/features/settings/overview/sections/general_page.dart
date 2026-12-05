@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:dartx/dartx.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/haptic/haptic_service.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -15,7 +14,6 @@ import 'package:hiddify/hiddifycore/core_interface/core_interface_mobile.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:humanizer/humanizer.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GeneralPage extends HookConsumerWidget {
@@ -104,26 +102,7 @@ class GeneralPage extends HookConsumerWidget {
             title: t.pages.settings.general.connectionTestUrl,
             icon: Icons.link_rounded,
           ),
-          ListTile(
-            title: Text(t.pages.settings.general.urlTestInterval),
-            subtitle: Text(ref.watch(ConfigOptions.urlTestInterval).toApproximateTime(isRelativeToNow: false)),
-            leading: const Icon(Icons.timer_rounded),
-            onTap: () async => await ref
-                .read(dialogNotifierProvider.notifier)
-                .showSettingSlider(
-                  title: t.pages.settings.general.urlTestInterval,
-                  initialValue: ref.watch(ConfigOptions.urlTestInterval).inMinutes.coerceIn(0, 60).toDouble(),
-                  onReset: ref.read(ConfigOptions.urlTestInterval.notifier).reset,
-                  min: 1,
-                  max: 60,
-                  divisions: 60,
-                  labelGen: (value) => Duration(minutes: value.toInt()).toApproximateTime(isRelativeToNow: false),
-                )
-                .then((value) async {
-                  if (value == null) return;
-                  await ref.read(ConfigOptions.urlTestInterval.notifier).update(Duration(minutes: value.toInt()));
-                }),
-          ),
+          // the URL test interval is on the auto select page, next to the goal it serves (#2522)
           // how a speed test of the proxy list runs: download or upload, how much, how many proxies
           ListTile(
             title: Text(t.pages.settings.general.speedTest),

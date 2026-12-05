@@ -440,7 +440,6 @@
         "memoryLimit": "Жад шектеуі",
         "memoryLimitMsg": "Жад жетіспеушілігі қателері немесе қолданба жиі бұзылса, қосыңыз",
         "connectionTestUrl": "Қосылымды тексеру URL",
-        "urlTestInterval": "URL тексеру аралығы",
         "clashApiPort": "Clash API порты",
         "useSystemTlsEngine": "Мүмкін болса, жүйенің TLS пайдалану",
         "useSystemTlsEngineMsg": "TLS саусақ ізі жоқ қосылымдар бұл құрылғыда тексеруден өткен соң macOS, iOS немесе Windows TLS пайдаланады; әйтпесе олар Chrome сияқты көрінеді.",
@@ -625,24 +624,6 @@
           "tr": "Түркия (tr)",
           "br": "Бразилия (br)",
           "other": "Басқа"
-        },
-        "balancerStrategy": {
-          "title": "Теңестіру стратегиясы",
-          "roundRobin": "Кезектесіп таңдау",
-          "consistentHash": "Тұрақты хэш",
-          "stickySession": "Тұрақты сессия",
-          "roundRobinDescription": "Әр қосылым келесі серверді пайдаланады, сондықтан сайттар IP мекенжайыңыздың өзгергенін көруі мүмкін",
-          "consistentHashDescription": "Әр сайт әрқашан бір серверді пайдаланады",
-          "stickySessionDescription": "Қайта қосылғанша әр сайт кездейсоқ бір серверді сақтайды"
-        },
-        "defaultProxy": {
-          "title": "Әдепкі прокси",
-          "lowest": "Ең төмен пинг",
-          "balance": "Теңестіру",
-          "first": "Бірінші прокси",
-          "lowestDescription": "Прокси таңдағанша ең жылдамы пайдаланылады",
-          "balanceDescription": "Прокси таңдағанша қосылымдар барлығына бөлінеді",
-          "firstDescription": "Прокси таңдағанша профильдегі біріншісі пайдаланылады"
         },
         "resolveDestination": "Тағайындалған жерді анықтау",
         "ipv6Route": "IPv6",

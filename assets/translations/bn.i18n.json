@@ -440,7 +440,6 @@
         "memoryLimit": "মেমরি সীমা",
         "memoryLimitMsg": "মেমরি শেষ হয়ে যাওয়ার ত্রুটি বা অ্যাপ বারবার ক্র্যাশ করলে চালু করুন",
         "connectionTestUrl": "সংযোগ পরীক্ষার URL",
-        "urlTestInterval": "URL পরীক্ষার বিরতি",
         "clashApiPort": "Clash API পোর্ট",
         "useSystemTlsEngine": "সম্ভব হলে সিস্টেমের TLS ব্যবহার করুন",
         "useSystemTlsEngineMsg": "TLS ফিঙ্গারপ্রিন্ট ছাড়া সংযোগগুলো এই ডিভাইসে যাচাই পাস করলে macOS, iOS বা Windows-এর TLS ব্যবহার করে; না হলে সেগুলো Chrome-এর মতো দেখায়।",
@@ -625,24 +624,6 @@
           "tr": "তুরস্ক (tr)",
           "br": "ব্রাজিল (br)",
           "other": "অন্যান্য"
-        },
-        "balancerStrategy": {
-          "title": "ব্যালেন্সার কৌশল",
-          "roundRobin": "রাউন্ড রবিন",
-          "consistentHash": "কনসিস্টেন্ট হ্যাশ",
-          "stickySession": "স্টিকি সেশন",
-          "roundRobinDescription": "প্রতিটি সংযোগ পরের সার্ভার ব্যবহার করে, তাই সাইট আপনার IP বদলে যেতে দেখতে পারে",
-          "consistentHashDescription": "প্রতিটি সাইট সবসময় একই সার্ভার ব্যবহার করে",
-          "stickySessionDescription": "আবার সংযোগ না করা পর্যন্ত প্রতিটি সাইট একটি এলোমেলো সার্ভার ধরে রাখে"
-        },
-        "defaultProxy": {
-          "title": "ডিফল্ট প্রক্সি",
-          "lowest": "সর্বনিম্ন পিং",
-          "balance": "ব্যালেন্স",
-          "first": "প্রথম প্রক্সি",
-          "lowestDescription": "আপনি প্রক্সি বেছে না নেওয়া পর্যন্ত সবচেয়ে দ্রুতটি ব্যবহার হয়",
-          "balanceDescription": "আপনি প্রক্সি বেছে না নেওয়া পর্যন্ত সংযোগগুলো সবগুলোর মধ্যে ভাগ হয়",
-          "firstDescription": "আপনি প্রক্সি বেছে না নেওয়া পর্যন্ত প্রোফাইলের প্রথমটি ব্যবহার হয়"
         },
         "resolveDestination": "গন্তব্য রিজলভ করুন",
         "ipv6Route": "IPv6",

@@ -440,7 +440,6 @@
         "memoryLimit": "Эс тутум чеги",
         "memoryLimitMsg": "Эс тутум жетишпей калса же колдонмо көп кыйраса, муну күйгүзүңүз",
         "connectionTestUrl": "Туташууну текшерүү URL дареги",
-        "urlTestInterval": "URL текшерүү аралыгы",
         "clashApiPort": "Clash API порту",
         "useSystemTlsEngine": "Мүмкүн болгондо системанын TLS'ин колдонуу",
         "useSystemTlsEngineMsg": "TLS изи жок туташуулар бул түзмөктө текшерүүдөн өткөндөн кийин macOS, iOS же Windows'тун TLS'ин колдонот; антпесе алар Chrome сыяктуу көрүнөт.",
@@ -625,24 +624,6 @@
           "tr": "Түркия (tr)",
           "br": "Бразилия (br)",
           "other": "Башка"
-        },
-        "balancerStrategy": {
-          "title": "Балансировка стратегиясы",
-          "roundRobin": "Кезектешүү",
-          "consistentHash": "Туруктуу хеш",
-          "stickySession": "Туруктуу сессия",
-          "roundRobinDescription": "Ар бир туташуу кийинки серверди колдонот, ошондуктан сайттар IP дарегиңиздин өзгөргөнүн көрүшү мүмкүн",
-          "consistentHashDescription": "Ар бир сайт дайыма бир эле серверди колдонот",
-          "stickySessionDescription": "Ар бир сайт кайра туташканга чейин туш келди серверде калат"
-        },
-        "defaultProxy": {
-          "title": "Демейки прокси",
-          "lowest": "Эң аз пинг",
-          "balance": "Балансировка",
-          "first": "Биринчи прокси",
-          "lowestDescription": "Сиз прокси тандаганга чейин эң ылдамы колдонулат",
-          "balanceDescription": "Сиз прокси тандаганга чейин туташуулар бардыгына бөлүштүрүлөт",
-          "firstDescription": "Сиз прокси тандаганга чейин профилдин биринчиси колдонулат"
         },
         "resolveDestination": "Баруу дарегин аныктоо",
         "ipv6Route": "IPv6",

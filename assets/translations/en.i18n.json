@@ -569,7 +569,6 @@
         "memoryLimit": "Memory limit",
         "memoryLimitMsg": "Turn on if you’re experiencing out-of-memory errors or frequent app crashes",
         "connectionTestUrl": "Connection test URL",
-        "urlTestInterval": "URL test interval",
         "clashApiPort": "Clash API port",
         "useSystemTlsEngine": "Use the system’s TLS when available",
         "useSystemTlsEngineMsg": "Connections without a TLS fingerprint use the TLS of macOS, iOS, or Windows once it passes a check on this device; otherwise they look like Chrome.",
@@ -591,6 +590,29 @@
         "hwidAsIsMsg": "Sent as is to every subscription. Set it to any value, such as the HWID of another app, or reset to make a new random one.",
         "uniqueHwid": "A different device ID for each provider",
         "uniqueHwidMsg": "Two providers cannot tell they see the same device. Turn off to send the device ID below as is."
+      },
+      "autoSelect": {
+        "title": "Auto select",
+        "subtitle": "How a server is picked for you",
+        "goal": "Goal",
+        "lowest": "Fastest",
+        "lowestDescription": "The server with the lowest ping; moves to one that is clearly faster",
+        "stable": "Most stable",
+        "stableDescription": "Starts on a fast server and stays on it until it stops working",
+        "spread": "Spread",
+        "spreadDescription": "Spreads apps and sites over three good servers; each site keeps its own",
+        "firstAlive": "First working",
+        "firstAliveDescription": "The profile's first server that works, in the profile's order",
+        "gaming": "Gaming",
+        "gamingDescription": "Low and steady ping: servers are also tested for jitter, every minute",
+        "streaming": "Streaming",
+        "streamingDescription": "Fast and steady, rarely changes server: servers are also tested for jitter",
+        "checkInterval": "Test servers every",
+        "checkIntervalDefault": "$interval, the default for this goal",
+        "jitterNote": "Gaming and streaming also measure each server's jitter, how much its ping swings: a few more requests per test.",
+        "manualNote": "A server you pick by hand on the proxies page is kept until you choose a goal here again.",
+        "balanceGroup": "Auto",
+        "spreadNow": "several servers"
       },
       "routing": {
         "title": "Routing",
@@ -769,24 +791,6 @@
           "tr": "Türkiye (tr)",
           "br": "Brazil (br)",
           "other": "Other"
-        },
-        "balancerStrategy": {
-          "title": "Balancer strategy",
-          "roundRobin": "Round robin",
-          "consistentHash": "Consistent hash",
-          "stickySession": "Sticky session",
-          "roundRobinDescription": "Each connection uses the next server, so sites may see your IP change",
-          "consistentHashDescription": "Each site always uses the same server",
-          "stickySessionDescription": "Each site keeps a random server until you reconnect"
-        },
-        "defaultProxy": {
-          "title": "Default proxy",
-          "lowest": "Lowest ping",
-          "balance": "Balance",
-          "first": "First proxy",
-          "lowestDescription": "Until you pick a proxy, the fastest one is used",
-          "balanceDescription": "Until you pick a proxy, connections are spread over all of them",
-          "firstDescription": "Until you pick a proxy, the profile's first one is used"
         },
         "resolveDestination": "Resolve destination",
         "ipv6Route": "IPv6",

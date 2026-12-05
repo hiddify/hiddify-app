@@ -466,7 +466,6 @@
         "memoryLimit": "記憶體限制",
         "memoryLimitMsg": "如果您遇到記憶體不足錯誤或應用程式頻繁崩潰，請開啟此選項",
         "connectionTestUrl": "連線測試 URL",
-        "urlTestInterval": "URL 測試間隔",
         "clashApiPort": "Clash API 連接埠",
         "useSystemTlsEngine": "可用時使用系統 TLS",
         "useSystemTlsEngineMsg": "沒有 TLS 指紋的連線，會在系統 TLS 通過此裝置上的檢查後，使用 macOS、iOS 或 Windows 的 TLS；否則看起來會像 Chrome。",
@@ -651,24 +650,6 @@
           "tr": "土耳其 (tr)",
           "br": "巴西 (br)",
           "other": "其他"
-        },
-        "balancerStrategy": {
-          "title": "Balancer 策略",
-          "roundRobin": "輪詢",
-          "consistentHash": "一致性雜湊",
-          "stickySession": "黏性工作階段",
-          "roundRobinDescription": "每個連線依序使用下一個伺服器，網站可能會看到您的 IP 變動",
-          "consistentHashDescription": "每個網站一律使用同一個伺服器",
-          "stickySessionDescription": "每個網站使用一個隨機伺服器，直到您重新連線"
-        },
-        "defaultProxy": {
-          "title": "預設代理",
-          "lowest": "最低延遲",
-          "balance": "平均分配",
-          "first": "第一個代理",
-          "lowestDescription": "在您選擇代理之前，使用最快的一個",
-          "balanceDescription": "在您選擇代理之前，連線會分散到所有代理",
-          "firstDescription": "在您選擇代理之前，使用設定檔中的第一個"
         },
         "resolveDestination": "解析目的地",
         "ipv6Route": "IPv6",

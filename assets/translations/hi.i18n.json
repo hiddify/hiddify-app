@@ -440,7 +440,6 @@
         "memoryLimit": "मेमोरी सीमा",
         "memoryLimitMsg": "अगर मेमोरी खत्म होने की गलतियाँ आ रही हैं या ऐप बार-बार क्रैश हो रहा है, तो इसे चालू करें",
         "connectionTestUrl": "कनेक्शन टेस्ट URL",
-        "urlTestInterval": "URL टेस्ट का अंतराल",
         "clashApiPort": "Clash API पोर्ट",
         "useSystemTlsEngine": "उपलब्ध होने पर सिस्टम का TLS इस्तेमाल करें",
         "useSystemTlsEngineMsg": "बिना TLS फ़िंगरप्रिंट वाले कनेक्शन macOS, iOS या Windows का TLS इस्तेमाल करते हैं, बशर्ते वह इस डिवाइस पर जाँच पास कर ले; वरना वे Chrome जैसे दिखते हैं।",
@@ -625,24 +624,6 @@
           "tr": "तुर्किये (tr)",
           "br": "ब्राज़ील (br)",
           "other": "अन्य"
-        },
-        "balancerStrategy": {
-          "title": "बैलेंसर की रणनीति",
-          "roundRobin": "राउंड रॉबिन",
-          "consistentHash": "कंसिस्टेंट हैश",
-          "stickySession": "स्टिकी सेशन",
-          "roundRobinDescription": "हर कनेक्शन अगला सर्वर इस्तेमाल करता है, इसलिए साइटें आपका IP बदलता देख सकती हैं",
-          "consistentHashDescription": "हर साइट हमेशा एक ही सर्वर इस्तेमाल करती है",
-          "stickySessionDescription": "दोबारा कनेक्ट करने तक हर साइट एक रैंडम सर्वर पर बनी रहती है"
-        },
-        "defaultProxy": {
-          "title": "डिफ़ॉल्ट प्रॉक्सी",
-          "lowest": "सबसे कम पिंग",
-          "balance": "बैलेंस",
-          "first": "पहली प्रॉक्सी",
-          "lowestDescription": "जब तक आप प्रॉक्सी नहीं चुनते, सबसे तेज़ वाली इस्तेमाल होती है",
-          "balanceDescription": "जब तक आप प्रॉक्सी नहीं चुनते, कनेक्शन सभी में बँटे रहते हैं",
-          "firstDescription": "जब तक आप प्रॉक्सी नहीं चुनते, प्रोफ़ाइल की पहली प्रॉक्सी इस्तेमाल होती है"
         },
         "resolveDestination": "गंतव्य रिज़ॉल्व करें",
         "ipv6Route": "IPv6",

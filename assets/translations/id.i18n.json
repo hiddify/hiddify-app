@@ -440,7 +440,6 @@
         "memoryLimit": "Batas memori",
         "memoryLimitMsg": "Aktifkan jika Anda mengalami kesalahan kehabisan memori atau aplikasi sering macet",
         "connectionTestUrl": "URL uji koneksi",
-        "urlTestInterval": "Interval uji URL",
         "clashApiPort": "Port API Clash",
         "useSystemTlsEngine": "Gunakan TLS sistem jika tersedia",
         "useSystemTlsEngineMsg": "Koneksi tanpa sidik jari TLS menggunakan TLS macOS, iOS, atau Windows setelah lolos pemeriksaan di perangkat ini; jika tidak, koneksi akan terlihat seperti Chrome.",
@@ -625,24 +624,6 @@
           "tr": "Turki (tr)",
           "br": "Brasil (br)",
           "other": "Lainnya"
-        },
-        "balancerStrategy": {
-          "title": "Strategi Balancer",
-          "roundRobin": "Round robin",
-          "consistentHash": "Consistent hash",
-          "stickySession": "Sticky session",
-          "roundRobinDescription": "Setiap koneksi memakai server berikutnya, jadi situs mungkin melihat IP Anda berubah",
-          "consistentHashDescription": "Setiap situs selalu memakai server yang sama",
-          "stickySessionDescription": "Setiap situs memakai server acak sampai Anda menyambung ulang"
-        },
-        "defaultProxy": {
-          "title": "Proxy default",
-          "lowest": "Ping terendah",
-          "balance": "Seimbang",
-          "first": "Proxy pertama",
-          "lowestDescription": "Sebelum Anda memilih proxy, yang tercepat dipakai",
-          "balanceDescription": "Sebelum Anda memilih proxy, koneksi dibagi ke semuanya",
-          "firstDescription": "Sebelum Anda memilih proxy, proxy pertama di profil dipakai"
         },
         "resolveDestination": "Resolusi tujuan",
         "ipv6Route": "IPv6",

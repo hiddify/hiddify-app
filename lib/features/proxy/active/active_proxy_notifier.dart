@@ -136,6 +136,7 @@ class MainOutboundsNotifier extends _$MainOutboundsNotifier with AppLogger {
           // the call fails; only a later one shows the stream really works.
           if (++received > 1) _resubscribeDelay = _minResubscribeDelay;
           _handleConnectionHaptic(_activeOf(list, ref.read(ConfigOptions.chainStatus)).urlTestDelay);
+          unawaited(_applyPendingAutoMode(list));
         })
         .doOnDone(() {
           // gRPC ends the stream when its connection drops, e.g. once iOS suspends
@@ -150,6 +151,30 @@ class MainOutboundsNotifier extends _$MainOutboundsNotifier with AppLogger {
   }
 
   ProxyRepository get _proxyRepo => ref.read(proxyRepositoryProvider);
+
+  /// Sets the auto mode and moves the main group to the mode's group, now if the core runs, else
+  /// once it does: the core keeps the main group's last pick (the lowest group, the balance group or
+  /// a server) over the mode, across restarts too, so the mode alone would change nothing for a
+  /// user who once picked.
+  Future<void> chooseAutoMode(DefaultProxy mode) async {
+    await ref.read(Preferences.autoModeSelectPending.notifier).update(true);
+    await ref.read(ConfigOptions.defaultProxy.notifier).update(mode);
+    if (state.value case final list?) await _applyPendingAutoMode(list);
+  }
+
+  Future<void> _applyPendingAutoMode(OutboundGroupList list) async {
+    if (!ref.read(Preferences.autoModeSelectPending)) return;
+    final main = list.items.firstOrNull;
+    if (main == null || main.tag.isEmpty) return;
+    await ref.read(Preferences.autoModeSelectPending.notifier).update(false);
+    final target = ref.read(ConfigOptions.defaultProxy).usesBalanceGroup ? balanceGroupTag : lowestGroupTag;
+    if (main.selected == target) return;
+    await _proxyRepo.selectProxy(main.tag, target).getOrElse((err) {
+      // a profile of one server has neither group: there is nothing to pick
+      loggy.info("auto mode: main group not moved to $target", err);
+      return unit;
+    }).run();
+  }
 
   /// Whether the tunnel currently has a valid ping. Tracked so haptics fire only
   /// on real transitions (connect / timeout / recover), not on every ping update.

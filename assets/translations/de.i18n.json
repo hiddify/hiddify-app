@@ -440,7 +440,6 @@
         "memoryLimit": "Speicherlimit",
         "memoryLimitMsg": "Einschalten, wenn Speicherfehler oder häufige App-Abstürze auftreten",
         "connectionTestUrl": "URL für den Verbindungstest",
-        "urlTestInterval": "Intervall des URL-Tests",
         "clashApiPort": "Clash-API-Port",
         "useSystemTlsEngine": "TLS des Systems verwenden, wenn verfügbar",
         "useSystemTlsEngineMsg": "Verbindungen ohne TLS-Fingerabdruck nutzen das TLS von macOS, iOS oder Windows, sobald es auf diesem Gerät eine Prüfung besteht. Andernfalls sehen sie wie Chrome aus.",
@@ -625,24 +624,6 @@
           "tr": "Türkei (tr)",
           "br": "Brasilien (br)",
           "other": "Sonstige"
-        },
-        "balancerStrategy": {
-          "title": "Balancer-Strategie",
-          "roundRobin": "Round Robin",
-          "consistentHash": "Konsistenter Hash",
-          "stickySession": "Feste Sitzung",
-          "roundRobinDescription": "Jede Verbindung nutzt den nächsten Server, daher kann sich Ihre IP für Websites ändern",
-          "consistentHashDescription": "Jede Website nutzt immer denselben Server",
-          "stickySessionDescription": "Jede Website behält einen zufälligen Server, bis Sie die Verbindung neu aufbauen"
-        },
-        "defaultProxy": {
-          "title": "Standard-Proxy",
-          "lowest": "Niedrigster Ping",
-          "balance": "Ausgleichen",
-          "first": "Erster Proxy",
-          "lowestDescription": "Bis Sie einen Proxy wählen, wird der schnellste verwendet",
-          "balanceDescription": "Bis Sie einen Proxy wählen, werden die Verbindungen auf alle verteilt",
-          "firstDescription": "Bis Sie einen Proxy wählen, wird der erste des Profils verwendet"
         },
         "resolveDestination": "Ziel auflösen",
         "ipv6Route": "IPv6",

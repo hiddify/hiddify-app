@@ -497,22 +497,12 @@ class _PinnedOptions extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _MenuOption(
-          title: routing.balancerStrategy.title,
-          selected: ref.watch(ConfigOptions.balancerStrategy),
-          choices: BalancerStrategy.values,
-          present: (value) => value.present(t),
-          onSelected: ref.read(ConfigOptions.balancerStrategy.notifier).update,
-          describe: (value) => value.describe(t),
-        ),
-        divider,
-        _MenuOption(
-          title: routing.defaultProxy.title,
-          selected: ref.watch(ConfigOptions.defaultProxy),
-          choices: DefaultProxy.values,
-          present: (value) => value.present(t),
-          onSelected: ref.read(ConfigOptions.defaultProxy.notifier).update,
-          describe: (value) => value.describe(t),
+        // the goal and the test interval are on their own page (#2522)
+        ListTile(
+          title: Text(t.pages.settings.autoSelect.title),
+          subtitle: Text(ref.watch(ConfigOptions.defaultProxy).present(t)),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => context.goNamed('autoSelect'),
         ),
         divider,
         SwitchListTile.adaptive(

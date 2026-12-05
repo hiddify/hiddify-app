@@ -440,7 +440,6 @@
         "memoryLimit": "میموری کی حد",
         "memoryLimitMsg": "اگر میموری ختم ہونے کی خرابیاں آ رہی ہوں یا ایپ بار بار کریش ہو تو آن کریں",
         "connectionTestUrl": "کنکشن ٹیسٹ URL",
-        "urlTestInterval": "URL ٹیسٹ کا وقفہ",
         "clashApiPort": "Clash API پورٹ",
         "useSystemTlsEngine": "دستیاب ہونے پر سسٹم کا TLS استعمال کریں",
         "useSystemTlsEngineMsg": "TLS فنگر پرنٹ کے بغیر کنکشن macOS، iOS یا Windows کا TLS استعمال کرتے ہیں، بشرطیکہ وہ اس آلے پر جانچ میں پورا اترے؛ ورنہ وہ Chrome جیسے نظر آتے ہیں۔",
@@ -625,24 +624,6 @@
           "tr": "ترکیہ (tr)",
           "br": "برازیل (br)",
           "other": "دیگر"
-        },
-        "balancerStrategy": {
-          "title": "بیلنسر کی حکمت عملی",
-          "roundRobin": "راؤنڈ رابن",
-          "consistentHash": "کنسسٹنٹ ہیش",
-          "stickySession": "اسٹکی سیشن",
-          "roundRobinDescription": "ہر کنکشن اگلا سرور استعمال کرتا ہے، اس لیے سائٹس کو آپ کی IP بدلتی نظر آ سکتی ہے",
-          "consistentHashDescription": "ہر سائٹ ہمیشہ ایک ہی سرور استعمال کرتی ہے",
-          "stickySessionDescription": "دوبارہ کنیکٹ ہونے تک ہر سائٹ ایک بے ترتیب سرور پر قائم رہتی ہے"
-        },
-        "defaultProxy": {
-          "title": "ڈیفالٹ پراکسی",
-          "lowest": "کم ترین پنگ",
-          "balance": "متوازن",
-          "first": "پہلی پراکسی",
-          "lowestDescription": "جب تک آپ پراکسی نہ چنیں، تیز ترین استعمال ہوتی ہے",
-          "balanceDescription": "جب تک آپ پراکسی نہ چنیں، کنکشن سب پراکسیز میں بانٹے جاتے ہیں",
-          "firstDescription": "جب تک آپ پراکسی نہ چنیں، پروفائل کی پہلی پراکسی استعمال ہوتی ہے"
         },
         "resolveDestination": "منزل کا ایڈریس معلوم کریں",
         "ipv6Route": "IPv6",

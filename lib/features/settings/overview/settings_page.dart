@@ -6,6 +6,7 @@ import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/router/go_router/helper/active_breakpoint_notifier.dart';
 import 'package:hiddify/features/kill_switch/widget/kill_switch_page.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/notifier/config_option/config_option_notifier.dart';
 import 'package:hiddify/features/settings/notifier/reset_tunnel/reset_tunnel_notifier.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
@@ -152,6 +153,12 @@ class SettingsPage extends HookConsumerWidget {
           ),
           const ChainSection(),
           const KillSwitchSection(),
+          SettingsSection(
+            title: t.pages.settings.autoSelect.title,
+            icon: Icons.auto_awesome_rounded,
+            subtitle: Text(ref.watch(ConfigOptions.defaultProxy).present(t)),
+            namedLocation: context.namedLocation('autoSelect'),
+          ),
           SettingsSection(
             title: t.pages.settings.routing.title,
             icon: Icons.route_rounded,
