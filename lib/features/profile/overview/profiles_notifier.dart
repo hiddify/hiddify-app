@@ -36,6 +36,8 @@ class ProfilesSortNotifier extends _$ProfilesSortNotifier with AppLogger {
 
   void toggleMode() {
     final current = ref.read(Preferences.profilesSort);
+    // the manual order has no direction to flip
+    if (current.by == ProfilesSort.manual) return;
     ref.read(Preferences.profilesSort.notifier).update((
       by: current.by,
       mode: current.mode == SortMode.ascending ? SortMode.descending : SortMode.ascending,
@@ -94,6 +96,35 @@ class ProfilesNotifier extends _$ProfilesNotifier with AppLogger {
       loggy.warning('failed to toggle pin for [${profile.id}]', err);
       throw err;
     }).run();
+  }
+
+  /// Moves the profile at [oldIndex] to [newIndex] and keeps that order from then on: the list
+  /// switches to the user's own order and every profile's place in it is saved.
+  ///
+  /// Only the profiles the user can move take part — the active one and the pinned ones always
+  /// stand first, so they keep their places at the top and the rest move around them.
+  Future<void> reorder(int oldIndex, int newIndex) async {
+    if (oldIndex == newIndex) return;
+    final profiles = await _profilesRepo.watchAll().first.then((event) => event.getOrElse((l) => throw l));
+    if (oldIndex < 0 || oldIndex >= profiles.length) return;
+
+    final movable = [...profiles.where((p) => !p.active && !p.pinned)];
+    if (oldIndex >= profiles.length - movable.length) return;
+    if (newIndex < 0) newIndex = 0;
+    if (newIndex > movable.length - 1) newIndex = movable.length - 1;
+
+    final reordered = [...movable];
+    reordered.insert(newIndex, reordered.removeAt(oldIndex));
+
+    loggy.debug('moving profile at [$oldIndex] to [$newIndex]');
+    await _profilesRepo.reorder(reordered.map((p) => p.id).toList()).getOrElse((err) {
+      loggy.warning('failed to save the profile order', err);
+      throw err;
+    }).run();
+    await ref.read(Preferences.profilesSort.notifier).update((
+      by: ProfilesSort.manual,
+      mode: SortMode.ascending,
+    ));
   }
 
   /// The subscriptions that no longer work, to offer removing them.
