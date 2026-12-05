@@ -17,6 +17,7 @@ import 'package:hiddify/features/profile/data/profile_path_resolver.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/stats/notifier/stats_notifier.dart';
 import 'package:hiddify/features/window/notifier/window_notifier.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
@@ -112,9 +113,14 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
     // further taps are ignored with no error. Proxy/stats notifiers already watch the signal.
 
     yield* _connectionRepo.watchConnectionStatus().doOnData((event) {
+      // A VPN that ended with its service is connected again once; the user still wants it, so
+      // startedByUser stays set until that reconnect fails.
+      final reconnecting =
+          event is Disconnected && event.connectionFailure is ServiceLost && _reconnectAfterServiceLoss();
       // A failed startup attempt is retried (see _restoreWithRetries): the user still wants to be
       // connected, and clearing it here made the first retry give up as if they had disconnected.
-      if (event case Disconnected(connectionFailure: final _?) when PlatformUtils.isDesktop && !_restoring) {
+      final failed = event is Disconnected && event.connectionFailure != null;
+      if (failed && PlatformUtils.isDesktop && !_restoring && !reconnecting) {
         Future.microtask(() => ref.read(Preferences.startedByUser.notifier).update(false));
       }
       // One call for every status buried failures at info, next to the ordinary
@@ -130,6 +136,34 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
   }
 
   ConnectionRepository get _connectionRepo => ref.read(connectionRepositoryProvider);
+
+  /// When the last reconnect after a lost VPN service started.
+  DateTime? _serviceLossReconnectAt;
+
+  /// Connects again, after a short wait, when the VPN service of a connection the user started went
+  /// away (see [shouldReconnectAfterServiceLoss]). Returns whether it will.
+  bool _reconnectAfterServiceLoss() {
+    final now = DateTime.now();
+    final should = shouldReconnectAfterServiceLoss(
+      isDesktop: PlatformUtils.isDesktop,
+      startedByUser: ref.read(Preferences.startedByUser),
+      killSwitch: ref.read(ConfigOptions.killSwitch),
+      now: now,
+      lastReconnect: _serviceLossReconnectAt,
+    );
+    if (!should) return false;
+    _serviceLossReconnectAt = now;
+    loggy.warning("the VPN service went away with the connection; connecting again");
+    unawaited(
+      Future<void>.delayed(serviceLossReconnectDelay, () async {
+        // the user stopped it, or connected again, in the meantime
+        if (!ref.read(Preferences.startedByUser)) return;
+        if (state.value is! Disconnected) return;
+        await _connect();
+      }),
+    );
+    return true;
+  }
 
   Future<void> mayConnect() async {
     if (state case AsyncData(:final value)) {
