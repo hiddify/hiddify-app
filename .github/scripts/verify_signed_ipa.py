@@ -42,7 +42,7 @@ def xcconfig_value(name: str) -> str:
     return match.group(1)
 
 
-def verify_bundle(path: Path, expected_bundle_id: str, expected_team_id: str) -> None:
+def verify_bundle(path: Path, expected_bundle_id: str, expected_team_id: str, vpn: bool = True) -> None:
     with (path / "Info.plist").open("rb") as handle:
         info = plistlib.load(handle)
     if info.get("CFBundleIdentifier") != expected_bundle_id:
@@ -84,6 +84,9 @@ def verify_bundle(path: Path, expected_bundle_id: str, expected_team_id: str) ->
     if expected_group not in profile_entitlements.get("com.apple.security.application-groups", []):
         fail(f"{path.name} profile is missing App Group {expected_group}")
 
+    # the widget only reads the shared App Group; the app and the packet tunnel run the VPN
+    if not vpn:
+        return
     network_extensions = entitlements.get("com.apple.developer.networking.networkextension", [])
     if network_extensions != ["packet-tunnel-provider"]:
         fail(f"{path.name} has unexpected Network Extension entitlements: {network_extensions}")
@@ -111,16 +114,22 @@ def main() -> None:
         if len(apps) != 1:
             fail(f"expected one app bundle, found {len(apps)}")
         app = apps[0]
-        extensions = list((app / "PlugIns").glob("*.appex"))
-        if len(extensions) != 1:
-            fail(f"expected one app extension, found {len(extensions)}")
+        # the packet tunnel and the home screen widget
+        extensions = {}
+        for appex in (app / "PlugIns").glob("*.appex"):
+            with (appex / "Info.plist").open("rb") as handle:
+                extensions[plistlib.load(handle).get("CFBundleIdentifier")] = appex
+        tunnel_id, widget_id = f"{bundle_id}.HiddifyPacketTunnel", f"{bundle_id}.HiddifyWidget"
+        if set(extensions) != {tunnel_id, widget_id}:
+            fail(f"expected the app extensions {sorted([tunnel_id, widget_id])}, found {sorted(extensions)}")
 
         verify_bundle(app, bundle_id, team_id)
-        verify_bundle(extensions[0], f"{bundle_id}.HiddifyPacketTunnel", team_id)
+        verify_bundle(extensions[tunnel_id], tunnel_id, team_id)
+        verify_bundle(extensions[widget_id], widget_id, team_id, vpn=False)
         run("codesign", "--verify", "--deep", "--strict", "--verbose=2", str(app))
         if not (app / "PrivacyInfo.xcprivacy").is_file():
             fail("PrivacyInfo.xcprivacy is missing from the app bundle")
-        if not (extensions[0] / "PrivacyInfo.xcprivacy").is_file():
+        if not (extensions[tunnel_id] / "PrivacyInfo.xcprivacy").is_file():
             fail("PrivacyInfo.xcprivacy is missing from the packet tunnel extension")
 
     print(f"IPA verification passed: {bundle_id}, team {team_id}")
