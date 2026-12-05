@@ -1,0 +1,43 @@
+// Maven Central answers 429 (Too Many Requests) to GitHub runners for long stretches, and
+// plugins.gradle.org redirects Kotlin artifacts there too. Google's mirror of Maven Central serves
+// the same files, so it is put first in every repository list; the original repositories stay as
+// fallbacks. CI copies this file into ~/.gradle/init.d/.
+def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+// An empty list is left alone: Gradle reads it as its default (the plugin portal for plugins), and
+// one entry would replace that default.
+def mirrorFirst = { RepositoryHandler repositories ->
+    if (repositories.isEmpty() || repositories.findByName('MavenCentralMirror') != null) return
+    def mirror = repositories.maven {
+        name = 'MavenCentralMirror'
+        url = mirrorUrl
+    }
+    repositories.remove(mirror)
+    repositories.addFirst(mirror)
+}
+// Lists are filled by the build scripts after this script runs, so the mirror goes in when the
+// first repository is added.
+def watch = { RepositoryHandler repositories ->
+    repositories.whenObjectAdded { mirrorFirst(repositories) }
+    mirrorFirst(repositories)
+}
+
+// Projects may declare repositories only when the settings let them; otherwise the settings
+// repositories are the ones used, and adding to a project's list is an error.
+def projectReposAllowed = true
+
+beforeSettings { settings ->
+    watch(settings.pluginManagement.repositories)
+}
+
+settingsEvaluated { settings ->
+    def management = settings.dependencyResolutionManagement
+    projectReposAllowed = management.repositoriesMode.get() == RepositoriesMode.PREFER_PROJECT
+    watch(management.repositories)
+}
+
+gradle.beforeProject { project ->
+    watch(project.buildscript.repositories)
+    if (projectReposAllowed) {
+        watch(project.repositories)
+    }
+}

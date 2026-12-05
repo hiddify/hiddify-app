@@ -106,6 +106,13 @@ jobs:
         with:
           build: ${{ inputs.build-number }}
 
+      # Maven Central rate-limits the runners for long stretches; Google's mirror of it has the
+      # same files and is put first in every repository list.
+      - name: Resolve Maven Central through Google's mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/gradle/maven-central-mirror.init.gradle ~/.gradle/init.d/
+
       # Maven Central answers 429 (Too Many Requests) to the runners at busy times, and Gradle's
       # own retry waits only 100 ms; without a Gradle cache every build downloads its
       # dependencies. A build that failed on a download is run again after a pause.
