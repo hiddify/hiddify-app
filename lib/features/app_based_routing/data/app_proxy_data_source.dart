@@ -7,6 +7,14 @@ import 'package:hiddify/utils/custom_loggers.dart';
 
 part 'app_proxy_data_source.g.dart';
 
+/// A line of an auto selection list that ends in `.*` stands for every package under that prefix: `ru.*` covers
+/// `ru.rostel` and `ru.ozon.app.android`. Its row is kept as it is, and never equals an installed package, so it is
+/// never shown or routed itself; [AppProxyDataSource.matchAutoPatterns] adds the installed packages it covers.
+const autoPatternSuffix = '.*';
+
+bool autoPatternMatches(String pattern, String pkg) =>
+    pattern.endsWith(autoPatternSuffix) && pkg.startsWith(pattern.substring(0, pattern.length - 1));
+
 abstract interface class AppProxyDataSource {
   Future<void> updatePkg({required String pkg, required AppProxyMode mode});
   Stream<List<AppProxyEntry>> watchAll({required AppProxyMode mode});
@@ -15,6 +23,9 @@ abstract interface class AppProxyDataSource {
   Future<List<String>> getPkgsByFlag({required PkgFlag flag, required AppProxyMode mode});
   Future<void> importPkgs({required PerAppProxyBackup backup});
   Future<void> applyAutoSelection({required Set<String> autoList, required AppProxyMode mode});
+
+  /// Adds the installed apps that an auto selected pattern such as `ru.*` covers, in every mode.
+  Future<void> matchAutoPatterns({required Set<String> phonePkgs});
   Future<void> clearAutoSelected({required AppProxyMode mode});
   Future<void> revertForceDeselection({required AppProxyMode mode});
   Future<int> clearAll({required AppProxyMode mode});
@@ -201,6 +212,32 @@ class AppProxyDao extends DatabaseAccessor<Db> with _$AppProxyDaoMixin, InfraLog
           );
         });
       }
+    });
+  }
+
+  @override
+  Future<void> matchAutoPatterns({required Set<String> phonePkgs}) {
+    return transaction(() async {
+      final patterns = await (select(appProxyEntries)..where((tbl) => tbl.pkgName.like('%$autoPatternSuffix'))).get();
+      final matches = [
+        for (final pattern in patterns)
+          if (PkgFlag.autoSelection.check(pattern.flags))
+            for (final pkg in phonePkgs)
+              if (autoPatternMatches(pattern.pkgName, pkg)) (pattern.mode, pkg),
+      ];
+      if (matches.isEmpty) return;
+      await db.batch((b) {
+        b.insertAll(
+          db.appProxyEntries,
+          matches.map(
+            (m) =>
+                AppProxyEntriesCompanion.insert(mode: m.$1, pkgName: m.$2, flags: Value(PkgFlag.autoSelection.add(0))),
+          ),
+          onConflict: DoUpdate((AppProxyEntries old) {
+            return AppProxyEntriesCompanion.custom(flags: old.flags.bitwiseOr(Constant(PkgFlag.autoSelection.value)));
+          }),
+        );
+      });
     });
   }
 
