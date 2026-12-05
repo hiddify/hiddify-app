@@ -238,9 +238,11 @@ class DialogNotifier extends _$DialogNotifier {
     return await _show<SpeedTestTarget?>(SpeedTestDialog(count: shown, chosen: chosen, limited: false));
   }
 
-  /// Whether the user wants a deep search on [name], whose search for a way through gave up.
-  Future<bool> showDeepSearch({required String name}) async {
-    return await _show<bool?>(DeepSearchDialog(name: name)) ?? false;
+  /// Whether the user wants a deep search on [name], whose search for a way through gave up, or,
+  /// with [region] (the Psiphon country chosen), any country instead.
+  Future<DeepSearchChoice> showDeepSearch({required String name, String? region}) async {
+    return await _show<DeepSearchChoice?>(DeepSearchDialog(name: name, region: region)) ??
+        DeepSearchChoice.notNow;
   }
 
   Future<void> showProxyInfo({required OutboundInfo outboundInfo}) async {

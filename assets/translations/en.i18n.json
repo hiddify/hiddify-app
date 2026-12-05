@@ -123,7 +123,10 @@
         "message": "${name} looked for a way through (a WARP endpoint or a Psiphon route) for a minute and found none. A deep search keeps looking with no time limit. It may take hours and use a lot of battery and CPU.",
         "start": "Deep search",
         "notNow": "Not now",
-        "failed": "Couldn’t start the deep search."
+        "failed": "Couldn’t start the deep search.",
+        "regionTitle": "No server in ${region}?",
+        "regionMessage": "${name} looked for a Psiphon server in ${region} for a minute and reached none: this network may block every server there. With any country, Psiphon can use many more servers, and routes through a CDN. A deep search keeps looking in ${region} only, with no time limit; it may take hours and use a lot of battery and CPU.",
+        "anyRegion": "Use any country"
       },
       "sortOptions": {
         "unsorted": "Default",
