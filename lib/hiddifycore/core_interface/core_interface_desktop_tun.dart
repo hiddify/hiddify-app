@@ -403,7 +403,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     }
     if (lost != null) unawaited(lost.shutdown().catchError((_) {}));
     loggy.warning(message);
-    _status.add(CoreStatus.stopped(alert: CoreAlert.startFailed, message: message));
+    _status.add(CoreStatus.stopped(alert: CoreAlert.serviceLost, message: message));
   }
 
   /// Stops the service's engine: through the CLI for the installed service (which the CLI may need

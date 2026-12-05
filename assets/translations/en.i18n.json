@@ -1995,7 +1995,8 @@
       "unexpected": "Unexpected failure",
       "missingVpnPermission": "Missing VPN permission",
       "missingNotificationPermission": "Missing notification permission",
-      "core": "Core error"
+      "core": "Core error",
+      "serviceLost": "The VPN service stopped"
     },
     "singbox": {
       "serviceNotRunning": "Service is not running",

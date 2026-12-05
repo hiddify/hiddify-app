@@ -35,6 +35,11 @@ sealed class ConnectionFailure with _$ConnectionFailure, Failure {
   @With<ExpectedMeasuredFailure>()
   const factory ConnectionFailure.backgroundCoreNotAvailable([String? message]) = BackgroundCoreNotAvailable;
 
+  /// A VPN that was up ended with the desktop VPN service it ran in: the service crashed, hung or
+  /// was restarted. Not a failed start.
+  @With<ExpectedMeasuredFailure>()
+  const factory ConnectionFailure.serviceLost([String? message]) = ServiceLost;
+
   @With<ExpectedMeasuredFailure>()
   const factory ConnectionFailure.missiingWarpLicense() = MissingWarpLicense;
 
@@ -69,6 +74,7 @@ sealed class ConnectionFailure with _$ConnectionFailure, Failure {
         configOptionFailure?.present(t) ?? (type: t.errors.singbox.invalidConfigOptions, message: message),
       InvalidConfig(:final message) => (type: t.errors.singbox.invalidConfig, message: message),
       BackgroundCoreNotAvailable(:final message) => (type: t.errors.connectivity.core, message: message),
+      ServiceLost(:final message) => (type: t.errors.connectivity.serviceLost, message: message),
       MissingWarpLicense() => (type: t.errors.warp.missingLicense, message: t.errors.warp.missingLicenseMsg),
       MissingPsiphonLicense() => (type: t.errors.psiphon.missingLicense, message: t.errors.psiphon.missingLicenseMsg),
     };

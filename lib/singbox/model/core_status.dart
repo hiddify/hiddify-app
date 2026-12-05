@@ -106,6 +106,8 @@ sealed class CoreStatus with _$CoreStatus {
         CoreAlert.alreadyStarted ||
         CoreAlert.startFailed => ConnectionFailure.unexpected("${alert.name} - $message"),
 
+        CoreAlert.serviceLost => ConnectionFailure.serviceLost(message),
+
         _ => null,
       },
 
@@ -123,5 +125,7 @@ enum CoreAlert {
   startService,
   alreadyStarted,
   startFailed,
+  // a VPN that was up ended with the service it ran in (desktop VPN service crashed, hung or restarted)
+  serviceLost,
   unknown,
 }
