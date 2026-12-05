@@ -239,12 +239,16 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
           .run();
     });
 
-    // Single, user-initiated updates report failure via a dialog; success is
-    // shown inline by the button indicator. Bulk runs stay silent here and are
-    // summarized in one aggregate toast by ForegroundProfilesUpdateNotifier.
-    if (state case AsyncError(:final error) when !isBulk) {
+    // A single update the user started reports its result: a failure in a dialog, a success in a
+    // toast, as the button's flash is easy to miss (on the home card it is the only sign). A bulk
+    // run stays silent here: its own dialog shows each profile's result.
+    if (!isBulk) {
       final t = ref.read(translationsProvider).requireValue;
-      showProfileFailure(ref, t, error, action: t.pages.profiles.msg.update.failure);
+      if (state case AsyncError(:final error)) {
+        showProfileFailure(ref, t, error, action: t.pages.profiles.msg.update.failure);
+      } else {
+        ref.read(inAppNotificationControllerProvider).showSuccessToast(t.pages.profiles.msg.update.success);
+      }
     }
 
     // Hold the success/failure result for 2s so the leading can flash an icon,
