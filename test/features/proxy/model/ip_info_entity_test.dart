@@ -79,6 +79,75 @@ void main() {
     });
   });
 
+  group('IpInfo.fromInternetDataJson', () {
+    final answer = <String, dynamic>{
+      'ip': '8.8.8.8',
+      'is_bogon': false,
+      'is_tor': false,
+      'is_relay': false,
+      'is_anycast': true,
+      'location': {
+        'continent': 'NA',
+        'continent_name': 'North America',
+        'country': 'US',
+        'country_name': 'United States',
+        'timezone': 'America/Los_Angeles',
+        'currency_code': 'USD',
+        'currency_name': 'Dollar',
+        'currency_symbol': r'$',
+        'flag_emoji': '🇺🇸',
+        'flag_unicode': 'U+1F1FA U+1F1F8',
+      },
+      'tor': <String, dynamic>{},
+      'relay': <String, dynamic>{},
+      'asn': {
+        'asn': 15169,
+        'name': 'Google LLC',
+        'domain': 'google.com',
+        'prefix': '8.8.8.0/24',
+        'country': 'US',
+        'rpki_status': 'valid',
+      },
+      'hostname': 'dns.google',
+    };
+
+    test('reads country, timezone and network, leaving city and region empty', () {
+      final info = IpInfo.fromInternetDataJson(answer);
+      expect(info.ip, '8.8.8.8');
+      expect(info.countryCode, 'US');
+      expect(info.timezone, 'America/Los_Angeles');
+      expect(info.asn, 'AS15169');
+      expect(info.org, 'Google LLC');
+      expect(info.city, isNull);
+      expect(info.region, isNull);
+    });
+
+    test('rejects an address without a country, like a bogon', () {
+      final bogon = {
+        ...answer,
+        'ip': '10.0.0.2',
+        'is_bogon': true,
+        'location': {'country': '', 'timezone': ''},
+        'asn': {'asn': 0, 'name': ''},
+      };
+      expect(() => IpInfo.fromInternetDataJson(bogon), throwsFormatException);
+    });
+
+    test('rejects a country name and a payload of another source', () {
+      expect(
+        () => IpInfo.fromInternetDataJson({
+          ...answer,
+          'location': {'country': 'United States'},
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => IpInfo.fromInternetDataJson({'ip': '1.1.1.1', 'country_code': 'AU', 'asn': 'AS13335'}),
+        throwsFormatException,
+      );
+    });
+  });
+
   group('IpInfo.parseFlexible', () {
     test('falls through to ifconfig.co shape', () {
       final info = IpInfo.parseFlexible({
@@ -91,6 +160,17 @@ void main() {
       expect(info.countryCode, 'DE');
       expect(info.org, 'Test Org');
       expect(info.timezone, 'Europe/Berlin');
+    });
+
+    test('falls through to InternetData shape', () {
+      final info = IpInfo.parseFlexible({
+        'ip': '8.8.8.8',
+        'location': {'country': 'US', 'timezone': 'America/Los_Angeles'},
+        'asn': {'asn': 15169, 'name': 'Google LLC'},
+      });
+      expect(info.countryCode, 'US');
+      expect(info.asn, 'AS15169');
+      expect(info.org, 'Google LLC');
     });
   });
 }

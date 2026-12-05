@@ -31,6 +31,7 @@ class IpInfo with IpInfoMappable {
       IpInfo.fromIpSbJson,
       IpInfo.fromIpwhoIsJson,
       IpInfo.fromIfconfigCoJson,
+      IpInfo.fromInternetDataJson,
     ];
     Object? lastError;
     for (final parse in parsers) {
@@ -161,6 +162,28 @@ class IpInfo with IpInfoMappable {
       timezone: _string(json['time_zone']) ?? _string(json['timezone']),
       asn: _asn(json['asn']),
       org: _string(json['asn_org']) ?? _string(json['org']),
+    );
+  }
+
+  /// InternetData, keyless: `{ "ip", "location": { "country", "timezone" }, "asn": { "asn", "name" } }`.
+  /// City and region are only in the answers of an API key, so they stay null.
+  factory IpInfo.fromInternetDataJson(Map<String, dynamic> json) {
+    final location = json['location'];
+    final asn = json['asn'];
+    if (location is! Map || asn is! Map) {
+      throw const FormatException('invalid internetdata json');
+    }
+    final ip = _string(json['ip']);
+    final countryCode = _string(location['country']);
+    if (ip == null || countryCode == null || countryCode.length != 2) {
+      throw const FormatException('invalid internetdata json');
+    }
+    return IpInfo(
+      ip: ip,
+      countryCode: countryCode.toUpperCase(),
+      timezone: _string(location['timezone']),
+      asn: _asn(asn['asn']),
+      org: _string(asn['name']),
     );
   }
 
