@@ -763,6 +763,7 @@
         },
         "title": "Keten",
         "subtitle": "Extra beveiliging en unblocker",
+        "needProfile": "Voeg eerst een profiel toe om de keten te gebruiken",
         "finalIp": "Eind-IP",
         "levels": {
           "app": {

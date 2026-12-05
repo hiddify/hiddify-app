@@ -763,6 +763,7 @@
         },
         "title": "Kette",
         "subtitle": "Zusätzliche Sicherheit & Entsperrer",
+        "needProfile": "Füge zuerst ein Profil hinzu, um die Kette zu nutzen",
         "finalIp": "Endgültige IP",
         "levels": {
           "app": {

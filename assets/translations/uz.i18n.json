@@ -763,6 +763,7 @@
         },
         "title": "Zanjir",
         "subtitle": "Qo‘shimcha xavfsizlik va blokdan chiqargich",
+        "needProfile": "Zanjirdan foydalanish uchun avval profil qo‘shing",
         "finalIp": "Yakuniy IP",
         "levels": {
           "app": {

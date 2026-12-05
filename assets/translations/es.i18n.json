@@ -763,6 +763,7 @@
         },
         "title": "Cadena",
         "subtitle": "Seguridad extra y desbloqueador",
+        "needProfile": "Primero añade un perfil para usar la cadena",
         "finalIp": "IP final",
         "levels": {
           "app": {

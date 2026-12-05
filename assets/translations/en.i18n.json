@@ -907,6 +907,7 @@
         },
         "title": "Chain",
         "subtitle": "Extra security & unblocker",
+        "needProfile": "Add a profile first to use Chain",
         "finalIp": "Final IP",
         "levels": {
           "app": {

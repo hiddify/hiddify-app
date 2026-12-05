@@ -763,6 +763,7 @@
         },
         "title": "Cadeia",
         "subtitle": "Segurança extra & desbloqueador",
+        "needProfile": "Adicione um perfil primeiro para usar a cadeia",
         "finalIp": "IP final",
         "levels": {
           "app": {

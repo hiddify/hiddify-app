@@ -763,6 +763,7 @@
         },
         "title": "Rantai",
         "subtitle": "Keamanan tambahan & pembuka blokir",
+        "needProfile": "Tambahkan profil terlebih dahulu untuk memakai Rantai",
         "finalIp": "IP akhir",
         "levels": {
           "app": {

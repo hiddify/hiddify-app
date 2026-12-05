@@ -789,6 +789,7 @@
         },
         "title": "鏈",
         "subtitle": "額外安全與解鎖器",
+        "needProfile": "請先新增設定檔以使用鏈式代理",
         "finalIp": "最終 IP",
         "levels": {
           "app": {

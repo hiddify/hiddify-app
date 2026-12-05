@@ -763,6 +763,7 @@
         },
         "title": "체인",
         "subtitle": "추가 보안 및 차단 우회",
+        "needProfile": "체인을 사용하려면 먼저 프로필을 추가하세요",
         "finalIp": "최종 IP",
         "levels": {
           "app": {

@@ -763,6 +763,7 @@
         },
         "title": "Chaîne",
         "subtitle": "Sécurité supplémentaire & débloqueur",
+        "needProfile": "Ajoutez d’abord un profil pour utiliser la chaîne",
         "finalIp": "IP finale",
         "levels": {
           "app": {
