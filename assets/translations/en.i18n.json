@@ -1215,6 +1215,15 @@
         "about": "Sites can recognize you by cookies and by the details of your browser, whatever your address. A proxy can’t change that, but your browser can.",
         "tipPrivate": "Use a private window for sites you don’t want linked to you.",
         "tipCookies": "Block third-party cookies and turn on tracking protection.",
+        "browsers": "Browsers that resist fingerprinting",
+        "browsersAbout": "A site can tell your browser apart by its window size, time zone, operating system, version, fonts, and how it draws canvas and plays audio. These browsers hide that, in one of two ways.",
+        "uniform": "Looks like everyone",
+        "randomized": "Changes for each site",
+        "mullvad": "Mullvad Browser: every user looks the same, with a standard window size (letterboxing), UTC time zone, one OS and version string, and no canvas, audio or font traces. Made with the Tor Project, without the Tor network; use it with your proxy.",
+        "tor": "Tor Browser: the same uniform crowd as Mullvad Browser, over the Tor network.",
+        "librewolf": "LibreWolf: Firefox with fingerprinting resistance turned on, letterboxing, UTC time zone, and uBlock Origin built in.",
+        "brave": "Brave: blocks trackers and changes the canvas, audio and font values it reports for each site, so a fingerprint doesn't follow you. It reports your real window size.",
+        "extensions": "Extensions are dangerous. Each one can read the pages you open, your cookies and what you type, and send them away; and each one you add makes your browser easier to tell apart. Keep what the browser ships with (uBlock Origin in Mullvad Browser and LibreWolf), and install nothing else you don't fully trust.",
         "tipTest": "See how unique your browser looks to sites.",
         "test": "Test your browser"
       },
@@ -1225,12 +1234,9 @@
       },
       "services": {
         "title": "Services",
-        "idle": "Whether ChatGPT, Netflix and other services work through this connection",
-        "about": "Asks each service through the proxy in use, as a browser would, whether it works there and in which country it places you. It runs only when you start it.",
-        "start": "Check services",
+        "about": "Asks each service through the proxy in use, as a browser would, whether it works there and in which country it places you. Tap a service to see how it was checked.",
         "running": "${done} of ${total} answered",
-        "summary": "${available} of ${total} work",
-        "tapHint": "Tap a service to see how it was checked."
+        "summary": "${available} of ${total} work"
       },
       "copied": "Copied",
       "privacy": "The test asks bash.ws, ip.sb and the STUN servers of Google and Cloudflare. Nothing goes to Hiddify."
@@ -1541,7 +1547,9 @@
         "editingBlocked": "Edits from this address are blocked",
         "notOffered": "Not offered in this region",
         "challenge": "The site asks the browser to prove it is a person",
-        "googlePlaces": "Google's own page takes this address for ${country}; Gemini goes by where the address is"
+        "googlePlaces": "Google's own page takes this address for ${country}; Gemini goes by where the address is",
+        "offeredFrom": "On sale from ${price}",
+        "noPlan": "The page offers no plan and gives no reason"
       },
       "sheet": {
         "howChecked": "How it is checked",
@@ -1566,7 +1574,7 @@
         "copilot": "Opens copilot.microsoft.com, which must answer, and reads the region Bing, whose services Copilot shares, places the address in.",
         "antigravity": "Opens antigravity.google, which must answer, looks up the country of the address the services see, and finds it in Google's list of countries where Antigravity is offered. Antigravity also goes by the country of your Google account, which no check can see.",
         "netflix": "Opens a Netflix original, offered wherever Netflix is, and a licensed title, offered only where Netflix takes the address for a home. The country is in the address Netflix redirects to. Only the original: originals only.",
-        "youtubePremium": "Opens youtube.com/premium, which says \"Premium is not available in your country\" where it is not offered, and reads the country of the page.",
+        "youtubePremium": "Opens youtube.com/premium and looks for a plan on sale (its price, the trial button). YouTube sells Premium only where it places the address, and says \"Premium is not available in your country\" elsewhere; its \"ad-free\" text and country are on the page everywhere, so they decide nothing alone.",
         "spotify": "Opens spotify.com/premium without following its redirect, and reads the country it sends the visitor to.",
         "primeVideo": "Opens primevideo.com and reads the territory of the page, and whether it says the service is restricted there.",
         "tiktok": "Opens tiktok.com and reads the region of the page.",

@@ -45,6 +45,12 @@ Color leakColor(BuildContext context, LeakVerdict verdict) {
   };
 }
 
+/// Runs the leak test again, and the service check with it.
+void _runAgain(WidgetRef ref) {
+  ref.read(leakTestNotifierProvider.notifier).run();
+  ref.invalidate(serviceCheckProvider(''));
+}
+
 /// Checks what sites can learn about the user through the connection: the DNS servers that see
 /// the names of the sites, the address WebRTC hands out, and what the browser itself gives away.
 class LeakTestPage extends HookConsumerWidget {
@@ -76,7 +82,7 @@ class LeakTestPage extends HookConsumerWidget {
           if (connected)
             IconButton(
               tooltip: lt.again,
-              onPressed: state.running ? null : notifier.run,
+              onPressed: state.running ? null : () => _runAgain(ref),
               icon: const Icon(Icons.refresh_rounded),
             ),
           const Gap(8),
@@ -197,7 +203,7 @@ class _Hero extends ConsumerWidget {
               )
             else if (connected)
               FilledButton.tonalIcon(
-                onPressed: ref.read(leakTestNotifierProvider.notifier).run,
+                onPressed: () => _runAgain(ref),
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: Text(t.pages.leakTest.again),
               )
@@ -780,10 +786,16 @@ class _SubHeading extends StatelessWidget {
 
 /// What to do about what a check found, in the verdict's color, with the buttons that do it.
 class _Fix extends StatelessWidget {
-  const _Fix({required this.text, required this.color, this.actions = const []});
+  const _Fix({
+    required this.text,
+    required this.color,
+    this.actions = const [],
+    this.icon = Icons.lightbulb_outline_rounded,
+  });
   final String text;
   final Color color;
   final List<Widget> actions;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -802,7 +814,7 @@ class _Fix extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.lightbulb_outline_rounded, size: 18, color: color),
+              Icon(icon, size: 18, color: color),
               const Gap(10),
               Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
             ],
@@ -982,44 +994,16 @@ class _WebRtcCard extends ConsumerWidget {
   }
 }
 
-/// Whether ChatGPT, Netflix and the like work through the proxy in use, and where they place it: an
-/// offer until the user starts it, as the core asks every service through that proxy.
-class _ServicesCard extends HookConsumerWidget {
+/// Whether ChatGPT, Netflix and the like work through the proxy in use, and where they place it,
+/// as the core asks every service through that proxy. It runs with the leak test: while the page
+/// shows a connected run, and again with it.
+class _ServicesCard extends ConsumerWidget {
   const _ServicesCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final sv = t.pages.leakTest.services;
-    final started = useState(false);
-    const icon = Icons.fact_check_outlined;
-    if (!started.value) {
-      return _CheckCard(
-        icon: icon,
-        title: sv.title,
-        verdict: LeakVerdict.safe,
-        neutral: true,
-        summary: sv.idle,
-        about: sv.about,
-        children: [
-          const Gap(10),
-          Wrap(
-            alignment: WrapAlignment.end,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              const ServiceRequestButton(),
-              FilledButton.tonalIcon(
-                onPressed: () => started.value = true,
-                icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                label: Text(sv.start),
-              ),
-            ],
-          ),
-        ],
-      );
-    }
-
     // the proxy in use
     final check = ref.watch(serviceCheckProvider(''));
     final report = check.value;
@@ -1037,13 +1021,13 @@ class _ServicesCard extends HookConsumerWidget {
       ].join(' · '),
     };
     return _CheckCard(
-      icon: icon,
+      icon: Icons.fact_check_outlined,
       title: sv.title,
       // advice, not a pass or a fail: the rows show their own progress, and the card stays open
       verdict: LeakVerdict.safe,
       neutral: true,
       summary: summary,
-      about: sv.tapHint,
+      about: sv.about,
       children: [
         const Gap(8),
         ServiceCheckBody(check: check, scrolls: false),
@@ -1094,6 +1078,16 @@ class _BrowserCard extends ConsumerWidget {
       children: [
         tip(Icons.privacy_tip_outlined, b.tipPrivate),
         tip(Icons.cookie_outlined, b.tipCookies),
+        _SubHeading(b.browsers),
+        Text(b.browsersAbout, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        for (final browser in [
+          (b.mullvad, b.uniform, _mullvadBrowserUrl, Icons.shield_outlined),
+          (b.tor, b.uniform, _torBrowserUrl, Icons.hub_outlined),
+          (b.librewolf, b.uniform, _libreWolfUrl, Icons.pets_outlined),
+          (b.brave, b.randomized, _braveUrl, Icons.shuffle_rounded),
+        ])
+          _BrowserTile(text: browser.$1, approach: browser.$2, url: browser.$3, icon: browser.$4),
+        _Fix(text: b.extensions, color: theme.colorScheme.error, icon: Icons.extension_outlined),
         tip(Icons.travel_explore_rounded, b.tipTest),
         const Gap(10),
         Align(
@@ -1105,6 +1099,83 @@ class _BrowserCard extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+final _mullvadBrowserUrl = Uri.parse('https://mullvad.net/browser');
+final _torBrowserUrl = Uri.parse('https://www.torproject.org/download/');
+final _libreWolfUrl = Uri.parse('https://librewolf.net/');
+final _braveUrl = Uri.parse('https://brave.com/download/');
+
+/// A browser that resists fingerprinting: its name and how, in [text] as "Name: how", and how it
+/// goes about it ([approach]); a tap opens its site.
+class _BrowserTile extends StatelessWidget {
+  const _BrowserTile({required this.text, required this.approach, required this.url, required this.icon});
+
+  final String text;
+  final String approach;
+  final Uri url;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final s = theme.colorScheme;
+    final at = text.indexOf(':');
+    final name = at < 0 ? text : text.substring(0, at);
+    final how = at < 0 ? '' : text.substring(at + 1).trim();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Material(
+        color: s.surfaceContainerHighest.withValues(alpha: .5),
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => UriUtils.tryLaunch(url),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 16,
+                  backgroundColor: s.primary.withValues(alpha: .14),
+                  child: Icon(icon, size: 18, color: s.primary),
+                ),
+                const Gap(12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(name, style: theme.textTheme.titleSmall),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                            decoration: BoxDecoration(
+                              color: s.primary.withValues(alpha: .12),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Text(approach, style: theme.textTheme.labelSmall?.copyWith(color: s.primary)),
+                          ),
+                        ],
+                      ),
+                      if (how.isNotEmpty) ...[
+                        const Gap(2),
+                        Text(how, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
+                      ],
+                    ],
+                  ),
+                ),
+                Icon(Icons.open_in_new_rounded, size: 18, color: s.onSurfaceVariant),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

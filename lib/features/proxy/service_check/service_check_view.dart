@@ -77,11 +77,13 @@ const _byAddress = {'gemini', 'antigravity', 'ip_type'};
 String serviceDetail(Translations t, String detail) {
   final details = t.dialogs.serviceCheck.details;
   if (_googlePlaces.firstMatch(detail) case final found?) return details.googlePlaces(country: found.group(1)!);
+  if (detail.startsWith('offered from ')) return details.offeredFrom(price: detail.substring('offered from '.length));
   return switch (detail) {
     'originals only' => details.originalsOnly,
     'Google asks for a CAPTCHA' => details.captcha,
     'editing blocked' => details.editingBlocked,
     'Cloudflare asks the browser to prove it is a person' => details.challenge,
+    'the Premium page offers no plan and gives no reason' => details.noPlan,
     'not offered in this region' ||
     'not available' ||
     'unsupported country' ||
