@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EmptyProfilesHomeBody extends HookConsumerWidget {
   const EmptyProfilesHomeBody({super.key});

@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Asks whether [name], whose search for a way through (WARP endpoint, Psiphon route) found nothing
 /// in a few minutes, should search on with no time limit. Pops true for "Deep search".

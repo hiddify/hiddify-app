@@ -1,11 +1,11 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:hiddify/core/widget/ambient_motion.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ChainModeIcon extends HookConsumerWidget {
   const ChainModeIcon({super.key, required this.mode, this.size = 16});

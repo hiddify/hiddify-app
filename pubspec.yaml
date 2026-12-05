@@ -9,7 +9,7 @@ environment:
   # This SDK version is strictly required and must not be removed.
   # It is parsed/grep-ed by Makefile and Dockerfile to configure the build environment.
   # Ensure this matches the target Flutter version.
-  flutter: ^3.47.9
+  flutter: ^3.50.2
   
 dependencies:
   flutter:
@@ -96,7 +96,7 @@ dependencies:
   # # then add path to "environment variable" e.g. -> C:\Users\%USERPROFILE%\AppData\Local\Pub\Cache\global_packages\protoc_plugin\bin
   protobuf: ^5.0.0
   grpc: ^4.0.1
-  dynamic_color: ^1.8.1
+  dynamic_color: ^2.1.0
   flutter_typeahead: ^5.0.1
   # flutter_platform_widgets: ^7.0.1
   basic_utils: ^5.7.0
@@ -122,6 +122,8 @@ dependencies:
   humanizer: ^3.0.1
   battery_plus: ^7.1.2
 
+  material_ui: ^1.11.1
+  cupertino_ui: ^1.1.7
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -143,6 +145,7 @@ dev_dependencies:
 # grpc still allows only http2 2.x, but http2 3.1.0 fixes a cancelled call
 # taking down the whole connection (dart-lang/http#1799). Remove this once
 # grpc allows http2 3.x.
+  path_provider_platform_interface: ^2.1.2
 dependency_overrides:
   http2: ^3.1.0
   # flutter_animate 4.5.2 builds a CurvedAnimation for every effect on every rebuild and never

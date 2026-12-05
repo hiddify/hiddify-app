@@ -2,9 +2,9 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/features/home/widget/eclipse_button_painter.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _box = 368.0;
 const _radius = 74.0;

@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -15,6 +14,7 @@ import 'package:hiddify/features/proxy/widget/upload_speed.dart';
 import 'package:hiddify/hiddifycore/generated/google/protobuf/timestamp.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 Map<String, dynamic> _override({Map<String, dynamic>? headers, UserOverride? userOverride}) =>
     jsonDecode(ProfileParser.profileOverride(populatedHeaders: headers, userOverride: userOverride))
