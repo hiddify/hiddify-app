@@ -48,6 +48,11 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     required TunImplementation tunImplementation,
     required int mtu,
     required bool strictRoute,
+
+    /// Linux: whether the TUN may use nftables routing (sing-box `auto_redirect`) where the core can.
+    /// Off, it routes by ip rules only, which honour the routes other VPNs add. Router mode always
+    /// uses it (the core decides).
+    @Default(true) bool autoRedirect,
     required String connectionTestUrl,
 
     /// Subscription `ipinfo-url` override — custom ipapi-compatible geolocation endpoint.

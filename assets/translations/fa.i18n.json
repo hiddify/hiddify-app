@@ -797,6 +797,8 @@
           "router": "روتر"
         },
         "strictRoute": "مسیربندی سخت‌گیرانه",
+        "autoRedirect": "هدایت خودکار (nftables)",
+        "autoRedirectHint": "مسیریابی سریع‌تر در لینوکس. اگر VPN دیگری روی این دستگاه (OpenVPN، WireGuard) به شبکه‌هایش نمی‌رسد، خاموشش کنید.",
         "tunImplementation": "پیاده‌سازی TUN",
         "tunImplementations": {
           "sing15": "Sing 15",

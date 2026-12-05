@@ -907,6 +907,8 @@
           "router": "Router"
         },
         "strictRoute": "Strict route",
+        "autoRedirect": "Auto redirect (nftables)",
+        "autoRedirectHint": "Faster routing on Linux. Turn it off if another VPN on this device (OpenVPN, WireGuard) cannot reach its networks.",
         "tunImplementation": "TUN implementation",
         "tunImplementations": {
           "sing15": "Sing 15",

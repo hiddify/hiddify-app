@@ -130,4 +130,8 @@ void main() {
       expect(resolve(true, {})['block-quic'], true);
     });
   });
+
+  test('an options file carries auto-redirect (#2489)', () {
+    expect(ConfigOptions.preferences['auto-redirect'], same(ConfigOptions.autoRedirect));
+  });
 }

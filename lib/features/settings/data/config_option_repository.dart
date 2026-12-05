@@ -166,6 +166,10 @@ abstract class ConfigOptions {
 
   static final strictRoute = PreferencesNotifier.create<bool, bool>("strict-route", true);
 
+  /// Linux: the TUN may use nftables routing (auto_redirect). Off for the plain ip-rule TUN, for a
+  /// machine where another VPN's routes have to win (hiddify-app #2489).
+  static final autoRedirect = PreferencesNotifier.create<bool, bool>("auto-redirect", true);
+
   /// Kill switch and no leak: VPN mode with strict routes and no region bypass, whatever the
   /// other settings and the profile say, and the home button stops the connection only when held
   /// (see [ConfigOptionRepository.withKillSwitch]). Not in [preferences]: an imported settings file
@@ -543,6 +547,7 @@ abstract class ConfigOptions {
     "tun-implementation": tunImplementation,
     "mtu": mtu,
     "strict-route": strictRoute,
+    "auto-redirect": autoRedirect,
     "connection-test-url": connectionTestUrl,
     "url-test-interval": urlTestInterval,
     "upload-test-size": uploadTestSize,
@@ -690,6 +695,7 @@ abstract class ConfigOptions {
       tunImplementation: ref.watch(tunImplementation),
       mtu: ref.watch(mtu),
       strictRoute: ref.watch(strictRoute),
+      autoRedirect: ref.watch(autoRedirect),
       connectionTestUrl: ref.watch(connectionTestUrl),
       urlTestInterval: ref.watch(checkInterval),
       enableClashApi: ref.watch(enableClashApi),
