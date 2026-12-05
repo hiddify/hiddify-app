@@ -30,7 +30,7 @@ jobs:
   # Unlike the other platforms, a failed iOS build stops the release of a version tag.
   build:
     name: ios-ipa
-    runs-on: macos-27
+    runs-on: xcode-27
     timeout-minutes: 60
     permissions:
       contents: read
