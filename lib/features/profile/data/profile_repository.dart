@@ -271,7 +271,8 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
         } finally {
           if (tempFile.existsSync()) tempFile.deleteSync();
         }
-      }, ProfileFailure.unexpected);
+        // the failure of the task is the failure, not wrapped in an unexpected one
+      }, (err, st) => err is ProfileFailure ? err : ProfileFailure.unexpected(err, st));
 
   @override
   TaskEither<ProfileFailure, Unit> offlineUpdate(ProfileEntity profile, String nContent) =>

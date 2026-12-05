@@ -87,18 +87,22 @@ class HiddifyCoreService with InfraLogger {
     return TaskEither(() async {
       try {
         final response = await core.fgClient.parse(ParseRequest(tempPath: tempPath, configPath: path, debug: false));
-        if (response.responseCode != ResponseCode.OK) return left("${response.responseCode} ${response.message}");
+        if (response.responseCode != ResponseCode.OK) return left(_parseFailure(response));
       } catch (e) {
         // the core may not be set up (its setup failed at start): a failed setup is the error to
         // show, its client was never made (hiddify-app#2707)
         final setupResult = await setup().run();
         if (setupResult.isLeft()) return left(setupResult.getLeft().toNullable()!);
         final response = await core.fgClient.parse(ParseRequest(tempPath: tempPath, configPath: path, debug: false));
-        if (response.responseCode != ResponseCode.OK) return left("${response.responseCode} ${response.message}");
+        if (response.responseCode != ResponseCode.OK) return left(_parseFailure(response));
       }
       return right(unit);
     });
   }
+
+  /// Why the core could not read a profile, in its words.
+  static String _parseFailure(ParseResponse response) =>
+      response.message.isEmpty ? '${response.responseCode}' : response.message;
 
   /// Downloads [url] in the core, with the TLS handshake of Chrome; cancel the returned call to
   /// stop it. A status other than 2xx is a response, not an error.
