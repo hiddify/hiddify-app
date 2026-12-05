@@ -40,8 +40,12 @@ class RegionHint {
 /// A DNS server or a WebRTC address there, while the proxy is elsewhere, is the user's own
 /// network showing.
 class RegionHints {
-  const RegionHints(this.hints);
+  const RegionHints(this.hints, {this.timeZone});
   final List<RegionHint> hints;
+
+  /// The device's time zone as it was read (Asia/Tehran, or Windows' "Iran Standard Time"), which
+  /// a browser hands to every site; null where it can not be read.
+  final String? timeZone;
 
   /// Every country a hint other than the language names; the language's only when none does.
   Set<String> get countries {
@@ -93,7 +97,7 @@ class RegionHintsReader with InfraLogger {
     if (zone != null) add(RegionSource.timeZone, zoneCountries[zone] ?? windowsZoneCountries[zone]);
     if (setting != Region.other) add(RegionSource.setting, setting.name);
     add(RegionSource.language, PlatformDispatcher.instance.locale.countryCode);
-    return RegionHints(hints);
+    return RegionHints(hints, timeZone: zone);
   }
 
   /// The IANA name of the time zone on macOS and Linux, and the key name (as "Iran Standard

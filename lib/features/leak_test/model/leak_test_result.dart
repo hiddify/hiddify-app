@@ -2,7 +2,17 @@ import 'package:hiddify/features/leak_test/data/region_hints.dart';
 
 /// An address with where it is and whose network it belongs to.
 class IpGeo {
-  const IpGeo({required this.ip, this.countryCode = '', this.asn = 0, this.org = ''});
+  const IpGeo({
+    required this.ip,
+    this.countryCode = '',
+    this.asn = 0,
+    this.org = '',
+    this.city = '',
+    this.region = '',
+    this.network = '',
+    this.timeZone = '',
+    this.registeredCountry = '',
+  });
 
   final String ip;
 
@@ -13,13 +23,55 @@ class IpGeo {
   final int asn;
   final String org;
 
+  /// Where the address is, as finely as the lookup tells; empty when unknown.
+  final String city;
+  final String region;
+
+  /// The network the address is announced in, as 104.28.0.0/16; empty when unknown.
+  final String network;
+
+  /// The time zone of the address's place, as Europe/Berlin: a site compares it with the browser's.
+  final String timeZone;
+
+  /// Lower case: the country the network is registered in, which may not be where it is.
+  final String registeredCountry;
+
   bool get isV6 => ip.contains(':');
 
   /// The same network: the same autonomous system, or the same address.
   bool sameNetwork(IpGeo other) => ip == other.ip || (asn != 0 && asn == other.asn);
 
-  IpGeo withGeo(IpGeo? geo) =>
-      geo == null ? this : IpGeo(ip: ip, countryCode: geo.countryCode, asn: geo.asn, org: geo.org);
+  IpGeo withGeo(IpGeo? geo) => geo == null
+      ? this
+      : IpGeo(
+          ip: ip,
+          countryCode: geo.countryCode,
+          asn: geo.asn,
+          org: geo.org,
+          city: geo.city,
+          region: geo.region,
+          network: geo.network,
+          timeZone: geo.timeZone,
+          registeredCountry: geo.registeredCountry,
+        );
+
+  /// An answer of ipleak.net's JSON API (https://ipleak.net/json/), or null without an address.
+  static IpGeo? fromIpLeak(Map<String, dynamic> json) {
+    final ip = json['ip'];
+    if (ip is! String || ip.isEmpty) return null;
+    String text(String key) => json[key] is String ? json[key] as String : '';
+    return IpGeo(
+      ip: ip,
+      countryCode: text('country_code').toLowerCase(),
+      asn: (json['as_number'] as num?)?.toInt() ?? 0,
+      org: text('isp_name'),
+      city: text('city_name'),
+      region: text('region_name'),
+      network: text('as_network'),
+      timeZone: text('time_zone'),
+      registeredCountry: text('registered_country_code').toLowerCase(),
+    );
+  }
 }
 
 /// What one check found.
@@ -126,6 +178,35 @@ class WebRtcLeakResult {
   ]);
 }
 
+/// The address sites see over each IP version, as ipleak.net's IPv4-only and IPv6-only hosts see
+/// it, and which version a client tries first.
+class IpFamilyResult {
+  const IpFamilyResult({this.v4, this.v6, this.preferred, this.fallback});
+
+  /// Null when no IPv4 gets out through the proxy.
+  final IpGeo? v4;
+
+  /// Null when no IPv6 gets out: nothing to leak. Otherwise its kind against the IPv4 exit, the
+  /// user's own address and their country: IPv6 that goes around a VPN carrying only IPv4 shows
+  /// the user's own network.
+  final ClassifiedAddress? v6;
+
+  /// "IPv4" or "IPv6": the version a dual-stack client uses first, and the one it falls back to;
+  /// null when it could not be told.
+  final String? preferred;
+  final String? fallback;
+
+  LeakVerdict get verdict => v4 == null && v6 == null ? LeakVerdict.unknown : v6?.kind.verdict ?? LeakVerdict.safe;
+}
+
+/// What a torrent client announced to ipleak.net's tracker for the test's magnet link: the address
+/// and port its peers see.
+class TorrentPeer {
+  const TorrentPeer(this.address, this.port);
+  final ClassifiedAddress address;
+  final int port;
+}
+
 /// One run of the leak test.
 class LeakTestReport {
   const LeakTestReport({
@@ -134,6 +215,7 @@ class LeakTestReport {
     this.dns,
     this.dnsError = false,
     this.webRtc,
+    this.families,
     this.region = const RegionHints([]),
     this.proxyMode = false,
   });
@@ -150,6 +232,9 @@ class LeakTestReport {
   final bool dnsError;
   final WebRtcLeakResult? webRtc;
 
+  /// The exit over IPv4 and over IPv6; null until known.
+  final IpFamilyResult? families;
+
   /// The countries the user is likely in or from.
   final RegionHints region;
 
@@ -159,6 +244,7 @@ class LeakTestReport {
 
   LeakVerdict get dnsVerdict => dnsError ? LeakVerdict.unknown : dns?.verdict ?? LeakVerdict.pending;
   LeakVerdict get webRtcVerdict => webRtc?.verdict ?? LeakVerdict.pending;
+  LeakVerdict get ipv6Verdict => families?.verdict ?? LeakVerdict.pending;
 
   LeakTestReport copyWith({
     List<IpGeo>? exit,
@@ -166,12 +252,14 @@ class LeakTestReport {
     DnsLeakResult? dns,
     bool? dnsError,
     WebRtcLeakResult? webRtc,
+    IpFamilyResult? families,
   }) => LeakTestReport(
     exit: exit ?? this.exit,
     real: real ?? this.real,
     dns: dns ?? this.dns,
     dnsError: dnsError ?? this.dnsError,
     webRtc: webRtc ?? this.webRtc,
+    families: families ?? this.families,
     region: region,
     proxyMode: proxyMode,
   );

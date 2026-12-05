@@ -1233,14 +1233,66 @@
         "dnsSettings": "DNS settings",
         "routingSettings": "Routing settings"
       },
+      "details": {
+        "network": "Network",
+        "range": "Range",
+        "place": "Place",
+        "timeZone": "Time zone",
+        "registered": "Registered in ${country}"
+      },
+      "ipv6": {
+        "title": "IPv4 and IPv6",
+        "about": "Many networks carry IPv6 next to IPv4. If the proxy carries only IPv4, IPv6 traffic can go around it and show your own address.",
+        "checking": "Checking your address over IPv4 and IPv6…",
+        "safe": "IPv6 goes through your proxy",
+        "none": "No IPv6 gets out, so it can’t leak",
+        "unsure": "IPv6 leaves from a network that isn’t your proxy’s",
+        "leak": "IPv6 goes around your proxy",
+        "leakCountry": "IPv6 shows an address in your country",
+        "unknown": "The IPv4 and IPv6 test servers didn’t answer",
+        "unsureTip": "If ${org} is your internet provider, your IPv6 traffic goes around the proxy. Turn on IPv6 in the routing settings, or turn off IPv6 on this device.",
+        "leakTip": "Your IPv6 traffic goes around the proxy. Turn on IPv6 in the routing settings, or turn off IPv6 on this device.",
+        "noAnswer": "Doesn’t get out",
+        "preferred": "Tried first",
+        "fallback": "Fallback"
+      },
+      "torrent": {
+        "title": "Torrent",
+        "about": "A torrent client tells trackers and peers the address it can be reached at. It can go around the proxy even when your browser doesn’t.",
+        "idle": "Optional: test your torrent client",
+        "waiting": "Waiting for your torrent client…",
+        "safe": "Your torrent client shows your proxy’s address",
+        "unsure": "Your torrent client shows an address that isn’t your proxy’s",
+        "leak": "Your torrent client shows your own address",
+        "leakCountry": "Your torrent client shows an address in your country",
+        "howTo": "Add this magnet link to your torrent client. It downloads nothing: its only tracker, at ipleak.net, notes the address your client announces. Results show here within a few seconds.",
+        "start": "Get a magnet link",
+        "copy": "Copy link",
+        "open": "Open in torrent app",
+        "port": "Port ${port}",
+        "unsureTip": "If ${org} is your internet provider, your torrent client goes around the proxy.",
+        "leakTip": "Your torrent client goes around the proxy. Use VPN mode, or set the client’s proxy to Hiddify’s local proxy.",
+        "noAnswer": "ipleak.net didn’t answer. Trying again…"
+      },
       "services": {
         "title": "Services",
         "about": "Asks each service through the proxy in use, as a browser would, whether it works there and in which country it places you. Tap a service to see how it was checked.",
         "running": "${done} of ${total} answered",
         "summary": "${available} of ${total} work"
       },
+      "more": {
+        "title": "What else sites see",
+        "verdict": "Up to your browser and device",
+        "about": "Besides your address, a browser tells sites your time zone and languages, and can ask for your location. A proxy changes none of these.",
+        "timeZone": "Time zone",
+        "languages": "Languages",
+        "unknown": "Unknown",
+        "mismatch": "Your time zone is in ${country}, but your address is elsewhere: sites can tell you use a proxy.",
+        "tipLocation": "Don’t let browsers use your location, or let them ask each time.",
+        "test": "Full check at ipleak.net"
+      },
       "copied": "Copied",
-      "privacy": "The test asks bash.ws, ip.sb and the STUN servers of Google and Cloudflare. Nothing goes to Hiddify."
+      "privacy": "The test asks ipleak.net, bash.ws, ip.sb and the STUN servers of Google and Cloudflare. Nothing goes to Hiddify."
     },
     "killSwitch": {
       "title": "Kill switch",

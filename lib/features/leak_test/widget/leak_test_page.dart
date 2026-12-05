@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -32,6 +33,9 @@ import 'package:material_ui/material_ui.dart';
 /// A browser fingerprint and tracker test by the EFF, for what a proxy cannot test.
 final _browserTestUrl = Uri.parse('https://coveryourtracks.eff.org/');
 
+/// ipleak.net in the browser: what the browser itself gives away, which the app cannot measure.
+final _ipLeakUrl = Uri.parse('https://ipleak.net/');
+
 /// The color of a verdict, with the connect button's green for safe.
 Color leakColor(BuildContext context, LeakVerdict verdict) {
   final theme = Theme.of(context);
@@ -64,6 +68,11 @@ class LeakTestPage extends HookConsumerWidget {
     final connected = status?.isConnected ?? false;
     final state = ref.watch(leakTestNotifierProvider);
     final notifier = ref.read(leakTestNotifierProvider.notifier);
+    final torrent = ref.watch(torrentLeakNotifierProvider);
+    // the torrent check counts once a client announced, and only while the run is done
+    final verdict = torrent.peers.isEmpty || state.verdict == LeakVerdict.pending
+        ? state.verdict
+        : LeakVerdict.worst([state.verdict, torrent.verdict]);
 
     // runs as the page opens connected, and again each time the connection comes up; a result of an
     // earlier connection says nothing of this one
@@ -95,15 +104,19 @@ class LeakTestPage extends HookConsumerWidget {
           child: ListView(
             padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 32),
             children: [
-              _Hero(state: state, status: status, animate: animate),
+              _Hero(state: state, verdict: verdict, status: status, animate: animate),
               if (report != null) ...[
                 const Gap(16),
                 ..._staggered([
-                  _IdentityCard(report: report, verdict: state.verdict),
+                  _IdentityCard(report: report, verdict: verdict),
+                  _IpVersionsCard(report: report),
                   _DnsCard(report: report),
                   _WebRtcCard(report: report),
                   const _ServicesCard(),
+                  _MoreCard(report: report),
                   const _BrowserCard(),
+                  // it waits on the user's torrent client: last, out of the way of the rest
+                  _TorrentCard(state: torrent),
                 ], animate: animate),
                 const Gap(20),
                 _PrivacyNote(text: lt.privacy),
@@ -132,8 +145,11 @@ class LeakTestPage extends HookConsumerWidget {
 
 /// The page's head: the shield, the verdict in one line and one sentence, and what to do next.
 class _Hero extends ConsumerWidget {
-  const _Hero({required this.state, required this.status, required this.animate});
+  const _Hero({required this.state, required this.verdict, required this.status, required this.animate});
   final LeakTestState state;
+
+  /// The run's verdict, with the torrent check's once it has one.
+  final LeakVerdict verdict;
   final ConnectionStatus? status;
   final bool animate;
 
@@ -145,14 +161,14 @@ class _Hero extends ConsumerWidget {
     final connected = status?.isConnected ?? false;
     final waiting = !connected && (status?.isRunning ?? false) || (status?.isSwitching ?? false);
 
-    final verdict = connected ? state.verdict : (waiting ? LeakVerdict.pending : LeakVerdict.unknown);
+    final verdict = connected ? this.verdict : (waiting ? LeakVerdict.pending : LeakVerdict.unknown);
     final color = connected || waiting ? leakColor(context, verdict) : theme.colorScheme.outline;
     final needsLocalProxy = connected && state.needsLocalProxy;
     final (title, message) = switch (verdict) {
       _ when waiting => (h.waiting, h.disconnectedMsg),
       _ when needsLocalProxy => (h.localProxy, h.localProxyMsg),
       _ when !connected => (h.disconnected, h.disconnectedMsg),
-      LeakVerdict.pending => (h.running, h.progress(done: state.done, total: 3)),
+      LeakVerdict.pending => (h.running, h.progress(done: state.done, total: LeakTestState.total)),
       LeakVerdict.safe => (h.safe, h.safeMsg),
       LeakVerdict.unsure => (h.unsure, h.unsureMsg),
       LeakVerdict.leak => (h.leak, h.leakMsg),
@@ -194,7 +210,7 @@ class _Hero extends ConsumerWidget {
             ),
             const Gap(16),
             if (connected && state.running)
-              _Progress(done: state.done, total: 3, color: color)
+              _Progress(done: state.done, total: LeakTestState.total, color: color)
             else if (needsLocalProxy)
               FilledButton.icon(
                 onPressed: ref.read(leakTestNotifierProvider.notifier).openLocalProxy,
@@ -335,7 +351,14 @@ class _IdentityCard extends ConsumerWidget {
           if (report.exit.isEmpty)
             _AddressTile(label: lt.identity.throughProxy, geo: null)
           else
-            for (final e in report.exit) _AddressTile(label: lt.identity.throughProxy, geo: e),
+            for (final e in report.exit)
+              _AddressTile(
+                label: report.exit.length > 1
+                    ? '${lt.identity.throughProxy} · ${e.isV6 ? 'IPv6' : 'IPv4'}'
+                    : lt.identity.throughProxy,
+                geo: e,
+                details: true,
+              ),
           if (report.real case final real?) _AddressTile(label: lt.identity.withoutProxy, geo: real),
           if (report.region.primary != null) _RegionTile(report.region),
           const Gap(4),
@@ -431,8 +454,18 @@ class _Flag extends StatelessWidget {
 
 /// An address with its flag, network and, for the checks, what it means.
 class _AddressTile extends ConsumerWidget {
-  const _AddressTile({required this.label, required this.geo, this.kind, this.missing, this.showOrg = true});
+  const _AddressTile({
+    required this.label,
+    required this.geo,
+    this.kind,
+    this.missing,
+    this.showOrg = true,
+    this.details = false,
+  });
   final String label;
+
+  /// The address's network, range, place and time zone under it, as far as they are known.
+  final bool details;
 
   /// The network's name under the address; off where the label is that name.
   final bool showOrg;
@@ -487,11 +520,51 @@ class _AddressTile extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                     ),
+                  if (details) _GeoDetails(geo),
                 ],
               ],
             ),
           ),
           if (kind case final kind?) ...[const Gap(8), _KindChip(kind)],
+        ],
+      ),
+    );
+  }
+}
+
+/// What a lookup tells of an address beyond its network's name: the network's number and range,
+/// the place, its time zone, and where the network is registered when that is another country.
+class _GeoDetails extends ConsumerWidget {
+  const _GeoDetails(this.geo);
+  final IpGeo geo;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final d = t.pages.leakTest.details;
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final place = [
+      geo.city,
+      geo.region,
+      if (geo.countryCode.isNotEmpty) _countryName(geo.countryCode, t),
+    ].where((p) => p.isNotEmpty).toSet().join(', ');
+    final rows = [
+      if (geo.asn != 0 || geo.network.isNotEmpty)
+        (d.network, [if (geo.asn != 0) 'AS${geo.asn}', if (geo.network.isNotEmpty) geo.network].join(' · ')),
+      if (place.isNotEmpty) (d.place, place),
+      if (geo.timeZone.isNotEmpty) (d.timeZone, geo.timeZone),
+      if (geo.registeredCountry.isNotEmpty && geo.registeredCountry != geo.countryCode)
+        ('', d.registered(country: _countryName(geo.registeredCountry, t))),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (label, value) in rows)
+            Text(label.isEmpty ? value : '$label: $value', maxLines: 2, overflow: TextOverflow.ellipsis, style: style),
         ],
       ),
     );
@@ -604,6 +677,7 @@ class _CheckCard extends HookWidget {
     required this.about,
     this.children = const [],
     this.neutral = false,
+    this.openable = false,
   });
 
   final IconData icon;
@@ -616,6 +690,9 @@ class _CheckCard extends HookWidget {
   /// Not a pass or a fail, only advice: drawn in the theme's own color.
   final bool neutral;
 
+  /// Opens while pending too: the torrent check waits on the user, with its link inside.
+  final bool openable;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -626,7 +703,7 @@ class _CheckCard extends HookWidget {
       if (wrong) expanded.value = true;
       return null;
     }, [wrong]);
-    final canOpen = verdict != LeakVerdict.pending;
+    final canOpen = openable || verdict != LeakVerdict.pending;
 
     return _Panel(
       padding: EdgeInsets.zero,
@@ -994,6 +1071,171 @@ class _WebRtcCard extends ConsumerWidget {
   }
 }
 
+/// The exit over IPv4 and over IPv6, and whether IPv6 goes around the proxy.
+class _IpVersionsCard extends ConsumerWidget {
+  const _IpVersionsCard({required this.report});
+  final LeakTestReport report;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final v = t.pages.leakTest.ipv6;
+    final theme = Theme.of(context);
+    final verdict = report.ipv6Verdict;
+    final color = leakColor(context, verdict);
+    final families = report.families;
+    final v6 = families?.v6;
+    final routing = _Actions.open(
+      context,
+      route: 'routingOptions',
+      label: t.pages.leakTest.action.routingSettings,
+      icon: Icons.route_rounded,
+    );
+
+    return _CheckCard(
+      icon: Icons.lan_rounded,
+      title: v.title,
+      verdict: verdict,
+      summary: switch (verdict) {
+        LeakVerdict.pending => v.checking,
+        LeakVerdict.safe when v6 == null => v.none,
+        LeakVerdict.safe => v.safe,
+        LeakVerdict.unsure => v.unsure,
+        LeakVerdict.leak when v6?.kind == AddressKind.yourCountry => v.leakCountry,
+        LeakVerdict.leak => v.leak,
+        LeakVerdict.unknown => v.unknown,
+      },
+      about: v.about,
+      children: [
+        if (verdict == LeakVerdict.leak)
+          _Fix(text: v.leakTip, color: color, actions: [routing])
+        else if (verdict == LeakVerdict.unsure && v6 != null)
+          _Fix(
+            text: v.unsureTip(org: v6.geo.org.isEmpty ? v6.geo.ip : v6.geo.org),
+            color: color,
+            actions: [routing],
+          ),
+        if (families != null) ...[
+          const Gap(6),
+          _AddressTile(label: 'IPv4', geo: families.v4, missing: v.noAnswer, details: true),
+          _AddressTile(label: 'IPv6', geo: v6?.geo, kind: v6?.kind, missing: v.noAnswer, details: true),
+          if (families.preferred != null)
+            Text(
+              [
+                '${v.preferred}: ${families.preferred}',
+                if (families.fallback != null) '${v.fallback}: ${families.fallback}',
+              ].join('  ·  '),
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The torrent check: a magnet link for the user's torrent client, and the addresses it announced.
+class _TorrentCard extends ConsumerWidget {
+  const _TorrentCard({required this.state});
+  final TorrentLeakState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final tr = t.pages.leakTest.torrent;
+    final theme = Theme.of(context);
+    final notifier = ref.read(torrentLeakNotifierProvider.notifier);
+    final started = state.hash != null;
+    final verdict = state.verdict;
+    final color = leakColor(context, verdict);
+    final peers = state.peers;
+    final unsure = peers.where((p) => p.address.kind == AddressKind.other).firstOrNull;
+    final magnet = state.magnet;
+
+    return _CheckCard(
+      icon: Icons.swap_vert_circle_outlined,
+      title: tr.title,
+      verdict: started ? verdict : LeakVerdict.safe,
+      // not started, it is an offer, not a check
+      neutral: !started,
+      openable: true,
+      summary: switch (verdict) {
+        _ when !started => tr.idle,
+        LeakVerdict.pending => tr.waiting,
+        LeakVerdict.safe => tr.safe,
+        LeakVerdict.unsure => tr.unsure,
+        LeakVerdict.leak when !peers.any((p) => p.address.kind == AddressKind.yours) => tr.leakCountry,
+        LeakVerdict.leak => tr.leak,
+        LeakVerdict.unknown => tr.unsure,
+      },
+      about: tr.about,
+      children: [
+        if (verdict == LeakVerdict.leak)
+          _Fix(text: tr.leakTip, color: color, actions: [_Actions.useVpn(ref, t)])
+        else if (unsure != null)
+          _Fix(
+            text: tr.unsureTip(org: unsure.address.geo.org.isEmpty ? unsure.address.geo.ip : unsure.address.geo.org),
+            color: color,
+          ),
+        const Gap(10),
+        if (magnet == null)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton.tonalIcon(
+              onPressed: notifier.start,
+              icon: const Icon(Icons.link_rounded, size: 18),
+              label: Text(tr.start),
+            ),
+          )
+        else ...[
+          Text(tr.howTo, style: theme.textTheme.bodyMedium),
+          const Gap(8),
+          SelectableText(
+            magnet,
+            maxLines: 3,
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontFamily: 'monospace',
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const Gap(8),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: magnet));
+                  ref.read(hapticServiceProvider.notifier).lightImpact();
+                  ref.read(inAppNotificationControllerProvider).showSuccessToast(t.pages.leakTest.copied);
+                },
+                icon: const Icon(Icons.copy_rounded, size: 18),
+                label: Text(tr.copy),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: () => UriUtils.tryLaunch(Uri.parse(magnet)),
+                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                label: Text(tr.open),
+              ),
+            ],
+          ),
+          if (state.error)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(tr.noAnswer, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+            ),
+          for (final peer in peers)
+            _AddressTile(
+              label: tr.port(port: peer.port),
+              geo: peer.address.geo,
+              kind: peer.address.kind,
+            ),
+        ],
+      ],
+    );
+  }
+}
+
 /// Whether ChatGPT, Netflix and the like work through the proxy in use, and where they place it,
 /// as the core asks every service through that proxy. It runs with the leak test: while the page
 /// shows a connected run, and again with it.
@@ -1044,6 +1286,84 @@ class _ServicesCard extends ConsumerWidget {
               label: Text(t.dialogs.serviceCheck.checkAgain),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// What a browser hands every site besides the address: the time zone, the languages, and the
+/// location it may ask for. The app shows the device's; ipleak.net shows the browser's.
+class _MoreCard extends ConsumerWidget {
+  const _MoreCard({required this.report});
+  final LeakTestReport report;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final m = t.pages.leakTest.more;
+    final theme = Theme.of(context);
+    final languages = PlatformDispatcher.instance.locales.map((l) => l.toLanguageTag()).toSet().join(', ');
+    final zone = report.region.timeZone ?? DateTime.now().timeZoneName;
+    // the time zone's country, while every exit is elsewhere: a site can tell a proxy is in use
+    final zoneCountry = report.region.hints.where((h) => h.source == RegionSource.timeZone).firstOrNull?.country;
+    final exitCountries = report.exit.map((e) => e.countryCode).where((c) => c.isNotEmpty).toSet();
+    final mismatch = zoneCountry != null && exitCountries.isNotEmpty && !exitCountries.contains(zoneCountry);
+
+    Widget row(IconData icon, String label, String value) => Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: theme.colorScheme.primary),
+          const Gap(10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                Text(value.isEmpty ? m.unknown : value, style: theme.textTheme.bodyMedium),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return _CheckCard(
+      icon: Icons.travel_explore_rounded,
+      title: m.title,
+      verdict: LeakVerdict.safe,
+      neutral: true,
+      summary: m.verdict,
+      about: m.about,
+      children: [
+        row(Icons.schedule_rounded, m.timeZone, zone),
+        row(Icons.translate_rounded, m.languages, languages),
+        if (mismatch)
+          _Fix(
+            text: m.mismatch(country: _countryName(zoneCountry, t)),
+            color: leakColor(context, LeakVerdict.unsure),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.location_off_outlined, size: 18, color: theme.colorScheme.primary),
+              const Gap(10),
+              Expanded(child: Text(m.tipLocation, style: theme.textTheme.bodyMedium)),
+            ],
+          ),
+        ),
+        const Gap(10),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: OutlinedButton.icon(
+            onPressed: () => UriUtils.tryLaunch(_ipLeakUrl),
+            icon: const Icon(Icons.open_in_new_rounded, size: 18),
+            label: Text(m.test),
+          ),
         ),
       ],
     );

@@ -215,4 +215,117 @@ void main() {
       expect(windowsZoneCountries['W. Europe Standard Time'], isNull);
     });
   });
+
+  group('ipleak.net', () {
+    test('its JSON gives the address with its place and network', () {
+      final geo = IpGeo.fromIpLeak({
+        'as_number': 13335,
+        'isp_name': 'Cloudflare, Inc.',
+        'as_network': '104.28.0.0/16',
+        'country_code': 'DE',
+        'registered_country_code': 'US',
+        'region_name': 'Hesse',
+        'city_name': 'Frankfurt am Main',
+        'postal_code': null,
+        'time_zone': 'Europe/Berlin',
+        'ip': '104.28.197.13',
+      })!;
+      expect(geo.ip, '104.28.197.13');
+      expect(geo.countryCode, 'de');
+      expect(geo.registeredCountry, 'us');
+      expect(geo.asn, 13335);
+      expect(geo.org, 'Cloudflare, Inc.');
+      expect(geo.network, '104.28.0.0/16');
+      expect(geo.city, 'Frankfurt am Main');
+      expect(geo.region, 'Hesse');
+      expect(geo.timeZone, 'Europe/Berlin');
+      expect(IpGeo.fromIpLeak({'country_code': 'DE'}), isNull);
+    });
+
+    test('the details carry over a lookup', () {
+      const looked = IpGeo(ip: 'x', countryCode: 'de', asn: 1, city: 'Berlin', network: '1.0.0.0/8', timeZone: 'Z');
+      final geo = const IpGeo(ip: '1.2.3.4').withGeo(looked);
+      expect((geo.ip, geo.city, geo.network, geo.timeZone), ('1.2.3.4', 'Berlin', '1.0.0.0/8', 'Z'));
+    });
+
+    test('the IP version tried first', () {
+      expect(LeakTestService.parseIpLayer('{"iplayer":"IPv6"}'), 'IPv6');
+      expect(LeakTestService.parseIpLayer('{"iplayer":"IPv4"}'), 'IPv4');
+      expect(LeakTestService.parseIpLayer('{"iplayer":"x"}'), isNull);
+      expect(LeakTestService.parseIpLayer('<html>'), isNull);
+    });
+
+    test('the resolvers of its DNS test', () {
+      expect(LeakTestService.parseIpLeakDns('{"session":"d9b4","ip":{"172.71.168.42":1,"2a06:98c0::1":3,"junk":1}}'), [
+        '172.71.168.42',
+        '2a06:98c0::1',
+      ]);
+      expect(LeakTestService.parseIpLeakDns('{"session":"d9b4","ip":{}}'), isEmpty);
+      expect(LeakTestService.parseIpLeakDns('not json'), isNull);
+    });
+
+    test('the announces of its torrent detection page', () {
+      final html = [
+        "<div class='docs_center'>Add <a class='link_button' href='magnet:?xt=urn:btih:cfb7'>this Magnet Link</a>",
+        "</div><table class='properties details width70p'><tbody>",
+        "<tr><td>Sat, 05 Dec 2026 08:58:57 +0000</td><td class='nowrap'>IP: <a class='digital' rel='nofollow' ",
+        "href='/2a09:bac1:1e40:8::3a0:2b'>2a09:bac1:1e40:8::3a0:2b</a>, Port: <b>51413</b></td></tr>",
+        "<tr><td>Sat, 05 Dec 2026 08:59:07 +0000</td><td class='nowrap'>IP: <a class='digital' rel='nofollow' ",
+        "href='/203.0.113.7'>203.0.113.7</a>, Port: <b>6881</b></td></tr>",
+        "<tr><td>again</td><td class='nowrap'>IP: <a class='digital' rel='nofollow' ",
+        "href='/203.0.113.7'>203.0.113.7</a>, Port: <b>6881</b></td></tr></tbody></table>",
+      ].join();
+      expect(LeakTestService.parseTorrentPeers(html), [
+        (ip: '2a09:bac1:1e40:8::3a0:2b', port: 51413),
+        (ip: '203.0.113.7', port: 6881),
+      ]);
+      expect(LeakTestService.parseTorrentPeers('No data just now from the above magnet url.'), isEmpty);
+    });
+
+    test('the magnet link names only its tracker', () {
+      final hash = LeakTestService.randomHex(40);
+      expect(hash, matches(RegExp(r'^[0-9a-f]{40}$')));
+      expect(
+        LeakTestService.torrentMagnet(hash),
+        'magnet:?xt=urn:btih:$hash&tr=https://ipleak.net/announce.php%3Fh%3D$hash&dn=ipleak.net+torrent+detection',
+      );
+    });
+  });
+
+  group('IPv6 exit', () {
+    const v4 = IpGeo(ip: '203.0.113.7', countryCode: 'de', asn: 24940);
+    const home = {'ir'};
+
+    IpFamilyResult families(IpGeo? v6, {IpGeo? real}) => IpFamilyResult(
+      v4: v4,
+      v6: v6 == null
+          ? null
+          : ClassifiedAddress(v6, LeakTestService.classify(v6, exit: [v4], real: real, homeCountries: home)),
+    );
+
+    test('no IPv6 out is nothing to leak', () {
+      expect(families(null).verdict, LeakVerdict.safe);
+    });
+
+    test("IPv6 from the proxy's network is safe", () {
+      expect(families(const IpGeo(ip: '2a01:4f8::1', countryCode: 'de', asn: 24940)).verdict, LeakVerdict.safe);
+    });
+
+    test('IPv6 around the proxy leaks the user', () {
+      const real = IpGeo(ip: '198.51.100.9', countryCode: 'ir', asn: 58224);
+      expect(
+        families(
+          const IpGeo(ip: '2a01:5ec0::9', countryCode: 'ir', asn: 58224),
+          real: real,
+        ).v6!.kind,
+        AddressKind.yours,
+      );
+      expect(families(const IpGeo(ip: '2a01:5ec0::9', countryCode: 'ir', asn: 1)).verdict, LeakVerdict.leak);
+      expect(families(const IpGeo(ip: '2001:db8::9', countryCode: 'nl', asn: 1)).verdict, LeakVerdict.unsure);
+    });
+
+    test('neither version answering is unknown', () {
+      expect(const IpFamilyResult().verdict, LeakVerdict.unknown);
+    });
+  });
 }
