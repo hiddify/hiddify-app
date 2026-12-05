@@ -40,8 +40,8 @@ on:
         default: dev
       platforms:
         description: >-
-          all, or ipa-apk to build only the iOS IPA and the Android APKs (to fix those two
-          quickly). ipa-apk publishes nothing: no release, draft, store upload or cache pruning.
+          all, ipa-apk to build only the iOS IPA and the Android APKs, or apk for the Android
+          APKs alone (to fix those quickly). Both publish nothing: no release, draft, store upload or cache pruning.
         type: string
         default: all
 
@@ -168,6 +168,7 @@ jobs:
     with: *build-inputs
 
   ios:
+    if: inputs.platforms != 'apk'
     needs: codegen
     uses: ./.github/workflows/build-ios.yml
     secrets: inherit

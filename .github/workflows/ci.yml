@@ -11,9 +11,9 @@ on:
         type: boolean
         default: true
       platforms:
-        description: What to build. ipa-apk builds only the iOS IPA and the Android APKs and publishes nothing.
+        description: What to build. ipa-apk builds only the iOS IPA and the Android APKs, apk only the Android APKs; both publish nothing.
         type: choice
-        options: [all, ipa-apk]
+        options: [all, ipa-apk, apk]
         default: all
 
 concurrency:
