@@ -62,11 +62,13 @@ jobs:
 
       # No Gradle cache: it had grown to 5 GB, and restoring it took 65-185 s of every build -
       # about what Gradle needs to download its dependencies again.
+      # JDK 21, as Flutter uses with Android Studio's: the lint of AGP 9.3 calls Java 21 APIs
+      # (List.removeLast) and crashes on 17. The app still compiles for Java 17.
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
           distribution: zulu
-          java-version: 17
+          java-version: 21
 
       - name: Set up the Android SDK
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
