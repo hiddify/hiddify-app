@@ -79,3 +79,5 @@ windows/sign.cer
 /key.pem
 /sign.pfx
 .ci-secrets-export/
+
+.env
