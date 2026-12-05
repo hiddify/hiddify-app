@@ -62,7 +62,7 @@ abstract class ConfigOptions {
     mapTo: (value) => value.name,
   );
 
-  static final resolveDestination = PreferencesNotifier.create<bool, bool>("resolve-destination", false);
+  static final resolveDestination = PreferencesNotifier.create<bool, bool>("resolve-destination", true);
 
   /// Whether QUIC bound for the proxy is rejected; left to the profile unless chosen (#2735).
   static final blockQuic = PreferencesNotifier.create<BlockQuicMode, String>(
