@@ -79,6 +79,19 @@ void main() {
     );
     expect(find.text(t.dialogs.proxyInfo.error), findsOneWidget);
     expect(find.text(reason), findsOneWidget);
+    expect(find.text(t.dialogs.proxyInfo.realityRejected), findsNothing);
+  });
+
+  // #2729: the core's words for a REALITY server that did not accept the client read as a
+  // certificate problem; a translated line says what to do
+  testWidgets('a rejected REALITY proxy says to get the link again', (tester) async {
+    const reason =
+        'open connection to 192.0.2.1:443 using outbound/vless[proxy]: reality: the server did not accept this '
+        'client and answered as its camouflage site: check the public key, short id and server name of the link, '
+        'and the device clock: x509: certificate is valid for other.example.net, not www.example.com';
+    final t = await show(tester, OutboundInfo(tag: 'proxy', tagDisplay: 'proxy', status: Status.FAILED, error: reason));
+    expect(find.text(t.dialogs.proxyInfo.realityRejected), findsOneWidget);
+    expect(find.text(reason), findsOneWidget, reason: "the core's own words stay");
   });
 
   testWidgets('a proxy that works has no failure box', (tester) async {

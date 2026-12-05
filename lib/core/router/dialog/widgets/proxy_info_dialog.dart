@@ -406,6 +406,12 @@ class OutboundInfoWidget extends ConsumerWidget {
 }
 
 /// The error of the proxy's last URL test, or why it is not ready, as the core reports it.
+/// The core's error when a REALITY server did not accept the client and answered as its
+/// camouflage site (hiddify-sing-box common/tls/h_reality_rejected.go): the link is out of date
+/// or the device clock is off, which users read as a certificate or DNS problem (#2729).
+bool _isRealityRejected(String error) =>
+    error.contains('did not accept this client and answered as its camouflage site');
+
 class _FailureReason extends ConsumerWidget {
   const _FailureReason({required this.title, required this.reason});
 
@@ -446,6 +452,15 @@ class _FailureReason extends ConsumerWidget {
                 ),
               ],
             ),
+            if (_isRealityRejected(reason)) ...[
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8, bottom: 8),
+                child: Text(
+                  t.dialogs.proxyInfo.realityRejected,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: s.onErrorContainer),
+                ),
+              ),
+            ],
             // the core's own words, left to right: they are English and full of addresses
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),

@@ -1494,6 +1494,7 @@
       "country": "Country",
       "tapToTest": "Tap to test",
       "error": "Why it failed",
+      "realityRejected": "The server did not accept this app: the link is likely out of date (its key, short id or server name changed). Get the link again from your provider, and check that the device date and time are correct.",
       "keepLoaded": "Pin proxy",
       "keepLoadedBody": "It stays loaded and tested beside the fastest ones, whatever its ping.",
       "changeCountry": "Change country",
