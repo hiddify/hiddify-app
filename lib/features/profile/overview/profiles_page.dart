@@ -70,10 +70,17 @@ class ProfilesPage extends HookConsumerWidget {
         icon: const Icon(Icons.add_rounded),
       ),
       body: asyncProfiles.when(
-        data: (data) => ListView.separated(
+        data: (data) => ReorderableListView.separated(
           padding: const EdgeInsets.all(12).copyWith(bottom: 84),
+          buildDefaultDragHandles: false,
+          onReorder: (oldIndex, newIndex) =>
+              ref.read(profilesNotifierProvider.notifier).reorder(oldIndex, newIndex),
           separatorBuilder: (context, index) => const Gap(12),
-          itemBuilder: (context, index) => ProfileTile(key: ValueKey(data[index].id), profile: data[index]),
+          itemBuilder: (context, index) => ProfileTile(
+            key: ValueKey(data[index].id),
+            profile: data[index],
+            dragIndex: index,
+          ),
           itemCount: data.length,
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
