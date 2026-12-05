@@ -676,6 +676,10 @@
         },
         "reset": "Reset options"
       },
+      "subscription": {
+        "title": "Device info",
+        "subtitle": "User agent, device ID and the config encryption key"
+      },
       "general": {
         "title": "General",
         "locale": "Language",
