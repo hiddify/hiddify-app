@@ -50,7 +50,6 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.ensureActive
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.delay
@@ -254,6 +253,8 @@ class BoxService(
             return null
         } catch (e: Exception) {
             if (e is CancellationException) throw e
+            // a stop had the core give this start up (Mobile.cancelStart): the stop tears down
+            coroutineContext.ensureActive()
             return StartFailure(Alert.StartService, e.message)
         }
     }
@@ -349,9 +350,18 @@ class BoxService(
         notification.close()
         val start = startJob
         GlobalScope.launch(Dispatchers.IO) {
-            // a start still calling into the core finishes that call first: closing the core
-            // under it raced its setup
-            start?.cancelAndJoin()
+            // A start still calling into the core finishes that call first: closing the core
+            // under it raced its setup. Cancelling the job does not reach into the core, so the
+            // core is asked to give the start up; without it, a start that hung kept this stop
+            // and every start after it waiting until the app was killed (hiddify-app#2688).
+            // The job first: the start sees the stop, not a failure, when the core gives it up.
+            if (start != null) {
+                start.cancel()
+                if (!start.isCompleted) {
+                    runCatching { Mobile.cancelStart() }.onFailure { Log.e(TAG, "cancelling the start", it) }
+                }
+                start.join()
+            }
             teardown(null)
         }
     }
