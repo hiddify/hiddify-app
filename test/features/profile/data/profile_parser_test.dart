@@ -55,6 +55,25 @@ void main() {
   const validSupportUrl = "https://example.com/support";
   const validIpinfoUrl = "https://example.com/ipapi/json";
 
+  test('preserves a plain announcement through parsing and persistence', () {
+    expectRemote(parseRemoteWithHeaders({'announce': '  Maintenance at 22:00  '}), (profile) {
+      final entry = profile.toInsertEntry();
+      expect(jsonDecode(entry.populatedHeaders.value!)['announce'], '  Maintenance at 22:00  ');
+      expect(profile.announcement, 'Maintenance at 22:00');
+    });
+  });
+
+  test('decodes an unpadded Unicode announcement and ignores invalid data', () {
+    const text = 'تعمیرات\nMaintenance';
+    final encoded = base64.encode(utf8.encode(text)).replaceAll('=', '');
+    expectRemote(parseRemoteWithHeaders({'announce': 'base64:$encoded'}), (profile) {
+      expect(profile.announcement, text);
+    });
+    expectRemote(parseRemoteWithHeaders({'announce': 'base64:%%%'}), (profile) {
+      expect(profile.announcement, isNull);
+    });
+  });
+
   group("parse", () {
     test("Should use filename in url with no headers and fragment", () {
       final profile = ProfileParser.parse(
@@ -398,13 +417,13 @@ void main() {
 
   group("profile-title base64", () {
     test("decodes a padded value", () {
-      expect(ProfileParser.decodeBase64Title(base64.encode(utf8.encode("My VPN"))), equals("My VPN"));
+      expect(ProfileParser.decodeBase64Header(base64.encode(utf8.encode("My VPN"))), equals("My VPN"));
     });
 
     test("decodes a value without padding (previously threw)", () {
       final padded = base64.encode(utf8.encode("Stockholm 1"));
       expect(padded.endsWith("="), isTrue);
-      expect(ProfileParser.decodeBase64Title(padded.replaceAll("=", "")), equals("Stockholm 1"));
+      expect(ProfileParser.decodeBase64Header(padded.replaceAll("=", "")), equals("Stockholm 1"));
     });
 
     test("invalid base64 falls through to the next name source (previously threw)", () {
