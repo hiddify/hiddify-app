@@ -22,6 +22,7 @@ Future<ProfileRepository> profileRepository(Ref ref) async {
     singbox: ref.watch(hiddifyCoreServiceProvider),
     configOptionRepository: ref.watch(configOptionRepositoryProvider),
     profileParser: ref.watch(profileParserProvider),
+    hwid: () => ref.read(SubscriptionPreferences.hwid),
   );
   await repo.init().getOrElse((l) => throw l).run();
   return repo;

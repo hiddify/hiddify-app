@@ -11,6 +11,7 @@ import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/features/profile/config_editor/widgets/config_editor.dart';
 import 'package:hiddify/features/profile/details/profile_details_notifier.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/profile/model/profile_protection.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,6 +44,8 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
         .when(
           data: (data) {
             final isLoading = data.loadingState is AsyncLoading;
+            // an encrypted config is run, never shown; an encrypted link is never shown
+            final lock = ref.watch(profileLockProvider(data.profile)).value;
             final userOverride = data.profile.userOverride ?? const UserOverride();
             final sliderFocusNode = useFocusNode(
               onKeyEvent: (node, event) {
@@ -107,7 +110,7 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                   hint: t.pages.profileDetails.form.nameHint,
                                 ),
                               ),
-                              if (data.profile case RemoteProfileEntity(:final url))
+                              if (data.profile case RemoteProfileEntity(:final url) when !isEncryptedLink(url))
                                 Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                   child: Column(
@@ -130,6 +133,12 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                       ),
                                     ],
                                   ),
+                                ),
+                              if (lock?.content == ProfileProtection.fields)
+                                ListTile(
+                                  leading: const Icon(Icons.lock_outline_rounded),
+                                  subtitle: Text(t.pages.profiles.protection.fieldsMsg),
+                                  dense: true,
                                 ),
                               const Divider(indent: 16, endIndent: 16),
                               if (data.profile case RemoteProfileEntity(:final options)) ...[
@@ -287,6 +296,20 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                     ),
                     Expanded(
                       child: switch (data.config) {
+                        _ when lock == null => const Center(child: CircularProgressIndicator()),
+                        _ when !lock.canEdit => Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.lock_rounded, size: 40),
+                                const Gap(12),
+                                Text(t.pages.profiles.protection.fullMsg, textAlign: TextAlign.center),
+                              ],
+                            ),
+                          ),
+                        ),
                         AsyncData(value: final config) =>
                           config.isJson
                               // the proxies as a list, each edited in a form built from the core's schema

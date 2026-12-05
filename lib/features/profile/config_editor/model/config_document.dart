@@ -112,7 +112,14 @@ String? serverAddress(Map<String, dynamic> item) {
   return _hostPort(server, item['server_port']);
 }
 
-String _hostPort(String host, Object? port) => port == null ? host : _withPort(host, port);
+/// Shown for a host or port its provider encrypted (an `enc:` value).
+const encryptedMark = '🔒';
+
+String _hostPort(String host, Object? port) {
+  bool encrypted(Object? v) => v is String && v.startsWith('enc:');
+  if (encrypted(host)) return encryptedMark;
+  return port == null || encrypted(port) ? host : _withPort(host, port);
+}
 
 String _withPort(String host, Object port) => host.contains(':') ? '[$host]:$port' : '$host:$port';
 

@@ -144,6 +144,9 @@ class SchemaNode {
   /// The kind of tag the value names (`outbound`, `dns_server`, ...), from `x-tag-reference`.
   String? get tagReference => raw['x-tag-reference'] as String?;
 
+  /// A server address, credential, key or certificate, which a provider may encrypt (`x-sensitive`).
+  bool get isSensitive => raw['x-sensitive'] == true;
+
   late final Map<String, SchemaNode> properties = {
     for (final MapEntry(:key, :value) in ((raw['properties'] as Map?) ?? const {}).entries)
       key as String: _child(value),

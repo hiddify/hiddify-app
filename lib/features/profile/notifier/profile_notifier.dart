@@ -14,9 +14,12 @@ import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/add/model/free_profiles_model.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
+import 'package:hiddify/features/profile/data/subscription_identity.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
+import 'package:hiddify/features/profile/model/profile_protection.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/profile/protection/password_dialog.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
@@ -105,7 +108,18 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
       // final activeProfile = await ref.read(activeProfileProvider.future);
       // final markAsActive = activeProfile == null || ref.read(Preferences.markNewProfileActive);
       final TaskEither<ProfileFailure, Unit> task;
-      if (LinkParser.parse(rawInput) case (final rs)?) {
+      // an encodify text is decoded first (a password asked for when it is locked); a link
+      // encrypted with the app key is a subscription the core alone opens
+      final input = await _unwrapEncoded(rawInput);
+      if (isEncryptedLink(input) && await _isEncryptedLink(input)) {
+        loggy.debug("adding remote profile, encrypted link");
+        task = _profilesRepo.upsertRemote(
+          input.trim(),
+          cancelToken: _cancelToken = CancelToken(),
+          activate: true,
+          onRetry: _onRetry,
+        );
+      } else if (LinkParser.parse(input) case (final rs)?) {
         loggy.debug("adding remote profile");
         task = _profilesRepo.upsertRemote(
           rs.url,
@@ -116,7 +130,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
         );
       } else {
         loggy.debug("adding profile, content");
-        task = _profilesRepo.addLocal(safeDecodeBase64(rawInput)).map((_) => unit);
+        task = _profilesRepo.addLocal(safeDecodeBase64(input)).map((_) => unit);
       }
       return await task
           .match(
@@ -131,6 +145,50 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           )
           .run();
     });
+  }
+
+  /// [input] decoded when it is an encodify text, trying this device's HWID, then asking for a
+  /// password while it is locked; anything else as it is. Cancelling the password ends the add.
+  Future<String> _unwrapEncoded(String input) async {
+    if (LinkParser.parse(input) != null) return input;
+    final core = ref.read(hiddifyCoreServiceProvider);
+    final hwid = ref.read(SubscriptionPreferences.hwid);
+    final EncodifyDecodeResponse first;
+    try {
+      first = await core.encodifyDecode(input, [hwid]);
+    } catch (e) {
+      loggy.warning("could not check for an encodify text", e);
+      return input;
+    }
+    var response = first;
+    String? error;
+    while (response.status == EncodifyStatus.ENCODIFY_NEED_PASSWORD) {
+      final t = ref.read(translationsProvider).requireValue;
+      final password = await ref
+          .read(dialogNotifierProvider.notifier)
+          .show<String>(PasswordDialog(message: t.pages.profiles.protection.cannotUnderstand, error: error));
+      if (password == null) throw const ProfileFailure.cancelByUser();
+      response = await core.encodifyDecode(input, [hwid, password]);
+      error = t.pages.profiles.protection.wrongPassword;
+    }
+    if (response.status != EncodifyStatus.ENCODIFY_DECODED) return input;
+    loggy.debug("decoded an encodify text (${response.method}, ${response.lang})");
+    return utf8.decode(response.content, allowMalformed: true);
+  }
+
+  /// Whether [content], encrypted with the app key, holds a subscription link. An encrypted
+  /// content this build cannot open fails the add with the reason.
+  Future<bool> _isEncryptedLink(String content) async {
+    final inspect = await ref.read(hiddifyCoreServiceProvider).configInspect(content);
+    if (inspect.error.isNotEmpty) {
+      final t = ref.read(translationsProvider).requireValue;
+      throw ProfileFailure.invalidConfig(
+        inspect.canOpen
+            ? t.pages.profiles.protection.notALinkOrConfig(reason: inspect.error)
+            : t.pages.profiles.protection.cannotOpen,
+      );
+    }
+    return inspect.isLink;
   }
 
   /// Adds all the files of a zip as one profile named [name]. The files are merged into one text that goes straight to

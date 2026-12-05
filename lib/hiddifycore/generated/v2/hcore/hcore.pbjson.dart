@@ -102,6 +102,36 @@ final $typed_data.Uint8List statusDescriptor = $convert.base64Decode(
     'CgZTdGF0dXMSCQoFUkVBRFkQABIOCgpDT05ORUNUSU5HEAESEAoMUkVDT05ORUNUSU5HEAISDQ'
     'oJU0VBUkNISU5HEAMSCgoGRkFJTEVEEAQSDwoLUkVHSVNURVJJTkcQBQ==');
 
+@$core.Deprecated('Use protectionDescriptor instead')
+const Protection$json = {
+  '1': 'Protection',
+  '2': [
+    {'1': 'PROTECTION_NONE', '2': 0},
+    {'1': 'PROTECTION_FIELDS', '2': 1},
+    {'1': 'PROTECTION_FULL', '2': 2},
+  ],
+};
+
+/// Descriptor for `Protection`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List protectionDescriptor = $convert.base64Decode(
+    'CgpQcm90ZWN0aW9uEhMKD1BST1RFQ1RJT05fTk9ORRAAEhUKEVBST1RFQ1RJT05fRklFTERTEA'
+    'ESEwoPUFJPVEVDVElPTl9GVUxMEAI=');
+
+@$core.Deprecated('Use encodifyStatusDescriptor instead')
+const EncodifyStatus$json = {
+  '1': 'EncodifyStatus',
+  '2': [
+    {'1': 'ENCODIFY_NOT_ENCODED', '2': 0},
+    {'1': 'ENCODIFY_DECODED', '2': 1},
+    {'1': 'ENCODIFY_NEED_PASSWORD', '2': 2},
+  ],
+};
+
+/// Descriptor for `EncodifyStatus`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List encodifyStatusDescriptor = $convert.base64Decode(
+    'Cg5FbmNvZGlmeVN0YXR1cxIYChRFTkNPRElGWV9OT1RfRU5DT0RFRBAAEhQKEEVOQ09ESUZZX0'
+    'RFQ09ERUQQARIaChZFTkNPRElGWV9ORUVEX1BBU1NXT1JEEAI=');
+
 @$core.Deprecated('Use logLevelDescriptor instead')
 const LogLevel$json = {
   '1': 'LogLevel',
@@ -576,6 +606,9 @@ const ParseRequest$json = {
     {'1': 'config_path', '3': 2, '4': 1, '5': 9, '10': 'configPath'},
     {'1': 'temp_path', '3': 3, '4': 1, '5': 9, '10': 'tempPath'},
     {'1': 'debug', '3': 4, '4': 1, '5': 8, '10': 'debug'},
+    {'1': 'hwid', '3': 5, '4': 1, '5': 9, '10': 'hwid'},
+    {'1': 'password', '3': 6, '4': 1, '5': 9, '10': 'password'},
+    {'1': 'unlock', '3': 7, '4': 1, '5': 8, '10': 'unlock'},
   ],
 };
 
@@ -583,7 +616,8 @@ const ParseRequest$json = {
 final $typed_data.Uint8List parseRequestDescriptor = $convert.base64Decode(
     'CgxQYXJzZVJlcXVlc3QSGAoHY29udGVudBgBIAEoCVIHY29udGVudBIfCgtjb25maWdfcGF0aB'
     'gCIAEoCVIKY29uZmlnUGF0aBIbCgl0ZW1wX3BhdGgYAyABKAlSCHRlbXBQYXRoEhQKBWRlYnVn'
-    'GAQgASgIUgVkZWJ1Zw==');
+    'GAQgASgIUgVkZWJ1ZxISCgRod2lkGAUgASgJUgRod2lkEhoKCHBhc3N3b3JkGAYgASgJUghwYX'
+    'Nzd29yZBIWCgZ1bmxvY2sYByABKAhSBnVubG9jaw==');
 
 @$core.Deprecated('Use parseResponseDescriptor instead')
 const ParseResponse$json = {
@@ -592,6 +626,9 @@ const ParseResponse$json = {
     {'1': 'response_code', '3': 1, '4': 1, '5': 14, '6': '.hcommon.ResponseCode', '10': 'responseCode'},
     {'1': 'content', '3': 2, '4': 1, '5': 9, '10': 'content'},
     {'1': 'message', '3': 3, '4': 1, '5': 9, '10': 'message'},
+    {'1': 'protection', '3': 4, '4': 1, '5': 14, '6': '.hcore.Protection', '10': 'protection'},
+    {'1': 'has_password', '3': 5, '4': 1, '5': 8, '10': 'hasPassword'},
+    {'1': 'need_password', '3': 6, '4': 1, '5': 8, '10': 'needPassword'},
   ],
 };
 
@@ -599,7 +636,136 @@ const ParseResponse$json = {
 final $typed_data.Uint8List parseResponseDescriptor = $convert.base64Decode(
     'Cg1QYXJzZVJlc3BvbnNlEjoKDXJlc3BvbnNlX2NvZGUYASABKA4yFS5oY29tbW9uLlJlc3Bvbn'
     'NlQ29kZVIMcmVzcG9uc2VDb2RlEhgKB2NvbnRlbnQYAiABKAlSB2NvbnRlbnQSGAoHbWVzc2Fn'
-    'ZRgDIAEoCVIHbWVzc2FnZQ==');
+    'ZRgDIAEoCVIHbWVzc2FnZRIxCgpwcm90ZWN0aW9uGAQgASgOMhEuaGNvcmUuUHJvdGVjdGlvbl'
+    'IKcHJvdGVjdGlvbhIhCgxoYXNfcGFzc3dvcmQYBSABKAhSC2hhc1Bhc3N3b3JkEiMKDW5lZWRf'
+    'cGFzc3dvcmQYBiABKAhSDG5lZWRQYXNzd29yZA==');
+
+@$core.Deprecated('Use encodifyEncodeRequestDescriptor instead')
+const EncodifyEncodeRequest$json = {
+  '1': 'EncodifyEncodeRequest',
+  '2': [
+    {'1': 'content', '3': 1, '4': 1, '5': 12, '10': 'content'},
+    {'1': 'method', '3': 2, '4': 1, '5': 9, '10': 'method'},
+    {'1': 'lang', '3': 3, '4': 1, '5': 9, '10': 'lang'},
+    {'1': 'secret', '3': 4, '4': 1, '5': 9, '10': 'secret'},
+    {'1': 'carrier', '3': 5, '4': 1, '5': 9, '10': 'carrier'},
+  ],
+};
+
+/// Descriptor for `EncodifyEncodeRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List encodifyEncodeRequestDescriptor = $convert.base64Decode(
+    'ChVFbmNvZGlmeUVuY29kZVJlcXVlc3QSGAoHY29udGVudBgBIAEoDFIHY29udGVudBIWCgZtZX'
+    'Rob2QYAiABKAlSBm1ldGhvZBISCgRsYW5nGAMgASgJUgRsYW5nEhYKBnNlY3JldBgEIAEoCVIG'
+    'c2VjcmV0EhgKB2NhcnJpZXIYBSABKAlSB2NhcnJpZXI=');
+
+@$core.Deprecated('Use encodifyEncodeResponseDescriptor instead')
+const EncodifyEncodeResponse$json = {
+  '1': 'EncodifyEncodeResponse',
+  '2': [
+    {'1': 'text', '3': 1, '4': 1, '5': 9, '10': 'text'},
+    {'1': 'error', '3': 2, '4': 1, '5': 9, '10': 'error'},
+  ],
+};
+
+/// Descriptor for `EncodifyEncodeResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List encodifyEncodeResponseDescriptor = $convert.base64Decode(
+    'ChZFbmNvZGlmeUVuY29kZVJlc3BvbnNlEhIKBHRleHQYASABKAlSBHRleHQSFAoFZXJyb3IYAi'
+    'ABKAlSBWVycm9y');
+
+@$core.Deprecated('Use encodifyDecodeRequestDescriptor instead')
+const EncodifyDecodeRequest$json = {
+  '1': 'EncodifyDecodeRequest',
+  '2': [
+    {'1': 'text', '3': 1, '4': 1, '5': 9, '10': 'text'},
+    {'1': 'secrets', '3': 2, '4': 3, '5': 9, '10': 'secrets'},
+  ],
+};
+
+/// Descriptor for `EncodifyDecodeRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List encodifyDecodeRequestDescriptor = $convert.base64Decode(
+    'ChVFbmNvZGlmeURlY29kZVJlcXVlc3QSEgoEdGV4dBgBIAEoCVIEdGV4dBIYCgdzZWNyZXRzGA'
+    'IgAygJUgdzZWNyZXRz');
+
+@$core.Deprecated('Use encodifyDecodeResponseDescriptor instead')
+const EncodifyDecodeResponse$json = {
+  '1': 'EncodifyDecodeResponse',
+  '2': [
+    {'1': 'status', '3': 1, '4': 1, '5': 14, '6': '.hcore.EncodifyStatus', '10': 'status'},
+    {'1': 'content', '3': 2, '4': 1, '5': 12, '10': 'content'},
+    {'1': 'method', '3': 3, '4': 1, '5': 9, '10': 'method'},
+    {'1': 'lang', '3': 4, '4': 1, '5': 9, '10': 'lang'},
+    {'1': 'locked', '3': 5, '4': 1, '5': 8, '10': 'locked'},
+  ],
+};
+
+/// Descriptor for `EncodifyDecodeResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List encodifyDecodeResponseDescriptor = $convert.base64Decode(
+    'ChZFbmNvZGlmeURlY29kZVJlc3BvbnNlEi0KBnN0YXR1cxgBIAEoDjIVLmhjb3JlLkVuY29kaW'
+    'Z5U3RhdHVzUgZzdGF0dXMSGAoHY29udGVudBgCIAEoDFIHY29udGVudBIWCgZtZXRob2QYAyAB'
+    'KAlSBm1ldGhvZBISCgRsYW5nGAQgASgJUgRsYW5nEhYKBmxvY2tlZBgFIAEoCFIGbG9ja2Vk');
+
+@$core.Deprecated('Use configEncryptRequestDescriptor instead')
+const ConfigEncryptRequest$json = {
+  '1': 'ConfigEncryptRequest',
+  '2': [
+    {'1': 'content', '3': 1, '4': 1, '5': 12, '10': 'content'},
+    {'1': 'mode', '3': 2, '4': 1, '5': 9, '10': 'mode'},
+    {'1': 'password', '3': 3, '4': 1, '5': 9, '10': 'password'},
+    {'1': 'public_key', '3': 4, '4': 1, '5': 9, '10': 'publicKey'},
+  ],
+};
+
+/// Descriptor for `ConfigEncryptRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List configEncryptRequestDescriptor = $convert.base64Decode(
+    'ChRDb25maWdFbmNyeXB0UmVxdWVzdBIYCgdjb250ZW50GAEgASgMUgdjb250ZW50EhIKBG1vZG'
+    'UYAiABKAlSBG1vZGUSGgoIcGFzc3dvcmQYAyABKAlSCHBhc3N3b3JkEh0KCnB1YmxpY19rZXkY'
+    'BCABKAlSCXB1YmxpY0tleQ==');
+
+@$core.Deprecated('Use configEncryptResponseDescriptor instead')
+const ConfigEncryptResponse$json = {
+  '1': 'ConfigEncryptResponse',
+  '2': [
+    {'1': 'content', '3': 1, '4': 1, '5': 9, '10': 'content'},
+    {'1': 'error', '3': 2, '4': 1, '5': 9, '10': 'error'},
+  ],
+};
+
+/// Descriptor for `ConfigEncryptResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List configEncryptResponseDescriptor = $convert.base64Decode(
+    'ChVDb25maWdFbmNyeXB0UmVzcG9uc2USGAoHY29udGVudBgBIAEoCVIHY29udGVudBIUCgVlcn'
+    'JvchgCIAEoCVIFZXJyb3I=');
+
+@$core.Deprecated('Use configInspectRequestDescriptor instead')
+const ConfigInspectRequest$json = {
+  '1': 'ConfigInspectRequest',
+  '2': [
+    {'1': 'content', '3': 1, '4': 1, '5': 12, '10': 'content'},
+  ],
+};
+
+/// Descriptor for `ConfigInspectRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List configInspectRequestDescriptor = $convert.base64Decode(
+    'ChRDb25maWdJbnNwZWN0UmVxdWVzdBIYCgdjb250ZW50GAEgASgMUgdjb250ZW50');
+
+@$core.Deprecated('Use configInspectResponseDescriptor instead')
+const ConfigInspectResponse$json = {
+  '1': 'ConfigInspectResponse',
+  '2': [
+    {'1': 'protection', '3': 1, '4': 1, '5': 14, '6': '.hcore.Protection', '10': 'protection'},
+    {'1': 'has_password', '3': 2, '4': 1, '5': 8, '10': 'hasPassword'},
+    {'1': 'can_open', '3': 3, '4': 1, '5': 8, '10': 'canOpen'},
+    {'1': 'is_link', '3': 4, '4': 1, '5': 8, '10': 'isLink'},
+    {'1': 'public_key', '3': 5, '4': 1, '5': 9, '10': 'publicKey'},
+    {'1': 'error', '3': 6, '4': 1, '5': 9, '10': 'error'},
+  ],
+};
+
+/// Descriptor for `ConfigInspectResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List configInspectResponseDescriptor = $convert.base64Decode(
+    'ChVDb25maWdJbnNwZWN0UmVzcG9uc2USMQoKcHJvdGVjdGlvbhgBIAEoDjIRLmhjb3JlLlByb3'
+    'RlY3Rpb25SCnByb3RlY3Rpb24SIQoMaGFzX3Bhc3N3b3JkGAIgASgIUgtoYXNQYXNzd29yZBIZ'
+    'CghjYW5fb3BlbhgDIAEoCFIHY2FuT3BlbhIXCgdpc19saW5rGAQgASgIUgZpc0xpbmsSHQoKcH'
+    'VibGljX2tleRgFIAEoCVIJcHVibGljS2V5EhQKBWVycm9yGAYgASgJUgVlcnJvcg==');
 
 @$core.Deprecated('Use changeHiddifySettingsRequestDescriptor instead')
 const ChangeHiddifySettingsRequest$json = {

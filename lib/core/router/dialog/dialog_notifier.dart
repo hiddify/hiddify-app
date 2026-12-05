@@ -105,7 +105,7 @@ class DialogNotifier extends _$DialogNotifier {
     required String configHint,
   }) async {
     return await _show<void>(
-      ShareProfileDialog(name: name, loadConfig: loadConfig, title: title, configHint: configHint, configQr: true),
+      ShareProfileDialog(name: name, loadConfig: loadConfig, title: title, configHint: configHint),
     );
   }
 
@@ -115,12 +115,16 @@ class DialogNotifier extends _$DialogNotifier {
   }
 
   /// [link] only for a profile that has one; [loadConfig] builds its configuration JSON.
+  /// [encryptedText] for an encrypted profile: only that is shared.
   Future<void> showShareProfile({
     required String name,
     required Future<String> Function() loadConfig,
     String? link,
+    String? encryptedText,
   }) async {
-    return await _show<void>(ShareProfileDialog(name: name, link: link, loadConfig: loadConfig));
+    return await _show<void>(
+      ShareProfileDialog(name: name, link: link, loadConfig: loadConfig, encryptedText: encryptedText),
+    );
   }
 
   /// [onPick] when the user just picked proxy mode: the dialog then offers not to show again.

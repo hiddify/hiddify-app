@@ -61,7 +61,9 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
     required HiddifyCoreService singbox,
     required ConfigOptionRepository configOptionRepository,
     required ProfileParser profileParser,
-  }) : _profileParser = profileParser,
+    String Function()? hwid,
+  }) : _hwid = hwid,
+       _profileParser = profileParser,
        _configOptionRepo = configOptionRepository,
        _singbox = singbox,
        _profilePathResolver = profilePathResolver,
@@ -72,6 +74,9 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
   final HiddifyCoreService _singbox;
   final ConfigOptionRepository _configOptionRepo;
   final ProfileParser _profileParser;
+
+  /// This device's HWID, which opens an encodify text locked for it.
+  final String Function()? _hwid;
 
   @override
   TaskEither<ProfileFailure, Unit> init() {
@@ -355,7 +360,9 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                 .changeOptions(overridedOptions)
                 .mapLeft(ProfileFailure.invalidConfig)
                 .flatMap(
-                  (_) => _singbox.validateConfigByPath(path, tempPath, debug).mapLeft(ProfileFailure.invalidConfig),
+                  (_) => _singbox
+                      .validateConfigByPath(path, tempPath, debug, hwid: _hwid?.call() ?? '')
+                      .mapLeft(ProfileFailure.invalidConfig),
                 ),
           );
 

@@ -14,8 +14,10 @@ import 'package:hiddify/core/router/go_router/helper/active_breakpoint_notifier.
 import 'package:hiddify/core/widget/adaptive_icon.dart';
 import 'package:hiddify/core/widget/adaptive_menu.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/profile/model/profile_protection.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
+import 'package:hiddify/features/profile/protection/unlock_profile.dart';
 import 'package:hiddify/features/proxy/widget/server_upgrade.dart';
 import 'package:hiddify/gen/fonts.gen.dart';
 import 'package:hiddify/utils/utils.dart';
@@ -352,6 +354,7 @@ class ProfileActionsMenu extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
+    final lock = ref.watch(profileLockProvider(profile)).value ?? ProfileLock.open;
 
     final menuItems = [
       AdaptiveMenuItem(
@@ -374,27 +377,42 @@ class ProfileActionsMenu extends HookConsumerWidget {
         title: t.common.share,
         leadingIcon: Icon(AdaptiveIcon(context).share),
         onTap: () async {
+          final dialogs = ref.read(dialogNotifierProvider.notifier);
+          if (lock.isProtected) {
+            // an encrypted profile is shared only as the encrypted text it came as
+            final encrypted = switch (profile) {
+              RemoteProfileEntity(:final url) => url,
+              _ => await ref.read(profilesNotifierProvider.notifier).rawConfig(profile),
+            };
+            await dialogs.showShareProfile(name: profile.name, loadConfig: () async => '', encryptedText: encrypted);
+            return;
+          }
           final link = switch (profile) {
             RemoteProfileEntity(:final url, :final name) => LinkParser.generateSubShareLink(url, name),
             _ => '',
           };
-          await ref
-              .read(dialogNotifierProvider.notifier)
-              .showShareProfile(
-                name: profile.name,
-                link: link.isEmpty ? null : link,
-                loadConfig: () => ref.read(profilesNotifierProvider.notifier).generateConfig(profile),
-              );
+          await dialogs.showShareProfile(
+            name: profile.name,
+            link: link.isEmpty ? null : link,
+            loadConfig: () => ref.read(profilesNotifierProvider.notifier).generateConfig(profile),
+          );
         },
       ),
-      AdaptiveMenuItem(
-        leadingIcon: const Icon(Icons.edit_rounded),
-        title: t.common.edit,
-        onTap: () {
-          if (Breakpoint(context).isMobile()) context.pop();
-          context.goNamed('profileDetails', pathParameters: {'id': profile.id});
-        },
-      ),
+      if (lock.canEdit)
+        AdaptiveMenuItem(
+          leadingIcon: const Icon(Icons.edit_rounded),
+          title: t.common.edit,
+          onTap: () {
+            if (Breakpoint(context).isMobile()) context.pop();
+            context.goNamed('profileDetails', pathParameters: {'id': profile.id});
+          },
+        ),
+      if (lock.content != ProfileProtection.none)
+        AdaptiveMenuItem(
+          leadingIcon: const Icon(Icons.lock_open_rounded),
+          title: t.pages.profiles.protection.unlock,
+          onTap: () => unlockProfile(ref, profile),
+        ),
       AdaptiveMenuItem(
         leadingIcon: const Icon(Icons.delete_outline_rounded),
         title: t.common.delete,

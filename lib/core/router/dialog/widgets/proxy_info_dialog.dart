@@ -7,6 +7,7 @@ import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/profile/model/profile_protection.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/active/ip_widget.dart';
@@ -140,6 +141,10 @@ class ProxyInfoDialog extends ConsumerWidget with PresLogger {
           }),
         ) ??
         outboundInfo;
+    // an encrypted profile's proxies are run, never edited, shared or copied
+    final active = ref.watch(activeProfileProvider).value;
+    final locked = active != null && (ref.watch(profileLockProvider(active)).value?.isProtected ?? true);
+    final canShare = !locked && _canShare(proxy);
     return AlertDialog(
       titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
       contentPadding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
@@ -153,7 +158,7 @@ class ProxyInfoDialog extends ConsumerWidget with PresLogger {
             children: [
               OutboundInfoWidget(outboundInfo: proxy),
               _PsiphonCountry(proxy),
-              if (_canShare(proxy)) _KeepLoaded(proxy),
+              if (canShare) _KeepLoaded(proxy),
             ],
           ),
         ),
@@ -169,7 +174,7 @@ class ProxyInfoDialog extends ConsumerWidget with PresLogger {
             icon: const Icon(Icons.fact_check_outlined, size: 18),
             label: Text(t.dialogs.proxyInfo.services),
           ),
-        if (_canShare(proxy)) ...[
+        if (canShare) ...[
           TextButton.icon(
             onPressed: () => _edit(context, ref, proxy),
             icon: const Icon(Icons.edit_rounded, size: 18),

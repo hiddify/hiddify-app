@@ -8,6 +8,7 @@ import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/auto_start/notifier/auto_start_notifier.dart';
 import 'package:hiddify/features/common/general_pref_tiles.dart';
 import 'package:hiddify/features/profile/data/subscription_identity.dart';
+import 'package:hiddify/features/profile/protection/config_public_key_tile.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/widget/preference_tile.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface_mobile.dart';
@@ -184,6 +185,7 @@ class GeneralPage extends HookConsumerWidget {
             validateInput: (value) => isValidHwid(value.trim()),
             inputToValue: (input) => input.trim(),
           ),
+          const ConfigPublicKeyTile(),
         ],
       ),
     );

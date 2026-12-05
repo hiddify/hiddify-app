@@ -14,7 +14,7 @@ import 'dart:core' as $core;
 import 'package:fixnum/fixnum.dart' as $fixnum;
 import 'package:protobuf/protobuf.dart' as $pb;
 
-import '../../google/protobuf/timestamp.pb.dart' as $0;
+import '../../google/protobuf/timestamp.pb.dart' as $2;
 import '../hcommon/common.pbenum.dart' as $1;
 import 'hcore.pbenum.dart';
 
@@ -639,7 +639,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
   factory OutboundInfo({
     $core.String? tag,
     $core.String? type,
-    $0.Timestamp? urlTestTime,
+    $2.Timestamp? urlTestTime,
     $core.int? urlTestDelay,
     IpInfo? ipinfo,
     $core.bool? isSelected,
@@ -768,7 +768,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'OutboundInfo', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'tag')
     ..aOS(2, _omitFieldNames ? '' : 'type')
-    ..aOM<$0.Timestamp>(3, _omitFieldNames ? '' : 'urlTestTime', subBuilder: $0.Timestamp.create)
+    ..aOM<$2.Timestamp>(3, _omitFieldNames ? '' : 'urlTestTime', subBuilder: $2.Timestamp.create)
     ..a<$core.int>(4, _omitFieldNames ? '' : 'urlTestDelay', $pb.PbFieldType.O3)
     ..aOM<IpInfo>(5, _omitFieldNames ? '' : 'ipinfo', subBuilder: IpInfo.create)
     ..aOB(6, _omitFieldNames ? '' : 'isSelected')
@@ -839,15 +839,15 @@ class OutboundInfo extends $pb.GeneratedMessage {
   void clearType() => clearField(2);
 
   @$pb.TagNumber(3)
-  $0.Timestamp get urlTestTime => $_getN(2);
+  $2.Timestamp get urlTestTime => $_getN(2);
   @$pb.TagNumber(3)
-  set urlTestTime($0.Timestamp v) { setField(3, v); }
+  set urlTestTime($2.Timestamp v) { setField(3, v); }
   @$pb.TagNumber(3)
   $core.bool hasUrlTestTime() => $_has(2);
   @$pb.TagNumber(3)
   void clearUrlTestTime() => clearField(3);
   @$pb.TagNumber(3)
-  $0.Timestamp ensureUrlTestTime() => $_ensure(2);
+  $2.Timestamp ensureUrlTestTime() => $_ensure(2);
 
   @$pb.TagNumber(4)
   $core.int get urlTestDelay => $_getIZ(3);
@@ -1095,8 +1095,8 @@ class OutboundInfo extends $pb.GeneratedMessage {
 class ServerUpgrade extends $pb.GeneratedMessage {
   factory ServerUpgrade({
     $core.String? id,
-    $0.Timestamp? warnFrom,
-    $0.Timestamp? removeAt,
+    $2.Timestamp? warnFrom,
+    $2.Timestamp? removeAt,
   }) {
     final $result = create();
     if (id != null) {
@@ -1116,8 +1116,8 @@ class ServerUpgrade extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ServerUpgrade', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'id')
-    ..aOM<$0.Timestamp>(2, _omitFieldNames ? '' : 'warnFrom', subBuilder: $0.Timestamp.create)
-    ..aOM<$0.Timestamp>(3, _omitFieldNames ? '' : 'removeAt', subBuilder: $0.Timestamp.create)
+    ..aOM<$2.Timestamp>(2, _omitFieldNames ? '' : 'warnFrom', subBuilder: $2.Timestamp.create)
+    ..aOM<$2.Timestamp>(3, _omitFieldNames ? '' : 'removeAt', subBuilder: $2.Timestamp.create)
     ..hasRequiredFields = false
   ;
 
@@ -1152,26 +1152,26 @@ class ServerUpgrade extends $pb.GeneratedMessage {
   void clearId() => clearField(1);
 
   @$pb.TagNumber(2)
-  $0.Timestamp get warnFrom => $_getN(1);
+  $2.Timestamp get warnFrom => $_getN(1);
   @$pb.TagNumber(2)
-  set warnFrom($0.Timestamp v) { setField(2, v); }
+  set warnFrom($2.Timestamp v) { setField(2, v); }
   @$pb.TagNumber(2)
   $core.bool hasWarnFrom() => $_has(1);
   @$pb.TagNumber(2)
   void clearWarnFrom() => clearField(2);
   @$pb.TagNumber(2)
-  $0.Timestamp ensureWarnFrom() => $_ensure(1);
+  $2.Timestamp ensureWarnFrom() => $_ensure(1);
 
   @$pb.TagNumber(3)
-  $0.Timestamp get removeAt => $_getN(2);
+  $2.Timestamp get removeAt => $_getN(2);
   @$pb.TagNumber(3)
-  set removeAt($0.Timestamp v) { setField(3, v); }
+  set removeAt($2.Timestamp v) { setField(3, v); }
   @$pb.TagNumber(3)
   $core.bool hasRemoveAt() => $_has(2);
   @$pb.TagNumber(3)
   void clearRemoveAt() => clearField(3);
   @$pb.TagNumber(3)
-  $0.Timestamp ensureRemoveAt() => $_ensure(2);
+  $2.Timestamp ensureRemoveAt() => $_ensure(2);
 }
 
 class IpInfo extends $pb.GeneratedMessage {
@@ -1860,6 +1860,9 @@ class ParseRequest extends $pb.GeneratedMessage {
     $core.String? configPath,
     $core.String? tempPath,
     $core.bool? debug,
+    $core.String? hwid,
+    $core.String? password,
+    $core.bool? unlock,
   }) {
     final $result = create();
     if (content != null) {
@@ -1874,6 +1877,15 @@ class ParseRequest extends $pb.GeneratedMessage {
     if (debug != null) {
       $result.debug = debug;
     }
+    if (hwid != null) {
+      $result.hwid = hwid;
+    }
+    if (password != null) {
+      $result.password = password;
+    }
+    if (unlock != null) {
+      $result.unlock = unlock;
+    }
     return $result;
   }
   ParseRequest._() : super();
@@ -1885,6 +1897,9 @@ class ParseRequest extends $pb.GeneratedMessage {
     ..aOS(2, _omitFieldNames ? '' : 'configPath')
     ..aOS(3, _omitFieldNames ? '' : 'tempPath')
     ..aOB(4, _omitFieldNames ? '' : 'debug')
+    ..aOS(5, _omitFieldNames ? '' : 'hwid')
+    ..aOS(6, _omitFieldNames ? '' : 'password')
+    ..aOB(7, _omitFieldNames ? '' : 'unlock')
     ..hasRequiredFields = false
   ;
 
@@ -1944,6 +1959,37 @@ class ParseRequest extends $pb.GeneratedMessage {
   $core.bool hasDebug() => $_has(3);
   @$pb.TagNumber(4)
   void clearDebug() => clearField(4);
+
+  /// This device's HWID: an encodify text locked for this device opens with it.
+  @$pb.TagNumber(5)
+  $core.String get hwid => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set hwid($core.String v) { $_setString(4, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasHwid() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearHwid() => clearField(5);
+
+  /// A password for an encodify text locked with one; with unlock, the decryption password of an
+  /// encrypted config.
+  @$pb.TagNumber(6)
+  $core.String get password => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set password($core.String v) { $_setString(5, v); }
+  @$pb.TagNumber(6)
+  $core.bool hasPassword() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearPassword() => clearField(6);
+
+  /// Turn an encrypted config into a plain one: it opens only with its decryption password.
+  @$pb.TagNumber(7)
+  $core.bool get unlock => $_getBF(6);
+  @$pb.TagNumber(7)
+  set unlock($core.bool v) { $_setBool(6, v); }
+  @$pb.TagNumber(7)
+  $core.bool hasUnlock() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearUnlock() => clearField(7);
 }
 
 class ParseResponse extends $pb.GeneratedMessage {
@@ -1951,6 +1997,9 @@ class ParseResponse extends $pb.GeneratedMessage {
     $1.ResponseCode? responseCode,
     $core.String? content,
     $core.String? message,
+    Protection? protection,
+    $core.bool? hasPassword,
+    $core.bool? needPassword,
   }) {
     final $result = create();
     if (responseCode != null) {
@@ -1962,6 +2011,15 @@ class ParseResponse extends $pb.GeneratedMessage {
     if (message != null) {
       $result.message = message;
     }
+    if (protection != null) {
+      $result.protection = protection;
+    }
+    if (hasPassword != null) {
+      $result.hasPassword = hasPassword;
+    }
+    if (needPassword != null) {
+      $result.needPassword = needPassword;
+    }
     return $result;
   }
   ParseResponse._() : super();
@@ -1972,6 +2030,9 @@ class ParseResponse extends $pb.GeneratedMessage {
     ..e<$1.ResponseCode>(1, _omitFieldNames ? '' : 'responseCode', $pb.PbFieldType.OE, defaultOrMaker: $1.ResponseCode.OK, valueOf: $1.ResponseCode.valueOf, enumValues: $1.ResponseCode.values)
     ..aOS(2, _omitFieldNames ? '' : 'content')
     ..aOS(3, _omitFieldNames ? '' : 'message')
+    ..e<Protection>(4, _omitFieldNames ? '' : 'protection', $pb.PbFieldType.OE, defaultOrMaker: Protection.PROTECTION_NONE, valueOf: Protection.valueOf, enumValues: Protection.values)
+    ..aOB(5, _omitFieldNames ? '' : 'hasPassword')
+    ..aOB(6, _omitFieldNames ? '' : 'needPassword')
     ..hasRequiredFields = false
   ;
 
@@ -2005,6 +2066,7 @@ class ParseResponse extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearResponseCode() => clearField(1);
 
+  /// the stored config; empty for PROTECTION_FULL
   @$pb.TagNumber(2)
   $core.String get content => $_getSZ(1);
   @$pb.TagNumber(2)
@@ -2022,6 +2084,706 @@ class ParseResponse extends $pb.GeneratedMessage {
   $core.bool hasMessage() => $_has(2);
   @$pb.TagNumber(3)
   void clearMessage() => clearField(3);
+
+  @$pb.TagNumber(4)
+  Protection get protection => $_getN(3);
+  @$pb.TagNumber(4)
+  set protection(Protection v) { setField(4, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasProtection() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearProtection() => clearField(4);
+
+  /// the config has a decryption password, so it can be unlocked
+  @$pb.TagNumber(5)
+  $core.bool get hasPassword => $_getBF(4);
+  @$pb.TagNumber(5)
+  set hasPassword($core.bool v) { $_setBool(4, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasHasPassword() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearHasPassword() => clearField(5);
+
+  /// the content is locked (an encodify password, or a wrong decryption password for unlock)
+  @$pb.TagNumber(6)
+  $core.bool get needPassword => $_getBF(5);
+  @$pb.TagNumber(6)
+  set needPassword($core.bool v) { $_setBool(5, v); }
+  @$pb.TagNumber(6)
+  $core.bool hasNeedPassword() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearNeedPassword() => clearField(6);
+}
+
+class EncodifyEncodeRequest extends $pb.GeneratedMessage {
+  factory EncodifyEncodeRequest({
+    $core.List<$core.int>? content,
+    $core.String? method,
+    $core.String? lang,
+    $core.String? secret,
+    $core.String? carrier,
+  }) {
+    final $result = create();
+    if (content != null) {
+      $result.content = content;
+    }
+    if (method != null) {
+      $result.method = method;
+    }
+    if (lang != null) {
+      $result.lang = lang;
+    }
+    if (secret != null) {
+      $result.secret = secret;
+    }
+    if (carrier != null) {
+      $result.carrier = carrier;
+    }
+    return $result;
+  }
+  EncodifyEncodeRequest._() : super();
+  factory EncodifyEncodeRequest.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory EncodifyEncodeRequest.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'EncodifyEncodeRequest', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..a<$core.List<$core.int>>(1, _omitFieldNames ? '' : 'content', $pb.PbFieldType.OY)
+    ..aOS(2, _omitFieldNames ? '' : 'method')
+    ..aOS(3, _omitFieldNames ? '' : 'lang')
+    ..aOS(4, _omitFieldNames ? '' : 'secret')
+    ..aOS(5, _omitFieldNames ? '' : 'carrier')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  EncodifyEncodeRequest clone() => EncodifyEncodeRequest()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  EncodifyEncodeRequest copyWith(void Function(EncodifyEncodeRequest) updates) => super.copyWith((message) => updates(message as EncodifyEncodeRequest)) as EncodifyEncodeRequest;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static EncodifyEncodeRequest create() => EncodifyEncodeRequest._();
+  EncodifyEncodeRequest createEmptyInstance() => create();
+  static $pb.PbList<EncodifyEncodeRequest> createRepeated() => $pb.PbList<EncodifyEncodeRequest>();
+  @$core.pragma('dart2js:noInline')
+  static EncodifyEncodeRequest getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<EncodifyEncodeRequest>(create);
+  static EncodifyEncodeRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.List<$core.int> get content => $_getN(0);
+  @$pb.TagNumber(1)
+  set content($core.List<$core.int> v) { $_setBytes(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasContent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearContent() => clearField(1);
+
+  /// letters, mini, compact, sentence, stealth or zwc; empty = letters
+  @$pb.TagNumber(2)
+  $core.String get method => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set method($core.String v) { $_setString(1, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasMethod() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMethod() => clearField(2);
+
+  /// fa or en; empty = fa
+  @$pb.TagNumber(3)
+  $core.String get lang => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set lang($core.String v) { $_setString(2, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasLang() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearLang() => clearField(3);
+
+  /// a light password, or the recipient's HWID; empty = no lock
+  @$pb.TagNumber(4)
+  $core.String get secret => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set secret($core.String v) { $_setString(3, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasSecret() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearSecret() => clearField(4);
+
+  /// cover text for stealth and zwc
+  @$pb.TagNumber(5)
+  $core.String get carrier => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set carrier($core.String v) { $_setString(4, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasCarrier() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearCarrier() => clearField(5);
+}
+
+class EncodifyEncodeResponse extends $pb.GeneratedMessage {
+  factory EncodifyEncodeResponse({
+    $core.String? text,
+    $core.String? error,
+  }) {
+    final $result = create();
+    if (text != null) {
+      $result.text = text;
+    }
+    if (error != null) {
+      $result.error = error;
+    }
+    return $result;
+  }
+  EncodifyEncodeResponse._() : super();
+  factory EncodifyEncodeResponse.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory EncodifyEncodeResponse.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'EncodifyEncodeResponse', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'text')
+    ..aOS(2, _omitFieldNames ? '' : 'error')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  EncodifyEncodeResponse clone() => EncodifyEncodeResponse()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  EncodifyEncodeResponse copyWith(void Function(EncodifyEncodeResponse) updates) => super.copyWith((message) => updates(message as EncodifyEncodeResponse)) as EncodifyEncodeResponse;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static EncodifyEncodeResponse create() => EncodifyEncodeResponse._();
+  EncodifyEncodeResponse createEmptyInstance() => create();
+  static $pb.PbList<EncodifyEncodeResponse> createRepeated() => $pb.PbList<EncodifyEncodeResponse>();
+  @$core.pragma('dart2js:noInline')
+  static EncodifyEncodeResponse getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<EncodifyEncodeResponse>(create);
+  static EncodifyEncodeResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get text => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set text($core.String v) { $_setString(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasText() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearText() => clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get error => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set error($core.String v) { $_setString(1, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasError() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearError() => clearField(2);
+}
+
+class EncodifyDecodeRequest extends $pb.GeneratedMessage {
+  factory EncodifyDecodeRequest({
+    $core.String? text,
+    $core.Iterable<$core.String>? secrets,
+  }) {
+    final $result = create();
+    if (text != null) {
+      $result.text = text;
+    }
+    if (secrets != null) {
+      $result.secrets.addAll(secrets);
+    }
+    return $result;
+  }
+  EncodifyDecodeRequest._() : super();
+  factory EncodifyDecodeRequest.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory EncodifyDecodeRequest.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'EncodifyDecodeRequest', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'text')
+    ..pPS(2, _omitFieldNames ? '' : 'secrets')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  EncodifyDecodeRequest clone() => EncodifyDecodeRequest()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  EncodifyDecodeRequest copyWith(void Function(EncodifyDecodeRequest) updates) => super.copyWith((message) => updates(message as EncodifyDecodeRequest)) as EncodifyDecodeRequest;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static EncodifyDecodeRequest create() => EncodifyDecodeRequest._();
+  EncodifyDecodeRequest createEmptyInstance() => create();
+  static $pb.PbList<EncodifyDecodeRequest> createRepeated() => $pb.PbList<EncodifyDecodeRequest>();
+  @$core.pragma('dart2js:noInline')
+  static EncodifyDecodeRequest getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<EncodifyDecodeRequest>(create);
+  static EncodifyDecodeRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get text => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set text($core.String v) { $_setString(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasText() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearText() => clearField(1);
+
+  /// tried in order on a locked text, for example the HWID, then a password
+  @$pb.TagNumber(2)
+  $core.List<$core.String> get secrets => $_getList(1);
+}
+
+class EncodifyDecodeResponse extends $pb.GeneratedMessage {
+  factory EncodifyDecodeResponse({
+    EncodifyStatus? status,
+    $core.List<$core.int>? content,
+    $core.String? method,
+    $core.String? lang,
+    $core.bool? locked,
+  }) {
+    final $result = create();
+    if (status != null) {
+      $result.status = status;
+    }
+    if (content != null) {
+      $result.content = content;
+    }
+    if (method != null) {
+      $result.method = method;
+    }
+    if (lang != null) {
+      $result.lang = lang;
+    }
+    if (locked != null) {
+      $result.locked = locked;
+    }
+    return $result;
+  }
+  EncodifyDecodeResponse._() : super();
+  factory EncodifyDecodeResponse.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory EncodifyDecodeResponse.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'EncodifyDecodeResponse', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..e<EncodifyStatus>(1, _omitFieldNames ? '' : 'status', $pb.PbFieldType.OE, defaultOrMaker: EncodifyStatus.ENCODIFY_NOT_ENCODED, valueOf: EncodifyStatus.valueOf, enumValues: EncodifyStatus.values)
+    ..a<$core.List<$core.int>>(2, _omitFieldNames ? '' : 'content', $pb.PbFieldType.OY)
+    ..aOS(3, _omitFieldNames ? '' : 'method')
+    ..aOS(4, _omitFieldNames ? '' : 'lang')
+    ..aOB(5, _omitFieldNames ? '' : 'locked')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  EncodifyDecodeResponse clone() => EncodifyDecodeResponse()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  EncodifyDecodeResponse copyWith(void Function(EncodifyDecodeResponse) updates) => super.copyWith((message) => updates(message as EncodifyDecodeResponse)) as EncodifyDecodeResponse;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static EncodifyDecodeResponse create() => EncodifyDecodeResponse._();
+  EncodifyDecodeResponse createEmptyInstance() => create();
+  static $pb.PbList<EncodifyDecodeResponse> createRepeated() => $pb.PbList<EncodifyDecodeResponse>();
+  @$core.pragma('dart2js:noInline')
+  static EncodifyDecodeResponse getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<EncodifyDecodeResponse>(create);
+  static EncodifyDecodeResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  EncodifyStatus get status => $_getN(0);
+  @$pb.TagNumber(1)
+  set status(EncodifyStatus v) { setField(1, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasStatus() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearStatus() => clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.List<$core.int> get content => $_getN(1);
+  @$pb.TagNumber(2)
+  set content($core.List<$core.int> v) { $_setBytes(1, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasContent() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearContent() => clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get method => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set method($core.String v) { $_setString(2, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasMethod() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearMethod() => clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get lang => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set lang($core.String v) { $_setString(3, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasLang() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearLang() => clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.bool get locked => $_getBF(4);
+  @$pb.TagNumber(5)
+  set locked($core.bool v) { $_setBool(4, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasLocked() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearLocked() => clearField(5);
+}
+
+class ConfigEncryptRequest extends $pb.GeneratedMessage {
+  factory ConfigEncryptRequest({
+    $core.List<$core.int>? content,
+    $core.String? mode,
+    $core.String? password,
+    $core.String? publicKey,
+  }) {
+    final $result = create();
+    if (content != null) {
+      $result.content = content;
+    }
+    if (mode != null) {
+      $result.mode = mode;
+    }
+    if (password != null) {
+      $result.password = password;
+    }
+    if (publicKey != null) {
+      $result.publicKey = publicKey;
+    }
+    return $result;
+  }
+  ConfigEncryptRequest._() : super();
+  factory ConfigEncryptRequest.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ConfigEncryptRequest.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ConfigEncryptRequest', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..a<$core.List<$core.int>>(1, _omitFieldNames ? '' : 'content', $pb.PbFieldType.OY)
+    ..aOS(2, _omitFieldNames ? '' : 'mode')
+    ..aOS(3, _omitFieldNames ? '' : 'password')
+    ..aOS(4, _omitFieldNames ? '' : 'publicKey')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ConfigEncryptRequest clone() => ConfigEncryptRequest()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ConfigEncryptRequest copyWith(void Function(ConfigEncryptRequest) updates) => super.copyWith((message) => updates(message as ConfigEncryptRequest)) as ConfigEncryptRequest;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ConfigEncryptRequest create() => ConfigEncryptRequest._();
+  ConfigEncryptRequest createEmptyInstance() => create();
+  static $pb.PbList<ConfigEncryptRequest> createRepeated() => $pb.PbList<ConfigEncryptRequest>();
+  @$core.pragma('dart2js:noInline')
+  static ConfigEncryptRequest getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ConfigEncryptRequest>(create);
+  static ConfigEncryptRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.List<$core.int> get content => $_getN(0);
+  @$pb.TagNumber(1)
+  set content($core.List<$core.int> v) { $_setBytes(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasContent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearContent() => clearField(1);
+
+  /// fields (sensitive values of a sing-box JSON config) or full
+  @$pb.TagNumber(2)
+  $core.String get mode => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set mode($core.String v) { $_setString(1, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasMode() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMode() => clearField(2);
+
+  /// optional decryption password
+  @$pb.TagNumber(3)
+  $core.String get password => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set password($core.String v) { $_setString(2, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasPassword() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearPassword() => clearField(3);
+
+  /// empty = this app's public key
+  @$pb.TagNumber(4)
+  $core.String get publicKey => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set publicKey($core.String v) { $_setString(3, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasPublicKey() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearPublicKey() => clearField(4);
+}
+
+class ConfigEncryptResponse extends $pb.GeneratedMessage {
+  factory ConfigEncryptResponse({
+    $core.String? content,
+    $core.String? error,
+  }) {
+    final $result = create();
+    if (content != null) {
+      $result.content = content;
+    }
+    if (error != null) {
+      $result.error = error;
+    }
+    return $result;
+  }
+  ConfigEncryptResponse._() : super();
+  factory ConfigEncryptResponse.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ConfigEncryptResponse.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ConfigEncryptResponse', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'content')
+    ..aOS(2, _omitFieldNames ? '' : 'error')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ConfigEncryptResponse clone() => ConfigEncryptResponse()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ConfigEncryptResponse copyWith(void Function(ConfigEncryptResponse) updates) => super.copyWith((message) => updates(message as ConfigEncryptResponse)) as ConfigEncryptResponse;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ConfigEncryptResponse create() => ConfigEncryptResponse._();
+  ConfigEncryptResponse createEmptyInstance() => create();
+  static $pb.PbList<ConfigEncryptResponse> createRepeated() => $pb.PbList<ConfigEncryptResponse>();
+  @$core.pragma('dart2js:noInline')
+  static ConfigEncryptResponse getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ConfigEncryptResponse>(create);
+  static ConfigEncryptResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get content => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set content($core.String v) { $_setString(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasContent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearContent() => clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get error => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set error($core.String v) { $_setString(1, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasError() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearError() => clearField(2);
+}
+
+class ConfigInspectRequest extends $pb.GeneratedMessage {
+  factory ConfigInspectRequest({
+    $core.List<$core.int>? content,
+  }) {
+    final $result = create();
+    if (content != null) {
+      $result.content = content;
+    }
+    return $result;
+  }
+  ConfigInspectRequest._() : super();
+  factory ConfigInspectRequest.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ConfigInspectRequest.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ConfigInspectRequest', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..a<$core.List<$core.int>>(1, _omitFieldNames ? '' : 'content', $pb.PbFieldType.OY)
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ConfigInspectRequest clone() => ConfigInspectRequest()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ConfigInspectRequest copyWith(void Function(ConfigInspectRequest) updates) => super.copyWith((message) => updates(message as ConfigInspectRequest)) as ConfigInspectRequest;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ConfigInspectRequest create() => ConfigInspectRequest._();
+  ConfigInspectRequest createEmptyInstance() => create();
+  static $pb.PbList<ConfigInspectRequest> createRepeated() => $pb.PbList<ConfigInspectRequest>();
+  @$core.pragma('dart2js:noInline')
+  static ConfigInspectRequest getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ConfigInspectRequest>(create);
+  static ConfigInspectRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.List<$core.int> get content => $_getN(0);
+  @$pb.TagNumber(1)
+  set content($core.List<$core.int> v) { $_setBytes(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasContent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearContent() => clearField(1);
+}
+
+class ConfigInspectResponse extends $pb.GeneratedMessage {
+  factory ConfigInspectResponse({
+    Protection? protection,
+    $core.bool? hasPassword,
+    $core.bool? canOpen,
+    $core.bool? isLink,
+    $core.String? publicKey,
+    $core.String? error,
+  }) {
+    final $result = create();
+    if (protection != null) {
+      $result.protection = protection;
+    }
+    if (hasPassword != null) {
+      $result.hasPassword = hasPassword;
+    }
+    if (canOpen != null) {
+      $result.canOpen = canOpen;
+    }
+    if (isLink != null) {
+      $result.isLink = isLink;
+    }
+    if (publicKey != null) {
+      $result.publicKey = publicKey;
+    }
+    if (error != null) {
+      $result.error = error;
+    }
+    return $result;
+  }
+  ConfigInspectResponse._() : super();
+  factory ConfigInspectResponse.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ConfigInspectResponse.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ConfigInspectResponse', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..e<Protection>(1, _omitFieldNames ? '' : 'protection', $pb.PbFieldType.OE, defaultOrMaker: Protection.PROTECTION_NONE, valueOf: Protection.valueOf, enumValues: Protection.values)
+    ..aOB(2, _omitFieldNames ? '' : 'hasPassword')
+    ..aOB(3, _omitFieldNames ? '' : 'canOpen')
+    ..aOB(4, _omitFieldNames ? '' : 'isLink')
+    ..aOS(5, _omitFieldNames ? '' : 'publicKey')
+    ..aOS(6, _omitFieldNames ? '' : 'error')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ConfigInspectResponse clone() => ConfigInspectResponse()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ConfigInspectResponse copyWith(void Function(ConfigInspectResponse) updates) => super.copyWith((message) => updates(message as ConfigInspectResponse)) as ConfigInspectResponse;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ConfigInspectResponse create() => ConfigInspectResponse._();
+  ConfigInspectResponse createEmptyInstance() => create();
+  static $pb.PbList<ConfigInspectResponse> createRepeated() => $pb.PbList<ConfigInspectResponse>();
+  @$core.pragma('dart2js:noInline')
+  static ConfigInspectResponse getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ConfigInspectResponse>(create);
+  static ConfigInspectResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  Protection get protection => $_getN(0);
+  @$pb.TagNumber(1)
+  set protection(Protection v) { setField(1, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasProtection() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearProtection() => clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.bool get hasPassword => $_getBF(1);
+  @$pb.TagNumber(2)
+  set hasPassword($core.bool v) { $_setBool(1, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasHasPassword() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearHasPassword() => clearField(2);
+
+  /// this build can run configs encrypted for the app
+  @$pb.TagNumber(3)
+  $core.bool get canOpen => $_getBF(2);
+  @$pb.TagNumber(3)
+  set canOpen($core.bool v) { $_setBool(2, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasCanOpen() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearCanOpen() => clearField(3);
+
+  /// a fully encrypted content that holds a subscription link
+  @$pb.TagNumber(4)
+  $core.bool get isLink => $_getBF(3);
+  @$pb.TagNumber(4)
+  set isLink($core.bool v) { $_setBool(3, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasIsLink() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearIsLink() => clearField(4);
+
+  /// the app public key to encrypt configs with
+  @$pb.TagNumber(5)
+  $core.String get publicKey => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set publicKey($core.String v) { $_setString(4, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasPublicKey() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearPublicKey() => clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get error => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set error($core.String v) { $_setString(5, v); }
+  @$pb.TagNumber(6)
+  $core.bool hasError() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearError() => clearField(6);
 }
 
 class ChangeHiddifySettingsRequest extends $pb.GeneratedMessage {
@@ -2601,7 +3363,7 @@ class LogMessage extends $pb.GeneratedMessage {
     LogLevel? level,
     LogType? type,
     $core.String? message,
-    $0.Timestamp? time,
+    $2.Timestamp? time,
   }) {
     final $result = create();
     if (level != null) {
@@ -2626,7 +3388,7 @@ class LogMessage extends $pb.GeneratedMessage {
     ..e<LogLevel>(1, _omitFieldNames ? '' : 'level', $pb.PbFieldType.OE, defaultOrMaker: LogLevel.TRACE, valueOf: LogLevel.valueOf, enumValues: LogLevel.values)
     ..e<LogType>(2, _omitFieldNames ? '' : 'type', $pb.PbFieldType.OE, defaultOrMaker: LogType.CORE, valueOf: LogType.valueOf, enumValues: LogType.values)
     ..aOS(3, _omitFieldNames ? '' : 'message')
-    ..aOM<$0.Timestamp>(4, _omitFieldNames ? '' : 'time', subBuilder: $0.Timestamp.create)
+    ..aOM<$2.Timestamp>(4, _omitFieldNames ? '' : 'time', subBuilder: $2.Timestamp.create)
     ..hasRequiredFields = false
   ;
 
@@ -2679,15 +3441,15 @@ class LogMessage extends $pb.GeneratedMessage {
   void clearMessage() => clearField(3);
 
   @$pb.TagNumber(4)
-  $0.Timestamp get time => $_getN(3);
+  $2.Timestamp get time => $_getN(3);
   @$pb.TagNumber(4)
-  set time($0.Timestamp v) { setField(4, v); }
+  set time($2.Timestamp v) { setField(4, v); }
   @$pb.TagNumber(4)
   $core.bool hasTime() => $_has(3);
   @$pb.TagNumber(4)
   void clearTime() => clearField(4);
   @$pb.TagNumber(4)
-  $0.Timestamp ensureTime() => $_ensure(3);
+  $2.Timestamp ensureTime() => $_ensure(3);
 }
 
 class LogRequest extends $pb.GeneratedMessage {

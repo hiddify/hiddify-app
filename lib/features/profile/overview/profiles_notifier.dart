@@ -164,4 +164,10 @@ class ProfilesNotifier extends _$ProfilesNotifier with AppLogger {
     loggy.warning('error generating config', err);
     throw err;
   }).run();
+
+  /// The stored config of [profile] as it is: for an encrypted profile, the encrypted text.
+  Future<String> rawConfig(ProfileEntity profile) => _profilesRepo.getRawConfig(profile.id).getOrElse((err) {
+    loggy.warning('error reading config', err);
+    throw err;
+  }).run();
 }

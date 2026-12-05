@@ -100,6 +100,16 @@ class SchemaField extends StatelessWidget {
       child: child,
     );
 
+    // a value the provider encrypted (hiddify-core confenc): kept as it is, or replaced by a plain value
+    if (value case final String v when v.startsWith('enc:')) {
+      return shell(
+        EncryptedValue(
+          t: scope.t,
+          onReplace: () => _set(node.kind == SchemaKind.string && node.enumValues.isEmpty ? '' : null),
+        ),
+      );
+    }
+
     switch (node.kind) {
       case SchemaKind.constant:
         return const SizedBox.shrink();
@@ -191,6 +201,34 @@ class SchemaField extends StatelessWidget {
     if (node.tagReference == 'outbound' || node.tagReference == 'endpoint')
       ...scope.tags.where((tag) => tag != parent['tag']),
   ];
+}
+
+/// A value encrypted by the profile's provider: the app runs it but never shows it. Replace drops it,
+/// so a plain value can be typed in its place.
+class EncryptedValue extends StatelessWidget {
+  const EncryptedValue({super.key, required this.t, required this.onReplace});
+
+  final Translations t;
+  final VoidCallback onReplace;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final p = t.pages.profiles.protection;
+    return InputDecorator(
+      decoration: const InputDecoration(isDense: true, enabled: false),
+      child: Row(
+        children: [
+          Icon(Icons.lock_rounded, size: 16, color: theme.colorScheme.onSurfaceVariant),
+          const Gap(8),
+          Expanded(
+            child: Text(p.encryptedValue, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ),
+          TextButton(onPressed: onReplace, child: Text(p.replace)),
+        ],
+      ),
+    );
+  }
 }
 
 /// The label, the description and the input of one field.

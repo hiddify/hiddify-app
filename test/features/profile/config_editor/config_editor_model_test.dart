@@ -155,6 +155,8 @@ void main() {
         '5.6.7.8:51820',
       );
       expect(serverAddress({'type': 'warp'}), isNull);
+      expect(serverAddress({'server': 'enc:abc', 'server_port': 'enc:def'}), encryptedMark);
+      expect(serverAddress({'server': '1.2.3.4', 'server_port': 'enc:def'}), '1.2.3.4');
     });
 
     test('keeps other keys, and makes unique tags', () {

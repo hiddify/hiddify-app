@@ -12,6 +12,7 @@ import 'package:hiddify/features/profile/data/subscription_identity.dart';
 import 'package:hiddify/features/profile/model/download_problem.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
+import 'package:hiddify/features/profile/model/profile_protection.dart';
 import 'package:hiddify/features/profile/model/received_subscription.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
@@ -265,6 +266,11 @@ class ProfileParser with InfraLogger {
       loggy.debug('core download of the profile failed, downloading it here: ${details.last}');
     }
 
+    // a link encrypted with the app key is opened by the core alone, never here
+    if (isEncryptedLink(link)) {
+      final problem = DownloadProblem.mostTelling(problems.map((p) => p.$1));
+      throw ProfileFailure.download(problem, statusCode: problems.firstOrNull?.$2, detail: details.join('\n'));
+    }
     try {
       final rs = await _httpClient.download(
         link,
@@ -498,7 +504,7 @@ class ProfileParser with InfraLogger {
         if (headers['content-disposition'] case final String contentDispositionHeader when name.isBlank) {
           name = filenameFromContentDisposition(contentDispositionHeader);
         }
-        if (profile case RemoteProfileEntity(:final url)) {
+        if (profile case RemoteProfileEntity(:final url) when !isEncryptedLink(url)) {
           if (Uri.parse(url).fragment case final fragment when name.isBlank) {
             name = fragment;
           }

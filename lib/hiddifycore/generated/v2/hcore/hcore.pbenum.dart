@@ -129,6 +129,41 @@ class Status extends $pb.ProtobufEnum {
   const Status._($core.int v, $core.String n) : super(v, n);
 }
 
+/// How a profile's content is protected (config encryption with the app key).
+class Protection extends $pb.ProtobufEnum {
+  static const Protection PROTECTION_NONE = Protection._(0, _omitEnumNames ? '' : 'PROTECTION_NONE');
+  static const Protection PROTECTION_FIELDS = Protection._(1, _omitEnumNames ? '' : 'PROTECTION_FIELDS');
+  static const Protection PROTECTION_FULL = Protection._(2, _omitEnumNames ? '' : 'PROTECTION_FULL');
+
+  static const $core.List<Protection> values = <Protection> [
+    PROTECTION_NONE,
+    PROTECTION_FIELDS,
+    PROTECTION_FULL,
+  ];
+
+  static final $core.Map<$core.int, Protection> _byValue = $pb.ProtobufEnum.initByValue(values);
+  static Protection? valueOf($core.int value) => _byValue[value];
+
+  const Protection._($core.int v, $core.String n) : super(v, n);
+}
+
+class EncodifyStatus extends $pb.ProtobufEnum {
+  static const EncodifyStatus ENCODIFY_NOT_ENCODED = EncodifyStatus._(0, _omitEnumNames ? '' : 'ENCODIFY_NOT_ENCODED');
+  static const EncodifyStatus ENCODIFY_DECODED = EncodifyStatus._(1, _omitEnumNames ? '' : 'ENCODIFY_DECODED');
+  static const EncodifyStatus ENCODIFY_NEED_PASSWORD = EncodifyStatus._(2, _omitEnumNames ? '' : 'ENCODIFY_NEED_PASSWORD');
+
+  static const $core.List<EncodifyStatus> values = <EncodifyStatus> [
+    ENCODIFY_NOT_ENCODED,
+    ENCODIFY_DECODED,
+    ENCODIFY_NEED_PASSWORD,
+  ];
+
+  static final $core.Map<$core.int, EncodifyStatus> _byValue = $pb.ProtobufEnum.initByValue(values);
+  static EncodifyStatus? valueOf($core.int value) => _byValue[value];
+
+  const EncodifyStatus._($core.int v, $core.String n) : super(v, n);
+}
+
 class LogLevel extends $pb.ProtobufEnum {
   static const LogLevel TRACE = LogLevel._(0, _omitEnumNames ? '' : 'TRACE');
   static const LogLevel DEBUG = LogLevel._(1, _omitEnumNames ? '' : 'DEBUG');

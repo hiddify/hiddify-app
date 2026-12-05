@@ -83,22 +83,55 @@ class HiddifyCoreService with InfraLogger {
   /// [tempPath] includes base config, possibly invalid
   /// [debug] indicates if debug mode (avoid in prod)
 
-  TaskEither<String, Unit> validateConfigByPath(String path, String tempPath, bool debug) {
+  ///
+  /// [hwid] opens an encodify text locked for this device.
+  TaskEither<String, Unit> validateConfigByPath(String path, String tempPath, bool debug, {String hwid = ''}) {
     return TaskEither(() async {
+      final request = ParseRequest(tempPath: tempPath, configPath: path, debug: false, hwid: hwid);
       try {
-        final response = await core.fgClient.parse(ParseRequest(tempPath: tempPath, configPath: path, debug: false));
+        final response = await core.fgClient.parse(request);
         if (response.responseCode != ResponseCode.OK) return left(_parseFailure(response));
       } catch (e) {
         // the core may not be set up (its setup failed at start): a failed setup is the error to
         // show, its client was never made (hiddify-app#2707)
         final setupResult = await setup().run();
         if (setupResult.isLeft()) return left(setupResult.getLeft().toNullable()!);
-        final response = await core.fgClient.parse(ParseRequest(tempPath: tempPath, configPath: path, debug: false));
+        final response = await core.fgClient.parse(request);
         if (response.responseCode != ResponseCode.OK) return left(_parseFailure(response));
       }
       return right(unit);
     });
   }
+
+  /// Turns the encrypted profile at [path] into a plain one with its decryption [password]. The
+  /// response tells a wrong password by need_password.
+  Future<ParseResponse> unlockConfig(String path, String password) =>
+      core.fgClient.parse(ParseRequest(tempPath: path, configPath: path, unlock: true, password: password));
+
+  /// Decodes an encodify text of any method; [secrets] are tried in order on a locked one.
+  Future<EncodifyDecodeResponse> encodifyDecode(String text, List<String> secrets) =>
+      core.fgClient.encodifyDecode(EncodifyDecodeRequest(text: text, secrets: secrets));
+
+  /// Writes [content] as encodify text. [carrier] is the ordinary text the methods that hide data
+  /// inside a text (zwc, stealth) hide it in; empty for the one built in for [lang].
+  Future<EncodifyEncodeResponse> encodifyEncode(
+    String content, {
+    String method = '',
+    String lang = '',
+    String secret = '',
+    String carrier = '',
+  }) => core.fgClient.encodifyEncode(
+    EncodifyEncodeRequest(content: utf8.encode(content), method: method, lang: lang, secret: secret, carrier: carrier),
+  );
+
+  /// Encrypts [content] with the app public key, [mode] fields or full, with an optional
+  /// decryption [password].
+  Future<ConfigEncryptResponse> configEncrypt(String content, {required String mode, String password = ''}) =>
+      core.fgClient.configEncrypt(ConfigEncryptRequest(content: utf8.encode(content), mode: mode, password: password));
+
+  /// How [content] is protected, without revealing it; empty content gives the app public key.
+  Future<ConfigInspectResponse> configInspect(String content) =>
+      core.fgClient.configInspect(ConfigInspectRequest(content: utf8.encode(content)));
 
   /// Why the core could not read a profile, in its words.
   static String _parseFailure(ParseResponse response) =>
