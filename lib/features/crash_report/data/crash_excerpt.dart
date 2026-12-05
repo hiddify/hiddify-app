@@ -16,8 +16,9 @@ const fatalAppCrashKinds = {'android', 'native', 'anr'};
 const _maxText = 3000;
 const _maxLines = 60;
 
-/// Where a Go crash begins in what the core wrote to stderr (hcore/diagnostics.go crashMarker).
-final _goCrash = RegExp(r'^(panic: |fatal error: |runtime: |SIG[A-Z]+: |\[signal )', multiLine: true);
+/// Where a Go crash begins in what the core wrote to stderr, or the report of an operation that
+/// hung (hcore/diagnostics.go crashMarker).
+final _goCrash = RegExp(r'^(panic: |fatal error: |runtime: |SIG[A-Z]+: |\[signal |hang: )', multiLine: true);
 
 /// The app's crash files, oldest first.
 List<File> appCrashFiles(Directory workingDir) {

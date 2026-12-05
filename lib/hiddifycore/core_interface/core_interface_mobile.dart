@@ -35,6 +35,19 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
   @override
   bool get coreSharesProcess => Platform.isAndroid;
 
+  static final _crashes = StreamController<void>.broadcast();
+
+  /// The core writes down a start or stop that does not end as a crash report (hcore hang.go): one
+  /// that took too long here is when to look for it, so the user is offered to send it at once.
+  @override
+  Stream<void> get coreCrashes => _crashes.stream;
+
+  /// After the core's own limits: a stop leaves a start behind 5 s after asking it to give up, and
+  /// reports a start that runs 15 s.
+  static const _hangCheckAfter = Duration(seconds: 8);
+
+  void _checkForHang() => _crashes.add(null);
+
   static const channelPrefix = "com.hiddify.app";
   static const methodChannel = MethodChannel("$channelPrefix/method");
   static const statusChannel = EventChannel("$channelPrefix/service.status", JSONMethodCodec());
@@ -236,6 +249,7 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
       if (res is CoreStopped) return res;
     } on TimeoutException {
       loggy.warning('no start status from the service in 20 s');
+      _checkForHang();
     }
     loggy.info('Waiting for starting core finished after ${DateTime.now().difference(waitingSince).inMilliseconds}ms');
 
@@ -254,20 +268,27 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
     // skipping disconnect left the VPN stuck in Settings.
     // MethodChannel stop already waits until the VPN service reports Stopped
     // (after Mobile.close), so only briefly poll the gRPC port.
-    await stopMethodChannel();
-    if (!await isPortOpen('127.0.0.1', portBack)) {
-      _isBgClientAvailable = false;
-      return true;
-    }
-    if (!await waitUntilPort(portBack, false, null)) {
-      loggy.warning('background port $portBack still open after stop');
-      // Platform stop finished; do not leave Disconnecting forever (#2395).
-      _isBgClientAvailable = false;
-      return true;
-    }
+    // A stop that waits long is held by a start that hung: its report is ready by then.
+    final slow = Timer(_hangCheckAfter, _checkForHang);
+    try {
+      await stopMethodChannel();
+      if (!await isPortOpen('127.0.0.1', portBack)) {
+        _isBgClientAvailable = false;
+        return true;
+      }
+      if (!await waitUntilPort(portBack, false, null)) {
+        loggy.warning('background port $portBack still open after stop');
+        _checkForHang();
+        // Platform stop finished; do not leave Disconnecting forever (#2395).
+        _isBgClientAvailable = false;
+        return true;
+      }
 
-    _isBgClientAvailable = false;
-    return true;
+      _isBgClientAvailable = false;
+      return true;
+    } finally {
+      slow.cancel();
+    }
   }
 
   Future stopMethodChannel() async {

@@ -90,8 +90,9 @@ class CoreInterface {
   Stream<CoreStatus>? get managedStatus => null;
   Stream<void>? get clientChanges => null;
 
-  /// An event each time a core process the app started crashed while the app runs (desktop), once
-  /// its crash output can be listed: the crash report is offered then, not only at the next start.
+  /// An event each time a core process the app started crashed while the app runs (desktop), or a
+  /// start or stop took so long that the core may have reported it as hung (mobile), once its report
+  /// can be listed: the crash report is offered then, not only at the next start.
   Stream<void> get coreCrashes => const Stream.empty();
 
   Future<void> setOptions(SingboxConfigOption options) async {}
