@@ -650,6 +650,7 @@
           "other": "其他"
         },
         "resolveDestination": "解析目的地",
+        "resolveDestinationHint": "先解析域名，使 IP 规则（地区、局域网）也作用于它们；稍慢一些",
         "ipv6Route": "IPv6",
         "ipv6RouteHelpTitle": "为什么 IPv6 是关闭的？",
         "ipv6RouteTurnOnTitle": "开启 IPv6？",

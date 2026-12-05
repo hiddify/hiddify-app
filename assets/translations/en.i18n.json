@@ -796,6 +796,7 @@
           "other": "Other"
         },
         "resolveDestination": "Resolve destination",
+        "resolveDestinationHint": "Looks up domains first so the IP rules (region, LAN) apply to them too; a little slower",
         "ipv6Route": "IPv6",
         "ipv6RouteHelpTitle": "Why is IPv6 off?",
         "ipv6RouteTurnOnTitle": "Turn on IPv6?",

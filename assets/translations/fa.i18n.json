@@ -686,6 +686,7 @@
           "other": "سایر"
         },
         "resolveDestination": "تحلیل آدرس مقصد",
+        "resolveDestinationHint": "دامنه‌ها پیش از مسیریابی به IP تبدیل می‌شوند تا قاعده‌های IP (منطقه، شبکهٔ محلی) روی آن‌ها هم اعمال شود؛ کمی کندتر",
         "ipv6Route": "IPv6",
         "ipv6RouteHelpTitle": "چرا IPv6 خاموش است؟",
         "ipv6RouteTurnOnTitle": "IPv6 روشن شود؟",

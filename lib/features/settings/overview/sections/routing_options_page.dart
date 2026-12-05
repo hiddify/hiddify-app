@@ -507,6 +507,7 @@ class _PinnedOptions extends ConsumerWidget {
         divider,
         SwitchListTile.adaptive(
           title: Text(routing.resolveDestination),
+          subtitle: Text(routing.resolveDestinationHint),
           value: ref.watch(ConfigOptions.resolveDestination),
           onChanged: ref.read(ConfigOptions.resolveDestination.notifier).update,
         ),

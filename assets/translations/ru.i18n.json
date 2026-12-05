@@ -653,6 +653,7 @@
           "other": "Другой"
         },
         "resolveDestination": "Определять адрес назначения",
+        "resolveDestinationHint": "Сначала определяет IP доменов, чтобы к ним применялись и IP-правила (регион, локальная сеть); немного медленнее",
         "ipv6Route": "IPv6",
         "ipv6RouteHelpTitle": "Почему IPv6 выключен?",
         "ipv6RouteTurnOnTitle": "Включить IPv6?",
