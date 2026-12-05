@@ -39,7 +39,10 @@ class ProfilesModal extends HookConsumerWidget {
                   padding: const EdgeInsets.all(12).copyWith(bottom: 12 + 8 + 32),
                   separatorBuilder: (context, index) => const Gap(12),
                   controller: scrollController,
-                  itemBuilder: (context, index) => ProfileTile(key: ValueKey(data[index].id), profile: data[index]),
+                  // the short sheet the profiles list opens in is left as it is: a drag would
+                  // fight the sheet's own scroll. Reordering is on the profiles page.
+                  itemBuilder: (context, index) =>
+                      ProfileTile(key: ValueKey(data[index].id), profile: data[index]),
                   itemCount: data.length,
                 ),
                 Positioned(
