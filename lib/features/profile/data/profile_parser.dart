@@ -131,9 +131,9 @@ class ProfileParser with InfraLogger {
     required UserOverride? userOverride,
     CancelToken? cancelToken,
     DownloadRetryCallback? onRetry,
+    ReceivedCallback? onReceived,
   }) => _downloadProfile(url, tempFilePath, cancelToken, onRetry).flatMap(
     (remoteHeaders) =>
-    ReceivedCallback? onReceived,
         TaskEither.fromEither(
           populateHeaders(content: _received(tempFilePath, remoteHeaders, onReceived), remoteHeaders: remoteHeaders),
         ).flatMap(
@@ -161,9 +161,9 @@ class ProfileParser with InfraLogger {
     required String tempFilePath,
     CancelToken? cancelToken,
     DownloadRetryCallback? onRetry,
+    ReceivedCallback? onReceived,
   }) => _downloadProfile(rp.url, tempFilePath, cancelToken, onRetry).flatMap(
     (remoteHeaders) =>
-    ReceivedCallback? onReceived,
         TaskEither.fromEither(
           populateHeaders(content: _received(tempFilePath, remoteHeaders, onReceived), remoteHeaders: remoteHeaders),
         ).flatMap(
@@ -178,8 +178,6 @@ class ProfileParser with InfraLogger {
         ),
   );
 
-  Either<ProfileFailure, ProfileEntriesCompanion> offlineUpdate({
-    required ProfileEntity profile,
   /// The downloaded body as text; [onReceived] is told the body and [headers] as they came, before
   /// the links in the body are expanded in the same file.
   static String _received(String tempFilePath, Map<String, dynamic> headers, ReceivedCallback? onReceived) {
@@ -188,6 +186,8 @@ class ProfileParser with InfraLogger {
     return utf8.decode(body, allowMalformed: true);
   }
 
+  Either<ProfileFailure, ProfileEntriesCompanion> offlineUpdate({
+    required ProfileEntity profile,
     required String tempFilePath,
   }) => profile
       .map(

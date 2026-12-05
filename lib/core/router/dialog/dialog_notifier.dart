@@ -359,8 +359,6 @@ class DialogNotifier extends _$DialogNotifier {
     return await _show<void>(DownloadFailureDialog(failure: failure, action: action));
   }
 
-  /// Mode B: VPN needs elevated admin_bgservice.
-  Future<VpnAdminBgDialogResult> showVpnAdminBgService({bool waiting = false}) async {
   /// A profile that holds no config the app can read, with what was received in its details.
   Future<void> showInvalidProfile(
     ProfileInvalidConfigFailure failure, {
@@ -370,6 +368,8 @@ class DialogNotifier extends _$DialogNotifier {
     return await _show<void>(InvalidProfileDialog(failure: failure, received: received, action: action));
   }
 
+  /// Mode B: VPN needs elevated admin_bgservice.
+  Future<VpnAdminBgDialogResult> showVpnAdminBgService({bool waiting = false}) async {
     return await _show<VpnAdminBgDialogResult?>(VpnAdminBgServiceDialog(waiting: waiting)) ??
         VpnAdminBgDialogResult.cancel;
   }
