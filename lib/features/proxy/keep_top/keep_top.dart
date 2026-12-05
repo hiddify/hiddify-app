@@ -40,8 +40,68 @@ const keepTopAnswering = -2;
 /// The proxies of a profile's config, as the core counts them for keep top (UserProxyTags).
 int countProxies(String config) => profileProxies(config).length;
 
-/// A proxy of a profile: its tag, and its sing-box type (`vless`, `shadowsocks`, ...).
-typedef ProfileProxy = ({String tag, String type});
+/// A proxy of a profile: its tag, its sing-box type (`vless`, `shadowsocks`, ...), and its
+/// transport ([proxyTransport]), null for a protocol with no transport to choose.
+typedef ProfileProxy = ({String tag, String type, String? transport});
+
+/// The transport of the proxy [out] of a config, as the core names it in `keep-top-transports`
+/// (hiddify-core config.ProxyTransport): `tcp`, `ws`, `grpc`, `xhttp`, ...; null for a protocol
+/// that has no transport of its own to choose (Shadowsocks, Hysteria2, WireGuard, ...).
+String? proxyTransport(Map<dynamic, dynamic> out) {
+  if (!const {'vless', 'vmess', 'trojan'}.contains(out['type'])) return null;
+  final transport = out['transport'];
+  final type = (transport is Map ? transport['type'] as String? : null)?.toLowerCase() ?? '';
+  return switch (type) {
+    '' || 'raw' => 'tcp',
+    'kcp' => 'mkcp',
+    _ => type,
+  };
+}
+
+/// How a transport of [proxyTransport] is shown, as the proxy list shows it after the protocol.
+String transportName(String transport) => switch (transport) {
+  'tcp' => 'TCP',
+  'ws' => 'WS',
+  'grpc' => 'gRPC',
+  'http' => 'HTTP',
+  'httpupgrade' => 'HTTPUpgrade',
+  'xhttp' => 'XHTTP',
+  'quic' => 'QUIC',
+  'mkcp' => 'mKCP',
+  'xdrive' => 'XDrive',
+  _ => transport.toUpperCase(),
+};
+
+/// The protocols and transports a profile's proxies are of, with how many proxies each has, the
+/// most first.
+typedef ProxyKinds = ({List<(String, int)> protocols, List<(String, int)> transports});
+
+/// The kinds of [proxies], for [ProxyKinds].
+ProxyKinds kindsOf(Iterable<ProfileProxy> proxies) {
+  List<(String, int)> counted(Iterable<String?> values) {
+    final counts = <String, int>{};
+    for (final value in values) {
+      if (value != null && value.isNotEmpty) counts[value] = (counts[value] ?? 0) + 1;
+    }
+    return [for (final e in counts.entries) (e.key, e.value)]
+      ..sort((a, b) => a.$2 != b.$2 ? b.$2.compareTo(a.$2) : a.$1.compareTo(b.$1));
+  }
+
+  return (protocols: counted(proxies.map((p) => p.type)), transports: counted(proxies.map((p) => p.transport)));
+}
+
+/// How many of [proxies] are of [protocols] (any when empty) and of [transports] (any when empty),
+/// as the core keeps them (config.KindProxies): when none is, they all run, and it is all of them.
+int countOfKinds(Iterable<ProfileProxy> proxies, Iterable<String> protocols, Iterable<String> transports) {
+  final ps = {for (final p in protocols) p.toLowerCase()};
+  final ts = {for (final t in transports) t.toLowerCase()};
+  final all = proxies.length;
+  if (ps.isEmpty && ts.isEmpty) return all;
+  final n = proxies
+      .where((p) => (ps.isEmpty || ps.contains(p.type.toLowerCase())) && (ts.isEmpty || ts.contains(p.transport)))
+      .length;
+  return n == 0 ? all : n;
+}
 
 /// The proxies of a profile's config, as the core lists them (UserProxyTags), in the config's order.
 List<ProfileProxy> profileProxies(String config) {
@@ -54,7 +114,7 @@ List<ProfileProxy> profileProxies(String config) {
       final tag = out['tag'] as String? ?? '';
       final type = out['type'] as String? ?? '';
       if (_notProxies.contains(type) || _builtInTags.contains(tag) || tag.contains('§hide§')) continue;
-      proxies.add((tag: tag, type: type));
+      proxies.add((tag: tag, type: type, transport: proxyTransport(out)));
     }
   }
   return proxies;
@@ -65,8 +125,13 @@ const _builtInTags = {'direct', 'bypass', 'block', 'select', 'lowest'};
 
 /// How many proxies the profile has; 0 when its config can not be read.
 @riverpod
-Future<int> profileProxyCount(Ref ref, String profileId) =>
-    readProxyCount(ref.watch(profilePathResolverProvider).file(profileId));
+Future<int> profileProxyCount(Ref ref, String profileId) async =>
+    (await ref.watch(profileProxyListProvider(profileId).future)).length;
+
+/// The proxies the profile has; none when its config can not be read.
+@riverpod
+Future<List<ProfileProxy>> profileProxyList(Ref ref, String profileId) =>
+    readProfileProxies(ref.watch(profilePathResolverProvider).file(profileId));
 
 /// How many proxies the config [file] has; 0 when it can not be read.
 Future<int> readProxyCount(File file) async => (await readProfileProxies(file)).length;
@@ -143,10 +208,23 @@ extension KeepTopProfile on ProfileEntity {
   /// The proxies the user asked to keep loaded, whatever their ping, beside the fastest.
   List<String> get keepTopPinned => userOverride?.keepTopPinned ?? const [];
 
+  /// The protocols of the proxies that run, and only them; none for any.
+  List<String> get keepTopProtocols => userOverride?.keepTopProtocols ?? const [];
+
+  /// The transports of the proxies that run, and only them; none for any.
+  List<String> get keepTopTransports => userOverride?.keepTopTransports ?? const [];
+
+  /// Whether only proxies of some protocols or transports run.
+  bool get keepsKinds => keepTopProtocols.isNotEmpty || keepTopTransports.isNotEmpty;
+
   /// Whether the proxy list offers keep top for its [total] proxies: a big profile, or one whose
   /// keep top was chosen, by the user or the subscription, even "all", so it can be changed back.
   bool offersKeepTop(int total) =>
-      total > bigProfileProxies || userOverride?.keepTop != null || keepTags.isNotEmpty || keepTopHeader != null;
+      total > bigProfileProxies ||
+      userOverride?.keepTop != null ||
+      keepTags.isNotEmpty ||
+      keepsKinds ||
+      keepTopHeader != null;
 
   /// Keep top leaves some of the profile's proxies at rest: a count, the answering ones, or the
   /// ones of some countries.
@@ -200,6 +278,21 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
           : (rank(a.$1) != rank(b.$1) ? rank(a.$1).compareTo(rank(b.$1)) : a.$1.compareTo(b.$1)),
     );
   }
+
+  /// Saves the [protocols] and [transports] of [profile]'s proxies that run, and only them (any
+  /// when empty), and applies them at once when the profile is connected.
+  Future<void> setKinds(ProfileEntity profile, {required List<String> protocols, required List<String> transports}) =>
+      _save(
+        profile,
+        (profile.userOverride ?? const UserOverride()).copyWith(
+          keepTopProtocols: protocols,
+          keepTopTransports: transports,
+        ),
+      );
+
+  /// The protocols and transports of [profile]'s proxies, with how many each has.
+  Future<ProxyKinds> kinds(ProfileEntity profile) async =>
+      kindsOf(await readProfileProxies(ref.read(profilePathResolverProvider).file(profile.id)));
 
   /// Keeps the proxy [tag] of [profile] loaded whatever its ping ([keep]), or leaves it to keep
   /// top again, and applies it at once when the profile is connected: the core takes it without

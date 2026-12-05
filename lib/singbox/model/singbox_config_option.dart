@@ -68,6 +68,11 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     /// The countries keep top keeps proxies of (`keep-top-countries`); empty for any.
     @Default(<String>[]) List<String> keepTopCountries,
 
+    /// The protocols and transports of the proxies that run (`keep-top-protocols`,
+    /// `keep-top-transports`); empty for any.
+    @Default(<String>[]) List<String> keepTopProtocols,
+    @Default(<String>[]) List<String> keepTopTransports,
+
     /// The profile's proxies keep top keeps loaded whatever their ping (`keep-top-pinned`).
     @Default(<String>[]) List<String> keepTopPinned,
 

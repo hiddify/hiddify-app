@@ -120,6 +120,44 @@ void main() {
     expect(_override(headers: {'keep-top-pinned': 'a'}).containsKey('keep-top-pinned'), isFalse);
   });
 
+  test("the core gets the protocols and transports the user chose, never a subscription's", () {
+    final override = _override(
+      userOverride: const UserOverride(keepTopProtocols: ['vless'], keepTopTransports: ['xhttp', 'grpc']),
+    );
+    expect(override['keep-top-protocols'], ['vless']);
+    expect(override['keep-top-transports'], ['xhttp', 'grpc']);
+    expect(_override(userOverride: const UserOverride(keepTop: 5)).containsKey('keep-top-protocols'), isFalse);
+    expect(_override(userOverride: const UserOverride(keepTop: 5)).containsKey('keep-top-transports'), isFalse);
+    final sub = _override(headers: {'keep-top-protocols': 'vless', 'keep-top-transports': 'ws'});
+    expect(sub.containsKey('keep-top-protocols') || sub.containsKey('keep-top-transports'), isFalse);
+  });
+
+  test('a proxy has the transport the core names it by, and keeps the kinds it filters on', () {
+    const config = """
+{"outbounds":[
+      {"type":"vless","tag":"tcp"},
+      {"type":"vless","tag":"raw","transport":{"type":"raw"}},
+      {"type":"vless","tag":"xhttp","transport":{"type":"xhttp"}},
+      {"type":"vmess","tag":"grpc","transport":{"type":"grpc"}},
+      {"type":"trojan","tag":"kcp","transport":{"type":"kcp"}},
+      {"type":"hysteria2","tag":"hy2"},
+      {"type":"direct","tag":"direct"}
+    ],"endpoints":[{"type":"warp","tag":"warp"}]}""";
+    final proxies = profileProxies(config);
+    expect(
+      {for (final p in proxies) p.tag: p.transport},
+      {'tcp': 'tcp', 'raw': 'tcp', 'xhttp': 'xhttp', 'grpc': 'grpc', 'kcp': 'mkcp', 'hy2': null, 'warp': null},
+    );
+    expect(kindsOf(proxies).protocols.first, ('vless', 3));
+    expect(kindsOf(proxies).transports.first, ('tcp', 2));
+    expect(transportName('grpc'), 'gRPC');
+    expect(countOfKinds(proxies, const [], const []), 7);
+    expect(countOfKinds(proxies, const ['vless'], const []), 3);
+    expect(countOfKinds(proxies, const [], const ['tcp', 'grpc']), 3);
+    expect(countOfKinds(proxies, const ['vless'], const ['grpc']), 7, reason: 'none of them: all run');
+    expect(countOfKinds(proxies, const ['Hysteria2', 'warp'], const []), 2);
+  });
+
   test('a proxy keep top left at rest shows as resting, not as waiting for a ping', () {
     expect(OutboundInfo(tag: 'a').rowState, ProxyRowState.untested);
     expect(OutboundInfo(tag: 'a', resting: true).rowState, ProxyRowState.resting);
@@ -308,6 +346,43 @@ void main() {
     expect(fasterOutsideRegions([proxy('de1', country: 'DE'), ...proxies.skip(2)], ['de']), 0);
   });
 
+  testWidgets('with protocols and transports kept, the footer counts only the proxies of them', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          translationsProvider.overrideWith((ref) => AppLocale.en.buildSync()),
+          activeProfileProvider.overrideWith(
+            () => _Profile(
+              _profile(
+                userOverride: const UserOverride(
+                  keepTop: -1,
+                  keepTopProtocols: ['vless'],
+                  keepTopTransports: ['xhttp'],
+                ),
+              ),
+            ),
+          ),
+          profileProxyListProvider('id').overrideWith(
+            (ref) => Future.value([
+              (tag: 'a', type: 'vless', transport: 'xhttp'),
+              (tag: 'b', type: 'vless', transport: 'xhttp'),
+              (tag: 'c', type: 'vless', transport: 'tcp'),
+              (tag: 'd', type: 'hysteria2', transport: null),
+            ]),
+          ),
+          proxiesOverviewNotifierProvider.overrideWith(_Proxies.new),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: SingleChildScrollView(child: KeepTopFooter(listed: 2, picking: false))),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('VLESS · XHTTP'), findsOneWidget);
+    expect(find.text('/ 2'), findsNothing, reason: 'the 2 of those kinds all run: none rests');
+    expect(find.text('2'), findsOneWidget, reason: 'of the 4, the 2 VLESS XHTTP ones run');
+  });
+
   testWidgets('"test again" tests every proxy, the ones at rest too, and waits for their results', (tester) async {
     final proxies = _Proxies();
     final items = [
@@ -320,7 +395,11 @@ void main() {
       overrides: [
         translationsProvider.overrideWith((ref) => AppLocale.en.buildSync()),
         activeProfileProvider.overrideWith(() => _Profile(_profile(keepTop: 1))),
-        profileProxyCountProvider('id').overrideWith((ref) => Future.value(3)),
+        profileProxyListProvider('id').overrideWith(
+          (ref) => Future.value([
+            for (final tag in ['a', 'b', 'c']) (tag: tag, type: 'socks', transport: null),
+          ]),
+        ),
         proxiesOverviewNotifierProvider.overrideWith(() => proxies),
       ],
       child: MaterialApp(

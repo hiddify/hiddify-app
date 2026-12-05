@@ -27,7 +27,7 @@ enum _Sort { profile, ping, download, upload }
 enum _Status { answering, paused }
 
 /// The quick filters that narrow the list; each kind of filter counts with the others in place.
-enum _Facet { status, protocol, country }
+enum _Facet { status, protocol, transport, country }
 
 /// How many proxies the picker's speed test has the core test at a time, how long it waits for
 /// the core to say it tests one, and for the test to end.
@@ -115,12 +115,20 @@ class KeepTagsDialog extends HookConsumerWidget {
 
     final tags = useMemoized(() => [for (final p in proxies) p.tag], [proxies]);
     final protocols = useMemoized(() => {for (final p in proxies) p.tag: protocolName(p.type)}, [proxies]);
+    final transports = useMemoized(
+      () => {
+        for (final p in proxies)
+          if (p.transport case final transport?) p.tag: transportName(transport),
+      },
+      [proxies],
+    );
 
     final selected = useState<Set<String>>({...profile.keepTags.where(tags.contains)});
     final query = useState('');
     final sort = useState(_Sort.profile);
     final countryFilter = useState(<String>{});
     final protocolFilter = useState(<String>{});
+    final transportFilter = useState(<String>{});
     // the proxies that answer first: those are the ones worth choosing
     final statusFilter = useState(<_Status>{_Status.answering});
     final woke = useState(false);
@@ -221,6 +229,11 @@ class KeepTagsDialog extends HookConsumerWidget {
           !protocolFilter.value.contains(protocols[tag])) {
         return false;
       }
+      if (skip != _Facet.transport &&
+          transportFilter.value.isNotEmpty &&
+          !transportFilter.value.contains(transports[tag])) {
+        return false;
+      }
       if (skip != _Facet.status &&
           statusFilter.value.isNotEmpty &&
           !statusFilter.value.any((status) => hasStatus(tag, status))) {
@@ -266,6 +279,10 @@ class KeepTagsDialog extends HookConsumerWidget {
       for (final tag in tags)
         if (passes(tag, skip: _Facet.protocol)) protocols[tag]!,
     ], keep: protocolFilter.value);
+    final transportCounts = _counts([
+      for (final tag in tags)
+        if (passes(tag, skip: _Facet.transport) && transports[tag] != null) transports[tag]!,
+    ], keep: transportFilter.value);
     final countryCounts = _counts([
       for (final tag in tags)
         if (passes(tag, skip: _Facet.country)) countryEntry(tag),
@@ -502,6 +519,15 @@ class KeepTagsDialog extends HookConsumerWidget {
                       options: [for (final (protocol, count) in protocolCounts) (protocol, protocol, count)],
                       selected: protocolFilter.value,
                       onChanged: (value) => protocolFilter.value = value,
+                    ),
+                  if (transportCounts.isNotEmpty)
+                    _FacetButton(
+                      label: text.transport,
+                      any: text.anyTransport,
+                      icon: Icons.swap_horiz_rounded,
+                      options: [for (final (transport, count) in transportCounts) (transport, transport, count)],
+                      selected: transportFilter.value,
+                      onChanged: (value) => transportFilter.value = value,
                     ),
                   if (countryCounts.isNotEmpty)
                     _FacetButton(

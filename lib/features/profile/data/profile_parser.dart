@@ -71,6 +71,8 @@ class ProfileParser with InfraLogger {
     'keep-top',
     'keep-top-quick',
     'keep-top-countries',
+    'keep-top-protocols',
+    'keep-top-transports',
     'keep-top-pinned',
     'keep-tags',
     'block-quic',
@@ -689,6 +691,8 @@ class ProfileParser with InfraLogger {
     // the user's choices only, never a subscription's
     headers.remove('keep-top-quick');
     headers.remove('keep-top-countries');
+    headers.remove('keep-top-protocols');
+    headers.remove('keep-top-transports');
     headers.remove('keep-top-pinned');
 
     // extra-security: exactly one documented mode. The app's own setting takes
@@ -724,6 +728,13 @@ class ProfileParser with InfraLogger {
     // keep-top-countries: only proxies of these countries are kept
     if (userOverride?.keepTopCountries case final countries? when countries.isNotEmpty) {
       headers['keep-top-countries'] = countries;
+    }
+    // keep-top-protocols, keep-top-transports: only proxies of these protocols and transports run
+    if (userOverride?.keepTopProtocols case final protocols? when protocols.isNotEmpty) {
+      headers['keep-top-protocols'] = protocols;
+    }
+    if (userOverride?.keepTopTransports case final transports? when transports.isNotEmpty) {
+      headers['keep-top-transports'] = transports;
     }
     // keep-top-pinned: the proxies the user keeps loaded, beside the fastest
     if (userOverride?.keepTopPinned case final pinned? when pinned.isNotEmpty) {
