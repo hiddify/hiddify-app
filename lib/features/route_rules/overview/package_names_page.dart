@@ -1,5 +1,4 @@
 import 'package:dartx/dartx.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -10,6 +9,7 @@ import 'package:hiddify/features/route_rules/notifier/rule_notifier.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:installed_apps/installed_apps.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Picks the apps of a route rule. Apps that App-based routing keeps out of the VPN never reach the rules:
 /// they can still be picked, but carry a mark, and a picked one says the rule won't apply to it.

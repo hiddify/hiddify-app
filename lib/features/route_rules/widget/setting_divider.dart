@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SettingDivider extends ConsumerWidget {
   const SettingDivider({super.key, this.title});

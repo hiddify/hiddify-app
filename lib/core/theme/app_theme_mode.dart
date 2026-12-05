@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum AppThemeMode {
   system,

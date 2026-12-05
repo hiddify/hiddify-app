@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/widget/adaptive_menu.dart';
@@ -7,6 +6,7 @@ import 'package:hiddify/features/chain/overview/chain_mode_icon.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ChainModeMenu extends HookConsumerWidget {
   const ChainModeMenu(this.builder, {super.key, this.child, required this.type, required this.showConfiguration});

@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/features/profile/details/json_editor.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('JSON digits keep their code font in the tree and text editors', (tester) async {

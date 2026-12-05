@@ -1,6 +1,6 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
 
 /// Flutter ships the texts of its own widgets (dialog buttons, date pickers, copy and paste, ...) for
 /// a fixed list of languages. The app has languages outside it, such as Turkmen, and for those the
