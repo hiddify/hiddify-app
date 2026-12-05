@@ -575,7 +575,6 @@
               "other": "$n ajoutées"
             },
             "title": "Partagez vos modifications",
-            "where": "Ouvre un ticket public sur GitHub, déjà rempli avec les noms de ces applications. Pour les partager, soumettez-le. Un compte GitHub est nécessaire.",
             "action": "Continuer sur GitHub"
           },
           "options": {

@@ -575,7 +575,6 @@
               "other": "$n ditambahkan"
             },
             "title": "Bagikan perubahan Anda",
-            "where": "Membuka issue publik di GitHub yang sudah berisi nama aplikasi ini. Untuk membagikannya, kirim issue itu di sana. Anda memerlukan akun GitHub.",
             "action": "Lanjutkan di GitHub"
           },
           "options": {

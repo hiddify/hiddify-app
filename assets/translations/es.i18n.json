@@ -575,7 +575,6 @@
               "other": "$n añadidas"
             },
             "title": "Comparte tus cambios",
-            "where": "Abre una incidencia pública en GitHub, ya rellenada con los nombres de estas aplicaciones. Para compartirlos, envíala allí. Necesitas una cuenta de GitHub.",
             "action": "Continuar en GitHub"
           },
           "options": {

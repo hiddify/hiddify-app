@@ -575,7 +575,6 @@
               "other": "$n adicionados"
             },
             "title": "Compartilhe suas alterações",
-            "where": "Abre uma issue pública no GitHub, já preenchida com os nomes destes aplicativos. Para compartilhá-los, envie-a por lá. Você precisa de uma conta do GitHub.",
             "action": "Continuar no GitHub"
           },
           "options": {

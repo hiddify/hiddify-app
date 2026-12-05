@@ -742,7 +742,11 @@
               "other": "$n added"
             },
             "title": "Share your changes",
-            "where": "Opens a public issue on GitHub, already filled in with these app names. To share them, submit it there. You need a GitHub account.",
+            "bot": {
+              "where": "Sends these app names as one file to our Telegram bot, $bot. No GitHub account needed. Open the bot first, then send the file and pick the bot in Telegram.",
+              "open": "Open the bot",
+              "send": "Send the file"
+            },
             "action": "Continue on GitHub"
           },
           "options": {

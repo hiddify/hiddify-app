@@ -601,7 +601,6 @@
               "other": "已新增 $n 個"
             },
             "title": "分享您的變更",
-            "where": "將在 GitHub 開啟一個已填好這些應用程式名稱的公開 issue。送出後即可分享。需要 GitHub 帳號。",
             "action": "在 GitHub 繼續"
           },
           "options": {

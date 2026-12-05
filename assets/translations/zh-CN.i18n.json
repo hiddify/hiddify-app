@@ -601,7 +601,6 @@
               "other": "已添加 $n 个"
             },
             "title": "分享您的更改",
-            "where": "将在 GitHub 上打开一个已填好这些应用名称的公开 issue。提交后即可分享。需要 GitHub 账号。",
             "action": "在 GitHub 上继续"
           },
           "options": {

@@ -575,7 +575,6 @@
               "other": "$n eklendi"
             },
             "title": "Değişikliklerinizi paylaşın",
-            "where": "GitHub'da bu uygulama adlarıyla önceden doldurulmuş herkese açık bir issue açar. Paylaşmak için orada gönderin. Bir GitHub hesabı gerekir.",
             "action": "GitHub'da devam et"
           },
           "options": {

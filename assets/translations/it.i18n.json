@@ -575,7 +575,6 @@
               "other": "$n aggiunte"
             },
             "title": "Condividi le tue modifiche",
-            "where": "Apre una segnalazione pubblica su GitHub, già compilata con i nomi di queste app. Per condividerli, invia la segnalazione da lì. Serve un account GitHub.",
             "action": "Continua su GitHub"
           },
           "options": {

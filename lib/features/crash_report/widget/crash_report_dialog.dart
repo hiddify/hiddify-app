@@ -169,7 +169,7 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
     final crash = widget.crashName != null;
     final info = await infoFuture;
     return telegramReportLinkFor(
-      crash: crash,
+      type: crash ? TelegramReportType.crash : TelegramReportType.bug,
       build: info.buildNumber,
       language: language,
       tv: await tvFuture,

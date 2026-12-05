@@ -575,7 +575,6 @@
               "other": "$n개 추가됨"
             },
             "title": "변경 사항 공유",
-            "where": "이 앱 이름들이 미리 채워진 공개 이슈를 GitHub에 엽니다. 공유하려면 거기서 제출하세요. GitHub 계정이 필요합니다.",
             "action": "GitHub에서 계속"
           },
           "options": {

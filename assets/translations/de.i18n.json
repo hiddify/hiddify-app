@@ -575,7 +575,6 @@
               "other": "$n hinzugefügt"
             },
             "title": "Änderungen teilen",
-            "where": "Öffnet ein öffentliches Issue auf GitHub, bereits mit diesen App-Namen ausgefüllt. Um sie zu teilen, senden Sie es dort ab. Dafür brauchen Sie ein GitHub-Konto.",
             "action": "Weiter zu GitHub"
           },
           "options": {

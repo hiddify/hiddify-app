@@ -19,7 +19,8 @@ const _maxPayload = 64;
 /// - `ov`: the OS or distro version, short (`14`, `11`, `24.04`)
 /// - `v`: the build number, the part after `+` in pubspec's version
 /// - `pm`: how the app was installed ([_packageMode])
-/// - `t`: `c` crash, `b` bug
+/// - `t`: `c` crash, `b` bug, `a` an app list for app-based routing, sent next as a file
+///   ([TelegramReportType])
 /// - `l`: the app's language; `a`: the CPU architecture
 ///
 /// What does not fit Telegram's 64 characters is left out: `a`, then `l`, then `ov` is shortened.
@@ -64,29 +65,42 @@ Uri telegramReportLink({
   return Uri.https('t.me', '/${Constants.bugReportTelegramBot}', {'start': payload});
 }
 
-/// The link for this device: [crash] after a crash, else a bug; [build] is the app's build
-/// number, [language] its UI language, [release] what it was built as.
+/// What the user opens the bot for, as its `t` code.
+enum TelegramReportType {
+  crash('c'),
+  bug('b'),
+
+  /// The apps added to or removed from a region's app-based routing list: the app shares them
+  /// next as a `hiddify-apps-*.json` file (app_list_contribution.dart).
+  apps('a');
+
+  const TelegramReportType(this.code);
+  final String code;
+}
+
+/// The link for this device, opened for [type]; [build] is the app's build number, [language]
+/// its UI language, [release] what it was built as.
 Future<Uri> telegramReportLinkFor({
-  required bool crash,
+  required TelegramReportType type,
   required String build,
   required String language,
   required bool tv,
   required Release release,
 }) async {
-  final (os, ov) = await _system(tv: tv);
+  final (os, ov) = await reportSystem(tv: tv);
   return telegramReportLink(
     os: os,
     ov: ov,
     v: build,
     pm: await _packageMode(release),
-    t: crash ? 'c' : 'b',
+    t: type.code,
     l: language,
     a: _arch(),
   );
 }
 
 /// The `os` code and its version: the release a person knows, not the build string.
-Future<(String, String)> _system({required bool tv}) async {
+Future<(String, String)> reportSystem({required bool tv}) async {
   final full = Platform.operatingSystemVersion;
   String number() => RegExp(r'\d+(\.\d+){0,2}').firstMatch(full)?.group(0) ?? '';
   if (Platform.isAndroid) {

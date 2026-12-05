@@ -575,7 +575,6 @@
               "other": "$n toegevoegd"
             },
             "title": "Deel je wijzigingen",
-            "where": "Opent een openbaar issue op GitHub, al ingevuld met deze app-namen. Verstuur het daar om ze te delen. Je hebt een GitHub-account nodig.",
             "action": "Doorgaan op GitHub"
           },
           "options": {
