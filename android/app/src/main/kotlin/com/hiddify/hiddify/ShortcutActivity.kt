@@ -52,12 +52,15 @@ class ShortcutActivity : Activity(), ServiceConnection.Callback {
                         .build()
                 )
             )
+            // No moveTaskToBack here: the launcher starts this activity for result into its own
+            // task (Launcher3's ProxyActivityStarter), and moving that task back destroys the
+            // activity waiting for the shortcut before the result reaches it.
             finish()
-        } else {
-            connection.connect()
-            if (Build.VERSION.SDK_INT >= 25) {
-                getSystemService<ShortcutManager>()?.reportShortcutUsed("toggle")
-            }
+            return
+        }
+        connection.connect()
+        if (Build.VERSION.SDK_INT >= 25) {
+            getSystemService<ShortcutManager>()?.reportShortcutUsed("toggle")
         }
         moveTaskToBack(true)
     }
