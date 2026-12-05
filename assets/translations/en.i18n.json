@@ -1215,6 +1215,15 @@
         "dnsSettings": "DNS settings",
         "routingSettings": "Routing settings"
       },
+      "services": {
+        "title": "Services",
+        "idle": "Whether ChatGPT, Netflix and other services work through this connection",
+        "about": "Asks each service through the proxy in use, as a browser would, whether it works there and in which country it places you. It runs only when you start it.",
+        "start": "Check services",
+        "running": "${done} of ${total} answered",
+        "summary": "${available} of ${total} work",
+        "tapHint": "Tap a service to see how it was checked."
+      },
       "copied": "Copied",
       "privacy": "The test asks bash.ws, ip.sb and the STUN servers of Google and Cloudflare. Nothing goes to Hiddify."
     },

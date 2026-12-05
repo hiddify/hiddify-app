@@ -20,7 +20,10 @@ import 'package:hiddify/features/leak_test/notifier/leak_test_notifier.dart';
 import 'package:hiddify/features/leak_test/widget/leak_shield.dart';
 import 'package:hiddify/features/proxy/active/ip_widget.dart';
 import 'package:hiddify/features/proxy/keep_top/country_names.dart';
+import 'package:hiddify/features/proxy/service_check/service_check_dialog.dart';
+import 'package:hiddify/features/proxy/service_check/service_check_view.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/uri_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -93,6 +96,7 @@ class LeakTestPage extends HookConsumerWidget {
                   _IdentityCard(report: report, verdict: state.verdict),
                   _DnsCard(report: report),
                   _WebRtcCard(report: report),
+                  const _ServicesCard(),
                   const _BrowserCard(),
                 ], animate: animate),
                 const Gap(20),
@@ -973,6 +977,90 @@ class _WebRtcCard extends ConsumerWidget {
           _AddressTile(label: 'IPv4', geo: result.v4?.geo, kind: result.v4?.kind, missing: w.noAnswer),
           _AddressTile(label: 'IPv6', geo: result.v6?.geo, kind: result.v6?.kind, missing: w.noAnswer),
         ],
+      ],
+    );
+  }
+}
+
+/// Whether ChatGPT, Netflix and the like work through the proxy in use, and where they place it: an
+/// offer until the user starts it, as the core asks every service through that proxy.
+class _ServicesCard extends HookConsumerWidget {
+  const _ServicesCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final sv = t.pages.leakTest.services;
+    final started = useState(false);
+    const icon = Icons.fact_check_outlined;
+    if (!started.value) {
+      return _CheckCard(
+        icon: icon,
+        title: sv.title,
+        verdict: LeakVerdict.safe,
+        neutral: true,
+        summary: sv.idle,
+        about: sv.about,
+        children: [
+          const Gap(10),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              const ServiceRequestButton(),
+              FilledButton.tonalIcon(
+                onPressed: () => started.value = true,
+                icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                label: Text(sv.start),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    // the proxy in use
+    final check = ref.watch(serviceCheckProvider(''));
+    final report = check.value;
+    final running = check.isLoading || (report != null && !report.done);
+    final results = report?.results ?? <ServiceCheckResult>[];
+    final answered = results.where((r) => r.status != ServiceStatus.SERVICE_STATUS_CHECKING).length;
+    final available = results.where((r) => r.status == ServiceStatus.SERVICE_STATUS_AVAILABLE).length;
+    final summary = switch (report) {
+      null when check.hasError => t.dialogs.serviceCheck.failed(error: '${check.error}'),
+      null => t.dialogs.serviceCheck.status.checking,
+      _ when running => sv.running(done: answered, total: results.length),
+      _ => [
+        sv.summary(available: available, total: results.length),
+        if (report.ip.isNotEmpty) t.dialogs.serviceCheck.seenAs(ip: report.ip),
+      ].join(' · '),
+    };
+    return _CheckCard(
+      icon: icon,
+      title: sv.title,
+      // advice, not a pass or a fail: the rows show their own progress, and the card stays open
+      verdict: LeakVerdict.safe,
+      neutral: true,
+      summary: summary,
+      about: sv.tapHint,
+      children: [
+        const Gap(8),
+        ServiceCheckBody(check: check, scrolls: false),
+        const Gap(8),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            const ServiceRequestButton(),
+            OutlinedButton.icon(
+              onPressed: running ? null : () => ref.invalidate(serviceCheckProvider('')),
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(t.dialogs.serviceCheck.checkAgain),
+            ),
+          ],
+        ),
       ],
     );
   }
