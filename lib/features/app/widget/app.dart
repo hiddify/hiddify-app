@@ -29,6 +29,7 @@ import 'package:hiddify/features/crash_report/notifier/trace_session_notifier.da
 import 'package:hiddify/features/home_widget/home_widget_sync.dart';
 import 'package:hiddify/features/kill_switch/data/kill_switch_firewall.dart';
 import 'package:hiddify/features/profile/notifier/profiles_update_notifier.dart';
+import 'package:hiddify/features/profile/overview/profiles_update_dialog.dart';
 import 'package:hiddify/features/shortcut/shortcut_wrapper.dart';
 import 'package:hiddify/features/system_tray/notifier/system_tray_notifier.dart';
 import 'package:hiddify/features/window/widget/window_wrapper.dart';
@@ -190,14 +191,21 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
                     // once those packages move to material_ui.
                     // ignore: deprecated_member_use
                     final page = MaterialUiCompatibilityBridge(delegates: const [], child: child ?? const SizedBox());
-                    final content = SnackBarHost(
-                      child: upgrader == null
-                          ? page
-                          : UpgradeAlert(
-                              upgrader: upgrader,
-                              navigatorKey: router.routerDelegate.navigatorKey,
-                              child: page,
-                            ),
+                    final content = Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        SnackBarHost(
+                          child: upgrader == null
+                              ? page
+                              : UpgradeAlert(
+                                  upgrader: upgrader,
+                                  navigatorKey: router.routerDelegate.navigatorKey,
+                                  child: page,
+                                ),
+                        ),
+                        // a manual "update all" sent to the background, above every page
+                        const ProfilesUpdatePill(),
+                      ],
                     );
                     if (kDebugMode && _debugAccessibility) {
                       return AccessibilityTools(checkFontOverflows: true, child: content);

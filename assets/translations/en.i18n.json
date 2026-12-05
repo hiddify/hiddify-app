@@ -358,6 +358,58 @@
           "updateFailing": "Updates keep failing",
           "updateFailingSince": "Updates failing since ${date}"
         }
+      },
+      "updateAll": {
+        "title": "Updating subscriptions",
+        "doneTitle": "Update finished",
+        "preparing": "Getting ready…",
+        "progress": "${done} of ${total}",
+        "background": "Continue in background",
+        "pill": "Updating ${done}/${total}",
+        "pillDone": "Update finished",
+        "waiting": "Waiting",
+        "updating": "Updating…",
+        "updated": "Updated",
+        "local(plural, param=count)": {
+          "one": "$count profile from a file has no link to update from",
+          "other": "$count profiles from files have no link to update from"
+        },
+        "stat": {
+          "updated": "Updated",
+          "files": "Files",
+          "failed": "Failed"
+        },
+        "allGood": "Every subscription is up to date",
+        "none": "There are no subscriptions to update",
+        "stale": {
+          "title": "Failing for over 3 days",
+          "hint": "These subscriptions have not updated for more than 3 days. Delete them?",
+          "since": "Failing since ${date}",
+          "delete(plural, param=count)": {
+            "one": "Delete $count",
+            "other": "Delete $count"
+          }
+        }
+      }
+    },
+    "profileDetails": {
+      "title": "Profile",
+      "lastUpdate": "Last update",
+      "form": {
+        "nameHint": "Profile name",
+        "emptyName": "Name is required",
+        "invalidUrl": "Invalid URL",
+        "urlHint": "Full configuration URL",
+        "disableAutoUpdate": "Turn off auto update",
+        "autoUpdateInterval": "Auto update interval",
+        "loading": "Adding profile…",
+        "retrying": "Attempt ${failed} didn’t work: ${reason}",
+        "retryingNext": "Trying again (${next} of ${of})…",
+        "adminPreference": "Administrator permission",
+        "adminPreferenceAskEachTime": "Ask each time",
+        "adminPreferencePreferAdmin": "Always use administrator permission",
+        "adminPreferencePreferNoAdmin": "Always continue without administrator permission",
+        "adminPreferenceReset": "Ask each time about administrator permission"
       }
     },
     "profileDetails": {

@@ -358,6 +358,58 @@
           "updateFailing": "به‌روزرسانی مدام ناموفق است",
           "updateFailingSince": "به‌روزرسانی از ${date} ناموفق است"
         }
+      },
+      "updateAll": {
+        "title": "در حال به‌روزرسانی اشتراک‌ها",
+        "doneTitle": "به‌روزرسانی تمام شد",
+        "preparing": "در حال آماده‌سازی…",
+        "progress": "${done} از ${total}",
+        "background": "ادامه در پس‌زمینه",
+        "pill": "به‌روزرسانی ${done}/${total}",
+        "pillDone": "به‌روزرسانی تمام شد",
+        "waiting": "در صف",
+        "updating": "در حال به‌روزرسانی…",
+        "updated": "به‌روز شد",
+        "local(plural, param=count)": {
+          "one": "$count پروفایل از فایل است و لینکی برای به‌روزرسانی ندارد",
+          "other": "$count پروفایل از فایل هستند و لینکی برای به‌روزرسانی ندارند"
+        },
+        "stat": {
+          "updated": "به‌روز شد",
+          "files": "فایل",
+          "failed": "خطا"
+        },
+        "allGood": "همهٔ اشتراک‌ها به‌روز هستند",
+        "none": "اشتراکی برای به‌روزرسانی نیست",
+        "stale": {
+          "title": "بیش از ۳ روز با خطا",
+          "hint": "این اشتراک‌ها بیش از ۳ روز است که به‌روز نشده‌اند. حذفشان کنیم؟",
+          "since": "خطا از ${date}",
+          "delete(plural, param=count)": {
+            "one": "حذف $count",
+            "other": "حذف $count"
+          }
+        }
+      }
+    },
+    "profileDetails": {
+      "title": "پروفایل",
+      "lastUpdate": "آخرین به‌روزرسانی",
+      "form": {
+        "nameHint": "نام پروفایل",
+        "emptyName": "نام الزامی است",
+        "invalidUrl": "URL نامعتبر است",
+        "urlHint": "URL کامل پیکربندی",
+        "disableAutoUpdate": "غیرفعال کردن به‌روزرسانی خودکار",
+        "autoUpdateInterval": "فاصله زمانی به‌روزرسانی خودکار",
+        "loading": "در حال افزودن پروفایل…",
+        "retrying": "تلاش ${failed} موفق نبود: ${reason}",
+        "retryingNext": "تلاش دوباره (${next} از ${of})…",
+        "adminPreference": "مجوز ادمین",
+        "adminPreferenceAskEachTime": "هر بار بپرس",
+        "adminPreferencePreferAdmin": "همیشه از ادمین استفاده کن",
+        "adminPreferencePreferNoAdmin": "همیشه بدون ادمین ادامه بده",
+        "adminPreferenceReset": "هر بار درباره مجوز ادمین بپرس"
       }
     },
     "profileDetails": {

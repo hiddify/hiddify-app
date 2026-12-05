@@ -3,8 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/failures.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
-import 'package:hiddify/features/profile/notifier/profiles_update_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
+import 'package:hiddify/features/profile/overview/profiles_update_dialog.dart';
 import 'package:hiddify/features/profile/widget/profile_tile.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -66,7 +66,7 @@ class ProfilesModal extends HookConsumerWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                           icon: const Icon(Icons.sync_rounded),
-                          onPressed: () => ref.read(foregroundProfilesUpdateNotifierProvider.notifier).trigger(),
+                          onPressed: () => startProfilesUpdate(ref),
                         ),
                       ],
                     ),
