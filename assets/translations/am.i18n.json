@@ -426,7 +426,6 @@
         },
         "enableAnalytics": "ትንታኔን አብራ",
         "enableAnalyticsMsg": "መተግበሪያውን ለማሻሻል እንዲረዳ ትንታኔና የብልሽት ሪፖርቶችን ከመሣሪያዎ ይላኩ",
-        "autoIpCheck": "የግንኙነት IP በራስ-ሰር ፈትሽ",
         "reduceAnimations": "እንቅስቃሴዎችን ቀንስ",
         "reduceAnimationsMsg": "ባትሪ ለመቆጠብ ሲገናኙ በመገናኛ አዝራሩ ዙሪያ ያለውን ብርሃን ዝም ያድርጉ",
         "dynamicNotification": "ፍጥነትን በማሳወቂያ አሳይ",
@@ -440,7 +439,6 @@
         "memoryLimit": "የማህደረ ትውስታ ገደብ",
         "memoryLimitMsg": "የማህደረ ትውስታ እጥረት ስህተቶች ወይም ተደጋጋሚ የመተግበሪያ ብልሽቶች ካጋጠሙዎት ያብሩት",
         "connectionTestUrl": "የግንኙነት መሞከሪያ URL",
-        "urlTestInterval": "የURL ሙከራ ክፍተት",
         "clashApiPort": "የClash API ወደብ",
         "useSystemTlsEngine": "ሲገኝ የሲስተሙን TLS ተጠቀም",
         "useSystemTlsEngineMsg": "የTLS አሻራ የሌላቸው ግንኙነቶች በዚህ መሣሪያ ላይ ፍተሻ ካለፈ የmacOS፣ iOS ወይም Windows TLS ይጠቀማሉ፤ ካልሆነ እንደ Chrome ይመስላሉ።",
@@ -576,7 +574,6 @@
               "other": "$n ተጨምረዋል"
             },
             "title": "ለውጦችዎን ያጋሩ",
-            "where": "በእነዚህ የመተግበሪያ ስሞች አስቀድሞ የተሞላ ይፋዊ ጉዳይ በGitHub ላይ ይከፍታል። ለማጋራት እዚያ ያስገቡት። የGitHub መለያ ያስፈልግዎታል።",
             "action": "በGitHub ላይ ቀጥል"
           },
           "options": {
@@ -625,24 +622,6 @@
           "tr": "ቱርኪዬ (tr)",
           "br": "ብራዚል (br)",
           "other": "ሌላ"
-        },
-        "balancerStrategy": {
-          "title": "የሚዛን አስተካካይ ስልት",
-          "roundRobin": "ተራ በተራ",
-          "consistentHash": "ወጥ ሃሽ",
-          "stickySession": "ተጣባቂ ክፍለ ጊዜ",
-          "roundRobinDescription": "እያንዳንዱ ግንኙነት ቀጣዩን አገልጋይ ይጠቀማል፣ ስለዚህ ድር ጣቢያዎች IPዎ ሲቀየር ሊያዩ ይችላሉ",
-          "consistentHashDescription": "እያንዳንዱ ድር ጣቢያ ሁልጊዜ ተመሳሳዩን አገልጋይ ይጠቀማል",
-          "stickySessionDescription": "እያንዳንዱ ድር ጣቢያ እስኪገናኙ ድረስ በዘፈቀደ የተመረጠ አገልጋይ ይዞ ይቆያል"
-        },
-        "defaultProxy": {
-          "title": "ነባሪ ፕሮክሲ",
-          "lowest": "ዝቅተኛ ፒንግ",
-          "balance": "ማመጣጠን",
-          "first": "የመጀመሪያው ፕሮክሲ",
-          "lowestDescription": "ፕሮክሲ እስኪመርጡ ድረስ ፈጣኑ ይጠቀማል",
-          "balanceDescription": "ፕሮክሲ እስኪመርጡ ድረስ ግንኙነቶች በሁሉም ላይ ይከፋፈላሉ",
-          "firstDescription": "ፕሮክሲ እስኪመርጡ ድረስ የመገለጫው የመጀመሪያ ፕሮክሲ ይጠቀማል"
         },
         "resolveDestination": "መድረሻን ፍታ",
         "ipv6Route": "IPv6",
@@ -763,6 +742,7 @@
         },
         "title": "ሰንሰለት",
         "subtitle": "ተጨማሪ ደህንነትና መክፈቻ",
+        "needProfile": "ሰንሰለትን ለመጠቀም መጀመሪያ መገለጫ ያክሉ",
         "finalIp": "የመጨረሻ IP",
         "levels": {
           "app": {

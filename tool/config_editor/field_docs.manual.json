@@ -1,0 +1,365 @@
+{
+ "_comment": "Hand-written English labels and descriptions, merged over the ones generated from the sing-box docs (this file wins per attribute). Keys: `<type>.<path>` for one protocol, `*.<path>` for every protocol; `transport[ws]` names a transport variant. Run `make config-editor-assets` after editing.",
+ "fields": {
+  "*.detour": {
+   "description": "The name of another proxy to reach this server through, to chain two proxies. Leave it empty to connect directly.",
+   "label": "Connect through"
+  },
+  "*.domain_resolver": {
+   "description": "The DNS server that resolves the server's domain, by its tag, or an object with `server` and `strategy`. Leave it empty to use the default.",
+   "label": "Domain resolver"
+  },
+  "*.domain_resolver.server": {
+   "description": "The tag of the DNS server that resolves the server's domain.",
+   "label": "DNS server"
+  },
+  "*.domain_resolver.strategy": {
+   "description": "Which addresses to use for the server's domain: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only` or `ipv6_only`.",
+   "label": "IP version"
+  },
+  "*.finalmask": {
+   "description": "Xray's finalmask: extra layers that change how the connection looks on the wire, such as fragments, noise packets or fake headers.",
+   "label": "Final mask"
+  },
+  "*.finalmask.tcp.settings": {
+   "description": "The mask's settings, exactly as in Xray.",
+   "label": "Settings"
+  },
+  "*.finalmask.tcp.type": {
+   "description": "The mask for TCP connections, such as `fragment`, `merge`, `mirage` or `header-custom`.",
+   "label": "Mask type"
+  },
+  "*.finalmask.udp.settings": {
+   "description": "The mask's settings, exactly as in Xray.",
+   "label": "Settings"
+  },
+  "*.finalmask.udp.type": {
+   "description": "The mask for UDP, such as `noise`, `salamander`, `udphop` or `header-custom`.",
+   "label": "Mask type"
+  },
+  "*.multiplex": {
+   "description": "Carries several connections over one connection to the server. Fewer handshakes, but the server must support it.",
+   "label": "Multiplex"
+  },
+  "*.multiplex.brutal": {
+   "description": "Sends at a fixed speed whatever the losses. Only for a server that supports TCP Brutal.",
+   "label": "TCP Brutal"
+  },
+  "*.multiplex.enabled": {
+   "description": "Carry several connections over one. The server must support it.",
+   "label": "Use multiplex"
+  },
+  "*.protect_path": {
+   "description": "Android only: a Unix socket that marks this proxy's own connections so they bypass the VPN. The app sets it; leave it empty.",
+   "label": "Protect socket path"
+  },
+  "*.server": {
+   "description": "The server's domain or IP address.",
+   "label": "Server",
+   "required": true
+  },
+  "*.server_port": {
+   "description": "The server's port, from 1 to 65535. With TLS it is usually 443.",
+   "label": "Port"
+  },
+  "*.tag": {
+   "description": "The name of this proxy. It is shown in the proxy list, and other proxies and rules use it to point here. Each name must be unique.",
+   "label": "Name"
+  },
+  "*.tls": {
+   "description": "Encrypts the connection to the server with TLS, as HTTPS does. Without TLS (or REALITY) most protocols can be read by anyone on the way.",
+   "label": "TLS"
+  },
+  "*.tls.alpn": {
+   "description": "The application protocols offered in the TLS handshake, in order, such as `h2` and `http/1.1`. It must match what the server accepts.",
+   "label": "ALPN"
+  },
+  "*.tls.disable_sni": {
+   "description": "Send no server name in the TLS handshake. Only some servers accept this.",
+   "label": "Do not send SNI"
+  },
+  "*.tls.ech": {
+   "description": "Encrypted Client Hello hides the server name in the TLS handshake, so a filter cannot read it. The server must support it.",
+   "label": "ECH"
+  },
+  "*.tls.ech.enabled": {
+   "description": "Hide the server name with Encrypted Client Hello.",
+   "label": "Use ECH"
+  },
+  "*.tls.enabled": {
+   "description": "Encrypt the connection to the server with TLS.",
+   "label": "Use TLS"
+  },
+  "*.tls.insecure": {
+   "description": "Accept any certificate, even a fake one. Anyone on the way can then read the traffic. Use it only to test, or with a pinned certificate.",
+   "label": "Allow insecure"
+  },
+  "*.tls.reality": {
+   "description": "REALITY makes the connection look like a visit to a real website (the SNI), with no certificate of your own. The server gives you its public key and a short ID.",
+   "label": "REALITY"
+  },
+  "*.tls.reality.enabled": {
+   "description": "Use REALITY instead of a normal TLS certificate check.",
+   "label": "Use REALITY"
+  },
+  "*.tls.reality.public_key": {
+   "description": "The REALITY public key from the server (`pbk` in a link).",
+   "label": "Public key",
+   "required": true
+  },
+  "*.tls.reality.short_id": {
+   "description": "One of the server's short IDs (`sid` in a link): up to 16 hex characters. It may be empty if the server allows that.",
+   "label": "Short ID",
+   "required": false
+  },
+  "*.tls.server_name": {
+   "description": "The domain sent in the TLS handshake and checked against the server's certificate. Leave it empty to use the server address. With REALITY it is the site the server imitates.",
+   "label": "SNI (server name)"
+  },
+  "*.tls.tls_fragment": {
+   "description": "Splits the TLS handshake into small pieces with pauses, so a filter cannot read the server name.",
+   "label": "TLS fragment"
+  },
+  "*.tls.tls_tricks": {
+   "description": "Small changes to the TLS handshake, such as a mixed-case server name and padding, that confuse some filters.",
+   "label": "TLS tricks"
+  },
+  "*.tls.utls": {
+   "description": "Makes the TLS handshake look like a browser's, so filters cannot tell the app by its handshake.",
+   "label": "Browser fingerprint"
+  },
+  "*.tls.utls.enabled": {
+   "description": "Make the TLS handshake look like a browser's.",
+   "label": "Imitate a browser"
+  },
+  "*.tls.utls.fingerprint": {
+   "description": "The browser whose TLS handshake to copy. `chrome` is the usual choice; `random` picks a different browser each time.",
+   "label": "Fingerprint"
+  },
+  "*.tls_fragment": {
+   "description": "Splits the TLS handshake into small pieces with pauses, so a filter cannot read the server name.",
+   "label": "TLS fragment"
+  },
+  "*.transport": {
+   "description": "An extra layer the traffic travels in, such as WebSocket, gRPC or XHTTP. It must match the server. Without one the proxy runs straight over TCP.",
+   "label": "Transport"
+  },
+  "*.transport.type": {
+   "description": "`ws` (WebSocket), `grpc`, `http`, `httpupgrade`, `xhttp`, `quic` and others. It must match the server.",
+   "label": "Transport type"
+  },
+  "*.transport[grpc].service_name": {
+   "description": "The gRPC service name. It must match the server's.",
+   "label": "Service name"
+  },
+  "*.transport[http].host": {
+   "description": "The HTTP Host header, one or more domains.",
+   "label": "Host"
+  },
+  "*.transport[http].path": {
+   "description": "The URL path of the request. It must match the server's.",
+   "label": "Path"
+  },
+  "*.transport[httpupgrade].host": {
+   "description": "The HTTP Host header. Behind a CDN it is the domain the CDN serves.",
+   "label": "Host"
+  },
+  "*.transport[httpupgrade].path": {
+   "description": "The URL path of the request. It must match the server's.",
+   "label": "Path"
+  },
+  "*.transport[ws].headers": {
+   "description": "Extra HTTP headers. Set `Host` here when the server sits behind a CDN.",
+   "label": "Headers"
+  },
+  "*.transport[ws].path": {
+   "description": "The URL path of the WebSocket, such as `/ws`. It must match the server's.",
+   "label": "Path"
+  },
+  "*.transport[xhttp].host": {
+   "description": "The HTTP Host of the requests. Leave it empty to use the SNI, then the server address.",
+   "label": "Host"
+  },
+  "*.transport[xhttp].mode": {
+   "description": "How uploads are sent. `auto` picks the best mode; `packet-up` works through most CDNs; `stream-up` and `stream-one` are faster where the path allows long requests.",
+   "label": "Mode"
+  },
+  "*.transport[xhttp].path": {
+   "description": "The URL path of the requests, such as `/xhttp`. It must match the server's.",
+   "label": "Path"
+  },
+  "*.udp_over_tcp": {
+   "description": "Carry UDP traffic inside the TCP connection. The server must support it.",
+   "label": "UDP over TCP"
+  },
+  "awg.address": {
+   "description": "Your addresses inside the tunnel (`Address` in a .conf file), such as `10.8.0.2/32`.",
+   "label": "Address",
+   "required": true
+  },
+  "awg.awg": {
+   "description": "The junk packets, padding and message types that hide WireGuard. Every value must match the server's .conf file.",
+   "label": "AmneziaWG obfuscation"
+  },
+  "awg.peers.preshared_key": {
+   "description": "An extra shared secret (`PresharedKey` in a .conf file). Leave it empty if the peer has none.",
+   "label": "Pre-shared key"
+  },
+  "awg.peers.public_key": {
+   "description": "The peer's public key, base64 (`PublicKey` in a .conf file).",
+   "label": "Public key",
+   "required": true
+  },
+  "awg.private_key": {
+   "description": "Your private key, base64 (`PrivateKey` in a .conf file). Keep it secret.",
+   "label": "Private key",
+   "required": true
+  },
+  "hysteria2.down_mbps": {
+   "description": "Your real download speed. Leave it empty to let it find the speed.",
+   "label": "Download speed (Mbps)"
+  },
+  "hysteria2.obfs": {
+   "description": "Hides the QUIC traffic so it does not look like Hysteria2. `salamander` with a password; it must match the server.",
+   "label": "Obfuscation"
+  },
+  "hysteria2.obfs.password": {
+   "description": "The obfuscation password, the same as the server's.",
+   "label": "Obfuscation password"
+  },
+  "hysteria2.password": {
+   "description": "Your Hysteria2 password on the server.",
+   "label": "Password"
+  },
+  "hysteria2.server_ports": {
+   "description": "Port ranges to hop between, such as `20000:30000`, so a blocked port does not stop the connection.",
+   "label": "Port hopping"
+  },
+  "hysteria2.up_mbps": {
+   "description": "Your real upload speed. Hysteria2 sends at this speed whatever the losses. Leave it empty to let it find the speed.",
+   "label": "Upload speed (Mbps)"
+  },
+  "shadowsocks.method": {
+   "description": "The cipher, the same as the server's. The `2022-blake3-…` ciphers are the safest. `none` does not encrypt.",
+   "label": "Encryption method",
+   "required": true
+  },
+  "shadowsocks.password": {
+   "description": "The Shadowsocks password. A 2022 cipher needs a base64 key of the right length.",
+   "label": "Password",
+   "required": true
+  },
+  "trojan.password": {
+   "description": "Your Trojan password on the server.",
+   "label": "Password",
+   "required": true
+  },
+  "tuic.congestion_control": {
+   "description": "`cubic`, `new_reno` or `bbr`. `bbr` is often fastest on lossy networks.",
+   "label": "Congestion control"
+  },
+  "tuic.password": {
+   "description": "Your TUIC password on the server.",
+   "label": "Password"
+  },
+  "tuic.uuid": {
+   "description": "Your user ID on the server.",
+   "label": "UUID",
+   "required": true
+  },
+  "vless.encryption": {
+   "description": "Xray's post-quantum VLESS encryption, the server's `mlkem768x25519plus…` value. Leave it empty (or `none`) for no VLESS encryption.",
+   "label": "Encryption"
+  },
+  "vless.flow": {
+   "description": "`xtls-rprx-vision` makes TLS-in-TLS harder to detect. Use it only when the server sets it, with TLS or REALITY over TCP. Leave it empty otherwise.",
+   "label": "Flow"
+  },
+  "vless.packet_encoding": {
+   "description": "How UDP is carried: `xudp` (Xray, the default), `packetaddr` (V2Ray 5), or empty for none.",
+   "label": "Packet encoding"
+  },
+  "vless.uuid": {
+   "description": "Your user ID on the server, like `bf000d23-0752-40b4-affe-68f7707a9661`.",
+   "label": "UUID",
+   "required": true
+  },
+  "vmess.alter_id": {
+   "description": "Keep it 0. A higher value uses the old, weaker VMess protocol for very old servers.",
+   "label": "Alter ID"
+  },
+  "vmess.security": {
+   "description": "How VMess encrypts the data. `auto` is usually right. Over TLS, `none` or `zero` saves CPU.",
+   "label": "Encryption"
+  },
+  "vmess.uuid": {
+   "description": "Your user ID on the server.",
+   "label": "UUID",
+   "required": true
+  },
+  "warp.mode": {
+   "description": "`wg` (WireGuard), `awg` (AmneziaWG), `masque` (HTTP/3 or HTTP/2), or `auto` to use the fastest that answers on this network.",
+   "label": "Tunnel"
+  },
+  "warp.noise": {
+   "description": "Fake packets sent before each handshake, which get WARP past some filters.",
+   "label": "Noise"
+  },
+  "warp.private_key": {
+   "description": "With `interface` and `peers`: a complete WARP profile in Cloudflare's format. Then no account is registered.",
+   "label": "Private key"
+  },
+  "warp.profile": {
+   "description": "How to get the WARP account. Leave it empty to register a free account by itself, or set a license key for WARP+.",
+   "label": "WARP account"
+  },
+  "warp.profile.license": {
+   "description": "A WARP+ license key to use for the new account.",
+   "label": "License key"
+  },
+  "warp.profile.private_key": {
+   "description": "The WireGuard private key for the new account. Leave it empty for a random one.",
+   "label": "Private key"
+  },
+  "warp.scanner": {
+   "description": "Searches for a WARP address and port that work on this network, and moves to another one when it stops working.",
+   "label": "Endpoint scanner"
+  },
+  "wireguard.address": {
+   "description": "Your addresses inside the tunnel (`Address` in a .conf file), such as `10.0.0.2/32`.",
+   "label": "Address",
+   "required": true
+  },
+  "wireguard.peers.address": {
+   "description": "The peer's IP address or domain (the host of `Endpoint` in a .conf file).",
+   "label": "Server"
+  },
+  "wireguard.peers.allowed_ips": {
+   "description": "The addresses sent through this peer. `0.0.0.0/0` and `::/0` send everything.",
+   "label": "Allowed IPs"
+  },
+  "wireguard.peers.port": {
+   "description": "The peer's UDP port (the port of `Endpoint` in a .conf file).",
+   "label": "Port"
+  },
+  "wireguard.peers.pre_shared_key": {
+   "description": "An extra shared secret (`PresharedKey` in a .conf file). Leave it empty if the peer has none.",
+   "label": "Pre-shared key"
+  },
+  "wireguard.peers.public_key": {
+   "description": "The peer's public key, base64 (`PublicKey` in a .conf file).",
+   "label": "Public key",
+   "required": true
+  },
+  "wireguard.peers.reserved": {
+   "description": "Three bytes some servers (such as WARP) need in each packet. Leave empty otherwise.",
+   "label": "Reserved bytes"
+  },
+  "wireguard.private_key": {
+   "description": "Your WireGuard private key, base64 (`PrivateKey` in a .conf file). Keep it secret.",
+   "label": "Private key",
+   "required": true
+  }
+ },
+ "protocols": {}
+}

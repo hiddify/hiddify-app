@@ -23,7 +23,8 @@ import java.util.TimeZone
  * - `android`: an exception nobody caught on a Java or Kotlin thread, written before Android's
  *   own handler ends the process. The VPN service runs in this process, so its crashes are here.
  * - `native` and `anr`: what Android recorded about how earlier runs ended (Android 11 and
- *   later): a native crash, the Flutter engine's among them, or the app not responding.
+ *   later): a native crash, the Flutter engine's among them, with its signal and backtrace from
+ *   Android 12 on, or the app not responding.
  */
 object AppCrashRecorder {
     private const val TAG = "AppCrashRecorder"
@@ -96,16 +97,21 @@ object AppCrashRecorder {
             .append("status: ").append(exit.status).append('\n')
             .append("importance: ").append(exit.importance).append('\n')
             .append("pss: ").append(exit.pss).append(" KB, rss: ").append(exit.rss).append(" KB\n")
-        // an ANR's trace is the threads' stacks as text; a native crash's is a binary tombstone
-        // from Android 12 on, which says nothing read as text, so only its description is kept
-        if (kind == "anr") {
-            try {
-                exit.traceInputStream?.use { stream ->
-                    val bytes = stream.readBytes()
-                    text.append('\n').append(String(bytes, 0, minOf(bytes.size, MAX_TRACE)))
+        // an ANR's trace is the threads' stacks as text; a native crash's is a protobuf tombstone
+        // from Android 12 on, of which only the signal and the crashing thread's backtrace are
+        // kept (TombstoneText). Without them a native crash says no more than "crash".
+        try {
+            exit.traceInputStream?.use { stream ->
+                val bytes = stream.readBytes()
+                when (kind) {
+                    "anr" -> text.append('\n').append(String(bytes, 0, minOf(bytes.size, MAX_TRACE)))
+                    "native" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        text.append('\n').append(TombstoneText.format(bytes))
+                    }
                 }
-            } catch (_: Throwable) {
             }
+        } catch (e: Throwable) {
+            text.append("\ntrace not readable: ").append(e.javaClass.simpleName).append('\n')
         }
         return text.toString()
     }

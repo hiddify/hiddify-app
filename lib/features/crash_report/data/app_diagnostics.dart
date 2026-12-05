@@ -15,7 +15,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// Preferences whose value is a secret or names the user's own apps: the report says only whether
 /// they are set (or how many entries a list has), never what they hold.
-final _hiddenPreference = RegExp('password|secret|license|token|pairing|clean-ip|per_app_proxy_(include|exclude)_list');
+final _hiddenPreference = RegExp(
+  'password|secret|license|token|pairing|clean-ip|report-draft|subscription_hwid|per_app_proxy_(include|exclude)_list',
+);
 
 /// A longer value (a rule list, a JSON blob) is cut, so one preference cannot crowd out the logs.
 const _maxPreferenceLength = 4000;
@@ -75,7 +77,7 @@ Map<String, Object?> _system(Ref ref) => {
 Map<String, Object?> _connection(Ref ref) {
   final status = ref.read(connectionNotifierProvider);
   return {
-    'status': status.valueOrNull?.toString() ?? (status.hasError ? 'error: ${status.error}' : 'loading'),
+    'status': status.value?.toString() ?? (status.hasError ? 'error: ${status.error}' : 'loading'),
     'singleChannelCore': ref.read(hiddifyCoreServiceProvider).core.isSingleChannel(),
   };
 }

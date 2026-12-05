@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:hiddify/core/router/deep_linking/url_protocol/protocol.dart';
 import 'package:win32/win32.dart';
 
-const _hive = HKEY_CURRENT_USER;
+final _hive = HKEY_CURRENT_USER;
 
 class WindowsProtocolHandler extends ProtocolHandler {
   @override
@@ -33,48 +33,32 @@ class WindowsProtocolHandler extends ProtocolHandler {
   void unregister(String scheme) {
     if (defaultTargetPlatform != TargetPlatform.windows) return;
 
-    final txtKey = TEXT(_regPrefix(scheme));
-    try {
-      RegDeleteTree(HKEY_CURRENT_USER, txtKey);
-    } finally {
-      free(txtKey);
-    }
+    using((arena) => RegDeleteTree(_hive, arena.pcwstr(_regPrefix(scheme))));
   }
 
   String _regPrefix(String scheme) => 'SOFTWARE\\Classes\\$scheme';
 
-  int _regCreateStringKey(int hKey, String key, String valueName, String data) {
-    final txtKey = TEXT(key);
-    final txtValue = TEXT(valueName);
-    final txtData = TEXT(data);
-    try {
-      return RegSetKeyValue(hKey, txtKey, txtValue, REG_SZ, txtData, txtData.length * 2 + 2);
-    } finally {
-      free(txtKey);
-      free(txtValue);
-      free(txtData);
-    }
-  }
+  WIN32_ERROR _regCreateStringKey(HKEY hKey, String key, String valueName, String data) => using(
+    // REG_SZ data is UTF-16 with its terminating null
+    (arena) => RegSetKeyValue(
+      hKey,
+      arena.pcwstr(key),
+      arena.pcwstr(valueName),
+      REG_SZ,
+      arena.pcwstr(data),
+      (data.length + 1) * 2,
+    ),
+  );
 
-  String? _regGetString(int hKey, String key, String valueName) {
-    final txtKey = TEXT(key);
-    final txtValue = TEXT(valueName);
-    final size = calloc<Uint32>();
-    try {
-      if (RegGetValue(hKey, txtKey, txtValue, RRF_RT_REG_SZ, nullptr, nullptr, size) != ERROR_SUCCESS) return null;
-      final data = calloc<Uint8>(size.value);
-      try {
-        if (RegGetValue(hKey, txtKey, txtValue, RRF_RT_REG_SZ, nullptr, data, size) != ERROR_SUCCESS) return null;
-        return data.cast<Utf16>().toDartString();
-      } finally {
-        free(data);
-      }
-    } finally {
-      free(txtKey);
-      free(txtValue);
-      free(size);
-    }
-  }
+  String? _regGetString(HKEY hKey, String key, String valueName) => using((arena) {
+    final txtKey = arena.pcwstr(key);
+    final txtValue = arena.pcwstr(valueName);
+    final size = arena<Uint32>();
+    if (RegGetValue(hKey, txtKey, txtValue, RRF_RT_REG_SZ, null, null, size) != ERROR_SUCCESS) return null;
+    final data = arena<Uint8>(size.value);
+    if (RegGetValue(hKey, txtKey, txtValue, RRF_RT_REG_SZ, null, data, size) != ERROR_SUCCESS) return null;
+    return data.cast<Utf16>().toDartString();
+  });
 
   bool _isInTempDir(String path) {
     final exe = path.toLowerCase();

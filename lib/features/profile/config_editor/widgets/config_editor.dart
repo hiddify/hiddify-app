@@ -1,0 +1,443 @@
+import 'dart:convert';
+
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:gap/gap.dart';
+import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/features/profile/config_editor/config_editor_data.dart';
+import 'package:hiddify/features/profile/config_editor/model/config_document.dart';
+import 'package:hiddify/features/profile/config_editor/model/config_schema.dart';
+import 'package:hiddify/features/profile/config_editor/model/field_docs.dart';
+import 'package:hiddify/features/profile/config_editor/pages/protocol_picker_page.dart';
+import 'package:hiddify/features/profile/config_editor/pages/proxy_editor_page.dart';
+import 'package:hiddify/features/profile/config_editor/pages/proxy_wizard_page.dart';
+import 'package:hiddify/features/profile/config_editor/widgets/protocol_avatar.dart';
+import 'package:hiddify/features/profile/details/json_editor.dart';
+import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The proxies and endpoints of a config as a list: a tap edits one in a form built from the core's schema, and
+/// "Add proxy" picks a protocol and walks through a short wizard. [onChanged] gets the whole config as JSON
+/// after every change.
+class ConfigEditor extends HookConsumerWidget {
+  const ConfigEditor({super.key, required this.json, required this.onChanged, this.padding = EdgeInsets.zero});
+
+  /// The config as it was when the editor opened; later changes come from the editor itself.
+  final String json;
+  final ValueChanged<String> onChanged;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final s = t.pages.configEditor;
+    final data = ref.watch(configEditorDataProvider);
+    final document = useState(useMemoized(() => ConfigDocument.tryParse(json) ?? ConfigDocument.empty()));
+    final query = useState('');
+    final searching = useState(false);
+    final edits = useState(0);
+    final doc = document.value;
+    final docs = data.value?.docs ?? FieldDocs.empty;
+
+    void commit() {
+      edits.value++;
+      onChanged(doc.encode());
+    }
+
+    List<String> tagsExcept(String? tag) => doc.tags.where((t) => t != tag).toList();
+
+    Future<void> edit(ConfigItemKind kind, int index) async {
+      final item = doc.items(kind)[index];
+      final edited = await ProxyEditorPage.open(
+        context,
+        kind: kind,
+        item: item,
+        otherTags: tagsExcept(item['tag'] as String?),
+      );
+      if (edited == null) return;
+      doc.replace(kind, index, edited);
+      commit();
+    }
+
+    void duplicate(ConfigItemKind kind, int index) {
+      final copy = deepCopy(doc.items(kind)[index])! as Map<String, dynamic>;
+      copy['tag'] = doc.uniqueTag(copy['tag'] as String? ?? copy['type'] as String? ?? 'proxy');
+      doc.insert(kind, index + 1, copy);
+      commit();
+    }
+
+    void remove(ConfigItemKind kind, int index) {
+      final removed = doc.removeAt(kind, index);
+      commit();
+      final messenger = ScaffoldMessenger.of(context);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text(s.removed(name: removed['tag'] as String? ?? removed['type'] as String? ?? '')),
+            action: SnackBarAction(
+              label: t.common.undo,
+              onPressed: () {
+                doc.insert(kind, index, removed);
+                commit();
+              },
+            ),
+          ),
+        );
+    }
+
+    Future<void> add() async {
+      final editorData = await ref.read(configEditorDataProvider.future);
+      if (!context.mounted) return;
+      final picked = await ProtocolPickerPage.open(context, editorData);
+      if (picked == null || !context.mounted) return;
+      final draft = await ProxyWizardPage.open(
+        context,
+        kind: picked.kind,
+        type: picked.type,
+        tags: doc.tags,
+        data: editorData,
+      );
+      if (draft == null || !context.mounted) return;
+      final added = await ProxyEditorPage.open(
+        context,
+        kind: picked.kind,
+        item: draft,
+        otherTags: doc.tags,
+        isNew: true,
+      );
+      if (added == null) return;
+      doc.add(picked.kind, added);
+      commit();
+    }
+
+    Future<void> editJson() async {
+      final text = await Navigator.of(context).push<String>(
+        MaterialPageRoute(builder: (_) => _ConfigJsonPage(json: doc.encode(), t: t)),
+      );
+      if (text == null) return;
+      final parsed = ConfigDocument.tryParse(text);
+      if (parsed == null) return;
+      document.value = parsed;
+      edits.value++;
+      onChanged(parsed.encode());
+    }
+
+    bool matches(Map<String, dynamic> item) {
+      final q = query.value.trim().toLowerCase();
+      if (q.isEmpty) return true;
+      return [
+        item['tag'],
+        item['type'],
+        serverAddress(item),
+        protocolSummary(item, docs),
+      ].whereType<String>().any((v) => v.toLowerCase().contains(q));
+    }
+
+    final total = doc.count;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: padding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 8, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: searching.value
+                      ? TextField(
+                          autofocus: true,
+                          decoration: InputDecoration(
+                            hintText: s.search,
+                            isDense: true,
+                            border: InputBorder.none,
+                            prefixIcon: const Icon(Icons.search_rounded),
+                          ),
+                          onChanged: (v) => query.value = v,
+                        )
+                      : Text.rich(
+                          TextSpan(
+                            text: s.proxies,
+                            children: [
+                              if (total > 0)
+                                TextSpan(
+                                  text: '  $total',
+                                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+                                ),
+                            ],
+                          ),
+                          style: theme.textTheme.titleMedium,
+                        ),
+                ),
+                if (total > 4)
+                  IconButton(
+                    tooltip: s.search,
+                    icon: Icon(searching.value ? Icons.close_rounded : Icons.search_rounded),
+                    onPressed: () {
+                      searching.value = !searching.value;
+                      if (!searching.value) query.value = '';
+                    },
+                  ),
+                IconButton(tooltip: s.editAsJson, icon: const Icon(Icons.data_object_rounded), onPressed: editJson),
+                const Gap(4),
+                FilledButton.tonalIcon(onPressed: add, icon: const Icon(Icons.add_rounded), label: Text(s.addProxy)),
+              ],
+            ),
+          ),
+          Expanded(
+            child: switch (data) {
+              AsyncError(:final error) => Center(
+                child: Padding(padding: const EdgeInsets.all(24), child: Text(s.loadFailed(error: '$error'))),
+              ),
+              _ when total == 0 => _EmptyState(onAdd: add, t: t),
+              _ => ListView(
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+                children: [
+                  for (final kind in ConfigItemKind.values)
+                    if (doc.items(kind).isNotEmpty) ...[
+                      if (doc.items(ConfigItemKind.endpoint).isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(8, 12, 8, 6),
+                          child: Text(
+                            kind == ConfigItemKind.outbound ? s.proxies : s.endpoints,
+                            style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
+                          ),
+                        ),
+                      for (final (i, item) in doc.items(kind).indexed)
+                        if (matches(item))
+                          _ItemCard(
+                            key: ObjectKey(item),
+                            item: item,
+                            docs: docs,
+                            t: t,
+                            onTap: () => edit(kind, i),
+                            onDuplicate: () => duplicate(kind, i),
+                            onRemove: () => remove(kind, i),
+                          ),
+                    ],
+                  if (query.value.isNotEmpty &&
+                      !ConfigItemKind.values.any((kind) => doc.items(kind).any(matches)))
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(s.noMatch(query: query.value), textAlign: TextAlign.center),
+                    ),
+                ],
+              ),
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One proxy: its protocol, name, summary and server, with its actions; a swipe removes it.
+class _ItemCard extends StatelessWidget {
+  const _ItemCard({
+    super.key,
+    required this.item,
+    required this.docs,
+    required this.t,
+    required this.onTap,
+    required this.onDuplicate,
+    required this.onRemove,
+  });
+
+  final Map<String, dynamic> item;
+  final FieldDocs docs;
+  final Translations t;
+  final VoidCallback onTap;
+  final VoidCallback onDuplicate;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final s = t.pages.configEditor;
+    final type = item['type'] as String? ?? '';
+    final info = docs.protocol(type);
+    final tag = item['tag'] as String?;
+    final address = serverAddress(item);
+    final reason = insecureReason(item);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Dismissible(
+        key: ObjectKey(item),
+        direction: DismissDirection.endToStart,
+        onDismissed: (_) => onRemove(),
+        background: Container(
+          alignment: AlignmentDirectional.centerEnd,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          decoration: BoxDecoration(color: scheme.errorContainer, borderRadius: BorderRadius.circular(16)),
+          child: Icon(Icons.delete_outline_rounded, color: scheme.onErrorContainer),
+        ),
+        child: Material(
+          color: scheme.surfaceContainerLow,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 4, 10),
+              child: Row(
+                children: [
+                  ProtocolAvatar(type: type, label: info.displayName),
+                  const Gap(12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          tag == null || tag.isEmpty ? info.displayName : tag,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        const Gap(2),
+                        Row(
+                          children: [
+                            if (reason != null) ...[
+                              Tooltip(
+                                message: insecureReasonText(t, reason),
+                                child: Icon(Icons.lock_open_rounded, size: 14, color: scheme.error),
+                              ),
+                              const Gap(4),
+                            ],
+                            Flexible(
+                              child: Text(
+                                protocolSummary(item, docs),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: reason != null ? scheme.error : scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (address != null)
+                          Text(
+                            address,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: scheme.onSurfaceVariant.withValues(alpha: .8),
+                              fontFamily: 'monospace',
+                              fontFamilyFallback: const ['Menlo', 'Consolas'],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuButton<VoidCallback>(
+                    icon: const Icon(Icons.more_vert_rounded),
+                    onSelected: (action) => action(),
+                    itemBuilder: (_) => [
+                      PopupMenuItem(
+                        value: onTap,
+                        child: ListTile(leading: const Icon(Icons.edit_outlined), title: Text(t.common.edit)),
+                      ),
+                      PopupMenuItem(
+                        value: onDuplicate,
+                        child: ListTile(leading: const Icon(Icons.copy_rounded), title: Text(s.duplicate)),
+                      ),
+                      PopupMenuItem(
+                        value: onRemove,
+                        child: ListTile(
+                          leading: Icon(Icons.delete_outline_rounded, color: scheme.error),
+                          title: Text(s.remove, style: TextStyle(color: scheme.error)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.onAdd, required this.t});
+
+  final VoidCallback onAdd;
+  final Translations t;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final s = t.pages.configEditor;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Icon(Icons.hub_outlined, size: 36, color: theme.colorScheme.onPrimaryContainer),
+              ),
+              const Gap(16),
+              Text(s.emptyTitle, style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
+              const Gap(8),
+              Text(
+                s.emptyBody,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+              const Gap(20),
+              FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.add_rounded), label: Text(s.addProxy)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The whole config in the JSON tree and text editor; pops with the edited JSON, or nothing when closed.
+class _ConfigJsonPage extends HookWidget {
+  const _ConfigJsonPage({required this.json, required this.t});
+
+  final String json;
+  final Translations t;
+
+  @override
+  Widget build(BuildContext context) {
+    final latest = useRef(json);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(t.pages.configEditor.jsonTitle),
+        actions: [
+          FilledButton(onPressed: () => Navigator.of(context).pop(latest.value), child: Text(t.common.done)),
+          const Gap(12),
+        ],
+      ),
+      body: JsonEditor(
+        json: json,
+        expandedObjects: const ['outbounds', 'endpoints'],
+        enableHorizontalScroll: true,
+        onChanged: (value) {
+          if (value is Map) latest.value = const JsonEncoder.withIndent('  ').convert(value);
+        },
+      ),
+    );
+  }
+}

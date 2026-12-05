@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/optional_range.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
@@ -9,6 +8,8 @@ import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/legacy.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The WARP settings of one chain hop: its tunnel, licence and peer first, then the scanner, the
 /// MASQUE and the AmneziaWG tunnels folded away. Only what the hop offers and its tunnel and peer

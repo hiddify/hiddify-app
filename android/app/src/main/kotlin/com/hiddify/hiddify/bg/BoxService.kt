@@ -18,12 +18,14 @@ import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
 import com.hiddify.hiddify.Application
 import com.hiddify.hiddify.R
 import com.hiddify.hiddify.Settings
 import com.hiddify.hiddify.constant.Action
 import com.hiddify.hiddify.constant.Alert
 import com.hiddify.hiddify.constant.Status
+import com.hiddify.hiddify.widget.HomeWidget
 import com.hiddify.hiddify.utils.DeviceMemory
 import com.hiddify.hiddify.utils.GrpcClientProvider
 import com.hiddify.core.mobile.SetupOptions
@@ -48,7 +50,6 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.ensureActive
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.delay
@@ -145,6 +146,11 @@ class BoxService(
     private val status = MutableLiveData(Status.Stopped)
     private val binder = ServiceBinder(status)
     private val notification = ServiceNotification(status, service)
+
+    // The home screen widget follows the service, also while no app UI runs. It is registered in
+    // onCreate, not here: BoxService is built in the service's constructor, before Android gives
+    // the service its Context, and observeForever calls the observer at once.
+    private val widgetObserver = Observer<Status> { HomeWidget.onServiceStatus(service, it) }
 //    private var boxService: BoxService? = null
     private var commandServer: CommandServer? = null
     private var receiverRegistered = false
@@ -247,6 +253,8 @@ class BoxService(
             return null
         } catch (e: Exception) {
             if (e is CancellationException) throw e
+            // a stop had the core give this start up (Mobile.cancelStart): the stop tears down
+            coroutineContext.ensureActive()
             return StartFailure(Alert.StartService, e.message)
         }
     }
@@ -263,6 +271,8 @@ class BoxService(
     suspend fun serviceReload0() {
         notification.close()
         status.postValue(Status.Starting)
+        // the kill switch: nothing goes out around the tunnel while the core starts again
+        if (KillSwitch.on && service is VPNService) service.blockAll()
 
         val pfd = fileDescriptor
         if (pfd != null) {
@@ -333,14 +343,25 @@ class BoxService(
     private var startJob: Job? = null
 
     private fun stopService() {
-        if (status.value == Status.Stopped || status.value == Status.Stopping) return
+        // a stop while the kill switch blocks: the user lets the traffic out
+        if (status.value == Status.Stopped) return releaseBlock()
+        if (status.value == Status.Stopping) return
         status.value = Status.Stopping
         notification.close()
         val start = startJob
         GlobalScope.launch(Dispatchers.IO) {
-            // a start still calling into the core finishes that call first: closing the core
-            // under it raced its setup
-            start?.cancelAndJoin()
+            // A start still calling into the core finishes that call first: closing the core
+            // under it raced its setup. Cancelling the job does not reach into the core, so the
+            // core is asked to give the start up; without it, a start that hung kept this stop
+            // and every start after it waiting until the app was killed (hiddify-app#2688).
+            // The job first: the start sees the stop, not a failure, when the core gives it up.
+            if (start != null) {
+                start.cancel()
+                if (!start.isCompleted) {
+                    runCatching { Mobile.cancelStart() }.onFailure { Log.e(TAG, "cancelling the start", it) }
+                }
+                start.join()
+            }
             teardown(null)
         }
     }
@@ -352,9 +373,14 @@ class BoxService(
      * Running it twice is harmless.
      */
     private suspend fun teardown(failure: StartFailure?) = withContext(NonCancellable) {
+        // The kill switch: the core went down without the user stopping it (a crash, a failed
+        // start or reload), so a TUN that drops everything takes the core's place, before the
+        // core's goes down, and stays until the core is back or the user stops.
+        val block = failure != null && KillSwitch.on && service is VPNService && service.blockAll()
         Settings.startedByUser = false
         withContext(Dispatchers.Main) {
-            if (receiverRegistered) {
+            // still listening while blocked: the user's stop must reach the service
+            if (receiverRegistered && !block) {
                 service.unregisterReceiver(receiver)
                 receiverRegistered = false
             }
@@ -364,6 +390,7 @@ class BoxService(
             it.close()
             fileDescriptor = null
         }
+        if (!block && service is VPNService) service.releaseBlock()
         if (activePlatformInterface === platformInterface) activePlatformInterface = null
         Mobile.setCoreStoppedListener(null) // its own close is not a stop to report
         // Close the mode we actually started. Old code always closed 4 (insecure), so
@@ -386,8 +413,38 @@ class BoxService(
             }
             status.value = Status.Stopped
             notification.close()
-            service.stopSelf()
+            if (block) {
+                // in the foreground, saying so, for as long as it blocks
+                notification.show(activeProfileName, R.string.status_blocked)
+                watchKillSwitch()
+            } else {
+                service.stopSelf()
+            }
         }
+    }
+
+    /** Turning the kill switch off lets the traffic out of a block. */
+    private var killSwitchWatch: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
+
+    private fun watchKillSwitch() {
+        if (killSwitchWatch != null) return
+        killSwitchWatch = Settings.watchKillSwitchOff {
+            if (status.value == Status.Stopped) releaseBlock()
+        }
+    }
+
+    /** Ends a block of the kill switch: the TUN, the notification and the service go. Main thread. */
+    private fun releaseBlock() {
+        killSwitchWatch?.let { Settings.unwatch(it) }
+        killSwitchWatch = null
+        if (service !is VPNService || !service.blocking) return
+        service.releaseBlock()
+        if (receiverRegistered) {
+            service.unregisterReceiver(receiver)
+            receiverRegistered = false
+        }
+        notification.close()
+        service.stopSelf()
     }
 
     @OptIn(DelicateCoroutinesApi::class)
@@ -437,8 +494,13 @@ class BoxService(
             receiverRegistered = true
         }
 
+        // a new start watches nothing: the block, if any, stays until the core's TUN replaces it
+        killSwitchWatch?.let { Settings.unwatch(it) }
+        killSwitchWatch = null
         startJob = GlobalScope.launch(Dispatchers.IO) {
             Settings.startedByUser = true
+            // the kill switch: nothing goes out around the tunnel while the core starts
+            if (KillSwitch.on && service is VPNService) service.blockAll()
             initialize()
             startedCore = startCore
             startService(startCore)?.let { teardown(it) }
@@ -450,7 +512,13 @@ class BoxService(
         return binder
     }
 
+    /** From the service's onCreate, once its Context is attached. */
+    fun onCreate() {
+        status.observeForever(widgetObserver)
+    }
+
     fun onDestroy() {
+        status.removeObserver(widgetObserver)
         if (activePlatformInterface === platformInterface) activePlatformInterface = null
         binder.close()
     }

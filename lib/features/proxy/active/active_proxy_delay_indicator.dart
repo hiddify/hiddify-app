@@ -1,5 +1,3 @@
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
@@ -12,6 +10,7 @@ import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ActiveProxyDelayIndicator extends HookConsumerWidget with InfraLogger {
   const ActiveProxyDelayIndicator({super.key});
@@ -25,17 +24,17 @@ class ActiveProxyDelayIndicator extends HookConsumerWidget with InfraLogger {
     final t = ref.watch(translationsProvider).requireValue;
     // a ping the core found, or the timeout it found on the proxy the user selected
     final connected = ref.watch(
-      connectionNotifierProvider.select((s) => s.valueOrNull is Connected || s.valueOrNull is NoAvailableProxies),
+      connectionNotifierProvider.select((s) => s.value is Connected || s.value is NoAvailableProxies),
     );
-    // Stale OutboundInfo can linger in valueOrNull after disconnect; never show then.
+    // Stale OutboundInfo can linger in value after disconnect; never show then.
     if (!connected) return const SizedBox.shrink();
 
     final activeProxy = ref.watch(activeProxyNotifierProvider);
     final theme = Theme.of(context);
 
-    // Prefer valueOrNull so AsyncLoading-with-previous (coreRestart after resume)
+    // Prefer value so AsyncLoading-with-previous (coreRestart after resume)
     // keeps the last delay instead of returning an empty box via `is! AsyncData`.
-    final proxy = activeProxy.valueOrNull;
+    final proxy = activeProxy.value;
     if (proxy == null) {
       // Only reserve space while rebinding; stay collapsed when truly disconnected.
       if (!activeProxy.isLoading) return const SizedBox.shrink();
@@ -64,7 +63,7 @@ class ActiveProxyDelayIndicator extends HookConsumerWidget with InfraLogger {
             width: 28,
             height: 28,
             decoration: BoxDecoration(color: error.withValues(alpha: .18), shape: BoxShape.circle),
-            child: Center(child: Icon(FluentIcons.wifi_off_24_regular, size: 16, color: error)),
+            child: Center(child: Icon(Icons.wifi_off_rounded, size: 16, color: error)),
           ),
           const Gap(8),
           Icon(Icons.bolt_rounded, size: 18, color: green),
@@ -76,7 +75,7 @@ class ActiveProxyDelayIndicator extends HookConsumerWidget with InfraLogger {
         key: const ValueKey('dead'),
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(FluentIcons.wifi_off_24_regular, size: 18, color: error),
+          Icon(Icons.wifi_off_rounded, size: 18, color: error),
           const Gap(6),
           Text(t.pages.proxies.delay.unavailable, style: bold?.copyWith(color: error)),
         ],
@@ -85,7 +84,7 @@ class ActiveProxyDelayIndicator extends HookConsumerWidget with InfraLogger {
         key: ValueKey(delay),
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(FluentIcons.wifi_1_24_regular, size: 20),
+          const Icon(Icons.wifi_rounded, size: 20),
           const Gap(6),
           if (isValid)
             Text.rich(

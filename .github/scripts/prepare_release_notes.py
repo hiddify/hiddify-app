@@ -32,6 +32,27 @@ import time
 from pathlib import Path
 from urllib.parse import quote
 
+# The Xcode project sets the minimum macOS version; Info.plist's LSMinimumSystemVersion is
+# $(MACOSX_DEPLOYMENT_TARGET). The label is read from it so it cannot fall behind again.
+MACOS_PROJECT = Path(__file__).resolve().parents[2] / "macos" / "Runner.xcodeproj" / "project.pbxproj"
+
+
+def macos_min_version(project: Path = MACOS_PROJECT) -> str:
+    """The highest MACOSX_DEPLOYMENT_TARGET in the project, as "12" or "10.15".
+
+    The highest one counts: the app does not start below any of its targets' minimum."""
+    found = re.findall(r"MACOSX_DEPLOYMENT_TARGET\s*=\s*\"?([0-9]+(?:\.[0-9]+)*)", project.read_text())
+    if not found:
+        raise SystemExit(f"no MACOSX_DEPLOYMENT_TARGET in {project}")
+    best = max(found, key=lambda v: tuple(int(x) for x in v.split(".")))
+    parts = best.split(".")
+    while len(parts) > 1 and parts[-1] == "0":
+        parts.pop()
+    return ".".join(parts)
+
+
+MACOS_GROUP = f"macOS (v{macos_min_version()}+)"
+
 # (OS group, filename, link label, badge color, badge logo) — only rows whose file exists
 # are emitted. The label's first word is the badge's left half, the rest its right half.
 ASSET_CATALOG: list[tuple[str, str, str, str, str]] = [
@@ -43,8 +64,8 @@ ASSET_CATALOG: list[tuple[str, str, str, str, str]] = [
     ("Android", "Hiddify-Android-arm64.apk", "APK ARMv8", "168039", "android"),
     ("Android", "Hiddify-Android-arm7.apk", "APK ARMv7", "45bf55", "android"),
     ("Android", "Hiddify-Android-x86_64.apk", "APK x64", "96ed89", "android"),
-    ("macOS (v10.15+)", "Hiddify-MacOS.dmg", "DMG Universal", "ea005e", "apple"),
-    ("macOS (v10.15+)", "Hiddify-MacOS-Installer.pkg", "PKG Universal", "bc544b", "apple"),
+    (MACOS_GROUP, "Hiddify-MacOS.dmg", "DMG Universal", "ea005e", "apple"),
+    (MACOS_GROUP, "Hiddify-MacOS-Installer.pkg", "PKG Universal", "bc544b", "apple"),
     ("iOS", "Hiddify-iOS.ipa", "IPA iOS", "0a84ff", "apple"),
     ("Linux x64", "Hiddify-Linux-x64.AppImage", "AppImage x64", "f84e29", "linux"),
     ("Linux x64", "Hiddify-Linux-x64.AppImage.tar.gz", "AppImage x64 (tar.gz)", "f84e29", "linux"),

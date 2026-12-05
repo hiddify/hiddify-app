@@ -426,7 +426,6 @@
         },
         "enableAnalytics": "Analitikany işjeňleşdir",
         "enableAnalyticsMsg": "Programmany gowulandyrmaga kömek etmek üçin enjamyňyzdan analitika we çökme hasabatlaryny iber",
-        "autoIpCheck": "Baglanyşygyň IP-sini awtomatiki barla",
         "reduceAnimations": "Animasiýalary azalt",
         "reduceAnimationsMsg": "Batareýany tygşytlamak üçin birikdirilen wagty baglanmak düwmesiniň töweregindäki ýagtylygy hereketsiz saklaň",
         "dynamicNotification": "Tizligi bildirişde görkez",
@@ -440,7 +439,6 @@
         "memoryLimit": "Ýat çägi",
         "memoryLimitMsg": "Ýat ýetmezçiligi säwlikleri ýa-da programmanyň ýygy-ýygydan çökmegi bolýan bolsa, açyň",
         "connectionTestUrl": "Baglanyşyk synagynyň URL-y",
-        "urlTestInterval": "URL synagynyň aralygy",
         "clashApiPort": "Clash API porty",
         "useSystemTlsEngine": "Mümkin bolsa ulgamyň TLS-ini ulan",
         "useSystemTlsEngineMsg": "TLS barmak yzy bolmadyk baglanyşyklar bu enjamda barlagdan geçenden soň macOS, iOS ýa-da Windows-yň TLS-ini ulanýar; ýogsam Chrome ýaly görünýär.",
@@ -576,7 +574,6 @@
               "other": "$n goşuldy"
             },
             "title": "Üýtgeşmeleriňizi paýlaşyň",
-            "where": "GitHub-da şu programma atlary bilen öňünden doldurylan açyk mesele açýar. Olary paýlaşmak üçin ony şol ýerde iberiň. GitHub hasabyňyz bolmaly.",
             "action": "GitHub-da dowam et"
           },
           "options": {
@@ -625,24 +622,6 @@
           "tr": "Türkiýe (tr)",
           "br": "Braziliýa (br)",
           "other": "Başga"
-        },
-        "balancerStrategy": {
-          "title": "Balanslaýjy strategiýasy",
-          "roundRobin": "Çalşyp ulanmak",
-          "consistentHash": "Yzygiderli haş",
-          "stickySession": "Ýapyşykly sessiýa",
-          "roundRobinDescription": "Her baglanyşyk indiki serwerden peýdalanýar, şonuň üçin saýtlar IP-ňiziň üýtgändigini görüp biler",
-          "consistentHashDescription": "Her saýt hemişe şol bir serwerden peýdalanýar",
-          "stickySessionDescription": "Gaýtadan baglanmaýança her saýt tötänleýin bir serweri saklaýar"
-        },
-        "defaultProxy": {
-          "title": "Adaty proksi",
-          "lowest": "Iň pes ping",
-          "balance": "Deňleşdir",
-          "first": "Birinji proksi",
-          "lowestDescription": "Proksi saýlamaýança iň çaltysy ulanylýar",
-          "balanceDescription": "Proksi saýlamaýança baglanyşyklar hemmesiniň arasynda paýlanýar",
-          "firstDescription": "Proksi saýlamaýança profiliň birinjisi ulanylýar"
         },
         "resolveDestination": "Barmaly ýeri çöz",
         "ipv6Route": "IPv6",
@@ -763,6 +742,7 @@
         },
         "title": "Zynjyr",
         "subtitle": "Goşmaça howpsuzlyk we petik aýyryjy",
+        "needProfile": "Zynjyry ulanmak üçin ilki bilen profil goşuň",
         "finalIp": "Soňky IP",
         "levels": {
           "app": {

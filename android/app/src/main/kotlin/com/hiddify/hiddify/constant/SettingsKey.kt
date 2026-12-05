@@ -4,6 +4,9 @@ object SettingsKey {
     private const val KEY_PREFIX = "flutter."
 
     const val SERVICE_MODE = "${KEY_PREFIX}service-mode"
+    const val KILL_SWITCH = "${KEY_PREFIX}kill-switch"
+    const val KILL_SWITCH_ALLOW_LAN = "${KEY_PREFIX}kill-switch-allow-lan"
+    const val KILL_SWITCH_HOLD = "${KEY_PREFIX}kill-switch-hold"
     const val ACTIVE_CONFIG_PATH = "${KEY_PREFIX}active_config_path"
     const val ACTIVE_PROFILE_NAME = "${KEY_PREFIX}active_profile_name"
 

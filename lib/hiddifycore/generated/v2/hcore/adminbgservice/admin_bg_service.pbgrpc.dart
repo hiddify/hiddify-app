@@ -46,6 +46,10 @@ class HiddifyAdminBGClient extends $grpc.Client {
       '/adminbgservice.HiddifyAdminBG/Exit',
       ($1.Empty value) => value.writeToBuffer(),
       ($core.List<$core.int> value) => $0.AdminBgResponse.fromBuffer(value));
+  static final _$releaseKillSwitch = $grpc.ClientMethod<$1.Empty, $0.AdminBgResponse>(
+      '/adminbgservice.HiddifyAdminBG/ReleaseKillSwitch',
+      ($1.Empty value) => value.writeToBuffer(),
+      ($core.List<$core.int> value) => $0.AdminBgResponse.fromBuffer(value));
 
   HiddifyAdminBGClient($grpc.ClientChannel channel,
       {$grpc.CallOptions? options,
@@ -75,6 +79,10 @@ class HiddifyAdminBGClient extends $grpc.Client {
 
   $grpc.ResponseFuture<$0.AdminBgResponse> exit($1.Empty request, {$grpc.CallOptions? options}) {
     return $createUnaryCall(_$exit, request, options: options);
+  }
+
+  $grpc.ResponseFuture<$0.AdminBgResponse> releaseKillSwitch($1.Empty request, {$grpc.CallOptions? options}) {
+    return $createUnaryCall(_$releaseKillSwitch, request, options: options);
   }
 }
 
@@ -125,6 +133,13 @@ abstract class HiddifyAdminBGServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) => $1.Empty.fromBuffer(value),
         ($0.AdminBgResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$1.Empty, $0.AdminBgResponse>(
+        'ReleaseKillSwitch',
+        releaseKillSwitch_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $1.Empty.fromBuffer(value),
+        ($0.AdminBgResponse value) => value.writeToBuffer()));
   }
 
   $async.Future<$0.AdminBgResponse> start_Pre($grpc.ServiceCall call, $async.Future<$0.AdminBgStartRequest> request) async {
@@ -151,10 +166,15 @@ abstract class HiddifyAdminBGServiceBase extends $grpc.Service {
     return exit(call, await request);
   }
 
+  $async.Future<$0.AdminBgResponse> releaseKillSwitch_Pre($grpc.ServiceCall call, $async.Future<$1.Empty> request) async {
+    return releaseKillSwitch(call, await request);
+  }
+
   $async.Future<$0.AdminBgResponse> start($grpc.ServiceCall call, $0.AdminBgStartRequest request);
   $async.Future<$0.AdminBgResponse> reload($grpc.ServiceCall call, $0.AdminBgStartRequest request);
   $async.Future<$0.AdminBgResponse> restart($grpc.ServiceCall call, $0.AdminBgStartRequest request);
   $async.Future<$0.AdminBgResponse> stop($grpc.ServiceCall call, $1.Empty request);
   $async.Future<$0.AdminBgResponse> status($grpc.ServiceCall call, $1.Empty request);
   $async.Future<$0.AdminBgResponse> exit($grpc.ServiceCall call, $1.Empty request);
+  $async.Future<$0.AdminBgResponse> releaseKillSwitch($grpc.ServiceCall call, $1.Empty request);
 }

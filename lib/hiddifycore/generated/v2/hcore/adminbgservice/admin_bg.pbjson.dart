@@ -67,6 +67,8 @@ const AdminBgResponse$json = {
     {'1': 'message', '3': 1, '4': 1, '5': 9, '10': 'message'},
     {'1': 'system_proxy', '3': 2, '4': 1, '5': 9, '10': 'systemProxy'},
     {'1': 'system_proxy_socks', '3': 3, '4': 1, '5': 8, '10': 'systemProxySocks'},
+    {'1': 'kill_switch_firewall', '3': 4, '4': 1, '5': 8, '10': 'killSwitchFirewall'},
+    {'1': 'kill_switch_detail', '3': 5, '4': 1, '5': 9, '10': 'killSwitchDetail'},
   ],
 };
 
@@ -74,5 +76,6 @@ const AdminBgResponse$json = {
 final $typed_data.Uint8List adminBgResponseDescriptor = $convert.base64Decode(
     'Cg9BZG1pbkJnUmVzcG9uc2USGAoHbWVzc2FnZRgBIAEoCVIHbWVzc2FnZRIhCgxzeXN0ZW1fcH'
     'JveHkYAiABKAlSC3N5c3RlbVByb3h5EiwKEnN5c3RlbV9wcm94eV9zb2NrcxgDIAEoCFIQc3lz'
-    'dGVtUHJveHlTb2Nrcw==');
+    'dGVtUHJveHlTb2NrcxIwChRraWxsX3N3aXRjaF9maXJld2FsbBgEIAEoCFISa2lsbFN3aXRjaE'
+    'ZpcmV3YWxsEiwKEmtpbGxfc3dpdGNoX2RldGFpbBgFIAEoCVIQa2lsbFN3aXRjaERldGFpbA==');
 

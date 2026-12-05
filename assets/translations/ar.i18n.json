@@ -436,7 +436,6 @@
         },
         "enableAnalytics": "تفعيل التحليلات",
         "enableAnalyticsMsg": "إرسال بيانات التحليل وتقارير الأعطال من جهازك للمساعدة في تحسين التطبيق",
-        "autoIpCheck": "التحقق التلقائي من IP الاتصال",
         "reduceAnimations": "تقليل الرسوم المتحركة",
         "reduceAnimationsMsg": "إبقاء الضوء حول زر الاتصال ثابتًا أثناء الاتصال لتوفير البطارية",
         "dynamicNotification": "عرض السرعة في الإشعار",
@@ -450,7 +449,6 @@
         "memoryLimit": "حد الذاكرة",
         "memoryLimitMsg": "قم بتفعيل هذا الخيار إذا كنت تواجه أخطاء نفاد الذاكرة أو تعطل التطبيق بشكل متكرر",
         "connectionTestUrl": "رابط اختبار الاتصال",
-        "urlTestInterval": "فاصل اختبار الرابط",
         "clashApiPort": "منفذ Clash API",
         "useSystemTlsEngine": "استخدام TLS الخاص بالنظام عند توفره",
         "useSystemTlsEngineMsg": "تستخدم الاتصالات التي ليس لها بصمة TLS بروتوكول TLS الخاص بـ macOS أو iOS أو Windows بعد اجتيازه فحصًا على هذا الجهاز؛ وإلا فإنها تبدو مثل Chrome.",
@@ -598,7 +596,6 @@
               "many": "تمت إضافة $n"
             },
             "title": "شارك تغييراتك",
-            "where": "يفتح مشكلة عامة على GitHub مُعبّأة مسبقًا بأسماء هذه التطبيقات. لمشاركتها، أرسلها هناك. تحتاج إلى حساب GitHub.",
             "action": "المتابعة على GitHub"
           },
           "options": {
@@ -656,24 +653,6 @@
           "tr": "تركيا (tr)",
           "br": "البرازيل (br)",
           "other": "أخرى"
-        },
-        "balancerStrategy": {
-          "title": "استراتيجية Balancer",
-          "roundRobin": "Round robin",
-          "consistentHash": "Consistent hash",
-          "stickySession": "Sticky session",
-          "roundRobinDescription": "كل اتصال يستخدم الخادم التالي، لذا قد ترى المواقع تغيّر عنوان IP الخاص بك",
-          "consistentHashDescription": "كل موقع يستخدم الخادم نفسه دائمًا",
-          "stickySessionDescription": "كل موقع يحتفظ بخادم عشوائي حتى تعيد الاتصال"
-        },
-        "defaultProxy": {
-          "title": "البروكسي الافتراضي",
-          "lowest": "أقل زمن استجابة",
-          "balance": "موازنة",
-          "first": "أول بروكسي",
-          "lowestDescription": "إلى أن تختار بروكسي، يُستخدم الأسرع",
-          "balanceDescription": "إلى أن تختار بروكسي، تُوزَّع الاتصالات على جميعها",
-          "firstDescription": "إلى أن تختار بروكسي، يُستخدم أول بروكسي في ملف التعريف"
         },
         "resolveDestination": "تحديد وجهة الاتصال",
         "ipv6Route": "IPv6",
@@ -794,6 +773,7 @@
         },
         "title": "سلسلة",
         "subtitle": "أمان إضافي وأداة فك حظر",
+        "needProfile": "أضف ملف تعريف أولاً لاستخدام السلسلة",
         "finalIp": "عنوان IP النهائي",
         "levels": {
           "app": {

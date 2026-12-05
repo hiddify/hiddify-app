@@ -188,9 +188,34 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
   /// The engine's client while its process runs, else null.
   CoreClient? get engineClient => _engine == null ? null : _engineClient;
 
+  /// Whether an engine runs, or is being started or stopped: [stopEngine] then has one to end.
+  bool get engineActive => _engine != null || _engineChanges > 0;
+
+  // Starts and stops of the engine run one after the other, each once the one before it has ended.
+  // A start used to spawn while an earlier start was still waiting for its process (its client is
+  // set only once the process is ready) or while a stopped engine was still exiting (it is
+  // forgotten before its exit is awaited): two processes then raced for the engine's port, and the
+  // loser failed the connect with "bind: Only one usage of each socket address" (hiddify-app#2721).
+  // A stop during a start also found no engine and left the started one running.
+  static Future<void> _engineOrder = Future.value();
+  static int _engineChanges = 0;
+
+  static Future<T> _inEngineOrder<T>(Future<T> Function() change) {
+    _engineChanges++;
+    final result = _engineOrder.then((_) => change());
+    _engineOrder = result.then<void>((_) {}, onError: (_) {}).whenComplete(() => _engineChanges--);
+    return result;
+  }
+
   /// Starts the proxy engine's process, or returns the one that runs. Null without a launcher (or
   /// without [libraryForFrontend]): the core this app set up runs the engine then.
-  Future<CoreClient?> startEngine() async {
+  Future<CoreClient?> startEngine() {
+    final running = engineClient;
+    if (running != null && _engineChanges == 0) return Future.value(running);
+    return _inEngineOrder(_startEngine);
+  }
+
+  Future<CoreClient?> _startEngine() async {
     final running = engineClient;
     if (running != null) return running;
     final start = _startEngineProcess;
@@ -228,14 +253,23 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
     return _engineClient;
   }
 
-  /// Stops the engine's process, which restores the system proxy it set as it exits.
-  Future<void> stopEngine() async {
+  /// Stops the engine's process, which restores the system proxy it set as it exits. It waits for
+  /// a start under way, and ends once the process has exited, so the next start finds its port free.
+  Future<void> stopEngine() => _inEngineOrder(_stopEngine);
+
+  Future<void> _stopEngine() async {
     final process = _engine;
     final channel = _engineChannel;
     _forgetEngine();
     if (channel != null) unawaited(channel.shutdown().catchError((Object _) {}));
     await process?.stop();
   }
+
+  /// Uses [start] to start the engine's process, as [setup] does with the launcher.
+  @visibleForTesting
+  Future<CoreProcess> Function()? get engineStarter => _startEngineProcess;
+  @visibleForTesting
+  set engineStarter(Future<CoreProcess> Function()? start) => _startEngineProcess = start;
 
   void _forgetEngine() {
     _engine = null;
@@ -313,11 +347,18 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
           debug: debug,
         );
       } on CoreProcessException catch (e) {
-        if (attempt >= 5 || !e.message.contains('already in use')) rethrow;
+        if (attempt >= 5 || !portTaken(e.message)) rethrow;
         await Future<void>.delayed(const Duration(seconds: 1));
       }
     }
   }
+
+  /// Whether a core failed to start because its port is taken: the core's own check says "already
+  /// in use", and a bind that lost the port says so in the system's words, which on Windows are
+  /// "Only one usage of each socket address".
+  @visibleForTesting
+  static bool portTaken(String message) =>
+      message.contains('already in use') || message.contains('Only one usage of each socket address');
 
   ChannelCredentials _processCredentials(CoreProcess process, GrpcClientIdentity identity) {
     final serverPem = process.serverCertificatePem;

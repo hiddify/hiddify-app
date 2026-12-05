@@ -120,10 +120,13 @@
       "noneResponding": "No proxy is responding",
       "deepSearch": {
         "title": "Keep searching?",
-        "message": "${name} looked for a way through (a WARP endpoint or a Psiphon route) for a few minutes and found none. A deep search keeps looking with no time limit. It may take hours and use a lot of battery and CPU.",
+        "message": "${name} looked for a way through (a WARP endpoint or a Psiphon route) for a minute and found none. A deep search keeps looking with no time limit. It may take hours and use a lot of battery and CPU.",
         "start": "Deep search",
         "notNow": "Not now",
-        "failed": "Couldn’t start the deep search."
+        "failed": "Couldn’t start the deep search.",
+        "regionTitle": "No server in ${region}?",
+        "regionMessage": "${name} looked for a Psiphon server in ${region} for a minute and reached none: this network may block every server there. With any country, Psiphon can use many more servers, and routes through a CDN. A deep search keeps looking in ${region} only, with no time limit; it may take hours and use a lot of battery and CPU.",
+        "anyRegion": "Use any country"
       },
       "sortOptions": {
         "unsorted": "Default",
@@ -243,6 +246,14 @@
         "tlsInsecure": "This proxy uses TLS in insecure mode without a pinned certificate: it accepts any certificate, so anyone on the way can stand in for the server and read or change your traffic.",
         "unknown": "The core marked this proxy as not secure ($reason).",
         "advice": "Sites with HTTPS stay protected, but everything else, including DNS and the sites you visit, can be seen. Prefer a proxy with TLS, REALITY or its own encryption, or ask your provider for a secure config."
+      },
+      "serverUpgrade": {
+        "badge": "Server needs an update",
+        "title": "This server needs an update",
+        "realityClassicalKeyShare": "This REALITY server did not answer the handshake of current Hiddify versions, so Hiddify connects to it with an older, smaller handshake. That fallback is temporary and will be removed on ${date}: after that, the server stops working with Hiddify unless it is updated.",
+        "unknown": "This server relies on a compatibility mode ($id) that will be removed on ${date}.",
+        "advice": "If you run this server, update its Xray core to the latest version (in 3x-ui, Marzban or your panel). If you don't, send this message to your provider.",
+        "profile": "A server of this profile needs an update"
       }
     },
     "profiles": {
@@ -294,16 +305,34 @@
       "freeSubNotFoundForRegion": "No free subscription found for “${region}”",
       "failedToLoad": "Failed to load",
       "updateSubscriptions": "Update subscriptions",
+      "protection": {
+        "fullMsg": "This profile is encrypted by its provider. You can connect with it, but its config cannot be viewed, edited or shared.",
+        "fieldsMsg": "The servers, addresses and secrets of this profile are encrypted. You can change its other settings.",
+        "cannotUnderstand": "I do not understand this link. If it is encrypted content, enter its password.",
+        "wrongPassword": "The password is wrong. Try again.",
+        "password": "Password",
+        "showPassword": "Show password",
+        "hidePassword": "Hide password",
+        "encryptedValue": "Encrypted",
+        "replace": "Replace",
+        "unlock": "Unlock with password",
+        "unlockMsg": "Enter the decryption password the provider gave you to turn this profile into a normal one.",
+        "unlocked": "The profile is now a normal profile",
+        "cannotOpen": "This build of Hiddify cannot open configs encrypted for the app. Use an official build.",
+        "notALinkOrConfig": "The encrypted content could not be opened: ${reason}",
+        "persian": "Persian",
+        "english": "English",
+        "lockPassword": "Password (optional)",
+        "length": "${chars} characters, ${sms} SMS",
+        "decryptionPassword": "Decryption password (optional)",
+        "decryptionPasswordHint": "With it, and only with it, the config can be turned back into a normal one",
+        "publicKey": "Config encryption public key",
+        "publicKeyMsg": "Providers encrypt configs for Hiddify with this key (HiddifyCli config encrypt)."
+      },
       "share": {
         "title": "Share profile",
-        "scanHint": "Scan it with Hiddify on another device to add this profile",
-        "link": "Subscription link",
-        "config": "Configuration",
-        "configHint": "The full JSON this profile runs with, your settings included",
         "configFailed": "Couldn't build the configuration",
         "copy": "Copy",
-        "shareFile": "Share",
-        "saveFile": "Save",
         "tooLargeToCopy": "Too large for the clipboard: share or save it as a file",
         "toTv": {
           "button": "Send to TV",
@@ -313,6 +342,78 @@
           "expired": "The TV no longer takes links at this code. Open the add profile screen on the TV again and scan the new code.",
           "busy": "The TV has too many links waiting. Import or discard them on the TV, then try again.",
           "unreachable": "Couldn't reach the TV. Make sure the phone and TV are on the same Wi-Fi network."
+        },
+        "mode": {
+          "lockStep": "Lock",
+          "lockStepHint": "Encrypt it for the Hiddify app",
+          "lockNone": "None",
+          "lockNoneHint": "Anyone can read it",
+          "lockFields": "Important parts",
+          "lockFieldsHint": "Servers, addresses and keys are encrypted; the rest stays editable",
+          "lockWhole": "All",
+          "lockWholeHint": "Everything is encrypted; only Hiddify can run it",
+          "linkOnly": "Only the link is disguised: a subscription's content comes plain from its server",
+          "noLockEncrypted": "Already encrypted: it can only be disguised",
+          "disguiseStep": "Disguise",
+          "disguiseStepHint": "Make it look like ordinary text",
+          "disguiseNone": "Normal",
+          "disguiseNoneHint": "The text as it is",
+          "methodNames": {
+            "letters": "Letters",
+            "mini": "Mini",
+            "compact": "Words",
+            "sentence": "Sentences",
+            "stealth": "Hidden",
+            "zwc": "Invisible",
+            "compressed": "Compressed"
+          },
+          "methodHints": {
+            "letters": "Letters and digits of the language, the shortest",
+            "mini": "A short code inside a sentence",
+            "compact": "A list of words, easy to read aloud",
+            "sentence": "Natural looking sentences",
+            "stealth": "Look-alike letters in ordinary text, for a few bytes only",
+            "zwc": "Invisible characters in ordinary text: messengers only, SMS may strip them",
+            "compressed": "Standard gz:// or zstd:// compression; shorter only for long text, not disguised"
+          },
+          "addDecryptionPassword": "Add a decryption password",
+          "openStep": "Opening password",
+          "openStepHint": "Needed to open the text",
+          "openNone": "None",
+          "openDevice": "Device ID",
+          "openPassword": "Password",
+          "openNoneHint": "Anyone with Hiddify can open it",
+          "openNoneReadableHint": "Anyone with Hiddify can open it, and the text itself can be read",
+          "openNoneDisguisedHint": "Disguised text is always encrypted for the Hiddify app: any Hiddify opens it",
+          "openDeviceHint": "Hiddify opens it by itself only on the device with this ID; elsewhere the ID is its password. Paste the receiver's ID to make it theirs. Left empty, only the Hiddify app is needed.",
+          "openPasswordHint": "Hiddify opens it only with this password. Left empty, only the Hiddify app is needed.",
+          "deviceId": "Device ID (HWID)",
+          "shareText": "Send text",
+          "shareTextHint": "The text itself, into a messenger or SMS",
+          "shareFile": "Send file",
+          "shareFileHint": "A .${ext} file, as an attachment",
+          "saveDevice": "Save",
+          "saveDeviceHint": "Save it on this device as a .${ext} file",
+          "tooLongForMethod": "This text is too long for it",
+          "qrShortest": "Too long for a QR code as it is: the code holds the same in its shortest form",
+          "miniBefore": "Text before the code",
+          "miniAfter": "Text after the code",
+          "miniHint": "The code goes between them. Empty for a ready-made sentence.",
+          "carrierTitle": "Carrier text",
+          "carrierZwcHint": "The visible message; the data hides invisibly inside it. Empty for a ready-made one.",
+          "carrierStealthHint": "Ordinary text whose look-alike letters carry the data; the longer, the more it holds. Empty for a ready-made one.",
+          "langTitle": "Language of the text",
+          "langRu": "Russian",
+          "langZh": "Chinese",
+          "noGain": "No gain",
+          "result": "Ready to share",
+          "chars": "${n} chars",
+          "sms": "${n} SMS",
+          "smsUnsupported": "Not supported in SMS: carriers drop invisible characters. Send it in a messenger.",
+          "showAll": "Tap to see the whole text",
+          "fullText": "The whole text",
+          "viewQr": "QR code",
+          "tooLongForQr": "Too long for a QR code: copy, send or save it"
         }
       },
       "msg": {
@@ -358,6 +459,38 @@
           "updateFailing": "Updates keep failing",
           "updateFailingSince": "Updates failing since ${date}"
         }
+      },
+      "updateAll": {
+        "title": "Updating subscriptions",
+        "doneTitle": "Update finished",
+        "preparing": "Getting ready…",
+        "progress": "${done} of ${total}",
+        "background": "Continue in background",
+        "pill": "Updating ${done}/${total}",
+        "pillDone": "Update finished",
+        "waiting": "Waiting",
+        "updating": "Updating…",
+        "updated": "Updated",
+        "local(plural, param=count)": {
+          "one": "$count profile from a file has no link to update from",
+          "other": "$count profiles from files have no link to update from"
+        },
+        "stat": {
+          "updated": "Updated",
+          "files": "Files",
+          "failed": "Failed"
+        },
+        "allGood": "Every subscription is up to date",
+        "none": "There are no subscriptions to update",
+        "stale": {
+          "title": "Failing for over 3 days",
+          "hint": "These subscriptions have not updated for more than 3 days. Delete them?",
+          "since": "Failing since ${date}",
+          "delete(plural, param=count)": {
+            "one": "Delete $count",
+            "other": "Delete $count"
+          }
+        }
       }
     },
     "profileDetails": {
@@ -378,6 +511,109 @@
         "adminPreferencePreferAdmin": "Always use administrator permission",
         "adminPreferencePreferNoAdmin": "Always continue without administrator permission",
         "adminPreferenceReset": "Ask each time about administrator permission"
+      }
+    },
+    "configEditor": {
+      "proxies": "Proxies",
+      "endpoints": "Endpoints",
+      "addProxy": "Add proxy",
+      "search": "Search proxies",
+      "editAsJson": "Edit as JSON",
+      "jsonTitle": "Config as JSON",
+      "emptyTitle": "No proxies yet",
+      "emptyBody": "Pick a protocol and a short wizard sets up the server, the transport and the security. You can change every option after.",
+      "noMatch": "No proxy matches “$query”.",
+      "duplicate": "Duplicate",
+      "remove": "Remove",
+      "removed": "Removed $name",
+      "invalidJson": "Not valid JSON: $error",
+      "notAnObject": "The config must be a JSON object.",
+      "unparsable": "This config is not JSON, so it is shown as text.",
+      "learnMore": "Learn more",
+      "docs": "Documentation",
+      "newItem": "New $protocol",
+      "editItem": "Edit proxy",
+      "discardTitle": "Discard changes?",
+      "discardBody": "Your changes to this proxy will be lost.",
+      "general": "General",
+      "security": "Security",
+      "transport": "Transport",
+      "multiplex": "Multiplex",
+      "otherOptions": "Other options",
+      "connectionOptions": "Connection options",
+      "connectionOptionsHint": "How the core reaches the server: through another proxy, an interface, timeouts and packet tricks.",
+      "addOption": "Add option",
+      "searchOptions": "Search options",
+      "required": "Required",
+      "invalidNumber": "Enter a number",
+      "outOfRange": "Between $min and $max",
+      "invalidFormat": "Not a valid value.",
+      "durationHint": "Such as 30s, 5m or 1h",
+      "defaultValue": "Default",
+      "none": "None",
+      "kind": "Kind",
+      "addItem": "Add",
+      "addEntry": "Add entry",
+      "addValueHint": "Add a value",
+      "entryName": "Name",
+      "entryValue": "Value",
+      "unknownProtocol": "The core does not know the protocol “$type”, so it is edited as JSON.",
+      "formView": "Form",
+      "jsonView": "JSON",
+      "tagTaken": "Another proxy already has this name.",
+      "loadFailed": "The config editor could not load: $error",
+      "pickTitle": "Add a proxy",
+      "pickSubtitle": "Pick the protocol your server uses.",
+      "pickSearch": "Search protocols",
+      "endpointBadge": "Endpoint",
+      "category": {
+        "popular": "Popular",
+        "wireguard": "WireGuard, WARP and MASQUE",
+        "unblock": "For hard networks",
+        "dnsTunnel": "DNS tunnels",
+        "other": "Other"
+      },
+      "wizard": {
+        "next": "Next",
+        "back": "Back",
+        "skip": "Skip",
+        "createDraft": "Create draft",
+        "step": "Step $n of $total",
+        "missing": "Fill in the fields marked * first.",
+        "basicsTitle": "Server",
+        "basicsSubtitle": "Name this proxy and say where its server is.",
+        "nameLabel": "Name",
+        "nameHint": "Shown in the proxy list.",
+        "credentialsTitle": "Account",
+        "credentialsSubtitle": "What the server needs to let you in. Your provider gives you these.",
+        "transportTitle": "Transport",
+        "transportSubtitle": "How the traffic travels to the server. Pick what the server is set up with.",
+        "transportNone": "TCP",
+        "transportNoneHint": "Straight over TCP, with nothing on top. The fastest, when the network allows it.",
+        "transportWs": "Looks like a WebSocket of a web site. Works through CDNs such as Cloudflare.",
+        "transportGrpc": "Looks like gRPC over HTTP/2. Works through CDNs that pass gRPC.",
+        "transportHttpupgrade": "A plain HTTP upgrade, lighter than WebSocket. Works through most CDNs.",
+        "transportXhttp": "Xray's XHTTP: splits traffic into ordinary HTTP requests. Hard to tell from browsing.",
+        "transportHttp": "HTTP/2 streams, without a CDN in between.",
+        "transportQuic": "QUIC over UDP. Fast, but some networks block UDP.",
+        "securityTitle": "Security",
+        "securitySubtitle": "How the connection is encrypted, and what it looks like on the network.",
+        "securityNone": "None",
+        "securityNoneHint": "No TLS. Anyone on the way can read the traffic unless the protocol encrypts it by itself.",
+        "securityTls": "TLS",
+        "securityTlsHint": "Encrypted like any HTTPS site, and the server's certificate is checked.",
+        "securityReality": "REALITY",
+        "securityRealityHint": "TLS that borrows the identity of a real site. Needs no domain or certificate on the server.",
+        "reviewTitle": "Review",
+        "reviewSubtitle": "The draft opens in the editor, where you can change every option before you add it."
+      },
+      "manual": {
+        "title": "New profile",
+        "entry": "Build a profile from proxies",
+        "entryHint": "Add VLESS, WireGuard, WARP and other proxies one by one, with a wizard and a form.",
+        "subscriptionTitle": "Subscription link",
+        "nameHint": "Such as My servers",
+        "empty": "Add at least one proxy first."
       }
     },
     "logs": {
@@ -440,6 +676,10 @@
         },
         "reset": "Reset options"
       },
+      "subscription": {
+        "title": "Device info",
+        "subtitle": "User agent, device ID and the config encryption key"
+      },
       "general": {
         "title": "General",
         "locale": "Language",
@@ -452,7 +692,6 @@
         },
         "enableAnalytics": "Turn on analytics",
         "enableAnalyticsMsg": "Send analytics and crash reports from your device to help improve the app",
-        "autoIpCheck": "Automatically check connection IP",
         "reduceAnimations": "Reduce animations",
         "reduceAnimationsMsg": "Keep the light around the connect button still while connected, to save battery",
         "dynamicNotification": "Display speed in notification",
@@ -466,13 +705,50 @@
         "memoryLimit": "Memory limit",
         "memoryLimitMsg": "Turn on if you’re experiencing out-of-memory errors or frequent app crashes",
         "connectionTestUrl": "Connection test URL",
-        "urlTestInterval": "URL test interval",
         "clashApiPort": "Clash API port",
         "useSystemTlsEngine": "Use the system’s TLS when available",
         "useSystemTlsEngineMsg": "Connections without a TLS fingerprint use the TLS of macOS, iOS, or Windows once it passes a check on this device; otherwise they look like Chrome.",
+        "certificateStore": {
+          "title": "Trusted root certificates",
+          "chrome": "Chrome’s list (recommended)",
+          "mozilla": "Mozilla’s list",
+          "system": "This device’s list"
+        },
         "uploadTestSize": "Upload test size",
         "megabytes": "$n MB",
-        "speedTest": "Speed test"
+        "speedTest": "Speed test",
+        "subscriptionUserAgent": "Subscription user agent",
+        "subscriptionUserAgentDefault": "Default: $userAgent",
+        "sendHwid": "Send device ID (HWID)",
+        "sendHwidMsg": "Lets your provider count your devices, for subscriptions limited to a number of devices",
+        "hwid": "Device ID (HWID)",
+        "hwidMsg": "Each subscription domain gets its own ID made from this one. Set it to any value, or reset to make a new random one.",
+        "hwidAsIsMsg": "Sent as is to every subscription. Set it to any value, such as the HWID of another app, or reset to make a new random one.",
+        "uniqueHwid": "A different device ID for each provider",
+        "uniqueHwidMsg": "Two providers cannot tell they see the same device. Turn off to send the device ID below as is."
+      },
+      "autoSelect": {
+        "title": "Auto select",
+        "subtitle": "How a server is picked for you",
+        "goal": "Goal",
+        "lowest": "Fastest",
+        "lowestDescription": "The server with the lowest ping; moves to one that is clearly faster",
+        "stable": "Most stable",
+        "stableDescription": "Starts on a fast server and stays on it until it stops working",
+        "spread": "Spread",
+        "spreadDescription": "Spreads apps and sites over three good servers; each site keeps its own",
+        "firstAlive": "First working",
+        "firstAliveDescription": "The profile's first server that works, in the profile's order",
+        "gaming": "Gaming",
+        "gamingDescription": "Low and steady ping: servers are also tested for jitter, every minute",
+        "streaming": "Streaming",
+        "streamingDescription": "Fast and steady, rarely changes server: servers are also tested for jitter",
+        "checkInterval": "Test servers every",
+        "checkIntervalDefault": "$interval, the default for this goal",
+        "jitterNote": "Gaming and streaming also measure each server's jitter, how much its ping swings: a few more requests per test.",
+        "manualNote": "A server you pick by hand on the proxies page is kept until you choose a goal here again.",
+        "balanceGroup": "Auto",
+        "spreadNow": "several servers"
       },
       "routing": {
         "title": "Routing",
@@ -602,7 +878,11 @@
               "other": "$n added"
             },
             "title": "Share your changes",
-            "where": "Opens a public issue on GitHub, already filled in with these app names. To share them, submit it there. You need a GitHub account.",
+            "bot": {
+              "where": "Sends these app names as one file to our Telegram bot, $bot. No GitHub account needed. Open the bot first, then send the file and pick the bot in Telegram.",
+              "open": "Open the bot",
+              "send": "Send the file"
+            },
             "action": "Continue on GitHub"
           },
           "options": {
@@ -652,25 +932,8 @@
           "br": "Brazil (br)",
           "other": "Other"
         },
-        "balancerStrategy": {
-          "title": "Balancer strategy",
-          "roundRobin": "Round robin",
-          "consistentHash": "Consistent hash",
-          "stickySession": "Sticky session",
-          "roundRobinDescription": "Each connection uses the next server, so sites may see your IP change",
-          "consistentHashDescription": "Each site always uses the same server",
-          "stickySessionDescription": "Each site keeps a random server until you reconnect"
-        },
-        "defaultProxy": {
-          "title": "Default proxy",
-          "lowest": "Lowest ping",
-          "balance": "Balance",
-          "first": "First proxy",
-          "lowestDescription": "Until you pick a proxy, the fastest one is used",
-          "balanceDescription": "Until you pick a proxy, connections are spread over all of them",
-          "firstDescription": "Until you pick a proxy, the profile's first one is used"
-        },
         "resolveDestination": "Resolve destination",
+        "resolveDestinationHint": "Looks up domains first so the IP rules (region, LAN) apply to them too; a little slower",
         "ipv6Route": "IPv6",
         "ipv6RouteHelpTitle": "Why is IPv6 off?",
         "ipv6RouteTurnOnTitle": "Turn on IPv6?",
@@ -683,6 +946,16 @@
           "ipv4OnlyDescription": "Apps use IPv4 only. IPv6 is refused at once.",
           "preferIpv4Description": "IPv4 first. IPv6 only through a proxy verified to carry it.",
           "preferIpv6Description": "IPv6 first, only through a proxy verified to carry it."
+        },
+        "blockQuic": "Block QUIC",
+        "blockQuicHelp": "QUIC (HTTP/3) runs over UDP. When the connection to your server runs over TCP (XHTTP, WebSocket or gRPC, for example), QUIC inside it is slow, and apps wait before they fall back to TCP.\n\nBlocking QUIC refuses it at once, so apps use TCP right away. Traffic that goes direct keeps its QUIC.\n\nBy default your subscription decides.",
+        "blockQuicModes": {
+          "profile": "By subscription",
+          "on": "On",
+          "off": "Off",
+          "profileDescription": "Blocked only when your subscription asks for it.",
+          "onDescription": "QUIC through the proxy is refused, apps use TCP.",
+          "offDescription": "QUIC goes through the proxy, whatever the subscription says."
         }
       },
       "dns": {
@@ -716,6 +989,8 @@
           "router": "Router"
         },
         "strictRoute": "Strict route",
+        "autoRedirect": "Auto redirect (nftables)",
+        "autoRedirectHint": "Faster routing on Linux. Turn it off if another VPN on this device (OpenVPN, WireGuard) cannot reach its networks.",
         "tunImplementation": "TUN implementation",
         "tunImplementations": {
           "sing15": "Sing 15",
@@ -789,6 +1064,7 @@
         },
         "title": "Chain",
         "subtitle": "Extra security & unblocker",
+        "needProfile": "Add a profile first to use Chain",
         "finalIp": "Final IP",
         "levels": {
           "app": {
@@ -918,6 +1194,235 @@
           "selectProfile": "Select profile",
           "conduitPairingId": "Conduit pairing ID"
         }
+      }
+    },
+    "leakTest": {
+      "title": "Leak test",
+      "entry": "Check for leaks",
+      "again": "Test again",
+      "hero": {
+        "running": "Checking your connection…",
+        "progress": "${done} of ${total} checks done",
+        "safe": "No leaks found",
+        "safeMsg": "Sites see your proxy, not you.",
+        "unsure": "Check one thing",
+        "unsureMsg": "A server outside your proxy shows up. See below whether it’s yours.",
+        "leak": "Your connection leaks",
+        "leakMsg": "Sites can see your own network. See below how to fix it.",
+        "unknown": "The test didn’t finish",
+        "unknownMsg": "A test server didn’t answer. Try again in a moment.",
+        "disconnected": "Connect to run the test",
+        "disconnectedMsg": "The test checks what sites can learn about you while you’re connected.",
+        "waiting": "Waiting for the connection…",
+        "localProxy": "One step before the test",
+        "localProxyMsg": "Android keeps Hiddify itself outside the VPN, so the test goes through Hiddify’s local proxy. Let it stay open while the VPN runs.",
+        "allowLocalProxy": "Open and test"
+      },
+      "route": {
+        "you": "You",
+        "proxy": "Proxy",
+        "sites": "Sites"
+      },
+      "identity": {
+        "title": "What sites see",
+        "throughProxy": "Your address through the proxy",
+        "withoutProxy": "Your own address",
+        "notFound": "Couldn’t find out",
+        "hint": "Tap an address to show it, hold to copy it.",
+        "region": "Your region",
+        "regionFrom": "From your ${sources}"
+      },
+      "kind": {
+        "proxy": "Your proxy",
+        "publicDns": "Public DNS",
+        "yours": "Your network",
+        "other": "Not your proxy",
+        "yourCountry": "Your country",
+        "configuredDns": "Your DNS"
+      },
+      "source": {
+        "network": "mobile network",
+        "sim": "SIM card",
+        "timeZone": "time zone",
+        "setting": "region setting",
+        "language": "language"
+      },
+      "dns": {
+        "title": "DNS",
+        "about": "DNS turns the names of sites into addresses. Whoever answers can see every site you visit.",
+        "checking": "Checking which servers answer…",
+        "safe": "Site names are looked up through your proxy",
+        "unsure": "A DNS server outside your proxy answers",
+        "leak": "Your own network sees the sites you visit",
+        "leakCountry": "A DNS server in your country sees the sites you visit",
+        "unknown": "The DNS test server didn’t answer",
+        "servers": "Servers that answered",
+        "unsureTip": "If ${org} is your internet provider, your DNS leaks. If not, your proxy chose this server, and it doesn’t reveal you.",
+        "leakTipProxy": "In proxy mode, apps that aren’t set to use the proxy look up names themselves. VPN mode sends the DNS of every app through the proxy.",
+        "leakTipVpn": "Names are looked up outside the proxy. Set the remote DNS to a public server, such as 1.1.1.1.",
+        "notAnswered": "Your DNS server isn’t the one answering",
+        "notAnsweredTip": "${server} didn’t answer through your proxy, so Hiddify asked a fallback DNS server. Your lookups still go through the proxy. Check the address, or pick another DNS server.",
+        "yourServer": "Your DNS server",
+        "answered": "Answers your lookups, through your proxy",
+        "notAnsweredShort": "Didn’t answer: a fallback server did",
+        "notFound": "Couldn’t find its address"
+      },
+      "webrtc": {
+        "title": "WebRTC",
+        "about": "Browsers use WebRTC for calls. Any site can ask it for your address, even through a proxy.",
+        "checking": "Asking STUN servers for your address…",
+        "safe": "WebRTC shows only your proxy’s address",
+        "blocked": "No UDP gets out, so WebRTC shows no address",
+        "blockedTip": "Calls in the browser may not work while UDP is blocked.",
+        "unsure": "WebRTC shows an address that isn’t your proxy’s",
+        "leak": "WebRTC shows your own address",
+        "leakCountry": "WebRTC shows an address in your country",
+        "noAnswer": "No answer",
+        "unsureTip": "If ${org} is your internet provider, WebRTC reveals you.",
+        "leakTipProxy": "In proxy mode, UDP doesn’t go through the proxy. Use VPN mode, or turn off WebRTC in your browser.",
+        "leakTipV6": "Your IPv6 traffic goes around the proxy. Turn on IPv6 in the routing settings, or turn off IPv6 on this device.",
+        "leakTipVpn": "UDP goes around the proxy. Turn off WebRTC in your browser, or use an extension that blocks it."
+      },
+      "browser": {
+        "title": "Cookies and fingerprint",
+        "verdict": "Up to your browser, not the proxy",
+        "about": "Sites can recognize you by cookies and by the details of your browser, whatever your address. A proxy can’t change that, but your browser can.",
+        "tipPrivate": "Use a private window for sites you don’t want linked to you.",
+        "tipCookies": "Block third-party cookies and turn on tracking protection.",
+        "browsers": "Browsers that resist fingerprinting",
+        "browsersAbout": "A site can tell your browser apart by its window size, time zone, operating system, version, fonts, and how it draws canvas and plays audio. These browsers hide that, in one of two ways.",
+        "randomOrder": "Listed in a random order, new each time: none is ranked above the others.",
+        "uniform": "Looks like everyone",
+        "randomized": "Changes for each site",
+        "mullvad": "Mullvad Browser: every user looks the same, with a standard window size (letterboxing), UTC time zone, one OS and version string, and no canvas, audio or font traces. Made with the Tor Project, without the Tor network; use it with your proxy.",
+        "tor": "Tor Browser: the same uniform crowd as Mullvad Browser, over the Tor network.",
+        "librewolf": "LibreWolf: Firefox with fingerprinting resistance turned on, letterboxing, UTC time zone, and uBlock Origin built in.",
+        "brave": "Brave: blocks trackers and changes the canvas, audio and font values it reports for each site, so a fingerprint doesn't follow you. It reports your real window size.",
+        "extensions": "Extensions are dangerous. Each one can read the pages you open, your cookies and what you type, and send them away; and each one you add makes your browser easier to tell apart. Keep what the browser ships with (uBlock Origin in Mullvad Browser and LibreWolf), and install nothing else you don't fully trust.",
+        "tipTest": "See how unique your browser looks to sites.",
+        "test": "Test your browser"
+      },
+      "action": {
+        "useVpn": "Use VPN mode",
+        "dnsSettings": "DNS settings",
+        "routingSettings": "Routing settings"
+      },
+      "details": {
+        "network": "Network",
+        "range": "Range",
+        "place": "Place",
+        "timeZone": "Time zone",
+        "registered": "Registered in ${country}"
+      },
+      "ipv6": {
+        "title": "IPv4 and IPv6",
+        "about": "Many networks carry IPv6 next to IPv4. If the proxy carries only IPv4, IPv6 traffic can go around it and show your own address.",
+        "checking": "Checking your address over IPv4 and IPv6…",
+        "safe": "IPv6 goes through your proxy",
+        "none": "No IPv6 gets out, so it can’t leak",
+        "unsure": "IPv6 leaves from a network that isn’t your proxy’s",
+        "leak": "IPv6 goes around your proxy",
+        "leakCountry": "IPv6 shows an address in your country",
+        "unknown": "The IPv4 and IPv6 test servers didn’t answer",
+        "unsureTip": "If ${org} is your internet provider, your IPv6 traffic goes around the proxy. Turn on IPv6 in the routing settings, or turn off IPv6 on this device.",
+        "leakTip": "Your IPv6 traffic goes around the proxy. Turn on IPv6 in the routing settings, or turn off IPv6 on this device.",
+        "noAnswer": "Doesn’t get out",
+        "preferred": "Tried first",
+        "fallback": "Fallback"
+      },
+      "torrent": {
+        "title": "Torrent",
+        "about": "A torrent client tells trackers and peers the address it can be reached at. It can go around the proxy even when your browser doesn’t.",
+        "idle": "Optional: test your torrent client",
+        "waiting": "Waiting for your torrent client…",
+        "safe": "Your torrent client shows your proxy’s address",
+        "unsure": "Your torrent client shows an address that isn’t your proxy’s",
+        "leak": "Your torrent client shows your own address",
+        "leakCountry": "Your torrent client shows an address in your country",
+        "howTo": "Add this magnet link to your torrent client. It downloads nothing: its only tracker, at ipleak.net, notes the address your client announces. Results show here within a few seconds.",
+        "start": "Get a magnet link",
+        "copy": "Copy link",
+        "open": "Open in torrent app",
+        "port": "Port ${port}",
+        "unsureTip": "If ${org} is your internet provider, your torrent client goes around the proxy.",
+        "leakTip": "Your torrent client goes around the proxy. Use VPN mode, or set the client’s proxy to Hiddify’s local proxy.",
+        "noAnswer": "ipleak.net didn’t answer. Trying again…"
+      },
+      "services": {
+        "title": "Services",
+        "about": "Asks each service through the proxy in use, as a browser would, whether it works there and in which country it places you. Tap a service to see how it was checked.",
+        "running": "${done} of ${total} answered",
+        "summary": "${available} of ${total} work"
+      },
+      "more": {
+        "title": "What else sites see",
+        "verdict": "Up to your browser and device",
+        "about": "Besides your address, a browser tells sites your time zone and languages, and can ask for your location. A proxy changes none of these.",
+        "timeZone": "Time zone",
+        "languages": "Languages",
+        "unknown": "Unknown",
+        "mismatch": "Your time zone is in ${country}, but your address is elsewhere: sites can tell you use a proxy.",
+        "tipLocation": "Don’t let browsers use your location, or let them ask each time.",
+        "test": "Full check at ipleak.net"
+      },
+      "copied": "Copied",
+      "privacy": "The test asks ipleak.net, bash.ws, ip.sb and the STUN servers of Google and Cloudflare. Nothing goes to Hiddify."
+    },
+    "killSwitch": {
+      "title": "Kill switch",
+      "subtitle": "No leaks, even if the VPN drops",
+      "on": "On",
+      "off": "Off",
+      "modeLocked": "The kill switch keeps VPN mode on",
+      "stopHint": "The kill switch is on. Hold the button to stop, or turn the kill switch off in its settings.",
+      "holdToStop": "Hold to stop",
+      "tipBlocks": "Nothing gets out around the VPN",
+      "tipHold": "Hold the connect button to stop",
+      "tipStrict": "VPN mode, strict routes, no region bypass",
+      "heroOn": "Your traffic can only leave through the VPN",
+      "heroOff": "Turn it on so nothing leaves outside the VPN",
+      "how": {
+        "title": "How it protects you",
+        "vpn": "Runs in VPN mode with strict routes, so every app goes through the tunnel.",
+        "region": "Sites of your region go through the proxy too, not around it.",
+        "drop": "While the VPN connects, and if it drops or Hiddify stops by itself, traffic is blocked instead of going out directly.",
+        "hold": "The connection stops only when you hold the connect button."
+      },
+      "options": "Options",
+      "firewall": "Firewall block",
+      "firewallSubtitle": "A system firewall rule blocks everything outside the tunnel, also if the core crashes.",
+      "firewallStatus": "Firewall",
+      "firewallActive": "Active: traffic outside the tunnel is blocked",
+      "firewallInactive": "Not active",
+      "firewallUnknown": "Can't tell: connect once to check",
+      "firewallCheck": "Check",
+      "allowLan": "Allow local network",
+      "allowLanSubtitle": "Printers, a NAS and your router still work while traffic is blocked.",
+      "hold": "Hold to stop",
+      "holdSubtitle": "A tap on the connect button, the tray, the notification or the tile doesn't stop the VPN.",
+      "quick": "Show in quick settings",
+      "quickSubtitle": "Always shown there while it's on.",
+      "alwaysOn": "Always-on VPN",
+      "alwaysOnSubtitle": "Also turn on Block connections without VPN in Android's settings, so traffic stays blocked even when Hiddify isn't running.",
+      "leakTest": "Check for leaks",
+      "leakTestSubtitle": "See what sites can learn about you",
+      "warning": {
+        "title": "Turn on the kill switch?",
+        "intro": "Hiddify will keep every byte inside the VPN. That also means:",
+        "noInternet": "If the VPN drops or can't connect, you have no internet until it connects again or you turn the kill switch off.",
+        "vpnMode": "VPN mode is required and can't be changed while it's on.",
+        "admin": "On this computer it runs with administrator rights, to keep a firewall rule in place.",
+        "region": "Sites of your region also go through the proxy, so they may be slower.",
+        "hold": "To disconnect, hold the connect button.",
+        "confirm": "Turn on",
+        "system": "Apple's VPN sends all traffic into the tunnel and blocks it while the tunnel is down. No firewall rule or administrator rights needed."
+      },
+      "bySystem": "Kept by the system",
+      "bySystemSubtitle": "Apple's VPN sends all traffic into the tunnel and blocks it while the tunnel is down. No firewall rule or administrator rights needed.",
+      "releaseFailed": {
+        "title": "The firewall is still on",
+        "msg": "Hiddify's VPN service didn't answer, so its firewall rule may still block your internet. Hiddify keeps trying as the service starts again. To remove it now, run as administrator: HiddifyCli admin_bgservice killswitch release",
+        "ok": "OK"
       }
     }
   },
@@ -1130,9 +1635,103 @@
       "country": "Country",
       "tapToTest": "Tap to test",
       "error": "Why it failed",
+      "realityRejected": "The server did not accept this app: the link is likely out of date (its key, short id or server name changed). Get the link again from your provider, and check that the device date and time are correct.",
       "keepLoaded": "Pin proxy",
       "keepLoadedBody": "It stays loaded and tested beside the fastest ones, whatever its ping.",
-      "changeCountry": "Change country"
+      "changeCountry": "Change country",
+      "services": "Services"
+    },
+    "serviceCheck": {
+      "title": "Service check",
+      "subtitle": "Whether these services work through this proxy, and where they place it",
+      "checkAgain": "Check again",
+      "request": "Request another service",
+      "failed": "The check could not run: ${error}",
+      "seenAs": "Seen as ${ip}",
+      "categories": {
+        "ai": "AI",
+        "streaming": "Streaming",
+        "social": "Social",
+        "ipReputation": "IP reputation"
+      },
+      "status": {
+        "checking": "Checking…",
+        "available": "Available",
+        "partial": "Partly",
+        "blocked": "Blocked",
+        "unknown": "Unknown",
+        "failed": "No answer"
+      },
+      "services": {
+        "googleSearch": "Google Search",
+        "wikipediaEditing": "Wikipedia editing",
+        "steam": "Steam store",
+        "ipType": "Address type"
+      },
+      "details": {
+        "originalsOnly": "Netflix originals only",
+        "captcha": "Google asks for a CAPTCHA",
+        "editingBlocked": "Edits from this address are blocked",
+        "notOffered": "Not offered in this region",
+        "challenge": "The site asks the browser to prove it is a person",
+        "googlePlaces": "Google's own page takes this address for ${country}; Gemini goes by where the address is",
+        "offeredFrom": "On sale from ${price}",
+        "noPlan": "The page offers no plan and gives no reason"
+      },
+      "sheet": {
+        "howChecked": "How it is checked",
+        "requests": "Requests through the proxy",
+        "noRequests": "The check made no request",
+        "noAnswer": "No answer",
+        "time": "${ms} ms",
+        "error": "No answer: ${error}",
+        "redirects": "Redirected through",
+        "location": "Redirects to",
+        "found": "What the verdict rests on",
+        "answer": "The answer",
+        "copy": "Copy details",
+        "copied": "Copied",
+        "report": "Report a wrong result"
+      },
+      "about": {
+        "chatgpt": "Asks OpenAI's API whether the country is supported: it answers \"unsupported_country\" where ChatGPT is not offered. The country is where Cloudflare, in front of chatgpt.com, places the address.",
+        "claude": "Opens claude.ai without following its redirect: where Claude is not offered, it sends the visitor to an \"unavailable in region\" page. The country is where Cloudflare, in front of claude.ai, places the address.",
+        "gemini": "Opens gemini.google.com, which must answer without a CAPTCHA, looks up the country of the address the services see, and finds it in Google's list of countries where Gemini is offered. Google's own page sometimes takes the exits of VPNs for the countries their users come from; that is shown, but does not decide.",
+        "grok": "Opens grok.com and reads the country xAI places the address in, and whether the page says Grok is not available there.",
+        "copilot": "Opens copilot.microsoft.com, which must answer, and reads the region Bing, whose services Copilot shares, places the address in.",
+        "antigravity": "Opens antigravity.google, which must answer, looks up the country of the address the services see, and finds it in Google's list of countries where Antigravity is offered. Antigravity also goes by the country of your Google account, which no check can see.",
+        "netflix": "Opens a Netflix original, offered wherever Netflix is, and a licensed title, offered only where Netflix takes the address for a home. The country is in the address Netflix redirects to. Only the original: originals only.",
+        "youtubePremium": "Opens youtube.com/premium and looks for a plan on sale (its price, the trial button). YouTube sells Premium only where it places the address, and says \"Premium is not available in your country\" elsewhere; its \"ad-free\" text and country are on the page everywhere, so they decide nothing alone.",
+        "spotify": "Opens spotify.com/premium without following its redirect, and reads the country it sends the visitor to.",
+        "primeVideo": "Opens primevideo.com and reads the territory of the page, and whether it says the service is restricted there.",
+        "tiktok": "Opens tiktok.com and reads the region of the page.",
+        "googleSearch": "Searches Google: Google sends an address it takes for a bot to a CAPTCHA page, or refuses with \"too many requests\".",
+        "wikipediaEditing": "Opens the edit page of Wikipedia's sandbox, which says when edits from the address are blocked, as Wikipedia blocks open proxies and hosting networks.",
+        "steam": "Opens the Steam store and reads the country it shows prices for.",
+        "ipType": "Asks ipquery.io where the address the services see is, and whether it belongs to a datacenter, a VPN, a proxy or Tor, which is what makes sites turn it away, with its risk score and network. Cloudflare tells the country when ipquery.io does not answer."
+      },
+      "address": {
+        "title": "The address the services see",
+        "network": "Network",
+        "isp": "Provider",
+        "timeZone": "Time zone",
+        "coordinates": "Coordinates",
+        "risk": "Risk score",
+        "riskLow": "low",
+        "riskMedium": "medium",
+        "riskHigh": "high",
+        "kinds": {
+          "residential": "Residential",
+          "datacenter": "Datacenter",
+          "vpn": "VPN",
+          "proxy": "Proxy",
+          "tor": "Tor",
+          "mobile": "Mobile"
+        },
+        "source": "According to ${source}",
+        "copy": "Copy the address",
+        "copied": "Address copied"
+      }
     },
     "windowClosing": {
       "askEachTime": "Ask each time",
@@ -1236,6 +1835,10 @@
       "pickByHand": "Choose the proxies yourself",
       "region": "Region",
       "anyRegion": "Any region",
+      "kind": "Protocol",
+      "anyKind": "Any protocol",
+      "protocols": "Protocols",
+      "transports": "Transports",
       "keepAnswering": "Keep working ones",
       "keepingAnswering": "Only working ones run",
       "answering": "Working",
@@ -1275,6 +1878,8 @@
       "protocol": "Protocol",
       "country": "Region",
       "anyProtocol": "Any protocol",
+      "transport": "Transport",
+      "anyTransport": "Any transport",
       "anyCountry": "Any region",
       "otherCountries": "Others"
     },
@@ -1375,7 +1980,32 @@
       "notFound": "Profile not found",
       "invalidConfig": "Invalid configuration",
       "invalidUrl": "Invalid URL",
-      "canceledByUser": "Canceled by user"
+      "canceledByUser": "Canceled by user",
+      "content": {
+        "empty": {
+          "title": "The subscription is empty",
+          "why": "The VPN provider’s server sent nothing at this link."
+        },
+        "html": {
+          "title": "The link opened a web page",
+          "why": "The VPN provider’s server sent a web page, not a subscription. The link may be wrong, or the page asks you to sign in."
+        },
+        "unreadable": {
+          "title": "No server found in the subscription",
+          "why": "Hiddify could not read any server in what it received."
+        },
+        "tips": [
+          "Get the link again from your VPN provider and copy it whole",
+          "The link may be made for another app: ask your VPN provider for a link that works in Hiddify"
+        ],
+        "received": "What was received",
+        "headers": "Headers",
+        "body": "Content",
+        "noHeaders": "No headers: the content was pasted or opened",
+        "truncated": "The first $shown of $total bytes",
+        "copy": "Copy what was received",
+        "reason": "Reason"
+      }
     },
     "download": {
       "details": "Details",
@@ -1515,7 +2145,8 @@
       "unexpected": "Unexpected failure",
       "missingVpnPermission": "Missing VPN permission",
       "missingNotificationPermission": "Missing notification permission",
-      "core": "Core error"
+      "core": "Core error",
+      "serviceLost": "The VPN service stopped"
     },
     "singbox": {
       "serviceNotRunning": "Service is not running",

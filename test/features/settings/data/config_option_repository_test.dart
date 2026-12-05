@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
+import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 
 void main() {
@@ -46,5 +47,91 @@ void main() {
       expect(merged['remote-dns-address'], 'udp://9.9.9.9');
       expect(merged['connection-test-url'], 'https://example.com');
     });
+  });
+
+  group('ConfigOptionRepository.withKillSwitch', () {
+    Map<String, dynamic> options({bool router = false}) => {
+      'enable-tun': false,
+      'router-mode': router,
+      'set-system-proxy': true,
+      'strict-route': false,
+      'region': 'ir',
+      'route-rule': {
+        'rules': [
+          {'name': BuiltinRule.bypassLan.key, 'enabled': true, 'outbound': 'direct'},
+          {'name': BuiltinRule.bypassRegion.key, 'enabled': true, 'outbound': 'direct'},
+          {'name': 'mine', 'enabled': true, 'outbound': 'proxy'},
+        ],
+      },
+    };
+
+    test('VPN mode, strict routes, no region bypass', () {
+      final out = ConfigOptionRepository.withKillSwitch(options());
+      expect(out['enable-tun'], true);
+      expect(out['set-system-proxy'], false);
+      expect(out['strict-route'], true);
+      expect(out['region'], 'other');
+      final names = [for (final rule in (out['route-rule'] as Map)['rules'] as List) (rule as Map)['name']];
+      expect(names, [BuiltinRule.bypassLan.key, 'mine']);
+    });
+
+    test('router mode stays a VPN for the network', () {
+      final out = ConfigOptionRepository.withKillSwitch(options(router: true));
+      expect(out['router-mode'], true);
+      expect(out['enable-tun'], true);
+    });
+
+    test('a profile that asks for the system proxy or a region does not undo it', () {
+      final merged = ProfileParser.applyProfileOverride(
+        ConfigOptionRepository.withKillSwitch(options()),
+        jsonEncode({'set-system-proxy': true, 'enable-tun': false, 'region': 'ru'}),
+      );
+      final out = ConfigOptionRepository.withKillSwitch(merged);
+      expect(out['enable-tun'], true);
+      expect(out['set-system-proxy'], false);
+      expect(out['region'], 'other');
+    });
+  });
+
+  test('a profile does not set the kill switch, its firewall or its local network exception', () {
+    final own = {'kill-switch': true, 'kill-switch-firewall': true, 'kill-switch-allow-lan': false, 'region': 'ir'};
+    final merged = ProfileParser.applyProfileOverride(
+      {...own},
+      jsonEncode({'kill-switch': false, 'kill-switch-firewall': false, 'kill-switch-allow-lan': true, 'region': 'ru'}),
+    );
+    final out = ConfigOptionRepository.keepOwnKillSwitch(own, merged);
+    expect(out['kill-switch'], true);
+    expect(out['kill-switch-firewall'], true);
+    expect(out['kill-switch-allow-lan'], false);
+    expect(out['region'], 'ru', reason: 'the rest of the profile still applies');
+  });
+
+  group('ConfigOptionRepository.keepOwnBlockQuic (#2735)', () {
+    Map<String, dynamic> resolve(bool? own, Map<String, dynamic> headers) {
+      final options = {'block-quic': own, 'region': 'ir'};
+      final override = ProfileParser.profileOverride(populatedHeaders: headers, userOverride: null);
+      final merged = ProfileParser.applyProfileOverride({...options}, override);
+      return ConfigOptionRepository.keepOwnBlockQuic(options, merged);
+    }
+
+    test('left to the profile, the subscription turns it on', () {
+      expect(resolve(null, {'block-quic': 'true'})['block-quic'], true);
+    });
+
+    test('left to the profile and no header, it stays unset', () {
+      expect(resolve(null, {})['block-quic'], isNull);
+    });
+
+    test("the user's off wins over the subscription", () {
+      expect(resolve(false, {'block-quic': 'true'})['block-quic'], false);
+    });
+
+    test("the user's on stays on without a header", () {
+      expect(resolve(true, {})['block-quic'], true);
+    });
+  });
+
+  test('an options file carries auto-redirect (#2489)', () {
+    expect(ConfigOptions.preferences['auto-redirect'], same(ConfigOptions.autoRedirect));
   });
 }

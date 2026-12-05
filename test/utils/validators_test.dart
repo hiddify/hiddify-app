@@ -2,6 +2,40 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/utils/validators.dart';
 
 void main() {
+  group('isUrl', () {
+    const link = 'https://raw.githubusercontent.com/someone/vpn-configs/refs/heads/main/BLACK_VLESS_RUS.txt';
+
+    test('accepts links', () {
+      for (final value in [
+        link,
+        'http://example.com',
+        'https://user:pass@sub-domain.example.co.uk:8443/path?q=1#name',
+        'ftp://1.2.3.4/file',
+        'https://پیام.ایران.ir/sub',
+        // #2720: Punycode labels have two hyphens
+        'https://xn--0zwm56d.com/sub',
+        'https://sub.xn--e1afmkfd.xn--p1ai/sub',
+        'https://测试.com',
+      ]) {
+        expect(isUrl(value), isTrue, reason: value);
+      }
+    });
+
+    test('rejects what is not one link', () {
+      for (final value in ['', 'example.com', 'https://localhost', 'vless://id@example.com:443', '$link\n$link']) {
+        expect(isUrl(value), isFalse, reason: value);
+      }
+    });
+
+    // #2657: several pasted links took seconds here, on the UI isolate
+    test('several links at once are rejected without backtracking', () {
+      final text = List.filled(5, link).join('\r\n');
+      final watch = Stopwatch()..start();
+      expect(isUrl(text), isFalse);
+      expect(watch.elapsedMilliseconds, lessThan(50));
+    });
+  });
+
   group('isDomainSuffix', () {
     test('accepts what sing-box domain_suffix takes', () {
       for (final value in ['.com', '.ir', 'ir', 'noon.com', '.noon.com', 'mtalk.google.com', 'xn--mgba3a4f16a.ir']) {
@@ -10,7 +44,17 @@ void main() {
     });
 
     test('rejects malformed values', () {
-      for (final value in ['', '.', '..com', 'noon..com', 'noon.com.', '.c', 'noon com', 'http://noon.com', '*.noon.com']) {
+      for (final value in [
+        '',
+        '.',
+        '..com',
+        'noon..com',
+        'noon.com.',
+        '.c',
+        'noon com',
+        'http://noon.com',
+        '*.noon.com',
+      ]) {
         expect(isDomainSuffix(value), isFalse, reason: value);
       }
     });

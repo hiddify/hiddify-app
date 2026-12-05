@@ -1,6 +1,6 @@
 import 'package:dartx/dartx.dart';
-import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
@@ -12,6 +12,7 @@ import 'package:hiddify/features/proxy/active/active_proxy_card.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_delay_indicator.dart';
 import 'package:hiddify/gen/assets.gen.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 class HomePage extends HookConsumerWidget {
@@ -51,16 +52,21 @@ class HomePage extends HookConsumerWidget {
         actions: [
           // IconButton(
           //     onPressed: () => const QuickSettingsRoute().push(context),
-          //     icon: const Icon(FluentIcons.options_24_filled),
+          //     icon: const Icon(Icons.tune_rounded),
           //     material: (context, platform) => MaterialIconButtonData(
           //           tooltip: t.config.quickSettings,
           //         )),
           // IconButton(
           //     onPressed: () => const AddProfileRoute().push(context),
-          //     icon: const Icon(FluentIcons.add_circle_24_filled),
+          //     icon: const Icon(Icons.add_circle_rounded),
           //     material: (context, platform) => MaterialIconButtonData(
           //           tooltip: t.profile.add.buttonText,
           //         )),
+          IconButton(
+            tooltip: t.pages.leakTest.title,
+            icon: const Icon(Icons.policy_outlined),
+            onPressed: () => context.goNamed('leakTest'),
+          ),
           Semantics(
             key: const ValueKey("profile_add_button"),
             label: t.pages.profiles.add,

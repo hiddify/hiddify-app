@@ -426,7 +426,6 @@
         },
         "enableAnalytics": "Analitikani yoqish",
         "enableAnalyticsMsg": "Ilovani yaxshilashga yordam berish uchun qurilmangizdan analitika va ishdan chiqish hisobotlarini yuborish",
-        "autoIpCheck": "Ulanish IP manzilini avtomatik tekshirish",
         "reduceAnimations": "Animatsiyalarni kamaytirish",
         "reduceAnimationsMsg": "Batareyani tejash uchun ulangan paytda ulanish tugmasi atrofidagi yorug‘likni harakatsiz qoldirish",
         "dynamicNotification": "Bildirishnomada tezlikni ko‘rsatish",
@@ -440,7 +439,6 @@
         "memoryLimit": "Xotira chegarasi",
         "memoryLimitMsg": "Xotira yetishmasligi xatolari yoki ilova tez-tez ishdan chiqsa, yoqing",
         "connectionTestUrl": "Ulanishni tekshirish URL’i",
-        "urlTestInterval": "URL tekshiruvi oralig‘i",
         "clashApiPort": "Clash API porti",
         "useSystemTlsEngine": "Mavjud bo‘lsa, tizim TLS’idan foydalanish",
         "useSystemTlsEngineMsg": "TLS barmoq izisiz ulanishlar bu qurilmada tekshiruvdan o‘tgach macOS, iOS yoki Windows TLS’ini ishlatadi; aks holda ular Chrome kabi ko‘rinadi.",
@@ -576,7 +574,6 @@
               "other": "$n ta qo‘shildi"
             },
             "title": "O‘zgarishlaringizni ulashing",
-            "where": "GitHub’da shu ilova nomlari bilan to‘ldirilgan ochiq muammo sahifasi ochiladi. Ularni ulashish uchun o‘sha yerda yuboring. GitHub akkaunti kerak.",
             "action": "GitHub’da davom etish"
           },
           "options": {
@@ -625,24 +622,6 @@
           "tr": "Turkiya (tr)",
           "br": "Braziliya (br)",
           "other": "Boshqa"
-        },
-        "balancerStrategy": {
-          "title": "Balanslovchi strategiyasi",
-          "roundRobin": "Navbatma-navbat",
-          "consistentHash": "Doimiy xesh",
-          "stickySession": "Yopishqoq seans",
-          "roundRobinDescription": "Har bir ulanish keyingi serverdan foydalanadi, shuning uchun saytlar IP manzilingiz o‘zgarganini ko‘rishi mumkin",
-          "consistentHashDescription": "Har bir sayt doim bir xil serverdan foydalanadi",
-          "stickySessionDescription": "Qayta ulanmaguningizcha har bir sayt tasodifiy serverda qoladi"
-        },
-        "defaultProxy": {
-          "title": "Standart proksi",
-          "lowest": "Eng past ping",
-          "balance": "Taqsimlash",
-          "first": "Birinchi proksi",
-          "lowestDescription": "Proksi tanlamaguningizcha eng tezi ishlatiladi",
-          "balanceDescription": "Proksi tanlamaguningizcha ulanishlar hammasi orasida taqsimlanadi",
-          "firstDescription": "Proksi tanlamaguningizcha profildagi birinchisi ishlatiladi"
         },
         "resolveDestination": "Manzilni aniqlash",
         "ipv6Route": "IPv6",
@@ -763,6 +742,7 @@
         },
         "title": "Zanjir",
         "subtitle": "Qo‘shimcha xavfsizlik va blokdan chiqargich",
+        "needProfile": "Zanjirdan foydalanish uchun avval profil qo‘shing",
         "finalIp": "Yakuniy IP",
         "levels": {
           "app": {

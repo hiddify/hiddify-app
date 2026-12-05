@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/failures.dart';
 import 'package:hiddify/features/profile/model/download_problem.dart';
+import 'package:hiddify/features/profile/model/received_subscription.dart';
 import 'package:hiddify/features/settings/model/config_option_failure.dart';
 
 part 'profile_failure.freezed.dart';
@@ -18,9 +19,14 @@ sealed class ProfileFailure with _$ProfileFailure, Failure {
   @With<ExpectedFailure>()
   const factory ProfileFailure.invalidUrl([String? message]) = ProfileInvalidUrlFailure;
 
+  /// The core could not read the profile; [message] says why. [received] is what was read, for the
+  /// user to see in the details.
   @With<ExpectedFailure>()
-  const factory ProfileFailure.invalidConfig([String? message, ConfigOptionFailure? configOptionFailure]) =
-      ProfileInvalidConfigFailure;
+  const factory ProfileFailure.invalidConfig([
+    String? message,
+    ConfigOptionFailure? configOptionFailure,
+    ReceivedSubscription? received,
+  ]) = ProfileInvalidConfigFailure;
 
   /// The subscription could not be downloaded; [detail] is in technical words, for support.
   @With<ExpectedFailure>()

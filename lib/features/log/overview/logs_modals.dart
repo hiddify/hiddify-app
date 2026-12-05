@@ -1,8 +1,6 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/logger/logger_setup.dart';
@@ -23,6 +21,7 @@ import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hiddify/utils/uri_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// These are top level functions, so there is no instance for a mixin to take
 /// a name from — the factory is how the project names a logger without building
@@ -58,7 +57,7 @@ class LogsShareModal extends ConsumerWidget {
         children: [
           const SizedBox(height: 8),
           ListTile(
-            leading: const Icon(FluentIcons.history_20_regular),
+            leading: const Icon(Icons.history_rounded),
             title: Text(t.pages.logs.recentLogs),
             subtitle: Text(t.pages.logs.recentLogsMsg),
             onTap: () {
@@ -68,7 +67,7 @@ class LogsShareModal extends ConsumerWidget {
           ),
           for (final (title, subtitle, file) in files)
             ListTile(
-              leading: const Icon(FluentIcons.document_20_regular),
+              leading: const Icon(Icons.description_outlined),
               title: Text(title),
               subtitle: Text(subtitle),
               onTap: () async {
@@ -79,7 +78,7 @@ class LogsShareModal extends ConsumerWidget {
           // everything at once, as the crash dialog sends it: reports, logs, goroutines, the app's
           // state and the config without servers or secrets, sent to the developers or saved
           ListTile(
-            leading: const Icon(FluentIcons.folder_zip_20_regular),
+            leading: const Icon(Icons.folder_zip_outlined),
             title: Text(t.pages.logs.diagnostics),
             subtitle: Text(t.pages.logs.diagnosticsMsg),
             onTap: () async {
@@ -165,7 +164,7 @@ class _LogsRecentModalState extends ConsumerState<LogsRecentModal> {
                           Navigator.of(context).pop();
                           await _copyLines(matches, t: t, notifications: notifications);
                         },
-                        icon: const Icon(FluentIcons.copy_20_regular, size: 18),
+                        icon: const Icon(Icons.copy_rounded, size: 18),
                         label: Text(t.common.addToClipboard),
                       ),
                       const SizedBox(width: 10),
@@ -174,7 +173,7 @@ class _LogsRecentModalState extends ConsumerState<LogsRecentModal> {
                           Navigator.of(context).pop();
                           await _exportLines(matches, t: t, notifications: notifications, paths: paths);
                         },
-                        icon: const Icon(FluentIcons.arrow_download_20_regular, size: 18),
+                        icon: const Icon(Icons.vertical_align_bottom_rounded, size: 18),
                         label: Text(t.pages.logs.exportToFile),
                       ),
                     ],
@@ -244,18 +243,15 @@ Future<bool> saveFileAs(
     return UriUtils.tryShareOrLaunchFile(Uri.parse(file.path));
   }
 
-  // saveFile only asks where to put it. On desktop it writes nothing and
-  // ignores `bytes` — on macOS it throws when they are passed — so copying the
-  // file over is ours to do. Reporting success without it was a lie.
-  final saveTo = await FilePicker.platform.saveFile(fileName: file.uri.pathSegments.last);
-  if (saveTo == null) return false;
-
+  // Since file_picker 12 saveFile writes the bytes itself, on desktop too, and a cancelled dialog
+  // gives null.
   try {
-    await file.copy(saveTo);
+    final saved = await FilePicker.saveFile(fileName: file.uri.pathSegments.last, bytes: await file.readAsBytes());
+    if (saved == null) return false;
     notifications.showSuccessToast(t.pages.logs.fileSaved);
     return true;
   } catch (e, stack) {
-    _log.error('saving logs to $saveTo failed', e, stack);
+    _log.error('saving logs failed', e, stack);
     notifications.showErrorToast(t.pages.logs.fileSaveFailed);
     return false;
   }

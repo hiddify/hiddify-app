@@ -426,7 +426,6 @@
         },
         "enableAnalytics": "تحلیلونه چالانول",
         "enableAnalyticsMsg": "د اپ د ښه کولو لپاره د خپلې وسیلې تحلیلونه او د کریش راپورونه ولېږئ",
-        "autoIpCheck": "د اتصال IP په اتومات ډول چک کول",
         "reduceAnimations": "انیمېشنونه کمول",
         "reduceAnimationsMsg": "د بیټرۍ د ساتلو لپاره، د وصل کېدو پر مهال د وصلېدو تڼۍ شاوخوا رڼا ثابته وساتئ",
         "dynamicNotification": "په خبرتیا کې سرعت ښودل",
@@ -440,7 +439,6 @@
         "memoryLimit": "د حافظې حد",
         "memoryLimitMsg": "که د حافظې د ختمېدو تېروتنې یا د اپ ډېر کریشونه لرئ، چالان یې کړئ",
         "connectionTestUrl": "د اتصال د ازموینې URL",
-        "urlTestInterval": "د URL د ازموینې موده",
         "clashApiPort": "د Clash API پورټ",
         "useSystemTlsEngine": "د سیستم TLS کارول، چې شتون ولري",
         "useSystemTlsEngineMsg": "هغه اتصالونه چې د TLS ګوتلاس نه لري، د macOS، iOS یا Windows TLS کاروي، کله چې په دې وسیله کې چک تېر کړي؛ که نه د Chrome په څېر ښکاري.",
@@ -576,7 +574,6 @@
               "other": "$n زیات شول"
             },
             "title": "خپل بدلونونه شریک کړئ",
-            "where": "په GitHub کې یوه عامه مسله پرانیزي، چې دمخه د دې اپ نومونو سره ډکه شوې ده. د شریکولو لپاره یې هلته ولېږئ. تاسو ته د GitHub حساب پکار دی.",
             "action": "په GitHub کې دوام ورکړئ"
           },
           "options": {
@@ -625,24 +622,6 @@
           "tr": "ترکیه (tr)",
           "br": "برازیل (br)",
           "other": "نور"
-        },
-        "balancerStrategy": {
-          "title": "د بیلانسر ستراتیژي",
-          "roundRobin": "Round robin",
-          "consistentHash": "Consistent hash",
-          "stickySession": "Sticky session",
-          "roundRobinDescription": "هر اتصال بل سرور کاروي، نو سایټونه کېدای شي ستاسو د IP بدلون وويني",
-          "consistentHashDescription": "هر سایټ تل همدا یو سرور کاروي",
-          "stickySessionDescription": "هر سایټ تر بیا وصلېدو پورې یو تصادفي سرور ساتي"
-        },
-        "defaultProxy": {
-          "title": "اصلي پروکسي",
-          "lowest": "تر ټولو ټیټ پینګ",
-          "balance": "توازن",
-          "first": "لومړۍ پروکسي",
-          "lowestDescription": "تر هغه چې پروکسي ونه ټاکئ، تر ټولو ګړندۍ کارول کېږي",
-          "balanceDescription": "تر هغه چې پروکسي ونه ټاکئ، اتصالونه پر ټولو وېشل کېږي",
-          "firstDescription": "تر هغه چې پروکسي ونه ټاکئ، د پروفایل لومړۍ پروکسي کارول کېږي"
         },
         "resolveDestination": "د ځای حل کول",
         "ipv6Route": "IPv6",
@@ -763,6 +742,7 @@
         },
         "title": "زنځیر",
         "subtitle": "اضافي امنیت او خلاصوونکی",
+        "needProfile": "د ځنځیر کارولو لپاره لومړی یو پروفایل اضافه کړئ",
         "finalIp": "وروستی IP",
         "levels": {
           "app": {

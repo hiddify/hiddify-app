@@ -1,13 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/features/app_based_routing/model/app_package_info.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Shows exactly what Share sends and where, before anything leaves the app.
+/// Shows exactly what Share sends and where, before anything leaves the app: a file for the
+/// issues bot in Telegram, or a filled-in GitHub issue for those with an account.
 class AppListShareModal extends ConsumerWidget {
   const AppListShareModal({super.key, required this.added, required this.removed, required this.apps});
 
@@ -82,28 +84,52 @@ class AppListShareModal extends ConsumerWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.public_rounded, size: 18, color: theme.colorScheme.onSurfaceVariant),
+                      Icon(Icons.send_rounded, size: 18, color: theme.colorScheme.onSurfaceVariant),
                       const Gap(8),
                       Expanded(
                         child: Text(
-                          share.where,
+                          share.bot.where(bot: Constants.bugReportTelegramName),
                           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         ),
                       ),
                     ],
                   ),
                   const Gap(12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () async {
-                        final appList = ref.read(AppListProvider(mode).notifier);
-                        Navigator.of(context).pop();
-                        await appList.shareOnGithub(added: added, removed: removed);
-                      },
-                      icon: const Icon(Icons.open_in_new_rounded),
-                      label: Text(share.action),
-                    ),
+                  // two steps: Telegram's share list only offers chats the user already has, so a
+                  // first-time user opens the bot before sending the file to it
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => ref.read(appListProvider(mode).notifier).openIssuesBot(),
+                          child: Text(share.bot.open, textAlign: TextAlign.center),
+                        ),
+                      ),
+                      const Gap(12),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => ref
+                              .read(appListProvider(mode).notifier)
+                              .shareWithBot(
+                                added: added,
+                                removed: removed,
+                                names: {for (final MapEntry(:key, :value) in apps.entries) key: value.name},
+                              ),
+                          icon: const Icon(Icons.attach_file_rounded),
+                          label: Text(share.bot.send, textAlign: TextAlign.center),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Gap(4),
+                  TextButton.icon(
+                    onPressed: () async {
+                      final appList = ref.read(appListProvider(mode).notifier);
+                      Navigator.of(context).pop();
+                      await appList.shareOnGithub(added: added, removed: removed);
+                    },
+                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                    label: Text(share.action),
                   ),
                 ],
               ),

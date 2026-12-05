@@ -16,8 +16,9 @@ const fatalAppCrashKinds = {'android', 'native', 'anr'};
 const _maxText = 3000;
 const _maxLines = 60;
 
-/// Where a Go crash begins in what the core wrote to stderr (hcore/diagnostics.go crashMarker).
-final _goCrash = RegExp(r'^(panic: |fatal error: |runtime: |SIG[A-Z]+: |\[signal )', multiLine: true);
+/// Where a Go crash begins in what the core wrote to stderr, or the report of an operation that
+/// hung (hcore/diagnostics.go crashMarker).
+final _goCrash = RegExp(r'^(panic: |fatal error: |runtime: |SIG[A-Z]+: |\[signal |hang: )', multiLine: true);
 
 /// The app's crash files, oldest first.
 List<File> appCrashFiles(Directory workingDir) {
@@ -46,6 +47,14 @@ CrashExcerpt? readCrashExcerpt(Directory workingDir, CrashReport report) {
         return (
           headline: 'The core ran out of memory',
           text: 'The core ran out of memory (oom_reports/${report.name}).',
+        );
+      case 'unclean_exits':
+        // the core's heartbeat of a run that ended while it ran, with no stop (hcore heartbeat.go)
+        return (
+          headline: 'The VPN service ended without stopping',
+          text:
+              'The system ended the VPN service, or it crashed, while it ran (unclean_exits/${report.name}). '
+              'The report holds its last memory use.',
         );
       case 'crash_reports':
         content = File(p.join(workingDir.path, 'crash_reports', report.name, 'go.log')).readAsStringSync();

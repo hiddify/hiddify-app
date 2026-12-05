@@ -19,9 +19,9 @@ import com.hiddify.core.api.v2.hcore.CoreClient
 import com.hiddify.core.api.v2.hcore.SystemInfo
 import com.hiddify.hiddify.Application
 import com.hiddify.hiddify.MainActivity
+import com.hiddify.hiddify.ShortcutActivity
 import com.hiddify.hiddify.R
 import com.hiddify.hiddify.Settings
-import com.hiddify.hiddify.constant.Action
 import com.hiddify.hiddify.constant.ServiceMode
 import com.hiddify.hiddify.constant.Status
 import com.hiddify.core.libbox.Libbox
@@ -99,11 +99,15 @@ class ServiceNotification(private val status: MutableLiveData<Status>, private v
             )
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .addAction(
+                // through ShortcutActivity, which stops the VPN or, with the kill switch on, opens
+                // the app; an activity, since a broadcast from a notification may not open one
                 NotificationCompat.Action.Builder(
-                    0, service.getText(R.string.stop), PendingIntent.getBroadcast(
+                    0, service.getText(R.string.stop), PendingIntent.getActivity(
                         service,
-                        0,
-                        Intent(Action.SERVICE_CLOSE).setPackage(Application.application.packageName),
+                        1,
+                        Intent(service, ShortcutActivity::class.java)
+                            .setAction(ShortcutActivity.ACTION_STOP)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                         flags
                     )
                 ).build()

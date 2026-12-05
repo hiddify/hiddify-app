@@ -32,7 +32,7 @@ env:
 jobs:
   build:
     name: ${{ matrix.platform }}
-    runs-on: macos-26
+    runs-on: macos-27
     timeout-minutes: 60
     # A failed build does not stop the release of the other platforms.
     continue-on-error: true
@@ -104,7 +104,7 @@ jobs:
           dart pub global activate sentry_dart_plugin
           dart run sentry_dart_plugin
 
-      # AppIcon.icon (Icon Composer) needs Xcode 26; older Xcode builds the app without any icon.
+      # AppIcon.icon (Icon Composer) needs Xcode 26 or later; older Xcode builds the app without any icon.
       - name: Check the app icon
         if: inputs.release
         run: |

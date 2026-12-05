@@ -426,7 +426,6 @@
         },
         "enableAnalytics": "Analysedaten einschalten",
         "enableAnalyticsMsg": "Analyse- und Absturzberichte von Ihrem Gerät senden, um die App zu verbessern",
-        "autoIpCheck": "IP der Verbindung automatisch prüfen",
         "reduceAnimations": "Animationen reduzieren",
         "reduceAnimationsMsg": "Das Licht um die Verbindungstaste bleibt bei bestehender Verbindung ruhig, um Akku zu sparen",
         "dynamicNotification": "Geschwindigkeit in der Benachrichtigung anzeigen",
@@ -440,7 +439,6 @@
         "memoryLimit": "Speicherlimit",
         "memoryLimitMsg": "Einschalten, wenn Speicherfehler oder häufige App-Abstürze auftreten",
         "connectionTestUrl": "URL für den Verbindungstest",
-        "urlTestInterval": "Intervall des URL-Tests",
         "clashApiPort": "Clash-API-Port",
         "useSystemTlsEngine": "TLS des Systems verwenden, wenn verfügbar",
         "useSystemTlsEngineMsg": "Verbindungen ohne TLS-Fingerabdruck nutzen das TLS von macOS, iOS oder Windows, sobald es auf diesem Gerät eine Prüfung besteht. Andernfalls sehen sie wie Chrome aus.",
@@ -576,7 +574,6 @@
               "other": "$n hinzugefügt"
             },
             "title": "Änderungen teilen",
-            "where": "Öffnet ein öffentliches Issue auf GitHub, bereits mit diesen App-Namen ausgefüllt. Um sie zu teilen, senden Sie es dort ab. Dafür brauchen Sie ein GitHub-Konto.",
             "action": "Weiter zu GitHub"
           },
           "options": {
@@ -625,24 +622,6 @@
           "tr": "Türkei (tr)",
           "br": "Brasilien (br)",
           "other": "Sonstige"
-        },
-        "balancerStrategy": {
-          "title": "Balancer-Strategie",
-          "roundRobin": "Round Robin",
-          "consistentHash": "Konsistenter Hash",
-          "stickySession": "Feste Sitzung",
-          "roundRobinDescription": "Jede Verbindung nutzt den nächsten Server, daher kann sich Ihre IP für Websites ändern",
-          "consistentHashDescription": "Jede Website nutzt immer denselben Server",
-          "stickySessionDescription": "Jede Website behält einen zufälligen Server, bis Sie die Verbindung neu aufbauen"
-        },
-        "defaultProxy": {
-          "title": "Standard-Proxy",
-          "lowest": "Niedrigster Ping",
-          "balance": "Ausgleichen",
-          "first": "Erster Proxy",
-          "lowestDescription": "Bis Sie einen Proxy wählen, wird der schnellste verwendet",
-          "balanceDescription": "Bis Sie einen Proxy wählen, werden die Verbindungen auf alle verteilt",
-          "firstDescription": "Bis Sie einen Proxy wählen, wird der erste des Profils verwendet"
         },
         "resolveDestination": "Ziel auflösen",
         "ipv6Route": "IPv6",
@@ -763,6 +742,7 @@
         },
         "title": "Kette",
         "subtitle": "Zusätzliche Sicherheit & Entsperrer",
+        "needProfile": "Füge zuerst ein Profil hinzu, um die Kette zu nutzen",
         "finalIp": "Endgültige IP",
         "levels": {
           "app": {

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:hiddify/core/model/optional_range.dart';
 import 'package:hiddify/core/model/region.dart';
+import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/utils/exception_handler.dart';
 import 'package:hiddify/core/utils/json_converters.dart';
 import 'package:hiddify/core/utils/preferences_utils.dart';
@@ -18,6 +19,7 @@ import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class ConfigOptions {
@@ -30,17 +32,12 @@ abstract class ConfigOptions {
     mapTo: (value) => value.key,
   );
 
-  static final balancerStrategy = PreferencesNotifier.create<BalancerStrategy, String>(
-    "balancer-strategy",
-    BalancerStrategy.roundRobin,
-    mapFrom: (value) => BalancerStrategy.values.firstWhere((e) => e.key == value),
-    mapTo: (value) => value.key,
-  );
-
+  /// The auto mode ([DefaultProxy]); one choice for what used to be the default proxy and the
+  /// balancer strategy (#2522). Lowest unless chosen; see [DefaultProxy.fromKey] for the old keys.
   static final defaultProxy = PreferencesNotifier.create<DefaultProxy, String>(
     "default-proxy",
-    DefaultProxy.balance,
-    mapFrom: (value) => DefaultProxy.values.firstWhere((e) => e.key == value, orElse: () => DefaultProxy.balance),
+    DefaultProxy.lowest,
+    mapFrom: DefaultProxy.fromKey,
     mapTo: (value) => value.key,
   );
 
@@ -51,6 +48,12 @@ abstract class ConfigOptions {
     mapTo: (value) => value.name,
   );
   static final useSystemTlsEngine = PreferencesNotifier.create<bool, bool>("use-system-tls-engine", true);
+  static final certificateStore = PreferencesNotifier.create<CertificateStore, String>(
+    "certificate-store",
+    CertificateStore.chrome,
+    mapFrom: CertificateStore.fromKey,
+    mapTo: (value) => value.key,
+  );
   // static final blockAds = PreferencesNotifier.create<bool, bool>("block-ads", false);
   static final logLevel = PreferencesNotifier.create<LogLevel, String>(
     "log-level",
@@ -59,7 +62,15 @@ abstract class ConfigOptions {
     mapTo: (value) => value.name,
   );
 
-  static final resolveDestination = PreferencesNotifier.create<bool, bool>("resolve-destination", false);
+  static final resolveDestination = PreferencesNotifier.create<bool, bool>("resolve-destination", true);
+
+  /// Whether QUIC bound for the proxy is rejected; left to the profile unless chosen (#2735).
+  static final blockQuic = PreferencesNotifier.create<BlockQuicMode, String>(
+    "block-quic",
+    BlockQuicMode.profile,
+    mapFrom: BlockQuicMode.fromKey,
+    mapTo: (value) => value.key,
+  );
 
   static final ipv6Mode = PreferencesNotifier.create<IPv6Mode, String>(
     "ipv6-mode",
@@ -155,6 +166,35 @@ abstract class ConfigOptions {
 
   static final strictRoute = PreferencesNotifier.create<bool, bool>("strict-route", true);
 
+  /// Linux: the TUN may use nftables routing (auto_redirect). Off for the plain ip-rule TUN, for a
+  /// machine where another VPN's routes have to win (hiddify-app #2489).
+  static final autoRedirect = PreferencesNotifier.create<bool, bool>("auto-redirect", true);
+
+  /// Kill switch and no leak: VPN mode with strict routes and no region bypass, whatever the
+  /// other settings and the profile say, and the home button stops the connection only when held
+  /// (see [ConfigOptionRepository.withKillSwitch]). Not in [preferences]: an imported settings file
+  /// never turns it on or off.
+  static final killSwitch = PreferencesNotifier.create<bool, bool>("kill-switch", false);
+
+  /// While the kill switch blocks the traffic (the core starting, or down without the user
+  /// stopping it), the local network still gets through: printers, a NAS, the router.
+  static final killSwitchAllowLan = PreferencesNotifier.create<bool, bool>("kill-switch-allow-lan", true);
+
+  /// Desktop: the privileged core keeps a system firewall rule (WFP, pf, nftables) that blocks
+  /// everything outside the tunnel while the kill switch is on, so a core that crashes or is still
+  /// starting lets nothing out either.
+  static final killSwitchFirewall = PreferencesNotifier.create<bool, bool>("kill-switch-firewall", true);
+
+  /// Only holding the home button stops the VPN; a tap there, the tray, the notification, the tile
+  /// and the widget do not.
+  static final killSwitchHold = PreferencesNotifier.create<bool, bool>("kill-switch-hold", true);
+
+  /// The kill switch has a row in the quick settings also while off; while on it always has one.
+  static final killSwitchInQuickSettings = PreferencesNotifier.create<bool, bool>("kill-switch-quick", false);
+
+  /// The kill switch is on and only a hold stops the VPN.
+  static final killSwitchHoldToStop = Provider<bool>((ref) => ref.watch(killSwitch) && ref.watch(killSwitchHold));
+
   static final connectionTestUrl = PreferencesNotifier.create<String, String>(
     "connection-test-url",
     "http://captive.apple.com/hotspot-detect.html",
@@ -173,12 +213,22 @@ abstract class ConfigOptions {
     validator: (value) => value.isNotBlank && isUrl(value),
   );
 
+  /// How often the servers are tested, when the user chose it; see [checkInterval].
   static final urlTestInterval = PreferencesNotifier.create<Duration, int>(
     "url-test-interval",
     const Duration(minutes: 10),
     mapFrom: const IntervalInSecondsConverter().fromJson,
     mapTo: const IntervalInSecondsConverter().toJson,
   );
+
+  /// How often the servers are tested: the user's choice, else the auto mode's default (a minute
+  /// for gaming, see [DefaultProxy.defaultCheckInterval]).
+  static final checkInterval = Provider<Duration>((ref) {
+    final chosen = ref.watch(urlTestInterval);
+    final mode = ref.watch(defaultProxy);
+    final isSet = ref.read(sharedPreferencesProvider).requireValue.containsKey("url-test-interval");
+    return isSet ? chosen : mode.defaultCheckInterval;
+  });
 
   /// How many megabytes an upload test sends through each proxy.
   static final uploadTestSize = PreferencesNotifier.create<int, int>("upload-test-size", 1);
@@ -473,13 +523,14 @@ abstract class ConfigOptions {
 
   static final Map<String, StateNotifierProvider<PreferencesNotifier, dynamic>> preferences = {
     "region": region,
-    "balancer-strategy": balancerStrategy,
     "default-proxy": defaultProxy,
     // "block-ads": blockAds,
     "use-system-tls-engine": useSystemTlsEngine,
+    "certificate-store": certificateStore,
     "service-mode": serviceMode,
     "log-level": logLevel,
     "resolve-destination": resolveDestination,
+    "block-quic": blockQuic,
     "ipv6-mode": ipv6Mode,
     "remote-dns-address": remoteDnsAddress,
     "remote-dns-domain-strategy": remoteDnsDomainStrategy,
@@ -496,6 +547,7 @@ abstract class ConfigOptions {
     "tun-implementation": tunImplementation,
     "mtu": mtu,
     "strict-route": strictRoute,
+    "auto-redirect": autoRedirect,
     "connection-test-url": connectionTestUrl,
     "url-test-interval": urlTestInterval,
     "upload-test-size": uploadTestSize,
@@ -600,6 +652,13 @@ abstract class ConfigOptions {
     //   _ => <SingboxRule>[],
     // };
 
+    final options = _singboxConfigOptions(ref);
+    return ref.watch(killSwitch)
+        ? SingboxConfigOption.fromJson(ConfigOptionRepository.withKillSwitch(options.toJson()))
+        : options;
+  });
+
+  static SingboxConfigOption _singboxConfigOptions(Ref ref) {
     final mode = ref.watch(serviceMode);
     final level = ref.watch(logLevel);
     // a trace session's end goes with trace only: the session starts before the level changes and
@@ -610,15 +669,16 @@ abstract class ConfigOptions {
     // final reg = ref.watch(Preferences.region.notifier).raw();
     return SingboxConfigOption(
       region: ref.watch(region).name,
-      balancerStrategy: ref.watch(balancerStrategy),
       defaultProxy: ref.watch(defaultProxy),
       // blockAds: ref.watch(blockAds),
       useSystemTlsEngine: ref.watch(useSystemTlsEngine),
+      certificateStore: ref.watch(certificateStore),
       executeConfigAsIs: false,
       logLevel: level,
       logLevelUntil: traceEnds ? traceUntil.toUtc() : null,
       logLevelAfter: traceEnds ? traceAfter : null,
       resolveDestination: ref.watch(resolveDestination),
+      blockQuic: ref.watch(blockQuic).blockQuic,
       ipv6Mode: ref.watch(ipv6Mode),
       remoteDnsAddress: ref.watch(remoteDnsAddress),
       remoteDnsDomainStrategy: ref.watch(remoteDnsDomainStrategy),
@@ -635,12 +695,16 @@ abstract class ConfigOptions {
       tunImplementation: ref.watch(tunImplementation),
       mtu: ref.watch(mtu),
       strictRoute: ref.watch(strictRoute),
+      autoRedirect: ref.watch(autoRedirect),
       connectionTestUrl: ref.watch(connectionTestUrl),
-      urlTestInterval: ref.watch(urlTestInterval),
+      urlTestInterval: ref.watch(checkInterval),
       enableClashApi: ref.watch(enableClashApi),
       clashApiPort: ref.watch(clashApiPort),
       enableTun: mode == ServiceMode.tun || mode == ServiceMode.router,
       routerMode: mode == ServiceMode.router,
+      killSwitch: ref.watch(killSwitch),
+      killSwitchAllowLan: ref.watch(killSwitchAllowLan),
+      killSwitchFirewall: ref.watch(killSwitchFirewall),
       // enableTunService: mode == false, //ServiceMode.tunService,
       setSystemProxy: mode == ServiceMode.systemProxy,
       // bypassLan: ref.watch(bypassLan),
@@ -703,15 +767,22 @@ abstract class ConfigOptions {
       ),
       routeRule: RouteRule(rules: ref.watch(rulesNotifierProvider)).toProto3Json()! as Map<String, dynamic>,
     );
-  });
+  }
 }
 
 class ConfigOptionRepository with ExceptionHandler, InfraLogger {
-  ConfigOptionRepository({required this.preferences, required SingboxConfigOption Function() getConfigOptions})
-    : _getConfigOptions = getConfigOptions;
+  ConfigOptionRepository({
+    required this.preferences,
+    required SingboxConfigOption Function() getConfigOptions,
+    bool Function() killSwitch = _off,
+  }) : _getConfigOptions = getConfigOptions,
+       _killSwitch = killSwitch;
 
   final SharedPreferences preferences;
   final SingboxConfigOption Function() _getConfigOptions;
+  final bool Function() _killSwitch;
+
+  static bool _off() => false;
 
   Either<ConfigOptionFailure, SingboxConfigOption> fullOptions() =>
       Either.tryCatch(() => _getConfigOptions(), ConfigOptionFailure.unexpected);
@@ -722,10 +793,54 @@ class ConfigOptionRepository with ExceptionHandler, InfraLogger {
       Either.tryCatch(() => _getConfigOptions(), ConfigOptionFailure.unexpected).flatMap(
         (options) => Either.tryCatch(() {
           final own = options.toJson();
-          final merged = ProfileParser.applyProfileOverride(options.toJson(), profileOverride);
-          return SingboxConfigOption.fromJson(keepOwnDnsBehindExtraSecurity(own, merged));
+          final merged = keepOwnDnsBehindExtraSecurity(
+            own,
+            ProfileParser.applyProfileOverride(options.toJson(), profileOverride),
+          );
+          // a profile does not undo the kill switch, nor turn it or its firewall on or off
+          final kept = keepOwnBlockQuic(own, keepOwnKillSwitch(own, merged));
+          return SingboxConfigOption.fromJson(_killSwitch() ? withKillSwitch(kept) : kept);
         }, ConfigOptionFailure.unexpected),
       );
+
+  /// The kill switch is the user's alone: a profile that sets it, its firewall or its local
+  /// network exception gets the user's own values back. A profile could otherwise turn the
+  /// firewall off under a user who relies on it, or on without the user's consent.
+  @visibleForTesting
+  static Map<String, dynamic> keepOwnKillSwitch(Map<String, dynamic> own, Map<String, dynamic> merged) => {
+    ...merged,
+    for (final key in const ['kill-switch', 'kill-switch-allow-lan', 'kill-switch-firewall']) key: own[key],
+  };
+
+  /// Block QUIC is the user's when chosen, on or off; left to the profile (null), a subscription's
+  /// `block-quic` header may turn it on.
+  @visibleForTesting
+  static Map<String, dynamic> keepOwnBlockQuic(Map<String, dynamic> own, Map<String, dynamic> merged) =>
+      own['block-quic'] == null ? merged : {...merged, 'block-quic': own['block-quic']};
+
+  /// The kill switch on [options]: VPN mode (router mode stays, it is a VPN for the network), routes
+  /// that no app goes around, and no region bypass, by the core's region rules or the region rule
+  /// of the routing list. Without these, a proxy-mode app, a route around the TUN or a site of the
+  /// region shows the user's own network.
+  @visibleForTesting
+  static Map<String, dynamic> withKillSwitch(Map<String, dynamic> options) {
+    final rules = options['route-rule'] is Map ? (options['route-rule'] as Map)['rules'] : null;
+    return {
+      ...options,
+      'enable-tun': true,
+      'set-system-proxy': false,
+      'strict-route': true,
+      'region': Region.other.name,
+      if (rules is List)
+        'route-rule': {
+          ...(options['route-rule'] as Map).cast<String, dynamic>(),
+          'rules': [
+            for (final rule in rules)
+              if (rule is! Map || rule['name'] != BuiltinRule.bypassRegion.key) rule,
+          ],
+        },
+    };
+  }
 
   /// Behind extra security the remote DNS answers through the hop, which a profile's own resolver
   /// was never meant for. So whenever extra security is on when connecting, from the user's

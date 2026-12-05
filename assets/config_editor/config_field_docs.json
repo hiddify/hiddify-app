@@ -1,0 +1,3835 @@
+{
+ "fields": {
+  "*.bind_address_no_port": {
+   "description": "Only supported on Linux.\nDo not reserve a port when binding to a source address.\nThis allows reusing the same source port for multiple connections if the full 4-tuple (source IP, source port, destination IP, destination port) remains unique.",
+   "label": "Bind address no port"
+  },
+  "*.bind_interface": {
+   "description": "The network interface to bind to.",
+   "label": "Bind interface"
+  },
+  "*.connect_timeout": {
+   "description": "Connect timeout, in golang's Duration format.\nA duration string is a possibly signed sequence of decimal numbers, each with optional fraction and a unit suffix, such as \"300ms\", \"-1.5h\" or \"2h45m\". Valid time units are \"ns\", \"us\" (or \"µs\"), \"ms\", \"s\", \"m\", \"h\".",
+   "label": "Connect timeout"
+  },
+  "*.connection_receive_window": {
+   "description": "HTTP2 connection-level flow-control receive window size.\nAccepts memory size format, e.g. `\"64 MB\"`.",
+   "label": "Connection receive window"
+  },
+  "*.detour": {
+   "description": "The name of another proxy to reach this server through, to chain two proxies. Leave it empty to connect directly.",
+   "label": "Connect through"
+  },
+  "*.disable_path_mtu_discovery": {
+   "description": "Disable QUIC path MTU discovery.",
+   "label": "Disable path MTU discovery"
+  },
+  "*.disable_tcp_keep_alive": {
+   "description": "Disable TCP keep alive.",
+   "label": "Disable TCP keep alive"
+  },
+  "*.domain_resolver": {
+   "description": "The DNS server that resolves the server's domain, by its tag, or an object with `server` and `strategy`. Leave it empty to use the default.",
+   "label": "Domain resolver"
+  },
+  "*.domain_resolver.server": {
+   "description": "The tag of the DNS server that resolves the server's domain.",
+   "label": "DNS server"
+  },
+  "*.domain_resolver.strategy": {
+   "description": "Which addresses to use for the server's domain: `prefer_ipv4`, `prefer_ipv6`, `ipv4_only` or `ipv6_only`.",
+   "label": "IP version"
+  },
+  "*.fallback_delay": {
+   "description": "Only supported in graphical clients on Android and Apple platforms with `auto_detect_interface` enabled.\nThe length of time to wait before spawning a RFC 6555 Fast Fallback connection.\nFor `domain_strategy`, is the amount of time to wait for connection to succeed before assuming that IPv4/IPv6 is misconfigured and falling back to other type of addresses.\nFor `network_strategy`, is the amount of time to wait for connection to succeed before falling back to other interfaces.\nOnly take effect when `domain_strategy` or `network_strategy` is set.\n`300ms` is used by default.",
+   "label": "Fallback delay"
+  },
+  "*.fallback_network_type": {
+   "description": "Only supported in graphical clients on Android and Apple platforms with `auto_detect_interface` enabled.\nFallback network types when preferred networks are unavailable or timeout when using `fallback` network strategy.\nAll other networks expect preferred are used by default.",
+   "label": "Fallback network type"
+  },
+  "*.finalmask": {
+   "description": "Xray's finalmask: extra layers that change how the connection looks on the wire, such as fragments, noise packets or fake headers.",
+   "label": "Final mask"
+  },
+  "*.finalmask.quicParams": {
+   "description": "Accepted so Xray configs load; not used. QUIC protocols have their own options in sing-box.",
+   "label": "QUIC params"
+  },
+  "*.finalmask.tcp": {
+   "description": "Masks for TCP connections, in order.",
+   "label": "TCP"
+  },
+  "*.finalmask.tcp.settings": {
+   "description": "The mask's settings, exactly as in Xray.",
+   "label": "Settings"
+  },
+  "*.finalmask.tcp.type": {
+   "description": "The mask for TCP connections, such as `fragment`, `merge`, `mirage` or `header-custom`.",
+   "label": "Mask type"
+  },
+  "*.finalmask.udp": {
+   "description": "Masks for UDP, in order.",
+   "label": "UDP"
+  },
+  "*.finalmask.udp.settings": {
+   "description": "The mask's settings, exactly as in Xray.",
+   "label": "Settings"
+  },
+  "*.finalmask.udp.type": {
+   "description": "The mask for UDP, such as `noise`, `salamander`, `udphop` or `header-custom`.",
+   "label": "Mask type"
+  },
+  "*.idle_timeout": {
+   "description": "Idle connection timeout, in golang's Duration format.",
+   "label": "Idle timeout"
+  },
+  "*.inet4_bind_address": {
+   "description": "The IPv4 address to bind to.",
+   "label": "Inet4 bind address"
+  },
+  "*.inet6_bind_address": {
+   "description": "The IPv6 address to bind to.",
+   "label": "Inet6 bind address"
+  },
+  "*.initial_packet_size": {
+   "description": "Initial QUIC packet size.",
+   "label": "Initial packet size"
+  },
+  "*.keep_alive_period": {
+   "description": "Keep alive period, in golang's Duration format.",
+   "label": "Keep alive period"
+  },
+  "*.max_concurrent_streams": {
+   "description": "Maximum concurrent streams per connection.",
+   "label": "Max concurrent streams"
+  },
+  "*.multiplex": {
+   "description": "Carries several connections over one connection to the server. Fewer handshakes, but the server must support it.",
+   "label": "Multiplex"
+  },
+  "*.multiplex.brutal": {
+   "description": "Sends at a fixed speed whatever the losses. Only for a server that supports TCP Brutal.",
+   "label": "TCP Brutal"
+  },
+  "*.multiplex.brutal.down_mbps": {
+   "description": "Upload and download bandwidth, in Mbps.",
+   "label": "Down Mbps",
+   "required": true
+  },
+  "*.multiplex.brutal.enabled": {
+   "description": "Enable TCP Brutal congestion control algorithm。",
+   "label": "Enabled"
+  },
+  "*.multiplex.brutal.up_mbps": {
+   "description": "Upload and download bandwidth, in Mbps.",
+   "label": "Up Mbps",
+   "required": true
+  },
+  "*.multiplex.enabled": {
+   "description": "Carry several connections over one. The server must support it.",
+   "label": "Use multiplex"
+  },
+  "*.multiplex.max_connections": {
+   "description": "Maximum connections.\nConflict with `max_streams`.",
+   "label": "Max connections"
+  },
+  "*.multiplex.max_streams": {
+   "description": "Maximum multiplexed streams in a connection before opening a new connection.\nConflict with `max_connections` and `min_streams`.",
+   "label": "Max streams"
+  },
+  "*.multiplex.min_streams": {
+   "description": "Minimum multiplexed streams in a connection before opening a new connection.\nConflict with `max_streams`.",
+   "label": "Min streams"
+  },
+  "*.multiplex.padding": {
+   "description": "Requires sing-box server version 1.3-beta9 or later.\nEnable padding.",
+   "label": "Padding"
+  },
+  "*.multiplex.protocol": {
+   "description": "Multiplex protocol.\nsmux: https://github.com/xtaci/smux\nyamux: https://github.com/hashicorp/yamux\nh2mux: https://golang.org/x/net/http2\nh2mux is used by default.",
+   "label": "Protocol"
+  },
+  "*.netns": {
+   "description": "Only supported on Linux.\nSet network namespace, name or path.\nthe tag of a network namespace can also be used. Referencing an `unshare` network namespace should be avoided.",
+   "label": "Netns"
+  },
+  "*.network_strategy": {
+   "description": "Only supported in graphical clients on Android and Apple platforms with `auto_detect_interface` enabled.\nStrategy for selecting network interfaces.\nAvailable values:\n• `default` (default): Connect to default network or networks specified in `network_type` sequentially.\n• `hybrid`: Connect to all networks or networks specified in `network_type` concurrently.\n• `fallback`: Connect to default network or preferred networks specified in `network_type` concurrently, and try fallback networks when unavailable or timeout.",
+   "label": "Network strategy"
+  },
+  "*.network_type": {
+   "description": "Only supported in graphical clients on Android and Apple platforms with `auto_detect_interface` enabled.\nNetwork types to use when using `default` or `hybrid` network strategy or preferred network types to use when using `fallback` network strategy.\nAvailable values: `wifi`, `cellular`, `ethernet`, `other`.\nDevice's default network is used by default.",
+   "label": "Network type"
+  },
+  "*.protect_path": {
+   "description": "Android only: a Unix socket that marks this proxy's own connections so they bypass the VPN. The app sets it; leave it empty.",
+   "label": "Protect socket path"
+  },
+  "*.reuse_addr": {
+   "description": "Reuse listener address.",
+   "label": "Reuse addr"
+  },
+  "*.routing_mark": {
+   "description": "Only supported on Linux.\nSet netfilter routing mark.\nIntegers (e.g. `1234`) and string hexadecimals (e.g. `\"0x1234\"`) are supported.",
+   "label": "Routing mark"
+  },
+  "*.server": {
+   "description": "The server's domain or IP address.",
+   "label": "Server",
+   "required": true
+  },
+  "*.server_port": {
+   "description": "The server's port, from 1 to 65535. With TLS it is usually 443.",
+   "label": "Port"
+  },
+  "*.stream_receive_window": {
+   "description": "HTTP2 stream-level flow-control receive window size.\nAccepts memory size format, e.g. `\"64 MB\"`.",
+   "label": "Stream receive window"
+  },
+  "*.tag": {
+   "description": "The name of this proxy. It is shown in the proxy list, and other proxies and rules use it to point here. Each name must be unique.",
+   "label": "Name"
+  },
+  "*.tcp_fast_open": {
+   "description": "Enable TCP Fast Open.",
+   "label": "TCP fast open"
+  },
+  "*.tcp_keep_alive": {
+   "description": "TCP keep alive initial period.\n`5m` will be used by default.",
+   "label": "TCP keep alive"
+  },
+  "*.tcp_keep_alive_interval": {
+   "description": "TCP keep alive interval.\n`75s` will be used by default.",
+   "label": "TCP keep alive interval"
+  },
+  "*.tcp_multi_path": {
+   "description": "Go 1.21 required.\nEnable TCP Multi Path.",
+   "label": "TCP multi path"
+  },
+  "*.tls": {
+   "description": "Encrypts the connection to the server with TLS, as HTTPS does. Without TLS (or REALITY) most protocols can be read by anyone on the way.",
+   "label": "TLS"
+  },
+  "*.tls.alpn": {
+   "description": "The application protocols offered in the TLS handshake, in order, such as `h2` and `http/1.1`. It must match what the server accepts.",
+   "label": "ALPN"
+  },
+  "*.tls.certificate": {
+   "description": "Server certificates chain line array, in PEM format.",
+   "label": "Certificate"
+  },
+  "*.tls.certificate_path": {
+   "description": "Will be automatically reloaded if file modified.\nThe path to server certificate chain, in PEM format.",
+   "label": "Certificate path"
+  },
+  "*.tls.certificate_provider": {
+   "description": "A string or an object.\nWhen string, the tag of a shared Certificate Provider.\nWhen object, an inline certificate provider. See Certificate Provider for available types and fields.",
+   "label": "Certificate provider"
+  },
+  "*.tls.certificate_public_key_sha256": {
+   "description": "List of SHA-256 hashes of server certificate public keys, in base64 format.\nTo generate the SHA-256 hash for a certificate's public key, use the following commands:",
+   "label": "Certificate public key SHA-256"
+  },
+  "*.tls.certificate_sha256": {
+   "description": "List of SHA-256 hashes of server certificates, in base64 format.\nThe hash is computed over the whole DER-encoded certificate. Use `certificate_public_key_sha256` to pin only the public key.\nTo generate the SHA-256 hash for a certificate, use the following commands:",
+   "label": "Certificate SHA-256"
+  },
+  "*.tls.cipher_suites": {
+   "description": "List of enabled TLS 1.0–1.2 cipher suites. The order of the list is ignored. Note that TLS 1.3 cipher suites are not configurable.\nIf empty, a safe default list is used. The default cipher suites might change over time.",
+   "label": "Cipher suites"
+  },
+  "*.tls.client_authentication": {
+   "description": "The type of client authentication to use.\nAvailable values:\n• `no` (default)\n• `request`\n• `require-any`\n• `verify-if-given`\n• `require-and-verify`\nOne of `client_certificate`, `client_certificate_path`, `client_certificate_sha256`, or `client_certificate_public_key_sha256` is required if this option is set to `verify-if-given`, or `require-and-verify`.",
+   "label": "Client authentication"
+  },
+  "*.tls.client_certificate": {
+   "description": "Client certificate chain line array, in PEM format.",
+   "label": "Client certificate"
+  },
+  "*.tls.client_certificate_path": {
+   "description": "The path to client certificate chain, in PEM format.",
+   "label": "Client certificate path"
+  },
+  "*.tls.client_certificate_public_key_sha256": {
+   "description": "List of SHA-256 hashes of client certificate public keys, in base64 format.\nTo generate the SHA-256 hash for a certificate's public key, use the following commands:",
+   "label": "Client certificate public key SHA-256"
+  },
+  "*.tls.client_certificate_sha256": {
+   "description": "List of SHA-256 hashes of client certificates, in base64 format.\nThe hash is computed over the whole DER-encoded certificate, see certificate_sha256.",
+   "label": "Client certificate SHA-256"
+  },
+  "*.tls.client_key": {
+   "description": "Client private key line array, in PEM format.",
+   "label": "Client key"
+  },
+  "*.tls.client_key_path": {
+   "description": "The path to client private key, in PEM format.",
+   "label": "Client key path"
+  },
+  "*.tls.curve_preferences": {
+   "description": "Set of supported key exchange mechanisms. The order of the list is ignored, and key exchange mechanisms are chosen from this list using an internal preference order by Golang.\nAvailable values, also the default list:\n• `P256`\n• `P384`\n• `P521`\n• `X25519`\n• `X25519MLKEM768`",
+   "label": "Curve preferences"
+  },
+  "*.tls.disable_sni": {
+   "description": "Send no server name in the TLS handshake. Only some servers accept this.",
+   "label": "Do not send SNI"
+  },
+  "*.tls.ech": {
+   "description": "Encrypted Client Hello hides the server name in the TLS handshake, so a filter cannot read it. The server must support it.",
+   "label": "ECH"
+  },
+  "*.tls.ech.config": {
+   "description": "ECH configuration line array, in PEM format.\nIf empty, load from DNS will be attempted.",
+   "label": "Config"
+  },
+  "*.tls.ech.config_path": {
+   "description": "The path to ECH configuration, in PEM format.\nIf empty, load from DNS will be attempted.",
+   "label": "Config path"
+  },
+  "*.tls.ech.enabled": {
+   "description": "Hide the server name with Encrypted Client Hello.",
+   "label": "Use ECH"
+  },
+  "*.tls.ech.key": {
+   "description": "ECH key line array, in PEM format.",
+   "label": "Key"
+  },
+  "*.tls.ech.key_path": {
+   "description": "Will be automatically reloaded if file modified.\nThe path to ECH key, in PEM format.",
+   "label": "Key path"
+  },
+  "*.tls.ech.query_server_name": {
+   "description": "Overrides the domain name used for ECH HTTPS record queries.\nIf empty, `server_name` is used for queries.",
+   "label": "Query server name"
+  },
+  "*.tls.enabled": {
+   "description": "Encrypt the connection to the server with TLS.",
+   "label": "Use TLS"
+  },
+  "*.tls.engine": {
+   "description": "TLS engine to use.\nValues:\n• `go` (default)\n• `apple`\n• `windows`\nSupported fields:\n• `server_name`\n• `insecure`\n• `alpn`\n• `min_version`\n• `max_version`\n• `certificate` / `certificate_path`\n• `certificate_sha256`\n• `certificate_public_key_sha256`\n• `handshake_timeout`\nUnsupported fields:\n• `disable_sni`\n• `cipher_suites`\n• `curve_preferences`\n• `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`\n• `fragment` / `record_fragment`\n• `kernel_tx` / `kernel_rx`\n• `ech`\n• `utls`\n• `reality`\n`windows` uses Schannel via SSPI. Only available on Windows build 17763 or later (Windows 10 version 1809, Windows Server 2019, or newer).",
+   "label": "Engine"
+  },
+  "*.tls.fragment": {
+   "description": "Fragment TLS handshakes to bypass firewalls.\nThis feature is intended to circumvent simple firewalls based on **plaintext packet matching**, and should not be used to circumvent real censorship.\nDue to poor performance, try `record_fragment` first, and only apply to server names known to be blocked.\nOn Linux, Apple platforms, (administrator privileges required) Windows, the wait time can be automatically detected. Otherwise, it will fall back to waiting for a fixed time specified by `fragment_fallback_delay`.\nIn addition, if the actual wait time is less than 20ms, it will also fall back to waiting for a fixed time, because the target is considered to be local or behind a transparent proxy.",
+   "label": "Fragment"
+  },
+  "*.tls.fragment_fallback_delay": {
+   "description": "The fallback value used when TLS segmentation cannot automatically determine the wait time.\n`500ms` is used by default.",
+   "label": "Fragment fallback delay"
+  },
+  "*.tls.handshake_timeout": {
+   "description": "TLS handshake timeout, in golang's Duration format.\n`15s` is used by default.",
+   "label": "Handshake timeout"
+  },
+  "*.tls.insecure": {
+   "description": "Accept any certificate, even a fake one. Anyone on the way can then read the traffic. Use it only to test, or with a pinned certificate.",
+   "label": "Allow insecure"
+  },
+  "*.tls.kernel_rx": {
+   "description": "Only supported on Linux 5.1+, use a newer kernel if possible.\nOnly TLS 1.3 is supported.\nEnable kernel TLS receive support.",
+   "label": "Kernel RX"
+  },
+  "*.tls.kernel_tx": {
+   "description": "Only supported on Linux 5.1+, use a newer kernel if possible.\nOnly TLS 1.3 is supported.\nkTLS TX may only improve performance when `splice(2)` is available (both ends must be TCP or TLS without additional protocols after handshake); otherwise, it will definitely degrade performance.\nEnable kernel TLS transmit support.",
+   "label": "Kernel TX"
+  },
+  "*.tls.key": {
+   "description": "The server private key line array, in PEM format.",
+   "label": "Key"
+  },
+  "*.tls.key_path": {
+   "description": "Will be automatically reloaded if file modified.\nThe path to the server private key, in PEM format.",
+   "label": "Key path"
+  },
+  "*.tls.max_version": {
+   "description": "The maximum TLS version that is acceptable.\nBy default, the maximum version is currently TLS 1.3.",
+   "label": "Max version"
+  },
+  "*.tls.min_version": {
+   "description": "The minimum TLS version that is acceptable.\nTLS 1.2 is used by default.",
+   "label": "Min version"
+  },
+  "*.tls.reality": {
+   "description": "REALITY makes the connection look like a visit to a real website (the SNI), with no certificate of your own. The server gives you its public key and a short ID.",
+   "label": "REALITY"
+  },
+  "*.tls.reality.enabled": {
+   "description": "Use REALITY instead of a normal TLS certificate check.",
+   "label": "Use REALITY"
+  },
+  "*.tls.reality.handshake": {
+   "description": "Handshake server address and Dial Fields.",
+   "label": "Handshake",
+   "required": true
+  },
+  "*.tls.reality.key_share": {
+   "description": "`\"\"` or `hybrid`: send the X25519MLKEM768 and X25519 key shares, as current browsers do (works with all Xray versions). `classical`: X25519 only, the ClientHello of an older browser that fits one TCP segment; only Xray servers older than v26.9.8 accept it. `auto`: hybrid, and classical, tested once per server, when hybrid handshakes get no answer (see above).",
+   "label": "Key share"
+  },
+  "*.tls.reality.max_time_difference": {
+   "description": "The maximum time difference between the server and the client.\nCheck disabled if empty.",
+   "label": "Max time difference"
+  },
+  "*.tls.reality.private_key": {
+   "description": "Private key, generated by `sing-box generate reality-keypair`.",
+   "label": "Private key",
+   "required": true
+  },
+  "*.tls.reality.public_key": {
+   "description": "The REALITY public key from the server (`pbk` in a link).",
+   "label": "Public key",
+   "required": true
+  },
+  "*.tls.reality.short_id": {
+   "description": "One of the server's short IDs (`sid` in a link): up to 16 hex characters. It may be empty if the server allows that.",
+   "label": "Short ID",
+   "required": false
+  },
+  "*.tls.record_fragment": {
+   "description": "Fragment TLS handshake into multiple TLS records to bypass firewalls.",
+   "label": "Record fragment"
+  },
+  "*.tls.server_name": {
+   "description": "The domain sent in the TLS handshake and checked against the server's certificate. Leave it empty to use the server address. With REALITY it is the site the server imitates.",
+   "label": "SNI (server name)"
+  },
+  "*.tls.spoof": {
+   "description": "Only supported on Linux, macOS, and Windows, and requires elevated privileges.\nInject a forged TLS ClientHello carrying a whitelisted SNI before the real one, to fool SNI-filtering middleboxes that permit specific hostnames.\nRequires `CAP_NET_RAW` and `CAP_NET_ADMIN` on Linux, root on macOS, and Administrator on Windows. Windows on ARM64 is not supported.",
+   "label": "Spoof"
+  },
+  "*.tls.spoof_method": {
+   "description": "How the forged segment is rejected by the real server.\n`wrong-sequence` (default): The forged segment's TCP sequence number is placed before the server's receive window.\n`wrong-checksum`: The forged segment's TCP checksum is deliberately invalid.\n`wrong-ack`: The forged segment's TCP acknowledgment number is placed before the server's send window.\n`wrong-md5`: The forged segment carries a TCP-MD5 signature option.\n`wrong-timestamp`: The forged segment carries a backdated TCP timestamp. Linux/Windows only; not supported on macOS.",
+   "label": "Spoof method"
+  },
+  "*.tls.tls_fragment": {
+   "description": "Splits the TLS handshake into small pieces with pauses, so a filter cannot read the server name.",
+   "label": "TLS fragment"
+  },
+  "*.tls.tls_fragment.enabled": {
+   "description": "Turn fragmentation on.",
+   "label": "Enabled"
+  },
+  "*.tls.tls_fragment.method": {
+   "description": "`tlsHello` splits the ClientHello; `range` splits the writes in `range`.",
+   "label": "Method"
+  },
+  "*.tls.tls_fragment.range": {
+   "description": "With `range`, which writes to split, such as `\"1-3\"`. Required for that method.",
+   "label": "Range"
+  },
+  "*.tls.tls_fragment.size": {
+   "description": "Piece size in bytes, a number or a range `\"from-to\"`.",
+   "label": "Size"
+  },
+  "*.tls.tls_fragment.sleep": {
+   "description": "Pause between pieces in milliseconds, a number or a range.",
+   "label": "Sleep"
+  },
+  "*.tls.tls_tricks": {
+   "description": "Small changes to the TLS handshake, such as a mixed-case server name and padding, that confuse some filters.",
+   "label": "TLS tricks"
+  },
+  "*.tls.tls_tricks.mixedcase_sni": {
+   "description": "Send the server name with a random case on each connection.",
+   "label": "Mixedcase SNI"
+  },
+  "*.tls.tls_tricks.padding_mode": {
+   "description": "`random` adds the padding extension. Empty also adds it when `padding_size` is set.",
+   "label": "Padding mode"
+  },
+  "*.tls.tls_tricks.padding_size": {
+   "description": "Padding length in bytes, a number or a range `\"from-to\"` (a random length each connection), from 1 to 16000. Required with `random`.",
+   "label": "Padding size"
+  },
+  "*.tls.tls_tricks.padding_sni": {
+   "description": "Not supported; ignored with a warning.",
+   "label": "Padding SNI"
+  },
+  "*.tls.utls": {
+   "description": "Makes the TLS handshake look like a browser's, so filters cannot tell the app by its handshake.",
+   "label": "Browser fingerprint"
+  },
+  "*.tls.utls.enabled": {
+   "description": "Make the TLS handshake look like a browser's.",
+   "label": "Imitate a browser"
+  },
+  "*.tls.utls.fingerprint": {
+   "description": "The browser whose TLS handshake to copy. `chrome` is the usual choice; `random` picks a different browser each time.",
+   "label": "Fingerprint"
+  },
+  "*.tls_fragment": {
+   "description": "Splits the TLS handshake into small pieces with pauses, so a filter cannot read the server name.",
+   "label": "TLS fragment"
+  },
+  "*.tls_fragment.enabled": {
+   "description": "Turn fragmentation on.",
+   "label": "Enabled"
+  },
+  "*.tls_fragment.method": {
+   "description": "`tlsHello` splits the ClientHello; `range` splits the writes in `range`.",
+   "label": "Method"
+  },
+  "*.tls_fragment.range": {
+   "description": "With `range`, which writes to split, such as `\"1-3\"`. Required for that method.",
+   "label": "Range"
+  },
+  "*.tls_fragment.size": {
+   "description": "Piece size in bytes, a number or a range `\"from-to\"`.",
+   "label": "Size"
+  },
+  "*.tls_fragment.sleep": {
+   "description": "Pause between pieces in milliseconds, a number or a range.",
+   "label": "Sleep"
+  },
+  "*.transport": {
+   "description": "An extra layer the traffic travels in, such as WebSocket, gRPC or XHTTP. It must match the server. Without one the proxy runs straight over TCP.",
+   "label": "Transport"
+  },
+  "*.transport.type": {
+   "description": "`ws` (WebSocket), `grpc`, `http`, `httpupgrade`, `xhttp`, `quic` and others. It must match the server.",
+   "label": "Transport type"
+  },
+  "*.transport[grpc].idle_timeout": {
+   "description": "In standard gRPC server/client:\nIf the transport doesn't see any activity after a duration of this time, it pings the client to check if the connection is still active.\nIn default gRPC server/client:\nIt has the same behavior as the corresponding setting in HTTP transport.",
+   "label": "Idle timeout"
+  },
+  "*.transport[grpc].permit_without_stream": {
+   "description": "In standard gRPC client:\nIf enabled, the client transport sends keepalive pings even with no active connections. If disabled, when there are no active connections, `idle_timeout` and `ping_timeout` will be ignored and no keepalive pings will be sent.\nDisabled by default.",
+   "label": "Permit without stream"
+  },
+  "*.transport[grpc].ping_timeout": {
+   "description": "In standard gRPC server/client:\nThe timeout that after performing a keepalive check, the client will wait for activity. If no activity is detected, the connection will be closed.\nIn default gRPC server/client:\nIt has the same behavior as the corresponding setting in HTTP transport.",
+   "label": "Ping timeout"
+  },
+  "*.transport[grpc].service_name": {
+   "description": "The gRPC service name. It must match the server's.",
+   "label": "Service name"
+  },
+  "*.transport[http].headers": {
+   "description": "Extra headers of HTTP request.\nThe server will write in response if not empty.",
+   "label": "Headers"
+  },
+  "*.transport[http].host": {
+   "description": "The HTTP Host header, one or more domains.",
+   "label": "Host"
+  },
+  "*.transport[http].idle_timeout": {
+   "description": "In HTTP2 server:\nSpecifies the time until idle clients should be closed with a GOAWAY frame. PING frames are not considered as activity.\nIn HTTP2 client:\nSpecifies the period of time after which a health check will be performed using a ping frame if no frames have been received on the connection.Please note that a ping response is considered a received frame, so if there is no other traffic on the connection, the health check will be executed every interval. If the value is zero, no health check will be performed.\nZero is used by default.",
+   "label": "Idle timeout"
+  },
+  "*.transport[http].method": {
+   "description": "Method of HTTP request.\nThe server will verify if not empty.",
+   "label": "Method"
+  },
+  "*.transport[http].path": {
+   "description": "The URL path of the request. It must match the server's.",
+   "label": "Path"
+  },
+  "*.transport[http].ping_timeout": {
+   "description": "In HTTP2 client:\nSpecifies the timeout duration after sending a PING frame, within which a response must be received. If a response to the PING frame is not received within the specified timeout duration, the connection will be closed. The default timeout duration is 15 seconds.",
+   "label": "Ping timeout"
+  },
+  "*.transport[httpupgrade].headers": {
+   "description": "Extra headers of HTTP request.\nThe server will write in response if not empty.",
+   "label": "Headers"
+  },
+  "*.transport[httpupgrade].host": {
+   "description": "The HTTP Host header. Behind a CDN it is the domain the CDN serves.",
+   "label": "Host"
+  },
+  "*.transport[httpupgrade].path": {
+   "description": "The URL path of the request. It must match the server's.",
+   "label": "Path"
+  },
+  "*.transport[mkcp].cwnd_multiplier": {
+   "description": "Scales the congestion window.",
+   "label": "Cwnd multiplier"
+  },
+  "*.transport[mkcp].downlink_capacity": {
+   "description": "Download speed to aim for, in MB/s.",
+   "label": "Downlink capacity"
+  },
+  "*.transport[mkcp].max_sending_window": {
+   "description": "Largest send buffer, in bytes. At least `mtu`.",
+   "label": "Max sending window"
+  },
+  "*.transport[mkcp].mtu": {
+   "description": "Largest packet, in bytes. At least `21`.",
+   "label": "MTU"
+  },
+  "*.transport[mkcp].tti": {
+   "description": "Update interval in milliseconds, `10` to `1000`. Lower is faster and uses more traffic.",
+   "label": "Tti"
+  },
+  "*.transport[mkcp].uplink_capacity": {
+   "description": "Upload speed to aim for, in MB/s.",
+   "label": "Uplink capacity"
+  },
+  "*.transport[raw].type": {
+   "description": "`raw`. The transport has no other fields.",
+   "label": "Type"
+  },
+  "*.transport[ws].early_data_header_name": {
+   "description": "Early data is sent in path instead of header by default.\nTo be compatible with Xray-core, set this to `Sec-WebSocket-Protocol`.\nIt needs to be consistent with the server.",
+   "label": "Early data header name"
+  },
+  "*.transport[ws].headers": {
+   "description": "Extra HTTP headers. Set `Host` here when the server sits behind a CDN.",
+   "label": "Headers"
+  },
+  "*.transport[ws].max_early_data": {
+   "description": "Allowed payload size is in the request. Enabled if not zero.",
+   "label": "Max early data"
+  },
+  "*.transport[ws].path": {
+   "description": "The URL path of the WebSocket, such as `/ws`. It must match the server's.",
+   "label": "Path"
+  },
+  "*.transport[xdrive].concurrency": {
+   "description": "Requests in flight per session, at most 256.",
+   "label": "Concurrency"
+  },
+  "*.transport[xdrive].eager_window_ms": {
+   "description": "How long after the last data the reader keeps polling at the fast rate.",
+   "label": "Eager window ms"
+  },
+  "*.transport[xdrive].flush_interval_ms": {
+   "description": "How long writes are gathered into one segment.",
+   "label": "Flush interval ms"
+  },
+  "*.transport[xdrive].fronting_address": {
+   "description": "Dial this address for every host of the service; the TLS server name stays the host's.",
+   "label": "Fronting address"
+  },
+  "*.transport[xdrive].fronting_port": {
+   "description": "Dial this address for every host of the service; the TLS server name stays the host's.",
+   "label": "Fronting port"
+  },
+  "*.transport[xdrive].hole_timeout_ms": {
+   "description": "How long to wait for a missing segment before the session fails.",
+   "label": "Hole timeout ms"
+  },
+  "*.transport[xdrive].max_poll_interval_ms": {
+   "description": "First and longest wait between polls.",
+   "label": "Max poll interval ms"
+  },
+  "*.transport[xdrive].poll_interval_ms": {
+   "description": "First and longest wait between polls.",
+   "label": "Poll interval ms"
+  },
+  "*.transport[xdrive].remote_folder": {
+   "description": "The folder: a Drive folder id, an S3 key prefix, or a local directory.",
+   "label": "Remote folder"
+  },
+  "*.transport[xdrive].s3": {
+   "description": "For `s3`: `endpoint`, `region`, `bucket`, `path_style` (default `true`).",
+   "label": "S3"
+  },
+  "*.transport[xdrive].secrets": {
+   "description": "`google-drive`: client id, client secret, refresh token. `s3`: access key id, secret access key and an optional session token. `template`: the values its requests refer to.",
+   "label": "Secrets"
+  },
+  "*.transport[xdrive].segment_bytes": {
+   "description": "Largest segment file, at most 16 MiB.",
+   "label": "Segment bytes"
+  },
+  "*.transport[xdrive].service": {
+   "description": "`google-drive`, `s3`, `template` or `local`. Required.",
+   "label": "Service"
+  },
+  "*.transport[xdrive].session_ttl_seconds": {
+   "description": "When an idle session's files are deleted.",
+   "label": "Session TTL seconds"
+  },
+  "*.transport[xdrive].template": {
+   "description": "For `template`: the HTTP requests for put, get, list and delete, as in Xray.",
+   "label": "Template"
+  },
+  "*.transport[xdrive].xmux": {
+   "description": "Connection reuse, the same fields as XHTTP's `xmux`.",
+   "label": "Xmux"
+  },
+  "*.transport[xdrive].xmux.c_max_reuse_times": {
+   "description": "How many proxy connections one HTTP connection serves before it is retired.",
+   "label": "C max reuse times"
+  },
+  "*.transport[xdrive].xmux.h_keep_alive_period": {
+   "description": "Keepalive period in seconds. Negative turns it off.",
+   "label": "H keep alive period"
+  },
+  "*.transport[xdrive].xmux.h_max_request_times": {
+   "description": "How many HTTP requests one HTTP connection sends before it is retired.",
+   "label": "H max request times"
+  },
+  "*.transport[xdrive].xmux.h_max_reusable_secs": {
+   "description": "Seconds after which an HTTP connection is no longer reused.",
+   "label": "H max reusable secs"
+  },
+  "*.transport[xdrive].xmux.max_concurrency": {
+   "description": "Proxy connections per HTTP connection. Cannot be set with `max_connections`.",
+   "label": "Max concurrency"
+  },
+  "*.transport[xdrive].xmux.max_connections": {
+   "description": "Number of HTTP connections to open and share.",
+   "label": "Max connections"
+  },
+  "*.transport[xhttp].download": {
+   "description": "Client: send the download request somewhere else. See below.",
+   "label": "Download"
+  },
+  "*.transport[xhttp].download.detour": {
+   "description": "The name of another proxy to reach this server through, to chain two proxies. Leave it empty to connect directly.",
+   "label": "Connect through"
+  },
+  "*.transport[xhttp].download.headers": {
+   "description": "Extra request headers. Must not contain `Host`. A `User-Agent` is set to Chrome's if missing.",
+   "label": "Headers"
+  },
+  "*.transport[xhttp].download.host": {
+   "description": "The HTTP Host of the requests. Leave it empty to use the SNI, then the server address.",
+   "label": "Host"
+  },
+  "*.transport[xhttp].download.no_grpc_header": {
+   "description": "Do not send `Content-Type: application/grpc` on upload requests.",
+   "label": "No gRPC header"
+  },
+  "*.transport[xhttp].download.no_sse_header": {
+   "description": "Server: do not send `Content-Type: text/event-stream` on download responses.",
+   "label": "No sse header"
+  },
+  "*.transport[xhttp].download.path": {
+   "description": "The URL path of the requests, such as `/xhttp`. It must match the server's.",
+   "label": "Path"
+  },
+  "*.transport[xhttp].download.sc_max_buffered_posts": {
+   "description": "Server: packet-up uploads kept while waiting for a missing one.",
+   "label": "Sc max buffered posts"
+  },
+  "*.transport[xhttp].download.sc_max_each_post_bytes": {
+   "description": "Largest packet-up upload request, in bytes.",
+   "label": "Sc max each post bytes"
+  },
+  "*.transport[xhttp].download.sc_min_posts_interval_ms": {
+   "description": "Client: least time between two packet-up uploads, in milliseconds.",
+   "label": "Sc min posts interval ms"
+  },
+  "*.transport[xhttp].download.sc_stream_up_server_secs": {
+   "description": "Server: how often, in seconds, it sends padding on a stream-up response so proxies keep it open.",
+   "label": "Sc stream up server secs"
+  },
+  "*.transport[xhttp].download.seq_key": {
+   "description": "Name of the sequence number's query, header or cookie.",
+   "label": "Seq key"
+  },
+  "*.transport[xhttp].download.seq_placement": {
+   "description": "Where the packet-up sequence number goes: `path`, `query`, `header` or `cookie`. Must be `path` when `session_placement` is `path`.",
+   "label": "Seq placement"
+  },
+  "*.transport[xhttp].download.server": {
+   "description": "The server's domain or IP address.",
+   "label": "Server"
+  },
+  "*.transport[xhttp].download.server_port": {
+   "description": "The server's port, from 1 to 65535. With TLS it is usually 443.",
+   "label": "Port"
+  },
+  "*.transport[xhttp].download.session_key": {
+   "description": "Name of the session ID's query, header or cookie.",
+   "label": "Session key"
+  },
+  "*.transport[xhttp].download.session_placement": {
+   "description": "Where the session ID goes: `path`, `query`, `header` or `cookie`.",
+   "label": "Session placement"
+  },
+  "*.transport[xhttp].download.tls": {
+   "description": "Encrypts the connection to the server with TLS, as HTTPS does. Without TLS (or REALITY) most protocols can be read by anyone on the way.",
+   "label": "TLS"
+  },
+  "*.transport[xhttp].download.tls.alpn": {
+   "description": "The application protocols offered in the TLS handshake, in order, such as `h2` and `http/1.1`. It must match what the server accepts.",
+   "label": "ALPN"
+  },
+  "*.transport[xhttp].download.tls.certificate": {
+   "description": "Server certificates chain line array, in PEM format.",
+   "label": "Certificate"
+  },
+  "*.transport[xhttp].download.tls.certificate_path": {
+   "description": "Will be automatically reloaded if file modified.\nThe path to server certificate chain, in PEM format.",
+   "label": "Certificate path"
+  },
+  "*.transport[xhttp].download.tls.certificate_public_key_sha256": {
+   "description": "List of SHA-256 hashes of server certificate public keys, in base64 format.\nTo generate the SHA-256 hash for a certificate's public key, use the following commands:",
+   "label": "Certificate public key SHA-256"
+  },
+  "*.transport[xhttp].download.tls.certificate_sha256": {
+   "description": "List of SHA-256 hashes of server certificates, in base64 format.\nThe hash is computed over the whole DER-encoded certificate. Use `certificate_public_key_sha256` to pin only the public key.\nTo generate the SHA-256 hash for a certificate, use the following commands:",
+   "label": "Certificate SHA-256"
+  },
+  "*.transport[xhttp].download.tls.cipher_suites": {
+   "description": "List of enabled TLS 1.0–1.2 cipher suites. The order of the list is ignored. Note that TLS 1.3 cipher suites are not configurable.\nIf empty, a safe default list is used. The default cipher suites might change over time.",
+   "label": "Cipher suites"
+  },
+  "*.transport[xhttp].download.tls.client_certificate": {
+   "description": "Client certificate chain line array, in PEM format.",
+   "label": "Client certificate"
+  },
+  "*.transport[xhttp].download.tls.client_certificate_path": {
+   "description": "The path to client certificate chain, in PEM format.",
+   "label": "Client certificate path"
+  },
+  "*.transport[xhttp].download.tls.client_key": {
+   "description": "Client private key line array, in PEM format.",
+   "label": "Client key"
+  },
+  "*.transport[xhttp].download.tls.client_key_path": {
+   "description": "The path to client private key, in PEM format.",
+   "label": "Client key path"
+  },
+  "*.transport[xhttp].download.tls.curve_preferences": {
+   "description": "Set of supported key exchange mechanisms. The order of the list is ignored, and key exchange mechanisms are chosen from this list using an internal preference order by Golang.\nAvailable values, also the default list:\n• `P256`\n• `P384`\n• `P521`\n• `X25519`\n• `X25519MLKEM768`",
+   "label": "Curve preferences"
+  },
+  "*.transport[xhttp].download.tls.disable_sni": {
+   "description": "Send no server name in the TLS handshake. Only some servers accept this.",
+   "label": "Do not send SNI"
+  },
+  "*.transport[xhttp].download.tls.ech": {
+   "description": "Encrypted Client Hello hides the server name in the TLS handshake, so a filter cannot read it. The server must support it.",
+   "label": "ECH"
+  },
+  "*.transport[xhttp].download.tls.ech.config": {
+   "description": "ECH configuration line array, in PEM format.\nIf empty, load from DNS will be attempted.",
+   "label": "Config"
+  },
+  "*.transport[xhttp].download.tls.ech.config_path": {
+   "description": "The path to ECH configuration, in PEM format.\nIf empty, load from DNS will be attempted.",
+   "label": "Config path"
+  },
+  "*.transport[xhttp].download.tls.ech.enabled": {
+   "description": "Hide the server name with Encrypted Client Hello.",
+   "label": "Use ECH"
+  },
+  "*.transport[xhttp].download.tls.ech.query_server_name": {
+   "description": "Overrides the domain name used for ECH HTTPS record queries.\nIf empty, `server_name` is used for queries.",
+   "label": "Query server name"
+  },
+  "*.transport[xhttp].download.tls.enabled": {
+   "description": "Encrypt the connection to the server with TLS.",
+   "label": "Use TLS"
+  },
+  "*.transport[xhttp].download.tls.engine": {
+   "description": "TLS engine to use.\nValues:\n• `go` (default)\n• `apple`\n• `windows`\nSupported fields:\n• `server_name`\n• `insecure`\n• `alpn`\n• `min_version`\n• `max_version`\n• `certificate` / `certificate_path`\n• `certificate_sha256`\n• `certificate_public_key_sha256`\n• `handshake_timeout`\nUnsupported fields:\n• `disable_sni`\n• `cipher_suites`\n• `curve_preferences`\n• `client_certificate` / `client_certificate_path` / `client_key` / `client_key_path`\n• `fragment` / `record_fragment`\n• `kernel_tx` / `kernel_rx`\n• `ech`\n• `utls`\n• `reality`\n`windows` uses Schannel via SSPI. Only available on Windows build 17763 or later (Windows 10 version 1809, Windows Server 2019, or newer).",
+   "label": "Engine"
+  },
+  "*.transport[xhttp].download.tls.fragment": {
+   "description": "Fragment TLS handshakes to bypass firewalls.\nThis feature is intended to circumvent simple firewalls based on **plaintext packet matching**, and should not be used to circumvent real censorship.\nDue to poor performance, try `record_fragment` first, and only apply to server names known to be blocked.\nOn Linux, Apple platforms, (administrator privileges required) Windows, the wait time can be automatically detected. Otherwise, it will fall back to waiting for a fixed time specified by `fragment_fallback_delay`.\nIn addition, if the actual wait time is less than 20ms, it will also fall back to waiting for a fixed time, because the target is considered to be local or behind a transparent proxy.",
+   "label": "Fragment"
+  },
+  "*.transport[xhttp].download.tls.fragment_fallback_delay": {
+   "description": "The fallback value used when TLS segmentation cannot automatically determine the wait time.\n`500ms` is used by default.",
+   "label": "Fragment fallback delay"
+  },
+  "*.transport[xhttp].download.tls.handshake_timeout": {
+   "description": "TLS handshake timeout, in golang's Duration format.\n`15s` is used by default.",
+   "label": "Handshake timeout"
+  },
+  "*.transport[xhttp].download.tls.insecure": {
+   "description": "Accept any certificate, even a fake one. Anyone on the way can then read the traffic. Use it only to test, or with a pinned certificate.",
+   "label": "Allow insecure"
+  },
+  "*.transport[xhttp].download.tls.kernel_rx": {
+   "description": "Only supported on Linux 5.1+, use a newer kernel if possible.\nOnly TLS 1.3 is supported.\nEnable kernel TLS receive support.",
+   "label": "Kernel RX"
+  },
+  "*.transport[xhttp].download.tls.kernel_tx": {
+   "description": "Only supported on Linux 5.1+, use a newer kernel if possible.\nOnly TLS 1.3 is supported.\nkTLS TX may only improve performance when `splice(2)` is available (both ends must be TCP or TLS without additional protocols after handshake); otherwise, it will definitely degrade performance.\nEnable kernel TLS transmit support.",
+   "label": "Kernel TX"
+  },
+  "*.transport[xhttp].download.tls.max_version": {
+   "description": "The maximum TLS version that is acceptable.\nBy default, the maximum version is currently TLS 1.3.",
+   "label": "Max version"
+  },
+  "*.transport[xhttp].download.tls.min_version": {
+   "description": "The minimum TLS version that is acceptable.\nTLS 1.2 is used by default.",
+   "label": "Min version"
+  },
+  "*.transport[xhttp].download.tls.reality": {
+   "description": "REALITY makes the connection look like a visit to a real website (the SNI), with no certificate of your own. The server gives you its public key and a short ID.",
+   "label": "REALITY"
+  },
+  "*.transport[xhttp].download.tls.reality.enabled": {
+   "description": "Use REALITY instead of a normal TLS certificate check.",
+   "label": "Use REALITY"
+  },
+  "*.transport[xhttp].download.tls.reality.key_share": {
+   "description": "`\"\"` or `hybrid`: send the X25519MLKEM768 and X25519 key shares, as current browsers do (works with all Xray versions). `classical`: X25519 only, the ClientHello of an older browser that fits one TCP segment; only Xray servers older than v26.9.8 accept it. `auto`: hybrid, and classical, tested once per server, when hybrid handshakes get no answer (see above).",
+   "label": "Key share"
+  },
+  "*.transport[xhttp].download.tls.reality.public_key": {
+   "description": "The REALITY public key from the server (`pbk` in a link).",
+   "label": "Public key"
+  },
+  "*.transport[xhttp].download.tls.reality.short_id": {
+   "description": "One of the server's short IDs (`sid` in a link): up to 16 hex characters. It may be empty if the server allows that.",
+   "label": "Short ID"
+  },
+  "*.transport[xhttp].download.tls.record_fragment": {
+   "description": "Fragment TLS handshake into multiple TLS records to bypass firewalls.",
+   "label": "Record fragment"
+  },
+  "*.transport[xhttp].download.tls.server_name": {
+   "description": "The domain sent in the TLS handshake and checked against the server's certificate. Leave it empty to use the server address. With REALITY it is the site the server imitates.",
+   "label": "SNI (server name)"
+  },
+  "*.transport[xhttp].download.tls.spoof": {
+   "description": "Only supported on Linux, macOS, and Windows, and requires elevated privileges.\nInject a forged TLS ClientHello carrying a whitelisted SNI before the real one, to fool SNI-filtering middleboxes that permit specific hostnames.\nRequires `CAP_NET_RAW` and `CAP_NET_ADMIN` on Linux, root on macOS, and Administrator on Windows. Windows on ARM64 is not supported.",
+   "label": "Spoof"
+  },
+  "*.transport[xhttp].download.tls.spoof_method": {
+   "description": "How the forged segment is rejected by the real server.\n`wrong-sequence` (default): The forged segment's TCP sequence number is placed before the server's receive window.\n`wrong-checksum`: The forged segment's TCP checksum is deliberately invalid.\n`wrong-ack`: The forged segment's TCP acknowledgment number is placed before the server's send window.\n`wrong-md5`: The forged segment carries a TCP-MD5 signature option.\n`wrong-timestamp`: The forged segment carries a backdated TCP timestamp. Linux/Windows only; not supported on macOS.",
+   "label": "Spoof method"
+  },
+  "*.transport[xhttp].download.tls.tls_fragment": {
+   "description": "Splits the TLS handshake into small pieces with pauses, so a filter cannot read the server name.",
+   "label": "TLS fragment"
+  },
+  "*.transport[xhttp].download.tls.tls_fragment.enabled": {
+   "description": "Turn fragmentation on.",
+   "label": "Enabled"
+  },
+  "*.transport[xhttp].download.tls.tls_fragment.method": {
+   "description": "`tlsHello` splits the ClientHello; `range` splits the writes in `range`.",
+   "label": "Method"
+  },
+  "*.transport[xhttp].download.tls.tls_fragment.range": {
+   "description": "With `range`, which writes to split, such as `\"1-3\"`. Required for that method.",
+   "label": "Range"
+  },
+  "*.transport[xhttp].download.tls.tls_fragment.size": {
+   "description": "Piece size in bytes, a number or a range `\"from-to\"`.",
+   "label": "Size"
+  },
+  "*.transport[xhttp].download.tls.tls_fragment.sleep": {
+   "description": "Pause between pieces in milliseconds, a number or a range.",
+   "label": "Sleep"
+  },
+  "*.transport[xhttp].download.tls.tls_tricks": {
+   "description": "Small changes to the TLS handshake, such as a mixed-case server name and padding, that confuse some filters.",
+   "label": "TLS tricks"
+  },
+  "*.transport[xhttp].download.tls.tls_tricks.mixedcase_sni": {
+   "description": "Send the server name with a random case on each connection.",
+   "label": "Mixedcase SNI"
+  },
+  "*.transport[xhttp].download.tls.tls_tricks.padding_mode": {
+   "description": "`random` adds the padding extension. Empty also adds it when `padding_size` is set.",
+   "label": "Padding mode"
+  },
+  "*.transport[xhttp].download.tls.tls_tricks.padding_size": {
+   "description": "Padding length in bytes, a number or a range `\"from-to\"` (a random length each connection), from 1 to 16000. Required with `random`.",
+   "label": "Padding size"
+  },
+  "*.transport[xhttp].download.tls.tls_tricks.padding_sni": {
+   "description": "Not supported; ignored with a warning.",
+   "label": "Padding SNI"
+  },
+  "*.transport[xhttp].download.tls.utls": {
+   "description": "Makes the TLS handshake look like a browser's, so filters cannot tell the app by its handshake.",
+   "label": "Browser fingerprint"
+  },
+  "*.transport[xhttp].download.tls.utls.enabled": {
+   "description": "Make the TLS handshake look like a browser's.",
+   "label": "Imitate a browser"
+  },
+  "*.transport[xhttp].download.tls.utls.fingerprint": {
+   "description": "The browser whose TLS handshake to copy. `chrome` is the usual choice; `random` picks a different browser each time.",
+   "label": "Fingerprint"
+  },
+  "*.transport[xhttp].download.uplink_chunk_size": {
+   "description": "Size of each upload data chunk in a header or cookie. At least 64.",
+   "label": "Uplink chunk size"
+  },
+  "*.transport[xhttp].download.uplink_data_key": {
+   "description": "Name of the header or cookie that carries upload data.",
+   "label": "Uplink data key"
+  },
+  "*.transport[xhttp].download.uplink_data_placement": {
+   "description": "Where upload data goes: `body`, or `header` / `cookie` (only in `packet-up`).",
+   "label": "Uplink data placement"
+  },
+  "*.transport[xhttp].download.uplink_http_method": {
+   "description": "HTTP method of upload requests. `GET` is allowed only in `packet-up`.",
+   "label": "Uplink HTTP method"
+  },
+  "*.transport[xhttp].download.x_padding_bytes": {
+   "description": "Length of the random padding added to each request and response. It cannot be 0.",
+   "label": "X padding bytes"
+  },
+  "*.transport[xhttp].download.x_padding_header": {
+   "description": "Header that carries the padding (for `header` and `queryInHeader`).",
+   "label": "X padding header"
+  },
+  "*.transport[xhttp].download.x_padding_key": {
+   "description": "Query or cookie name of the padding.",
+   "label": "X padding key"
+  },
+  "*.transport[xhttp].download.x_padding_method": {
+   "description": "`repeat-x` (a run of `X`) or `tokenish` (random base62 text that looks like a token).",
+   "label": "X padding method"
+  },
+  "*.transport[xhttp].download.x_padding_obfs_mode": {
+   "description": "Use the four options below for the padding. Off, the padding goes into the `Referer` query (client) and the `X-Padding` header (server), as older Xray does.",
+   "label": "X padding obfs mode"
+  },
+  "*.transport[xhttp].download.x_padding_placement": {
+   "description": "Where the padding goes: `queryInHeader`, `header`, `query` or `cookie`.",
+   "label": "X padding placement"
+  },
+  "*.transport[xhttp].download.xmux": {
+   "description": "Reuse of HTTP connections.",
+   "label": "Xmux"
+  },
+  "*.transport[xhttp].download.xmux.c_max_reuse_times": {
+   "description": "How many proxy connections one HTTP connection serves before it is retired.",
+   "label": "C max reuse times"
+  },
+  "*.transport[xhttp].download.xmux.h_keep_alive_period": {
+   "description": "Keepalive period in seconds. Negative turns it off.",
+   "label": "H keep alive period"
+  },
+  "*.transport[xhttp].download.xmux.h_max_request_times": {
+   "description": "How many HTTP requests one HTTP connection sends before it is retired.",
+   "label": "H max request times"
+  },
+  "*.transport[xhttp].download.xmux.h_max_reusable_secs": {
+   "description": "Seconds after which an HTTP connection is no longer reused.",
+   "label": "H max reusable secs"
+  },
+  "*.transport[xhttp].download.xmux.max_concurrency": {
+   "description": "Proxy connections per HTTP connection. Cannot be set with `max_connections`.",
+   "label": "Max concurrency"
+  },
+  "*.transport[xhttp].download.xmux.max_connections": {
+   "description": "Number of HTTP connections to open and share.",
+   "label": "Max connections"
+  },
+  "*.transport[xhttp].headers": {
+   "description": "Extra request headers. Must not contain `Host`. A `User-Agent` is set to Chrome's if missing.",
+   "label": "Headers"
+  },
+  "*.transport[xhttp].host": {
+   "description": "The HTTP Host of the requests. Leave it empty to use the SNI, then the server address.",
+   "label": "Host"
+  },
+  "*.transport[xhttp].mode": {
+   "description": "How uploads are sent. `auto` picks the best mode; `packet-up` works through most CDNs; `stream-up` and `stream-one` are faster where the path allows long requests.",
+   "label": "Mode"
+  },
+  "*.transport[xhttp].no_grpc_header": {
+   "description": "Do not send `Content-Type: application/grpc` on upload requests.",
+   "label": "No gRPC header"
+  },
+  "*.transport[xhttp].no_sse_header": {
+   "description": "Server: do not send `Content-Type: text/event-stream` on download responses.",
+   "label": "No sse header"
+  },
+  "*.transport[xhttp].path": {
+   "description": "The URL path of the requests, such as `/xhttp`. It must match the server's.",
+   "label": "Path"
+  },
+  "*.transport[xhttp].sc_max_buffered_posts": {
+   "description": "Server: packet-up uploads kept while waiting for a missing one.",
+   "label": "Sc max buffered posts"
+  },
+  "*.transport[xhttp].sc_max_each_post_bytes": {
+   "description": "Largest packet-up upload request, in bytes.",
+   "label": "Sc max each post bytes"
+  },
+  "*.transport[xhttp].sc_min_posts_interval_ms": {
+   "description": "Client: least time between two packet-up uploads, in milliseconds.",
+   "label": "Sc min posts interval ms"
+  },
+  "*.transport[xhttp].sc_stream_up_server_secs": {
+   "description": "Server: how often, in seconds, it sends padding on a stream-up response so proxies keep it open.",
+   "label": "Sc stream up server secs"
+  },
+  "*.transport[xhttp].seq_key": {
+   "description": "Name of the sequence number's query, header or cookie.",
+   "label": "Seq key"
+  },
+  "*.transport[xhttp].seq_placement": {
+   "description": "Where the packet-up sequence number goes: `path`, `query`, `header` or `cookie`. Must be `path` when `session_placement` is `path`.",
+   "label": "Seq placement"
+  },
+  "*.transport[xhttp].session_key": {
+   "description": "Name of the session ID's query, header or cookie.",
+   "label": "Session key"
+  },
+  "*.transport[xhttp].session_placement": {
+   "description": "Where the session ID goes: `path`, `query`, `header` or `cookie`.",
+   "label": "Session placement"
+  },
+  "*.transport[xhttp].uplink_chunk_size": {
+   "description": "Size of each upload data chunk in a header or cookie. At least 64.",
+   "label": "Uplink chunk size"
+  },
+  "*.transport[xhttp].uplink_data_key": {
+   "description": "Name of the header or cookie that carries upload data.",
+   "label": "Uplink data key"
+  },
+  "*.transport[xhttp].uplink_data_placement": {
+   "description": "Where upload data goes: `body`, or `header` / `cookie` (only in `packet-up`).",
+   "label": "Uplink data placement"
+  },
+  "*.transport[xhttp].uplink_http_method": {
+   "description": "HTTP method of upload requests. `GET` is allowed only in `packet-up`.",
+   "label": "Uplink HTTP method"
+  },
+  "*.transport[xhttp].x_padding_bytes": {
+   "description": "Length of the random padding added to each request and response. It cannot be 0.",
+   "label": "X padding bytes"
+  },
+  "*.transport[xhttp].x_padding_header": {
+   "description": "Header that carries the padding (for `header` and `queryInHeader`).",
+   "label": "X padding header"
+  },
+  "*.transport[xhttp].x_padding_key": {
+   "description": "Query or cookie name of the padding.",
+   "label": "X padding key"
+  },
+  "*.transport[xhttp].x_padding_method": {
+   "description": "`repeat-x` (a run of `X`) or `tokenish` (random base62 text that looks like a token).",
+   "label": "X padding method"
+  },
+  "*.transport[xhttp].x_padding_obfs_mode": {
+   "description": "Use the four options below for the padding. Off, the padding goes into the `Referer` query (client) and the `X-Padding` header (server), as older Xray does.",
+   "label": "X padding obfs mode"
+  },
+  "*.transport[xhttp].x_padding_placement": {
+   "description": "Where the padding goes: `queryInHeader`, `header`, `query` or `cookie`.",
+   "label": "X padding placement"
+  },
+  "*.transport[xhttp].xmux": {
+   "description": "Reuse of HTTP connections.",
+   "label": "Xmux"
+  },
+  "*.transport[xhttp].xmux.c_max_reuse_times": {
+   "description": "How many proxy connections one HTTP connection serves before it is retired.",
+   "label": "C max reuse times"
+  },
+  "*.transport[xhttp].xmux.h_keep_alive_period": {
+   "description": "Keepalive period in seconds. Negative turns it off.",
+   "label": "H keep alive period"
+  },
+  "*.transport[xhttp].xmux.h_max_request_times": {
+   "description": "How many HTTP requests one HTTP connection sends before it is retired.",
+   "label": "H max request times"
+  },
+  "*.transport[xhttp].xmux.h_max_reusable_secs": {
+   "description": "Seconds after which an HTTP connection is no longer reused.",
+   "label": "H max reusable secs"
+  },
+  "*.transport[xhttp].xmux.max_concurrency": {
+   "description": "Proxy connections per HTTP connection. Cannot be set with `max_connections`.",
+   "label": "Max concurrency"
+  },
+  "*.transport[xhttp].xmux.max_connections": {
+   "description": "Number of HTTP connections to open and share.",
+   "label": "Max connections"
+  },
+  "*.udp_filtering": {
+   "description": "UDP NAT filtering behavior.\n`endpoint_independent`: Accept packets from any remote endpoint.\n`address_dependent`: Accept packets only from remote addresses to which packets have been sent.\n`address_and_port_dependent`: Accept packets only from remote addresses and ports to which packets have been sent.\n`endpoint_independent` is used by default.",
+   "label": "UDP filtering"
+  },
+  "*.udp_fragment": {
+   "description": "Enable UDP fragmentation.",
+   "label": "UDP fragment"
+  },
+  "*.udp_mapping": {
+   "description": "UDP NAT mapping behavior.\n`endpoint_independent`: Reuse the same mapping for the same source address and port for all destinations.\n`address_dependent`: Use a separate mapping for each destination address.\n`address_and_port_dependent`: Use a separate mapping for each destination address and port.\n`endpoint_independent` is used by default.",
+   "label": "UDP mapping"
+  },
+  "*.udp_nat_max": {
+   "description": "Maximum number of UDP NAT sessions.\nWhen the limit is reached, the least recently used session is closed.\nWhen unset or set to `0`, `4096` is used on iOS. On other platforms, a value from `4096` to `16384` is selected based on total memory; `16384` is used if total memory cannot be detected.",
+   "label": "UDP NAT max"
+  },
+  "*.udp_over_tcp": {
+   "description": "Carry UDP traffic inside the TCP connection. The server must support it.",
+   "label": "UDP over TCP"
+  },
+  "*.udp_over_tcp.enabled": {
+   "description": "Enable the UDP over TCP protocol.",
+   "label": "Enabled"
+  },
+  "*.udp_over_tcp.version": {
+   "description": "The protocol version, `1` or `2`.\n2 is used by default.",
+   "label": "Version"
+  },
+  "*.udp_timeout": {
+   "description": "UDP NAT expiration time.\n`5m` will be used by default.",
+   "label": "UDP timeout"
+  },
+  "anytls.client_metadata": {
+   "description": "Check AnyTLS client metadata.",
+   "label": "Client metadata"
+  },
+  "anytls.idle_session_check_interval": {
+   "description": "Interval checking for idle sessions. Default: 30s.",
+   "label": "Idle session check interval"
+  },
+  "anytls.idle_session_timeout": {
+   "description": "In the check, close sessions that have been idle for longer than this. Default: 30s.",
+   "label": "Idle session timeout"
+  },
+  "anytls.min_idle_session": {
+   "description": "In the check, at least the first `n` idle sessions are kept open. Default value: `n`=0",
+   "label": "Min idle session"
+  },
+  "anytls.password": {
+   "description": "The AnyTLS password.",
+   "label": "Password",
+   "required": true
+  },
+  "anytls.server": {
+   "description": "The server address.",
+   "label": "Server",
+   "required": true
+  },
+  "anytls.server_port": {
+   "description": "The server port.",
+   "label": "Server port",
+   "required": true
+  },
+  "anytls.tls": {
+   "label": "TLS",
+   "required": true
+  },
+  "awg.address": {
+   "description": "Your addresses inside the tunnel (`Address` in a .conf file), such as `10.8.0.2/32`.",
+   "label": "Address",
+   "required": true
+  },
+  "awg.awg": {
+   "description": "The junk packets, padding and message types that hide WireGuard. Every value must match the server's .conf file.",
+   "label": "AmneziaWG obfuscation"
+  },
+  "awg.awg.content_padding_addition": {
+   "description": "Random bytes added to each data packet.",
+   "label": "Content padding addition"
+  },
+  "awg.awg.disable_cookies": {
+   "description": "Turns off cookie replies under load.",
+   "label": "Disable cookies"
+  },
+  "awg.awg.h1": {
+   "description": "Message type of the handshake initiation: a number, or a range `\"min-max\"` from which each packet takes a random value. Must match the server.",
+   "label": "H1"
+  },
+  "awg.awg.h2": {
+   "description": "Message type of the handshake response. Must match the server.",
+   "label": "HTTP/2"
+  },
+  "awg.awg.h3": {
+   "description": "Message type of the cookie reply. Must match the server.",
+   "label": "HTTP/3"
+  },
+  "awg.awg.h4": {
+   "description": "Message type of data packets. Must match the server.",
+   "label": "H4"
+  },
+  "awg.awg.header_protection_key": {
+   "description": "64 hex digits. Encrypts the message headers, so the message types cannot be read. Each of `s1`–`s4` must then be at least `12`. Must match the server.",
+   "label": "Header protection key"
+  },
+  "awg.awg.i1": {
+   "description": "Special packets sent before each handshake, in order. Each is built from tags, see below.",
+   "label": "I1"
+  },
+  "awg.awg.i2": {
+   "description": "Special packets sent before each handshake, in order. Each is built from tags, see below.",
+   "label": "I2"
+  },
+  "awg.awg.i3": {
+   "description": "Special packets sent before each handshake, in order. Each is built from tags, see below.",
+   "label": "I3"
+  },
+  "awg.awg.i4": {
+   "description": "Special packets sent before each handshake, in order. Each is built from tags, see below.",
+   "label": "I4"
+  },
+  "awg.awg.i5": {
+   "description": "Special packets sent before each handshake, in order. Each is built from tags, see below.",
+   "label": "I5"
+  },
+  "awg.awg.ib": {
+   "description": "The client profile: `chrome`, `firefox` or `curl`, accepted for configs written for sing-box-lx. This build sends one browser-like ClientHello for all of them.",
+   "label": "Ib"
+  },
+  "awg.awg.id": {
+   "description": "The domain in the decoy. Required with `quic`; a preset has its own.",
+   "label": "ID"
+  },
+  "awg.awg.ip": {
+   "description": "The protocol to look like: `quic`, or the name of a noise preset such as `sip`, `dns`, `stun`, `random` or `quic-mimic`.",
+   "label": "IP"
+  },
+  "awg.awg.jc": {
+   "description": "How many junk packets to send before each handshake.",
+   "label": "Jc"
+  },
+  "awg.awg.jmax": {
+   "description": "Largest junk packet, in bytes. Must not be smaller than `jmin`.",
+   "label": "Jmax"
+  },
+  "awg.awg.jmin": {
+   "description": "Smallest junk packet, in bytes.",
+   "label": "Jmin"
+  },
+  "awg.awg.keepalive_timeout": {
+   "description": "Seconds without a packet before a keepalive is sent.",
+   "label": "Keepalive timeout"
+  },
+  "awg.awg.max_handshake_attempts": {
+   "description": "Handshake attempts before giving up.",
+   "label": "Max handshake attempts"
+  },
+  "awg.awg.random_trailers": {
+   "description": "Adds random bytes at the end of packets.",
+   "label": "Random trailers"
+  },
+  "awg.awg.reject_after_time": {
+   "description": "Seconds after which keys are no longer used.",
+   "label": "Reject after time"
+  },
+  "awg.awg.rekey_after_time": {
+   "description": "Seconds before a new handshake.",
+   "label": "Rekey after time"
+  },
+  "awg.awg.rekey_timeout": {
+   "description": "Seconds to wait for a handshake response before trying again.",
+   "label": "Rekey timeout"
+  },
+  "awg.awg.s1": {
+   "description": "Random bytes in front of the handshake initiation. Must match the server.",
+   "label": "S1"
+  },
+  "awg.awg.s2": {
+   "description": "Random bytes in front of the handshake response. Must match the server. `148 + s1` must differ from `92 + s2`.",
+   "label": "S2"
+  },
+  "awg.awg.s3": {
+   "description": "Random bytes in front of the cookie reply. Must match the server.",
+   "label": "S3"
+  },
+  "awg.awg.s4": {
+   "description": "Random bytes in front of each data packet. Must match the server.",
+   "label": "S4"
+  },
+  "awg.fallback_address": {
+   "description": "Other addresses of the only peer, on its port, tried in turn when the one in use gets no handshake, as in the WireGuard endpoint. Needs a single peer given by an IP address.",
+   "label": "Fallback address"
+  },
+  "awg.listen_port": {
+   "description": "UDP port to listen on. Set it when peers connect to you. Not with `detour`: a server listens itself.",
+   "label": "Listen port"
+  },
+  "awg.mtu": {
+   "description": "MTU of the tunnel.",
+   "label": "MTU"
+  },
+  "awg.mtu_discovery": {
+   "description": "Find the MTU that gets through the network and the `detour`, as the WireGuard endpoint does: ICMP echo requests through the tunnel, the configured size first, and the largest size answered becomes the MTU. `false` keeps `mtu`. Not with `useIntegratedTun`.",
+   "label": "MTU discovery"
+  },
+  "awg.peers": {
+   "description": "The peers. See below.",
+   "label": "Peers"
+  },
+  "awg.peers.address": {
+   "description": "Server IP address or domain. A domain is resolved by the box's DNS once it started, with the endpoint's `domain_resolver` (or `route.default_domain_resolver`), never to a fake IP; a failed lookup is tried again, and the domain is looked up again after a network change.",
+   "label": "Address"
+  },
+  "awg.peers.allowed_ips": {
+   "description": "Addresses routed to this peer, and accepted from it.",
+   "label": "Allowed ips"
+  },
+  "awg.peers.name": {
+   "description": "User name for connections from this peer. Stats and `auth_user` rules see this name.",
+   "label": "Name"
+  },
+  "awg.peers.persistent_keepalive_interval": {
+   "description": "Seconds between keepalive packets. `0` turns them off.",
+   "label": "Persistent keepalive interval"
+  },
+  "awg.peers.port": {
+   "description": "Server UDP port.",
+   "label": "Port"
+  },
+  "awg.peers.preshared_key": {
+   "description": "An extra shared secret (`PresharedKey` in a .conf file). Leave it empty if the peer has none.",
+   "label": "Pre-shared key"
+  },
+  "awg.peers.public_key": {
+   "description": "The peer's public key, base64 (`PublicKey` in a .conf file).",
+   "label": "Public key",
+   "required": true
+  },
+  "awg.peers.reserved": {
+   "description": "Written into bytes 1–3 of each message, where WireGuard has them; Cloudflare WARP reads them as the client id. Write it as `[124, 245, 25]` or base64. It needs `s1`–`s4` at `0`, no `header_protection_key`, `h1`–`h4` from `1` to `255`, and one peer. Received messages have the bytes cleared.",
+   "label": "Reserved"
+  },
+  "awg.private_key": {
+   "description": "Your private key, base64 (`PrivateKey` in a .conf file). Keep it secret.",
+   "label": "Private key",
+   "required": true
+  },
+  "awg.useIntegratedTun": {
+   "description": "Create a real system TUN interface for the tunnel instead of the built-in user-space network stack.",
+   "label": "Use integrated tun"
+  },
+  "balancer.delay_acceptable_ratio": {
+   "description": "How much slower than the fastest member a member may be and still be used. `2` means up to twice the fastest delay. Unset or `0` is `2`.",
+   "label": "Delay acceptable ratio"
+  },
+  "balancer.interrupt_exist_connections": {
+   "description": "When a member dies, or at the one move after start, also close the connections that came in from inbounds. Without it, only connections opened inside sing-box are closed.",
+   "label": "Interrupt exist connections"
+  },
+  "balancer.max_retry": {
+   "description": "For `consistent-hashing` and `sticky-sessions`: how many other hash picks to try before going down the list.",
+   "label": "Max retry"
+  },
+  "balancer.outbounds": {
+   "description": "Tags of the members.",
+   "label": "Outbounds",
+   "required": true
+  },
+  "balancer.pool": {
+   "description": "For `pool`: the number of slots.",
+   "label": "Pool"
+  },
+  "balancer.sticky_hash": {
+   "description": "For `pool` and `sticky-sessions`: what a connection sticks to its member by. `[\"none\"]` turns sticking off.",
+   "label": "Sticky hash"
+  },
+  "balancer.strategy": {
+   "description": "`round-robin`, `lowest-delay`, `consistent-hashing`, `sticky-sessions` or `pool`.",
+   "label": "Strategy"
+  },
+  "balancer.tolerance": {
+   "description": "For `lowest-delay`: how much faster, in milliseconds, another member must be to take the selection.",
+   "label": "Tolerance"
+  },
+  "balancer.tolerance_ratio": {
+   "description": "For `lowest-delay`: how much faster, as a share of the selected member's delay, another member must be to take the selection. The larger of the two tolerances applies.",
+   "label": "Tolerance ratio"
+  },
+  "balancer.ttl": {
+   "description": "For `sticky-sessions`: how long a pair keeps its member.",
+   "label": "TTL"
+  },
+  "bond.outbounds": {
+   "description": "The legs.",
+   "label": "Outbounds",
+   "required": true
+  },
+  "bridge.bridge_name": {
+   "description": "Custom bridge TUN interface name prefix, `bridge` is used by default.\nNot effective on Apple platforms.",
+   "label": "Bridge name"
+  },
+  "bridge.interface": {
+   "description": "Interface name for forwarded traffic to egress.\nThe default interface will be used by default.",
+   "label": "Interface"
+  },
+  "bridge.iproute2_rule_index": {
+   "description": "Only supported on Linux.\nLinux iproute2 rule start index.\n`100` is used by default.",
+   "label": "Iproute2 rule index"
+  },
+  "bridge.iproute2_table_index": {
+   "description": "Only supported on Linux.\nLinux iproute2 table index.\n`2200` + instance index is used by default.",
+   "label": "Iproute2 table index"
+  },
+  "call.cookies": {
+   "description": "Inbound only. The cookies of your logged-in session on the service.",
+   "label": "Cookies"
+  },
+  "call.join_link": {
+   "description": "The call to join. Required on the outbound. On the inbound, leave it empty to create a new call and read its link from the log.",
+   "label": "Join link"
+  },
+  "call.mode": {
+   "description": "How data is carried, for `wbstream` and `bitrix` only: `dc` (data channel) or `video`. Both sides must use the same mode.",
+   "label": "Mode"
+  },
+  "call.platform": {
+   "description": "The service: `vk`, `telemost`, `dion`, `wbstream` or `bitrix`. It is not guessed from the link.",
+   "label": "Platform"
+  },
+  "call.read_buffer": {
+   "description": "Read buffer size, in bytes, for data-channel tunnels.",
+   "label": "Read buffer"
+  },
+  "direct.proxy_protocol": {
+   "description": "`0` sends nothing, `1` sends a version 1 header, `2` a version 2 header. Other values are an error.",
+   "label": "Proxy protocol"
+  },
+  "dnstt.clientid-size": {
+   "description": "Client ID size in bytes. Ignored with `dnstt-compat`, which uses 8. Must match the server.",
+   "label": "Clientid size"
+  },
+  "dnstt.dnstt-compat": {
+   "description": "Use the original DNSTT wire format, for an original DNSTT server.",
+   "label": "Dnstt compat"
+  },
+  "dnstt.domain": {
+   "description": "The tunnel domain your DNSTT server is the authority for.",
+   "label": "Domain",
+   "required": true
+  },
+  "dnstt.handshake-timeout": {
+   "description": "How long the Noise handshake may take.",
+   "label": "Handshake timeout"
+  },
+  "dnstt.idle-timeout": {
+   "description": "Close the session after this long with no answer.",
+   "label": "Idle timeout"
+  },
+  "dnstt.keepalive": {
+   "description": "Interval between keep-alive messages.",
+   "label": "Keepalive"
+  },
+  "dnstt.max-num-labels": {
+   "description": "Most data labels in a query name.",
+   "label": "Max num labels"
+  },
+  "dnstt.max-qname-len": {
+   "description": "Longest query name to send.",
+   "label": "Max qname len"
+  },
+  "dnstt.max-streams": {
+   "description": "Most connections at once in one tunnel.",
+   "label": "Max streams"
+  },
+  "dnstt.mtu": {
+   "description": "Packet size inside the tunnel. When unset, it is computed from the domain and the two limits above.",
+   "label": "MTU"
+  },
+  "dnstt.open-stream-timeout": {
+   "description": "How long opening a connection in the tunnel may take.",
+   "label": "Open stream timeout"
+  },
+  "dnstt.pretest-domain": {
+   "description": "Name queried to check that a resolver answers.",
+   "label": "Pretest domain"
+  },
+  "dnstt.pretest-record-type": {
+   "description": "Record type of that query: `a`, `aaaa`, `cname`, `mx`, `ns`, `ptr`, `soa`, `srv` or `txt`.",
+   "label": "Pretest record type"
+  },
+  "dnstt.pubkey": {
+   "description": "The server's Noise public key, in hex.",
+   "label": "Pubkey",
+   "required": true
+  },
+  "dnstt.reconnect-max": {
+   "description": "Longest wait before the tunnel reconnects.",
+   "label": "Reconnect max"
+  },
+  "dnstt.reconnect-min": {
+   "description": "Shortest wait before the tunnel reconnects.",
+   "label": "Reconnect min"
+  },
+  "dnstt.record-type": {
+   "description": "Record type of the answers that carry data back from the server: `txt`, `cname`, `a`, `aaaa`, `mx`, `ns` or `srv`. It must match the server. Another value uses TXT. Each record type keeps its own saved resolver history.",
+   "label": "Record type"
+  },
+  "dnstt.resolvers": {
+   "description": "Resolvers to use. `\"1.1.1.1:53\"` is plain DNS over UDP, `\"https://...\"` is DoH, `\"dot://host:853\"` is DoT. `\"auto\"` (or an empty string) adds the built-in list of about 58,000 public resolvers. At least one is needed.",
+   "label": "Resolvers",
+   "required": true
+  },
+  "dnstt.rps": {
+   "description": "Most queries per second.",
+   "label": "Rps"
+  },
+  "dnstt.session-check-interval": {
+   "description": "How often the tunnel checks that its session is alive.",
+   "label": "Session check interval"
+  },
+  "dnstt.single-resolver": {
+   "description": "One tunnel per resolver instead of one tunnel over all of them.",
+   "label": "Single resolver"
+  },
+  "dnstt.smart_pool": {
+   "description": "Send queries through the outbound's own resolver pool, as described above: `true`, or an object with `load_balance`, `deadline`, `per_attempt`, `probe_interval`, `down_after` and `duplicate` (see Smart resolver pool). A tunnel runs over one resolver, so with more than one the pool is on whatever this says.",
+   "label": "Smart pool"
+  },
+  "dnstt.tunnel-per-resolver": {
+   "description": "Deprecated and ignored.",
+   "label": "Tunnel per resolver"
+  },
+  "dnstt.udp-accept-errors": {
+   "description": "For plain UDP resolvers: accept answers with an error code instead of dropping them.",
+   "label": "UDP accept errors"
+  },
+  "dnstt.udp-shared-socket": {
+   "description": "For plain UDP resolvers: send every query from one socket instead of one socket per query.",
+   "label": "UDP shared socket"
+  },
+  "dnstt.udp-timeout": {
+   "description": "For plain UDP resolvers: how long to wait for each answer.",
+   "label": "UDP timeout"
+  },
+  "dnstt.udp-workers": {
+   "description": "For plain UDP resolvers: queries in flight at once. With `smart_pool`, toward the pool, each worker keeps one socket.",
+   "label": "UDP workers"
+  },
+  "dnstt.utls": {
+   "description": "TLS fingerprint for DoH and DoT, for example `\"Chrome\"`, `\"Firefox\"`, `\"iOS\"` or `\"random\"`. Empty uses Go's own TLS.",
+   "label": "uTLS"
+  },
+  "fallback.blacklist_timeout": {
+   "description": "How long a member that failed is skipped.",
+   "label": "Blacklist timeout"
+  },
+  "fallback.outbounds": {
+   "description": "Tags of the members, in the order to try them.",
+   "label": "Outbounds",
+   "required": true
+  },
+  "gooserelay.debug_timing": {
+   "description": "Log timing details of the relay.",
+   "label": "Debug timing"
+  },
+  "gooserelay.google_host": {
+   "description": "The Google address and port to connect to. Other Google front addresses also work.",
+   "label": "Google host"
+  },
+  "gooserelay.handshake_timeout": {
+   "description": "How long the startup check may take.",
+   "label": "Handshake timeout"
+  },
+  "gooserelay.script_keys": {
+   "description": "Apps Script deployment IDs. Paste only the ID, not the full URL.",
+   "label": "Script keys",
+   "required": true
+  },
+  "gooserelay.sni": {
+   "description": "TLS server names to use. Several names spread the load.",
+   "label": "SNI"
+  },
+  "gooserelay.tunnel_key": {
+   "description": "AES-256 key as 64 hex characters. It must match the server.",
+   "label": "Tunnel key",
+   "required": true
+  },
+  "gooserelay.udp_over_tcp": {
+   "description": "The UDP over TCP setting from sing-box. The outbound accepts only TCP from the router, so routed UDP traffic does not use it.",
+   "label": "UDP over TCP"
+  },
+  "http.disable_version_fallback": {
+   "description": "Disable automatic fallback to lower HTTP version.",
+   "label": "Disable version fallback"
+  },
+  "http.headers": {
+   "description": "Extra headers of HTTP request.",
+   "label": "Headers"
+  },
+  "http.password": {
+   "description": "Basic authorization password.",
+   "label": "Password"
+  },
+  "http.path": {
+   "description": "Path of HTTP request.",
+   "label": "Path"
+  },
+  "http.server": {
+   "description": "The server address.",
+   "label": "Server",
+   "required": true
+  },
+  "http.server_port": {
+   "description": "The server port.",
+   "label": "Server port",
+   "required": true
+  },
+  "http.username": {
+   "description": "Basic authorization username.",
+   "label": "Username"
+  },
+  "http.version": {
+   "description": "HTTP version.\nAvailable values: `1`, `2`, `3`.\n`2` is used by default, or `1` if `path` or the `Host` header is set.\n`path` and the `Host` header are only available for `1`.\nWhen `3`, HTTP2 Fields are replaced by QUIC Fields.",
+   "label": "Version"
+  },
+  "hysteria.auth": {
+   "description": "Authentication password, in base64.",
+   "label": "Auth"
+  },
+  "hysteria.auth_str": {
+   "description": "Authentication password.",
+   "label": "Auth str"
+  },
+  "hysteria.down": {
+   "description": "Format: `[Integer] [Unit]` e.g. `100 Mbps, 640 KBps, 2 Gbps`\nSupported units (case sensitive, b = bits, B = bytes, 8b=1B):\nbps (bits per second) Bps (bytes per second) Kbps (kilobits per second) KBps (kilobytes per second) Mbps (megabits per second) MBps (megabytes per second) Gbps (gigabits per second) GBps (gigabytes per second) Tbps (terabits per second) TBps (terabytes per second)",
+   "label": "Down",
+   "required": true
+  },
+  "hysteria.down_mbps": {
+   "description": "`up, down` in Mbps.",
+   "label": "Down Mbps",
+   "required": true
+  },
+  "hysteria.hop_interval": {
+   "description": "Port hopping interval.\n`30s` is used by default.",
+   "label": "Hop interval"
+  },
+  "hysteria.network": {
+   "description": "Enabled network\nOne of `tcp` `udp`.\nBoth is enabled by default.",
+   "label": "Network"
+  },
+  "hysteria.obfs": {
+   "description": "Obfuscated password.",
+   "label": "Obfs"
+  },
+  "hysteria.server": {
+   "description": "The server address.",
+   "label": "Server",
+   "required": true
+  },
+  "hysteria.server_port": {
+   "description": "The server port.",
+   "label": "Server port",
+   "required": true
+  },
+  "hysteria.server_ports": {
+   "description": "Server port range list.\nConflicts with `server_port`.",
+   "label": "Server ports"
+  },
+  "hysteria.tls": {
+   "label": "TLS",
+   "required": true
+  },
+  "hysteria.up": {
+   "description": "Format: `[Integer] [Unit]` e.g. `100 Mbps, 640 KBps, 2 Gbps`\nSupported units (case sensitive, b = bits, B = bytes, 8b=1B):\nbps (bits per second) Bps (bytes per second) Kbps (kilobits per second) KBps (kilobytes per second) Mbps (megabits per second) MBps (megabytes per second) Gbps (gigabits per second) GBps (gigabytes per second) Tbps (terabits per second) TBps (terabytes per second)",
+   "label": "Up",
+   "required": true
+  },
+  "hysteria.up_mbps": {
+   "description": "`up, down` in Mbps.",
+   "label": "Up Mbps",
+   "required": true
+  },
+  "hysteria2.bbr_profile": {
+   "description": "BBR congestion control algorithm profile, one of `conservative` `standard` `aggressive`.\n`standard` is used by default.",
+   "label": "Bbr profile"
+  },
+  "hysteria2.brutal_debug": {
+   "description": "Enable debug information logging for Hysteria Brutal CC.",
+   "label": "Brutal debug"
+  },
+  "hysteria2.disable_chrome_parrot": {
+   "description": "Disable Chrome QUIC fingerprint parroting.\nIf it is not disabled, the client's QUIC handshake is made to parrot Chrome's, so that Hysteria traffic is harder to identify by handshake fingerprinting.\nTo match Chrome, the client uses Chrome's own QUIC parameters, which override some settings:\n`idle_timeout` is fixed at 30 seconds, `max_concurrent_streams` and `initial_packet_size` are replaced by Chrome's values, and the receive windows start at Chrome's initial values before growing to the configured maximums.\nChrome does not declare support for Ed25519, so a server using an Ed25519 certificate will fail the handshake. Use an ECDSA or RSA certificate instead.",
+   "label": "Disable chrome parrot"
+  },
+  "hysteria2.down_mbps": {
+   "description": "Your real download speed. Leave it empty to let it find the speed.",
+   "label": "Download speed (Mbps)"
+  },
+  "hysteria2.hop_interval": {
+   "description": "Port hopping interval.\n`30s` is used by default.",
+   "label": "Hop interval"
+  },
+  "hysteria2.hop_interval_max": {
+   "description": "Maximum port hopping interval, used for randomization.\nIf set, the actual hop interval will be randomly chosen between `hop_interval` and `hop_interval_max`.",
+   "label": "Hop interval max"
+  },
+  "hysteria2.network": {
+   "description": "Enabled network\nOne of `tcp` `udp`.\nBoth is enabled by default.",
+   "label": "Network"
+  },
+  "hysteria2.obfs": {
+   "description": "Hides the QUIC traffic so it does not look like Hysteria2. `salamander` with a password; it must match the server.",
+   "label": "Obfuscation"
+  },
+  "hysteria2.obfs.max_packet_size": {
+   "description": "Maximum on-wire packet size in bytes. Gecko only.\n`1200` is used by default.",
+   "label": "Max packet size"
+  },
+  "hysteria2.obfs.min_packet_size": {
+   "description": "Minimum on-wire packet size in bytes. Gecko only.\n`512` is used by default.",
+   "label": "Min packet size"
+  },
+  "hysteria2.obfs.password": {
+   "description": "The obfuscation password, the same as the server's.",
+   "label": "Obfuscation password"
+  },
+  "hysteria2.obfs.type": {
+   "description": "QUIC traffic obfuscator type, one of `salamander` `gecko`.\nDisabled if empty.",
+   "label": "Type"
+  },
+  "hysteria2.password": {
+   "description": "Your Hysteria2 password on the server.",
+   "label": "Password"
+  },
+  "hysteria2.realm": {
+   "description": "Connect to a Hysteria2 server through a Hysteria Realm rendezvous service.\nConflicts with `server`, `server_port` and `server_ports`.\nThe TLS SNI defaults to the host portion of `server_url`. Set `tls.server_name` to match the certificate the Hysteria2 server presents.\nSee Hysteria Realm for the rendezvous service.",
+   "label": "Realm"
+  },
+  "hysteria2.realm.http_client": {
+   "description": "HTTP client used to talk to the realm.\nSee HTTP Client for details.",
+   "label": "HTTP client"
+  },
+  "hysteria2.realm.ip_version": {
+   "description": "Restrict realm connections (STUN, hole punching, and the resulting QUIC path) to a single IP version.\n`4` or `6`. Both are used if empty.",
+   "label": "IP version"
+  },
+  "hysteria2.realm.port_mapping": {
+   "description": "Maintain a UDP port mapping on the local gateway via UPnP or NAT-PMP.\nImproves hole-punching reliability behind gateways that support it.\nRequires IPv4: conflicts with `\"ip_version\": 6`.",
+   "label": "Port mapping"
+  },
+  "hysteria2.realm.port_mapping.enabled": {
+   "description": "Enable port mapping.",
+   "label": "Enabled"
+  },
+  "hysteria2.realm.port_mapping.lifetime": {
+   "description": "Lease lifetime of the mapping.\n`10m` is used by default.",
+   "label": "Lifetime"
+  },
+  "hysteria2.realm.port_mapping.timeout": {
+   "description": "Timeout for gateway discovery and mapping operations.\n`10s` is used by default.",
+   "label": "Timeout"
+  },
+  "hysteria2.realm.realm_id": {
+   "description": "The same slot identifier the target Hysteria2 server registered.",
+   "label": "Realm ID",
+   "required": true
+  },
+  "hysteria2.realm.server_url": {
+   "description": "Realm rendezvous service URL.",
+   "label": "Server URL",
+   "required": true
+  },
+  "hysteria2.realm.stun_servers": {
+   "description": "List of STUN servers (`host` or `host:port`) used to discover this client's public addresses.\nDomain names are resolved using `domain_resolver` from Dial Fields.",
+   "label": "Stun servers",
+   "required": true
+  },
+  "hysteria2.realm.token": {
+   "description": "Bearer token for the realm. Must match one of `users[].token` configured on the realm.",
+   "label": "Token"
+  },
+  "hysteria2.server": {
+   "description": "The server address.\nConflicts with `realm`.",
+   "label": "Server",
+   "required": true
+  },
+  "hysteria2.server_port": {
+   "description": "The server port.\nIgnored if `server_ports` is set.\nConflicts with `realm`.",
+   "label": "Server port",
+   "required": true
+  },
+  "hysteria2.server_ports": {
+   "description": "Port ranges to hop between, such as `20000:30000`, so a blocked port does not stop the connection.",
+   "label": "Port hopping"
+  },
+  "hysteria2.tls": {
+   "label": "TLS",
+   "required": true
+  },
+  "hysteria2.up_mbps": {
+   "description": "Your real upload speed. Hysteria2 sends at this speed whatever the losses. Leave it empty to let it find the speed.",
+   "label": "Upload speed (Mbps)"
+  },
+  "juicity.congestion_control": {
+   "description": "`bbr`, `cubic` or `new_reno`. Any other value stops the config from loading.",
+   "label": "Congestion control"
+  },
+  "juicity.connection_receive_window": {
+   "description": "The QUIC options of TUIC and Hysteria2. `keep_alive_period` is 10s unless set.",
+   "label": "Connection receive window"
+  },
+  "juicity.disable_path_mtu_discovery": {
+   "description": "The QUIC options of TUIC and Hysteria2. `keep_alive_period` is 10s unless set.",
+   "label": "Disable path MTU discovery"
+  },
+  "juicity.idle_timeout": {
+   "description": "The QUIC options of TUIC and Hysteria2. `keep_alive_period` is 10s unless set.",
+   "label": "Idle timeout"
+  },
+  "juicity.initial_packet_size": {
+   "description": "The QUIC options of TUIC and Hysteria2. `keep_alive_period` is 10s unless set.",
+   "label": "Initial packet size"
+  },
+  "juicity.keep_alive_period": {
+   "description": "The QUIC options of TUIC and Hysteria2. `keep_alive_period` is 10s unless set.",
+   "label": "Keep alive period"
+  },
+  "juicity.max_concurrent_streams": {
+   "description": "The QUIC options of TUIC and Hysteria2. `keep_alive_period` is 10s unless set.",
+   "label": "Max concurrent streams"
+  },
+  "juicity.network": {
+   "description": "`tcp`, `udp`, or empty for both.",
+   "label": "Network"
+  },
+  "juicity.password": {
+   "description": "The user's password.",
+   "label": "Password"
+  },
+  "juicity.pinned_certchain_sha256": {
+   "description": "The hash of the server's certificate chain, in base64 (standard or URL-safe) or hex. With it the server is checked by this hash only: the certificate's CA, dates and name are not checked, and `tls.insecure` is not needed.",
+   "label": "Pinned certchain SHA-256"
+  },
+  "juicity.server": {
+   "description": "Server IP address or domain.",
+   "label": "Server",
+   "required": true
+  },
+  "juicity.server_port": {
+   "description": "Server UDP port.",
+   "label": "Server port",
+   "required": true
+  },
+  "juicity.stream_receive_window": {
+   "description": "The QUIC options of TUIC and Hysteria2. `keep_alive_period` is 10s unless set.",
+   "label": "Stream receive window"
+  },
+  "juicity.tls": {
+   "description": "TLS is always on, also without this block or with `enabled: false`. Use it for `server_name`, `insecure`, `certificate`, `certificate_path`, `certificate_sha256`, `ech` and the other TLS fields. `alpn` is `h3` unless set. `utls` and `reality` do not work over QUIC.",
+   "label": "TLS"
+  },
+  "juicity.underlay": {
+   "description": "UDP as encrypted datagrams beside the QUIC connection, one session per destination, instead of in QUIC streams. See Underlay.",
+   "label": "Underlay"
+  },
+  "juicity.uuid": {
+   "description": "The user's UUID.",
+   "label": "UUID",
+   "required": true
+  },
+  "masque.device": {
+   "description": "A device already enrolled for MASQUE, used as is: no call to Cloudflare's API. See below.",
+   "label": "Device",
+   "required": true
+  },
+  "masque.device.endpoint_h2_v4": {
+   "description": "HTTP/2 endpoints.",
+   "label": "Endpoint HTTP/2 v4"
+  },
+  "masque.device.endpoint_h2_v6": {
+   "description": "HTTP/2 endpoints.",
+   "label": "Endpoint HTTP/2 v6"
+  },
+  "masque.device.endpoint_public_key": {
+   "description": "The endpoint's key: PEM, or base64 of PKIX DER. Cloudflare's MASQUE edge presents one fixed certificate on every endpoint and port, and its key is built in, so links that carry no key (MahsaNG's) still pin the endpoint.",
+   "label": "Endpoint public key"
+  },
+  "masque.device.endpoint_v4": {
+   "description": "HTTP/3 endpoints, an IP or `ip:port`; the port of the first one given is used, 443 without one. At least one.",
+   "label": "Endpoint v4"
+  },
+  "masque.device.endpoint_v6": {
+   "description": "HTTP/3 endpoints, an IP or `ip:port`; the port of the first one given is used, 443 without one. At least one.",
+   "label": "Endpoint v6"
+  },
+  "masque.device.id": {
+   "description": "The device's ID and license, for information.",
+   "label": "ID"
+  },
+  "masque.device.ipv4": {
+   "description": "Tunnel addresses. At least one.",
+   "label": "IPv4"
+  },
+  "masque.device.ipv6": {
+   "description": "Tunnel addresses. At least one.",
+   "label": "IPv6"
+  },
+  "masque.device.license": {
+   "description": "The device's ID and license, for information.",
+   "label": "License"
+  },
+  "masque.device.private_key": {
+   "description": "The device's ECDSA key: base64 (standard or URL) of SEC 1 or PKCS #8 DER.",
+   "label": "Private key"
+  },
+  "masque.mtu": {
+   "description": "MTU of the tunnel, `1280` to `9000`. Over HTTP/3, a packet larger than the path carries gets an ICMP \"packet too big\" back, so TCP adjusts to it.",
+   "label": "MTU"
+  },
+  "masque.reconnect_delay": {
+   "description": "Wait between failed connects of the tunnel.",
+   "label": "Reconnect delay"
+  },
+  "masque.scanner": {
+   "description": "Endpoint scanner and failover. Same fields as in WARP.",
+   "label": "Scanner"
+  },
+  "masque.scanner.cidrs": {
+   "description": "HTTP/3: `162.159.198.1/32`, `162.159.198.2/32`, `2606:4700:103::1/128`, `2606:4700:103::2/128`. HTTP/2: `162.159.198.0/24`, `2606:4700:103::/64`.",
+   "label": "Cidrs"
+  },
+  "masque.scanner.ports": {
+   "description": "443, 500, 1701, 4443, 4500, 8095, 8443",
+   "label": "Ports"
+  },
+  "masque.server_name": {
+   "description": "TLS server name.",
+   "label": "Server name"
+  },
+  "masque.tls": {
+   "description": "TLS settings. See below.",
+   "label": "TLS"
+  },
+  "masque.tls.certificate_public_key_sha256": {
+   "description": "Check the server by the SHA-256 (hex) of its certificate's public key instead, one of these; Xray's `pinnedPeerPublicKeySha256`.",
+   "label": "Certificate public key SHA-256"
+  },
+  "masque.tls.cipher_suites": {
+   "description": "TLS cipher suites to offer.",
+   "label": "Cipher suites"
+  },
+  "masque.tls.curve_preferences": {
+   "description": "Key exchange curves to offer.",
+   "label": "Curve preferences"
+  },
+  "masque.tls.ech": {
+   "description": "Encrypted Client Hello hides the server name in the TLS handshake, so a filter cannot read it. The server must support it.",
+   "label": "ECH"
+  },
+  "masque.tls.ech.config": {
+   "description": "ECH configuration line array, in PEM format.\nIf empty, load from DNS will be attempted.",
+   "label": "Config"
+  },
+  "masque.tls.ech.config_path": {
+   "description": "The path to ECH configuration, in PEM format.\nIf empty, load from DNS will be attempted.",
+   "label": "Config path"
+  },
+  "masque.tls.ech.enabled": {
+   "description": "Hide the server name with Encrypted Client Hello.",
+   "label": "Use ECH"
+  },
+  "masque.tls.ech.query_server_name": {
+   "description": "Overrides the domain name used for ECH HTTPS record queries.\nIf empty, `server_name` is used for queries.",
+   "label": "Query server name"
+  },
+  "masque.tls.fragment": {
+   "description": "Split the ClientHello into TCP segments (HTTP/2).",
+   "label": "Fragment"
+  },
+  "masque.tls.fragment_fallback_delay": {
+   "description": "As in a TLS block's `fragment_fallback_delay`.",
+   "label": "Fragment fallback delay"
+  },
+  "masque.tls.insecure": {
+   "description": "Don't check that the server's key is the one in the profile.",
+   "label": "Insecure"
+  },
+  "masque.tls.kernel_rx": {
+   "description": "Use kernel TLS. Linux only.",
+   "label": "Kernel RX"
+  },
+  "masque.tls.kernel_tx": {
+   "description": "Use kernel TLS. Linux only.",
+   "label": "Kernel TX"
+  },
+  "masque.tls.record_fragment": {
+   "description": "Split the ClientHello into TLS records (HTTP/2).",
+   "label": "Record fragment"
+  },
+  "masque.udp_initial_packet_size": {
+   "description": "QUIC initial packet size. When set, path MTU discovery is off.",
+   "label": "UDP initial packet size"
+  },
+  "masque.udp_keepalive_period": {
+   "description": "QUIC keepalive period.",
+   "label": "UDP keepalive period"
+  },
+  "masque.udp_timeout": {
+   "description": "Idle timeout of UDP sessions in the tunnel.",
+   "label": "UDP timeout"
+  },
+  "masque.unique_identifier": {
+   "description": "Key of the scanner scores in the cache file.",
+   "label": "Unique identifier"
+  },
+  "masque.use_http2": {
+   "description": "Older way to choose HTTP/2. `vhttp` takes priority.",
+   "label": "Use http2"
+  },
+  "masque.use_ipv6": {
+   "description": "Connect to Cloudflare over IPv6. The profile has no IPv6 HTTP/2 endpoint, so `auto` uses HTTP/2 only when the scanner finds one and otherwise stays on HTTP/3; `h2` needs the scanner.",
+   "label": "Use IPv6"
+  },
+  "masque.vhttp": {
+   "description": "`h3`, `h2` or `auto`. Empty means `auto`, or `h2` when `use_http2` is on.",
+   "label": "HTTP version"
+  },
+  "masterdns.arq_window": {
+   "description": "The reliable delivery window, in packets.",
+   "label": "Arq window"
+  },
+  "masterdns.auto_disable_timeout_resolvers": {
+   "description": "Stop using a resolver that only times out.",
+   "label": "Auto disable timeout resolvers"
+  },
+  "masterdns.auto_remove_low_mtu_resolvers": {
+   "description": "Drop the few resolvers that would pull the shared MTU down.",
+   "label": "Auto remove low MTU resolvers"
+  },
+  "masterdns.balancing": {
+   "description": "How the resolver of each query is chosen: `random`, `round-robin`, `least-loss`, `lowest-latency`, `hybrid`, `loss-then-latency`, `least-loss-top-random` or `least-loss-top-round-robin`, or the number 1 to 8 of `RESOLVER_BALANCING_STRATEGY`. `least-loss` suits lossy links with many resolvers.",
+   "label": "Balancing"
+  },
+  "masterdns.base_encode": {
+   "description": "Ask for base64 answers, for resolvers that damage binary records.",
+   "label": "Base encode"
+  },
+  "masterdns.connect_timeout": {
+   "description": "How long a connection waits for the server to reach the destination.",
+   "label": "Connect timeout"
+  },
+  "masterdns.domains": {
+   "description": "The tunnel domains the server is the authority for, the server's `DOMAIN`. All must belong to the same server.",
+   "label": "Domains",
+   "required": true
+  },
+  "masterdns.download_compression": {
+   "description": "`off`, `zstd`, `lz4` or `zlib`.",
+   "label": "Download compression"
+  },
+  "masterdns.encryption": {
+   "description": "The server's `DATA_ENCRYPTION_METHOD`: `none`, `xor`, `chacha20`, `aes-128-gcm`, `aes-192-gcm` or `aes-256-gcm`, or its number 0 to 5.",
+   "label": "Encryption"
+  },
+  "masterdns.key": {
+   "description": "The server's key, the content of its `encrypt_key.txt`.",
+   "label": "Key"
+  },
+  "masterdns.log_level": {
+   "description": "Level of the MasterDnsVPN client's own messages: `debug`, `info`, `warn` or `error`. They appear in the sing-box log.",
+   "label": "Log level"
+  },
+  "masterdns.max_download_mtu": {
+   "description": "Largest tried download MTU. Resolvers that pass large answers allow more.",
+   "label": "Max download MTU"
+  },
+  "masterdns.max_upload_mtu": {
+   "description": "Largest tried upload MTU.",
+   "label": "Max upload MTU"
+  },
+  "masterdns.min_download_mtu": {
+   "description": "Smallest accepted download MTU.",
+   "label": "Min download MTU"
+  },
+  "masterdns.min_upload_mtu": {
+   "description": "Smallest accepted upload MTU, in bytes.",
+   "label": "Min upload MTU"
+  },
+  "masterdns.mode": {
+   "description": "The server's `PROTOCOL_TYPE`: `socks5` or `tcp`, as described above.",
+   "label": "Mode"
+  },
+  "masterdns.mtu_test_parallelism": {
+   "description": "How many resolvers are tested at once.",
+   "label": "MTU test parallelism"
+  },
+  "masterdns.mtu_test_retries": {
+   "description": "How many times a probe is sent.",
+   "label": "MTU test retries"
+  },
+  "masterdns.mtu_test_timeout": {
+   "description": "How long one MTU probe may take.",
+   "label": "MTU test timeout"
+  },
+  "masterdns.packet_duplication": {
+   "description": "How many times each packet is sent, over different resolvers (1 to 10). More is more reliable and uses more bandwidth.",
+   "label": "Packet duplication"
+  },
+  "masterdns.pretest_domain": {
+   "description": "With `smart_pool`: the name queried to check that a resolver answers, before the tunnel probes.",
+   "label": "Pretest domain"
+  },
+  "masterdns.pretest_record_type": {
+   "description": "With `smart_pool`: the record type of that query: `a`, `aaaa`, `cname`, `mx`, `ns`, `ptr`, `soa`, `srv` or `txt`.",
+   "label": "Pretest record type"
+  },
+  "masterdns.process_workers": {
+   "description": "Packet processors.",
+   "label": "Process workers"
+  },
+  "masterdns.ready_timeout": {
+   "description": "How long a connection waits for the tunnel to be ready before it fails.",
+   "label": "Ready timeout"
+  },
+  "masterdns.recheck_inactive_resolvers": {
+   "description": "Test failed resolvers again in the background.",
+   "label": "Recheck inactive resolvers"
+  },
+  "masterdns.resolvers": {
+   "description": "Plain DNS resolvers: `\"8.8.8.8\"`, `\"1.1.1.1:5353\"`, `\"10.0.0.0/30\"`, `\"10.0.0.0/30:5353\"` or `\"[2001:db8::1]:53\"`. A range adds every address in it. With `smart_pool` (no ranges): also `\"dot://host:853\"`, `\"https://host/dns-query\"` and `\"auto\"`.",
+   "label": "Resolvers",
+   "required": true
+  },
+  "masterdns.setup_packet_duplication": {
+   "description": "The same for the packets that open a connection (up to 12).",
+   "label": "Setup packet duplication"
+  },
+  "masterdns.smart_pool": {
+   "description": "Run the outbound's own resolver pool, as described above: `true`, or an object with `load_balance`, `deadline`, `per_attempt`, `probe_interval` and `down_after` (see Smart resolver pool). Needed for DoT, DoH and `auto` resolvers.",
+   "label": "Smart pool"
+  },
+  "masterdns.udp_over_tcp": {
+   "description": "The UDP over TCP setting from sing-box, for a server that terminates it.",
+   "label": "UDP over TCP"
+  },
+  "masterdns.upload_compression": {
+   "description": "`off`, `zstd`, `lz4` or `zlib`.",
+   "label": "Upload compression"
+  },
+  "masterdns.workers": {
+   "description": "UDP read and write workers.",
+   "label": "Workers"
+  },
+  "mieru.handshake_mode": {
+   "description": "`\"\"`/`DEFAULT`, `STANDARD` or `NO_WAIT`. The `HANDSHAKE_` prefix is optional.",
+   "label": "Handshake mode"
+  },
+  "mieru.multiplexing": {
+   "description": "How many connections share one underlying connection: `\"\"`/`DEFAULT`, `LOW`, `MIDDLE` (or `MEDIUM`), `HIGH`. The `MULTIPLEXING_` prefix is optional.",
+   "label": "Multiplexing"
+  },
+  "mieru.network": {
+   "description": "`tcp`, `udp`, or empty for both. Which kinds of proxied traffic this outbound accepts.",
+   "label": "Network"
+  },
+  "mieru.password": {
+   "description": "Password.",
+   "label": "Password",
+   "required": true
+  },
+  "mieru.portBindings": {
+   "description": "The server's ports. See below.",
+   "label": "Port bindings",
+   "required": true
+  },
+  "mieru.portBindings.port": {
+   "description": "One port.",
+   "label": "Port"
+  },
+  "mieru.portBindings.portRange": {
+   "description": "A range of ports, such as `\"2012-2022\"`.",
+   "label": "Port range"
+  },
+  "mieru.portBindings.protocol": {
+   "description": "`TCP` or `UDP`.",
+   "label": "Protocol",
+   "required": true
+  },
+  "mieru.server": {
+   "description": "Server IP address or domain.",
+   "label": "Server",
+   "required": true
+  },
+  "mieru.server_port": {
+   "description": "A single server port. If set, `portBindings` must hold exactly one binding with the same `port`. Usually leave it out and use `portBindings`.",
+   "label": "Server port"
+  },
+  "mieru.username": {
+   "description": "User name.",
+   "label": "Username",
+   "required": true
+  },
+  "naive.extra_headers": {
+   "description": "Extra headers to send in HTTP requests.",
+   "label": "Extra headers"
+  },
+  "naive.insecure_concurrency": {
+   "description": "Number of concurrent tunnel connections. Multiple connections make the tunneling easier to detect through traffic analysis, which defeats the purpose of NaiveProxy's design to resist traffic analysis.",
+   "label": "Insecure concurrency"
+  },
+  "naive.password": {
+   "description": "Authentication password.",
+   "label": "Password"
+  },
+  "naive.quic": {
+   "description": "Use QUIC instead of HTTP/2.",
+   "label": "QUIC"
+  },
+  "naive.quic_congestion_control": {
+   "description": "QUIC congestion control algorithm.\n`bbr`: BBR\n`bbr2`: BBRv2\n`cubic`: CUBIC\n`reno`: New Reno\n`cubic` is used by default (the default of Chromium, which NaiveProxy is based on).",
+   "label": "QUIC congestion control"
+  },
+  "naive.quic_session_receive_window": {
+   "description": "Only used when `quic` is enabled.\nThe initial QUIC session receive window.\n`15 MB` is used by default.",
+   "label": "QUIC session receive window"
+  },
+  "naive.server": {
+   "description": "The server address.",
+   "label": "Server",
+   "required": true
+  },
+  "naive.server_port": {
+   "description": "The server port.",
+   "label": "Server port",
+   "required": true
+  },
+  "naive.stream_receive_window": {
+   "description": "The flow control window.\nWhen `quic` is enabled, it sets the initial QUIC stream receive window, and `6 MB` is used by default.\nOtherwise, it sets the HTTP/2 session receive window, the stream receive window is set to half of it, and `4 MB` is used by default on iOS, `128 MB` on other platforms.",
+   "label": "Stream receive window"
+  },
+  "naive.tls": {
+   "description": "TLS configuration, see TLS.\nOnly `server_name`, `certificate`, `certificate_path` and `ech` are supported.\nSelf-signed certificates change traffic behavior significantly, which defeats the purpose of NaiveProxy's design to resist traffic analysis, and should not be used in production.",
+   "label": "TLS",
+   "required": true
+  },
+  "naive.udp_over_tcp": {
+   "description": "UDP over TCP protocol settings.\nSee UDP Over TCP for details.",
+   "label": "UDP over TCP"
+  },
+  "naive.username": {
+   "description": "Authentication username.",
+   "label": "Username"
+  },
+  "psiphon.allow_default_dns_resolver_with_bind_to_device": {
+   "description": "Let Psiphon use the system DNS resolver while bound to a network interface.",
+   "label": "Allow default DNS resolver with bind to device"
+  },
+  "psiphon.client_platform": {
+   "description": "Platform string sent to Psiphon, for example `Android_hiddify` or `Windows_hiddify`; Psiphon picks its tactics by it.",
+   "label": "Client platform"
+  },
+  "psiphon.client_version": {
+   "description": "Version string sent to Psiphon.",
+   "label": "Client version"
+  },
+  "psiphon.config": {
+   "description": "A Psiphon config to start from. `\"hiddify\"` uses the config built into the Hiddify app, if this build has one; otherwise a warning is logged and the defaults are used. Any other value is the Psiphon JSON config, either encrypted with this build's key or in base64. Empty means the defaults.",
+   "label": "Config"
+  },
+  "psiphon.data_directory": {
+   "description": "Where Psiphon keeps its data: each outbound in a folder named after its tag.",
+   "label": "Data directory"
+  },
+  "psiphon.egress_region": {
+   "description": "Two-letter country code of the exit server, for example `\"US\"` or `\"DE\"`. Empty lets Psiphon choose.",
+   "label": "Egress region"
+  },
+  "psiphon.establish_tunnel_timeout": {
+   "description": "How long the tunnel core tries to connect before it gives up. Values under one second count as one second.",
+   "label": "Establish tunnel timeout"
+  },
+  "psiphon.network_id": {
+   "description": "Psiphon network ID. With the scanner on and this unset, the network the scanner detects.",
+   "label": "Network ID"
+  },
+  "psiphon.propagation_channel_id": {
+   "description": "Psiphon client identity value.",
+   "label": "Propagation channel ID"
+  },
+  "psiphon.remote_server_list_download_filename": {
+   "description": "File name for the downloaded list.",
+   "label": "Remote server list download filename"
+  },
+  "psiphon.remote_server_list_signature_public_key": {
+   "description": "Key that checks the list's signature.",
+   "label": "Remote server list signature public key"
+  },
+  "psiphon.remote_server_list_url": {
+   "description": "Where to download the server list.",
+   "label": "Remote server list URL"
+  },
+  "psiphon.sponsor_id": {
+   "description": "Psiphon client identity value.",
+   "label": "Sponsor ID"
+  },
+  "psiphon.upstream_proxy_url": {
+   "description": "Send Psiphon's own connections through this proxy, for example `socks5://127.0.0.1:1080`. Empty uses the outbound's dial settings.",
+   "label": "Upstream proxy URL"
+  },
+  "selector.default": {
+   "description": "The default outbound tag. The first outbound will be used if empty.",
+   "label": "Default"
+  },
+  "selector.interrupt_exist_connections": {
+   "description": "Interrupt existing connections when the selected outbound has changed.\nOnly inbound connections are affected by this setting, internal connections will always be interrupted.",
+   "label": "Interrupt exist connections"
+  },
+  "selector.outbounds": {
+   "description": "List of outbound tags to select.",
+   "label": "Outbounds",
+   "required": true
+  },
+  "shadowquic.alpn": {
+   "description": "The TLS ALPN, as the server expects it (usually `h3`).",
+   "label": "ALPN"
+  },
+  "shadowquic.congestion_control": {
+   "description": "`bbr`, `cubic` or `new_reno`. Any other value stops the config from loading.",
+   "label": "Congestion control"
+  },
+  "shadowquic.network": {
+   "description": "`tcp`, `udp`, or empty for both.",
+   "label": "Network"
+  },
+  "shadowquic.password": {
+   "description": "The JLS password.",
+   "label": "Password",
+   "required": true
+  },
+  "shadowquic.server": {
+   "description": "Server IP address or domain.",
+   "label": "Server",
+   "required": true
+  },
+  "shadowquic.server_name": {
+   "description": "The SNI of the handshake: the host of the server's JLS upstream, the site it imitates.",
+   "label": "Server name"
+  },
+  "shadowquic.server_port": {
+   "description": "Server UDP port.",
+   "label": "Server port",
+   "required": true
+  },
+  "shadowquic.udp_over_stream": {
+   "description": "UDP in QUIC streams instead of QUIC datagrams.",
+   "label": "UDP over stream"
+  },
+  "shadowquic.username": {
+   "description": "The JLS user name.",
+   "label": "Username",
+   "required": true
+  },
+  "shadowquic.zero_rtt_handshake": {
+   "description": "Resume the session with 0-RTT: one round trip less, but the first packets of a resumed connection can be replayed.",
+   "label": "Zero RTT handshake"
+  },
+  "shadowsocks.method": {
+   "description": "The cipher, the same as the server's. The `2022-blake3-…` ciphers are the safest. `none` does not encrypt.",
+   "label": "Encryption method",
+   "required": true
+  },
+  "shadowsocks.network": {
+   "description": "Enabled network\nOne of `tcp` `udp`.\nBoth is enabled by default.",
+   "label": "Network"
+  },
+  "shadowsocks.password": {
+   "description": "The Shadowsocks password. A 2022 cipher needs a base64 key of the right length.",
+   "label": "Password",
+   "required": true
+  },
+  "shadowsocks.plugin": {
+   "description": "Shadowsocks SIP003 plugin, implemented in internal.\nOnly `obfs-local` and `v2ray-plugin` are supported.",
+   "label": "Plugin"
+  },
+  "shadowsocks.plugin_opts": {
+   "description": "Shadowsocks SIP003 plugin options.",
+   "label": "Plugin opts"
+  },
+  "shadowsocks.server": {
+   "description": "The server address.",
+   "label": "Server",
+   "required": true
+  },
+  "shadowsocks.server_port": {
+   "description": "The server port.",
+   "label": "Server port",
+   "required": true
+  },
+  "shadowsocks.udp_over_tcp": {
+   "description": "UDP over TCP configuration.\nSee UDP Over TCP for details.\nConflict with `multiplex`.",
+   "label": "UDP over TCP"
+  },
+  "shadowtls.password": {
+   "description": "Set password.\nOnly available in the ShadowTLS v2/v3 protocol.",
+   "label": "Password"
+  },
+  "shadowtls.server": {
+   "description": "The server address.",
+   "label": "Server",
+   "required": true
+  },
+  "shadowtls.server_port": {
+   "description": "The server port.",
+   "label": "Server port",
+   "required": true
+  },
+  "shadowtls.tls": {
+   "label": "TLS",
+   "required": true
+  },
+  "shadowtls.version": {
+   "description": "ShadowTLS protocol version.\n`1` (default): ShadowTLS v1\n`2`: ShadowTLS v2\n`3`: ShadowTLS v3",
+   "label": "Version"
+  },
+  "snell.mode": {
+   "description": "Traffic shaping mode, one of `default` `unshaped` `unsafe-raw`.\n`default` is used by default.",
+   "label": "Mode"
+  },
+  "snell.network": {
+   "description": "Enabled network\nOne of `tcp` `udp`.\nBoth is enabled by default.",
+   "label": "Network"
+  },
+  "snell.obfs_host": {
+   "description": "The HTTP `Host` header sent when `obfs_mode` is `http`.\n`bing.com` is used by default.",
+   "label": "Obfs host"
+  },
+  "snell.obfs_mode": {
+   "description": "HTTP obfuscation mode, one of `none` `http`.\n`none` is used by default.",
+   "label": "Obfs mode"
+  },
+  "snell.psk": {
+   "description": "The pre-shared key.",
+   "label": "PSK",
+   "required": true
+  },
+  "snell.reuse": {
+   "description": "Enable connection reuse (the Snell v2 `CONNECT` command).",
+   "label": "Reuse"
+  },
+  "snell.server": {
+   "description": "The server address.",
+   "label": "Server",
+   "required": true
+  },
+  "snell.server_port": {
+   "description": "The server port.",
+   "label": "Server port",
+   "required": true
+  },
+  "snell.userkey": {
+   "description": "The user key, used to authenticate against a multi-user server.",
+   "label": "Userkey"
+  },
+  "snell.version": {
+   "description": "The Snell protocol version, one of `4` `6`.\nVersion `4` supports HTTP obfuscation (`obfs_mode` / `obfs_host`); version `6` replaces it with traffic shaping (`mode`) and requires a `psk` of 12 to 255 bytes.\nSince we intentionally do not support the QUIC proxy mode of Snell v5, the v5 wire protocol is effectively identical to v4, so no separate v4 server or v5 client is provided.",
+   "label": "Version",
+   "required": true
+  },
+  "socks.network": {
+   "description": "Enabled network\nOne of `tcp` `udp`.\nBoth is enabled by default.",
+   "label": "Network"
+  },
+  "socks.password": {
+   "description": "SOCKS5 password.",
+   "label": "Password"
+  },
+  "socks.server": {
+   "description": "The server address.",
+   "label": "Server",
+   "required": true
+  },
+  "socks.server_port": {
+   "description": "The server port.",
+   "label": "Server port",
+   "required": true
+  },
+  "socks.udp_over_tcp": {
+   "description": "UDP over TCP protocol settings.\nSee UDP Over TCP for details.",
+   "label": "UDP over TCP"
+  },
+  "socks.username": {
+   "description": "SOCKS username.",
+   "label": "Username"
+  },
+  "socks.version": {
+   "description": "The SOCKS version, one of `4` `4a` `5`.\nSOCKS5 used by default.",
+   "label": "Version"
+  },
+  "ssh.cipher": {
+   "description": "Allowed ciphers. Default values are used if empty.",
+   "label": "Cipher"
+  },
+  "ssh.client_version": {
+   "description": "Client version. Random version will be used if empty.",
+   "label": "Client version"
+  },
+  "ssh.host_key": {
+   "description": "Host key. Accept any if empty.",
+   "label": "Host key"
+  },
+  "ssh.host_key_algorithms": {
+   "description": "Host key algorithms.",
+   "label": "Host key algorithms"
+  },
+  "ssh.kex_algorithm": {
+   "description": "Allowed key exchange algorithms. Default values are used if empty.",
+   "label": "Kex algorithm"
+  },
+  "ssh.mac": {
+   "description": "Allowed MAC algorithms. Default values are used if empty.",
+   "label": "Mac"
+  },
+  "ssh.network": {
+   "description": "Networks the outbound accepts. Upstream accepts only TCP. UDP is accepted only when `udp_over_tcp` is on.",
+   "label": "Network"
+  },
+  "ssh.password": {
+   "description": "Password.",
+   "label": "Password"
+  },
+  "ssh.private_key": {
+   "description": "Private key.",
+   "label": "Private key"
+  },
+  "ssh.private_key_passphrase": {
+   "description": "Private key passphrase.",
+   "label": "Private key passphrase"
+  },
+  "ssh.private_key_path": {
+   "description": "Private key path.",
+   "label": "Private key path"
+  },
+  "ssh.server": {
+   "description": "Server address.",
+   "label": "Server",
+   "required": true
+  },
+  "ssh.server_port": {
+   "description": "Server port. 22 will be used if empty.",
+   "label": "Server port"
+  },
+  "ssh.udp_over_tcp": {
+   "description": "Send UDP inside forwarded TCP connections. `true` uses version 2. The object form is `{\"enabled\": true, \"version\": 1}` or `2`.",
+   "label": "UDP over TCP"
+  },
+  "ssh.user": {
+   "description": "SSH user, root will be used if empty.",
+   "label": "User"
+  },
+  "sudoku.aead_method": {
+   "description": "Encryption of the data: `chacha20-poly1305`, `aes-128-gcm` or `none`.",
+   "label": "Aead method"
+  },
+  "sudoku.custom_table": {
+   "description": "Eight letters that set which bits of each byte carry what: exactly two `x`, two `p` and four `v`, for example `xpxvvpvv`. Used only in the `entropy` direction.",
+   "label": "Custom table"
+  },
+  "sudoku.custom_tables": {
+   "description": "Several `custom_table` patterns. The client picks one per connection; the server finds out which one. Replaces `custom_table` when set.",
+   "label": "Custom tables"
+  },
+  "sudoku.enable_pure_downlink": {
+   "description": "`true` encodes download traffic the same way as upload. `false` uses the packed form, which uses less data.",
+   "label": "Enable pure downlink"
+  },
+  "sudoku.http_mask": {
+   "description": "The HTTP mask. Without this object the mask is on in `legacy` mode.",
+   "label": "HTTP mask"
+  },
+  "sudoku.http_mask.enabled": {
+   "description": "Turns the mask on. Once you add `http_mask`, you must set this to `true`, or the mask is off.",
+   "label": "Enabled"
+  },
+  "sudoku.http_mask.host": {
+   "description": "Host header and TLS server name for `stream`, `poll`, `ws` and `auto`. Empty uses `server`.",
+   "label": "Host"
+  },
+  "sudoku.http_mask.mode": {
+   "description": "`legacy`, `stream`, `poll`, `ws` or `auto`. `auto` tries `stream`, then `poll`.",
+   "label": "Mode"
+  },
+  "sudoku.http_mask.multiplex": {
+   "description": "Overrides `multiplex` when set.",
+   "label": "Multiplex"
+  },
+  "sudoku.http_mask.path_root": {
+   "description": "Same as the server's `path_root`.",
+   "label": "Path root"
+  },
+  "sudoku.http_mask.tls": {
+   "description": "A normal outbound TLS block. Used only by `stream`, `poll`, `ws` and `auto`.",
+   "label": "TLS"
+  },
+  "sudoku.key": {
+   "description": "The shared key. Either any password, or a key pair (see below).",
+   "label": "Key",
+   "required": true
+  },
+  "sudoku.multiplex": {
+   "description": "`off`, `auto` or `on`. `on` runs many connections over one Sudoku session. `auto` only reuses HTTP connections in the `stream`, `poll` and `auto` mask modes.",
+   "label": "Multiplex"
+  },
+  "sudoku.padding_max": {
+   "description": "Most share of padding, in percent, `0` to `100`. At least `padding_min`.",
+   "label": "Padding max"
+  },
+  "sudoku.padding_min": {
+   "description": "Least share of padding, in percent, `0` to `100`.",
+   "label": "Padding min"
+  },
+  "sudoku.table_type": {
+   "description": "How the bytes look on the wire: `prefer_entropy`, `prefer_ascii`, `up_ascii_down_entropy` or `up_entropy_down_ascii`. \"up\" is client to server, \"down\" is server to client.",
+   "label": "Table type"
+  },
+  "tailcat.derp_map_url": {
+   "description": "URL of the DERP map.\n`https://tailcat.dev/derpmap.json` is used by default.",
+   "label": "Derp map URL"
+  },
+  "tailcat.derp_region": {
+   "description": "DERP region ID in the DERP map.\nConflicts with `derp_servers`.",
+   "label": "Derp region"
+  },
+  "tailcat.derp_servers": {
+   "description": "Custom DERP servers, see derp_servers in Tailcat inbound.\nConflicts with `derp_map_url` and `derp_region`.",
+   "label": "Derp servers"
+  },
+  "tailcat.http_client": {
+   "description": "HTTP client used to fetch the DERP map.\nSee HTTP Client for details.",
+   "label": "HTTP client"
+  },
+  "tailcat.pre_shared_key": {
+   "description": "Pre-shared key.",
+   "label": "Pre shared key"
+  },
+  "tailcat.private_key": {
+   "description": "Private key.\nA random key is used by default.\nRequired when the server verifies clients with `users`, or the DERP server verifies clients with `verify_client_inbound` or `verify_client_key`.",
+   "label": "Private key"
+  },
+  "tailcat.server_disco_key": {
+   "description": "Server disco public key.",
+   "label": "Server disco key",
+   "required": true
+  },
+  "tailcat.server_public_key": {
+   "description": "Server public key.",
+   "label": "Server public key",
+   "required": true
+  },
+  "tailscale.accept_routes": {
+   "description": "Indicates whether the node should accept routes advertised by other nodes.",
+   "label": "Accept routes"
+  },
+  "tailscale.advertise_exit_node": {
+   "description": "Indicates whether the node should advertise itself as an exit node.",
+   "label": "Advertise exit node"
+  },
+  "tailscale.advertise_routes": {
+   "description": "CIDR prefixes to advertise into the Tailscale network as reachable through the current node.\nExample: `[\"192.168.1.1/24\"]`",
+   "label": "Advertise routes"
+  },
+  "tailscale.advertise_tags": {
+   "description": "Tags to advertise for this node, for ACL enforcement purposes.\nExample: `[\"tag:server\"]`",
+   "label": "Advertise tags"
+  },
+  "tailscale.auth_key": {
+   "description": "Auth key is not required. By default, sing-box will log the login URL.\nThe auth key to create the node. If the node is already created (from state previously stored), then this field is not used.",
+   "label": "Auth key"
+  },
+  "tailscale.control_url": {
+   "description": "The coordination server URL.\n`https://controlplane.tailscale.com` is used by default.",
+   "label": "Control URL"
+  },
+  "tailscale.ephemeral": {
+   "description": "Indicates whether the instance should register as an Ephemeral node (https://tailscale.com/s/ephemeral-nodes).",
+   "label": "Ephemeral"
+  },
+  "tailscale.exit_node": {
+   "description": "The exit node name or IP address to use.",
+   "label": "Exit node"
+  },
+  "tailscale.exit_node_allow_lan_access": {
+   "description": "When the exit node does not have a corresponding advertised route, private traffics cannot be routed to the exit node even if `exit_node_allow_lan_access is` set.\nIndicates whether locally accessible subnets should be routed directly or via the exit node.",
+   "label": "Exit node allow lan access"
+  },
+  "tailscale.hostname": {
+   "description": "The hostname of the node.\nSystem hostname is used by default.\nExample: `localhost`",
+   "label": "Hostname"
+  },
+  "tailscale.listen_port": {
+   "description": "The UDP port to listen on for WireGuard and peer-to-peer traffic.\nA port is automatically selected by default.",
+   "label": "Listen port"
+  },
+  "tailscale.on_demand": {
+   "description": "Allow the endpoint to be disconnected when necessary.",
+   "label": "On demand"
+  },
+  "tailscale.relay_server_port": {
+   "description": "The port to listen on for incoming relay connections from other Tailscale nodes.",
+   "label": "Relay server port"
+  },
+  "tailscale.relay_server_static_endpoints": {
+   "description": "Static endpoints to advertise for the relay server.",
+   "label": "Relay server static endpoints"
+  },
+  "tailscale.ssh_server": {
+   "description": "Run a Tailscale SSH server on tailnet port 22.\nAccess is controlled by the SSH ACL in the Tailscale admin console, which maps each connection to a local user. How that user is resolved, and which users are allowed, depends on the platform:\n• **Linux** and **macOS**: switching to a user other than the one sing-box runs as requires running as root.\n• **Windows**: in the command line client, sessions mapped to a local account other than the one sing-box runs as are refused. In the graphical client, there is no such restriction.",
+   "label": "SSH server"
+  },
+  "tailscale.ssh_server.disable_forwarding": {
+   "description": "Refuse local and remote TCP and Unix-socket forwarding, including SSH agent forwarding.",
+   "label": "Disable forwarding"
+  },
+  "tailscale.ssh_server.disable_pty": {
+   "description": "Refuse PTY allocation requests.",
+   "label": "Disable pty"
+  },
+  "tailscale.ssh_server.disable_sftp": {
+   "description": "Refuse the SFTP subsystem.",
+   "label": "Disable sftp"
+  },
+  "tailscale.ssh_server.enabled": {
+   "description": "Enable the SSH server.",
+   "label": "Enabled"
+  },
+  "tailscale.state_directory": {
+   "description": "The directory where the Tailscale state is stored.\n`tailscale` is used by default.\nExample: `$HOME/.tailscale`",
+   "label": "State directory"
+  },
+  "tailscale.system_interface": {
+   "description": "Create a system TUN interface for Tailscale.",
+   "label": "System interface"
+  },
+  "tailscale.system_interface_mtu": {
+   "description": "Override the TUN MTU. By default, Tailscale's own MTU is used.",
+   "label": "System interface MTU"
+  },
+  "tailscale.system_interface_name": {
+   "description": "Custom TUN interface name. By default, `tailscale` (or `utun` on macOS) will be used.",
+   "label": "System interface name"
+  },
+  "tailscale.taildrop_directory": {
+   "description": "The directory where files received from tailnet peers are stored.\nRelative paths are resolved against the working directory, as state_directory is.\n`Taildrop` is used by default.",
+   "label": "Taildrop directory"
+  },
+  "tailscale.udp_timeout": {
+   "description": "UDP NAT expiration time.\n`5m` will be used by default.",
+   "label": "UDP timeout"
+  },
+  "tor.data_directory": {
+   "description": "The data directory of Tor.\nEach start will be very slow if not specified.",
+   "label": "Data directory"
+  },
+  "tor.executable_path": {
+   "description": "The path to the Tor executable.\nEmbedded Tor will be ignored if set.",
+   "label": "Executable path"
+  },
+  "tor.extra_args": {
+   "description": "List of extra arguments passed to the Tor instance when started.",
+   "label": "Extra args"
+  },
+  "tor.torrc": {
+   "description": "Map of torrc options.\nSee tor(1) for details.",
+   "label": "Torrc"
+  },
+  "trojan.network": {
+   "description": "Enabled network\nOne of `tcp` `udp`.\nBoth is enabled by default.",
+   "label": "Network"
+  },
+  "trojan.password": {
+   "description": "Your Trojan password on the server.",
+   "label": "Password",
+   "required": true
+  },
+  "trojan.server": {
+   "description": "The server address.",
+   "label": "Server",
+   "required": true
+  },
+  "trojan.server_port": {
+   "description": "The server port.",
+   "label": "Server port",
+   "required": true
+  },
+  "trojan.transport": {
+   "description": "V2Ray Transport configuration, see V2Ray Transport.",
+   "label": "Transport"
+  },
+  "trusttunnel.health_check": {
+   "description": "Check the connection when it has been idle for 7 seconds.",
+   "label": "Health check"
+  },
+  "trusttunnel.password": {
+   "description": "Password.",
+   "label": "Password",
+   "required": true
+  },
+  "trusttunnel.quic": {
+   "description": "Use HTTP/3 over QUIC instead of HTTP/2 over TLS.",
+   "label": "QUIC"
+  },
+  "trusttunnel.quic_congestion_control": {
+   "description": "QUIC congestion control: `bbr`, `cubic` or `reno`. An unknown value means `bbr`.",
+   "label": "QUIC congestion control"
+  },
+  "trusttunnel.server": {
+   "description": "Server address.",
+   "label": "Server",
+   "required": true
+  },
+  "trusttunnel.server_port": {
+   "description": "Server port.",
+   "label": "Server port",
+   "required": true
+  },
+  "trusttunnel.tls": {
+   "description": "Outbound TLS settings. `enabled` must be `true`.",
+   "label": "TLS",
+   "required": true
+  },
+  "trusttunnel.username": {
+   "description": "User name.",
+   "label": "Username",
+   "required": true
+  },
+  "tuic.congestion_control": {
+   "description": "`cubic`, `new_reno` or `bbr`. `bbr` is often fastest on lossy networks.",
+   "label": "Congestion control"
+  },
+  "tuic.network": {
+   "description": "Enabled network\nOne of `tcp` `udp`.\nBoth is enabled by default.",
+   "label": "Network"
+  },
+  "tuic.password": {
+   "description": "Your TUIC password on the server.",
+   "label": "Password"
+  },
+  "tuic.server": {
+   "description": "The server address.",
+   "label": "Server",
+   "required": true
+  },
+  "tuic.server_port": {
+   "description": "The server port.",
+   "label": "Server port",
+   "required": true
+  },
+  "tuic.tls": {
+   "label": "TLS",
+   "required": true
+  },
+  "tuic.udp_over_stream": {
+   "description": "This is the TUIC port of the UDP over TCP protocol, designed to provide a QUIC stream based UDP relay mode that TUIC does not provide. Since it is an add-on protocol, you will need to use sing-box or another program compatible with the protocol as a server.\nThis mode has no positive effect in a proper UDP proxy scenario and should only be applied to relay streaming UDP traffic (basically QUIC streams).\nConflict with `udp_relay_mode`.",
+   "label": "UDP over stream"
+  },
+  "tuic.udp_relay_mode": {
+   "description": "UDP packet relay mode\nnative: native UDP characteristics\nquic: lossless UDP relay using QUIC streams, additional overhead is introduced\n`native` is used by default.\nConflict with `udp_over_stream`.",
+   "label": "UDP relay mode"
+  },
+  "tuic.uuid": {
+   "description": "Your user ID on the server.",
+   "label": "UUID",
+   "required": true
+  },
+  "tunnel_client.key": {
+   "description": "This client's secret, in UUID format. It must match a user `key` on the server.",
+   "label": "Key",
+   "required": true
+  },
+  "tunnel_client.outbound": {
+   "description": "A full outbound (with `type`, `tag` and its fields) that reaches the server's `inbound`.",
+   "label": "Outbound",
+   "required": true
+  },
+  "tunnel_client.uuid": {
+   "description": "This client's UUID. Others use it as a tunnel destination.",
+   "label": "UUID",
+   "required": true
+  },
+  "tunnel_server.connect_timeout": {
+   "description": "How long to wait for a free standby connection of the target client.",
+   "label": "Connect timeout"
+  },
+  "tunnel_server.inbound": {
+   "description": "A full inbound (with `type`, `tag` and its fields) that the clients connect to.",
+   "label": "Inbound",
+   "required": true
+  },
+  "tunnel_server.users": {
+   "description": "The clients, each with `uuid` and `key`.",
+   "label": "Users"
+  },
+  "tunnel_server.uuid": {
+   "description": "The server's UUID. Traffic for this UUID leaves through the server.",
+   "label": "UUID",
+   "required": true
+  },
+  "urltest.idle_timeout": {
+   "description": "The idle timeout. `30m` will be used if empty.",
+   "label": "Idle timeout"
+  },
+  "urltest.interrupt_exist_connections": {
+   "description": "Interrupt existing connections when the selected outbound has changed.\nOnly inbound connections are affected by this setting, internal connections will always be interrupted.",
+   "label": "Interrupt exist connections"
+  },
+  "urltest.interval": {
+   "description": "The test interval. `3m` will be used if empty.",
+   "label": "Interval"
+  },
+  "urltest.mode": {
+   "description": "`failover` keeps the selected member until it fails. Empty selects the fastest at every test.",
+   "label": "Mode"
+  },
+  "urltest.outbounds": {
+   "description": "List of outbound tags to test.",
+   "label": "Outbounds",
+   "required": true
+  },
+  "urltest.tolerance": {
+   "description": "The test tolerance in milliseconds. `50` will be used if empty.",
+   "label": "Tolerance"
+  },
+  "urltest.url": {
+   "description": "The URL to test. `https://www.gstatic.com/generate_204` will be used if empty.",
+   "label": "URL"
+  },
+  "urltest.urls": {
+   "description": "More URLs to test. A member is up when any of `url` and `urls` answers.",
+   "label": "Urls"
+  },
+  "vless.encryption": {
+   "description": "Xray's post-quantum VLESS encryption, the server's `mlkem768x25519plus…` value. Leave it empty (or `none`) for no VLESS encryption.",
+   "label": "Encryption"
+  },
+  "vless.flow": {
+   "description": "`xtls-rprx-vision` makes TLS-in-TLS harder to detect. Use it only when the server sets it, with TLS or REALITY over TCP. Leave it empty otherwise.",
+   "label": "Flow"
+  },
+  "vless.network": {
+   "description": "Enabled network\nOne of `tcp` `udp`.\nBoth is enabled by default.",
+   "label": "Network"
+  },
+  "vless.packet_encoding": {
+   "description": "How UDP is carried: `xudp` (Xray, the default), `packetaddr` (V2Ray 5), or empty for none.",
+   "label": "Packet encoding"
+  },
+  "vless.server": {
+   "description": "The server address.",
+   "label": "Server",
+   "required": true
+  },
+  "vless.server_port": {
+   "description": "The server port.",
+   "label": "Server port",
+   "required": true
+  },
+  "vless.transport": {
+   "description": "V2Ray Transport configuration, see V2Ray Transport.",
+   "label": "Transport"
+  },
+  "vless.uuid": {
+   "description": "Your user ID on the server, like `bf000d23-0752-40b4-affe-68f7707a9661`.",
+   "label": "UUID",
+   "required": true
+  },
+  "vmess.alter_id": {
+   "description": "Keep it 0. A higher value uses the old, weaker VMess protocol for very old servers.",
+   "label": "Alter ID"
+  },
+  "vmess.authenticated_length": {
+   "description": "Protocol parameter. Enable length block encryption.",
+   "label": "Authenticated length"
+  },
+  "vmess.global_padding": {
+   "description": "Protocol parameter. Will waste traffic randomly if enabled (enabled by default in v2ray and cannot be disabled).",
+   "label": "Global padding"
+  },
+  "vmess.network": {
+   "description": "Enabled network\nOne of `tcp` `udp`.\nBoth is enabled by default.",
+   "label": "Network"
+  },
+  "vmess.packet_encoding": {
+   "description": "UDP packet encoding.\n(none): Disabled\npacketaddr: Supported by v2ray 5+\nxudp: Supported by xray",
+   "label": "Packet encoding"
+  },
+  "vmess.security": {
+   "description": "How VMess encrypts the data. `auto` is usually right. Over TLS, `none` or `zero` saves CPU.",
+   "label": "Encryption"
+  },
+  "vmess.server": {
+   "description": "The server address.",
+   "label": "Server",
+   "required": true
+  },
+  "vmess.server_port": {
+   "description": "The server port.",
+   "label": "Server port",
+   "required": true
+  },
+  "vmess.transport": {
+   "description": "V2Ray Transport configuration, see V2Ray Transport.",
+   "label": "Transport"
+  },
+  "vmess.uuid": {
+   "description": "Your user ID on the server.",
+   "label": "UUID",
+   "required": true
+  },
+  "warp.awg": {
+   "description": "AmneziaWG settings (`jc`, `jmin`, `jmax`, `s1`–`s4`, `h1`–`h4`, `i1`–`i5`). When any is set, the tunnel uses AmneziaWG instead of WireGuard.",
+   "label": "AWG"
+  },
+  "warp.awg.ib": {
+   "description": "The client profile: `chrome`, `firefox` or `curl`, accepted for configs written for sing-box-lx. This build sends one browser-like ClientHello for all of them.",
+   "label": "Ib"
+  },
+  "warp.awg.id": {
+   "description": "The domain in the decoy. Required with `quic`; a preset has its own.",
+   "label": "ID"
+  },
+  "warp.awg.ip": {
+   "description": "The protocol to look like: `quic`, or the name of a noise preset such as `sip`, `dns`, `stun`, `random` or `quic-mimic`.",
+   "label": "IP"
+  },
+  "warp.fallback_address": {
+   "description": "Other WARP addresses, tried in turn on the same port when the one in use gets no handshake (WireGuard and AmneziaWG).",
+   "label": "Fallback address"
+  },
+  "warp.interface": {
+   "description": "A complete WARP profile in Cloudflare's format. When given, no account is registered. An incomplete one is not used: a warning says what is missing, and a saved device is taken or a new one is registered.",
+   "label": "Interface"
+  },
+  "warp.listen_port": {
+   "description": "Local UDP port.",
+   "label": "Listen port"
+  },
+  "warp.masque": {
+   "description": "MASQUE settings. When any is set, or `enabled`, the tunnel uses MASQUE instead of WireGuard. See below. Needs the `with_masque` build tag.",
+   "label": "Masque"
+  },
+  "warp.masque.tls.certificate_public_key_sha256": {
+   "description": "List of SHA-256 hashes of server certificate public keys, in base64 format.\nTo generate the SHA-256 hash for a certificate's public key, use the following commands:",
+   "label": "Certificate public key SHA-256"
+  },
+  "warp.masque.tls.cipher_suites": {
+   "description": "List of enabled TLS 1.0–1.2 cipher suites. The order of the list is ignored. Note that TLS 1.3 cipher suites are not configurable.\nIf empty, a safe default list is used. The default cipher suites might change over time.",
+   "label": "Cipher suites"
+  },
+  "warp.masque.tls.curve_preferences": {
+   "description": "Set of supported key exchange mechanisms. The order of the list is ignored, and key exchange mechanisms are chosen from this list using an internal preference order by Golang.\nAvailable values, also the default list:\n• `P256`\n• `P384`\n• `P521`\n• `X25519`\n• `X25519MLKEM768`",
+   "label": "Curve preferences"
+  },
+  "warp.masque.tls.ech": {
+   "description": "Encrypted Client Hello hides the server name in the TLS handshake, so a filter cannot read it. The server must support it.",
+   "label": "ECH"
+  },
+  "warp.masque.tls.ech.config": {
+   "description": "ECH configuration line array, in PEM format.\nIf empty, load from DNS will be attempted.",
+   "label": "Config"
+  },
+  "warp.masque.tls.ech.config_path": {
+   "description": "The path to ECH configuration, in PEM format.\nIf empty, load from DNS will be attempted.",
+   "label": "Config path"
+  },
+  "warp.masque.tls.ech.enabled": {
+   "description": "Hide the server name with Encrypted Client Hello.",
+   "label": "Use ECH"
+  },
+  "warp.masque.tls.ech.query_server_name": {
+   "description": "Overrides the domain name used for ECH HTTPS record queries.\nIf empty, `server_name` is used for queries.",
+   "label": "Query server name"
+  },
+  "warp.masque.tls.fragment": {
+   "description": "Fragment TLS handshakes to bypass firewalls.\nThis feature is intended to circumvent simple firewalls based on **plaintext packet matching**, and should not be used to circumvent real censorship.\nDue to poor performance, try `record_fragment` first, and only apply to server names known to be blocked.\nOn Linux, Apple platforms, (administrator privileges required) Windows, the wait time can be automatically detected. Otherwise, it will fall back to waiting for a fixed time specified by `fragment_fallback_delay`.\nIn addition, if the actual wait time is less than 20ms, it will also fall back to waiting for a fixed time, because the target is considered to be local or behind a transparent proxy.",
+   "label": "Fragment"
+  },
+  "warp.masque.tls.fragment_fallback_delay": {
+   "description": "The fallback value used when TLS segmentation cannot automatically determine the wait time.\n`500ms` is used by default.",
+   "label": "Fragment fallback delay"
+  },
+  "warp.masque.tls.insecure": {
+   "description": "Accept any certificate, even a fake one. Anyone on the way can then read the traffic. Use it only to test, or with a pinned certificate.",
+   "label": "Allow insecure"
+  },
+  "warp.masque.tls.kernel_rx": {
+   "description": "Only supported on Linux 5.1+, use a newer kernel if possible.\nOnly TLS 1.3 is supported.\nEnable kernel TLS receive support.",
+   "label": "Kernel RX"
+  },
+  "warp.masque.tls.kernel_tx": {
+   "description": "Only supported on Linux 5.1+, use a newer kernel if possible.\nOnly TLS 1.3 is supported.\nkTLS TX may only improve performance when `splice(2)` is available (both ends must be TCP or TLS without additional protocols after handshake); otherwise, it will definitely degrade performance.\nEnable kernel TLS transmit support.",
+   "label": "Kernel TX"
+  },
+  "warp.masque.tls.record_fragment": {
+   "description": "Fragment TLS handshake into multiple TLS records to bypass firewalls.",
+   "label": "Record fragment"
+  },
+  "warp.mode": {
+   "description": "`wg` (WireGuard), `awg` (AmneziaWG), `masque` (HTTP/3 or HTTP/2), or `auto` to use the fastest that answers on this network.",
+   "label": "Tunnel"
+  },
+  "warp.mtu": {
+   "description": "Tunnel MTU.",
+   "label": "MTU"
+  },
+  "warp.mtu_discovery": {
+   "description": "MTU discovery of the WireGuard or AmneziaWG tunnel. `false` keeps `mtu`.",
+   "label": "MTU discovery"
+  },
+  "warp.name": {
+   "description": "Interface name when `system` is on.",
+   "label": "Name"
+  },
+  "warp.noise": {
+   "description": "Fake packets sent before each handshake, which get WARP past some filters.",
+   "label": "Noise"
+  },
+  "warp.noise.fake_packet.count": {
+   "description": "Number of packets before each handshake. Nothing is sent when it is 0.",
+   "label": "Count"
+  },
+  "warp.noise.fake_packet.delay": {
+   "description": "Wait between packets, in milliseconds.",
+   "label": "Delay"
+  },
+  "warp.noise.fake_packet.enabled": {
+   "description": "Send fake packets.",
+   "label": "Enabled"
+  },
+  "warp.noise.fake_packet.header": {
+   "description": "Bytes to pick the first byte of each packet from. Not used in `quic` mode.",
+   "label": "Header"
+  },
+  "warp.noise.fake_packet.mode": {
+   "description": "`\"\"`, `raw` or `quic`.",
+   "label": "Mode"
+  },
+  "warp.noise.fake_packet.no_modify": {
+   "description": "Send packets as they are, without the changes the WireGuard connection makes to its packets. `quic` mode always sends them as they are.",
+   "label": "No modify"
+  },
+  "warp.noise.fake_packet.packets": {
+   "description": "Templates sent first, in the AmneziaWG `i1`–`i5` syntax.",
+   "label": "Packets"
+  },
+  "warp.noise.fake_packet.size": {
+   "description": "Random bytes in each packet. Needed in the default mode. Not used in `quic` mode.",
+   "label": "Size"
+  },
+  "warp.noise.fake_packet.sni": {
+   "description": "Server name in the QUIC ClientHello. Only for `quic` mode.",
+   "label": "SNI"
+  },
+  "warp.peers": {
+   "description": "A complete WARP profile in Cloudflare's format. When given, no account is registered. An incomplete one is not used: a warning says what is missing, and a saved device is taken or a new one is registered.",
+   "label": "Peers"
+  },
+  "warp.private_key": {
+   "description": "With `interface` and `peers`: a complete WARP profile in Cloudflare's format. Then no account is registered.",
+   "label": "Private key"
+  },
+  "warp.profile": {
+   "description": "How to get the WARP account. Leave it empty to register a free account by itself, or set a license key for WARP+.",
+   "label": "WARP account"
+  },
+  "warp.profile.auth_token": {
+   "description": "An existing device. With both, the device is fetched instead of registered, and `private_key` is required: it must be the device's own key.",
+   "label": "Auth token"
+  },
+  "warp.profile.detour": {
+   "description": "Outbound tag used to reach Cloudflare's API for registration.",
+   "label": "Detour"
+  },
+  "warp.profile.id": {
+   "description": "An existing device. With both, the device is fetched instead of registered, and `private_key` is required: it must be the device's own key.",
+   "label": "ID"
+  },
+  "warp.profile.license": {
+   "description": "A WARP+ license key to use for the new account.",
+   "label": "License key"
+  },
+  "warp.profile.private_key": {
+   "description": "The WireGuard private key for the new account. Leave it empty for a random one.",
+   "label": "Private key"
+  },
+  "warp.profile.recreate": {
+   "description": "Register a new device at each start instead of taking a saved one.",
+   "label": "Recreate"
+  },
+  "warp.rotate_ports": {
+   "description": "Without the scanner and `server_port`, try the profile's next port when the one in use gets no handshake.",
+   "label": "Rotate ports"
+  },
+  "warp.scanner": {
+   "description": "Searches for a WARP address and port that work on this network, and moves to another one when it stops working.",
+   "label": "Endpoint scanner"
+  },
+  "warp.scanner.cidrs": {
+   "description": "Ranges to pick random addresses from.",
+   "label": "Cidrs"
+  },
+  "warp.scanner.concurrency": {
+   "description": "Probes run at once. All the scans of the process together run at most 32 (phones) or 128 (desktops).",
+   "label": "Concurrency"
+  },
+  "warp.scanner.count": {
+   "description": "Most endpoints tried in one round of a scan. Known endpoints are always tried.",
+   "label": "Count"
+  },
+  "warp.scanner.enabled": {
+   "description": "Scan for an endpoint that answers, and fail over.",
+   "label": "Enabled"
+  },
+  "warp.scanner.max_rtt": {
+   "description": "Slowest handshake accepted.",
+   "label": "Max RTT"
+  },
+  "warp.scanner.noise_presets": {
+   "description": "The presets to try, in a weighted random order by their rating; all when empty. WireGuard and MASQUE presets can be mixed. An unknown name is a config error.",
+   "label": "Noise presets"
+  },
+  "warp.scanner.ports": {
+   "description": "Ports to try on random addresses.",
+   "label": "Ports"
+  },
+  "warp.scanner.search_noise": {
+   "description": "Also look for a noise preset that gets through (for MASQUE, a server name).",
+   "label": "Search noise"
+  },
+  "warp.scanner.timeout": {
+   "description": "How long one probe waits for an answer.",
+   "label": "Timeout"
+  },
+  "warp.server": {
+   "description": "Peer address to use instead of the profile's. Turns the scanner off.",
+   "label": "Server"
+  },
+  "warp.server_port": {
+   "description": "Peer port to use instead of the profile's.",
+   "label": "Server port"
+  },
+  "warp.system": {
+   "description": "Use a system interface, as in the `wireguard` endpoint.",
+   "label": "System"
+  },
+  "warp.udp_timeout": {
+   "description": "UDP NAT timeout, as in the `wireguard` endpoint.",
+   "label": "UDP timeout"
+  },
+  "warp.unique_identifier": {
+   "description": "Key of the saved profile and scores in the cache file.",
+   "label": "Unique identifier"
+  },
+  "warp.workers": {
+   "description": "WireGuard worker count, as in the `wireguard` endpoint.",
+   "label": "Workers"
+  },
+  "wireguard.address": {
+   "description": "Your addresses inside the tunnel (`Address` in a .conf file), such as `10.0.0.2/32`.",
+   "label": "Address",
+   "required": true
+  },
+  "wireguard.awg.ib": {
+   "description": "The client profile: `chrome`, `firefox` or `curl`, accepted for configs written for sing-box-lx. This build sends one browser-like ClientHello for all of them.",
+   "label": "Ib"
+  },
+  "wireguard.awg.id": {
+   "description": "The domain in the decoy. Required with `quic`; a preset has its own.",
+   "label": "ID"
+  },
+  "wireguard.awg.ip": {
+   "description": "The protocol to look like: `quic`, or the name of a noise preset such as `sip`, `dns`, `stun`, `random` or `quic-mimic`.",
+   "label": "IP"
+  },
+  "wireguard.fallback_address": {
+   "description": "Other addresses of the only peer, on its port, tried in turn when the address in use gets no handshake (see Fallback addresses). Needs a single peer given by an IP address.",
+   "label": "Fallback address"
+  },
+  "wireguard.mtu": {
+   "description": "WireGuard MTU.\n`1408` will be used by default.",
+   "label": "MTU"
+  },
+  "wireguard.mtu_discovery": {
+   "description": "Find the MTU that gets through the layers under the tunnel (see MTU discovery). `false` keeps `mtu`.",
+   "label": "MTU discovery"
+  },
+  "wireguard.name": {
+   "description": "User name for connections from this peer. Stats and `auth_user` route rules see this name.",
+   "label": "Name"
+  },
+  "wireguard.noise.fake_packet.count": {
+   "description": "Number of packets before each handshake. Nothing is sent when it is 0.",
+   "label": "Count"
+  },
+  "wireguard.noise.fake_packet.delay": {
+   "description": "Wait between packets, in milliseconds.",
+   "label": "Delay"
+  },
+  "wireguard.noise.fake_packet.enabled": {
+   "description": "Send fake packets.",
+   "label": "Enabled"
+  },
+  "wireguard.noise.fake_packet.header": {
+   "description": "Bytes to pick the first byte of each packet from. Not used in `quic` mode.",
+   "label": "Header"
+  },
+  "wireguard.noise.fake_packet.mode": {
+   "description": "`quic` sends real QUIC Initial packets. `raw` sends `size` random bytes with no header, as Xray's random noise and AmneziaWG's junk. Empty sends random packets after a short header.",
+   "label": "Mode"
+  },
+  "wireguard.noise.fake_packet.no_modify": {
+   "description": "Send packets as they are, without the changes the WireGuard connection makes to its packets. `quic` mode always sends them as they are.",
+   "label": "No modify"
+  },
+  "wireguard.noise.fake_packet.packets": {
+   "description": "Sent first, in order, as they are: templates in the AmneziaWG `i1`–`i5` syntax (`` bytes, `<r N>` random bytes, `<rc N>` random letters and digits, `<rd N>` random digits, `<t>` the Unix time, `<qi SNI>` a QUIC Initial). A template that cannot be built fails the config.",
+   "label": "Packets"
+  },
+  "wireguard.noise.fake_packet.size": {
+   "description": "Random bytes in each packet. Needed in the default mode. Not used in `quic` mode.",
+   "label": "Size"
+  },
+  "wireguard.noise.fake_packet.sni": {
+   "description": "Server name in the QUIC ClientHello. Only for `quic` mode.",
+   "label": "SNI"
+  },
+  "wireguard.on_demand": {
+   "description": "Allow the endpoint to be disconnected when necessary.",
+   "label": "On demand"
+  },
+  "wireguard.peers": {
+   "description": "List of WireGuard peers.",
+   "label": "Peers",
+   "required": true
+  },
+  "wireguard.peers.address": {
+   "description": "The peer's IP address or domain (the host of `Endpoint` in a .conf file).",
+   "label": "Server"
+  },
+  "wireguard.peers.allowed_ips": {
+   "description": "The addresses sent through this peer. `0.0.0.0/0` and `::/0` send everything.",
+   "label": "Allowed IPs",
+   "required": true
+  },
+  "wireguard.peers.persistent_keepalive_interval": {
+   "description": "WireGuard persistent keepalive interval, in seconds.\nDisabled by default.",
+   "label": "Persistent keepalive interval"
+  },
+  "wireguard.peers.port": {
+   "description": "The peer's UDP port (the port of `Endpoint` in a .conf file).",
+   "label": "Port"
+  },
+  "wireguard.peers.pre_shared_key": {
+   "description": "An extra shared secret (`PresharedKey` in a .conf file). Leave it empty if the peer has none.",
+   "label": "Pre-shared key"
+  },
+  "wireguard.peers.public_key": {
+   "description": "The peer's public key, base64 (`PublicKey` in a .conf file).",
+   "label": "Public key",
+   "required": true
+  },
+  "wireguard.peers.reserved": {
+   "description": "Three bytes some servers (such as WARP) need in each packet. Leave empty otherwise.",
+   "label": "Reserved bytes"
+  },
+  "wireguard.private_key": {
+   "description": "Your WireGuard private key, base64 (`PrivateKey` in a .conf file). Keep it secret.",
+   "label": "Private key",
+   "required": true
+  },
+  "wireguard.system": {
+   "description": "Use system interface.\nRequires privilege and cannot conflict with exists system interfaces.",
+   "label": "System"
+  },
+  "wireguard.udp_fragment": {
+   "description": "Let the system fragment WireGuard UDP packets. Upstream's default for this endpoint is `false`.",
+   "label": "UDP fragment"
+  },
+  "wireguard.workers": {
+   "description": "WireGuard worker count.\nCPU count is used by default.",
+   "label": "Workers"
+  },
+  "wireguard_legacy.gso": {
+   "description": "Accepted for old configs, but not used. It cannot be used with `detour`.",
+   "label": "GSO"
+  },
+  "wireguard_legacy.interface_name": {
+   "description": "Name of the system interface.",
+   "label": "Interface name"
+  },
+  "wireguard_legacy.local_address": {
+   "description": "Addresses of this side of the tunnel.",
+   "label": "Local address",
+   "required": true
+  },
+  "wireguard_legacy.mtu": {
+   "description": "MTU of the tunnel.",
+   "label": "MTU"
+  },
+  "wireguard_legacy.network": {
+   "description": "Networks the outbound accepts, as in upstream's old outbound. Ping is always accepted.",
+   "label": "Network"
+  },
+  "wireguard_legacy.peer_public_key": {
+   "description": "Server public key, base64, when `peers` is empty.",
+   "label": "Peer public key"
+  },
+  "wireguard_legacy.peers": {
+   "description": "Several peers. Each has `server`, `server_port`, `public_key`, `pre_shared_key`, `allowed_ips` (required) and `reserved`.",
+   "label": "Peers"
+  },
+  "wireguard_legacy.peers.allowed_ips": {
+   "description": "WireGuard allowed IPs.",
+   "label": "Allowed ips"
+  },
+  "wireguard_legacy.peers.reserved": {
+   "description": "WireGuard reserved field bytes.\n`$outbound.reserved` will be used if empty.",
+   "label": "Reserved"
+  },
+  "wireguard_legacy.pre_shared_key": {
+   "description": "Pre-shared key, base64, when `peers` is empty.",
+   "label": "Pre shared key"
+  },
+  "wireguard_legacy.private_key": {
+   "description": "Private key, base64.",
+   "label": "Private key",
+   "required": true
+  },
+  "wireguard_legacy.reserved": {
+   "description": "Reserved bytes for the peer, when `peers` is empty. Cloudflare WARP uses them.",
+   "label": "Reserved"
+  },
+  "wireguard_legacy.server": {
+   "description": "Server address, when `peers` is empty.",
+   "label": "Server"
+  },
+  "wireguard_legacy.server_port": {
+   "description": "Server port, when `peers` is empty.",
+   "label": "Server port"
+  },
+  "wireguard_legacy.system_interface": {
+   "description": "Use a system network interface instead of the user-space stack.",
+   "label": "System interface"
+  },
+  "wireguard_legacy.workers": {
+   "description": "WireGuard worker count.",
+   "label": "Workers"
+  }
+ },
+ "protocols": {
+  "anytls": {
+   "description": "A TLS proxy that pads its traffic so the packet sizes inside TLS do not give it away.",
+   "doc": "configuration/outbound/anytls",
+   "kind": "outbound",
+   "label": "AnyTLS",
+   "site": "singbox"
+  },
+  "awg": {
+   "description": "AmneziaWG is WireGuard with obfuscation added.",
+   "doc": "features/protocols/amneziawg",
+   "kind": "endpoint",
+   "label": "AmneziaWG",
+   "site": "hiddify"
+  },
+  "balancer": {
+   "description": "The balancer is an outbound group that spreads connections over its members.",
+   "doc": "features/groups/balancer",
+   "kind": "outbound",
+   "label": "Balancer",
+   "site": "hiddify"
+  },
+  "block": {
+   "description": "Drops every connection sent to it.",
+   "doc": "configuration/outbound/block",
+   "kind": "outbound",
+   "label": "Block",
+   "site": "singbox"
+  },
+  "bond": {
+   "description": "Bond splits every connection over several connections at once, called legs, and joins them again on the server.",
+   "doc": "features/protocols/bond",
+   "kind": "outbound",
+   "label": "Bond",
+   "site": "hiddify"
+  },
+  "bridge": {
+   "description": "Joins two outbounds, so traffic from one is carried by the other.",
+   "doc": "configuration/outbound/bridge",
+   "kind": "outbound",
+   "label": "Bridge",
+   "site": "singbox"
+  },
+  "call": {
+   "description": "The call tunnel carries proxy traffic inside a video call on a public conferencing service: VK Calls, Yandex Telemost, Dion, WB Stream or Bitrix24.",
+   "doc": "features/protocols/call",
+   "kind": "outbound",
+   "label": "Call tunnel",
+   "site": "hiddify"
+  },
+  "direct": {
+   "description": "Sends traffic straight to the destination, without a proxy.",
+   "doc": "configuration/outbound/direct",
+   "kind": "outbound",
+   "label": "Direct",
+   "site": "singbox"
+  },
+  "dnstt": {
+   "description": "DNSTT carries your traffic inside DNS queries and answers.",
+   "doc": "features/protocols/dnstt",
+   "kind": "outbound",
+   "label": "DNSTT",
+   "site": "hiddify"
+  },
+  "fallback": {
+   "description": "The fallback group tries its members in order and uses the first one that connects.",
+   "doc": "features/groups/fallback",
+   "kind": "outbound",
+   "label": "Fallback",
+   "site": "hiddify"
+  },
+  "gooserelay": {
+   "description": "GooseRelay sends your traffic through a Google Apps Script web app to your own server.",
+   "doc": "features/protocols/gooserelay",
+   "kind": "outbound",
+   "label": "GooseRelay",
+   "site": "hiddify"
+  },
+  "http": {
+   "description": "An HTTP CONNECT proxy, optionally over TLS.",
+   "doc": "configuration/outbound/http",
+   "kind": "outbound",
+   "label": "HTTP",
+   "site": "singbox"
+  },
+  "hysteria": {
+   "description": "A QUIC-based proxy for lossy, slow networks, the first version of Hysteria.",
+   "doc": "configuration/outbound/hysteria",
+   "kind": "outbound",
+   "label": "Hysteria",
+   "site": "singbox"
+  },
+  "hysteria2": {
+   "description": "A fast QUIC-based proxy built for lossy networks, with optional Salamander obfuscation.",
+   "doc": "configuration/outbound/hysteria2",
+   "kind": "outbound",
+   "label": "Hysteria2",
+   "site": "singbox"
+  },
+  "juicity": {
+   "description": "Juicity is a proxy protocol over QUIC from the juicity project, the one that dae and daed use.",
+   "doc": "features/protocols/juicity",
+   "kind": "outbound",
+   "label": "Juicity",
+   "site": "hiddify"
+  },
+  "masque": {
+   "description": "WARP over MASQUE connects you to Cloudflare's free WARP VPN with MASQUE, the protocol the official WARP apps now use.",
+   "doc": "features/protocols/warp-masque",
+   "kind": "outbound",
+   "label": "WARP MASQUE",
+   "site": "hiddify"
+  },
+  "masque-client": {
+   "description": "A MASQUE client: proxy IP traffic over HTTP/3 to a MASQUE server.",
+   "doc": "configuration/endpoint/masque-client",
+   "kind": "endpoint",
+   "label": "MASQUE client",
+   "site": "singbox"
+  },
+  "masque-server": {
+   "description": "A MASQUE server.",
+   "doc": "configuration/endpoint/masque-server",
+   "kind": "endpoint",
+   "label": "MASQUE server",
+   "site": "singbox"
+  },
+  "masterdns": {
+   "description": "MasterDNS carries your TCP connections inside DNS queries and answers, through public DNS resolvers, to a MasterDnsVPN server that you run.",
+   "doc": "features/protocols/masterdns",
+   "kind": "outbound",
+   "label": "MasterDNS",
+   "site": "hiddify"
+  },
+  "mieru": {
+   "description": "A fully encrypted proxy with random padding and no fixed pattern, over TCP or UDP port ranges.",
+   "doc": "features/protocols/mieru",
+   "kind": "outbound",
+   "label": "Mieru",
+   "site": "hiddify"
+  },
+  "naive": {
+   "description": "NaïveProxy: proxy traffic as HTTP/2 or HTTP/3 with Chrome's own network stack, so it looks like a browser.",
+   "doc": "configuration/outbound/naive",
+   "kind": "outbound",
+   "label": "NaïveProxy",
+   "site": "singbox"
+  },
+  "openconnect": {
+   "description": "Connects to an OpenConnect or Cisco AnyConnect VPN server.",
+   "doc": "configuration/endpoint/openconnect",
+   "kind": "endpoint",
+   "label": "OpenConnect",
+   "site": "singbox"
+  },
+  "openvpn-client": {
+   "description": "Connects to an OpenVPN server.",
+   "doc": "configuration/endpoint/openvpn-client",
+   "kind": "endpoint",
+   "label": "OpenVPN",
+   "site": "singbox"
+  },
+  "openvpn-server": {
+   "description": "An OpenVPN server.",
+   "doc": "configuration/endpoint/openvpn-server",
+   "kind": "endpoint",
+   "label": "OpenVPN server",
+   "site": "singbox"
+  },
+  "psiphon": {
+   "description": "The Psiphon outbound connects to the Psiphon network through the official Psiphon tunnel core, built into sing-box.",
+   "doc": "features/protocols/psiphon",
+   "kind": "outbound",
+   "label": "Psiphon",
+   "site": "hiddify"
+  },
+  "selector": {
+   "description": "A group that uses the proxy you pick by hand.",
+   "doc": "configuration/outbound/selector",
+   "kind": "outbound",
+   "label": "Selector",
+   "site": "singbox"
+  },
+  "shadowquic": {
+   "description": "ShadowQUIC is a proxy protocol over QUIC from the shadowquic project.",
+   "doc": "features/protocols/shadowquic",
+   "kind": "outbound",
+   "label": "ShadowQUIC",
+   "site": "hiddify"
+  },
+  "shadowsocks": {
+   "description": "A light encrypted proxy; the 2022 ciphers are the safest choice.",
+   "doc": "configuration/outbound/shadowsocks",
+   "kind": "outbound",
+   "label": "Shadowsocks",
+   "site": "singbox"
+  },
+  "shadowtls": {
+   "description": "Hides another proxy behind a real TLS handshake with a trusted website.",
+   "doc": "configuration/outbound/shadowtls",
+   "kind": "outbound",
+   "label": "ShadowTLS",
+   "site": "singbox"
+  },
+  "snell": {
+   "description": "The Snell proxy protocol from Surge.",
+   "doc": "configuration/outbound/snell",
+   "kind": "outbound",
+   "label": "Snell",
+   "site": "singbox"
+  },
+  "socks": {
+   "description": "A SOCKS4 or SOCKS5 proxy. Not encrypted.",
+   "doc": "configuration/outbound/socks",
+   "kind": "outbound",
+   "label": "SOCKS",
+   "site": "singbox"
+  },
+  "ssh": {
+   "description": "Connects through an SSH server, as `ssh -D` does, with a password or a private key.",
+   "doc": "features/protocols/ssh",
+   "kind": "outbound",
+   "label": "SSH",
+   "site": "hiddify"
+  },
+  "sudoku": {
+   "description": "Sudoku is an encrypted proxy over TCP that hides its bytes as clues of small sudoku puzzles.",
+   "doc": "features/protocols/sudoku",
+   "kind": "outbound",
+   "label": "Sudoku",
+   "site": "hiddify"
+  },
+  "tailcat": {
+   "description": "A Tailcat proxy client.",
+   "doc": "configuration/outbound/tailcat",
+   "kind": "outbound",
+   "label": "Tailcat",
+   "site": "singbox"
+  },
+  "tailscale": {
+   "description": "Joins a Tailscale network.",
+   "doc": "configuration/endpoint/tailscale",
+   "kind": "endpoint",
+   "label": "Tailscale",
+   "site": "singbox"
+  },
+  "tor": {
+   "description": "Connects through the Tor network.",
+   "doc": "configuration/outbound/tor",
+   "kind": "outbound",
+   "label": "Tor",
+   "site": "singbox"
+  },
+  "trojan": {
+   "description": "A proxy that looks like an ordinary HTTPS server to anyone without the password.",
+   "doc": "configuration/outbound/trojan",
+   "kind": "outbound",
+   "label": "Trojan",
+   "site": "singbox"
+  },
+  "trusttunnel": {
+   "description": "Carries traffic as HTTP CONNECT streams over HTTP/2 or HTTP/3, like ordinary web traffic.",
+   "doc": "features/protocols/trusttunnel",
+   "kind": "outbound",
+   "label": "TrustTunnel",
+   "site": "hiddify"
+  },
+  "tuic": {
+   "description": "A QUIC-based proxy with low latency and native UDP.",
+   "doc": "configuration/outbound/tuic",
+   "kind": "outbound",
+   "label": "TUIC",
+   "site": "singbox"
+  },
+  "tunnel_client": {
+   "description": "The tunnel endpoints connect several sing-box instances through one public server, so that a machine without a public address (behind NAT or a firewall) can still be reached.",
+   "doc": "features/protocols/tunnel",
+   "kind": "endpoint",
+   "label": "Tunnel client",
+   "site": "hiddify"
+  },
+  "tunnel_server": {
+   "description": "The public server side of a reverse tunnel.",
+   "doc": "features/protocols/tunnel",
+   "kind": "endpoint",
+   "label": "Tunnel server",
+   "site": "hiddify"
+  },
+  "urltest": {
+   "description": "A group that tests its proxies and uses the fastest one.",
+   "doc": "configuration/outbound/urltest",
+   "kind": "outbound",
+   "label": "URLTest",
+   "site": "singbox"
+  },
+  "vless": {
+   "description": "A light proxy protocol from Xray, used with TLS or REALITY and transports such as WebSocket, gRPC and XHTTP.",
+   "doc": "configuration/outbound/vless",
+   "kind": "outbound",
+   "label": "VLESS",
+   "site": "singbox"
+  },
+  "vmess": {
+   "description": "The V2Ray proxy protocol, with its own encryption.",
+   "doc": "configuration/outbound/vmess",
+   "kind": "outbound",
+   "label": "VMess",
+   "site": "singbox"
+  },
+  "warp": {
+   "description": "WARP connects you to Cloudflare's free WARP VPN over WireGuard, over AmneziaWG when you set `awg`, or over MASQUE (HTTP/3 or HTTP/2) when you set `masque`.",
+   "doc": "features/protocols/warp",
+   "kind": "endpoint",
+   "label": "WARP",
+   "site": "hiddify"
+  },
+  "wireguard": {
+   "description": "A WireGuard VPN tunnel, with Hiddify's noise packets and MTU discovery.",
+   "doc": "features/protocols/wireguard-hiddify",
+   "kind": "endpoint",
+   "label": "WireGuard",
+   "site": "hiddify"
+  },
+  "wireguard_legacy": {
+   "description": "The old WireGuard outbound format, kept so old configs still load. New configs use the WireGuard endpoint.",
+   "doc": "features/protocols/wireguard-legacy",
+   "kind": "outbound",
+   "label": "WireGuard (legacy)",
+   "site": "hiddify"
+  },
+  "xray": {
+   "description": "Runs an outbound written in Xray's own JSON format.",
+   "kind": "outbound",
+   "label": "Xray"
+  }
+ }
+}

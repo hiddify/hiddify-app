@@ -47,7 +47,7 @@ def main() -> None:
     if export_options.get("teamID") != team_id:
         fail("exportOptions.plist Team ID does not match ios/Base.xcconfig")
 
-    expected_profiles = {bundle_id, f"{bundle_id}.HiddifyPacketTunnel"}
+    expected_profiles = {bundle_id, f"{bundle_id}.HiddifyPacketTunnel", f"{bundle_id}.HiddifyWidget"}
     actual_profiles = set(export_options.get("provisioningProfiles", {}))
     if actual_profiles != expected_profiles:
         fail(

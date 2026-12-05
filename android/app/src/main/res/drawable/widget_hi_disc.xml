@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's connect button: a white raised disc, white in both themes. The shadow is a few
+     soft rings below it, as a launcher draws no elevation. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:left="1dp" android:right="1dp" android:top="4dp">
+        <shape android:shape="oval">
+            <solid android:color="#0A000000" />
+        </shape>
+    </item>
+    <item android:bottom="1dp" android:left="2dp" android:right="2dp" android:top="4dp">
+        <shape android:shape="oval">
+            <solid android:color="#0F000000" />
+        </shape>
+    </item>
+    <item android:bottom="2dp" android:left="3dp" android:right="3dp" android:top="4dp">
+        <shape android:shape="oval">
+            <solid android:color="#14000000" />
+        </shape>
+    </item>
+    <item android:bottom="4dp" android:left="3dp" android:right="3dp" android:top="2dp">
+        <shape android:shape="oval">
+            <gradient android:angle="270" android:endColor="#F0F0F3" android:startColor="#FFFFFF" />
+            <stroke android:width="0.5dp" android:color="#14000000" />
+        </shape>
+    </item>
+</layer-list>

@@ -426,7 +426,6 @@
         },
         "enableAnalytics": "Analyses inschakelen",
         "enableAnalyticsMsg": "Stuur analyses en crashrapporten van je apparaat om de app te helpen verbeteren",
-        "autoIpCheck": "IP-adres van de verbinding automatisch controleren",
         "reduceAnimations": "Minder animaties",
         "reduceAnimationsMsg": "Houd het licht rond de verbindingsknop stil zolang je verbonden bent, om batterij te besparen",
         "dynamicNotification": "Snelheid tonen in melding",
@@ -440,7 +439,6 @@
         "memoryLimit": "Geheugenlimiet",
         "memoryLimitMsg": "Schakel dit in als je geheugenfouten krijgt of de app vaak crasht",
         "connectionTestUrl": "URL voor verbindingstest",
-        "urlTestInterval": "Interval voor URL-test",
         "clashApiPort": "Clash API-poort",
         "useSystemTlsEngine": "TLS van het systeem gebruiken indien beschikbaar",
         "useSystemTlsEngineMsg": "Verbindingen zonder TLS-vingerafdruk gebruiken de TLS van macOS, iOS of Windows zodra die op dit apparaat een controle doorstaat. Anders lijken ze op Chrome.",
@@ -576,7 +574,6 @@
               "other": "$n toegevoegd"
             },
             "title": "Deel je wijzigingen",
-            "where": "Opent een openbaar issue op GitHub, al ingevuld met deze app-namen. Verstuur het daar om ze te delen. Je hebt een GitHub-account nodig.",
             "action": "Doorgaan op GitHub"
           },
           "options": {
@@ -625,24 +622,6 @@
           "tr": "Turkije (tr)",
           "br": "Brazilië (br)",
           "other": "Overig"
-        },
-        "balancerStrategy": {
-          "title": "Balanceerstrategie",
-          "roundRobin": "Round robin",
-          "consistentHash": "Consistente hash",
-          "stickySession": "Vaste sessie",
-          "roundRobinDescription": "Elke verbinding gebruikt de volgende server, dus sites kunnen je IP-adres zien veranderen",
-          "consistentHashDescription": "Elke site gebruikt altijd dezelfde server",
-          "stickySessionDescription": "Elke site houdt een willekeurige server tot je opnieuw verbindt"
-        },
-        "defaultProxy": {
-          "title": "Standaardproxy",
-          "lowest": "Laagste ping",
-          "balance": "Verdelen",
-          "first": "Eerste proxy",
-          "lowestDescription": "Tot je een proxy kiest, wordt de snelste gebruikt",
-          "balanceDescription": "Tot je een proxy kiest, worden verbindingen over alle proxy’s verdeeld",
-          "firstDescription": "Tot je een proxy kiest, wordt de eerste van het profiel gebruikt"
         },
         "resolveDestination": "Bestemming omzetten",
         "ipv6Route": "IPv6",
@@ -763,6 +742,7 @@
         },
         "title": "Keten",
         "subtitle": "Extra beveiliging en unblocker",
+        "needProfile": "Voeg eerst een profiel toe om de keten te gebruiken",
         "finalIp": "Eind-IP",
         "levels": {
           "app": {

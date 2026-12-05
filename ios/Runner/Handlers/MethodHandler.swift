@@ -180,6 +180,15 @@ public class MethodHandler: NSObject, FlutterPlugin {
         case "stop":
             VPNManager.shared.disconnect()
             result(true)
+        case "set_kill_switch":
+            let args = call.arguments as? [String: Any]
+            Task {
+                await VPNManager.shared.setKillSwitch(
+                    on: args?["on"] as? Bool ?? false,
+                    allowLan: args?["allowLan"] as? Bool ?? true
+                )
+                await mainResult(true)
+            }
         case "set_always_on":
             guard let on = call.arguments as? Bool else {
                 result(FlutterError(code: "INVALID_ARGS", message: nil, details: nil))

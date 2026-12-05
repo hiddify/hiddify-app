@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hiddify/core/db/db.dart';
 import 'package:hiddify/core/localization/fallback_localizations.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/utils/uri_utils.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shown on startup, before the app itself, when the saved data can not be opened: written by a
 /// newer version (the user went back to an older release), or broken, as by a failed migration.

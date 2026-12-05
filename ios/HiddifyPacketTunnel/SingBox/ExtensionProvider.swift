@@ -78,6 +78,9 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         setupOptions.debug = false
         setupOptions.mode = useMtls ? 2 : 4 // GRPC_BACKGROUND or GRPC_BACKGROUND_INSECURE
         setupOptions.fixAndroidStack = false
+        // names the build in the core's OOM reports, as sing-box for Apple does
+        setupOptions.appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        setupOptions.appMarketingVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         var setupError: NSError?
         MobileSetup(setupOptions, platformInterface, &setupError)
         if let setupError {
@@ -88,7 +91,9 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         // switch) the tunnel stayed up, taking the device's traffic with no core behind it.
         MobileSetCoreStoppedListener(CoreStoppedListener(self))
         // iOS ends a packet tunnel that outgrows its memory budget, so the limit is always on here,
-        // whatever the app's setting; the core turns it on at every start as well (hcore start.go)
+        // whatever the app's setting; the core turns it on at every start as well (hcore start.go).
+        // Setup runs the OOM killer here, as sing-box for Apple does, and the limit is the one it
+        // derives from the extension's 50 MB (hcore oom.go).
         LibboxSetMemoryLimit(true)
 
         // The app passes options; the system passes none, and no app is there to start the core.

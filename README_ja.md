@@ -90,12 +90,22 @@ Hiddify アプリは、**Android、iOS、Windows、macOS、Linux** に対応し�
             <td>Linux</td>
             <td>
                 <a href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Linux-x64.AppImage"><img src="https://img.shields.io/badge/AppImage-x64-f84e29.svg?logo=linux"></a><br>
-                <a href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Debian-x64.deb"><img src="https://img.shields.io/badge/Deb_Package-x64-FF9966.svg?logo=debian"></a>
+                <a href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Debian-x64.deb"><img src="https://img.shields.io/badge/Deb_Package-x64-FF9966.svg?logo=debian"></a><br>
+                <a href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Linux-arm64.AppImage"><img src="https://img.shields.io/badge/AppImage-arm64-f84e29.svg?logo=linux"></a><br>
+                <a href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-Debian-arm64.deb"><img src="https://img.shields.io/badge/Deb_Package-arm64-FF9966.svg?logo=debian"></a><br>
+                <a href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-rpm-x64.rpm"><img src="https://img.shields.io/badge/RPM-x64-294172.svg?logo=fedora"></a><br>
+                <a href="https://github.com/hiddify/hiddify-app/releases/latest/download/Hiddify-rpm-arm64.rpm"><img src="https://img.shields.io/badge/RPM-arm64-294172.svg?logo=fedora"></a>
             </td>
         </tr>
     </tbody>
 </table>
 </div>
+
+macOS と Linux では、コマンド 1 つでインストールすることもできます：
+
+```bash
+bash <(curl -fsSL https://github.com/hiddify/hiddify-app/releases/latest/download/install.sh)
+```
 
 ## ⚙️ インストールとチュートリアル
 

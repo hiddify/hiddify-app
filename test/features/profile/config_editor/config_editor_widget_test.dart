@@ -1,0 +1,230 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/features/profile/config_editor/config_editor_data.dart';
+import 'package:hiddify/features/profile/config_editor/model/config_schema.dart';
+import 'package:hiddify/features/profile/config_editor/model/field_docs.dart';
+import 'package:hiddify/features/profile/config_editor/pages/protocol_picker_page.dart';
+import 'package:hiddify/features/profile/config_editor/pages/proxy_editor_page.dart';
+import 'package:hiddify/features/profile/config_editor/pages/proxy_wizard_page.dart';
+import 'package:hiddify/features/profile/config_editor/widgets/config_editor.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  final data = ConfigEditorData(
+    ConfigSchema.decode(File('assets/config_editor/config_schema.json').readAsStringSync()),
+    FieldDocs.decode(File('assets/config_editor/config_field_docs.json').readAsStringSync()),
+  );
+
+  Future<void> pump(WidgetTester tester, Widget child) async {
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          translationsProvider.overrideWith((ref) => AppLocale.en.buildSync()),
+          configEditorDataProvider.overrideWith((ref) => data),
+        ],
+        child: MaterialApp(home: child),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  const config = {
+    'outbounds': [
+      {
+        'type': 'vless',
+        'tag': 'my-vless',
+        'server': '1.2.3.4',
+        'server_port': 443,
+        'uuid': 'bf000d23-0752-40b4-affe-68f7707a9661',
+        'tls': {
+          'enabled': true,
+          'server_name': 'example.com',
+          'utls': {'enabled': true, 'fingerprint': 'chrome'},
+          'reality': {'enabled': true, 'public_key': 'abc', 'short_id': '01'},
+        },
+        'transport': {
+          'type': 'ws',
+          'path': '/ws',
+          'headers': {'Host': 'example.com'},
+        },
+        'tcp_fast_open': true,
+        'some_unknown_option': 1,
+      },
+      {'type': 'socks', 'tag': 'plain', 'server': '5.6.7.8', 'server_port': 1080},
+    ],
+    'endpoints': [
+      {
+        'type': 'wireguard',
+        'tag': 'wg',
+        'address': ['10.0.0.2/32'],
+        'private_key': 'x',
+        'peers': [
+          {
+            'address': '9.9.9.9',
+            'port': 51820,
+            'public_key': 'y',
+            'allowed_ips': ['0.0.0.0/0'],
+          },
+        ],
+      },
+    ],
+  };
+
+  testWidgets('lists the proxies with their summaries, and edits as JSON stays reachable', (tester) async {
+    String? changed;
+    await pump(
+      tester,
+      Scaffold(
+        body: ConfigEditor(json: jsonEncode(config), onChanged: (v) => changed = v),
+      ),
+    );
+    expect(find.text('my-vless'), findsOneWidget);
+    expect(find.text('VLESS · WS · REALITY'), findsOneWidget);
+    expect(find.text('1.2.3.4:443'), findsOneWidget);
+    expect(find.text('wg'), findsOneWidget);
+    expect(find.text('9.9.9.9:51820'), findsOneWidget);
+    expect(find.text('Endpoints'), findsOneWidget);
+    expect(find.byIcon(Icons.lock_open_rounded), findsOneWidget); // the SOCKS proxy
+
+    await tester.tap(find.byIcon(Icons.more_vert_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Duplicate'));
+    await tester.pumpAndSettle();
+    expect(find.text('my-vless-2'), findsOneWidget);
+    expect(changed, contains('my-vless-2'));
+  });
+
+  testWidgets('shows the empty state', (tester) async {
+    await pump(tester, Scaffold(body: ConfigEditor(json: '{"outbounds":[]}', onChanged: (_) {})));
+    expect(find.text('No proxies yet'), findsOneWidget);
+  });
+
+  testWidgets('edits a VLESS proxy in a form built from the schema', (tester) async {
+    Map<String, dynamic>? result;
+    await pump(
+      tester,
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () async => result = await ProxyEditorPage.open(
+              context,
+              kind: ConfigItemKind.outbound,
+              item: (config['outbounds']! as List).first as Map<String, dynamic>,
+              otherTags: const ['plain', 'wg'],
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Learn more'), findsOneWidget);
+    // the server field is the first text field after the tag
+    await tester.enterText(find.widgetWithText(TextField, '1.2.3.4'), '4.3.2.1');
+    final list = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(find.text('/ws'), 300, scrollable: list);
+    expect(find.text('example.com'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('some_unknown_option'), 300, scrollable: list);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(result?['server'], '4.3.2.1');
+    expect(result?['transport'], {'type': 'ws', 'path': '/ws', 'headers': {'Host': 'example.com'}});
+  });
+
+  testWidgets('renders every protocol the picker offers without errors', (tester) async {
+    for (final kind in ConfigItemKind.values) {
+      final protocols = kind == ConfigItemKind.outbound ? data.schema.outbounds : data.schema.endpoints;
+      for (final type in protocols.keys) {
+        await pump(
+          tester,
+          ProxyEditorPage(kind: kind, item: {'type': type, 'tag': type}, otherTags: const []),
+        );
+        expect(tester.takeException(), isNull, reason: type);
+      }
+    }
+  });
+
+  testWidgets('the picker lists the protocols by group', (tester) async {
+    await pump(tester, ProtocolPickerPage(data: data));
+    expect(find.text('Popular'), findsOneWidget);
+    expect(find.text('VLESS'), findsOneWidget);
+    await tester.enterText(find.byType(SearchBar), 'wire');
+    await tester.pumpAndSettle();
+    expect(find.text('VLESS'), findsNothing);
+    expect(find.text('WireGuard'), findsWidgets);
+  });
+
+  testWidgets('the wizard makes a VLESS draft with WebSocket and REALITY', (tester) async {
+    Map<String, dynamic>? draft;
+    await pump(
+      tester,
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () async => draft = await ProxyWizardPage.open(
+              context,
+              kind: ConfigItemKind.outbound,
+              type: 'vless',
+              tags: const ['vless'],
+              data: data,
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 1 of 5'), findsOneWidget);
+    // the default name is taken, so it is numbered
+    expect(find.widgetWithText(TextField, 'vless-2'), findsOneWidget);
+
+    // Next without a server stays on the step
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 1 of 5'), findsOneWidget);
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(1), 'example.com');
+    await tester.enterText(fields.at(2), '443');
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 2 of 5'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'bf000d23-0752-40b4-affe-68f7707a9661');
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Step 3 of 5'), findsOneWidget);
+    await tester.tap(find.text('WS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Step 4 of 5'), findsOneWidget);
+    await tester.tap(find.text('REALITY'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Step 5 of 5'), findsOneWidget);
+    expect(find.text('VLESS · WS · REALITY'), findsOneWidget);
+    await tester.tap(find.text('Create draft'));
+    await tester.pumpAndSettle();
+    expect(draft?['tag'], 'vless-2');
+    expect(draft?['server'], 'example.com');
+    expect(draft?['server_port'], 443);
+    expect(draft?['transport'], {'type': 'ws'});
+    expect((draft?['tls'] as Map)['reality'], {'enabled': true});
+    expect(((draft?['tls'] as Map)['utls'] as Map)['fingerprint'], 'chrome');
+  });
+}

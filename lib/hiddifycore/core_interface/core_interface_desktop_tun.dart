@@ -403,7 +403,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     }
     if (lost != null) unawaited(lost.shutdown().catchError((_) {}));
     loggy.warning(message);
-    _status.add(CoreStatus.stopped(alert: CoreAlert.startFailed, message: message));
+    _status.add(CoreStatus.stopped(alert: CoreAlert.serviceLost, message: message));
   }
 
   /// Stops the service's engine: through the CLI for the installed service (which the CLI may need
@@ -621,7 +621,9 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     } catch (error) {
       loggy.warning('stopping the core failed: $error');
     }
-    if (engine != null) {
+    // also an engine still starting, or one an earlier stop is still waiting for: the leftovers are
+    // cleared once it has exited, not while it still runs
+    if (engine != null || engineActive) {
       await stopEngine();
       // the engine restores the system proxy as it exits; one killed when it did not exit in time
       // could not
@@ -648,6 +650,89 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   Future<bool> resetTunnel() async {
     await stop();
     return true;
+  }
+
+  @override
+  bool get hasKillSwitchFirewall => true;
+
+  @override
+  Future<AdminBgResponse?> adminServiceStatus() => _askService((client) => client.status(Empty()));
+
+  @override
+  Future<AdminBgResponse?> releaseKillSwitchFirewall({bool elevate = false}) async {
+    final answer = await _askService((client) => client.releaseKillSwitch(Empty()));
+    if (answer != null || !elevate) return answer;
+    // The service does not answer: on Linux the administrator prompt removes the rule through the
+    // command line (the AppImage's own image, whose service ended with the app before). Windows has
+    // none without a PowerShell child, which antivirus scores against the app: its service starts
+    // again by itself after a crash (its recovery action), and the caller asks again.
+    if (!Platform.isLinux) return null;
+    final command = _isAppImage
+        ? [Platform.environment['APPIMAGE']!, 'HiddifyCli', 'admin_bgservice', 'killswitch', 'release']
+        : [_cliPath, 'admin_bgservice', 'killswitch', 'release'];
+    try {
+      final result = await Process.run('pkexec', command);
+      if (result.exitCode != 0) {
+        loggy.warning('kill switch: the firewall could not be removed: ${result.stderr}');
+        return null;
+      }
+      return AdminBgResponse(message: 'OK', killSwitchFirewall: false);
+    } catch (error) {
+      loggy.warning('kill switch: no administrator prompt to remove the firewall: $error');
+      return null;
+    }
+  }
+
+  /// Asks the VPN service on a channel of its own, connected or not: the installed service with its
+  /// secret file, or the AppImage's while it runs. Null when it does not answer.
+  Future<AdminBgResponse?> _askService(Future<AdminBgResponse> Function(HiddifyAdminBGClient client) ask) async {
+    try {
+      return await _onServiceChannel((channel, options) => ask(HiddifyAdminBGClient(channel, options: options)));
+    } catch (error) {
+      loggy.debug('the VPN service did not answer: $error');
+      return null;
+    }
+  }
+
+  /// Runs [call] on a channel of its own to the VPN service (see [_askService]), within 5 seconds.
+  /// Throws when the service is not there or does not answer.
+  Future<T> _onServiceChannel<T>(Future<T> Function(ClientChannel channel, CallOptions options) call) async {
+    final int port;
+    final String secret;
+    if (_isAppImage) {
+      final service = _appImageService;
+      if (service == null || !service.running) throw StateError('the VPN service does not run');
+      port = AppImageService.port;
+      secret = service.secret;
+    } else {
+      secret = (await File(_secretPath).readAsString()).trim();
+      port = _servicePort;
+    }
+    final channel = ClientChannel(
+      '127.0.0.1',
+      port: port,
+      options: const ChannelOptions(credentials: ChannelCredentials.insecure()),
+    );
+    try {
+      return await call(
+        channel,
+        CallOptions(metadata: {'x-hiddify-secret': secret}),
+      ).timeout(const Duration(seconds: 5));
+    } finally {
+      unawaited(channel.shutdown().catchError((_) {}));
+    }
+  }
+
+  /// A VPN service the app no longer follows (it stopped unexpectedly, and the system started it
+  /// again) keeps its crash reports and its log: the app's report needs them to show why it stopped.
+  @override
+  Future<List<int>?> backgroundDiagnostics(ExportDiagnosticsRequest request) async {
+    if (_usingAdminBg || !isSingleChannel()) return super.backgroundDiagnostics(request);
+    if (!_isAppImage && !File(_secretPath).existsSync()) return null;
+    final response = await _onServiceChannel(
+      (channel, options) => CoreClient(channel, options: options).exportDiagnostics(request),
+    );
+    return response.content;
   }
 
   @override

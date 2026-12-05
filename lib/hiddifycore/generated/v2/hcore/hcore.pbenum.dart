@@ -129,6 +129,41 @@ class Status extends $pb.ProtobufEnum {
   const Status._($core.int v, $core.String n) : super(v, n);
 }
 
+/// How a profile's content is protected (config encryption with the app key).
+class Protection extends $pb.ProtobufEnum {
+  static const Protection PROTECTION_NONE = Protection._(0, _omitEnumNames ? '' : 'PROTECTION_NONE');
+  static const Protection PROTECTION_FIELDS = Protection._(1, _omitEnumNames ? '' : 'PROTECTION_FIELDS');
+  static const Protection PROTECTION_FULL = Protection._(2, _omitEnumNames ? '' : 'PROTECTION_FULL');
+
+  static const $core.List<Protection> values = <Protection> [
+    PROTECTION_NONE,
+    PROTECTION_FIELDS,
+    PROTECTION_FULL,
+  ];
+
+  static final $core.Map<$core.int, Protection> _byValue = $pb.ProtobufEnum.initByValue(values);
+  static Protection? valueOf($core.int value) => _byValue[value];
+
+  const Protection._($core.int v, $core.String n) : super(v, n);
+}
+
+class EncodifyStatus extends $pb.ProtobufEnum {
+  static const EncodifyStatus ENCODIFY_NOT_ENCODED = EncodifyStatus._(0, _omitEnumNames ? '' : 'ENCODIFY_NOT_ENCODED');
+  static const EncodifyStatus ENCODIFY_DECODED = EncodifyStatus._(1, _omitEnumNames ? '' : 'ENCODIFY_DECODED');
+  static const EncodifyStatus ENCODIFY_NEED_PASSWORD = EncodifyStatus._(2, _omitEnumNames ? '' : 'ENCODIFY_NEED_PASSWORD');
+
+  static const $core.List<EncodifyStatus> values = <EncodifyStatus> [
+    ENCODIFY_NOT_ENCODED,
+    ENCODIFY_DECODED,
+    ENCODIFY_NEED_PASSWORD,
+  ];
+
+  static final $core.Map<$core.int, EncodifyStatus> _byValue = $pb.ProtobufEnum.initByValue(values);
+  static EncodifyStatus? valueOf($core.int value) => _byValue[value];
+
+  const EncodifyStatus._($core.int v, $core.String n) : super(v, n);
+}
+
 class LogLevel extends $pb.ProtobufEnum {
   static const LogLevel TRACE = LogLevel._(0, _omitEnumNames ? '' : 'TRACE');
   static const LogLevel DEBUG = LogLevel._(1, _omitEnumNames ? '' : 'DEBUG');
@@ -256,6 +291,48 @@ class FetchUrlError extends $pb.ProtobufEnum {
   static FetchUrlError? valueOf($core.int value) => _byValue[value];
 
   const FetchUrlError._($core.int v, $core.String n) : super(v, n);
+}
+
+class ServiceCategory extends $pb.ProtobufEnum {
+  static const ServiceCategory SERVICE_CATEGORY_AI = ServiceCategory._(0, _omitEnumNames ? '' : 'SERVICE_CATEGORY_AI');
+  static const ServiceCategory SERVICE_CATEGORY_STREAMING = ServiceCategory._(1, _omitEnumNames ? '' : 'SERVICE_CATEGORY_STREAMING');
+  static const ServiceCategory SERVICE_CATEGORY_SOCIAL = ServiceCategory._(2, _omitEnumNames ? '' : 'SERVICE_CATEGORY_SOCIAL');
+  static const ServiceCategory SERVICE_CATEGORY_IP_REPUTATION = ServiceCategory._(3, _omitEnumNames ? '' : 'SERVICE_CATEGORY_IP_REPUTATION');
+
+  static const $core.List<ServiceCategory> values = <ServiceCategory> [
+    SERVICE_CATEGORY_AI,
+    SERVICE_CATEGORY_STREAMING,
+    SERVICE_CATEGORY_SOCIAL,
+    SERVICE_CATEGORY_IP_REPUTATION,
+  ];
+
+  static final $core.Map<$core.int, ServiceCategory> _byValue = $pb.ProtobufEnum.initByValue(values);
+  static ServiceCategory? valueOf($core.int value) => _byValue[value];
+
+  const ServiceCategory._($core.int v, $core.String n) : super(v, n);
+}
+
+class ServiceStatus extends $pb.ProtobufEnum {
+  static const ServiceStatus SERVICE_STATUS_CHECKING = ServiceStatus._(0, _omitEnumNames ? '' : 'SERVICE_STATUS_CHECKING');
+  static const ServiceStatus SERVICE_STATUS_AVAILABLE = ServiceStatus._(1, _omitEnumNames ? '' : 'SERVICE_STATUS_AVAILABLE');
+  static const ServiceStatus SERVICE_STATUS_PARTIAL = ServiceStatus._(2, _omitEnumNames ? '' : 'SERVICE_STATUS_PARTIAL');
+  static const ServiceStatus SERVICE_STATUS_BLOCKED = ServiceStatus._(3, _omitEnumNames ? '' : 'SERVICE_STATUS_BLOCKED');
+  static const ServiceStatus SERVICE_STATUS_UNKNOWN = ServiceStatus._(4, _omitEnumNames ? '' : 'SERVICE_STATUS_UNKNOWN');
+  static const ServiceStatus SERVICE_STATUS_FAILED = ServiceStatus._(5, _omitEnumNames ? '' : 'SERVICE_STATUS_FAILED');
+
+  static const $core.List<ServiceStatus> values = <ServiceStatus> [
+    SERVICE_STATUS_CHECKING,
+    SERVICE_STATUS_AVAILABLE,
+    SERVICE_STATUS_PARTIAL,
+    SERVICE_STATUS_BLOCKED,
+    SERVICE_STATUS_UNKNOWN,
+    SERVICE_STATUS_FAILED,
+  ];
+
+  static final $core.Map<$core.int, ServiceStatus> _byValue = $pb.ProtobufEnum.initByValue(values);
+  static ServiceStatus? valueOf($core.int value) => _byValue[value];
+
+  const ServiceStatus._($core.int v, $core.String n) : super(v, n);
 }
 
 

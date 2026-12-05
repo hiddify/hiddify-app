@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:hiddify/core/preferences/actions_at_closing.dart';
 import 'package:hiddify/core/router/dialog/widgets/action_at_closing_dialog.dart';
 import 'package:hiddify/core/router/dialog/widgets/admin_bg_service_dialogs.dart';
@@ -30,9 +29,11 @@ import 'package:hiddify/features/common/qr_code_scanner_screen.dart';
 import 'package:hiddify/features/crash_report/widget/crash_report_dialog.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
+import 'package:hiddify/features/profile/model/received_subscription.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/profile/overview/remove_inactive_profiles_dialog.dart';
 import 'package:hiddify/features/profile/widget/download_failure_dialog.dart';
+import 'package:hiddify/features/profile/widget/invalid_profile_dialog.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
@@ -40,6 +41,7 @@ import 'package:hiddify/features/proxy/widget/upload_test_dialog.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:protobuf/protobuf.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -49,6 +51,9 @@ part 'dialog_notifier.g.dart';
 class DialogNotifier extends _$DialogNotifier {
   @override
   void build() {}
+
+  /// Shows [child], a dialog of a feature's own, and answers what it pops with.
+  Future<T?> show<T>(Widget child) => _show<T>(child);
 
   Future<T?> _show<T>(Widget child) async {
     final context = rootNavKey.currentContext;
@@ -100,7 +105,7 @@ class DialogNotifier extends _$DialogNotifier {
     required String configHint,
   }) async {
     return await _show<void>(
-      ShareProfileDialog(name: name, loadConfig: loadConfig, title: title, configHint: configHint, configQr: true),
+      ShareProfileDialog(name: name, loadConfig: loadConfig, title: title, configHint: configHint),
     );
   }
 
@@ -110,12 +115,16 @@ class DialogNotifier extends _$DialogNotifier {
   }
 
   /// [link] only for a profile that has one; [loadConfig] builds its configuration JSON.
+  /// [encryptedText] for an encrypted profile: only that is shared.
   Future<void> showShareProfile({
     required String name,
     required Future<String> Function() loadConfig,
     String? link,
+    String? encryptedText,
   }) async {
-    return await _show<void>(ShareProfileDialog(name: name, link: link, loadConfig: loadConfig));
+    return await _show<void>(
+      ShareProfileDialog(name: name, link: link, loadConfig: loadConfig, encryptedText: encryptedText),
+    );
   }
 
   /// [onPick] when the user just picked proxy mode: the dialog then offers not to show again.
@@ -233,9 +242,11 @@ class DialogNotifier extends _$DialogNotifier {
     return await _show<SpeedTestTarget?>(SpeedTestDialog(count: shown, chosen: chosen, limited: false));
   }
 
-  /// Whether the user wants a deep search on [name], whose search for a way through gave up.
-  Future<bool> showDeepSearch({required String name}) async {
-    return await _show<bool?>(DeepSearchDialog(name: name)) ?? false;
+  /// Whether the user wants a deep search on [name], whose search for a way through gave up, or,
+  /// with [region] (the Psiphon country chosen), any country instead.
+  Future<DeepSearchChoice> showDeepSearch({required String name, String? region}) async {
+    return await _show<DeepSearchChoice?>(DeepSearchDialog(name: name, region: region)) ??
+        DeepSearchChoice.notNow;
   }
 
   Future<void> showProxyInfo({required OutboundInfo outboundInfo}) async {
@@ -352,6 +363,15 @@ class DialogNotifier extends _$DialogNotifier {
   /// Why a subscription could not be downloaded, in plain words; [action] is what failed.
   Future<void> showDownloadFailure(ProfileDownloadFailure failure, {String? action}) async {
     return await _show<void>(DownloadFailureDialog(failure: failure, action: action));
+  }
+
+  /// A profile that holds no config the app can read, with what was received in its details.
+  Future<void> showInvalidProfile(
+    ProfileInvalidConfigFailure failure, {
+    required ReceivedSubscription received,
+    String? action,
+  }) async {
+    return await _show<void>(InvalidProfileDialog(failure: failure, received: received, action: action));
   }
 
   /// Mode B: VPN needs elevated admin_bgservice.

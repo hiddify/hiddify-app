@@ -4,6 +4,22 @@
     <string name="quick_toggle">Toggle</string>
     <string name="status_starting">Connecting…</string>
     <string name="status_started">Connected</string>
+    <!-- the kill switch holds all traffic back while the core is down -->
+    <string name="status_blocked">Kill switch: traffic blocked until you connect again</string>
     <string name="mode_vpn">VPN</string>
     <string name="mode_proxy">Proxy</string>
+    <!-- the home screen widget; the app sends its own texts in its language once it runs -->
+    <string name="widget_description">Connection, ping, profile and proxy at a glance</string>
+    <string name="widget_off">Tap to connect</string>
+    <string name="widget_connecting">Connecting…</string>
+    <string name="widget_disconnecting">Disconnecting…</string>
+    <string name="widget_on">Connected</string>
+    <string name="widget_profile">Profile</string>
+    <string name="widget_proxy">Active proxy</string>
+    <string name="widget_connect">Connect</string>
+    <string name="widget_disconnect">Disconnect</string>
+    <string name="widget_timeout">Timeout</string>
+    <string name="widget_insecure">Not secure</string>
+    <string name="widget_add_profile">Add profile</string>
+    <string name="widget_ping">Ping</string>
 </resources>

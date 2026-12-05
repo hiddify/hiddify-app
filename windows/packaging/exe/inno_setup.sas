@@ -36,9 +36,16 @@ UninstallDisplayIcon={app}\{{EXECUTABLE_NAME}}
 ; Sign Tool and sets HIDDIFY_INNO_SIGNTOOL, so the compiler signs Setup.exe *and*
 ; unins000.exe. An unsigned uninstaller dropped into Program Files is one of the
 ; VirusTotal sandbox hits ("Sysmon File Executable Creation" Sigma rule).
+; With SignPath there is no Sign Tool: the compiler writes the unsigned setup engine
+; (Setup.tmp and unins000.exe at install time) to SignedUninstallerDir as
+; uninst-<version>-<hash>.e32 and stops; the workflow has SignPath sign it and the
+; next compile embeds the signed copy. Setup.exe itself is signed by SignPath afterwards.
 #if GetEnv("HIDDIFY_INNO_SIGNTOOL") == "hiddifysign"
 SignTool=hiddifysign
 SignedUninstaller=yes
+#elif GetEnv("HIDDIFY_INNO_SIGNTOOL") == "signpath"
+SignedUninstaller=yes
+SignedUninstallerDir={#GetEnv("HIDDIFY_INNO_UNINST_DIR")}
 #endif
 
 ; Translations Inno Setup 6.7 ships only as "unofficial" (not in compiler:Languages) are
@@ -111,6 +118,13 @@ Root: HKLM; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags
 ; elevation (a compatibility layer, a policy), Windows prompts for it instead of CreateProcess
 ; failing with error 740.
 Filename: "{app}\{{EXECUTABLE_NAME}}"; Description: "{cm:LaunchProgram,{{DISPLAY_NAME}}}"; Flags: {% if PRIVILEGES_REQUIRED == 'admin' %}runascurrentuser{% endif %} shellexec nowait postinstall skipifsilent
+
+[UninstallRun]
+; The kill switch's firewall rule (persistent WFP filters) outlives the app and its service: without
+; them nothing would remove it, and the computer would stay offline. The uninstaller runs elevated,
+; so the command removes it itself when the service does not answer. One of the two launchers exists.
+Filename: "{app}\HiddifyCore.exe"; Parameters: "admin_bgservice killswitch release"; Flags: runhidden waituntilterminated skipifdoesntexist; RunOnceId: "KillSwitchRelease"
+Filename: "{app}\HiddifyCli.exe"; Parameters: "admin_bgservice killswitch release"; Flags: runhidden waituntilterminated skipifdoesntexist; RunOnceId: "KillSwitchReleaseCli"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{userappdata}\Hiddify"

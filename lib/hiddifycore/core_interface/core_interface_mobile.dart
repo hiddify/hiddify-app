@@ -17,8 +17,45 @@ import 'package:hiddify/utils/utils.dart';
 import 'package:rxdart/rxdart.dart';
 
 class CoreInterfaceMobile extends CoreInterface with InfraLogger {
+  // iOS: VPNManager.applyKillSwitch sets includeAllNetworks on the VPN profile. Android keeps a
+  // blocking VPN of its own (bg/KillSwitch.kt), which is no system kill switch.
+  @override
+  bool get killSwitchBySystem => Platform.isIOS;
+
+  @override
+  Future<void> killSwitchChanged({required bool on, required bool allowLan}) async {
+    if (!Platform.isIOS) return;
+    try {
+      await methodChannel.invokeMethod<void>('set_kill_switch', {'on': on, 'allowLan': allowLan});
+    } catch (error) {
+      loggy.warning('kill switch: the VPN profile was not updated: $error');
+    }
+  }
+
   @override
   bool get coreSharesProcess => Platform.isAndroid;
+
+  static final _crashes = StreamController<void>.broadcast();
+
+  /// The core writes down a start or stop that does not end as a crash report (hcore hang.go): one
+  /// that took too long here is when to look for it, so the user is offered to send it at once.
+  @override
+  Stream<void> get coreCrashes => _crashes.stream;
+
+  /// After the core's own limits: a stop leaves a start behind 5 s after asking it to give up, and
+  /// reports a start that runs 15 s.
+  static const _hangCheckAfter = Duration(seconds: 8);
+
+  /// A stop that took this long left a hung start behind (the core gives it 5 s): its report is
+  /// written by then.
+  static const _leftBehindAfter = Duration(seconds: 4);
+
+  /// After the core reports a start that runs 15 s. The platform service says Started as soon as
+  /// it is up, before the core's start ends, so the wait for its status does not tell a hung start.
+  static const _startHangCheckAfter = Duration(seconds: 20);
+  Timer? _startHangCheck;
+
+  void _checkForHang() => _crashes.add(null);
 
   static const channelPrefix = "com.hiddify.app";
   static const methodChannel = MethodChannel("$channelPrefix/method");
@@ -201,6 +238,8 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
       'startBg': true,
       'debug': _debug,
     });
+    _startHangCheck?.cancel();
+    _startHangCheck = Timer(_startHangCheckAfter, _checkForHang);
 
     _isBgClientAvailable = true;
     loggy.info('Waiting for starting core');
@@ -239,20 +278,32 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
     // skipping disconnect left the VPN stuck in Settings.
     // MethodChannel stop already waits until the VPN service reports Stopped
     // (after Mobile.close), so only briefly poll the gRPC port.
-    await stopMethodChannel();
-    if (!await isPortOpen('127.0.0.1', portBack)) {
-      _isBgClientAvailable = false;
-      return true;
-    }
-    if (!await waitUntilPort(portBack, false, null)) {
-      loggy.warning('background port $portBack still open after stop');
-      // Platform stop finished; do not leave Disconnecting forever (#2395).
-      _isBgClientAvailable = false;
-      return true;
-    }
+    // A stop that waits long is held by a start that hung: its report is ready by then.
+    _startHangCheck?.cancel();
+    final began = DateTime.now();
+    final slow = Timer(_hangCheckAfter, _checkForHang);
+    try {
+      await stopMethodChannel();
+      if (!await isPortOpen('127.0.0.1', portBack)) {
+        _isBgClientAvailable = false;
+        return true;
+      }
+      if (!await waitUntilPort(portBack, false, null)) {
+        loggy.warning('background port $portBack still open after stop');
+        _checkForHang();
+        // Platform stop finished; do not leave Disconnecting forever (#2395).
+        _isBgClientAvailable = false;
+        return true;
+      }
 
-    _isBgClientAvailable = false;
-    return true;
+      _isBgClientAvailable = false;
+      return true;
+    } finally {
+      if (slow.isActive) {
+        slow.cancel();
+        if (DateTime.now().difference(began) >= _leftBehindAfter) _checkForHang();
+      }
+    }
   }
 
   Future stopMethodChannel() async {

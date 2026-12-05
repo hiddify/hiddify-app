@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
@@ -26,6 +25,7 @@ import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ActiveProxyFooter extends HookConsumerWidget with InfraLogger {
   const ActiveProxyFooter({super.key});
@@ -37,7 +37,7 @@ class ActiveProxyFooter extends HookConsumerWidget with InfraLogger {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final connectionState = ref.watch(
-      connectionNotifierProvider.select((value) => value.valueOrNull ?? const Disconnected()),
+      connectionNotifierProvider.select((value) => value.value ?? const Disconnected()),
     );
 
     final activeCard = ref.watch(activeProxyCardProvider);
@@ -368,7 +368,14 @@ class _ProxyRow extends ConsumerWidget {
                     color: s.primary,
                   ),
                   const Gap(2),
-                  Text(group, style: theme.textTheme.labelMedium?.copyWith(color: s.primary, letterSpacing: .3)),
+                  // fastest is a goal too: its name is the goal button, so the card can leave it
+                  if (group == lowestGroupTag)
+                    const _StrategyChip(lowest: true)
+                  else
+                    Text(
+                      groupDisplayName(group, t),
+                      style: theme.textTheme.labelMedium?.copyWith(color: s.primary, letterSpacing: .3),
+                    ),
                   Text('  ·  ', style: theme.textTheme.labelMedium?.copyWith(color: s.outline)),
                   Flexible(
                     child: group == balanceGroupTag
@@ -740,25 +747,29 @@ class _RailPainter extends CustomPainter {
       old.next != next || old.track != track || old.dash != dash || old.green != green || old.error != error;
 }
 
-/// Balance's strategy as a small button; its menu switches the strategy.
+/// The auto select goal of the lowest or balance group, as a small button; its menu switches the
+/// goal, and moves the main group between the lowest and balance groups (#2522).
 class _StrategyChip extends ConsumerWidget {
-  const _StrategyChip();
+  const _StrategyChip({this.lowest = false});
+
+  /// On the lowest group, which is always fastest, whatever the balance group would do.
+  final bool lowest;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final theme = Theme.of(context);
     final s = theme.colorScheme;
-    final current = ref.watch(ConfigOptions.balancerStrategy);
+    final current = lowest ? DefaultProxy.lowest : ref.watch(ConfigOptions.defaultProxy).balanceGroupMode;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: AdaptiveMenu(
         items: [
-          for (final strategy in BalancerStrategy.values)
+          for (final mode in DefaultProxy.values)
             AdaptiveMenuItem(
-              title: strategy.present(t),
-              leadingIcon: Icon(strategy == current ? Icons.check_rounded : null, size: 18),
-              onTap: () => ref.read(ConfigOptions.balancerStrategy.notifier).update(strategy),
+              title: mode.present(t),
+              leadingIcon: Icon(mode == current ? Icons.check_rounded : null, size: 18),
+              onTap: () => ref.read(mainOutboundsNotifierProvider.notifier).chooseAutoMode(mode),
             ),
         ],
         builder: (context, toggleVisibility, _) => Material(
@@ -1031,13 +1042,13 @@ class _FinalIpSwapState extends ConsumerState<_FinalIpSwap> {
 //         child: Column(
 //           children: [
 //             _InfoProp(
-//               icon: FluentIcons.arrow_bidirectional_up_down_20_regular,
+//               icon: Icons.swap_vert_rounded,
 //               text: (stats?.downlinkTotal ?? 0).size(),
 //               semanticLabel: t.stats.totalTransferred,
 //             ),
 //             const Gap(8),
 //             _InfoProp(
-//               icon: FluentIcons.arrow_download_20_regular,
+//               icon: Icons.vertical_align_bottom_rounded,
 //               text: (stats?.downlink ?? 0).speed(),
 //               semanticLabel: t.stats.speed,
 //             ),

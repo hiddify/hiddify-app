@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:accessibility_tools/accessibility_tools.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
@@ -27,13 +26,17 @@ import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/connection/widget/connection_wrapper.dart';
 import 'package:hiddify/features/crash_report/notifier/crash_report_notifier.dart';
 import 'package:hiddify/features/crash_report/notifier/trace_session_notifier.dart';
+import 'package:hiddify/features/home_widget/home_widget_sync.dart';
+import 'package:hiddify/features/kill_switch/data/kill_switch_firewall.dart';
 import 'package:hiddify/features/profile/notifier/profiles_update_notifier.dart';
+import 'package:hiddify/features/profile/overview/profiles_update_dialog.dart';
 import 'package:hiddify/features/shortcut/shortcut_wrapper.dart';
 import 'package:hiddify/features/system_tray/notifier/system_tray_notifier.dart';
 import 'package:hiddify/features/window/widget/window_wrapper.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:upgrader/upgrader.dart';
 
 bool _debugAccessibility = false;
@@ -77,6 +80,9 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
     ref.listen(traceSessionProvider, (_, _) {});
     if (PlatformUtils.isAndroid) ref.listen(appBasedRoutingProvider, (_, _) {});
     if (PlatformUtils.isDesktop) ref.listen(systemTrayNotifierProvider, (_, _) {});
+    // a kill switch firewall rule left after a crash goes once the user has turned it off
+    if (PlatformUtils.isDesktop) ref.listen(killSwitchFirewallReconcilerProvider, (_, _) {});
+    if (PlatformUtils.isAndroid || PlatformUtils.isIOS) ref.listen(homeWidgetSyncProvider, (_, _) {});
 
     // a crash in the previous run is offered for sending once the first frame is up
     useEffect(() {
@@ -155,7 +161,7 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
       return null;
     }, [decorate]);
     ref.listen(connectionNotifierProvider, (previous, next) {
-      if (previous?.valueOrNull != next.valueOrNull) wakeAmbientMotion();
+      if (previous?.value != next.value) wakeAmbientMotion();
     });
     return TickerMode(
       enabled: animate,
@@ -177,17 +183,32 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
                   title: Constants.appName,
                   builder: (context, child) {
                     final theme = Theme.of(context);
-                    child = SnackBarHost(
-                      child: upgrader == null
-                          ? child ?? const SizedBox()
-                          : UpgradeAlert(
-                              upgrader: upgrader,
-                              navigatorKey: router.routerDelegate.navigatorKey,
-                              child: child ?? const SizedBox(),
-                            ),
+                    // flutter_markdown_plus and window_manager still read the theme of
+                    // package:flutter/material.dart, which this app no longer provides: without the
+                    // bridge, markdown in the dark theme is drawn with the light theme's colors. No
+                    // legacy widget left reads MaterialLocalizations, so no delegates: the legacy ones
+                    // would warn for the languages Flutter lacks, such as Turkmen. Remove the bridge
+                    // once those packages move to material_ui.
+                    // ignore: deprecated_member_use
+                    final page = MaterialUiCompatibilityBridge(delegates: const [], child: child ?? const SizedBox());
+                    final content = Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        SnackBarHost(
+                          child: upgrader == null
+                              ? page
+                              : UpgradeAlert(
+                                  upgrader: upgrader,
+                                  navigatorKey: router.routerDelegate.navigatorKey,
+                                  child: page,
+                                ),
+                        ),
+                        // a manual "update all" sent to the background, above every page
+                        const ProfilesUpdatePill(),
+                      ],
                     );
                     if (kDebugMode && _debugAccessibility) {
-                      return AccessibilityTools(checkFontOverflows: true, child: child);
+                      return AccessibilityTools(checkFontOverflows: true, child: content);
                     }
                     return AnnotatedRegion<SystemUiOverlayStyle>(
                       // The page draws behind the bars, but with 3-button navigation, and with
@@ -203,7 +224,7 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
                             ? Brightness.light
                             : Brightness.dark,
                       ),
-                      child: child,
+                      child: content,
                     );
                   },
                 );

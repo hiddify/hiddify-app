@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
@@ -6,7 +7,7 @@ import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 part 'proxy_entity.freezed.dart';
 
 @freezed
-class ProxyGroupEntity with _$ProxyGroupEntity {
+abstract class ProxyGroupEntity with _$ProxyGroupEntity {
   const ProxyGroupEntity._();
 
   const factory ProxyGroupEntity({
@@ -20,7 +21,7 @@ class ProxyGroupEntity with _$ProxyGroupEntity {
 }
 
 @freezed
-class ProxyItemEntity with _$ProxyItemEntity {
+abstract class ProxyItemEntity with _$ProxyItemEntity {
   const ProxyItemEntity._();
 
   const factory ProxyItemEntity({
@@ -41,6 +42,19 @@ String _sanitizedTag(String tag) => tag.replaceFirst(RegExp(r"\§[^]*"), "").tri
 // Names the core gives its own groups (hiddify-core v2/config).
 const lowestGroupTag = 'lowest';
 const balanceGroupTag = 'balance';
+
+/// The name the app shows for a group: the core's own groups are tags in the config, shown by
+/// their name in the app's language: lowest as the fastest goal of auto select, balance, which
+/// follows the goal chosen there, as auto. A profile's own group keeps its name.
+String groupDisplayName(String name, TranslationsEn t) => switch (name) {
+  lowestGroupTag => t.pages.settings.autoSelect.lowest,
+  balanceGroupTag => t.pages.settings.autoSelect.balanceGroup,
+  _ => name,
+};
+
+/// The strategies the core names in place of a server for a balancer that spreads connections
+/// over several (hiddify-core proxy_info.go).
+const _spreadingStrategies = {'pool', 'round-robin', 'consistent-hashing', 'sticky-sessions'};
 
 /// Where one step of the connection (the server, or the chain hop) stands.
 enum StepStatus {
@@ -175,6 +189,17 @@ extension OutboundInfoCard on OutboundInfo {
   /// such as the chain hop, are left out.
   String get nameWithDetour =>
       detour.isEmpty || detour.contains('§hide§') ? tagDisplay : '$tagDisplay → ${_sanitizedTag(detour)}';
+
+  /// The name a list shows: [nameWithDetour], and a group of the core's own by its name in the
+  /// app's language ([groupDisplayName]).
+  String displayName(TranslationsEn t) => isGroup ? groupDisplayName(tagDisplay, t) : nameWithDetour;
+
+  /// What a group uses now: the server it chose, or for a balancer that spreads connections,
+  /// which the core says by its strategy ("pool"), several servers, in the app's language.
+  String groupNowDisplay(TranslationsEn t) {
+    final now = groupSelectedTagDisplay.trim();
+    return _spreadingStrategies.contains(now) ? t.pages.settings.autoSelect.spreadNow : now;
+  }
 
   /// An IP looked up in this run. The core sends the last run's IP, marked, until a lookup
   /// replaces it; it may have changed since, so it does not count.

@@ -21,11 +21,11 @@ sealed class CoreStatus with _$CoreStatus {
   const factory CoreStatus.hotReloading() = CoreHotReloading;
 
   factory CoreStatus.fromEvent(dynamic event) {
-    event = event as Map<String, dynamic>?;
-    switch (event?["status"]) {
+    final map = event as Map<String, dynamic>?;
+    switch (map?["status"]) {
       case "Stopped":
-        final alertstr = event?["alert"] as String?;
-        var msgStr = event?["message"] as String?;
+        final alertstr = map?["alert"] as String?;
+        var msgStr = map?["message"] as String?;
         var alert = CoreAlert.values.firstOrNullWhere((e) => alertstr?.toLowerCase() == e.name.toLowerCase());
         if ((alert == null) && (alertstr ?? "") != "") {
           msgStr = ((msgStr ?? "") != "") ? "$alertstr: $msgStr" : alertstr;
@@ -106,6 +106,8 @@ sealed class CoreStatus with _$CoreStatus {
         CoreAlert.alreadyStarted ||
         CoreAlert.startFailed => ConnectionFailure.unexpected("${alert.name} - $message"),
 
+        CoreAlert.serviceLost => ConnectionFailure.serviceLost(message),
+
         _ => null,
       },
 
@@ -123,5 +125,7 @@ enum CoreAlert {
   startService,
   alreadyStarted,
   startFailed,
+  // a VPN that was up ended with the service it ran in (desktop VPN service crashed, hung or restarted)
+  serviceLost,
   unknown,
 }

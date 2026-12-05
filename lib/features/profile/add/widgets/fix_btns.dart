@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -12,6 +9,7 @@ import 'package:hiddify/features/profile/add/widgets/widgets.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The file types a profile can be imported from.
 const profileFileExtensions = ['txt', 'json', 'yaml', 'yml', 'conf', 'ovpn', 'zip'];
@@ -22,12 +20,12 @@ const profileFileExtensions = ['txt', 'json', 'yaml', 'yml', 'conf', 'ovpn', 'zi
 /// a UTI) and drops the ones the system has none for, such as conf and ovpn, which grays out
 /// WireGuard and OpenVPN files. There the picker shows all files; the import reads the
 /// content, not the name.
-Future<FilePickerResult?> pickProfileFile({TargetPlatform? platform}) {
+Future<PlatformFile?> pickProfileFile({TargetPlatform? platform}) {
   final filterByExtension = switch (platform ?? defaultTargetPlatform) {
     TargetPlatform.android || TargetPlatform.iOS => false,
     _ => true,
   };
-  return FilePicker.platform.pickFiles(
+  return FilePicker.pickFile(
     type: filterByExtension ? FileType.custom : FileType.any,
     allowedExtensions: filterByExtension ? profileFileExtensions : null,
   );
@@ -68,17 +66,9 @@ class FixBtns extends ConsumerWidget {
             title: t.common.file,
             icon: Icons.insert_drive_file,
             onTap: () async {
-              final result = await pickProfileFile();
-              if (result == null) return;
-              final picked = result.files.single;
-              var bytes = picked.bytes;
-              if (bytes == null) {
-                final path = picked.path;
-                if (path == null) return;
-                final file = File(path);
-                if (!await file.exists()) return;
-                bytes = await file.readAsBytes();
-              }
+              final picked = await pickProfileFile();
+              if (picked == null) return;
+              final bytes = await picked.readAsBytes();
               final notifier = ref.read(addProfileNotifierProvider.notifier);
               if (picked.extension?.toLowerCase() == 'zip') {
                 notifier.addArchive(bytes, name: picked.name.replaceFirst(RegExp(r'\.zip$', caseSensitive: false), ''));

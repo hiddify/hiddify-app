@@ -162,6 +162,14 @@ final class MacOSVPNController: NSObject, FlutterStreamHandler {
             }
             return
         }
+        // the user turned the kill switch on or off: the saved profile follows at once, so macOS
+        // stops holding the traffic back for a tunnel that is down (a crashed extension that
+        // On-Demand keeps trying to bring back), not only from the next connect
+        if call.method == "setKillSwitch" {
+            let arguments = call.arguments as? [String: Any]
+            setKillSwitch(on: arguments?["on"] as? Bool ?? false, allowLan: arguments?["allowLan"] as? Bool ?? true, result: result)
+            return
+        }
         if busy && call.method == "stop" {
             guard queuedStop == nil else {
                 result(Self.flutterError(vpnError("The VPN is already stopping."))); return
@@ -317,6 +325,7 @@ final class MacOSVPNController: NSObject, FlutterStreamHandler {
                 resources[name] = value.data
             }
             proto.providerConfiguration?["resources"] = resources
+            applyKillSwitch(proto, settingsJSON: arguments["settingsJSON"] as? String)
             manager.protocolConfiguration = proto
             manager.localizedDescription = "Hiddify VPN"
             manager.isEnabled = true
@@ -341,6 +350,32 @@ final class MacOSVPNController: NSObject, FlutterStreamHandler {
                 self.connectionChanged()
             }
         } catch { completion(error) }
+    }
+
+    private func setKillSwitch(on: Bool, allowLan: Bool, result: @escaping FlutterResult) {
+        load { [weak self] error in
+            guard let self = self, error == nil, let manager = self.manager,
+                  let proto = manager.protocolConfiguration as? NETunnelProviderProtocol else { result(nil); return }
+            proto.includeAllNetworks = on
+            proto.excludeLocalNetworks = on && allowLan
+            manager.protocolConfiguration = proto
+            manager.saveToPreferences { error in
+                DispatchQueue.main.async { result(error.map { Self.flutterError($0) }) }
+            }
+        }
+    }
+
+    /// The kill switch, the way Apple provides one to a VPN app, in the Mac App Store build too:
+    /// with includeAllNetworks, macOS sends all traffic into the tunnel and drops it while the
+    /// tunnel is down, until the user disconnects; excludeLocalNetworks lets the local network
+    /// through when the user allows it. No firewall rule and no administrator rights.
+    private func applyKillSwitch(_ proto: NETunnelProviderProtocol, settingsJSON: String?) {
+        let settings = settingsJSON
+            .flatMap { $0.data(using: .utf8) }
+            .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
+        let on = settings["kill-switch"] as? Bool ?? false
+        proto.includeAllNetworks = on
+        proto.excludeLocalNetworks = on && (settings["kill-switch-allow-lan"] as? Bool ?? true)
     }
 
     private func stop(completion: @escaping (Error?) -> Void) {

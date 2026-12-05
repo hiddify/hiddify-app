@@ -176,7 +176,10 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
         if (options.enableTun && pref == UserAdminPreference.unset) {
           final choice = await dialogs.showVpnAdminBgService();
           _vpnChoiceShown = true;
-          if (choice == VpnAdminBgDialogResult.switchToSystemProxy) return _switchToSystemProxy(profile);
+          // the kill switch keeps VPN mode: no system proxy instead
+          if (choice == VpnAdminBgDialogResult.switchToSystemProxy && !ref.read(ConfigOptions.killSwitch)) {
+            return _switchToSystemProxy(profile);
+          }
           if (choice != VpnAdminBgDialogResult.connectWithAdmin) {
             throw const ConnectionFailure.missingPrivilege();
           }

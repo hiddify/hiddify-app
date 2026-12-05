@@ -11,6 +11,7 @@ OutboundGroupList _list({List<OutboundInfo> picks = const [], OutboundInfo? hop}
 );
 
 void main() {
+  group('fixed region', fixedRegionTests);
   final warpGaveUp = OutboundInfo(tag: 'warp', deepSearchAvailable: true, urlTestDelay: 65535);
   final working = OutboundInfo(tag: 'vless', urlTestDelay: 120);
   final failed = OutboundInfo(tag: 'trojan', urlTestDelay: 65535);
@@ -41,5 +42,25 @@ void main() {
       ),
       isNull,
     );
+  });
+}
+
+void fixedRegionTests() {
+  final hop = OutboundInfo(tag: '🔓 Unblocker · Psiphon §hide§', deepSearchAvailable: true);
+  final list = _list(picks: [OutboundInfo(tag: 'vless', urlTestDelay: 65535)], hop: hop);
+
+  test('a fixed Psiphon country of the unblocker hop is offered with the deep search', () {
+    expect(
+      fixedRegionToOffer(hop, list, ChainStatus.unblocker, ChainMode.psiphon, PsiphonRegion.finland),
+      PsiphonRegion.finland,
+    );
+  });
+
+  test('no country is offered with Auto, with WARP, or for another proxy', () {
+    expect(fixedRegionToOffer(hop, list, ChainStatus.unblocker, ChainMode.psiphon, PsiphonRegion.auto), isNull);
+    expect(fixedRegionToOffer(hop, list, ChainStatus.unblocker, ChainMode.warp, PsiphonRegion.finland), isNull);
+    final other = OutboundInfo(tag: 'warp', deepSearchAvailable: true);
+    expect(fixedRegionToOffer(other, list, ChainStatus.unblocker, ChainMode.psiphon, PsiphonRegion.finland), isNull);
+    expect(fixedRegionToOffer(hop, list, ChainStatus.off, ChainMode.psiphon, PsiphonRegion.finland), isNull);
   });
 }

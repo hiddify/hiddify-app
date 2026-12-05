@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension OutboundInfoSecurity on OutboundInfo {
   /// The core says why the proxy's traffic can be read or changed on the way to its server

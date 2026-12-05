@@ -6,6 +6,7 @@
 
 psiphon://auto/
 #psiphon://auto/?region=...&remote_server_list_url=...&remote_server_list_download_filename=...&remote_server_list_signature_public_key=...
+warp://auto#WARP
 warp://A1@188.114.97.170:894#warp_in_warp -> warp://A2@188.114.97.170:894?ifp=40-80&ifps=40-100&ifpd=4-8&ifpm=m4#m4 
 warp://B1@auto#WarpInWarp✅ -> warp://B2@auto?ifpm=m4#LocalIP
 #warp://p1@ip1?ifp=1-3#WarpInWarp✅ -> warp://p2@ip2ifp=1-3#Warp🇮🇷IP

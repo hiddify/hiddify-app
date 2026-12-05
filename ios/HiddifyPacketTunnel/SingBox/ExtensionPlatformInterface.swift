@@ -406,7 +406,8 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
         #if os(tvOS)
             return false
         #else
-            return tunnel.overridePreferences?.includeAllNetworks ?? false
+            // the kill switch sets it on the VPN profile (VPNManager.applyKillSwitch)
+            return tunnel.protocolConfiguration.includeAllNetworks || (tunnel.overridePreferences?.includeAllNetworks ?? false)
         #endif
     }
 

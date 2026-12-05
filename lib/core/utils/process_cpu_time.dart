@@ -21,7 +21,7 @@ Duration _windowsCpuTime() => using((arena) {
   final exit = arena<win32.FILETIME>();
   final kernel = arena<win32.FILETIME>();
   final user = arena<win32.FILETIME>();
-  if (win32.GetProcessTimes(win32.GetCurrentProcess(), creation, exit, kernel, user) == 0) {
+  if (!win32.GetProcessTimes(win32.GetCurrentProcess(), creation, exit, kernel, user).value) {
     throw StateError('GetProcessTimes failed');
   }
   // in units of 100 ns

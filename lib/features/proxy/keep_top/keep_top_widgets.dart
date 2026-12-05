@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
@@ -16,6 +15,7 @@ import 'package:hiddify/gen/fonts.gen.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The proxies as dots: the running ones lit, the paused ones dim, and how many more there are.
 /// The lit ones light up one after the other.
@@ -281,11 +281,15 @@ class KeepTopAction extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
-    final profile = ref.watch(activeProfileProvider).valueOrNull;
+    final profile = ref.watch(activeProfileProvider).value;
     if (profile == null) return const SizedBox.shrink();
-    final total = ref.watch(profileProxyCountProvider(profile.id)).valueOrNull ?? 0;
+    final total = ref.watch(profileProxyCountProvider(profile.id)).value ?? 0;
     final keepTop = profile.keepTop;
-    final keeping = profile.keepTags.isNotEmpty || keepTop == keepTopAnswering || (keepTop > 0 && total > keepTop);
+    final keeping =
+        profile.keepTags.isNotEmpty ||
+        profile.keepsKinds ||
+        keepTop == keepTopAnswering ||
+        (keepTop > 0 && total > keepTop);
     if (!keeping && !profile.offersKeepTop(total)) return const SizedBox.shrink();
     return IconButton(
       tooltip: t.dialogs.keepTop.howMany,
@@ -360,6 +364,9 @@ class KeepTopFooter extends HookConsumerWidget {
     final busy = useState(false);
     final countMenu = useMemoized(MenuController.new);
     final regionMenu = useMemoized(MenuController.new);
+    final kindMenu = useMemoized(MenuController.new);
+    // the protocols and transports ticked in the open menu: applied when it closes
+    final tickedKinds = useState<({Set<String> protocols, Set<String> transports})?>(null);
     // the profile's countries, read when their menu opens
     final available = useState(const <(String, int)>[]);
     // the countries ticked in the open menu: applied when it closes
@@ -372,16 +379,21 @@ class KeepTopFooter extends HookConsumerWidget {
       final timer = Timer(_retestWait, () => retest.value = const {});
       return timer.cancel;
     }, [retest.value]);
-    final profile = ref.watch(activeProfileProvider).valueOrNull;
+    final profile = ref.watch(activeProfileProvider).value;
     if (profile == null) return const SizedBox.shrink();
-    final total = ref.watch(profileProxyCountProvider(profile.id)).valueOrNull ?? 0;
-    final keepTop = profile.keepTop;
+    final all = ref.watch(profileProxyListProvider(profile.id)).value ?? const <ProfileProxy>[];
+    final protocols = profile.keepTopProtocols;
+    final transports = profile.keepTopTransports;
     // the proxies the user chose run, and only them; the core runs them all when none is left
-    final chosen = profile.keepTags.isNotEmpty && listed < total;
+    final chosen = profile.keepTags.isNotEmpty && listed < all.length;
+    // of the protocols and transports kept, only those are the profile's to run: the core drops
+    // the others from the config (none of them left, it keeps them all)
+    final total = chosen ? all.length : countOfKinds(all, protocols, transports);
+    final keepTop = profile.keepTop;
     final regions = profile.userOverride?.keepTopCountries ?? const <String>[];
     // every one that answers, of the regions when there are: the count is known after the test
     final answering = keepTop == keepTopAnswering || (keepTop <= 0 && regions.isNotEmpty);
-    final keeping = chosen || answering || (keepTop > 0 && total > keepTop);
+    final keeping = chosen || answering || profile.keepsKinds || (keepTop > 0 && total > keepTop);
     if (!keeping && !profile.offersKeepTop(total)) return const SizedBox.shrink();
 
     Future<void> apply(Future<void> Function(KeepTopNotifier notifier) change) async {
@@ -400,6 +412,16 @@ class KeepTopFooter extends HookConsumerWidget {
         await apply((notifier) => notifier.set(profile, keepTop, countries: value.toList()));
       }
       if (context.mounted) ticked.value = null;
+    }
+
+    Future<void> setKinds(({Set<String> protocols, Set<String> transports}) value) async {
+      if (!setEquals(value.protocols, protocols.toSet()) || !setEquals(value.transports, transports.toSet())) {
+        await apply(
+          (notifier) =>
+              notifier.setKinds(profile, protocols: value.protocols.toList(), transports: value.transports.toList()),
+        );
+      }
+      if (context.mounted) tickedKinds.value = null;
     }
 
     // the core goes through them a few at a time, and says while it does
@@ -493,6 +515,9 @@ class KeepTopFooter extends HookConsumerWidget {
       }
     }
 
+    final kinds = kindsOf(all);
+    final shownKinds = tickedKinds.value ?? (protocols: protocols.toSet(), transports: transports.toSet());
+
     // each fact on a chip of its own: which ones run, and where they are
     final facts = [
       mode,
@@ -521,6 +546,28 @@ class KeepTopFooter extends HookConsumerWidget {
                     menu.open();
                   }
                 : null,
+          ),
+        ),
+      // of which protocols and transports: a tap opens them; the ticked ones apply when it closes
+      if (!chosen && (kinds.protocols.length > 1 || kinds.transports.length > 1 || profile.keepsKinds))
+        _KindPill(
+          controller: kindMenu,
+          kinds: kinds,
+          chosen: shownKinds,
+          onChanged: (value) {
+            tickedKinds.value = value;
+            // "any protocol" closes the menu before it says so
+            if (!kindMenu.isOpen) setKinds(value);
+          },
+          onClose: () {
+            if (tickedKinds.value case final value?) setKinds(value);
+          },
+          builder: (context, menu) => _Fact(
+            icon: Icons.lan_outlined,
+            label: shownKinds.protocols.isEmpty && shownKinds.transports.isEmpty
+                ? t.dialogs.keepTop.kind
+                : [...shownKinds.protocols.map(protocolName), ...shownKinds.transports.map(transportName)].join(' · '),
+            onTap: enabled ? () => menu.isOpen ? menu.close() : menu.open() : null,
           ),
         ),
     ];
@@ -1304,6 +1351,89 @@ class _QuickTestSwitch extends HookConsumerWidget {
 /// or code. With the field empty, the chosen and the profile's own countries are listed, with how
 /// many proxies each has; any other can be found by typing, as the profile's are not all known
 /// before the proxies are tested.
+/// The protocols and transports of the profile's proxies, to tick the ones that run: [kinds]
+/// with how many proxies each has, and [chosen] ticked; none ticked is any.
+class _KindPill extends ConsumerWidget {
+  const _KindPill({
+    required this.kinds,
+    required this.chosen,
+    required this.onChanged,
+    required this.controller,
+    required this.onClose,
+    required this.builder,
+  });
+
+  final ProxyKinds kinds;
+  final ({Set<String> protocols, Set<String> transports}) chosen;
+  final ValueChanged<({Set<String> protocols, Set<String> transports})> onChanged;
+  final MenuController controller;
+  final VoidCallback onClose;
+  final Widget Function(BuildContext context, MenuController menu) builder;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final theme = Theme.of(context);
+    final s = theme.colorScheme;
+    final none = chosen.protocols.isEmpty && chosen.transports.isEmpty;
+    Set<String> flip(Set<String> set, String value, bool? checked) =>
+        checked ?? false ? {...set, value} : ({...set}..remove(value));
+    Widget count(int n) => Text(
+      '$n',
+      style: TextStyle(color: s.onSurfaceVariant, fontFeatures: const [FontFeature.tabularFigures()]),
+    );
+    Widget heading(String label) => Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 4),
+      child: Text(label, style: theme.textTheme.labelMedium?.copyWith(color: s.primary)),
+    );
+    // a value the profile no longer has, still ticked, stays listed so it can be unticked
+    List<(String, int)> listed(List<(String, int)> available, Set<String> ticked) => [
+      ...available,
+      for (final value in ticked)
+        if (!available.any((e) => e.$1 == value)) (value, 0),
+    ];
+
+    return MenuAnchor(
+      controller: controller,
+      onClose: onClose,
+      alignmentOffset: const Offset(0, 4),
+      style: const MenuStyle(maximumSize: WidgetStatePropertyAll(Size(300, 420))),
+      menuChildren: [
+        MenuItemButton(
+          leadingIcon: Icon(Icons.lan_outlined, size: 20, color: none ? s.primary : null),
+          onPressed: () => onChanged((protocols: const {}, transports: const {})),
+          child: Text(t.dialogs.keepTop.anyKind),
+        ),
+        const Divider(height: 1),
+        heading(t.dialogs.keepTop.protocols),
+        for (final (protocol, n) in listed(kinds.protocols, chosen.protocols))
+          CheckboxMenuButton(
+            value: chosen.protocols.contains(protocol),
+            closeOnActivate: false,
+            onChanged: (checked) =>
+                onChanged((protocols: flip(chosen.protocols, protocol, checked), transports: chosen.transports)),
+            trailingIcon: count(n),
+            child: Text(protocolName(protocol)),
+          ),
+        if (kinds.transports.isNotEmpty || chosen.transports.isNotEmpty) ...[
+          const Divider(height: 1),
+          heading(t.dialogs.keepTop.transports),
+          for (final (transport, n) in listed(kinds.transports, chosen.transports))
+            CheckboxMenuButton(
+              value: chosen.transports.contains(transport),
+              closeOnActivate: false,
+              onChanged: (checked) =>
+                  onChanged((protocols: chosen.protocols, transports: flip(chosen.transports, transport, checked))),
+              trailingIcon: count(n),
+              child: Text(transportName(transport)),
+            ),
+        ],
+      ],
+      builder: (context, controller, _) => builder(context, controller),
+    );
+  }
+}
+
 class _CountryPill extends HookConsumerWidget {
   const _CountryPill({
     required this.available,

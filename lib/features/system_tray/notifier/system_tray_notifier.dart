@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
@@ -12,6 +12,8 @@ import 'package:hiddify/features/window/notifier/window_notifier.dart';
 import 'package:hiddify/gen/assets.gen.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/utils.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
@@ -46,10 +48,10 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     // Watch AsyncValues directly (not .future): after disconnect the proxy
     // provider used to error while still holding a previous delay, and awaiting
     // .future could leave the tray on the old green/error mark.
-    final connection = ref.watch(connectionNotifierProvider).valueOrNull ?? const ConnectionStatus.disconnected();
+    final connection = ref.watch(connectionNotifierProvider).value ?? const ConnectionStatus.disconnected();
     // the ping alone, which the tooltip shows: the rest of the active proxy is not the tray's
     final urlTestDelay = connection is Connected
-        ? ref.watch(activeProxyNotifierProvider.select((proxy) => proxy.valueOrNull?.urlTestDelay ?? 0))
+        ? ref.watch(activeProxyNotifierProvider.select((proxy) => proxy.value?.urlTestDelay ?? 0))
         : 0;
     // Dock/taskbar/tray mark: none when disconnected, error while the core waits for a ping,
     // green once the core reports connected.
@@ -208,11 +210,21 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     if (menuItem.key == 'dashboard') {
       await ref.read(windowNotifierProvider.notifier).show();
     } else if (menuItem.key == 'connection') {
+      // with the kill switch on, only holding the home button stops the connection
+      final status = ref.read(connectionNotifierProvider).value;
+      if (ref.read(ConfigOptions.killSwitchHoldToStop) && status != null && status is! Disconnected) {
+        await ref.read(windowNotifierProvider.notifier).show();
+        final t = await ref.read(translationsProvider.future);
+        ref.read(inAppNotificationControllerProvider).showInfoToast(t.pages.killSwitch.stopHint);
+        return;
+      }
       await ref.read(connectionNotifierProvider.notifier).toggleConnection();
     } else if (menuItem.key == 'quit') {
       await ref.read(windowNotifierProvider.notifier).exit();
     } else {
       final newMode = ServiceMode.values.byName(menuItem.key!);
+      // the kill switch keeps VPN mode
+      if (ref.read(ConfigOptions.killSwitch) && newMode != ServiceMode.tun && newMode != ServiceMode.router) return;
       loggy.debug("switching service mode: [$newMode]");
       await ref.read(ConfigOptions.serviceMode.notifier).update(newMode);
     }

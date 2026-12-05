@@ -30,6 +30,7 @@ class VPNService : VpnService(), PlatformInterfaceWrapper {
     override fun onCreate() {
         Application.initialize(this)
         super.onCreate()
+        service.onCreate()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -65,6 +66,37 @@ class VPNService : VpnService(), PlatformInterfaceWrapper {
     override fun autoDetectInterfaceControl(fd: Int) {
         protect(fd)
     }
+
+    /** The kill switch's blocking TUN, while it is up (KillSwitch.block). */
+    @Volatile
+    private var blockFd: ParcelFileDescriptor? = null
+
+    /** Puts the blocking TUN up, in place of any other; false when Android refuses it. */
+    fun blockAll(): Boolean {
+        if (prepare(this) != null) return false
+        val pfd = try {
+            KillSwitch.block(this, Settings.killSwitchAllowLan)
+        } catch (e: Exception) {
+            Log.e(TAG, "kill switch: cannot block", e)
+            null
+        } ?: return false
+        val old = blockFd
+        blockFd = pfd
+        old?.close()
+        Log.i(TAG, "kill switch: traffic blocked")
+        return true
+    }
+
+    /** Takes the blocking TUN down; the TUN that replaced it, if any, stays. */
+    fun releaseBlock() {
+        blockFd?.let {
+            blockFd = null
+            it.close()
+            Log.i(TAG, "kill switch: block released")
+        }
+    }
+
+    val blocking: Boolean get() = blockFd != null
 
     var systemProxyAvailable = false
     var systemProxyEnabled = false
@@ -227,6 +259,8 @@ class VPNService : VpnService(), PlatformInterfaceWrapper {
         }
 
         val pfd = builder.establish() ?: error("android: the application is not prepared or is revoked")
+        // the core's TUN has replaced the kill switch's: nothing was let out in between
+        releaseBlock()
         service.fileDescriptor = pfd
         return pfd.fd
     }

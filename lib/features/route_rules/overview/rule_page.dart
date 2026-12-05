@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +15,7 @@ import 'package:hiddify/features/route_rules/widget/setting_text.dart';
 import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:protobuf/protobuf.dart';
 import 'package:recase/recase.dart';
 
@@ -29,7 +29,7 @@ class RulePage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
-    final isRuleEdited = ref.watch(IsRuleEditedProvider(ruleListOrder));
+    final isRuleEdited = ref.watch(isRuleEditedProvider(ruleListOrder));
     // a built-in rule is shown as it is: its content comes from the app, so nothing here can be changed
     final readOnly = BuiltinRule.of(ref.watch(ruleNotifierProvider(ruleListOrder))) != null;
     // a tap on a read-only rule shakes a red "cannot be changed" notice in under the bar

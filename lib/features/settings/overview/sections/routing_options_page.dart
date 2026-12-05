@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:circle_flags/circle_flags.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -15,12 +13,14 @@ import 'package:hiddify/features/app_based_routing/model/pkg_flag.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_based_routing_notifier.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_notifier.dart';
 import 'package:hiddify/features/app_based_routing/overview/auto_selection_notifier.dart';
+import 'package:hiddify/features/proxy/active/ip_widget.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/route_rules/widget/rule_tile.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RoutingOptionsPage extends HookConsumerWidget {
   const RoutingOptionsPage({super.key, required this.routeRule});
@@ -76,7 +76,7 @@ class RoutingOptionsPage extends HookConsumerWidget {
             const _PinnedOptions(),
           ],
         ),
-        onReorder: ref.read(rulesNotifierProvider.notifier).reorder,
+        onReorderItem: ref.read(rulesNotifierProvider.notifier).reorder,
         itemBuilder: (context, index) => RuleTile(key: Key('$index'), index: index, rule: rules[index]),
         itemCount: rules.length,
       ),
@@ -170,9 +170,8 @@ class _RegionFlag extends StatelessWidget {
         child: Icon(Icons.public_rounded, size: size * 2 / 3, color: colorScheme.onSurfaceVariant),
       );
     }
-    return CircleFlag(
-      // the lion and sun, as for the IP's country
-      region == Region.ir ? 'ir-shir' : region.name,
+    return countryFlag(
+      region.name,
       size: size,
       shape: RoundedRectangleBorder(borderRadius: borderRadius),
     );
@@ -278,7 +277,7 @@ class _AppListRow extends ConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     final theme = Theme.of(context);
     final appBasedRouting = t.pages.settings.routing.appBasedRouting;
-    final flags = ref.watch(AppListProvider(mode)).valueOrNull;
+    final flags = ref.watch(appListProvider(mode)).value;
     // the text sits close to the logos and is smaller than a list title; the row is 48 dp, like auto selection
     ListTile row({required Widget leading, required Widget title}) => ListTile(
       minTileHeight: 48,
@@ -498,26 +497,17 @@ class _PinnedOptions extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _MenuOption(
-          title: routing.balancerStrategy.title,
-          selected: ref.watch(ConfigOptions.balancerStrategy),
-          choices: BalancerStrategy.values,
-          present: (value) => value.present(t),
-          onSelected: ref.read(ConfigOptions.balancerStrategy.notifier).update,
-          describe: (value) => value.describe(t),
-        ),
-        divider,
-        _MenuOption(
-          title: routing.defaultProxy.title,
-          selected: ref.watch(ConfigOptions.defaultProxy),
-          choices: DefaultProxy.values,
-          present: (value) => value.present(t),
-          onSelected: ref.read(ConfigOptions.defaultProxy.notifier).update,
-          describe: (value) => value.describe(t),
+        // the goal and the test interval are on their own page (#2522)
+        ListTile(
+          title: Text(t.pages.settings.autoSelect.title),
+          subtitle: Text(ref.watch(ConfigOptions.defaultProxy).present(t)),
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => context.goNamed('autoSelect'),
         ),
         divider,
         SwitchListTile.adaptive(
           title: Text(routing.resolveDestination),
+          subtitle: Text(routing.resolveDestinationHint),
           value: ref.watch(ConfigOptions.resolveDestination),
           onChanged: ref.read(ConfigOptions.resolveDestination.notifier).update,
         ),
@@ -550,6 +540,17 @@ class _PinnedOptions extends ConsumerWidget {
             );
             return turnOn ?? false;
           },
+        ),
+        divider,
+        _MenuOption(
+          title: routing.blockQuic,
+          helpTitle: routing.blockQuic,
+          help: routing.blockQuicHelp,
+          selected: ref.watch(ConfigOptions.blockQuic),
+          choices: BlockQuicMode.values,
+          present: (value) => value.present(t),
+          onSelected: ref.read(ConfigOptions.blockQuic.notifier).update,
+          describe: (value) => value.describe(t),
         ),
         const Divider(height: 3, thickness: 3),
       ],

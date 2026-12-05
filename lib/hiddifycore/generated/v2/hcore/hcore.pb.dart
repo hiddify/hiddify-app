@@ -14,7 +14,7 @@ import 'dart:core' as $core;
 import 'package:fixnum/fixnum.dart' as $fixnum;
 import 'package:protobuf/protobuf.dart' as $pb;
 
-import '../../google/protobuf/timestamp.pb.dart' as $0;
+import '../../google/protobuf/timestamp.pb.dart' as $2;
 import '../hcommon/common.pbenum.dart' as $1;
 import 'hcore.pbenum.dart';
 
@@ -639,7 +639,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
   factory OutboundInfo({
     $core.String? tag,
     $core.String? type,
-    $0.Timestamp? urlTestTime,
+    $2.Timestamp? urlTestTime,
     $core.int? urlTestDelay,
     IpInfo? ipinfo,
     $core.bool? isSelected,
@@ -666,6 +666,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
     $core.bool? resting,
     $core.String? insecureReason,
     $core.bool? deepSearchAvailable,
+    $core.Iterable<ServerUpgrade>? needsUpgrade,
   }) {
     final $result = create();
     if (tag != null) {
@@ -755,6 +756,9 @@ class OutboundInfo extends $pb.GeneratedMessage {
     if (deepSearchAvailable != null) {
       $result.deepSearchAvailable = deepSearchAvailable;
     }
+    if (needsUpgrade != null) {
+      $result.needsUpgrade.addAll(needsUpgrade);
+    }
     return $result;
   }
   OutboundInfo._() : super();
@@ -764,7 +768,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'OutboundInfo', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'tag')
     ..aOS(2, _omitFieldNames ? '' : 'type')
-    ..aOM<$0.Timestamp>(3, _omitFieldNames ? '' : 'urlTestTime', subBuilder: $0.Timestamp.create)
+    ..aOM<$2.Timestamp>(3, _omitFieldNames ? '' : 'urlTestTime', subBuilder: $2.Timestamp.create)
     ..a<$core.int>(4, _omitFieldNames ? '' : 'urlTestDelay', $pb.PbFieldType.O3)
     ..aOM<IpInfo>(5, _omitFieldNames ? '' : 'ipinfo', subBuilder: IpInfo.create)
     ..aOB(6, _omitFieldNames ? '' : 'isSelected')
@@ -791,6 +795,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
     ..aOB(27, _omitFieldNames ? '' : 'resting')
     ..aOS(28, _omitFieldNames ? '' : 'insecureReason')
     ..aOB(29, _omitFieldNames ? '' : 'deepSearchAvailable')
+    ..pc<ServerUpgrade>(30, _omitFieldNames ? '' : 'needsUpgrade', $pb.PbFieldType.PM, subBuilder: ServerUpgrade.create)
     ..hasRequiredFields = false
   ;
 
@@ -834,15 +839,15 @@ class OutboundInfo extends $pb.GeneratedMessage {
   void clearType() => clearField(2);
 
   @$pb.TagNumber(3)
-  $0.Timestamp get urlTestTime => $_getN(2);
+  $2.Timestamp get urlTestTime => $_getN(2);
   @$pb.TagNumber(3)
-  set urlTestTime($0.Timestamp v) { setField(3, v); }
+  set urlTestTime($2.Timestamp v) { setField(3, v); }
   @$pb.TagNumber(3)
   $core.bool hasUrlTestTime() => $_has(2);
   @$pb.TagNumber(3)
   void clearUrlTestTime() => clearField(3);
   @$pb.TagNumber(3)
-  $0.Timestamp ensureUrlTestTime() => $_ensure(2);
+  $2.Timestamp ensureUrlTestTime() => $_ensure(2);
 
   @$pb.TagNumber(4)
   $core.int get urlTestDelay => $_getIZ(3);
@@ -1079,6 +1084,94 @@ class OutboundInfo extends $pb.GeneratedMessage {
   $core.bool hasDeepSearchAvailable() => $_has(28);
   @$pb.TagNumber(29)
   void clearDeepSearchAvailable() => clearField(29);
+
+  @$pb.TagNumber(30)
+  $core.List<ServerUpgrade> get needsUpgrade => $_getList(29);
+}
+
+/// ServerUpgrade is a compatibility path (hiddify-sing-box hiddify/sunset) that a proxy takes because
+/// its server has not caught up with a client update. The app warns the user from warn_from, and the
+/// path is off from remove_at: the server stops working unless it is upgraded.
+class ServerUpgrade extends $pb.GeneratedMessage {
+  factory ServerUpgrade({
+    $core.String? id,
+    $2.Timestamp? warnFrom,
+    $2.Timestamp? removeAt,
+  }) {
+    final $result = create();
+    if (id != null) {
+      $result.id = id;
+    }
+    if (warnFrom != null) {
+      $result.warnFrom = warnFrom;
+    }
+    if (removeAt != null) {
+      $result.removeAt = removeAt;
+    }
+    return $result;
+  }
+  ServerUpgrade._() : super();
+  factory ServerUpgrade.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ServerUpgrade.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ServerUpgrade', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aOM<$2.Timestamp>(2, _omitFieldNames ? '' : 'warnFrom', subBuilder: $2.Timestamp.create)
+    ..aOM<$2.Timestamp>(3, _omitFieldNames ? '' : 'removeAt', subBuilder: $2.Timestamp.create)
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ServerUpgrade clone() => ServerUpgrade()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ServerUpgrade copyWith(void Function(ServerUpgrade) updates) => super.copyWith((message) => updates(message as ServerUpgrade)) as ServerUpgrade;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ServerUpgrade create() => ServerUpgrade._();
+  ServerUpgrade createEmptyInstance() => create();
+  static $pb.PbList<ServerUpgrade> createRepeated() => $pb.PbList<ServerUpgrade>();
+  @$core.pragma('dart2js:noInline')
+  static ServerUpgrade getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ServerUpgrade>(create);
+  static ServerUpgrade? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String v) { $_setString(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => clearField(1);
+
+  @$pb.TagNumber(2)
+  $2.Timestamp get warnFrom => $_getN(1);
+  @$pb.TagNumber(2)
+  set warnFrom($2.Timestamp v) { setField(2, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasWarnFrom() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearWarnFrom() => clearField(2);
+  @$pb.TagNumber(2)
+  $2.Timestamp ensureWarnFrom() => $_ensure(1);
+
+  @$pb.TagNumber(3)
+  $2.Timestamp get removeAt => $_getN(2);
+  @$pb.TagNumber(3)
+  set removeAt($2.Timestamp v) { setField(3, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasRemoveAt() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearRemoveAt() => clearField(3);
+  @$pb.TagNumber(3)
+  $2.Timestamp ensureRemoveAt() => $_ensure(2);
 }
 
 class IpInfo extends $pb.GeneratedMessage {
@@ -1767,6 +1860,9 @@ class ParseRequest extends $pb.GeneratedMessage {
     $core.String? configPath,
     $core.String? tempPath,
     $core.bool? debug,
+    $core.String? hwid,
+    $core.String? password,
+    $core.bool? unlock,
   }) {
     final $result = create();
     if (content != null) {
@@ -1781,6 +1877,15 @@ class ParseRequest extends $pb.GeneratedMessage {
     if (debug != null) {
       $result.debug = debug;
     }
+    if (hwid != null) {
+      $result.hwid = hwid;
+    }
+    if (password != null) {
+      $result.password = password;
+    }
+    if (unlock != null) {
+      $result.unlock = unlock;
+    }
     return $result;
   }
   ParseRequest._() : super();
@@ -1792,6 +1897,9 @@ class ParseRequest extends $pb.GeneratedMessage {
     ..aOS(2, _omitFieldNames ? '' : 'configPath')
     ..aOS(3, _omitFieldNames ? '' : 'tempPath')
     ..aOB(4, _omitFieldNames ? '' : 'debug')
+    ..aOS(5, _omitFieldNames ? '' : 'hwid')
+    ..aOS(6, _omitFieldNames ? '' : 'password')
+    ..aOB(7, _omitFieldNames ? '' : 'unlock')
     ..hasRequiredFields = false
   ;
 
@@ -1851,6 +1959,37 @@ class ParseRequest extends $pb.GeneratedMessage {
   $core.bool hasDebug() => $_has(3);
   @$pb.TagNumber(4)
   void clearDebug() => clearField(4);
+
+  /// This device's HWID: an encodify text locked for this device opens with it.
+  @$pb.TagNumber(5)
+  $core.String get hwid => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set hwid($core.String v) { $_setString(4, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasHwid() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearHwid() => clearField(5);
+
+  /// A password for an encodify text locked with one; with unlock, the decryption password of an
+  /// encrypted config.
+  @$pb.TagNumber(6)
+  $core.String get password => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set password($core.String v) { $_setString(5, v); }
+  @$pb.TagNumber(6)
+  $core.bool hasPassword() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearPassword() => clearField(6);
+
+  /// Turn an encrypted config into a plain one: it opens only with its decryption password.
+  @$pb.TagNumber(7)
+  $core.bool get unlock => $_getBF(6);
+  @$pb.TagNumber(7)
+  set unlock($core.bool v) { $_setBool(6, v); }
+  @$pb.TagNumber(7)
+  $core.bool hasUnlock() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearUnlock() => clearField(7);
 }
 
 class ParseResponse extends $pb.GeneratedMessage {
@@ -1858,6 +1997,9 @@ class ParseResponse extends $pb.GeneratedMessage {
     $1.ResponseCode? responseCode,
     $core.String? content,
     $core.String? message,
+    Protection? protection,
+    $core.bool? hasPassword,
+    $core.bool? needPassword,
   }) {
     final $result = create();
     if (responseCode != null) {
@@ -1869,6 +2011,15 @@ class ParseResponse extends $pb.GeneratedMessage {
     if (message != null) {
       $result.message = message;
     }
+    if (protection != null) {
+      $result.protection = protection;
+    }
+    if (hasPassword != null) {
+      $result.hasPassword = hasPassword;
+    }
+    if (needPassword != null) {
+      $result.needPassword = needPassword;
+    }
     return $result;
   }
   ParseResponse._() : super();
@@ -1879,6 +2030,9 @@ class ParseResponse extends $pb.GeneratedMessage {
     ..e<$1.ResponseCode>(1, _omitFieldNames ? '' : 'responseCode', $pb.PbFieldType.OE, defaultOrMaker: $1.ResponseCode.OK, valueOf: $1.ResponseCode.valueOf, enumValues: $1.ResponseCode.values)
     ..aOS(2, _omitFieldNames ? '' : 'content')
     ..aOS(3, _omitFieldNames ? '' : 'message')
+    ..e<Protection>(4, _omitFieldNames ? '' : 'protection', $pb.PbFieldType.OE, defaultOrMaker: Protection.PROTECTION_NONE, valueOf: Protection.valueOf, enumValues: Protection.values)
+    ..aOB(5, _omitFieldNames ? '' : 'hasPassword')
+    ..aOB(6, _omitFieldNames ? '' : 'needPassword')
     ..hasRequiredFields = false
   ;
 
@@ -1912,6 +2066,7 @@ class ParseResponse extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearResponseCode() => clearField(1);
 
+  /// the stored config; empty for PROTECTION_FULL
   @$pb.TagNumber(2)
   $core.String get content => $_getSZ(1);
   @$pb.TagNumber(2)
@@ -1929,6 +2084,706 @@ class ParseResponse extends $pb.GeneratedMessage {
   $core.bool hasMessage() => $_has(2);
   @$pb.TagNumber(3)
   void clearMessage() => clearField(3);
+
+  @$pb.TagNumber(4)
+  Protection get protection => $_getN(3);
+  @$pb.TagNumber(4)
+  set protection(Protection v) { setField(4, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasProtection() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearProtection() => clearField(4);
+
+  /// the config has a decryption password, so it can be unlocked
+  @$pb.TagNumber(5)
+  $core.bool get hasPassword => $_getBF(4);
+  @$pb.TagNumber(5)
+  set hasPassword($core.bool v) { $_setBool(4, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasHasPassword() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearHasPassword() => clearField(5);
+
+  /// the content is locked (an encodify password, or a wrong decryption password for unlock)
+  @$pb.TagNumber(6)
+  $core.bool get needPassword => $_getBF(5);
+  @$pb.TagNumber(6)
+  set needPassword($core.bool v) { $_setBool(5, v); }
+  @$pb.TagNumber(6)
+  $core.bool hasNeedPassword() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearNeedPassword() => clearField(6);
+}
+
+class EncodifyEncodeRequest extends $pb.GeneratedMessage {
+  factory EncodifyEncodeRequest({
+    $core.List<$core.int>? content,
+    $core.String? method,
+    $core.String? lang,
+    $core.String? secret,
+    $core.String? carrier,
+  }) {
+    final $result = create();
+    if (content != null) {
+      $result.content = content;
+    }
+    if (method != null) {
+      $result.method = method;
+    }
+    if (lang != null) {
+      $result.lang = lang;
+    }
+    if (secret != null) {
+      $result.secret = secret;
+    }
+    if (carrier != null) {
+      $result.carrier = carrier;
+    }
+    return $result;
+  }
+  EncodifyEncodeRequest._() : super();
+  factory EncodifyEncodeRequest.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory EncodifyEncodeRequest.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'EncodifyEncodeRequest', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..a<$core.List<$core.int>>(1, _omitFieldNames ? '' : 'content', $pb.PbFieldType.OY)
+    ..aOS(2, _omitFieldNames ? '' : 'method')
+    ..aOS(3, _omitFieldNames ? '' : 'lang')
+    ..aOS(4, _omitFieldNames ? '' : 'secret')
+    ..aOS(5, _omitFieldNames ? '' : 'carrier')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  EncodifyEncodeRequest clone() => EncodifyEncodeRequest()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  EncodifyEncodeRequest copyWith(void Function(EncodifyEncodeRequest) updates) => super.copyWith((message) => updates(message as EncodifyEncodeRequest)) as EncodifyEncodeRequest;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static EncodifyEncodeRequest create() => EncodifyEncodeRequest._();
+  EncodifyEncodeRequest createEmptyInstance() => create();
+  static $pb.PbList<EncodifyEncodeRequest> createRepeated() => $pb.PbList<EncodifyEncodeRequest>();
+  @$core.pragma('dart2js:noInline')
+  static EncodifyEncodeRequest getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<EncodifyEncodeRequest>(create);
+  static EncodifyEncodeRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.List<$core.int> get content => $_getN(0);
+  @$pb.TagNumber(1)
+  set content($core.List<$core.int> v) { $_setBytes(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasContent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearContent() => clearField(1);
+
+  /// letters, mini, compact, sentence, stealth or zwc; empty = letters
+  @$pb.TagNumber(2)
+  $core.String get method => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set method($core.String v) { $_setString(1, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasMethod() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMethod() => clearField(2);
+
+  /// fa or en; empty = fa
+  @$pb.TagNumber(3)
+  $core.String get lang => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set lang($core.String v) { $_setString(2, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasLang() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearLang() => clearField(3);
+
+  /// a light password, or the recipient's HWID; empty = no lock
+  @$pb.TagNumber(4)
+  $core.String get secret => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set secret($core.String v) { $_setString(3, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasSecret() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearSecret() => clearField(4);
+
+  /// cover text for stealth and zwc
+  @$pb.TagNumber(5)
+  $core.String get carrier => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set carrier($core.String v) { $_setString(4, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasCarrier() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearCarrier() => clearField(5);
+}
+
+class EncodifyEncodeResponse extends $pb.GeneratedMessage {
+  factory EncodifyEncodeResponse({
+    $core.String? text,
+    $core.String? error,
+  }) {
+    final $result = create();
+    if (text != null) {
+      $result.text = text;
+    }
+    if (error != null) {
+      $result.error = error;
+    }
+    return $result;
+  }
+  EncodifyEncodeResponse._() : super();
+  factory EncodifyEncodeResponse.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory EncodifyEncodeResponse.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'EncodifyEncodeResponse', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'text')
+    ..aOS(2, _omitFieldNames ? '' : 'error')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  EncodifyEncodeResponse clone() => EncodifyEncodeResponse()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  EncodifyEncodeResponse copyWith(void Function(EncodifyEncodeResponse) updates) => super.copyWith((message) => updates(message as EncodifyEncodeResponse)) as EncodifyEncodeResponse;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static EncodifyEncodeResponse create() => EncodifyEncodeResponse._();
+  EncodifyEncodeResponse createEmptyInstance() => create();
+  static $pb.PbList<EncodifyEncodeResponse> createRepeated() => $pb.PbList<EncodifyEncodeResponse>();
+  @$core.pragma('dart2js:noInline')
+  static EncodifyEncodeResponse getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<EncodifyEncodeResponse>(create);
+  static EncodifyEncodeResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get text => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set text($core.String v) { $_setString(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasText() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearText() => clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get error => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set error($core.String v) { $_setString(1, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasError() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearError() => clearField(2);
+}
+
+class EncodifyDecodeRequest extends $pb.GeneratedMessage {
+  factory EncodifyDecodeRequest({
+    $core.String? text,
+    $core.Iterable<$core.String>? secrets,
+  }) {
+    final $result = create();
+    if (text != null) {
+      $result.text = text;
+    }
+    if (secrets != null) {
+      $result.secrets.addAll(secrets);
+    }
+    return $result;
+  }
+  EncodifyDecodeRequest._() : super();
+  factory EncodifyDecodeRequest.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory EncodifyDecodeRequest.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'EncodifyDecodeRequest', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'text')
+    ..pPS(2, _omitFieldNames ? '' : 'secrets')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  EncodifyDecodeRequest clone() => EncodifyDecodeRequest()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  EncodifyDecodeRequest copyWith(void Function(EncodifyDecodeRequest) updates) => super.copyWith((message) => updates(message as EncodifyDecodeRequest)) as EncodifyDecodeRequest;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static EncodifyDecodeRequest create() => EncodifyDecodeRequest._();
+  EncodifyDecodeRequest createEmptyInstance() => create();
+  static $pb.PbList<EncodifyDecodeRequest> createRepeated() => $pb.PbList<EncodifyDecodeRequest>();
+  @$core.pragma('dart2js:noInline')
+  static EncodifyDecodeRequest getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<EncodifyDecodeRequest>(create);
+  static EncodifyDecodeRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get text => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set text($core.String v) { $_setString(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasText() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearText() => clearField(1);
+
+  /// tried in order on a locked text, for example the HWID, then a password
+  @$pb.TagNumber(2)
+  $core.List<$core.String> get secrets => $_getList(1);
+}
+
+class EncodifyDecodeResponse extends $pb.GeneratedMessage {
+  factory EncodifyDecodeResponse({
+    EncodifyStatus? status,
+    $core.List<$core.int>? content,
+    $core.String? method,
+    $core.String? lang,
+    $core.bool? locked,
+  }) {
+    final $result = create();
+    if (status != null) {
+      $result.status = status;
+    }
+    if (content != null) {
+      $result.content = content;
+    }
+    if (method != null) {
+      $result.method = method;
+    }
+    if (lang != null) {
+      $result.lang = lang;
+    }
+    if (locked != null) {
+      $result.locked = locked;
+    }
+    return $result;
+  }
+  EncodifyDecodeResponse._() : super();
+  factory EncodifyDecodeResponse.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory EncodifyDecodeResponse.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'EncodifyDecodeResponse', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..e<EncodifyStatus>(1, _omitFieldNames ? '' : 'status', $pb.PbFieldType.OE, defaultOrMaker: EncodifyStatus.ENCODIFY_NOT_ENCODED, valueOf: EncodifyStatus.valueOf, enumValues: EncodifyStatus.values)
+    ..a<$core.List<$core.int>>(2, _omitFieldNames ? '' : 'content', $pb.PbFieldType.OY)
+    ..aOS(3, _omitFieldNames ? '' : 'method')
+    ..aOS(4, _omitFieldNames ? '' : 'lang')
+    ..aOB(5, _omitFieldNames ? '' : 'locked')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  EncodifyDecodeResponse clone() => EncodifyDecodeResponse()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  EncodifyDecodeResponse copyWith(void Function(EncodifyDecodeResponse) updates) => super.copyWith((message) => updates(message as EncodifyDecodeResponse)) as EncodifyDecodeResponse;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static EncodifyDecodeResponse create() => EncodifyDecodeResponse._();
+  EncodifyDecodeResponse createEmptyInstance() => create();
+  static $pb.PbList<EncodifyDecodeResponse> createRepeated() => $pb.PbList<EncodifyDecodeResponse>();
+  @$core.pragma('dart2js:noInline')
+  static EncodifyDecodeResponse getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<EncodifyDecodeResponse>(create);
+  static EncodifyDecodeResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  EncodifyStatus get status => $_getN(0);
+  @$pb.TagNumber(1)
+  set status(EncodifyStatus v) { setField(1, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasStatus() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearStatus() => clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.List<$core.int> get content => $_getN(1);
+  @$pb.TagNumber(2)
+  set content($core.List<$core.int> v) { $_setBytes(1, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasContent() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearContent() => clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get method => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set method($core.String v) { $_setString(2, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasMethod() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearMethod() => clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get lang => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set lang($core.String v) { $_setString(3, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasLang() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearLang() => clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.bool get locked => $_getBF(4);
+  @$pb.TagNumber(5)
+  set locked($core.bool v) { $_setBool(4, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasLocked() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearLocked() => clearField(5);
+}
+
+class ConfigEncryptRequest extends $pb.GeneratedMessage {
+  factory ConfigEncryptRequest({
+    $core.List<$core.int>? content,
+    $core.String? mode,
+    $core.String? password,
+    $core.String? publicKey,
+  }) {
+    final $result = create();
+    if (content != null) {
+      $result.content = content;
+    }
+    if (mode != null) {
+      $result.mode = mode;
+    }
+    if (password != null) {
+      $result.password = password;
+    }
+    if (publicKey != null) {
+      $result.publicKey = publicKey;
+    }
+    return $result;
+  }
+  ConfigEncryptRequest._() : super();
+  factory ConfigEncryptRequest.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ConfigEncryptRequest.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ConfigEncryptRequest', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..a<$core.List<$core.int>>(1, _omitFieldNames ? '' : 'content', $pb.PbFieldType.OY)
+    ..aOS(2, _omitFieldNames ? '' : 'mode')
+    ..aOS(3, _omitFieldNames ? '' : 'password')
+    ..aOS(4, _omitFieldNames ? '' : 'publicKey')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ConfigEncryptRequest clone() => ConfigEncryptRequest()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ConfigEncryptRequest copyWith(void Function(ConfigEncryptRequest) updates) => super.copyWith((message) => updates(message as ConfigEncryptRequest)) as ConfigEncryptRequest;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ConfigEncryptRequest create() => ConfigEncryptRequest._();
+  ConfigEncryptRequest createEmptyInstance() => create();
+  static $pb.PbList<ConfigEncryptRequest> createRepeated() => $pb.PbList<ConfigEncryptRequest>();
+  @$core.pragma('dart2js:noInline')
+  static ConfigEncryptRequest getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ConfigEncryptRequest>(create);
+  static ConfigEncryptRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.List<$core.int> get content => $_getN(0);
+  @$pb.TagNumber(1)
+  set content($core.List<$core.int> v) { $_setBytes(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasContent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearContent() => clearField(1);
+
+  /// fields (sensitive values of a sing-box JSON config) or full
+  @$pb.TagNumber(2)
+  $core.String get mode => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set mode($core.String v) { $_setString(1, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasMode() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMode() => clearField(2);
+
+  /// optional decryption password
+  @$pb.TagNumber(3)
+  $core.String get password => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set password($core.String v) { $_setString(2, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasPassword() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearPassword() => clearField(3);
+
+  /// empty = this app's public key
+  @$pb.TagNumber(4)
+  $core.String get publicKey => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set publicKey($core.String v) { $_setString(3, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasPublicKey() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearPublicKey() => clearField(4);
+}
+
+class ConfigEncryptResponse extends $pb.GeneratedMessage {
+  factory ConfigEncryptResponse({
+    $core.String? content,
+    $core.String? error,
+  }) {
+    final $result = create();
+    if (content != null) {
+      $result.content = content;
+    }
+    if (error != null) {
+      $result.error = error;
+    }
+    return $result;
+  }
+  ConfigEncryptResponse._() : super();
+  factory ConfigEncryptResponse.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ConfigEncryptResponse.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ConfigEncryptResponse', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'content')
+    ..aOS(2, _omitFieldNames ? '' : 'error')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ConfigEncryptResponse clone() => ConfigEncryptResponse()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ConfigEncryptResponse copyWith(void Function(ConfigEncryptResponse) updates) => super.copyWith((message) => updates(message as ConfigEncryptResponse)) as ConfigEncryptResponse;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ConfigEncryptResponse create() => ConfigEncryptResponse._();
+  ConfigEncryptResponse createEmptyInstance() => create();
+  static $pb.PbList<ConfigEncryptResponse> createRepeated() => $pb.PbList<ConfigEncryptResponse>();
+  @$core.pragma('dart2js:noInline')
+  static ConfigEncryptResponse getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ConfigEncryptResponse>(create);
+  static ConfigEncryptResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get content => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set content($core.String v) { $_setString(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasContent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearContent() => clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get error => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set error($core.String v) { $_setString(1, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasError() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearError() => clearField(2);
+}
+
+class ConfigInspectRequest extends $pb.GeneratedMessage {
+  factory ConfigInspectRequest({
+    $core.List<$core.int>? content,
+  }) {
+    final $result = create();
+    if (content != null) {
+      $result.content = content;
+    }
+    return $result;
+  }
+  ConfigInspectRequest._() : super();
+  factory ConfigInspectRequest.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ConfigInspectRequest.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ConfigInspectRequest', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..a<$core.List<$core.int>>(1, _omitFieldNames ? '' : 'content', $pb.PbFieldType.OY)
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ConfigInspectRequest clone() => ConfigInspectRequest()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ConfigInspectRequest copyWith(void Function(ConfigInspectRequest) updates) => super.copyWith((message) => updates(message as ConfigInspectRequest)) as ConfigInspectRequest;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ConfigInspectRequest create() => ConfigInspectRequest._();
+  ConfigInspectRequest createEmptyInstance() => create();
+  static $pb.PbList<ConfigInspectRequest> createRepeated() => $pb.PbList<ConfigInspectRequest>();
+  @$core.pragma('dart2js:noInline')
+  static ConfigInspectRequest getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ConfigInspectRequest>(create);
+  static ConfigInspectRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.List<$core.int> get content => $_getN(0);
+  @$pb.TagNumber(1)
+  set content($core.List<$core.int> v) { $_setBytes(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasContent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearContent() => clearField(1);
+}
+
+class ConfigInspectResponse extends $pb.GeneratedMessage {
+  factory ConfigInspectResponse({
+    Protection? protection,
+    $core.bool? hasPassword,
+    $core.bool? canOpen,
+    $core.bool? isLink,
+    $core.String? publicKey,
+    $core.String? error,
+  }) {
+    final $result = create();
+    if (protection != null) {
+      $result.protection = protection;
+    }
+    if (hasPassword != null) {
+      $result.hasPassword = hasPassword;
+    }
+    if (canOpen != null) {
+      $result.canOpen = canOpen;
+    }
+    if (isLink != null) {
+      $result.isLink = isLink;
+    }
+    if (publicKey != null) {
+      $result.publicKey = publicKey;
+    }
+    if (error != null) {
+      $result.error = error;
+    }
+    return $result;
+  }
+  ConfigInspectResponse._() : super();
+  factory ConfigInspectResponse.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ConfigInspectResponse.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ConfigInspectResponse', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..e<Protection>(1, _omitFieldNames ? '' : 'protection', $pb.PbFieldType.OE, defaultOrMaker: Protection.PROTECTION_NONE, valueOf: Protection.valueOf, enumValues: Protection.values)
+    ..aOB(2, _omitFieldNames ? '' : 'hasPassword')
+    ..aOB(3, _omitFieldNames ? '' : 'canOpen')
+    ..aOB(4, _omitFieldNames ? '' : 'isLink')
+    ..aOS(5, _omitFieldNames ? '' : 'publicKey')
+    ..aOS(6, _omitFieldNames ? '' : 'error')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ConfigInspectResponse clone() => ConfigInspectResponse()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ConfigInspectResponse copyWith(void Function(ConfigInspectResponse) updates) => super.copyWith((message) => updates(message as ConfigInspectResponse)) as ConfigInspectResponse;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ConfigInspectResponse create() => ConfigInspectResponse._();
+  ConfigInspectResponse createEmptyInstance() => create();
+  static $pb.PbList<ConfigInspectResponse> createRepeated() => $pb.PbList<ConfigInspectResponse>();
+  @$core.pragma('dart2js:noInline')
+  static ConfigInspectResponse getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ConfigInspectResponse>(create);
+  static ConfigInspectResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  Protection get protection => $_getN(0);
+  @$pb.TagNumber(1)
+  set protection(Protection v) { setField(1, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasProtection() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearProtection() => clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.bool get hasPassword => $_getBF(1);
+  @$pb.TagNumber(2)
+  set hasPassword($core.bool v) { $_setBool(1, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasHasPassword() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearHasPassword() => clearField(2);
+
+  /// this build can run configs encrypted for the app
+  @$pb.TagNumber(3)
+  $core.bool get canOpen => $_getBF(2);
+  @$pb.TagNumber(3)
+  set canOpen($core.bool v) { $_setBool(2, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasCanOpen() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearCanOpen() => clearField(3);
+
+  /// a fully encrypted content that holds a subscription link
+  @$pb.TagNumber(4)
+  $core.bool get isLink => $_getBF(3);
+  @$pb.TagNumber(4)
+  set isLink($core.bool v) { $_setBool(3, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasIsLink() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearIsLink() => clearField(4);
+
+  /// the app public key to encrypt configs with
+  @$pb.TagNumber(5)
+  $core.String get publicKey => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set publicKey($core.String v) { $_setString(4, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasPublicKey() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearPublicKey() => clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get error => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set error($core.String v) { $_setString(5, v); }
+  @$pb.TagNumber(6)
+  $core.bool hasError() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearError() => clearField(6);
 }
 
 class ChangeHiddifySettingsRequest extends $pb.GeneratedMessage {
@@ -2508,7 +3363,7 @@ class LogMessage extends $pb.GeneratedMessage {
     LogLevel? level,
     LogType? type,
     $core.String? message,
-    $0.Timestamp? time,
+    $2.Timestamp? time,
   }) {
     final $result = create();
     if (level != null) {
@@ -2533,7 +3388,7 @@ class LogMessage extends $pb.GeneratedMessage {
     ..e<LogLevel>(1, _omitFieldNames ? '' : 'level', $pb.PbFieldType.OE, defaultOrMaker: LogLevel.TRACE, valueOf: LogLevel.valueOf, enumValues: LogLevel.values)
     ..e<LogType>(2, _omitFieldNames ? '' : 'type', $pb.PbFieldType.OE, defaultOrMaker: LogType.CORE, valueOf: LogType.valueOf, enumValues: LogType.values)
     ..aOS(3, _omitFieldNames ? '' : 'message')
-    ..aOM<$0.Timestamp>(4, _omitFieldNames ? '' : 'time', subBuilder: $0.Timestamp.create)
+    ..aOM<$2.Timestamp>(4, _omitFieldNames ? '' : 'time', subBuilder: $2.Timestamp.create)
     ..hasRequiredFields = false
   ;
 
@@ -2586,15 +3441,15 @@ class LogMessage extends $pb.GeneratedMessage {
   void clearMessage() => clearField(3);
 
   @$pb.TagNumber(4)
-  $0.Timestamp get time => $_getN(3);
+  $2.Timestamp get time => $_getN(3);
   @$pb.TagNumber(4)
-  set time($0.Timestamp v) { setField(4, v); }
+  set time($2.Timestamp v) { setField(4, v); }
   @$pb.TagNumber(4)
   $core.bool hasTime() => $_has(3);
   @$pb.TagNumber(4)
   void clearTime() => clearField(4);
   @$pb.TagNumber(4)
-  $0.Timestamp ensureTime() => $_ensure(3);
+  $2.Timestamp ensureTime() => $_ensure(3);
 }
 
 class LogRequest extends $pb.GeneratedMessage {
@@ -3565,6 +4420,7 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
     $core.String? url,
     $core.String? userAgent,
     $core.int? timeoutMs,
+    $core.Iterable<HttpHeader>? headers,
   }) {
     final $result = create();
     if (url != null) {
@@ -3576,6 +4432,9 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
     if (timeoutMs != null) {
       $result.timeoutMs = timeoutMs;
     }
+    if (headers != null) {
+      $result.headers.addAll(headers);
+    }
     return $result;
   }
   FetchUrlRequest._() : super();
@@ -3586,6 +4445,7 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'url')
     ..aOS(2, _omitFieldNames ? '' : 'userAgent')
     ..a<$core.int>(3, _omitFieldNames ? '' : 'timeoutMs', $pb.PbFieldType.O3)
+    ..pc<HttpHeader>(4, _omitFieldNames ? '' : 'headers', $pb.PbFieldType.PM, subBuilder: HttpHeader.create)
     ..hasRequiredFields = false
   ;
 
@@ -3639,6 +4499,10 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
   $core.bool hasTimeoutMs() => $_has(2);
   @$pb.TagNumber(3)
   void clearTimeoutMs() => clearField(3);
+
+  /// Sent with the request as they are, such as the device id (x-hwid) a panel limits devices by.
+  @$pb.TagNumber(4)
+  $core.List<HttpHeader> get headers => $_getList(3);
 }
 
 class HttpHeader extends $pb.GeneratedMessage {
@@ -3807,6 +4671,755 @@ class FetchUrlResponse extends $pb.GeneratedMessage {
   $core.bool hasErrorDetail() => $_has(4);
   @$pb.TagNumber(5)
   void clearErrorDetail() => clearField(5);
+}
+
+class ServiceCheckRequest extends $pb.GeneratedMessage {
+  factory ServiceCheckRequest({
+    $core.String? tag,
+  }) {
+    final $result = create();
+    if (tag != null) {
+      $result.tag = tag;
+    }
+    return $result;
+  }
+  ServiceCheckRequest._() : super();
+  factory ServiceCheckRequest.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ServiceCheckRequest.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ServiceCheckRequest', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'tag')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ServiceCheckRequest clone() => ServiceCheckRequest()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ServiceCheckRequest copyWith(void Function(ServiceCheckRequest) updates) => super.copyWith((message) => updates(message as ServiceCheckRequest)) as ServiceCheckRequest;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ServiceCheckRequest create() => ServiceCheckRequest._();
+  ServiceCheckRequest createEmptyInstance() => create();
+  static $pb.PbList<ServiceCheckRequest> createRepeated() => $pb.PbList<ServiceCheckRequest>();
+  @$core.pragma('dart2js:noInline')
+  static ServiceCheckRequest getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ServiceCheckRequest>(create);
+  static ServiceCheckRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get tag => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set tag($core.String v) { $_setString(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasTag() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearTag() => clearField(1);
+}
+
+class ServiceCheckResult extends $pb.GeneratedMessage {
+  factory ServiceCheckResult({
+    $core.String? id,
+    ServiceCategory? category,
+    ServiceStatus? status,
+    $core.String? region,
+    $core.String? detail,
+    $core.String? about,
+    $core.Iterable<ServiceCheckStep>? steps,
+  }) {
+    final $result = create();
+    if (id != null) {
+      $result.id = id;
+    }
+    if (category != null) {
+      $result.category = category;
+    }
+    if (status != null) {
+      $result.status = status;
+    }
+    if (region != null) {
+      $result.region = region;
+    }
+    if (detail != null) {
+      $result.detail = detail;
+    }
+    if (about != null) {
+      $result.about = about;
+    }
+    if (steps != null) {
+      $result.steps.addAll(steps);
+    }
+    return $result;
+  }
+  ServiceCheckResult._() : super();
+  factory ServiceCheckResult.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ServiceCheckResult.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ServiceCheckResult', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..e<ServiceCategory>(2, _omitFieldNames ? '' : 'category', $pb.PbFieldType.OE, defaultOrMaker: ServiceCategory.SERVICE_CATEGORY_AI, valueOf: ServiceCategory.valueOf, enumValues: ServiceCategory.values)
+    ..e<ServiceStatus>(3, _omitFieldNames ? '' : 'status', $pb.PbFieldType.OE, defaultOrMaker: ServiceStatus.SERVICE_STATUS_CHECKING, valueOf: ServiceStatus.valueOf, enumValues: ServiceStatus.values)
+    ..aOS(4, _omitFieldNames ? '' : 'region')
+    ..aOS(5, _omitFieldNames ? '' : 'detail')
+    ..aOS(6, _omitFieldNames ? '' : 'about')
+    ..pc<ServiceCheckStep>(7, _omitFieldNames ? '' : 'steps', $pb.PbFieldType.PM, subBuilder: ServiceCheckStep.create)
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ServiceCheckResult clone() => ServiceCheckResult()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ServiceCheckResult copyWith(void Function(ServiceCheckResult) updates) => super.copyWith((message) => updates(message as ServiceCheckResult)) as ServiceCheckResult;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ServiceCheckResult create() => ServiceCheckResult._();
+  ServiceCheckResult createEmptyInstance() => create();
+  static $pb.PbList<ServiceCheckResult> createRepeated() => $pb.PbList<ServiceCheckResult>();
+  @$core.pragma('dart2js:noInline')
+  static ServiceCheckResult getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ServiceCheckResult>(create);
+  static ServiceCheckResult? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String v) { $_setString(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => clearField(1);
+
+  @$pb.TagNumber(2)
+  ServiceCategory get category => $_getN(1);
+  @$pb.TagNumber(2)
+  set category(ServiceCategory v) { setField(2, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasCategory() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearCategory() => clearField(2);
+
+  @$pb.TagNumber(3)
+  ServiceStatus get status => $_getN(2);
+  @$pb.TagNumber(3)
+  set status(ServiceStatus v) { setField(3, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasStatus() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearStatus() => clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get region => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set region($core.String v) { $_setString(3, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasRegion() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearRegion() => clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get detail => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set detail($core.String v) { $_setString(4, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasDetail() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearDetail() => clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get about => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set about($core.String v) { $_setString(5, v); }
+  @$pb.TagNumber(6)
+  $core.bool hasAbout() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearAbout() => clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.List<ServiceCheckStep> get steps => $_getList(6);
+}
+
+/// One request a service check made through the proxy, and what came back.
+class ServiceCheckStep extends $pb.GeneratedMessage {
+  factory ServiceCheckStep({
+    $core.String? url,
+    $core.int? code,
+    $core.String? location,
+    $core.Iterable<$core.String>? redirects,
+    $fixnum.Int64? durationMs,
+    $core.String? error,
+    $fixnum.Int64? size,
+    $core.String? contentType,
+    $core.String? server,
+    $core.Iterable<$core.String>? found,
+    $core.String? excerpt,
+  }) {
+    final $result = create();
+    if (url != null) {
+      $result.url = url;
+    }
+    if (code != null) {
+      $result.code = code;
+    }
+    if (location != null) {
+      $result.location = location;
+    }
+    if (redirects != null) {
+      $result.redirects.addAll(redirects);
+    }
+    if (durationMs != null) {
+      $result.durationMs = durationMs;
+    }
+    if (error != null) {
+      $result.error = error;
+    }
+    if (size != null) {
+      $result.size = size;
+    }
+    if (contentType != null) {
+      $result.contentType = contentType;
+    }
+    if (server != null) {
+      $result.server = server;
+    }
+    if (found != null) {
+      $result.found.addAll(found);
+    }
+    if (excerpt != null) {
+      $result.excerpt = excerpt;
+    }
+    return $result;
+  }
+  ServiceCheckStep._() : super();
+  factory ServiceCheckStep.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ServiceCheckStep.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ServiceCheckStep', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'url')
+    ..a<$core.int>(2, _omitFieldNames ? '' : 'code', $pb.PbFieldType.O3)
+    ..aOS(3, _omitFieldNames ? '' : 'location')
+    ..pPS(4, _omitFieldNames ? '' : 'redirects')
+    ..aInt64(5, _omitFieldNames ? '' : 'durationMs')
+    ..aOS(6, _omitFieldNames ? '' : 'error')
+    ..aInt64(7, _omitFieldNames ? '' : 'size')
+    ..aOS(8, _omitFieldNames ? '' : 'contentType')
+    ..aOS(9, _omitFieldNames ? '' : 'server')
+    ..pPS(10, _omitFieldNames ? '' : 'found')
+    ..aOS(11, _omitFieldNames ? '' : 'excerpt')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ServiceCheckStep clone() => ServiceCheckStep()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ServiceCheckStep copyWith(void Function(ServiceCheckStep) updates) => super.copyWith((message) => updates(message as ServiceCheckStep)) as ServiceCheckStep;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ServiceCheckStep create() => ServiceCheckStep._();
+  ServiceCheckStep createEmptyInstance() => create();
+  static $pb.PbList<ServiceCheckStep> createRepeated() => $pb.PbList<ServiceCheckStep>();
+  @$core.pragma('dart2js:noInline')
+  static ServiceCheckStep getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ServiceCheckStep>(create);
+  static ServiceCheckStep? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get url => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set url($core.String v) { $_setString(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasUrl() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUrl() => clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get code => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set code($core.int v) { $_setSignedInt32(1, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasCode() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearCode() => clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get location => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set location($core.String v) { $_setString(2, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasLocation() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearLocation() => clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.List<$core.String> get redirects => $_getList(3);
+
+  @$pb.TagNumber(5)
+  $fixnum.Int64 get durationMs => $_getI64(4);
+  @$pb.TagNumber(5)
+  set durationMs($fixnum.Int64 v) { $_setInt64(4, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasDurationMs() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearDurationMs() => clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get error => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set error($core.String v) { $_setString(5, v); }
+  @$pb.TagNumber(6)
+  $core.bool hasError() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearError() => clearField(6);
+
+  @$pb.TagNumber(7)
+  $fixnum.Int64 get size => $_getI64(6);
+  @$pb.TagNumber(7)
+  set size($fixnum.Int64 v) { $_setInt64(6, v); }
+  @$pb.TagNumber(7)
+  $core.bool hasSize() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearSize() => clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.String get contentType => $_getSZ(7);
+  @$pb.TagNumber(8)
+  set contentType($core.String v) { $_setString(7, v); }
+  @$pb.TagNumber(8)
+  $core.bool hasContentType() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearContentType() => clearField(8);
+
+  @$pb.TagNumber(9)
+  $core.String get server => $_getSZ(8);
+  @$pb.TagNumber(9)
+  set server($core.String v) { $_setString(8, v); }
+  @$pb.TagNumber(9)
+  $core.bool hasServer() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearServer() => clearField(9);
+
+  @$pb.TagNumber(10)
+  $core.List<$core.String> get found => $_getList(9);
+
+  @$pb.TagNumber(11)
+  $core.String get excerpt => $_getSZ(10);
+  @$pb.TagNumber(11)
+  set excerpt($core.String v) { $_setString(10, v); }
+  @$pb.TagNumber(11)
+  $core.bool hasExcerpt() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearExcerpt() => clearField(11);
+}
+
+class ServiceCheckReport extends $pb.GeneratedMessage {
+  factory ServiceCheckReport({
+    $core.String? tag,
+    $core.Iterable<ServiceCheckResult>? results,
+    $core.bool? done,
+    $core.String? ip,
+    ServiceCheckAddress? address,
+  }) {
+    final $result = create();
+    if (tag != null) {
+      $result.tag = tag;
+    }
+    if (results != null) {
+      $result.results.addAll(results);
+    }
+    if (done != null) {
+      $result.done = done;
+    }
+    if (ip != null) {
+      $result.ip = ip;
+    }
+    if (address != null) {
+      $result.address = address;
+    }
+    return $result;
+  }
+  ServiceCheckReport._() : super();
+  factory ServiceCheckReport.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ServiceCheckReport.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ServiceCheckReport', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'tag')
+    ..pc<ServiceCheckResult>(2, _omitFieldNames ? '' : 'results', $pb.PbFieldType.PM, subBuilder: ServiceCheckResult.create)
+    ..aOB(3, _omitFieldNames ? '' : 'done')
+    ..aOS(4, _omitFieldNames ? '' : 'ip')
+    ..aOM<ServiceCheckAddress>(5, _omitFieldNames ? '' : 'address', subBuilder: ServiceCheckAddress.create)
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ServiceCheckReport clone() => ServiceCheckReport()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ServiceCheckReport copyWith(void Function(ServiceCheckReport) updates) => super.copyWith((message) => updates(message as ServiceCheckReport)) as ServiceCheckReport;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ServiceCheckReport create() => ServiceCheckReport._();
+  ServiceCheckReport createEmptyInstance() => create();
+  static $pb.PbList<ServiceCheckReport> createRepeated() => $pb.PbList<ServiceCheckReport>();
+  @$core.pragma('dart2js:noInline')
+  static ServiceCheckReport getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ServiceCheckReport>(create);
+  static ServiceCheckReport? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get tag => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set tag($core.String v) { $_setString(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasTag() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearTag() => clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.List<ServiceCheckResult> get results => $_getList(1);
+
+  @$pb.TagNumber(3)
+  $core.bool get done => $_getBF(2);
+  @$pb.TagNumber(3)
+  set done($core.bool v) { $_setBool(2, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasDone() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearDone() => clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get ip => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set ip($core.String v) { $_setString(3, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasIp() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearIp() => clearField(4);
+
+  @$pb.TagNumber(5)
+  ServiceCheckAddress get address => $_getN(4);
+  @$pb.TagNumber(5)
+  set address(ServiceCheckAddress v) { setField(5, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasAddress() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearAddress() => clearField(5);
+  @$pb.TagNumber(5)
+  ServiceCheckAddress ensureAddress() => $_ensure(4);
+}
+
+/// The address the services see: the proxy's exit, as a geolocation service knows it. The services
+/// that go by the address's country (Gemini, Antigravity) take it from here.
+class ServiceCheckAddress extends $pb.GeneratedMessage {
+  factory ServiceCheckAddress({
+    $core.String? ip,
+    $core.String? countryCode,
+    $core.String? country,
+    $core.String? region,
+    $core.String? city,
+    $core.String? asn,
+    $core.String? org,
+    $core.String? isp,
+    $core.String? timezone,
+    $core.double? latitude,
+    $core.double? longitude,
+    $core.bool? datacenter,
+    $core.bool? vpn,
+    $core.bool? proxy,
+    $core.bool? tor,
+    $core.bool? mobile,
+    $core.int? riskScore,
+    $core.String? source,
+  }) {
+    final $result = create();
+    if (ip != null) {
+      $result.ip = ip;
+    }
+    if (countryCode != null) {
+      $result.countryCode = countryCode;
+    }
+    if (country != null) {
+      $result.country = country;
+    }
+    if (region != null) {
+      $result.region = region;
+    }
+    if (city != null) {
+      $result.city = city;
+    }
+    if (asn != null) {
+      $result.asn = asn;
+    }
+    if (org != null) {
+      $result.org = org;
+    }
+    if (isp != null) {
+      $result.isp = isp;
+    }
+    if (timezone != null) {
+      $result.timezone = timezone;
+    }
+    if (latitude != null) {
+      $result.latitude = latitude;
+    }
+    if (longitude != null) {
+      $result.longitude = longitude;
+    }
+    if (datacenter != null) {
+      $result.datacenter = datacenter;
+    }
+    if (vpn != null) {
+      $result.vpn = vpn;
+    }
+    if (proxy != null) {
+      $result.proxy = proxy;
+    }
+    if (tor != null) {
+      $result.tor = tor;
+    }
+    if (mobile != null) {
+      $result.mobile = mobile;
+    }
+    if (riskScore != null) {
+      $result.riskScore = riskScore;
+    }
+    if (source != null) {
+      $result.source = source;
+    }
+    return $result;
+  }
+  ServiceCheckAddress._() : super();
+  factory ServiceCheckAddress.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ServiceCheckAddress.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ServiceCheckAddress', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'ip')
+    ..aOS(2, _omitFieldNames ? '' : 'countryCode')
+    ..aOS(3, _omitFieldNames ? '' : 'country')
+    ..aOS(4, _omitFieldNames ? '' : 'region')
+    ..aOS(5, _omitFieldNames ? '' : 'city')
+    ..aOS(6, _omitFieldNames ? '' : 'asn')
+    ..aOS(7, _omitFieldNames ? '' : 'org')
+    ..aOS(8, _omitFieldNames ? '' : 'isp')
+    ..aOS(9, _omitFieldNames ? '' : 'timezone')
+    ..a<$core.double>(10, _omitFieldNames ? '' : 'latitude', $pb.PbFieldType.OD)
+    ..a<$core.double>(11, _omitFieldNames ? '' : 'longitude', $pb.PbFieldType.OD)
+    ..aOB(12, _omitFieldNames ? '' : 'datacenter')
+    ..aOB(13, _omitFieldNames ? '' : 'vpn')
+    ..aOB(14, _omitFieldNames ? '' : 'proxy')
+    ..aOB(15, _omitFieldNames ? '' : 'tor')
+    ..aOB(16, _omitFieldNames ? '' : 'mobile')
+    ..a<$core.int>(17, _omitFieldNames ? '' : 'riskScore', $pb.PbFieldType.O3)
+    ..aOS(18, _omitFieldNames ? '' : 'source')
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ServiceCheckAddress clone() => ServiceCheckAddress()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ServiceCheckAddress copyWith(void Function(ServiceCheckAddress) updates) => super.copyWith((message) => updates(message as ServiceCheckAddress)) as ServiceCheckAddress;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ServiceCheckAddress create() => ServiceCheckAddress._();
+  ServiceCheckAddress createEmptyInstance() => create();
+  static $pb.PbList<ServiceCheckAddress> createRepeated() => $pb.PbList<ServiceCheckAddress>();
+  @$core.pragma('dart2js:noInline')
+  static ServiceCheckAddress getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ServiceCheckAddress>(create);
+  static ServiceCheckAddress? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get ip => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set ip($core.String v) { $_setString(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasIp() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearIp() => clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get countryCode => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set countryCode($core.String v) { $_setString(1, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasCountryCode() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearCountryCode() => clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get country => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set country($core.String v) { $_setString(2, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasCountry() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearCountry() => clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get region => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set region($core.String v) { $_setString(3, v); }
+  @$pb.TagNumber(4)
+  $core.bool hasRegion() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearRegion() => clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get city => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set city($core.String v) { $_setString(4, v); }
+  @$pb.TagNumber(5)
+  $core.bool hasCity() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearCity() => clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get asn => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set asn($core.String v) { $_setString(5, v); }
+  @$pb.TagNumber(6)
+  $core.bool hasAsn() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearAsn() => clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.String get org => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set org($core.String v) { $_setString(6, v); }
+  @$pb.TagNumber(7)
+  $core.bool hasOrg() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearOrg() => clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.String get isp => $_getSZ(7);
+  @$pb.TagNumber(8)
+  set isp($core.String v) { $_setString(7, v); }
+  @$pb.TagNumber(8)
+  $core.bool hasIsp() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearIsp() => clearField(8);
+
+  @$pb.TagNumber(9)
+  $core.String get timezone => $_getSZ(8);
+  @$pb.TagNumber(9)
+  set timezone($core.String v) { $_setString(8, v); }
+  @$pb.TagNumber(9)
+  $core.bool hasTimezone() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearTimezone() => clearField(9);
+
+  @$pb.TagNumber(10)
+  $core.double get latitude => $_getN(9);
+  @$pb.TagNumber(10)
+  set latitude($core.double v) { $_setDouble(9, v); }
+  @$pb.TagNumber(10)
+  $core.bool hasLatitude() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearLatitude() => clearField(10);
+
+  @$pb.TagNumber(11)
+  $core.double get longitude => $_getN(10);
+  @$pb.TagNumber(11)
+  set longitude($core.double v) { $_setDouble(10, v); }
+  @$pb.TagNumber(11)
+  $core.bool hasLongitude() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearLongitude() => clearField(11);
+
+  @$pb.TagNumber(12)
+  $core.bool get datacenter => $_getBF(11);
+  @$pb.TagNumber(12)
+  set datacenter($core.bool v) { $_setBool(11, v); }
+  @$pb.TagNumber(12)
+  $core.bool hasDatacenter() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearDatacenter() => clearField(12);
+
+  @$pb.TagNumber(13)
+  $core.bool get vpn => $_getBF(12);
+  @$pb.TagNumber(13)
+  set vpn($core.bool v) { $_setBool(12, v); }
+  @$pb.TagNumber(13)
+  $core.bool hasVpn() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearVpn() => clearField(13);
+
+  @$pb.TagNumber(14)
+  $core.bool get proxy => $_getBF(13);
+  @$pb.TagNumber(14)
+  set proxy($core.bool v) { $_setBool(13, v); }
+  @$pb.TagNumber(14)
+  $core.bool hasProxy() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearProxy() => clearField(14);
+
+  @$pb.TagNumber(15)
+  $core.bool get tor => $_getBF(14);
+  @$pb.TagNumber(15)
+  set tor($core.bool v) { $_setBool(14, v); }
+  @$pb.TagNumber(15)
+  $core.bool hasTor() => $_has(14);
+  @$pb.TagNumber(15)
+  void clearTor() => clearField(15);
+
+  @$pb.TagNumber(16)
+  $core.bool get mobile => $_getBF(15);
+  @$pb.TagNumber(16)
+  set mobile($core.bool v) { $_setBool(15, v); }
+  @$pb.TagNumber(16)
+  $core.bool hasMobile() => $_has(15);
+  @$pb.TagNumber(16)
+  void clearMobile() => clearField(16);
+
+  @$pb.TagNumber(17)
+  $core.int get riskScore => $_getIZ(16);
+  @$pb.TagNumber(17)
+  set riskScore($core.int v) { $_setSignedInt32(16, v); }
+  @$pb.TagNumber(17)
+  $core.bool hasRiskScore() => $_has(16);
+  @$pb.TagNumber(17)
+  void clearRiskScore() => clearField(17);
+
+  @$pb.TagNumber(18)
+  $core.String get source => $_getSZ(17);
+  @$pb.TagNumber(18)
+  set source($core.String v) { $_setString(17, v); }
+  @$pb.TagNumber(18)
+  $core.bool hasSource() => $_has(17);
+  @$pb.TagNumber(18)
+  void clearSource() => clearField(18);
 }
 
 

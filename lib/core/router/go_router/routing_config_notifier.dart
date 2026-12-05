@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
@@ -11,7 +10,10 @@ import 'package:hiddify/core/router/go_router/refresh_listenable.dart';
 import 'package:hiddify/features/about/widget/about_page.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_page.dart';
 import 'package:hiddify/features/home/widget/home_page.dart';
+import 'package:hiddify/features/home_widget/home_widget_links.dart';
 import 'package:hiddify/features/intro/widget/intro_page.dart';
+import 'package:hiddify/features/kill_switch/widget/kill_switch_page.dart';
+import 'package:hiddify/features/leak_test/widget/leak_test_page.dart';
 import 'package:hiddify/features/log/overview/logs_page.dart';
 import 'package:hiddify/features/profile/details/profile_details_page.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
@@ -25,10 +27,13 @@ import 'package:hiddify/features/settings/overview/sections/chain_options_page.d
 import 'package:hiddify/features/settings/overview/sections/dns_options_page.dart';
 import 'package:hiddify/features/settings/overview/sections/general_page.dart';
 import 'package:hiddify/features/settings/overview/sections/inbound_options_page.dart';
+import 'package:hiddify/features/settings/overview/sections/auto_select_page.dart';
 import 'package:hiddify/features/settings/overview/sections/routing_options_page.dart';
+import 'package:hiddify/features/settings/overview/sections/subscription_page.dart';
 import 'package:hiddify/features/settings/overview/sections/tls_tricks_page.dart';
 import 'package:hiddify/features/settings/overview/settings_page.dart';
 import 'package:hiddify/utils/utils.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'routing_config_notifier.g.dart';
@@ -96,6 +101,9 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
             );
           }
           return '/home';
+        } else if (url != null && isHomeWidgetLink(Uri.parse(url))) {
+          // A tap on a home screen widget
+          return homeWidgetLinkLocation(ref, Uri.parse(url));
         } else if (url != null && Uri.parse(url).host == 'import') {
           // Auto import profile from url
           WidgetsBinding.instance.addPostFrameCallback(
@@ -133,6 +141,12 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                       path: 'proxies',
                       pageBuilder: (_, state) =>
                           customTransition(TransitionType.fade, state.pageKey, const ProxiesOverviewPage()),
+                    ),
+                    GoRoute(
+                      name: 'leakTest',
+                      path: 'leak-test',
+                      pageBuilder: (_, state) =>
+                          customTransition(TransitionType.slide, state.pageKey, const LeakTestPage()),
                     ),
                     if (isMobileBreakpoint)
                       GoRoute(
@@ -183,6 +197,12 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                           customTransition(TransitionType.slide, state.pageKey, const GeneralPage()),
                     ),
                     GoRoute(
+                      name: 'autoSelect',
+                      path: 'auto-select',
+                      pageBuilder: (_, state) =>
+                          customTransition(TransitionType.slide, state.pageKey, const AutoSelectPage()),
+                    ),
+                    GoRoute(
                       name: 'routingOptions',
                       path: 'routing-options',
                       pageBuilder: (_, state) => customTransition(
@@ -205,7 +225,7 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                           onExit: (context, state) async {
                             final t = ref.read(translationsProvider).requireValue;
                             final orderId = int.tryParse(state.pathParameters['orderId']!);
-                            final isRuleEdited = ref.read(IsRuleEditedProvider(orderId));
+                            final isRuleEdited = ref.read(isRuleEditedProvider(orderId));
                             if (orderId != null && isRuleEdited) {
                               await ref.read(ruleNotifierProvider(orderId).notifier).save();
                               ref
@@ -264,6 +284,18 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                       path: 'tls-tricks',
                       pageBuilder: (_, state) =>
                           customTransition(TransitionType.slide, state.pageKey, const TlsTricksPage()),
+                    ),
+                    GoRoute(
+                      name: 'subscriptionOptions',
+                      path: 'subscription',
+                      pageBuilder: (_, state) =>
+                          customTransition(TransitionType.slide, state.pageKey, const SubscriptionPage()),
+                    ),
+                    GoRoute(
+                      name: 'killSwitchOptions',
+                      path: 'kill-switch',
+                      pageBuilder: (_, state) =>
+                          customTransition(TransitionType.slide, state.pageKey, const KillSwitchPage()),
                     ),
                     GoRoute(
                       name: 'chainOptions',

@@ -1,0 +1,155 @@
+import 'dart:async';
+
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/core/widget/ambient_motion.dart';
+import 'package:hiddify/core/widget/sliding_text.dart';
+import 'package:hiddify/features/kill_switch/data/kill_switch_firewall.dart';
+import 'package:hiddify/features/kill_switch/widget/kill_switch_warning_dialog.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
+import 'package:hiddify/singbox/model/singbox_config_enum.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The kill switch's colour: a deep rose, apart from extra security's green and the unblocker's
+/// orange next to it in the quick settings.
+const killSwitchColor = Color(0xFFE5484D);
+
+/// Turns the kill switch on, after the user has read what it means and agreed, or off.
+///
+/// On, a proxy mode becomes VPN mode, so every page shows the mode the core runs in.
+Future<void> setKillSwitch(WidgetRef ref, bool on) async {
+  if (on) {
+    final agreed = await ref.read(dialogNotifierProvider.notifier).show<bool>(const KillSwitchWarningDialog());
+    if (agreed != true) return;
+    if (!{ServiceMode.tun, ServiceMode.router}.contains(ref.read(ConfigOptions.serviceMode))) {
+      await ref.read(ConfigOptions.serviceMode.notifier).update(ServiceMode.tun);
+    }
+  }
+  await ref.read(ConfigOptions.killSwitch.notifier).update(on);
+  await _systemFollows(ref);
+  // off: no start tells the privileged core, so its firewall rule goes now
+  if (!on) await _releaseFirewall(ref);
+}
+
+/// Turns the kill switch's firewall rule on or off; off, the rule goes at once.
+Future<void> setKillSwitchFirewall(WidgetRef ref, bool on) async {
+  await ref.read(ConfigOptions.killSwitchFirewall.notifier).update(on);
+  if (!on) await _releaseFirewall(ref);
+}
+
+/// Lets the local network through the kill switch, or not.
+Future<void> setKillSwitchAllowLan(WidgetRef ref, bool allow) async {
+  await ref.read(ConfigOptions.killSwitchAllowLan.notifier).update(allow);
+  await _systemFollows(ref);
+}
+
+/// Apple's VPN profile follows the kill switch at once (includeAllNetworks), so a tunnel that is
+/// down stops holding the traffic back as soon as the user turns it off.
+Future<void> _systemFollows(WidgetRef ref) => ref
+    .read(hiddifyCoreServiceProvider)
+    .core
+    .killSwitchChanged(on: ref.read(ConfigOptions.killSwitch), allowLan: ref.read(ConfigOptions.killSwitchAllowLan));
+
+/// Removes the firewall rule, with the administrator prompt if the service does not answer; when
+/// even that fails, says how to remove it by hand. The reconciler keeps trying meanwhile.
+Future<void> _releaseFirewall(WidgetRef ref) async {
+  if (await ref.read(killSwitchFirewallReleaseProvider)(elevate: true)) return;
+  final k = ref.read(translationsProvider).requireValue.pages.killSwitch;
+  await ref
+      .read(dialogNotifierProvider.notifier)
+      .showConfirmation(title: k.releaseFailed.title, message: k.releaseFailed.msg, positiveBtnTxt: k.releaseFailed.ok);
+}
+
+/// The kill switch in the quick settings, a row like extra security and the unblocker above it: a
+/// shield that closes and lights up while on, one line under the title (what it does while off;
+/// while on, its hints in turn), and a switch. Shown while on, or when the user keeps it there.
+class KillSwitchQuickRow extends HookConsumerWidget {
+  const KillSwitchQuickRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final k = ref.watch(translationsProvider).requireValue.pages.killSwitch;
+    final theme = Theme.of(context);
+    final on = ref.watch(ConfigOptions.killSwitch);
+    final shown = on || ref.watch(ConfigOptions.killSwitchInQuickSettings);
+
+    // the hints turn slowly, only while on and seen
+    final tips = [k.tipBlocks, if (ref.watch(ConfigOptions.killSwitchHold)) k.tipHold, k.tipStrict];
+    final tip = useState(0);
+    useEffect(() {
+      tip.value = 0;
+      if (!on || !shown) return null;
+      final timer = Timer.periodic(const Duration(seconds: 5), (_) {
+        if (appSeen.value) tip.value = (tip.value + 1) % tips.length;
+      });
+      return timer.cancel;
+    }, [on, shown]);
+    if (!shown) return const SizedBox.shrink();
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Divider(height: 2, thickness: 2),
+        ListTile(
+          leading: KillSwitchIcon(on: on),
+          title: Text(k.title),
+          subtitle: SlidingText(
+            on ? tips[tip.value % tips.length] : k.subtitle,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: on ? killSwitchColor : theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          onTap: () => setKillSwitch(ref, !on),
+          trailing: Switch.adaptive(
+            value: on,
+            activeTrackColor: killSwitchColor,
+            onChanged: (value) => setKillSwitch(ref, value),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// An open shield, grey, while off; on, it closes with a check, in the kill switch's colour on a
+/// soft disc of it.
+class KillSwitchIcon extends StatelessWidget {
+  const KillSwitchIcon({super.key, required this.on, this.size = 24});
+  final bool on;
+  final double size;
+
+  static const _duration = Duration(milliseconds: 320);
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return AnimatedContainer(
+      duration: _duration,
+      curve: Curves.easeOutCubic,
+      width: size * 1.5,
+      height: size * 1.5,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: on ? killSwitchColor.withValues(alpha: .16) : Colors.transparent,
+      ),
+      child: AnimatedSwitcher(
+        duration: _duration,
+        switchInCurve: Curves.easeOutBack,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) => ScaleTransition(
+          scale: Tween(begin: .6, end: 1.0).animate(animation),
+          child: FadeTransition(opacity: animation, child: child),
+        ),
+        child: Icon(
+          on ? Icons.gpp_good_rounded : Icons.shield_outlined,
+          key: ValueKey(on),
+          size: size,
+          color: on ? killSwitchColor : muted,
+        ),
+      ),
+    );
+  }
+}

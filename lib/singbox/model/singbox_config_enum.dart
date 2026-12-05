@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/model/environment.dart';
+import 'package:material_ui/material_ui.dart';
 
 @JsonEnum(valueField: 'key')
 enum ServiceMode {
@@ -68,50 +68,80 @@ enum ServiceMode {
   };
 }
 
+/// The root certificates the core's TLS trusts (`certificate-store`). Chrome's list leaves out the
+/// roots a vendor or a state adds to a device.
 @JsonEnum(valueField: 'key')
-enum BalancerStrategy {
-  roundRobin("round-robin"),
-  consistentHash("consistent-hashing"),
-  stickySession("sticky-sessions");
+enum CertificateStore {
+  chrome("chrome"),
+  mozilla("mozilla"),
+  system("system");
 
-  const BalancerStrategy(this.key);
+  const CertificateStore(this.key);
 
   final String key;
 
-  String present(TranslationsEn t) => switch (this) {
-    roundRobin => t.pages.settings.routing.balancerStrategy.roundRobin,
-    consistentHash => t.pages.settings.routing.balancerStrategy.consistentHash,
-    stickySession => t.pages.settings.routing.balancerStrategy.stickySession,
-  };
+  static CertificateStore fromKey(String key) => values.firstWhere((e) => e.key == key, orElse: () => chrome);
 
-  String describe(TranslationsEn t) => switch (this) {
-    roundRobin => t.pages.settings.routing.balancerStrategy.roundRobinDescription,
-    consistentHash => t.pages.settings.routing.balancerStrategy.consistentHashDescription,
-    stickySession => t.pages.settings.routing.balancerStrategy.stickySessionDescription,
+  String present(TranslationsEn t) => switch (this) {
+    chrome => t.pages.settings.general.certificateStore.chrome,
+    mozilla => t.pages.settings.general.certificateStore.mozilla,
+    system => t.pages.settings.general.certificateStore.system,
   };
 }
 
-/// What a profile's select group starts on until the user picks a proxy in it; their pick is kept.
+/// The auto mode: the user's goal for picking a server by itself (#2522). Lowest starts the
+/// select group on the lowest group, the others set the core's balance group for their goal and
+/// start on it; the core maps them (hiddify-core v2/config/auto_mode.go). A pick of a server by
+/// hand is kept. Gaming and streaming have the core measure each server's jitter too.
 @JsonEnum(valueField: 'key')
 enum DefaultProxy {
   lowest("lowest"),
-  balance("balance"),
-  first("first");
+  stable("stable"),
+  spread("spread"),
+  firstAlive("first-alive"),
+  gaming("gaming"),
+  streaming("streaming");
 
   const DefaultProxy(this.key);
 
   final String key;
 
+  /// The mode saved under [key]. Before #2522 the choices were lowest, "balance" (spread over all
+  /// servers, round robin by default), now spread by a sticky pool, and "first" (the profile's
+  /// first server), now the first that works. Anything else is lowest, the default.
+  static DefaultProxy fromKey(String key) => switch (key) {
+    "balance" => spread,
+    "first" => firstAlive,
+    _ => values.firstWhere((e) => e.key == key, orElse: () => lowest),
+  };
+
+  /// Whether the mode is the core's balance group; lowest is the lowest group.
+  bool get usesBalanceGroup => this != lowest;
+
+  /// What the balance group does in this mode: with lowest it is still there to pick by hand, as
+  /// spread.
+  DefaultProxy get balanceGroupMode => usesBalanceGroup ? this : spread;
+
+  /// How often the servers are tested when the user has not chosen it: a game notices a server
+  /// going bad within a minute.
+  Duration get defaultCheckInterval => this == gaming ? const Duration(minutes: 1) : const Duration(minutes: 10);
+
   String present(TranslationsEn t) => switch (this) {
-    lowest => t.pages.settings.routing.defaultProxy.lowest,
-    balance => t.pages.settings.routing.defaultProxy.balance,
-    first => t.pages.settings.routing.defaultProxy.first,
+    lowest => t.pages.settings.autoSelect.lowest,
+    stable => t.pages.settings.autoSelect.stable,
+    spread => t.pages.settings.autoSelect.spread,
+    firstAlive => t.pages.settings.autoSelect.firstAlive,
+    gaming => t.pages.settings.autoSelect.gaming,
+    streaming => t.pages.settings.autoSelect.streaming,
   };
 
   String describe(TranslationsEn t) => switch (this) {
-    lowest => t.pages.settings.routing.defaultProxy.lowestDescription,
-    balance => t.pages.settings.routing.defaultProxy.balanceDescription,
-    first => t.pages.settings.routing.defaultProxy.firstDescription,
+    lowest => t.pages.settings.autoSelect.lowestDescription,
+    stable => t.pages.settings.autoSelect.stableDescription,
+    spread => t.pages.settings.autoSelect.spreadDescription,
+    firstAlive => t.pages.settings.autoSelect.firstAliveDescription,
+    gaming => t.pages.settings.autoSelect.gamingDescription,
+    streaming => t.pages.settings.autoSelect.streamingDescription,
   };
 }
 
@@ -148,6 +178,39 @@ enum IPv6Mode {
     ipv4Only => t.pages.settings.routing.ipv6Modes.ipv4OnlyDescription,
     preferIPv4 => t.pages.settings.routing.ipv6Modes.preferIpv4Description,
     preferIPv6 => t.pages.settings.routing.ipv6Modes.preferIpv6Description,
+  };
+}
+
+/// Whether QUIC bound for the proxy is rejected, so apps fall back to TCP at once (#2735). Left to
+/// the profile unless chosen: a subscription's `block-quic` header then turns it on.
+enum BlockQuicMode {
+  profile("profile"),
+  on("on"),
+  off("off");
+
+  const BlockQuicMode(this.key);
+
+  final String key;
+
+  static BlockQuicMode fromKey(String? key) => values.firstWhere((e) => e.key == key, orElse: () => profile);
+
+  /// The core's `block-quic`: null leaves it to the profile.
+  bool? get blockQuic => switch (this) {
+    profile => null,
+    on => true,
+    off => false,
+  };
+
+  String present(TranslationsEn t) => switch (this) {
+    profile => t.pages.settings.routing.blockQuicModes.profile,
+    on => t.pages.settings.routing.blockQuicModes.on,
+    off => t.pages.settings.routing.blockQuicModes.off,
+  };
+
+  String describe(TranslationsEn t) => switch (this) {
+    profile => t.pages.settings.routing.blockQuicModes.profileDescription,
+    on => t.pages.settings.routing.blockQuicModes.onDescription,
+    off => t.pages.settings.routing.blockQuicModes.offDescription,
   };
 }
 

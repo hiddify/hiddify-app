@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +12,7 @@ import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The color of a step's state, shared by the sheet and the button's chain badge.
 Color healthColor(BuildContext context, HealthState state) {
@@ -154,9 +154,9 @@ class ConnectionHealthSheet extends ConsumerWidget {
             balanceGroupTag => Icons.call_split_rounded,
             _ => Icons.layers_outlined,
           },
-          title: group ?? h.yourServer,
+          title: group == null ? h.yourServer : groupDisplayName(group, t),
           detail: switch (health.pick) {
-            HealthState.ok when group == balanceGroupTag => ref.watch(ConfigOptions.balancerStrategy).present(t),
+            HealthState.ok when group == balanceGroupTag => ref.watch(ConfigOptions.defaultProxy).balanceGroupMode.present(t),
             HealthState.ok => _serverDetail(health.server!),
             HealthState.failed when group != null => h.notResponding,
             HealthState.failed => '${health.server?.name ?? ''}  ·  ${h.notResponding}',
@@ -200,13 +200,27 @@ class ConnectionHealthSheet extends ConsumerWidget {
                   .fadeIn(duration: 220.ms)
                   .slideY(begin: .15, end: 0, duration: 220.ms, curve: Curves.easeOutCubic),
             const Gap(8),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton.icon(
-                onPressed: () => active.urlTest(""),
-                icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: Text(h.retry),
-              ),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                // what sites can learn through the path, once the traffic gets through it
+                if (summaryState == HealthState.ok)
+                  TextButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      context.goNamed('leakTest');
+                    },
+                    icon: const Icon(Icons.policy_outlined, size: 18),
+                    label: Text(t.pages.leakTest.entry),
+                  )
+                else
+                  const SizedBox.shrink(),
+                TextButton.icon(
+                  onPressed: () => active.urlTest(""),
+                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  label: Text(h.retry),
+                ),
+              ],
             ),
           ],
         ),

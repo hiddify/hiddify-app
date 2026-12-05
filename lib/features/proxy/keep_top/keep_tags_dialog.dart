@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -19,6 +17,7 @@ import 'package:hiddify/gen/fonts.gen.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:protobuf/protobuf.dart';
 
 /// How the picker's list is ordered.
@@ -28,7 +27,7 @@ enum _Sort { profile, ping, download, upload }
 enum _Status { answering, paused }
 
 /// The quick filters that narrow the list; each kind of filter counts with the others in place.
-enum _Facet { status, protocol, country }
+enum _Facet { status, protocol, transport, country }
 
 /// How many proxies the picker's speed test has the core test at a time, how long it waits for
 /// the core to say it tests one, and for the test to end.
@@ -63,6 +62,9 @@ String protocolName(String type) => switch (type) {
   'hysteria' => 'Hysteria',
   'hysteria2' => 'Hysteria2',
   'tuic' => 'TUIC',
+  'juicity' => 'Juicity',
+  'shadowquic' => 'ShadowQUIC',
+  'gooserelay' => 'GooseRelay',
   'anytls' => 'AnyTLS',
   'shadowtls' => 'ShadowTLS',
   'ssh' => 'SSH',
@@ -114,12 +116,20 @@ class KeepTagsDialog extends HookConsumerWidget {
 
     final tags = useMemoized(() => [for (final p in proxies) p.tag], [proxies]);
     final protocols = useMemoized(() => {for (final p in proxies) p.tag: protocolName(p.type)}, [proxies]);
+    final transports = useMemoized(
+      () => {
+        for (final p in proxies)
+          if (p.transport case final transport?) p.tag: transportName(transport),
+      },
+      [proxies],
+    );
 
     final selected = useState<Set<String>>({...profile.keepTags.where(tags.contains)});
     final query = useState('');
     final sort = useState(_Sort.profile);
     final countryFilter = useState(<String>{});
     final protocolFilter = useState(<String>{});
+    final transportFilter = useState(<String>{});
     // the proxies that answer first: those are the ones worth choosing
     final statusFilter = useState(<_Status>{_Status.answering});
     final woke = useState(false);
@@ -145,7 +155,7 @@ class KeepTagsDialog extends HookConsumerWidget {
     final showChosen = useState(true);
 
     // what the core knows of the proxies it runs: ping, speeds
-    final group = ref.watch(proxiesOverviewNotifierProvider).valueOrNull;
+    final group = ref.watch(proxiesOverviewNotifierProvider).value;
     final live = {
       for (final e in group?.items ?? const <OutboundInfo>[])
         if (!e.isGroup) e.tag: e,
@@ -220,6 +230,11 @@ class KeepTagsDialog extends HookConsumerWidget {
           !protocolFilter.value.contains(protocols[tag])) {
         return false;
       }
+      if (skip != _Facet.transport &&
+          transportFilter.value.isNotEmpty &&
+          !transportFilter.value.contains(transports[tag])) {
+        return false;
+      }
       if (skip != _Facet.status &&
           statusFilter.value.isNotEmpty &&
           !statusFilter.value.any((status) => hasStatus(tag, status))) {
@@ -265,6 +280,10 @@ class KeepTagsDialog extends HookConsumerWidget {
       for (final tag in tags)
         if (passes(tag, skip: _Facet.protocol)) protocols[tag]!,
     ], keep: protocolFilter.value);
+    final transportCounts = _counts([
+      for (final tag in tags)
+        if (passes(tag, skip: _Facet.transport) && transports[tag] != null) transports[tag]!,
+    ], keep: transportFilter.value);
     final countryCounts = _counts([
       for (final tag in tags)
         if (passes(tag, skip: _Facet.country)) countryEntry(tag),
@@ -502,6 +521,15 @@ class KeepTagsDialog extends HookConsumerWidget {
                       selected: protocolFilter.value,
                       onChanged: (value) => protocolFilter.value = value,
                     ),
+                  if (transportCounts.isNotEmpty)
+                    _FacetButton(
+                      label: text.transport,
+                      any: text.anyTransport,
+                      icon: Icons.swap_horiz_rounded,
+                      options: [for (final (transport, count) in transportCounts) (transport, transport, count)],
+                      selected: transportFilter.value,
+                      onChanged: (value) => transportFilter.value = value,
+                    ),
                   if (countryCounts.isNotEmpty)
                     _FacetButton(
                       label: text.country,
@@ -623,7 +651,7 @@ class KeepTagsDialog extends HookConsumerWidget {
                               heroTag: 'keep-tags-ping',
                               onPressed: shownLive.isEmpty ? null : ping,
                               tooltip: t.pages.proxies.testDelay,
-                              child: const Icon(FluentIcons.flash_24_filled),
+                              child: const Icon(Icons.bolt_rounded),
                             ),
                           ],
                         ),
@@ -1045,7 +1073,7 @@ class _ConnectCard extends ConsumerWidget {
     final text = t.dialogs.keepTags;
     final theme = Theme.of(context);
     final s = theme.colorScheme;
-    final status = ref.watch(connectionNotifierProvider).valueOrNull;
+    final status = ref.watch(connectionNotifierProvider).value;
     // connected, the proxies are on their way
     final connecting = status != null && status is! Disconnected;
     return Container(

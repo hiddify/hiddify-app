@@ -119,7 +119,9 @@ final class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoco
     func usePlatformAutoDetectControl() -> Bool { false }
     func autoDetectControl(_ fd: Int32) throws {}
     func underNetworkExtension() -> Bool { true }
-    func includeAllNetworks() -> Bool { false }
+    // the kill switch (MacOSVPNController.applyKillSwitch): the core's stack must know that all
+    // traffic, its own outbound sockets' included, is routed into the tunnel
+    func includeAllNetworks() -> Bool { tunnel.protocolConfiguration.includeAllNetworks }
     func readWIFIState() -> LibboxWIFIState? { nil }
     func systemCertificates() -> LibboxStringIteratorProtocol? { nil }
 

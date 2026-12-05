@@ -10,16 +10,16 @@ part 'singbox_config_option.freezed.dart';
 part 'singbox_config_option.g.dart';
 
 @freezed
-class SingboxConfigOption with _$SingboxConfigOption {
+abstract class SingboxConfigOption with _$SingboxConfigOption {
   const SingboxConfigOption._();
 
   @JsonSerializable(fieldRename: FieldRename.kebab)
   const factory SingboxConfigOption({
     required String region,
-    required BalancerStrategy balancerStrategy,
-    @Default(DefaultProxy.balance) DefaultProxy defaultProxy,
+    @Default(DefaultProxy.lowest) DefaultProxy defaultProxy,
     // required bool blockAds,
     @Default(true) bool useSystemTlsEngine,
+    @Default(CertificateStore.chrome) CertificateStore certificateStore,
     required bool executeConfigAsIs,
     required LogLevel logLevel,
 
@@ -28,6 +28,10 @@ class SingboxConfigOption with _$SingboxConfigOption {
     DateTime? logLevelUntil,
     LogLevel? logLevelAfter,
     required bool resolveDestination,
+
+    /// Rejects the QUIC bound for the proxy (`block-quic`), so apps fall back to TCP at once. Null
+    /// while the user leaves it to the profile: then a subscription's `block-quic` header decides.
+    bool? blockQuic,
     required IPv6Mode ipv6Mode,
     required String remoteDnsAddress,
     required DomainStrategy remoteDnsDomainStrategy,
@@ -44,6 +48,11 @@ class SingboxConfigOption with _$SingboxConfigOption {
     required TunImplementation tunImplementation,
     required int mtu,
     required bool strictRoute,
+
+    /// Linux: whether the TUN may use nftables routing (sing-box `auto_redirect`) where the core can.
+    /// Off, it routes by ip rules only, which honour the routes other VPNs add. Router mode always
+    /// uses it (the core decides).
+    @Default(true) bool autoRedirect,
     required String connectionTestUrl,
 
     /// Subscription `ipinfo-url` override — custom ipapi-compatible geolocation endpoint.
@@ -59,6 +68,11 @@ class SingboxConfigOption with _$SingboxConfigOption {
     /// The countries keep top keeps proxies of (`keep-top-countries`); empty for any.
     @Default(<String>[]) List<String> keepTopCountries,
 
+    /// The protocols and transports of the proxies that run (`keep-top-protocols`,
+    /// `keep-top-transports`); empty for any.
+    @Default(<String>[]) List<String> keepTopProtocols,
+    @Default(<String>[]) List<String> keepTopTransports,
+
     /// The profile's proxies keep top keeps loaded whatever their ping (`keep-top-pinned`).
     @Default(<String>[]) List<String> keepTopPinned,
 
@@ -71,6 +85,13 @@ class SingboxConfigOption with _$SingboxConfigOption {
 
     /// Router mode (`router-mode`): the TUN, for the whole network this Linux device routes.
     @Default(false) bool routerMode,
+
+    /// The kill switch (`kill-switch`): on a computer the VPN service keeps a firewall rule that
+    /// blocks everything outside the tunnel while [killSwitchFirewall] is on too (hiddify-core
+    /// v2/killswitch), letting the local network through while [killSwitchAllowLan] is on.
+    @Default(false) bool killSwitch,
+    @Default(true) bool killSwitchAllowLan,
+    @Default(true) bool killSwitchFirewall,
     // required bool enableTunService,
     required bool setSystemProxy,
     // required bool bypassLan,
@@ -99,7 +120,7 @@ class SingboxConfigOption with _$SingboxConfigOption {
 }
 
 @freezed
-class SingboxExtraSecurityOption with _$SingboxExtraSecurityOption {
+abstract class SingboxExtraSecurityOption with _$SingboxExtraSecurityOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
   const factory SingboxExtraSecurityOption({
     // the core's key (ChainMode.coreKey): a WARP hop's names its tunnel
@@ -113,7 +134,7 @@ class SingboxExtraSecurityOption with _$SingboxExtraSecurityOption {
 }
 
 @freezed
-class SingboxUnblockerOption with _$SingboxUnblockerOption {
+abstract class SingboxUnblockerOption with _$SingboxUnblockerOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
   const factory SingboxUnblockerOption({
     // the core's key (ChainMode.coreKey): a WARP hop's names its tunnel
@@ -128,7 +149,7 @@ class SingboxUnblockerOption with _$SingboxUnblockerOption {
 
 /// The endpoint scan of a WARP hop. Zero and empty keep the scanner's own defaults.
 @freezed
-class SingboxWarpScannerOption with _$SingboxWarpScannerOption {
+abstract class SingboxWarpScannerOption with _$SingboxWarpScannerOption {
   const SingboxWarpScannerOption._();
 
   @JsonSerializable(fieldRename: FieldRename.kebab)
@@ -153,7 +174,7 @@ class SingboxWarpScannerOption with _$SingboxWarpScannerOption {
 
 /// The MASQUE tunnel of a WARP hop (the masque and auto tunnels).
 @freezed
-class SingboxWarpMasqueOption with _$SingboxWarpMasqueOption {
+abstract class SingboxWarpMasqueOption with _$SingboxWarpMasqueOption {
   const SingboxWarpMasqueOption._();
 
   @JsonSerializable(fieldRename: FieldRename.kebab)
@@ -185,7 +206,7 @@ class SingboxWarpMasqueOption with _$SingboxWarpMasqueOption {
 
 /// The AmneziaWG tunnel of a WARP hop (the awg and auto tunnels). All zero keeps the core's preset.
 @freezed
-class SingboxWarpAwgOption with _$SingboxWarpAwgOption {
+abstract class SingboxWarpAwgOption with _$SingboxWarpAwgOption {
   const SingboxWarpAwgOption._();
 
   @JsonSerializable(fieldRename: FieldRename.kebab)
@@ -215,7 +236,7 @@ class SingboxWarpAwgOption with _$SingboxWarpAwgOption {
 }
 
 @freezed
-class SingboxExtraSecurityWarpOption with _$SingboxExtraSecurityWarpOption {
+abstract class SingboxExtraSecurityWarpOption with _$SingboxExtraSecurityWarpOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
   const factory SingboxExtraSecurityWarpOption({
     required String licenseKey,
@@ -234,7 +255,7 @@ class SingboxExtraSecurityWarpOption with _$SingboxExtraSecurityWarpOption {
 }
 
 @freezed
-class SingboxUnblockerWarpOption with _$SingboxUnblockerWarpOption {
+abstract class SingboxUnblockerWarpOption with _$SingboxUnblockerWarpOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
   const factory SingboxUnblockerWarpOption({
     required String licenseKey,
@@ -256,7 +277,7 @@ class SingboxUnblockerWarpOption with _$SingboxUnblockerWarpOption {
 }
 
 @freezed
-class SingboxExtraSecurityPsiphonOption with _$SingboxExtraSecurityPsiphonOption {
+abstract class SingboxExtraSecurityPsiphonOption with _$SingboxExtraSecurityPsiphonOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
   const factory SingboxExtraSecurityPsiphonOption({required PsiphonRegion region, required String conduitPairingId}) =
       _SingboxExtraSecurityPsiphonOption;
@@ -266,7 +287,7 @@ class SingboxExtraSecurityPsiphonOption with _$SingboxExtraSecurityPsiphonOption
 }
 
 @freezed
-class SingboxUnblockerPsiphonOption with _$SingboxUnblockerPsiphonOption {
+abstract class SingboxUnblockerPsiphonOption with _$SingboxUnblockerPsiphonOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
   const factory SingboxUnblockerPsiphonOption({required PsiphonRegion region, required String conduitPairingId}) =
       _SingboxUnblockerPsiphonOption;
@@ -276,7 +297,7 @@ class SingboxUnblockerPsiphonOption with _$SingboxUnblockerPsiphonOption {
 }
 
 @freezed
-class SingboxExtraSecurityProfileOption with _$SingboxExtraSecurityProfileOption {
+abstract class SingboxExtraSecurityProfileOption with _$SingboxExtraSecurityProfileOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
   const factory SingboxExtraSecurityProfileOption({required String? id}) = _SingboxExtraSecurityProfileOption;
 
@@ -285,7 +306,7 @@ class SingboxExtraSecurityProfileOption with _$SingboxExtraSecurityProfileOption
 }
 
 @freezed
-class SingboxUnblockerProfileOption with _$SingboxUnblockerProfileOption {
+abstract class SingboxUnblockerProfileOption with _$SingboxUnblockerProfileOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
   const factory SingboxUnblockerProfileOption({required String? id}) = _SingboxUnblockerProfileOption;
 
@@ -307,7 +328,7 @@ class SingboxUnblockerProfileOption with _$SingboxUnblockerProfileOption {
 // }
 
 @freezed
-class SingboxTlsTricks with _$SingboxTlsTricks {
+abstract class SingboxTlsTricks with _$SingboxTlsTricks {
   @JsonSerializable(fieldRename: FieldRename.kebab)
   const factory SingboxTlsTricks({
     required bool enableFragment,

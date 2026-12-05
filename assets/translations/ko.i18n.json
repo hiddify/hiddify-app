@@ -426,7 +426,6 @@
         },
         "enableAnalytics": "분석 켜기",
         "enableAnalyticsMsg": "앱 개선에 도움이 되도록 기기의 분석 데이터와 충돌 보고서를 보냅니다",
-        "autoIpCheck": "연결 IP 자동 확인",
         "reduceAnimations": "애니메이션 줄이기",
         "reduceAnimationsMsg": "배터리를 아끼기 위해 연결된 동안 연결 버튼 주위의 빛을 멈춥니다",
         "dynamicNotification": "알림에 속도 표시",
@@ -440,7 +439,6 @@
         "memoryLimit": "메모리 제한",
         "memoryLimitMsg": "메모리 부족 오류나 잦은 앱 충돌이 발생하면 켜세요",
         "connectionTestUrl": "연결 테스트 URL",
-        "urlTestInterval": "URL 테스트 간격",
         "clashApiPort": "Clash API 포트",
         "useSystemTlsEngine": "가능하면 시스템 TLS 사용",
         "useSystemTlsEngineMsg": "TLS 지문이 없는 연결은 이 기기에서 검사를 통과하면 macOS, iOS 또는 Windows의 TLS를 사용하고, 그렇지 않으면 Chrome처럼 보이게 합니다.",
@@ -576,7 +574,6 @@
               "other": "$n개 추가됨"
             },
             "title": "변경 사항 공유",
-            "where": "이 앱 이름들이 미리 채워진 공개 이슈를 GitHub에 엽니다. 공유하려면 거기서 제출하세요. GitHub 계정이 필요합니다.",
             "action": "GitHub에서 계속"
           },
           "options": {
@@ -625,24 +622,6 @@
           "tr": "튀르키예 (tr)",
           "br": "브라질 (br)",
           "other": "기타"
-        },
-        "balancerStrategy": {
-          "title": "분산 방식",
-          "roundRobin": "라운드 로빈",
-          "consistentHash": "일관 해시",
-          "stickySession": "고정 세션",
-          "roundRobinDescription": "연결마다 다음 서버를 사용하므로 사이트에서 IP가 바뀌는 것을 볼 수 있습니다",
-          "consistentHashDescription": "각 사이트는 항상 같은 서버를 사용합니다",
-          "stickySessionDescription": "각 사이트는 다시 연결할 때까지 무작위로 정한 서버를 유지합니다"
-        },
-        "defaultProxy": {
-          "title": "기본 프록시",
-          "lowest": "가장 낮은 핑",
-          "balance": "분산",
-          "first": "첫 번째 프록시",
-          "lowestDescription": "프록시를 고르기 전까지 가장 빠른 프록시를 사용합니다",
-          "balanceDescription": "프록시를 고르기 전까지 연결을 모든 프록시에 분산합니다",
-          "firstDescription": "프록시를 고르기 전까지 프로필의 첫 번째 프록시를 사용합니다"
         },
         "resolveDestination": "대상 주소 확인",
         "ipv6Route": "IPv6",
@@ -763,6 +742,7 @@
         },
         "title": "체인",
         "subtitle": "추가 보안 및 차단 우회",
+        "needProfile": "체인을 사용하려면 먼저 프로필을 추가하세요",
         "finalIp": "최종 IP",
         "levels": {
           "app": {

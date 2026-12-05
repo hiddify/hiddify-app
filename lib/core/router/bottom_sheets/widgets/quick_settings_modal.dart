@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/features/chain/overview/chain_quick_settings.dart';
 import 'package:hiddify/features/chain/overview/chain_quick_toggles.dart';
+import 'package:hiddify/features/kill_switch/widget/kill_switch_controls.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/widget/lan_sharing_tile.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The chain in the quick settings: true brings back the previous App → Extra security → Main
 /// profile → Unblocker → Filtering layout ([ChainQuickSettings]) in place of the two switches.
@@ -17,6 +18,8 @@ class QuickSettingsModal extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
+    // the kill switch keeps VPN mode: the other modes can not be picked while it is on
+    final killSwitch = ref.watch(ConfigOptions.killSwitch);
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -30,11 +33,14 @@ class QuickSettingsModal extends HookConsumerWidget {
                     .map(
                       (e) => ButtonSegment(
                         value: e,
+                        enabled: !killSwitch || e == ServiceMode.tun || e == ServiceMode.router,
+                        tooltip: killSwitch && e != ServiceMode.tun && e != ServiceMode.router
+                            ? t.pages.killSwitch.modeLocked
+                            : null,
                         label: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           child: Text(e.presentShort(t), textAlign: TextAlign.center),
                         ),
-                        // tooltip: e.isExperimental ? t.settings.experimental : null,
                       ),
                     )
                     .toList(),
@@ -46,6 +52,8 @@ class QuickSettingsModal extends HookConsumerWidget {
             const LanSharingPreferenceWidget(showLeading: false),
             const Divider(height: 2, thickness: 2),
             if (_classicChainLayout) const ChainQuickSettings() else const ChainQuickToggles(),
+            // its own divider: the row is there only while on, or when the user keeps it there
+            const KillSwitchQuickRow(),
             // const Gap(12),
             // ListTile(
             //   leading: const Icon(Icons.cloud_rounded),

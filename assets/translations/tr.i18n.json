@@ -426,7 +426,6 @@
         },
         "enableAnalytics": "Analizi aç",
         "enableAnalyticsMsg": "Uygulamayı iyileştirmeye yardımcı olmak için cihazınızdan analiz ve kilitlenme raporları gönderin",
-        "autoIpCheck": "Bağlantı IP'sini otomatik kontrol et",
         "reduceAnimations": "Animasyonları azalt",
         "reduceAnimationsMsg": "Bağlıyken bağlan düğmesinin etrafındaki ışığı sabit tutarak pil tasarrufu sağlar",
         "dynamicNotification": "Hızı bildirimde göster",
@@ -440,7 +439,6 @@
         "memoryLimit": "Bellek sınırı",
         "memoryLimitMsg": "Bellek yetersizliği hataları veya sık uygulama çökmeleri yaşıyorsanız açın",
         "connectionTestUrl": "Bağlantı testi URL'si",
-        "urlTestInterval": "URL testi aralığı",
         "clashApiPort": "Clash API portu",
         "useSystemTlsEngine": "Varsa sistemin TLS’ini kullan",
         "useSystemTlsEngineMsg": "TLS parmak izi olmayan bağlantılar, bu cihazda bir denetimden geçtikten sonra macOS, iOS veya Windows’un TLS’ini kullanır; aksi hâlde Chrome gibi görünür.",
@@ -576,7 +574,6 @@
               "other": "$n eklendi"
             },
             "title": "Değişikliklerinizi paylaşın",
-            "where": "GitHub'da bu uygulama adlarıyla önceden doldurulmuş herkese açık bir issue açar. Paylaşmak için orada gönderin. Bir GitHub hesabı gerekir.",
             "action": "GitHub'da devam et"
           },
           "options": {
@@ -625,24 +622,6 @@
           "tr": "Türkiye (tr)",
           "br": "Brezilya (br)",
           "other": "Diğer"
-        },
-        "balancerStrategy": {
-          "title": "Balancer stratejisi",
-          "roundRobin": "Round robin",
-          "consistentHash": "Consistent hash",
-          "stickySession": "Sticky session",
-          "roundRobinDescription": "Her bağlantı sıradaki sunucuyu kullanır, bu yüzden siteler IP adresinizin değiştiğini görebilir",
-          "consistentHashDescription": "Her site her zaman aynı sunucuyu kullanır",
-          "stickySessionDescription": "Her site, yeniden bağlanana kadar rastgele bir sunucuda kalır"
-        },
-        "defaultProxy": {
-          "title": "Varsayılan proxy",
-          "lowest": "En düşük ping",
-          "balance": "Dengeli",
-          "first": "İlk proxy",
-          "lowestDescription": "Siz bir proxy seçene kadar en hızlısı kullanılır",
-          "balanceDescription": "Siz bir proxy seçene kadar bağlantılar hepsine dağıtılır",
-          "firstDescription": "Siz bir proxy seçene kadar profilin ilk proxy'si kullanılır"
         },
         "resolveDestination": "Hedefi çözümle",
         "ipv6Route": "IPv6",
@@ -763,6 +742,7 @@
         },
         "title": "Zincir",
         "subtitle": "Ekstra güvenlik ve engel kaldırıcı",
+        "needProfile": "Zinciri kullanmak için önce bir profil ekleyin",
         "finalIp": "Nihai IP",
         "levels": {
           "app": {

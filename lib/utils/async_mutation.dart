@@ -1,15 +1,15 @@
 // ignore_for_file: unreachable_switch_case
 
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'async_mutation.freezed.dart';
 
 // TODO: test and improve
 
 @freezed
-class AsyncMutation with _$AsyncMutation {
+sealed class AsyncMutation with _$AsyncMutation {
   const AsyncMutation._();
 
   const factory AsyncMutation.idle() = Idle;

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home screen widget's colors: the app's Material scheme from its brand blue
+     (lib/core/theme/app_theme.dart). Night versions in values-night. The Hi mark's and the
+     ping's colors are set from code and read well on both. -->
+<resources>
+    <color name="widget_surface">#FBF8FF</color>
+    <color name="widget_card">#FFFFFF</color>
+    <color name="widget_card_stroke">#E3E1EC</color>
+    <color name="widget_outline">#767680</color>
+    <color name="widget_pill">#EFEDF4</color>
+    <color name="widget_primary">#4A57A9</color>
+    <color name="widget_track">#DDE1FF</color>
+    <color name="widget_text">#1B1B21</color>
+    <color name="widget_text_secondary">#46464F</color>
+</resources>

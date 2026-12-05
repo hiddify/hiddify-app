@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
@@ -16,6 +15,7 @@ import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
 import 'package:hiddify/features/proxy/widget/proxy_type_label.dart';
+import 'package:hiddify/features/proxy/widget/server_upgrade.dart';
 import 'package:hiddify/features/proxy/widget/upload_speed.dart';
 import 'package:hiddify/gen/assets.gen.dart';
 import 'package:hiddify/gen/fonts.gen.dart';
@@ -23,6 +23,7 @@ import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ProxyTile extends HookConsumerWidget with PresLogger {
   const ProxyTile(
@@ -83,7 +84,7 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
     // the user asked to keep this proxy loaded whatever its ping: the flag wears a pin
     final pinned = ref.watch(
       activeProfileProvider.select((profile) {
-        final p = profile.valueOrNull;
+        final p = profile.value;
         return p != null && p.keepsTop && p.keepTopPinned.contains(proxy.tag);
       }),
     );
@@ -104,7 +105,7 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
 
     final tile = ListTile(
       title: Text(
-        proxy.nameWithDetour,
+        proxy.displayName(t),
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontFamily: PlatformUtils.isWindows ? FontFamily.emoji : null,
@@ -139,12 +140,13 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
         children: [
           // a proxy anyone on the way can read: the mark comes first, and a tap on it says why
           if (proxy.isNotSecure) InsecureProxyBadge(proxy, faded: faded),
+          // its server needs an upgrade before a compatibility path it takes is removed
+          if (proxy.needsServerUpgrade) ServerUpgradeBadge(proxy, faded: faded),
           Flexible(
             child: ProxyTypeLabel(
               proxy.typeWithoutStatus,
               suffix: [
-                if (proxy.isGroup)
-                  TextSpan(text: ' (${proxy.groupSelectedTagDisplay.trim()})', style: theme.textTheme.bodySmall),
+                if (proxy.isGroup) TextSpan(text: ' (${proxy.groupNowDisplay(t)})', style: theme.textTheme.bodySmall),
               ],
               style: faded ? TextStyle(color: theme.colorScheme.onSurfaceVariant.withValues(alpha: _fadedAlpha)) : null,
             ),
@@ -447,7 +449,7 @@ class _Logo extends StatelessWidget {
 
   /// The first [bars] columns in [color], the rest faint.
   factory _Logo.lit(Color color, {required int bars}) =>
-      _Logo([for (var b = 0; b < 3; b++) b < bars ? color : color.withValues(alpha: .25)]);
+      _Logo([for (var b = 0; b < 3; b++) if (b < bars) color else color.withValues(alpha: .25)]);
 
   /// Waiting: the columns light up in turn, then dim in turn. Their size never changes. A slow
   /// loop: a page of rows waiting for their first ping should read as calm, not busy.
@@ -627,8 +629,9 @@ class _FlagSlot extends StatelessWidget {
           ],
         ),
       ),
-      _ when ip.ip.isNotEmpty && still => ('cached', Opacity(opacity: .35, child: flag)),
-      _ when ip.ip.isNotEmpty => (
+      // a country without an IP is cached too: the core takes it from a flag in the proxy's name
+      _ when ip.countryCode.isNotEmpty && still => ('cached', Opacity(opacity: .35, child: flag)),
+      _ when ip.countryCode.isNotEmpty => (
         'cached',
         _WaitingShimmer(
           color: s.primary.withValues(alpha: .5),

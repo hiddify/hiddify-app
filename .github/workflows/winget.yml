@@ -1,9 +1,12 @@
-# Publishes a release to WinGet once it is no longer a pre-release.
+# Publishes a GitHub release to WinGet: a release goes to Hiddify.App, a pre-release to
+# Hiddify.Next. A pre-release that is later made a release goes to Hiddify.App then.
+# WINGET_TOKEN is a classic token with the public_repo scope, owned by fork-user, who has a fork
+# of microsoft/winget-pkgs. komac only updates a package that already has a version in WinGet.
 name: Publish to WinGet
 
 on:
   release:
-    types: [released]
+    types: [prereleased, released]
 
 permissions: {}
 
@@ -14,6 +17,8 @@ jobs:
     steps:
       - uses: vedantmgoyal9/winget-releaser@b7370d4d152efdce803a26cc6ca9eee58cb2ad54 # v2
         with:
-          identifier: ${{ endsWith(github.event.release.tag_name, 'dev') && 'Hiddify.Next.Beta' || 'Hiddify.Next' }}
-          version: ${{ github.event.release.tag_name }}
+          identifier: ${{ github.event.release.prerelease && 'Hiddify.Next' || 'Hiddify.App' }}
+          # Only the Inno setup: the MSIX is for the Store, and the portable zip is no installer.
+          installers-regex: 'Hiddify-Windows-Setup-x64\.exe$'
+          fork-user: hiddify-com
           token: ${{ secrets.WINGET_TOKEN }}

@@ -233,10 +233,11 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
     await _updateFile();
   }
 
+  /// [newIndex] is the position after [oldIndex] is removed, as onReorderItem gives it.
   Future<void> reorder(int oldIndex, int newIndex) async {
     final current = state;
     final rule = current.removeAt(oldIndex);
-    current.insert(oldIndex < newIndex ? newIndex - 1 : newIndex, rule);
+    current.insert(newIndex, rule);
     state = _updateListOrder(current).toList();
     await _updateFile();
   }
@@ -320,19 +321,9 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
     final t = ref.read(translationsProvider).requireValue;
     try {
       final bytes = utf8.encode(RouteRule(rules: state).writeToJson());
-      final outputFile = await FilePicker.platform.saveFile(
-        fileName: 'route_rules.json',
-        type: FileType.custom,
-        allowedExtensions: ['json'],
-        bytes: bytes,
-      );
+      // the picker writes the bytes itself, on every platform
+      final outputFile = await FilePicker.saveFile(fileName: 'route_rules.json', bytes: bytes);
       if (outputFile == null) return false;
-      if (PlatformUtils.isDesktop) {
-        final file = File(outputFile);
-        if (file.extension != '.json') return false;
-        if (!await file.exists()) await file.parent.create(recursive: true);
-        await file.writeAsBytes(bytes);
-      }
       ref.read(inAppNotificationControllerProvider).showSuccessToast(t.common.msg.export.file.success);
       return true;
     } catch (e, st) {
@@ -346,11 +337,9 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
   Future<bool> importRulesFromJsonFile() async {
     final t = ref.read(translationsProvider).requireValue;
     try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['json']);
-      if (result == null) return false;
-      final file = File(result.files.single.path!);
-      if (!await file.exists()) return false;
-      final bytes = await file.readAsBytes();
+      final picked = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['json']);
+      if (picked == null) return false;
+      final bytes = await picked.readAsBytes();
       final routeRules = RouteRule.fromJson(utf8.decode(bytes));
       state = _withBuiltins(routeRules.rules);
       await _updateFile();

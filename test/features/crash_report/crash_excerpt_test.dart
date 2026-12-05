@@ -30,6 +30,23 @@ void main() {
     expect(excerpt.text, contains('goroutine 42 [running]'));
   });
 
+  test('a hang report reads as the operation that hung, with its own goroutines first', () {
+    final report = Directory(p.join(working.path, 'crash_reports', '2026-12-05T12-00-00-hang'))
+      ..createSync(recursive: true);
+    File(p.join(report.path, 'go.log')).writeAsStringSync(
+      "hang: the core's start is stuck: it has run for 15s\n\n"
+      'operation: start, began 2026-12-05T11:59:45Z\n'
+      'the goroutines that run the operation:\n\n'
+      '1 @ 0x1\n#\t0x1\tgithub.com/sagernet/sing-box/protocol/warp.(*WARPEndpoint).Start+0x1\t/endpoint_warp.go:1\n',
+    );
+    final excerpt = readCrashExcerpt(
+      working,
+      CrashReport(name: '2026-12-05T12-00-00-hang', source: 'crash_reports', isCrash: true),
+    )!;
+    expect(excerpt.headline, "hang: the core's start is stuck: it has run for 15s");
+    expect(excerpt.text, contains('WARPEndpoint).Start'));
+  });
+
   test('a long crash is cut to what a link can carry', () {
     File(p.join(working.path, 'stderr.log')).writeAsStringSync('fatal error: concurrent map writes\n${'x' * 9000}\n');
     final excerpt = readCrashExcerpt(working, CrashReport(name: 'stderr.log', source: 'stderr.log'))!;

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:grpc/grpc.dart';
 import 'package:hiddify/core/model/directories.dart';
+import 'package:hiddify/core/model/environment.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface_desktop.dart';
 import 'package:hiddify/hiddifycore/core_interface/vpn_config_snapshot.dart';
@@ -114,7 +115,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
   @override
   void onCoreProcessExited(String message) {
     if (_usingVPN || _status.isClosed) return;
-    if (_status.valueOrNull is CoreStopped) return;
+    if (_status.value is CoreStopped) return;
     _status.add(CoreStatus.stopped(alert: CoreAlert.startFailed, message: message));
   }
 
@@ -490,6 +491,80 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
     if (_vpnAvailable || _tunnelServiceAvailable) await _methods.invokeMethod<void>('reset');
     return true;
   }
+
+  /// The tunnel service (root launchd) keeps the kill switch's firewall; a Network Extension cannot.
+  @override
+  // never in the Mac App Store build: its sandbox has no privileged service and no pf; Apple's own
+  // includeAllNetworks is its kill switch (killSwitchBySystem)
+  bool get hasKillSwitchFirewall => _tunnelServiceAvailable && Release.read() != Release.appStore;
+
+  @override
+  bool get killSwitchBySystem => hasVpnProfile || Release.read() == Release.appStore;
+
+  @override
+  Future<AdminBgResponse?> adminServiceStatus() => _askTunnelService((client) => client.status(Empty()));
+
+  @override
+  Future<AdminBgResponse?> releaseKillSwitchFirewall({bool elevate = false}) async {
+    final answer = await _askTunnelService((client) => client.releaseKillSwitch(Empty()));
+    if (answer != null || !elevate || !hasKillSwitchFirewall) return answer;
+    // launchd starts the tunnel service again after a crash; until it is back, the administrator
+    // prompt removes the rule through the app's own command line
+    // AppleScript quotes the program's path for the shell itself
+    final path = Platform.resolvedExecutable.replaceAll(r'\', r'\\').replaceAll('"', r'\"');
+    final script =
+        'do shell script (quoted form of "$path") & " admin_bgservice killswitch release" with administrator privileges';
+    try {
+      final result = await Process.run('/usr/bin/osascript', ['-e', script]);
+      if (result.exitCode != 0) return null;
+      return AdminBgResponse(message: 'OK', killSwitchFirewall: false);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<void> killSwitchChanged({required bool on, required bool allowLan}) async {
+    if (!hasVpnProfile) return;
+    try {
+      await _methods.invokeMethod<void>('setKillSwitch', {'on': on, 'allowLan': allowLan});
+    } catch (error) {
+      loggy.warning('kill switch: the VPN profile was not updated: $error');
+    }
+  }
+
+  /// Asks the tunnel service, connected or not: on the channel of a connection, else on one of its
+  /// own with the service's secret file. Null when it does not answer.
+  Future<AdminBgResponse?> _askTunnelService(Future<AdminBgResponse> Function(HiddifyAdminBGClient client) ask) async {
+    if (!_tunnelServiceAvailable) return null;
+    ClientChannel? own;
+    var client = _adminBgClientOrNull();
+    if (client == null) {
+      final String secret;
+      try {
+        secret = (await File(_tunnelServiceSecretPath).readAsString()).trim();
+      } catch (_) {
+        return null;
+      }
+      own = ClientChannel(
+        '127.0.0.1',
+        port: _tunnelServicePort,
+        options: const ChannelOptions(credentials: ChannelCredentials.insecure()),
+      );
+      client = HiddifyAdminBGClient(own, options: CallOptions(metadata: {'x-hiddify-secret': secret}));
+    }
+    try {
+      return await ask(client).timeout(const Duration(seconds: 5));
+    } catch (error) {
+      loggy.debug('the tunnel service did not answer: $error');
+      return null;
+    } finally {
+      if (own != null) unawaited(own.shutdown().catchError((_) {}));
+    }
+  }
+
+  static const _tunnelServicePort = 18020;
+  static const _tunnelServiceSecretPath = '/Library/Application Support/Hiddify/AdminBgService/data/control.secret';
 
   @override
   Future<void> dispose() async {

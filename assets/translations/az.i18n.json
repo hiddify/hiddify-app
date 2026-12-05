@@ -426,7 +426,6 @@
         },
         "enableAnalytics": "Analitikanı aktiv et",
         "enableAnalyticsMsg": "Tətbiqin yaxşılaşmasına kömək üçün cihazınızdan analitika və çökmə hesabatları göndər",
-        "autoIpCheck": "Bağlantı IP-sini avtomatik yoxla",
         "reduceAnimations": "Animasiyaları azalt",
         "reduceAnimationsMsg": "Batareyaya qənaət üçün qoşulu olarkən qoşulma düyməsinin ətrafındakı işığı sabit saxla",
         "dynamicNotification": "Sürəti bildirişdə göstər",
@@ -440,7 +439,6 @@
         "memoryLimit": "Yaddaş limiti",
         "memoryLimitMsg": "Yaddaş çatışmazlığı xətaları və ya tez-tez çökmələr yaşayırsınızsa aktiv edin",
         "connectionTestUrl": "Bağlantı testi URL-i",
-        "urlTestInterval": "URL testi aralığı",
         "clashApiPort": "Clash API portu",
         "useSystemTlsEngine": "Mümkün olduqda sistemin TLS-indən istifadə et",
         "useSystemTlsEngineMsg": "TLS barmaq izi olmayan bağlantılar bu cihazda yoxlamadan keçdikdən sonra macOS, iOS və ya Windows-un TLS-indən istifadə edir; əks halda Chrome kimi görünürlər.",
@@ -576,7 +574,6 @@
               "other": "$n əlavə edildi"
             },
             "title": "Dəyişikliklərinizi paylaşın",
-            "where": "GitHub-da bu tətbiq adları ilə artıq doldurulmuş açıq məsələ səhifəsi açılır. Paylaşmaq üçün orada göndərin. GitHub hesabınız olmalıdır.",
             "action": "GitHub-da davam et"
           },
           "options": {
@@ -625,24 +622,6 @@
           "tr": "Türkiyə (tr)",
           "br": "Braziliya (br)",
           "other": "Digər"
-        },
-        "balancerStrategy": {
-          "title": "Balanslaşdırıcı strategiyası",
-          "roundRobin": "Növbə ilə",
-          "consistentHash": "Sabit heş",
-          "stickySession": "Yapışqan sessiya",
-          "roundRobinDescription": "Hər bağlantı növbəti serverdən istifadə edir, ona görə saytlar IP-nizin dəyişdiyini görə bilər",
-          "consistentHashDescription": "Hər sayt həmişə eyni serverdən istifadə edir",
-          "stickySessionDescription": "Hər sayt siz yenidən qoşulana qədər təsadüfi bir serveri saxlayır"
-        },
-        "defaultProxy": {
-          "title": "Standart proksi",
-          "lowest": "Ən aşağı pinq",
-          "balance": "Balans",
-          "first": "İlk proksi",
-          "lowestDescription": "Siz proksi seçənə qədər ən sürətlisi istifadə olunur",
-          "balanceDescription": "Siz proksi seçənə qədər bağlantılar hamısı arasında bölüşdürülür",
-          "firstDescription": "Siz proksi seçənə qədər profilin ilk proksisi istifadə olunur"
         },
         "resolveDestination": "Təyinatı həll et",
         "ipv6Route": "IPv6",
@@ -763,6 +742,7 @@
         },
         "title": "Zəncir",
         "subtitle": "Əlavə təhlükəsizlik və blokaçan",
+        "needProfile": "Zəncirdən istifadə üçün əvvəlcə profil əlavə edin",
         "finalIp": "Son IP",
         "levels": {
           "app": {

@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:hiddify/core/logger/ring/log_ring.dart';
 import 'package:hiddify/core/model/region.dart';
 import 'package:hiddify/core/preferences/actions_at_closing.dart';
@@ -10,6 +9,7 @@ import 'package:hiddify/features/window/notifier/window_notifier.dart';
 import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:logging/logging.dart';
+import 'package:material_ui/material_ui.dart';
 
 bool _debugIntroPage = false;
 
@@ -41,6 +41,10 @@ abstract class Preferences {
     "auto_apps_selection_off_by_user",
     false,
   );
+
+  // Set when the user picks an auto mode, until the main group is moved to the mode's group: the
+  // core keeps the main group's last pick over the mode, also across a restart (#2522).
+  static final autoModeSelectPending = PreferencesNotifier.create<bool, bool>("auto_mode_select_pending", false);
 
   static final includeApps = PreferencesNotifier.create<List<String>, List<String>>(
     "per_app_proxy_include_list",
@@ -118,8 +122,6 @@ abstract class Preferences {
   static final markNewProfileActive = PreferencesNotifier.create<bool, bool>("mark_new_profile_active", true);
 
   static final dynamicNotification = PreferencesNotifier.create<bool, bool>("dynamic_notification", true);
-
-  static final autoCheckIp = PreferencesNotifier.create<bool, bool>("auto_check_ip", true);
 
   /// The beta channel: updates to pre-releases (a .dev tag, or one still a pre-release on GitHub)
   /// too, not only to stable releases.

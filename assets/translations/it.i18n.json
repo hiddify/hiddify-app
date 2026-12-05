@@ -426,7 +426,6 @@
         },
         "enableAnalytics": "Attiva le statistiche",
         "enableAnalyticsMsg": "Invia statistiche e rapporti sugli arresti anomali dal tuo dispositivo per aiutare a migliorare l’app",
-        "autoIpCheck": "Controlla automaticamente l’IP della connessione",
         "reduceAnimations": "Riduci le animazioni",
         "reduceAnimationsMsg": "Tiene ferma la luce attorno al pulsante di connessione quando sei connesso, per risparmiare batteria",
         "dynamicNotification": "Mostra la velocità nella notifica",
@@ -440,7 +439,6 @@
         "memoryLimit": "Limite di memoria",
         "memoryLimitMsg": "Attivalo se riscontri errori di memoria esaurita o arresti frequenti dell’app",
         "connectionTestUrl": "URL per il test di connessione",
-        "urlTestInterval": "Intervallo del test URL",
         "clashApiPort": "Porta API Clash",
         "useSystemTlsEngine": "Usa il TLS del sistema, se disponibile",
         "useSystemTlsEngineMsg": "Le connessioni senza impronta TLS usano il TLS di macOS, iOS o Windows dopo che ha superato un controllo su questo dispositivo; altrimenti sembrano Chrome.",
@@ -576,7 +574,6 @@
               "other": "$n aggiunte"
             },
             "title": "Condividi le tue modifiche",
-            "where": "Apre una segnalazione pubblica su GitHub, già compilata con i nomi di queste app. Per condividerli, invia la segnalazione da lì. Serve un account GitHub.",
             "action": "Continua su GitHub"
           },
           "options": {
@@ -625,24 +622,6 @@
           "tr": "Turchia (tr)",
           "br": "Brasile (br)",
           "other": "Altro"
-        },
-        "balancerStrategy": {
-          "title": "Strategia del bilanciatore",
-          "roundRobin": "Round robin",
-          "consistentHash": "Hash coerente",
-          "stickySession": "Sessione fissa",
-          "roundRobinDescription": "Ogni connessione usa il server successivo, quindi i siti possono vedere il tuo IP cambiare",
-          "consistentHashDescription": "Ogni sito usa sempre lo stesso server",
-          "stickySessionDescription": "Ogni sito mantiene un server casuale finché non ti riconnetti"
-        },
-        "defaultProxy": {
-          "title": "Proxy predefinito",
-          "lowest": "Ping più basso",
-          "balance": "Bilanciato",
-          "first": "Primo proxy",
-          "lowestDescription": "Finché non scegli un proxy, viene usato il più veloce",
-          "balanceDescription": "Finché non scegli un proxy, le connessioni sono distribuite su tutti",
-          "firstDescription": "Finché non scegli un proxy, viene usato il primo del profilo"
         },
         "resolveDestination": "Risolvi la destinazione",
         "ipv6Route": "IPv6",
@@ -763,6 +742,7 @@
         },
         "title": "Catena",
         "subtitle": "Sicurezza extra e sblocco",
+        "needProfile": "Aggiungi prima un profilo per usare la catena",
         "finalIp": "IP finale",
         "levels": {
           "app": {

@@ -1,16 +1,17 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/widget/ambient_motion.dart';
+import 'package:hiddify/core/widget/sliding_text.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/chain/overview/chain_mode_icon.dart';
 import 'package:hiddify/features/chain/overview/chain_mode_menu.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The chain in the quick settings as two independent-looking switches, extra security first.
 /// Only one can be on: there is a single chain status, so switching one on switches the other off.
@@ -96,7 +97,7 @@ class _ChainRow extends HookConsumerWidget {
         child: ChainTypeIcon(type: type, mode: mode, animate: on),
       ),
       title: Text(title),
-      subtitle: _SlidingText(
+      subtitle: SlidingText(
         on ? tips[tip.value % tips.length] : subtitle,
         style: theme.textTheme.bodySmall?.copyWith(color: on ? scheme.primary : muted),
       ),
@@ -150,31 +151,4 @@ class _ChainRow extends HookConsumerWidget {
       ),
     );
   }
-}
-
-/// One line whose text changes in turn: the old text fades out in the first half, then the new one
-/// fades in with a small lift, so the two never share the line.
-class _SlidingText extends StatelessWidget {
-  const _SlidingText(this.text, {this.style});
-
-  final String text;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: const Duration(milliseconds: 560),
-    // for the outgoing text the animation runs backwards, so this interval is its first half
-    switchInCurve: const Interval(.5, 1, curve: Curves.easeOutCubic),
-    switchOutCurve: const Interval(.5, 1, curve: Curves.easeInCubic),
-    layoutBuilder: (current, previous) =>
-        Stack(alignment: AlignmentDirectional.centerStart, children: [...previous, ?current]),
-    transitionBuilder: (child, animation) => FadeTransition(
-      opacity: animation,
-      child: SlideTransition(
-        position: Tween(begin: const Offset(0, .25), end: Offset.zero).animate(animation),
-        child: child,
-      ),
-    ),
-    child: Text(text, key: ValueKey(text), maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
-  );
 }

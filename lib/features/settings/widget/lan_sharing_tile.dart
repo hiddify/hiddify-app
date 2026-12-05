@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LanSharingPreferenceWidget extends ConsumerWidget {
   const LanSharingPreferenceWidget({super.key, this.showLeading = true});

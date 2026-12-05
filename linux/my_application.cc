@@ -16,6 +16,45 @@ struct _MyApplication
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 #define ICON_PATH "./hiddify.png"
 
+// True when the session is GNOME, where a client-side header bar is the native
+// style. XDG_CURRENT_DESKTOP is a colon-separated list such as "ubuntu:GNOME".
+static gboolean is_gnome_desktop()
+{
+  const gchar *desktop = g_getenv("XDG_CURRENT_DESKTOP");
+  if (desktop == nullptr)
+    return FALSE;
+  g_auto(GStrv) names = g_strsplit(desktop, ":", -1);
+  for (gchar **name = names; *name != nullptr; name++)
+  {
+    if (g_ascii_strcasecmp(*name, "GNOME") == 0)
+      return TRUE;
+  }
+  return FALSE;
+}
+
+// Chooses Flutter's software renderer when GTK cannot give the window an OpenGL
+// context. Flutter's view makes the same call when it is realized, and when it
+// fails the view has no compositor and stays black: it does not fall back by
+// itself. On Wayland with Mesa 26.3.1, GTK 3 fails with "No available
+// configurations for the given pixel format", for hardware and software GL.
+// The engine reads FLUTTER_LINUX_RENDERER when fl_view_new creates it, so this
+// must run before that, on a realized window. A value the user set is kept.
+static void use_software_renderer_without_opengl(GtkWindow *window)
+{
+  if (g_getenv("FLUTTER_LINUX_RENDERER") != nullptr)
+    return;
+
+  g_autoptr(GError) error = nullptr;
+  g_autoptr(GdkGLContext) context = gdk_window_create_gl_context(
+      gtk_widget_get_window(GTK_WIDGET(window)), &error);
+  if (context != nullptr && gdk_gl_context_realize(context, &error))
+    return;
+
+  g_warning("OpenGL is not available (%s), so Flutter's software renderer is used",
+            error != nullptr ? error->message : "unknown error");
+  g_setenv("FLUTTER_LINUX_RENDERER", "software", TRUE);
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication *application)
 {
@@ -32,23 +71,19 @@ static void my_application_activate(GApplication *application)
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
   gtk_window_set_icon_from_file(window, ICON_PATH, NULL);
 
-  // Use a header bar when running in GNOME as this is the common style used
-  // by applications and is the setup most users will be using (e.g. Ubuntu
-  // desktop).
-  // If running on X and not using GNOME then just use a traditional title bar
-  // in case the window manager does more exotic layout, e.g. tiling.
-  // If running on Wayland assume the header bar will work (may need changing
-  // if future cases occur).
-  gboolean use_header_bar = TRUE;
+  // Use a header bar only in GNOME, where it is the native style. Everywhere
+  // else use a plain title, so the window manager draws its own frame: on X11
+  // the WM decorates the window, and on Wayland GTK asks the compositor for
+  // server-side decorations (KWin and others draw their native title bar), and
+  // falls back to its own title bar when the compositor has none.
+  // A header bar on KDE Wayland showed an Adwaita bar with no window buttons.
+  gboolean use_header_bar = is_gnome_desktop();
 #ifdef GDK_WINDOWING_X11
   GdkScreen *screen = gtk_window_get_screen(window);
   if (GDK_IS_X11_SCREEN(screen))
   {
     const gchar *wm_name = gdk_x11_screen_get_window_manager_name(screen);
-    if (g_strcmp0(wm_name, "GNOME Shell") != 0)
-    {
-      use_header_bar = FALSE;
-    }
+    use_header_bar = g_strcmp0(wm_name, "GNOME Shell") == 0;
   }
 #endif
   if (use_header_bar)
@@ -66,6 +101,7 @@ static void my_application_activate(GApplication *application)
 
   gtk_window_set_default_size(window, 1280, 720);
   gtk_widget_show(GTK_WIDGET(window));
+  use_software_renderer_without_opengl(window);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(project, self->dart_entrypoint_arguments);
