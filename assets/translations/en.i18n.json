@@ -246,6 +246,14 @@
         "tlsInsecure": "This proxy uses TLS in insecure mode without a pinned certificate: it accepts any certificate, so anyone on the way can stand in for the server and read or change your traffic.",
         "unknown": "The core marked this proxy as not secure ($reason).",
         "advice": "Sites with HTTPS stay protected, but everything else, including DNS and the sites you visit, can be seen. Prefer a proxy with TLS, REALITY or its own encryption, or ask your provider for a secure config."
+      },
+      "serverUpgrade": {
+        "badge": "Server needs an update",
+        "title": "This server needs an update",
+        "realityClassicalKeyShare": "This REALITY server did not answer the handshake of current Hiddify versions, so Hiddify connects to it with an older, smaller handshake. That fallback is temporary and will be removed on ${date}: after that, the server stops working with Hiddify unless it is updated.",
+        "unknown": "This server relies on a compatibility mode ($id) that will be removed on ${date}.",
+        "advice": "If you run this server, update its Xray core to the latest version (in 3x-ui, Marzban or your panel). If you don't, send this message to your provider.",
+        "profile": "A server of this profile needs an update"
       }
     },
     "profiles": {

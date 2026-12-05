@@ -389,6 +389,7 @@ const OutboundInfo$json = {
     {'1': 'resting', '3': 27, '4': 1, '5': 8, '10': 'resting'},
     {'1': 'insecure_reason', '3': 28, '4': 1, '5': 9, '10': 'insecureReason'},
     {'1': 'deep_search_available', '3': 29, '4': 1, '5': 8, '10': 'deepSearchAvailable'},
+    {'1': 'needs_upgrade', '3': 30, '4': 3, '5': 11, '6': '.hcore.ServerUpgrade', '10': 'needsUpgrade'},
   ],
   '8': [
     {'1': '_ipinfo'},
@@ -417,9 +418,26 @@ final $typed_data.Uint8List outboundInfoDescriptor = $convert.base64Decode(
     '93bmxvYWRfc3BlZWRfY2FjaGVkGBggASgIUhNkb3dubG9hZFNwZWVkQ2FjaGVkEhQKBWVycm9y'
     'GBkgASgJUgVlcnJvchIdCgpzb3J0X2RlbGF5GBogASgFUglzb3J0RGVsYXkSGAoHcmVzdGluZx'
     'gbIAEoCFIHcmVzdGluZxInCg9pbnNlY3VyZV9yZWFzb24YHCABKAlSDmluc2VjdXJlUmVhc29u'
-    'EjIKFWRlZXBfc2VhcmNoX2F2YWlsYWJsZRgdIAEoCFITZGVlcFNlYXJjaEF2YWlsYWJsZUIJCg'
-    'dfaXBpbmZvQhUKE19ncm91cF9zZWxlY3RlZF90YWdCHQobX2dyb3VwX3NlbGVjdGVkX3RhZ19k'
-    'aXNwbGF5');
+    'EjIKFWRlZXBfc2VhcmNoX2F2YWlsYWJsZRgdIAEoCFITZGVlcFNlYXJjaEF2YWlsYWJsZRI5Cg'
+    '1uZWVkc191cGdyYWRlGB4gAygLMhQuaGNvcmUuU2VydmVyVXBncmFkZVIMbmVlZHNVcGdyYWRl'
+    'QgkKB19pcGluZm9CFQoTX2dyb3VwX3NlbGVjdGVkX3RhZ0IdChtfZ3JvdXBfc2VsZWN0ZWRfdG'
+    'FnX2Rpc3BsYXk=');
+
+@$core.Deprecated('Use serverUpgradeDescriptor instead')
+const ServerUpgrade$json = {
+  '1': 'ServerUpgrade',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'warn_from', '3': 2, '4': 1, '5': 11, '6': '.google.protobuf.Timestamp', '10': 'warnFrom'},
+    {'1': 'remove_at', '3': 3, '4': 1, '5': 11, '6': '.google.protobuf.Timestamp', '10': 'removeAt'},
+  ],
+};
+
+/// Descriptor for `ServerUpgrade`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List serverUpgradeDescriptor = $convert.base64Decode(
+    'Cg1TZXJ2ZXJVcGdyYWRlEg4KAmlkGAEgASgJUgJpZBI3Cgl3YXJuX2Zyb20YAiABKAsyGi5nb2'
+    '9nbGUucHJvdG9idWYuVGltZXN0YW1wUgh3YXJuRnJvbRI3CglyZW1vdmVfYXQYAyABKAsyGi5n'
+    'b29nbGUucHJvdG9idWYuVGltZXN0YW1wUghyZW1vdmVBdA==');
 
 @$core.Deprecated('Use ipInfoDescriptor instead')
 const IpInfo$json = {

@@ -16,6 +16,7 @@ import 'package:hiddify/core/widget/adaptive_menu.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
+import 'package:hiddify/features/proxy/widget/server_upgrade.dart';
 import 'package:hiddify/gen/fonts.gen.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -185,12 +186,16 @@ class ProfileTile extends HookConsumerWidget {
         ? Icon(Icons.push_pin, size: 16, color: theme.colorScheme.onSurfaceVariant)
         : null;
 
-    if (trailing == null) return nameText;
+    // a server the active profile uses needs an upgrade before a compatibility path it takes is
+    // removed; nothing shows otherwise
+    final Widget? upgrade = profile.active ? const ProfileServerUpgradeIcon() : null;
+    if (trailing == null && upgrade == null) return nameText;
 
     final row = Row(
       children: [
         Expanded(child: nameText),
-        Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: trailing),
+        ?upgrade,
+        if (trailing != null) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: trailing),
       ],
     );
     if (!isMain) return row;

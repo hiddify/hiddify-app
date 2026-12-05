@@ -666,6 +666,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
     $core.bool? resting,
     $core.String? insecureReason,
     $core.bool? deepSearchAvailable,
+    $core.Iterable<ServerUpgrade>? needsUpgrade,
   }) {
     final $result = create();
     if (tag != null) {
@@ -755,6 +756,9 @@ class OutboundInfo extends $pb.GeneratedMessage {
     if (deepSearchAvailable != null) {
       $result.deepSearchAvailable = deepSearchAvailable;
     }
+    if (needsUpgrade != null) {
+      $result.needsUpgrade.addAll(needsUpgrade);
+    }
     return $result;
   }
   OutboundInfo._() : super();
@@ -791,6 +795,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
     ..aOB(27, _omitFieldNames ? '' : 'resting')
     ..aOS(28, _omitFieldNames ? '' : 'insecureReason')
     ..aOB(29, _omitFieldNames ? '' : 'deepSearchAvailable')
+    ..pc<ServerUpgrade>(30, _omitFieldNames ? '' : 'needsUpgrade', $pb.PbFieldType.PM, subBuilder: ServerUpgrade.create)
     ..hasRequiredFields = false
   ;
 
@@ -1079,6 +1084,94 @@ class OutboundInfo extends $pb.GeneratedMessage {
   $core.bool hasDeepSearchAvailable() => $_has(28);
   @$pb.TagNumber(29)
   void clearDeepSearchAvailable() => clearField(29);
+
+  @$pb.TagNumber(30)
+  $core.List<ServerUpgrade> get needsUpgrade => $_getList(29);
+}
+
+/// ServerUpgrade is a compatibility path (hiddify-sing-box hiddify/sunset) that a proxy takes because
+/// its server has not caught up with a client update. The app warns the user from warn_from, and the
+/// path is off from remove_at: the server stops working unless it is upgraded.
+class ServerUpgrade extends $pb.GeneratedMessage {
+  factory ServerUpgrade({
+    $core.String? id,
+    $0.Timestamp? warnFrom,
+    $0.Timestamp? removeAt,
+  }) {
+    final $result = create();
+    if (id != null) {
+      $result.id = id;
+    }
+    if (warnFrom != null) {
+      $result.warnFrom = warnFrom;
+    }
+    if (removeAt != null) {
+      $result.removeAt = removeAt;
+    }
+    return $result;
+  }
+  ServerUpgrade._() : super();
+  factory ServerUpgrade.fromBuffer($core.List<$core.int> i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromBuffer(i, r);
+  factory ServerUpgrade.fromJson($core.String i, [$pb.ExtensionRegistry r = $pb.ExtensionRegistry.EMPTY]) => create()..mergeFromJson(i, r);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ServerUpgrade', package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aOM<$0.Timestamp>(2, _omitFieldNames ? '' : 'warnFrom', subBuilder: $0.Timestamp.create)
+    ..aOM<$0.Timestamp>(3, _omitFieldNames ? '' : 'removeAt', subBuilder: $0.Timestamp.create)
+    ..hasRequiredFields = false
+  ;
+
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.deepCopy] instead. '
+  'Will be removed in next major version')
+  ServerUpgrade clone() => ServerUpgrade()..mergeFromMessage(this);
+  @$core.Deprecated(
+  'Using this can add significant overhead to your binary. '
+  'Use [GeneratedMessageGenericExtensions.rebuild] instead. '
+  'Will be removed in next major version')
+  ServerUpgrade copyWith(void Function(ServerUpgrade) updates) => super.copyWith((message) => updates(message as ServerUpgrade)) as ServerUpgrade;
+
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ServerUpgrade create() => ServerUpgrade._();
+  ServerUpgrade createEmptyInstance() => create();
+  static $pb.PbList<ServerUpgrade> createRepeated() => $pb.PbList<ServerUpgrade>();
+  @$core.pragma('dart2js:noInline')
+  static ServerUpgrade getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ServerUpgrade>(create);
+  static ServerUpgrade? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String v) { $_setString(0, v); }
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => clearField(1);
+
+  @$pb.TagNumber(2)
+  $0.Timestamp get warnFrom => $_getN(1);
+  @$pb.TagNumber(2)
+  set warnFrom($0.Timestamp v) { setField(2, v); }
+  @$pb.TagNumber(2)
+  $core.bool hasWarnFrom() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearWarnFrom() => clearField(2);
+  @$pb.TagNumber(2)
+  $0.Timestamp ensureWarnFrom() => $_ensure(1);
+
+  @$pb.TagNumber(3)
+  $0.Timestamp get removeAt => $_getN(2);
+  @$pb.TagNumber(3)
+  set removeAt($0.Timestamp v) { setField(3, v); }
+  @$pb.TagNumber(3)
+  $core.bool hasRemoveAt() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearRemoveAt() => clearField(3);
+  @$pb.TagNumber(3)
+  $0.Timestamp ensureRemoveAt() => $_ensure(2);
 }
 
 class IpInfo extends $pb.GeneratedMessage {

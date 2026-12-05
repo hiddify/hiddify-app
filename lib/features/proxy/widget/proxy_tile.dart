@@ -15,6 +15,7 @@ import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
 import 'package:hiddify/features/proxy/widget/proxy_type_label.dart';
+import 'package:hiddify/features/proxy/widget/server_upgrade.dart';
 import 'package:hiddify/features/proxy/widget/upload_speed.dart';
 import 'package:hiddify/gen/assets.gen.dart';
 import 'package:hiddify/gen/fonts.gen.dart';
@@ -139,6 +140,8 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
         children: [
           // a proxy anyone on the way can read: the mark comes first, and a tap on it says why
           if (proxy.isNotSecure) InsecureProxyBadge(proxy, faded: faded),
+          // its server needs an upgrade before a compatibility path it takes is removed
+          if (proxy.needsServerUpgrade) ServerUpgradeBadge(proxy, faded: faded),
           Flexible(
             child: ProxyTypeLabel(
               proxy.typeWithoutStatus,

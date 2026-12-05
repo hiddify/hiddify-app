@@ -16,6 +16,7 @@ import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/proxy/service_check/service_check_dialog.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
+import 'package:hiddify/features/proxy/widget/server_upgrade.dart';
 import 'package:hiddify/features/proxy/widget/upload_speed.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/widget/preference_tile.dart';
@@ -373,6 +374,7 @@ class OutboundInfoWidget extends ConsumerWidget {
       children: [
         if (proxy.error.isNotEmpty) ...[_FailureReason(title: info.error, reason: proxy.error), const Gap(12)],
         if (proxy.isNotSecure) ...[InsecureProxyNote(proxy), const Gap(12)],
+        if (proxy.needsServerUpgrade) ...[ServerUpgradeNote(proxy.needsUpgrade), const Gap(12)],
         if (rows.isNotEmpty) ...[
           DecoratedBox(
             decoration: BoxDecoration(
