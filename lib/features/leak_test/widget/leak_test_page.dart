@@ -1050,13 +1050,21 @@ class _ServicesCard extends ConsumerWidget {
   }
 }
 
-class _BrowserCard extends ConsumerWidget {
+class _BrowserCard extends HookConsumerWidget {
   const _BrowserCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final b = ref.watch(translationsProvider).requireValue.pages.leakTest.browser;
     final theme = Theme.of(context);
+    final browsers = [
+      (b.mullvad, b.uniform, _mullvadBrowserUrl, Icons.shield_outlined),
+      (b.tor, b.uniform, _torBrowserUrl, Icons.hub_outlined),
+      (b.librewolf, b.uniform, _libreWolfUrl, Icons.pets_outlined),
+      (b.brave, b.randomized, _braveUrl, Icons.shuffle_rounded),
+    ];
+    // a new order each time the page opens, so none comes first as if it were the pick
+    final order = useMemoized(() => List.generate(browsers.length, (i) => i)..shuffle());
     Widget tip(IconData icon, String text) => Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Row(
@@ -1080,12 +1088,20 @@ class _BrowserCard extends ConsumerWidget {
         tip(Icons.cookie_outlined, b.tipCookies),
         _SubHeading(b.browsers),
         Text(b.browsersAbout, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        for (final browser in [
-          (b.mullvad, b.uniform, _mullvadBrowserUrl, Icons.shield_outlined),
-          (b.tor, b.uniform, _torBrowserUrl, Icons.hub_outlined),
-          (b.librewolf, b.uniform, _libreWolfUrl, Icons.pets_outlined),
-          (b.brave, b.randomized, _braveUrl, Icons.shuffle_rounded),
-        ])
+        const Gap(4),
+        Row(
+          children: [
+            Icon(Icons.shuffle_rounded, size: 14, color: theme.colorScheme.onSurfaceVariant),
+            const Gap(6),
+            Expanded(
+              child: Text(
+                b.randomOrder,
+                style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ),
+          ],
+        ),
+        for (final browser in [for (final i in order) browsers[i]])
           _BrowserTile(text: browser.$1, approach: browser.$2, url: browser.$3, icon: browser.$4),
         _Fix(text: b.extensions, color: theme.colorScheme.error, icon: Icons.extension_outlined),
         tip(Icons.travel_explore_rounded, b.tipTest),

@@ -1217,6 +1217,7 @@
         "tipCookies": "Block third-party cookies and turn on tracking protection.",
         "browsers": "Browsers that resist fingerprinting",
         "browsersAbout": "A site can tell your browser apart by its window size, time zone, operating system, version, fonts, and how it draws canvas and plays audio. These browsers hide that, in one of two ways.",
+        "randomOrder": "Listed in a random order, new each time: none is ranked above the others.",
         "uniform": "Looks like everyone",
         "randomized": "Changes for each site",
         "mullvad": "Mullvad Browser: every user looks the same, with a standard window size (letterboxing), UTC time zone, one OS and version string, and no canvas, audio or font traces. Made with the Tor Project, without the Tor network; use it with your proxy.",
