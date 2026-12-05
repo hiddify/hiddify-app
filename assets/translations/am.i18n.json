@@ -426,7 +426,6 @@
         },
         "enableAnalytics": "ትንታኔን አብራ",
         "enableAnalyticsMsg": "መተግበሪያውን ለማሻሻል እንዲረዳ ትንታኔና የብልሽት ሪፖርቶችን ከመሣሪያዎ ይላኩ",
-        "autoIpCheck": "የግንኙነት IP በራስ-ሰር ፈትሽ",
         "reduceAnimations": "እንቅስቃሴዎችን ቀንስ",
         "reduceAnimationsMsg": "ባትሪ ለመቆጠብ ሲገናኙ በመገናኛ አዝራሩ ዙሪያ ያለውን ብርሃን ዝም ያድርጉ",
         "dynamicNotification": "ፍጥነትን በማሳወቂያ አሳይ",

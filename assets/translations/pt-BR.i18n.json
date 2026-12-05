@@ -426,7 +426,6 @@
         },
         "enableAnalytics": "Ativar análise de dados",
         "enableAnalyticsMsg": "Envie dados de análise e relatórios de falhas do seu dispositivo para ajudar a melhorar o aplicativo",
-        "autoIpCheck": "Verificar IP da conexão automaticamente",
         "reduceAnimations": "Reduzir animações",
         "reduceAnimationsMsg": "Mantém parada a luz ao redor do botão de conexão enquanto conectado, para economizar bateria",
         "dynamicNotification": "Exibir velocidade na notificação",

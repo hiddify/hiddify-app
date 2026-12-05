@@ -36,12 +36,6 @@ class GeneralPage extends HookConsumerWidget {
             value: ref.watch(Preferences.reduceAnimations),
             onChanged: ref.read(Preferences.reduceAnimations.notifier).update,
           ),
-          SwitchListTile.adaptive(
-            title: Text(t.pages.settings.general.autoIpCheck),
-            value: ref.watch(Preferences.autoCheckIp),
-            secondary: const Icon(Icons.flag_rounded),
-            onChanged: ref.read(Preferences.autoCheckIp.notifier).update,
-          ),
           if (PlatformUtils.isAndroid) ...[
             SwitchListTile.adaptive(
               title: Text(t.pages.settings.general.dynamicNotification),

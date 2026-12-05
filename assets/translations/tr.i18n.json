@@ -426,7 +426,6 @@
         },
         "enableAnalytics": "Analizi aç",
         "enableAnalyticsMsg": "Uygulamayı iyileştirmeye yardımcı olmak için cihazınızdan analiz ve kilitlenme raporları gönderin",
-        "autoIpCheck": "Bağlantı IP'sini otomatik kontrol et",
         "reduceAnimations": "Animasyonları azalt",
         "reduceAnimationsMsg": "Bağlıyken bağlan düğmesinin etrafındaki ışığı sabit tutarak pil tasarrufu sağlar",
         "dynamicNotification": "Hızı bildirimde göster",

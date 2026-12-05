@@ -123,8 +123,6 @@ abstract class Preferences {
 
   static final dynamicNotification = PreferencesNotifier.create<bool, bool>("dynamic_notification", true);
 
-  static final autoCheckIp = PreferencesNotifier.create<bool, bool>("auto_check_ip", true);
-
   /// The beta channel: updates to pre-releases (a .dev tag, or one still a pre-release on GitHub)
   /// too, not only to stable releases.
   static final betaUpdates = PreferencesNotifier.create<bool, bool>("beta_updates", false);

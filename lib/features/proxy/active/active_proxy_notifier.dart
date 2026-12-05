@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart' show unit;
 import 'package:hiddify/core/haptic/haptic_service.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -9,93 +8,22 @@ import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/utils/throttler.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
-import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/data/proxy_data_providers.dart';
 import 'package:hiddify/features/proxy/data/proxy_repository.dart';
 import 'package:hiddify/features/proxy/model/connection_health.dart';
-import 'package:hiddify/features/proxy/model/ip_info_entity.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
-import 'package:hiddify/features/proxy/model/proxy_failure.dart';
 import 'package:hiddify/features/proxy/widget/upload_speed.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
-import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart' hide IpInfo;
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/init_signal.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 
-import 'package:hiddify/utils/riverpod_utils.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:meta/meta.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
 
 part 'active_proxy_notifier.g.dart';
-
-String? _ipinfoUrlFromHeaders(Map<String, dynamic>? headers) {
-  final value = headers?['ipinfo-url'];
-  if (value is! String) return null;
-  final url = value.trim();
-  return isUrl(url) ? url : null;
-}
-
-@riverpod
-class IpInfoNotifier extends _$IpInfoNotifier with AppLogger {
-  @override
-  Future<IpInfo> build() async {
-    ref.disposeDelay(const Duration(seconds: 20));
-    final cancelToken = CancelToken();
-    Timer? timer;
-    ref.onDispose(() {
-      loggy.debug("disposing");
-      cancelToken.cancel();
-      timer?.cancel();
-    });
-
-    ref.listen(serviceRunningProvider, (_, next) => _idle = false);
-
-    final autoCheck = ref.watch(Preferences.autoCheckIp);
-    final serviceRunning = ref.watch(serviceRunningProvider);
-    // loggy.debug(
-    //   "idle? [$_idle], forced? [$_forceCheck], connected? [$serviceRunning]",
-    // );
-    if (!_forceCheck && !serviceRunning) {
-      throw const ServiceNotRunning();
-    } else if ((_idle && !_forceCheck) || (!_forceCheck && serviceRunning && !autoCheck)) {
-      throw const UnknownIp();
-    }
-
-    _forceCheck = false;
-    final customIpInfoUrl = _ipinfoUrlFromHeaders(ref.watch(activeProfileProvider).value?.populatedHeaders);
-    final info = await ref
-        .watch(proxyRepositoryProvider)
-        .getCurrentIpInfo(cancelToken, customIpInfoUrl: customIpInfoUrl)
-        .getOrElse((err) {
-          loggy.warning("error getting proxy ip info", err, StackTrace.current);
-          // throw err; //hiddify: remove exception to be logged
-          throw const UnknownIp();
-        })
-        .run();
-
-    timer = Timer(const Duration(seconds: 10), () {
-      loggy.debug("entering idle mode");
-      _idle = true;
-      ref.invalidateSelf();
-    });
-
-    return info;
-  }
-
-  bool _idle = false;
-  bool _forceCheck = false;
-
-  Future<void> refresh() async {
-    if (state.isLoading) return;
-    loggy.debug("refreshing");
-    state = const AsyncLoading();
-    await ref.read(hapticServiceProvider.notifier).lightImpact();
-    _forceCheck = true;
-    ref.invalidateSelf();
-  }
-}
 
 /// The core's main proxy list: each group with only the item it selected, and the active chain
 /// hop. The active proxy and the home proxy card share this one stream.

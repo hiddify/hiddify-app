@@ -426,7 +426,6 @@
         },
         "enableAnalytics": "Aktifkan analitik",
         "enableAnalyticsMsg": "Kirim analitik dan laporan kerusakan dari perangkat Anda untuk membantu meningkatkan aplikasi",
-        "autoIpCheck": "Periksa IP koneksi secara otomatis",
         "reduceAnimations": "Kurangi animasi",
         "reduceAnimationsMsg": "Cahaya di sekitar tombol sambung tetap diam saat tersambung untuk menghemat baterai",
         "dynamicNotification": "Tampilkan kecepatan di notifikasi",

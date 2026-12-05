@@ -53,7 +53,6 @@ class SideBarStatsOverview extends HookConsumerWidget {
               label: AnimatedText(showAll ? t.common.showLess : t.common.showMore),
             ),
           ),
-          // const ConnectionStatsCard(),
           const Gap(8),
           AnimatedCrossFade(
             crossFadeState: showAll ? CrossFadeState.showSecond : CrossFadeState.showFirst,
