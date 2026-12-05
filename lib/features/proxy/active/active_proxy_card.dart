@@ -368,10 +368,14 @@ class _ProxyRow extends ConsumerWidget {
                     color: s.primary,
                   ),
                   const Gap(2),
-                  Text(
-                    groupDisplayName(group, t),
-                    style: theme.textTheme.labelMedium?.copyWith(color: s.primary, letterSpacing: .3),
-                  ),
+                  // fastest is a goal too: its name is the goal button, so the card can leave it
+                  if (group == lowestGroupTag)
+                    const _StrategyChip(lowest: true)
+                  else
+                    Text(
+                      groupDisplayName(group, t),
+                      style: theme.textTheme.labelMedium?.copyWith(color: s.primary, letterSpacing: .3),
+                    ),
                   Text('  ·  ', style: theme.textTheme.labelMedium?.copyWith(color: s.outline)),
                   Flexible(
                     child: group == balanceGroupTag
@@ -743,17 +747,20 @@ class _RailPainter extends CustomPainter {
       old.next != next || old.track != track || old.dash != dash || old.green != green || old.error != error;
 }
 
-/// What the balance group does, its auto select goal, as a small button; its menu switches the
-/// goal, and picking fastest moves to the lowest group (#2522).
+/// The auto select goal of the lowest or balance group, as a small button; its menu switches the
+/// goal, and moves the main group between the lowest and balance groups (#2522).
 class _StrategyChip extends ConsumerWidget {
-  const _StrategyChip();
+  const _StrategyChip({this.lowest = false});
+
+  /// On the lowest group, which is always fastest, whatever the balance group would do.
+  final bool lowest;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final theme = Theme.of(context);
     final s = theme.colorScheme;
-    final current = ref.watch(ConfigOptions.defaultProxy).balanceGroupMode;
+    final current = lowest ? DefaultProxy.lowest : ref.watch(ConfigOptions.defaultProxy).balanceGroupMode;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: AdaptiveMenu(
