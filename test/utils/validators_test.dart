@@ -12,6 +12,10 @@ void main() {
         'https://user:pass@sub-domain.example.co.uk:8443/path?q=1#name',
         'ftp://1.2.3.4/file',
         'https://پیام.ایران.ir/sub',
+        // #2720: Punycode labels have two hyphens
+        'https://xn--0zwm56d.com/sub',
+        'https://sub.xn--e1afmkfd.xn--p1ai/sub',
+        'https://测试.com',
       ]) {
         expect(isUrl(value), isTrue, reason: value);
       }

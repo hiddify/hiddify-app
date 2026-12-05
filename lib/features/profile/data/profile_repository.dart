@@ -16,6 +16,7 @@ import 'package:hiddify/features/profile/model/received_subscription.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/idna.dart';
 import 'package:uuid/uuid.dart';
 
 abstract interface class ProfileRepository {
@@ -176,7 +177,8 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
     DownloadRetryCallback? onRetry,
   }) =>
       TaskEither.tryCatch(() async {
-        final profEntity = await _profileDataSource.getByUrl(url).then((profEntry) => profEntry?.toEntity());
+        // every way in (typed, pasted, a deep link) stores and fetches the host in ASCII (#2720)
+        final profEntity = await _profileDataSource.getByUrl(normalizeUrlHost(url)).then((profEntry) => profEntry?.toEntity());
         // adding a profile that is already there selects it, before the update, which may fail on a server that
         // is down: the profile is there either way
         if (activate && profEntity != null && !profEntity.active) {
@@ -223,7 +225,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
           task = _profileParser
               .addRemote(
                 id: id,
-                url: url,
+                url: normalizeUrlHost(url),
                 tempFilePath: tempFile.path,
                 userOverride: userOverride,
                 cancelToken: cancelToken,

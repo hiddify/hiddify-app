@@ -79,6 +79,25 @@ void main() {
     });
   });
 
+  // #2720: a host in another script was percent-encoded, which Dart's HTTP client took for an
+  // IPv6 address with a zone
+  group("LinkParser.parse - a host in another script", () {
+    test("plain link gets its host in Punycode", () {
+      final link = LinkParser.parse("https://测试.com/sub?name=Foo");
+      expect(link!.url, equals("https://xn--0zwm56d.com/sub?name=Foo"));
+      expect(link.name, equals("Foo"));
+    });
+
+    test("deep link gets its host in Punycode", () {
+      final link = LinkParser.parse("hiddify://install-config?url=https%3A%2F%2F%E6%B5%8B%E8%AF%95.com%2Fx#Name");
+      expect(link!.url, equals("https://xn--0zwm56d.com/x"));
+    });
+
+    test("a Punycode link is kept", () {
+      expect(LinkParser.parse("https://xn--0zwm56d.com/sub")!.url, equals("https://xn--0zwm56d.com/sub"));
+    });
+  });
+
   group("LinkParser.generateSubShareLink", () {
     test("keeps a non-default port", () {
       expect(
