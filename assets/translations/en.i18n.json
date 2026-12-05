@@ -294,6 +294,7 @@
       "freeSubNotFoundForRegion": "No free subscription found for “${region}”",
       "failedToLoad": "Failed to load",
       "updateSubscriptions": "Update subscriptions",
+      "reorder": "Drag to reorder",
       "share": {
         "title": "Share profile",
         "scanHint": "Scan it with Hiddify on another device to add this profile",
@@ -957,7 +958,8 @@
       "title": "Sort by",
       "sort": {
         "name": "Alphabetically",
-        "lastUpdate": "Recently updated"
+        "lastUpdate": "Recently updated",
+        "manual": "My order"
       },
       "direction": {
         "newestFirst": "Newest first",

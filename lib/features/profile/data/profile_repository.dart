@@ -23,6 +23,10 @@ abstract interface class ProfileRepository {
   TaskEither<ProfileFailure, Unit> setAsActive(String id);
   TaskEither<ProfileFailure, Unit> setPinned(String id, bool pinned);
 
+  /// Moves the profiles into the order the user chose, [orderedIds] top first. Only the profiles
+  /// the user moved keep that order: the rest still follow the app's own order, after them.
+  TaskEither<ProfileFailure, Unit> reorder(List<String> orderedIds);
+
   /// Saves the user's choices for the profile, without reading its configs again.
   TaskEither<ProfileFailure, Unit> setUserOverride(String id, UserOverride userOverride);
   TaskEither<ProfileFailure, Unit> deleteById(String id, bool isActive);
@@ -106,6 +110,14 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
       await _profileDataSource.edit(id, ProfileEntriesCompanion(pinned: Value(pinned)));
       return unit;
     }, ProfileUnexpectedFailure.new);
+  }
+
+  @override
+  TaskEither<ProfileFailure, Unit> reorder(List<String> orderedIds) {
+    return TaskEither.tryCatch(() async {
+      await _profileDataSource.setSortIndexes({for (final (i, id) in orderedIds.indexed) id: i});
+      return unit;
+    }, ProfileFailure.unexpected);
   }
 
   @override
