@@ -593,6 +593,7 @@ class ProfileParser with InfraLogger {
         'trojan' => fragment ?? ProxyType.trojan.label,
         'tuic' => fragment ?? ProxyType.tuic.label,
         'juicity' => fragment ?? ProxyType.juicity.label,
+        'sq' || 'shadowquic' => fragment ?? ProxyType.shadowquic.label,
         'hy2' || 'hysteria2' => fragment ?? ProxyType.hysteria2.label,
         'hy' || 'hysteria' => fragment ?? ProxyType.hysteria.label,
         'ssh' => fragment ?? ProxyType.ssh.label,

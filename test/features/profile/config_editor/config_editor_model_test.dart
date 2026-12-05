@@ -141,6 +141,8 @@ void main() {
         }),
         isNull,
       );
+      // ShadowQUIC has no TLS block: its JLS handshake checks the server by the password
+      expect(insecureReason({'type': 'shadowquic', 'username': 'u', 'password': 'p'}), isNull);
     });
 
     test('shows the server, or the first peer of an endpoint', () {

@@ -2361,6 +2361,50 @@
    "label": "Outbounds",
    "required": true
   },
+  "shadowquic.alpn": {
+   "description": "The TLS ALPN, as the server expects it (usually `h3`).",
+   "label": "ALPN"
+  },
+  "shadowquic.congestion_control": {
+   "description": "`bbr`, `cubic` or `new_reno`. Any other value stops the config from loading.",
+   "label": "Congestion control"
+  },
+  "shadowquic.network": {
+   "description": "`tcp`, `udp`, or empty for both.",
+   "label": "Network"
+  },
+  "shadowquic.password": {
+   "description": "The JLS password.",
+   "label": "Password",
+   "required": true
+  },
+  "shadowquic.server": {
+   "description": "Server IP address or domain.",
+   "label": "Server",
+   "required": true
+  },
+  "shadowquic.server_name": {
+   "description": "The SNI of the handshake: the host of the server's JLS upstream, the site it imitates.",
+   "label": "Server name"
+  },
+  "shadowquic.server_port": {
+   "description": "Server UDP port.",
+   "label": "Server port",
+   "required": true
+  },
+  "shadowquic.udp_over_stream": {
+   "description": "UDP in QUIC streams instead of QUIC datagrams.",
+   "label": "UDP over stream"
+  },
+  "shadowquic.username": {
+   "description": "The JLS user name.",
+   "label": "Username",
+   "required": true
+  },
+  "shadowquic.zero_rtt_handshake": {
+   "description": "Resume the session with 0-RTT: one round trip less, but the first packets of a resumed connection can be replayed.",
+   "label": "Zero RTT handshake"
+  },
   "shadowsocks.method": {
    "description": "The cipher, the same as the server's. The `2022-blake3-…` ciphers are the safest. `none` does not encrypt.",
    "label": "Encryption method",
@@ -3634,6 +3678,13 @@
    "kind": "outbound",
    "label": "Selector",
    "site": "singbox"
+  },
+  "shadowquic": {
+   "description": "ShadowQUIC is a proxy protocol over QUIC from the shadowquic project.",
+   "doc": "features/protocols/shadowquic",
+   "kind": "outbound",
+   "label": "ShadowQUIC",
+   "site": "hiddify"
   },
   "shadowsocks": {
    "description": "A light encrypted proxy; the 2022 ciphers are the safest choice.",
