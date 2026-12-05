@@ -214,6 +214,43 @@ final $typed_data.Uint8List fetchUrlErrorDescriptor = $convert.base64Decode(
     'X0VSUk9SX0NFUlRJRklDQVRFEAcSGQoVRkVUQ0hfVVJMX0VSUk9SX09USEVSEAgSHQoZRkVUQ0'
     'hfVVJMX0VSUk9SX1RPT19MQVJHRRAJ');
 
+@$core.Deprecated('Use serviceCategoryDescriptor instead')
+const ServiceCategory$json = {
+  '1': 'ServiceCategory',
+  '2': [
+    {'1': 'SERVICE_CATEGORY_AI', '2': 0},
+    {'1': 'SERVICE_CATEGORY_STREAMING', '2': 1},
+    {'1': 'SERVICE_CATEGORY_SOCIAL', '2': 2},
+    {'1': 'SERVICE_CATEGORY_IP_REPUTATION', '2': 3},
+  ],
+};
+
+/// Descriptor for `ServiceCategory`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List serviceCategoryDescriptor = $convert.base64Decode(
+    'Cg9TZXJ2aWNlQ2F0ZWdvcnkSFwoTU0VSVklDRV9DQVRFR09SWV9BSRAAEh4KGlNFUlZJQ0VfQ0'
+    'FURUdPUllfU1RSRUFNSU5HEAESGwoXU0VSVklDRV9DQVRFR09SWV9TT0NJQUwQAhIiCh5TRVJW'
+    'SUNFX0NBVEVHT1JZX0lQX1JFUFVUQVRJT04QAw==');
+
+@$core.Deprecated('Use serviceStatusDescriptor instead')
+const ServiceStatus$json = {
+  '1': 'ServiceStatus',
+  '2': [
+    {'1': 'SERVICE_STATUS_CHECKING', '2': 0},
+    {'1': 'SERVICE_STATUS_AVAILABLE', '2': 1},
+    {'1': 'SERVICE_STATUS_PARTIAL', '2': 2},
+    {'1': 'SERVICE_STATUS_BLOCKED', '2': 3},
+    {'1': 'SERVICE_STATUS_UNKNOWN', '2': 4},
+    {'1': 'SERVICE_STATUS_FAILED', '2': 5},
+  ],
+};
+
+/// Descriptor for `ServiceStatus`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List serviceStatusDescriptor = $convert.base64Decode(
+    'Cg1TZXJ2aWNlU3RhdHVzEhsKF1NFUlZJQ0VfU1RBVFVTX0NIRUNLSU5HEAASHAoYU0VSVklDRV'
+    '9TVEFUVVNfQVZBSUxBQkxFEAESGgoWU0VSVklDRV9TVEFUVVNfUEFSVElBTBACEhoKFlNFUlZJ'
+    'Q0VfU1RBVFVTX0JMT0NLRUQQAxIaChZTRVJWSUNFX1NUQVRVU19VTktOT1dOEAQSGQoVU0VSVk'
+    'lDRV9TVEFUVVNfRkFJTEVEEAU=');
+
 @$core.Deprecated('Use coreInfoResponseDescriptor instead')
 const CoreInfoResponse$json = {
   '1': 'CoreInfoResponse',
@@ -975,4 +1012,121 @@ final $typed_data.Uint8List fetchUrlResponseDescriptor = $convert.base64Decode(
     'hlYWRlcnMYAiADKAsyES5oY29yZS5IdHRwSGVhZGVyUgdoZWFkZXJzEhIKBGJvZHkYAyABKAxS'
     'BGJvZHkSKgoFZXJyb3IYBCABKA4yFC5oY29yZS5GZXRjaFVybEVycm9yUgVlcnJvchIhCgxlcn'
     'Jvcl9kZXRhaWwYBSABKAlSC2Vycm9yRGV0YWls');
+
+@$core.Deprecated('Use serviceCheckRequestDescriptor instead')
+const ServiceCheckRequest$json = {
+  '1': 'ServiceCheckRequest',
+  '2': [
+    {'1': 'tag', '3': 1, '4': 1, '5': 9, '10': 'tag'},
+  ],
+};
+
+/// Descriptor for `ServiceCheckRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List serviceCheckRequestDescriptor = $convert.base64Decode(
+    'ChNTZXJ2aWNlQ2hlY2tSZXF1ZXN0EhAKA3RhZxgBIAEoCVIDdGFn');
+
+@$core.Deprecated('Use serviceCheckResultDescriptor instead')
+const ServiceCheckResult$json = {
+  '1': 'ServiceCheckResult',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'category', '3': 2, '4': 1, '5': 14, '6': '.hcore.ServiceCategory', '10': 'category'},
+    {'1': 'status', '3': 3, '4': 1, '5': 14, '6': '.hcore.ServiceStatus', '10': 'status'},
+    {'1': 'region', '3': 4, '4': 1, '5': 9, '10': 'region'},
+    {'1': 'detail', '3': 5, '4': 1, '5': 9, '10': 'detail'},
+    {'1': 'about', '3': 6, '4': 1, '5': 9, '10': 'about'},
+    {'1': 'steps', '3': 7, '4': 3, '5': 11, '6': '.hcore.ServiceCheckStep', '10': 'steps'},
+  ],
+};
+
+/// Descriptor for `ServiceCheckResult`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List serviceCheckResultDescriptor = $convert.base64Decode(
+    'ChJTZXJ2aWNlQ2hlY2tSZXN1bHQSDgoCaWQYASABKAlSAmlkEjIKCGNhdGVnb3J5GAIgASgOMh'
+    'YuaGNvcmUuU2VydmljZUNhdGVnb3J5UghjYXRlZ29yeRIsCgZzdGF0dXMYAyABKA4yFC5oY29y'
+    'ZS5TZXJ2aWNlU3RhdHVzUgZzdGF0dXMSFgoGcmVnaW9uGAQgASgJUgZyZWdpb24SFgoGZGV0YW'
+    'lsGAUgASgJUgZkZXRhaWwSFAoFYWJvdXQYBiABKAlSBWFib3V0Ei0KBXN0ZXBzGAcgAygLMhcu'
+    'aGNvcmUuU2VydmljZUNoZWNrU3RlcFIFc3RlcHM=');
+
+@$core.Deprecated('Use serviceCheckStepDescriptor instead')
+const ServiceCheckStep$json = {
+  '1': 'ServiceCheckStep',
+  '2': [
+    {'1': 'url', '3': 1, '4': 1, '5': 9, '10': 'url'},
+    {'1': 'code', '3': 2, '4': 1, '5': 5, '10': 'code'},
+    {'1': 'location', '3': 3, '4': 1, '5': 9, '10': 'location'},
+    {'1': 'redirects', '3': 4, '4': 3, '5': 9, '10': 'redirects'},
+    {'1': 'duration_ms', '3': 5, '4': 1, '5': 3, '10': 'durationMs'},
+    {'1': 'error', '3': 6, '4': 1, '5': 9, '10': 'error'},
+    {'1': 'size', '3': 7, '4': 1, '5': 3, '10': 'size'},
+    {'1': 'content_type', '3': 8, '4': 1, '5': 9, '10': 'contentType'},
+    {'1': 'server', '3': 9, '4': 1, '5': 9, '10': 'server'},
+    {'1': 'found', '3': 10, '4': 3, '5': 9, '10': 'found'},
+    {'1': 'excerpt', '3': 11, '4': 1, '5': 9, '10': 'excerpt'},
+  ],
+};
+
+/// Descriptor for `ServiceCheckStep`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List serviceCheckStepDescriptor = $convert.base64Decode(
+    'ChBTZXJ2aWNlQ2hlY2tTdGVwEhAKA3VybBgBIAEoCVIDdXJsEhIKBGNvZGUYAiABKAVSBGNvZG'
+    'USGgoIbG9jYXRpb24YAyABKAlSCGxvY2F0aW9uEhwKCXJlZGlyZWN0cxgEIAMoCVIJcmVkaXJl'
+    'Y3RzEh8KC2R1cmF0aW9uX21zGAUgASgDUgpkdXJhdGlvbk1zEhQKBWVycm9yGAYgASgJUgVlcn'
+    'JvchISCgRzaXplGAcgASgDUgRzaXplEiEKDGNvbnRlbnRfdHlwZRgIIAEoCVILY29udGVudFR5'
+    'cGUSFgoGc2VydmVyGAkgASgJUgZzZXJ2ZXISFAoFZm91bmQYCiADKAlSBWZvdW5kEhgKB2V4Y2'
+    'VycHQYCyABKAlSB2V4Y2VycHQ=');
+
+@$core.Deprecated('Use serviceCheckReportDescriptor instead')
+const ServiceCheckReport$json = {
+  '1': 'ServiceCheckReport',
+  '2': [
+    {'1': 'tag', '3': 1, '4': 1, '5': 9, '10': 'tag'},
+    {'1': 'results', '3': 2, '4': 3, '5': 11, '6': '.hcore.ServiceCheckResult', '10': 'results'},
+    {'1': 'done', '3': 3, '4': 1, '5': 8, '10': 'done'},
+    {'1': 'ip', '3': 4, '4': 1, '5': 9, '10': 'ip'},
+    {'1': 'address', '3': 5, '4': 1, '5': 11, '6': '.hcore.ServiceCheckAddress', '10': 'address'},
+  ],
+};
+
+/// Descriptor for `ServiceCheckReport`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List serviceCheckReportDescriptor = $convert.base64Decode(
+    'ChJTZXJ2aWNlQ2hlY2tSZXBvcnQSEAoDdGFnGAEgASgJUgN0YWcSMwoHcmVzdWx0cxgCIAMoCz'
+    'IZLmhjb3JlLlNlcnZpY2VDaGVja1Jlc3VsdFIHcmVzdWx0cxISCgRkb25lGAMgASgIUgRkb25l'
+    'Eg4KAmlwGAQgASgJUgJpcBI0CgdhZGRyZXNzGAUgASgLMhouaGNvcmUuU2VydmljZUNoZWNrQW'
+    'RkcmVzc1IHYWRkcmVzcw==');
+
+@$core.Deprecated('Use serviceCheckAddressDescriptor instead')
+const ServiceCheckAddress$json = {
+  '1': 'ServiceCheckAddress',
+  '2': [
+    {'1': 'ip', '3': 1, '4': 1, '5': 9, '10': 'ip'},
+    {'1': 'country_code', '3': 2, '4': 1, '5': 9, '10': 'countryCode'},
+    {'1': 'country', '3': 3, '4': 1, '5': 9, '10': 'country'},
+    {'1': 'region', '3': 4, '4': 1, '5': 9, '10': 'region'},
+    {'1': 'city', '3': 5, '4': 1, '5': 9, '10': 'city'},
+    {'1': 'asn', '3': 6, '4': 1, '5': 9, '10': 'asn'},
+    {'1': 'org', '3': 7, '4': 1, '5': 9, '10': 'org'},
+    {'1': 'isp', '3': 8, '4': 1, '5': 9, '10': 'isp'},
+    {'1': 'timezone', '3': 9, '4': 1, '5': 9, '10': 'timezone'},
+    {'1': 'latitude', '3': 10, '4': 1, '5': 1, '10': 'latitude'},
+    {'1': 'longitude', '3': 11, '4': 1, '5': 1, '10': 'longitude'},
+    {'1': 'datacenter', '3': 12, '4': 1, '5': 8, '10': 'datacenter'},
+    {'1': 'vpn', '3': 13, '4': 1, '5': 8, '10': 'vpn'},
+    {'1': 'proxy', '3': 14, '4': 1, '5': 8, '10': 'proxy'},
+    {'1': 'tor', '3': 15, '4': 1, '5': 8, '10': 'tor'},
+    {'1': 'mobile', '3': 16, '4': 1, '5': 8, '10': 'mobile'},
+    {'1': 'risk_score', '3': 17, '4': 1, '5': 5, '10': 'riskScore'},
+    {'1': 'source', '3': 18, '4': 1, '5': 9, '10': 'source'},
+  ],
+};
+
+/// Descriptor for `ServiceCheckAddress`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List serviceCheckAddressDescriptor = $convert.base64Decode(
+    'ChNTZXJ2aWNlQ2hlY2tBZGRyZXNzEg4KAmlwGAEgASgJUgJpcBIhCgxjb3VudHJ5X2NvZGUYAi'
+    'ABKAlSC2NvdW50cnlDb2RlEhgKB2NvdW50cnkYAyABKAlSB2NvdW50cnkSFgoGcmVnaW9uGAQg'
+    'ASgJUgZyZWdpb24SEgoEY2l0eRgFIAEoCVIEY2l0eRIQCgNhc24YBiABKAlSA2FzbhIQCgNvcm'
+    'cYByABKAlSA29yZxIQCgNpc3AYCCABKAlSA2lzcBIaCgh0aW1lem9uZRgJIAEoCVIIdGltZXpv'
+    'bmUSGgoIbGF0aXR1ZGUYCiABKAFSCGxhdGl0dWRlEhwKCWxvbmdpdHVkZRgLIAEoAVIJbG9uZ2'
+    'l0dWRlEh4KCmRhdGFjZW50ZXIYDCABKAhSCmRhdGFjZW50ZXISEAoDdnBuGA0gASgIUgN2cG4S'
+    'FAoFcHJveHkYDiABKAhSBXByb3h5EhAKA3RvchgPIAEoCFIDdG9yEhYKBm1vYmlsZRgQIAEoCF'
+    'IGbW9iaWxlEh0KCnJpc2tfc2NvcmUYESABKAVSCXJpc2tTY29yZRIWCgZzb3VyY2UYEiABKAlS'
+    'BnNvdXJjZQ==');
 

@@ -598,6 +598,14 @@ class HiddifyCoreService with InfraLogger {
     });
   }
 
+  /// Checks, through [tag] (a proxy, or a group: the proxy it uses now), whether services such as
+  /// ChatGPT, Netflix or Google Search work and where they place it. The whole report comes again
+  /// as each service answers, the last one done; cancelling the subscription stops the checks.
+  Stream<ServiceCheckReport> checkServices(String tag) {
+    loggy.debug("checking services");
+    return core.bgClient.checkServices(ServiceCheckRequest(tag: tag)).cancelOnUnsubscribe;
+  }
+
   /// Measures the upload ([download] false) or download speed of [tag], a proxy or each proxy of a
   /// group, moving [bytes] through each; the speeds come with the proxies (upload_speed,
   /// download_speed). No tag: the proxy the selection uses.

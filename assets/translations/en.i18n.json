@@ -1487,7 +1487,98 @@
       "error": "Why it failed",
       "keepLoaded": "Pin proxy",
       "keepLoadedBody": "It stays loaded and tested beside the fastest ones, whatever its ping.",
-      "changeCountry": "Change country"
+      "changeCountry": "Change country",
+      "services": "Services"
+    },
+    "serviceCheck": {
+      "title": "Service check",
+      "subtitle": "Whether these services work through this proxy, and where they place it",
+      "checkAgain": "Check again",
+      "request": "Request another service",
+      "failed": "The check could not run: ${error}",
+      "seenAs": "Seen as ${ip}",
+      "categories": {
+        "ai": "AI",
+        "streaming": "Streaming",
+        "social": "Social",
+        "ipReputation": "IP reputation"
+      },
+      "status": {
+        "checking": "Checking…",
+        "available": "Available",
+        "partial": "Partly",
+        "blocked": "Blocked",
+        "unknown": "Unknown",
+        "failed": "No answer"
+      },
+      "services": {
+        "googleSearch": "Google Search",
+        "wikipediaEditing": "Wikipedia editing",
+        "steam": "Steam store",
+        "ipType": "Address type"
+      },
+      "details": {
+        "originalsOnly": "Netflix originals only",
+        "captcha": "Google asks for a CAPTCHA",
+        "editingBlocked": "Edits from this address are blocked",
+        "notOffered": "Not offered in this region",
+        "challenge": "The site asks the browser to prove it is a person",
+        "googlePlaces": "Google's own page takes this address for ${country}; Gemini goes by where the address is"
+      },
+      "sheet": {
+        "howChecked": "How it is checked",
+        "requests": "Requests through the proxy",
+        "noRequests": "The check made no request",
+        "noAnswer": "No answer",
+        "time": "${ms} ms",
+        "error": "No answer: ${error}",
+        "redirects": "Redirected through",
+        "location": "Redirects to",
+        "found": "What the verdict rests on",
+        "answer": "The answer",
+        "copy": "Copy details",
+        "copied": "Copied",
+        "report": "Report a wrong result"
+      },
+      "about": {
+        "chatgpt": "Asks OpenAI's API whether the country is supported: it answers \"unsupported_country\" where ChatGPT is not offered. The country is where Cloudflare, in front of chatgpt.com, places the address.",
+        "claude": "Opens claude.ai without following its redirect: where Claude is not offered, it sends the visitor to an \"unavailable in region\" page. The country is where Cloudflare, in front of claude.ai, places the address.",
+        "gemini": "Opens gemini.google.com, which must answer without a CAPTCHA, looks up the country of the address the services see, and finds it in Google's list of countries where Gemini is offered. Google's own page sometimes takes the exits of VPNs for the countries their users come from; that is shown, but does not decide.",
+        "grok": "Opens grok.com and reads the country xAI places the address in, and whether the page says Grok is not available there.",
+        "copilot": "Opens copilot.microsoft.com, which must answer, and reads the region Bing, whose services Copilot shares, places the address in.",
+        "antigravity": "Opens antigravity.google, which must answer, looks up the country of the address the services see, and finds it in Google's list of countries where Antigravity is offered. Antigravity also goes by the country of your Google account, which no check can see.",
+        "netflix": "Opens a Netflix original, offered wherever Netflix is, and a licensed title, offered only where Netflix takes the address for a home. The country is in the address Netflix redirects to. Only the original: originals only.",
+        "youtubePremium": "Opens youtube.com/premium, which says \"Premium is not available in your country\" where it is not offered, and reads the country of the page.",
+        "spotify": "Opens spotify.com/premium without following its redirect, and reads the country it sends the visitor to.",
+        "primeVideo": "Opens primevideo.com and reads the territory of the page, and whether it says the service is restricted there.",
+        "tiktok": "Opens tiktok.com and reads the region of the page.",
+        "googleSearch": "Searches Google: Google sends an address it takes for a bot to a CAPTCHA page, or refuses with \"too many requests\".",
+        "wikipediaEditing": "Opens the edit page of Wikipedia's sandbox, which says when edits from the address are blocked, as Wikipedia blocks open proxies and hosting networks.",
+        "steam": "Opens the Steam store and reads the country it shows prices for.",
+        "ipType": "Asks ipquery.io where the address the services see is, and whether it belongs to a datacenter, a VPN, a proxy or Tor, which is what makes sites turn it away, with its risk score and network. Cloudflare tells the country when ipquery.io does not answer."
+      },
+      "address": {
+        "title": "The address the services see",
+        "network": "Network",
+        "isp": "Provider",
+        "timeZone": "Time zone",
+        "coordinates": "Coordinates",
+        "risk": "Risk score",
+        "riskLow": "low",
+        "riskMedium": "medium",
+        "riskHigh": "high",
+        "kinds": {
+          "residential": "Residential",
+          "datacenter": "Datacenter",
+          "vpn": "VPN",
+          "proxy": "Proxy",
+          "tor": "Tor",
+          "mobile": "Mobile"
+        },
+        "source": "According to ${source}",
+        "copy": "Copy the address",
+        "copied": "Address copied"
+      }
     },
     "windowClosing": {
       "askEachTime": "Ask each time",

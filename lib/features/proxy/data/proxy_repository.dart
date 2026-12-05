@@ -20,6 +20,10 @@ abstract interface class ProxyRepository {
   /// Asks the search of [tag] (WARP endpoint, Psiphon route), which found nothing in its time, to
   /// search on with no time limit.
   TaskEither<ProxyFailure, Unit> startDeepSearch(String tag);
+
+  /// Checks which services work through [tag], on request only; the report comes again as each
+  /// service answers.
+  Stream<ServiceCheckReport> checkServices(String tag);
 }
 
 class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRepository {
@@ -98,4 +102,7 @@ class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRep
       ProxyUnexpectedFailure.new,
     );
   }
+
+  @override
+  Stream<ServiceCheckReport> checkServices(String tag) => singbox.checkServices(tag);
 }

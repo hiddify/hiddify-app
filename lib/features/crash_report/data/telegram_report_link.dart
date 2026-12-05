@@ -19,8 +19,8 @@ const _maxPayload = 64;
 /// - `ov`: the OS or distro version, short (`14`, `11`, `24.04`)
 /// - `v`: the build number, the part after `+` in pubspec's version
 /// - `pm`: how the app was installed ([_packageMode])
-/// - `t`: `c` crash, `b` bug, `a` an app list for app-based routing, sent next as a file
-///   ([TelegramReportType])
+/// - `t`: `c` crash, `b` bug, `a` an app list for app-based routing, sent next as a file, `s` a
+///   service for the service check ([TelegramReportType])
 /// - `l`: the app's language; `a`: the CPU architecture
 ///
 /// What does not fit Telegram's 64 characters is left out: `a`, then `l`, then `ov` is shortened.
@@ -72,7 +72,11 @@ enum TelegramReportType {
 
   /// The apps added to or removed from a region's app-based routing list: the app shares them
   /// next as a `hiddify-apps-*.json` file (app_list_contribution.dart).
-  apps('a');
+  apps('a'),
+
+  /// A service to add to the service check, or a verdict of it that looks wrong
+  /// (service_check_view.dart).
+  service('s');
 
   const TelegramReportType(this.code);
   final String code;

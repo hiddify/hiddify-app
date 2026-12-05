@@ -35,6 +35,13 @@ void main() {
     );
   });
 
+  test('a service request is its own type', () {
+    expect(TelegramReportType.service.code, 's');
+    final link = telegramReportLink(os: 'mac', ov: '26.1', v: '50915', pm: 'dmg', t: TelegramReportType.service.code);
+    expect(_fields(link)['t'], 's');
+    expect(TelegramReportType.values.map((type) => type.code).toSet(), hasLength(TelegramReportType.values.length));
+  });
+
   test('sends every field when it fits, within what Telegram takes', () {
     final link = telegramReportLink(os: 'android', ov: '16', v: '50901', pm: 'apk', t: 'c', l: 'fa', a: 'arm64');
     expect(_fields(link), {'os': 'android', 'ov': '16', 'v': '50901', 'pm': 'apk', 't': 'c', 'l': 'fa', 'a': 'arm64'});

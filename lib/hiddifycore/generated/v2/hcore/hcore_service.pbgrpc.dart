@@ -150,6 +150,10 @@ class CoreClient extends $grpc.Client {
       '/hcore.Core/StartDeepSearch',
       ($0.DeepSearchRequest value) => value.writeToBuffer(),
       ($core.List<$core.int> value) => $1.Response.fromBuffer(value));
+  static final _$checkServices = $grpc.ClientMethod<$0.ServiceCheckRequest, $0.ServiceCheckReport>(
+      '/hcore.Core/CheckServices',
+      ($0.ServiceCheckRequest value) => value.writeToBuffer(),
+      ($core.List<$core.int> value) => $0.ServiceCheckReport.fromBuffer(value));
 
   CoreClient($grpc.ClientChannel channel,
       {$grpc.CallOptions? options,
@@ -283,6 +287,10 @@ class CoreClient extends $grpc.Client {
 
   $grpc.ResponseFuture<$1.Response> startDeepSearch($0.DeepSearchRequest request, {$grpc.CallOptions? options}) {
     return $createUnaryCall(_$startDeepSearch, request, options: options);
+  }
+
+  $grpc.ResponseStream<$0.ServiceCheckReport> checkServices($0.ServiceCheckRequest request, {$grpc.CallOptions? options}) {
+    return $createStreamingCall(_$checkServices, $async.Stream.fromIterable([request]), options: options);
   }
 }
 
@@ -515,6 +523,13 @@ abstract class CoreServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) => $0.DeepSearchRequest.fromBuffer(value),
         ($1.Response value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.ServiceCheckRequest, $0.ServiceCheckReport>(
+        'CheckServices',
+        checkServices_Pre,
+        false,
+        true,
+        ($core.List<$core.int> value) => $0.ServiceCheckRequest.fromBuffer(value),
+        ($0.ServiceCheckReport value) => value.writeToBuffer()));
   }
 
   $async.Future<$0.CoreInfoResponse> start_Pre($grpc.ServiceCall call, $async.Future<$0.StartRequest> request) async {
@@ -645,6 +660,10 @@ abstract class CoreServiceBase extends $grpc.Service {
     return startDeepSearch(call, await request);
   }
 
+  $async.Stream<$0.ServiceCheckReport> checkServices_Pre($grpc.ServiceCall call, $async.Future<$0.ServiceCheckRequest> request) async* {
+    yield* checkServices(call, await request);
+  }
+
   $async.Future<$0.CoreInfoResponse> start($grpc.ServiceCall call, $0.StartRequest request);
   $async.Stream<$0.CoreInfoResponse> coreInfoListener($grpc.ServiceCall call, $1.Empty request);
   $async.Stream<$0.OutboundGroupList> outboundsInfo($grpc.ServiceCall call, $1.Empty request);
@@ -677,4 +696,5 @@ abstract class CoreServiceBase extends $grpc.Service {
   $async.Future<$0.ExportDiagnosticsResponse> exportDiagnostics($grpc.ServiceCall call, $0.ExportDiagnosticsRequest request);
   $async.Future<$0.FetchUrlResponse> fetchUrl($grpc.ServiceCall call, $0.FetchUrlRequest request);
   $async.Future<$1.Response> startDeepSearch($grpc.ServiceCall call, $0.DeepSearchRequest request);
+  $async.Stream<$0.ServiceCheckReport> checkServices($grpc.ServiceCall call, $0.ServiceCheckRequest request);
 }
