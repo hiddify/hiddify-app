@@ -17,6 +17,7 @@ enum ProxyType {
   shadowsocksr("ShadowsocksR"),
   vless("VLESS"),
   tuic("TUIC"),
+  juicity("Juicity"),
   hysteria2("Hysteria2"),
   mieru("Mieru"),
 

@@ -158,6 +158,10 @@ String? insecureReason(Map<String, dynamic> item) {
       return tlsReason();
     case 'http' || 'trojan' || 'anytls' || 'naive' || 'hysteria' || 'hysteria2' || 'tuic' || 'trusttunnel':
       return tlsReason();
+    case 'juicity':
+      // always TLS; a pinned chain hash checks the server without a CA
+      if ((item['pinned_certchain_sha256'] as String? ?? '').isNotEmpty || tls == null) return null;
+      return insecureReason({'type': 'trojan', 'tls': {...tls, 'enabled': true}});
     case 'masterdns':
       return switch ((item['encryption'] as String? ?? '').trim().toLowerCase()) {
         'none' || '0' => 'no_cipher',
@@ -180,6 +184,7 @@ const protocolCatalog = <String, ProtocolCategory>{
   'shadowsocks': ProtocolCategory.popular,
   'hysteria2': ProtocolCategory.popular,
   'tuic': ProtocolCategory.popular,
+  'juicity': ProtocolCategory.popular,
   'wireguard': ProtocolCategory.wireguard,
   'awg': ProtocolCategory.wireguard,
   'warp': ProtocolCategory.wireguard,
@@ -226,6 +231,7 @@ const essentialFields = <String, List<String>>{
   'hysteria2': ['password', 'up_mbps', 'down_mbps'],
   'hysteria': ['auth_str', 'up_mbps', 'down_mbps'],
   'tuic': ['uuid', 'password', 'congestion_control'],
+  'juicity': ['uuid', 'password', 'congestion_control', 'pinned_certchain_sha256', 'underlay'],
   'socks': ['version', 'username', 'password'],
   'http': ['username', 'password'],
   'ssh': ['user', 'password', 'private_key'],
@@ -285,7 +291,16 @@ List<String> essentialsOf(String type, SchemaNode node, FieldDocs docs) {
 const realityProtocols = {'vless', 'trojan'};
 
 /// The protocols that cannot work without TLS: their wizard has no "None" security.
-const tlsRequiredProtocols = {'hysteria', 'hysteria2', 'tuic', 'naive', 'anytls', 'trusttunnel', 'shadowtls'};
+const tlsRequiredProtocols = {
+  'hysteria',
+  'hysteria2',
+  'tuic',
+  'juicity',
+  'naive',
+  'anytls',
+  'trusttunnel',
+  'shadowtls',
+};
 
 /// The transports the wizard offers, in its order; a protocol gets the ones its schema has.
 const wizardTransports = ['ws', 'grpc', 'httpupgrade', 'xhttp', 'http', 'quic'];

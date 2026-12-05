@@ -71,7 +71,10 @@ void main() {
 
     test('links Hiddify protocols to hiddify.com and upstream ones to sing-box', () {
       expect(docs.protocol('mieru').docUri().toString(), 'https://hiddify.com/core/features/protocols/mieru/');
-      expect(docs.protocol('mieru').docUri(persian: true).toString(), 'https://hiddify.com/fa/core/features/protocols/mieru/');
+      expect(
+        docs.protocol('mieru').docUri(persian: true).toString(),
+        'https://hiddify.com/fa/core/features/protocols/mieru/',
+      );
       expect(docs.protocol('vless').docUri()?.host, 'sing-box.sagernet.org');
       expect(docs.protocol('vless').displayName, 'VLESS');
     });
@@ -121,6 +124,23 @@ void main() {
       expect(insecureReason({'type': 'shadowsocks', 'method': 'none'}), 'no_cipher');
       expect(insecureReason({'type': 'shadowsocks', 'method': 'aes-128-gcm'}), isNull);
       expect(insecureReason({'type': 'wireguard'}), isNull);
+      // Juicity is always TLS; a pinned chain hash checks the server, as in the core
+      expect(insecureReason({'type': 'juicity'}), isNull);
+      expect(
+        insecureReason({
+          'type': 'juicity',
+          'tls': {'insecure': true},
+        }),
+        'tls_insecure',
+      );
+      expect(
+        insecureReason({
+          'type': 'juicity',
+          'pinned_certchain_sha256': 'aQc4fdF4Nh0DvC7jIkd3kwZzMk0hQfCHh2OZwBDQ4rc=',
+          'tls': {'insecure': true},
+        }),
+        isNull,
+      );
     });
 
     test('shows the server, or the first peer of an endpoint', () {

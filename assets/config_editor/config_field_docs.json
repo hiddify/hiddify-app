@@ -1842,6 +1842,73 @@
    "description": "Your real upload speed. Hysteria2 sends at this speed whatever the losses. Leave it empty to let it find the speed.",
    "label": "Upload speed (Mbps)"
   },
+  "juicity.congestion_control": {
+   "description": "`bbr`, `cubic` or `new_reno`. Any other value stops the config from loading.",
+   "label": "Congestion control"
+  },
+  "juicity.connection_receive_window": {
+   "description": "The QUIC options of TUIC and Hysteria2. `keep_alive_period` is 10s unless set.",
+   "label": "Connection receive window"
+  },
+  "juicity.disable_path_mtu_discovery": {
+   "description": "The QUIC options of TUIC and Hysteria2. `keep_alive_period` is 10s unless set.",
+   "label": "Disable path MTU discovery"
+  },
+  "juicity.idle_timeout": {
+   "description": "The QUIC options of TUIC and Hysteria2. `keep_alive_period` is 10s unless set.",
+   "label": "Idle timeout"
+  },
+  "juicity.initial_packet_size": {
+   "description": "The QUIC options of TUIC and Hysteria2. `keep_alive_period` is 10s unless set.",
+   "label": "Initial packet size"
+  },
+  "juicity.keep_alive_period": {
+   "description": "The QUIC options of TUIC and Hysteria2. `keep_alive_period` is 10s unless set.",
+   "label": "Keep alive period"
+  },
+  "juicity.max_concurrent_streams": {
+   "description": "The QUIC options of TUIC and Hysteria2. `keep_alive_period` is 10s unless set.",
+   "label": "Max concurrent streams"
+  },
+  "juicity.network": {
+   "description": "`tcp`, `udp`, or empty for both.",
+   "label": "Network"
+  },
+  "juicity.password": {
+   "description": "The user's password.",
+   "label": "Password"
+  },
+  "juicity.pinned_certchain_sha256": {
+   "description": "The hash of the server's certificate chain, in base64 (standard or URL-safe) or hex. With it the server is checked by this hash only: the certificate's CA, dates and name are not checked, and `tls.insecure` is not needed.",
+   "label": "Pinned certchain SHA-256"
+  },
+  "juicity.server": {
+   "description": "Server IP address or domain.",
+   "label": "Server",
+   "required": true
+  },
+  "juicity.server_port": {
+   "description": "Server UDP port.",
+   "label": "Server port",
+   "required": true
+  },
+  "juicity.stream_receive_window": {
+   "description": "The QUIC options of TUIC and Hysteria2. `keep_alive_period` is 10s unless set.",
+   "label": "Stream receive window"
+  },
+  "juicity.tls": {
+   "description": "TLS is always on, also without this block or with `enabled: false`. Use it for `server_name`, `insecure`, `certificate`, `certificate_path`, `certificate_sha256`, `ech` and the other TLS fields. `alpn` is `h3` unless set. `utls` and `reality` do not work over QUIC.",
+   "label": "TLS"
+  },
+  "juicity.underlay": {
+   "description": "UDP as encrypted datagrams beside the QUIC connection, one session per destination, instead of in QUIC streams. See Underlay.",
+   "label": "Underlay"
+  },
+  "juicity.uuid": {
+   "description": "The user's UUID.",
+   "label": "UUID",
+   "required": true
+  },
   "masque.device": {
    "description": "A device already enrolled for MASQUE, used as is: no call to Cloudflare's API. See below.",
    "label": "Device",
@@ -3483,6 +3550,13 @@
    "kind": "outbound",
    "label": "Hysteria2",
    "site": "singbox"
+  },
+  "juicity": {
+   "description": "Juicity is a proxy protocol over QUIC from the juicity project, the one that dae and daed use.",
+   "doc": "features/protocols/juicity",
+   "kind": "outbound",
+   "label": "Juicity",
+   "site": "hiddify"
   },
   "masque": {
    "description": "WARP over MASQUE connects you to Cloudflare's free WARP VPN with MASQUE, the protocol the official WARP apps now use.",

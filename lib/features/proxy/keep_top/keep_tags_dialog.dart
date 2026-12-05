@@ -62,6 +62,7 @@ String protocolName(String type) => switch (type) {
   'hysteria' => 'Hysteria',
   'hysteria2' => 'Hysteria2',
   'tuic' => 'TUIC',
+  'juicity' => 'Juicity',
   'anytls' => 'AnyTLS',
   'shadowtls' => 'ShadowTLS',
   'ssh' => 'SSH',

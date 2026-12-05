@@ -14,6 +14,7 @@ const _initials = {
   'shadowtls': 'ST',
   'anytls': 'AT',
   'trusttunnel': 'TT',
+  'juicity': 'JU',
   'gooserelay': 'GR',
   'masterdns': 'MD',
   'dnstt': 'DT',
