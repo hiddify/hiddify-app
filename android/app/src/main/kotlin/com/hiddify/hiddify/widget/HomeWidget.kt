@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
 import android.graphics.Typeface
@@ -19,7 +20,11 @@ import android.view.View
 import android.widget.RemoteViews
 import com.hiddify.hiddify.MainActivity
 import com.hiddify.hiddify.R
-import com.hiddify.hiddify.ShortcutActivity
+import com.hiddify.hiddify.Settings
+import com.hiddify.hiddify.bg.BoxService
+import com.hiddify.hiddify.bg.KillSwitch
+import com.hiddify.hiddify.constant.Action
+import com.hiddify.hiddify.constant.ServiceMode
 import com.hiddify.hiddify.constant.Status
 import org.json.JSONObject
 
@@ -104,8 +109,6 @@ internal class WidgetState(private val json: JSONObject, val status: String, val
 private fun JSONObject.text(key: String): String? = optString(key, "").takeIf { it.isNotEmpty() }
 
 object HomeWidget {
-    const val ACTION_TOGGLE = "com.hiddify.app.WIDGET_TOGGLE"
-
     private const val PREFS = "hiddify_widget"
     private const val KEY_SNAPSHOT = "snapshot"
     private const val KEY_SNAPSHOT_AT = "snapshot_at"
@@ -406,7 +409,7 @@ object HomeWidget {
 
         // taps: the Hi button connects or disconnects, the profile and the proxy open their lists
         v.setOnClickPendingIntent(root, link(context, "home", 1))
-        v.setOnClickPendingIntent(R.id.widget_hi_tap, if (s.profile == null) link(context, "add", 2) else toggleIntent(context))
+        v.setOnClickPendingIntent(R.id.widget_hi_tap, if (s.profile == null) link(context, "add", 2) else toggleIntent(context, s))
         v.setOnClickPendingIntent(R.id.widget_profile_card, link(context, if (s.profile == null) "add" else "profiles", 3))
         v.setOnClickPendingIntent(R.id.widget_proxy_card, link(context, "proxies", 4))
         return v
@@ -444,11 +447,40 @@ object HomeWidget {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    /** Starts or stops the VPN without opening the app, as the quick settings tile does. */
-    private fun toggleIntent(context: Context): PendingIntent = PendingIntent.getActivity(
-        context,
-        10,
-        Intent(context, ShortcutActivity::class.java).setAction(ACTION_TOGGLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
+    /**
+     * Starts or stops the VPN without opening the app, as the quick settings tile does: the tap
+     * goes straight to the service, with no activity in between. An activity drew a window over
+     * the home screen on every tap, and on a cold start it had moved itself to the back before the
+     * service answered, so Android refused the foreground start from the background and the tap
+     * did nothing. A widget tap may start a foreground service.
+     *
+     * The app opens only for what needs its UI: the VPN permission not yet given, or stopping
+     * with the kill switch's hold-to-stop.
+     */
+    private fun toggleIntent(context: Context, s: WidgetState): PendingIntent {
+        if (s.running || s.busy) {
+            if (KillSwitch.holdToStop) {
+                return PendingIntent.getActivity(
+                    context, 11, KillSwitch.openAppIntent(context),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+            }
+            return PendingIntent.getBroadcast(
+                context, 12, Intent(Action.SERVICE_CLOSE).setPackage(context.packageName),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+        }
+        if (Settings.serviceMode == ServiceMode.VPN && VpnService.prepare(context) != null) {
+            // the app asks for the permission, then connects
+            return link(context, "connect", 13)
+        }
+        // no app UI starts the core over gRPC here, so the service starts it itself
+        val start = Intent(context, Settings.serviceClass()).putExtra(BoxService.EXTRA_START_CORE, true)
+        val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            PendingIntent.getForegroundService(context, 10, start, flags)
+        } else {
+            PendingIntent.getService(context, 10, start, flags)
+        }
+    }
 }

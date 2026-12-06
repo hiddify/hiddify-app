@@ -86,6 +86,16 @@ object Settings {
             if (key == SettingsKey.KILL_SWITCH && !killSwitch) onOff()
         }.also { preferences.registerOnSharedPreferenceChangeListener(it) }
 
+    /**
+     * Calls [onChange] when a setting that decides what a widget tap does changes: the service
+     * mode, the kill switch and its hold-to-stop. The returned listener must be kept: the
+     * preferences hold it weakly.
+     */
+    fun watchWidgetTap(onChange: () -> Unit): SharedPreferences.OnSharedPreferenceChangeListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == SettingsKey.SERVICE_MODE || key == SettingsKey.KILL_SWITCH || key == SettingsKey.KILL_SWITCH_HOLD) onChange()
+        }.also { preferences.registerOnSharedPreferenceChangeListener(it) }
+
     fun unwatch(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
         preferences.unregisterOnSharedPreferenceChangeListener(listener)
 

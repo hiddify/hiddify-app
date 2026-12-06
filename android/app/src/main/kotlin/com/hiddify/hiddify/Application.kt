@@ -4,11 +4,13 @@ import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.PowerManager
 import androidx.core.content.getSystemService
 import com.hiddify.hiddify.bg.AppChangeReceiver
+import com.hiddify.hiddify.widget.HomeWidget
 import go.Seq
 
 class Application : Application() {
@@ -45,8 +47,12 @@ class Application : Application() {
                 addAction(Intent.ACTION_PACKAGE_ADDED)
                 addDataScheme("package")
             })
+            // a widget's connect button is built for these settings: rebuild it when they change
+            widgetTapWatch = Settings.watchWidgetTap { HomeWidget.refresh(app) }
             initialized = true
         }
+
+        private var widgetTapWatch: SharedPreferences.OnSharedPreferenceChangeListener? = null
         val notification by lazy { application.getSystemService<NotificationManager>()!! }
         val connectivity by lazy { application.getSystemService<ConnectivityManager>()!! }
         val packageManager by lazy { application.packageManager }
