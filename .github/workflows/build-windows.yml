@@ -50,7 +50,7 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup-flutter
         with:
@@ -118,7 +118,7 @@ jobs:
       - name: Upload the unsigned Release tree
         id: signpath-tree-upload
         if: env.USE_SIGNPATH == 'true'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: windows-unsigned-tree
           path: ${{ env.SIGNPATH_STAGE_DIR }}
@@ -219,7 +219,7 @@ jobs:
       - name: Upload the unsigned Setup.exe
         id: signpath-setup-upload
         if: env.USE_SIGNPATH == 'true'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: windows-unsigned-setup
           path: out/Hiddify-Windows-Setup-x64.exe
@@ -273,7 +273,7 @@ jobs:
 
       - name: Upload the artifact
         if: inputs.release
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: windows
           path: out

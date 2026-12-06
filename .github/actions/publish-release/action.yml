@@ -30,7 +30,7 @@ runs:
   using: composite
   steps:
     - name: Download the build artifacts
-      uses: actions/download-artifact@v7
+      uses: actions/download-artifact@v8
       with:
         path: artifacts
         run-id: ${{ inputs.run-id || github.run_id }}
@@ -89,7 +89,7 @@ runs:
         python3 .github/scripts/prepare_release_notes.py "$RUNNER_TEMP/release.md" out "$TAG"
 
     - name: Publish the release
-      uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+      uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
       with:
         token: ${{ inputs.token }}
         tag_name: ${{ inputs.tag }}
