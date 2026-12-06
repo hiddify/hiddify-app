@@ -19,8 +19,10 @@ class KillSwitchSection extends ConsumerWidget {
     final k = ref.watch(translationsProvider).requireValue.pages.killSwitch;
     final on = ref.watch(ConfigOptions.killSwitch);
     final theme = Theme.of(context);
+    // the disc is 1.5x the glyph, so 16 lands on 24: the width of the other
+    // rows' icons, which keeps this row's icon and text aligned with them
     return ListTile(
-      leading: KillSwitchIcon(on: on, size: 22),
+      leading: KillSwitchIcon(on: on, size: 16),
       title: Text(k.title),
       subtitle: Text(
         on ? '${k.on} · ${k.tipBlocks}' : k.subtitle,
