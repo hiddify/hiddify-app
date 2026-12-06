@@ -1,7 +1,1080 @@
 # Changelog
 
 
-## 5.9.15 (2026-11-19)
+## 6.0.0 (2026-12-06)
+
+#### Fix
+
+* Clear the newer analyzer's lints in public main's newer code. 
+  _- No reassigned parameters (app builder, profile update): a local instead.
+- The image picker's compressionQuality: 0 is file_picker 10's default.
+- An if element in the eclipse button's rays._
+
+* Clear the lint warnings of the newer analyzer. 
+  _- await the Future returned inside try blocks (directories, uri_utils), so
+  its error reaches the catch.
+- No reassigned parameters (app builder, profile update, core status
+  stream, CoreStatus.fromEvent): each uses a local instead. Same behavior.
+- An if element in the proxy tile logo._
+
+#### Other
+
+* Feat(ios): the widget shows that a tap was taken. 
+  _The Hi button's label is marked invalidatable, so the system dims it from
+the tap until the intent is done and the widget redrawn. While the tunnel
+connects or disconnects an open ring in the busy blue sits round the
+button, and the state under it fades into the new one._
+
+* Feat(android): the widget shows that a tap was taken. 
+  _The Hi button and the profile and proxy cards ripple when pressed, in
+their own shape, and a ring turns round the Hi button while the VPN
+connects or disconnects, until the service is up or down. The Persian
+layouts are regenerated._
+
+* Feat(ios): the widget connects and disconnects without opening the app. 
+  _From iOS 17 the Hi button runs an app intent in the widget: it starts the
+packet tunnel with no options, which starts the core from the app's last
+request, or stops it, turning always-on off first as the app does. What it
+does follows the tunnel's real state. The widget shows connecting or
+disconnecting until the tunnel answers. The widget extension gets the
+packet-tunnel entitlement its distribution profile already has. Before
+iOS 17, and with no profile yet, the button still opens the app._
+
+* Fix(android): the widget connects without opening an activity. 
+  _The widget's connect button opened ShortcutActivity, which drew a window
+over the home screen on every tap (the page seemed to jump) and moved
+itself to the back before the service answered. On a cold start the answer
+came after that, so Android refused the foreground start from the
+background and the tap did nothing until it was tried again.
+
+The button now starts the VPN service directly with a foreground-service
+pending intent, which a widget tap is allowed to do, and stops it with the
+service's close broadcast. The app opens only for the VPN permission or the
+kill switch's hold-to-stop. The widget is rebuilt when the service mode or
+the kill switch settings change, since its button depends on them._
+
+* Feat(settings): copy the device ID from the Device info page. 
+  _Whoever shares a config locked to a device needs its ID. The device ID row
+gets a copy button; it copies the stored ID, the one a locked config is
+opened with, whether or not subscription requests send it._
+
+* Fix(home): the logo keeps its space before it is decoded (#2789) 
+  _The home title gave the logo SVG only a height. flutter_svg decodes it after
+the first frame and until then lays out an empty box of the given size, which
+had no width, so on a cold start the title stood at the left edge and moved
+right when the logo appeared. The logo now has both sides. The title row is
+its own widget, HomeTitle, with a test that holds the SVG back and checks the
+title does not move; it fails with the old sizing._
+
+* Fix(ci): leave SignPath's unsigned Windows files out of releases. 
+  _publish-release merged every artifact of the run, so the unsigned Release
+tree uploaded for SignPath (loose DLLs and EXEs) landed in the draft, and
+the unsigned Setup.exe shared its name with the signed one, so either could
+win. Artifacts are now downloaded one folder each, and generated-code and
+windows-unsigned-* are skipped._
+
+* Ci: a run that builds only the Google Play bundle. 
+
+* Fix(android): no ABI splits when building the app bundle. 
+  _With ABI splits on, AGP 9's optimized resource shrinking leaves one
+shrunk-resources file per APK and bundleRelease fails with "Multiple
+shrunk-resources files found" (issuetracker.google.com/402800800). Google
+Play splits a bundle itself, so the splits are only kept for APK builds.
+A local flutter build appbundle --release succeeds._
+
+* Ci: a run that builds only the Android APKs. 
+
+* Ci: Flutter 3.50.2. 
+
+* Fix(ci): resolve Maven Central through Google's mirror. 
+  _Maven Central answers 429 to GitHub runners for long stretches, and the
+retry with a pause did not outlast it. An init script puts Google's mirror
+of Maven Central first in every non-empty repository list; the original
+repositories stay as fallbacks. Tested with an empty Gradle home: every
+Maven Central artifact came from the mirror._
+
+* Fix(android): non-final resource IDs, which R8's resource shrinking needs. 
+  _AGP 9.3 shrinks resources with R8's optimized shrinking, which fails on final resource IDs (android.nonFinalResIds=false, kept from the 2024 upgrade), so every release build failed. No code here or in the plugins uses resource IDs in a Java switch. A local release APK builds._
+
+* Fix(ci): the signed IPA check expects the widget extension too. 
+  _The IPA now has two app extensions, the packet tunnel and the home screen widget, and the check failed on any count but one. Both are checked: bundle ID, distribution signing, App Store profile and App Group; the VPN entitlements only for the tunnel._
+
+* Ci: a run that builds only the iOS IPA and the Android APKs. 
+  _ci.yml's platforms input: ipa-apk builds just those two, with the tests, to fix them without waiting for every platform; it publishes nothing (no release, draft, store upload or cache pruning). all, the default, is the full run as before; release.yml always builds all._
+
+* Fix(ci): build Android again when a download failed. 
+  _Maven Central answered 429 Too Many Requests to both Android jobs while Gradle resolved the Flutter plugin's Kotlin, and Gradle's own retry waits only 100 ms. A build whose log shows a failed download runs again after 90 s, then 180 s; any other failure fails at once._
+
+* Fix(ci): run the Apple jobs on the xcode-27 runner label. 
+  _GitHub targets the Xcode 27 image (now on macOS 27, arm64) with the xcode-27 label; the macOS, iOS and TestFlight jobs waited in the queue on macos-27._
+
+* Fix(ci): build Android with JDK 21. 
+  _AGP 9.3's lint calls List.removeLast, a Java 21 API, and crashed on the runner's JDK 17 (lintVitalAnalyzeRelease of url_launcher_android), failing the APK and the Google Play bundle. Local builds use Android Studio's JDK 21; the app's source and target stay Java 17._
+
+* Fix(ci): build with Flutter 3.50.1, as the app now requires. 
+  _The move to Flutter 3.50 (7126cddb) left CI on 3.47.9. Its Gradle plugin rejects the Kotlin built into AGP 9.3.1 (2.2.10 below its 2.2.20 minimum), so both Android builds failed, and the user agent test failed on 3.47.9's dart:io. pubspec.yaml's environment.flutter, which the Makefile and the linux-arm64 job read, moves with it._
+
+* Fix(ci): the iOS release check expects the widget's provisioning profile. 
+  _The home screen widget added a HiddifyWidget provisioning profile to exportOptions.plist, and the codegen job's check, which listed only the app and the packet tunnel, failed every CI run._
+
+* Build: bump hiddify-core. 
+  _Comes with: encodify, config encryption for the app key (confenc) and protected runs, the build
+secrets HIDDIFY_PRIVATE_KEY and PSIPHON_CONFIG, ShadowQUIC (hiddify-sing-box, ray2sing), and the
+sing-box schema's x-sensitive marks._
+
+* Feat(settings): a Device info page for the user agent, device ID and config encryption key. 
+  _What subscription requests tell a provider (user agent, device ID and how it is sent) and the public key providers encrypt configs with leave General for their own page._
+
+* Feat(proxy): know the ShadowQUIC protocol in the proxy lists and the config editor. 
+  _A subscription's sq:// links now run in the core, so the app names them, shows
+ShadowQUIC in keep top and the proxy list, and the config editor has its fields
+and a template. Its JLS handshake checks the server by the password, so it is
+not marked insecure. The editor's schema and field docs gain the shadowquic
+entries from hiddify-sing-box._
+
+* Feat(profile): encrypted and disguised configs: import, protected profiles, share dialog. 
+  _Import: a pasted or scanned text is passed to the core's encodify decode first, with the device
+id, and a password is asked for when the text needs one; a henc:// link is a subscription only
+the core opens, and its URL is never shown.
+
+Protected profiles: a fully encrypted profile cannot be edited, shared as a config or have its
+proxies shared; it is shared only as the encrypted text it came as. A field-encrypted profile
+stays editable, with its encrypted values shown locked (x-sensitive). "Unlock" makes it plain
+with its decryption password. Settings shows the app's public key.
+
+Share dialog: lock (configs: none, sensitive fields, everything), opening password (none,
+device id, password), then the disguise: method and language (English, the region's and the
+user's own), with the user's carrier text for invisible, stealth and mini. The QR and the text
+are shown together, in two columns on wide screens, with the length, SMS count (struck out for
+invisible characters) and a full-text view; everything works with a TV remote and a screen
+reader._
+
+* Chore: never commit a .env. 
+  _Local build secrets (the app private key, the Psiphon config) live in a .env read by the core Makefile._
+
+* Chore(test.configs): a plain warp://auto line in the warp config. 
+
+* Feat(leak-test): the checks of ipleak.net. 
+  _The leak test now does what ipleak.net does in a browser: the address
+over IPv4 and over IPv6, and which version is tried first; the DNS
+servers ipleak.net's own test sees, next to bash.ws; where the address
+is, its network and time zone; the time zone and languages a browser
+hands to sites; and, when the user starts it, the address a torrent
+client announces to ipleak.net's tracker. The Torrent card comes last._
+
+* Feat(leak-test): the privacy browsers in a random order, and say so. 
+  _None of them comes first as if it were the pick: the order changes
+each time the page opens, and a line under the list says it is random._
+
+* Fix(profile): a subscription link with a host in another script is added. 
+  _A host such as 测试.com is now stored and fetched in its Punycode form
+(xn--0zwm56d.com), for links typed, pasted or opened from a deep link. Dart's
+Uri percent-encoded it, which its HTTP client took for an IPv6 address with a
+zone. The link check also accepts labels with two hyphens, as Punycode has.
+
+Fixes #2720_
+
+* Feat(proxy): run only the proxies of chosen protocols and transports. 
+  _On some networks only one protocol or transport gets through (#2764).
+A Protocol chip at the end of the proxy list ticks the protocols
+(VLESS, Hysteria2, ...) and transports (TCP, XHTTP, gRPC, WS, ...) of
+the profile's proxies, with how many each has; only those run, and
+the card counts only them. The core keeps them all when none is of
+those kinds. The picker of proxies also filters by transport now._
+
+* Feat(leak-test): services run with the leak test; privacy browsers and the danger of extensions. 
+  _The Services card checks by itself when the leak test runs, and again
+with it. The browser card names browsers that resist fingerprinting:
+Mullvad Browser, Tor Browser and LibreWolf, which make every user look
+the same, and Brave, which changes what it reports for each site; and it
+warns that extensions can read cookies and pages and make a browser
+easier to tell apart. A YouTube Premium price and a page without a plan
+have their own words._
+
+* Feat(proxy): warn when a proxy's server needs an update. 
+  _The core now names the compatibility paths a proxy takes because its server has not caught up with
+a client update, once their warning has started (OutboundInfo.needs_upgrade). The proxy row shows a
+"Server needs an update" mark, its details say why and by when, and the active profile card shows a
+mark when a proxy in use needs one.
+
+The first is REALITY's classical key share for servers that do not answer the hybrid ClientHello:
+kept until 15 March 2027, with the warning from 5 February 2027 (#2456)._
+
+* Feat(proxy): a rejected REALITY proxy says to get the link again. 
+  _When a REALITY server does not accept the app, the core's error used to be only "x509:
+certificate is valid for ..., not ...", which users read as a certificate or DNS problem
+(#2729). The core now says the server did not accept the client and answered as its camouflage
+site. "Why it failed" adds a translated line for it: the link is likely out of date, get it again
+from the provider and check the device date and time. The core's own words stay below it._
+
+* Feat(connection): connect again once when the VPN service went away mid-connection. 
+  _A desktop VPN whose service crashed, hung or restarted (#2718) ended
+with an error, and the user had to connect again by hand. The app now
+connects again by itself, 3 seconds later, when the user had started
+the VPN; the system usually restarts the service in that time, and the
+connect starts it otherwise.
+
+Only once in 10 minutes: a service that keeps failing ends with the
+error. Not with the kill switch on, which keeps the traffic blocked
+until the user connects again. A stop or a connect by the user in the
+meantime cancels it._
+
+* Fix(connection): a VPN that ended with its desktop service is a lost service, not a failed start. 
+  _When the VPN service (HiddifyAdminBG on Windows, the systemd service or
+the AppImage's root copy on Linux) crashed, hung or restarted while its
+VPN was up, the app reported it as startFailed: "Unexpected failure"
+with "startFailed - The VPN service stopped unexpectedly." (#2718). The
+connection had started fine; it ended later with the service.
+
+The new serviceLost alert becomes ConnectionFailure.serviceLost, titled
+"The VPN service stopped", with the same message._
+
+* Feat(leak-test): a Services card checks which services work through the connection. 
+  _The card offers the service check for the proxy in use and runs it only when started: the
+address the services see, then each service with its verdict, opening on how it was checked.
+
+#2614_
+
+* Feat(proxy): check which services work through a proxy, from its info dialog. 
+  _The proxy info dialog has a Services button that asks the core (CheckServices) whether ChatGPT,
+Claude, Gemini, Grok, Copilot, Antigravity, Netflix, YouTube Premium, Spotify, Prime Video,
+TikTok, Google Search, Wikipedia editing and Steam work through that proxy, and where they place
+it. It runs only while the dialog is open, and the rows fill in as each service answers.
+
+The address the services see heads the list: flag, place, network and kind, and in full its
+time zone, coordinates, datacenter/VPN/proxy/Tor/mobile and risk score. A tap on a service shows
+how it is checked, every request made through the proxy with its answer, and the text the
+verdict rests on; the details can be copied, and sent with "Report a wrong result".
+"Request another service" opens the issues bot with a new type, t=s.
+
+#2614_
+
+* Fix(crash-report): offer a start that hung on Android while it hangs, and after a stop that left it behind. 
+  _The platform service reports Started before the core's start ends, so the
+20 s wait for its status never timed out, and a stop that leaves a start
+behind takes 5 s, under the 8 s check. Check 20 s after a start, and after
+any stop that took 4 s or more._
+
+* Feat(settings): Resolve destination is on by default. 
+  _The core now adds the lookup only where an IP rule (region, LAN, the user's IP rules) needs it,
+and a failed lookup no longer fails the connection (#2687), so the setting can be on for
+everyone: a domain whose address is in the region goes direct even when the domain is not listed._
+
+* Fix(android): the Toggle shortcut can be added to the home screen again. 
+  _The launcher asks for the shortcut from a helper activity in its own task;
+moving that task to the back destroyed the helper before the result reached it.
+Only a tap on the shortcut moves the task back now._
+
+* Feat(crash-report): offer the core's report of a start or stop that hung. 
+  _The core writes an operation that does not end as crash_reports/<time>-hang/go.log, with the
+step it was in and its goroutines (hiddify-app#2688). On mobile, a stop that takes over 8 s, a
+port still open after a stop, or a start with no status in 20 s now has the app look for new
+crash reports, so the dialog offers it at once rather than at the next launch. The excerpt starts
+at its "hang: " headline._
+
+* Fix(android): a stop has the core give up the start in progress. 
+  _The stop waited for the start's call into the core to return before closing the core, and
+cancelling the job does not reach into the core: the core never learned of the stop. A start that
+hung (hiddify-app#2688, Unblocker = WARP) kept the stop waiting, the service stayed in Stopping
+with its gRPC port open, and every later connect waited behind it until the app was killed; the
+app showed Disconnected after its own 12 s limit.
+
+The stop now cancels the job, then calls Mobile.cancelStart, then waits. A start the core gives
+up this way ends as cancelled, not as a failed start, so it does not raise the kill switch or an
+alert: the stop tears down.
+
+Needs hiddify-core's Mobile.cancelStart._
+
+* Fix(proxy): name GooseRelay in the keep-top list. 
+
+* Fix(proxy): the goal button on the card in fastest too. 
+  _With the fastest goal the card showed a plain "Fastest" label, and a tap
+opened the proxies page: the goal could be changed from the card only while
+the main group was the balance group. The lowest group's name is now the same
+goal button, with the same menu, so the card switches between all goals in
+both directions (#2522)._
+
+* Feat(proxy): know the Juicity protocol in the proxy lists and the config editor. 
+  _hiddify-core now reads juicity:// links and keep top manages Juicity, but
+the app had no name for the type. Juicity joins TUIC wherever the app
+lists protocols: the ProxyType enum, the keep-top names, link naming, the
+avatar, and the config editor's picker, essential fields (with the pinned
+chain hash and underlay), TLS-required list and JSON template.
+
+The editor's insecure mark follows the core: Juicity is always TLS, and a
+pinned_certchain_sha256 counts as verified even with tls.insecure.
+
+The editor's schema is regenerated from hiddify-sing-box's, and the
+Juicity page's field docs are added._
+
+* Feat(settings): an Auto redirect (nftables) switch for the Linux TUN. 
+  _The core turns sing-box auto_redirect on wherever a Linux TUN can run it,
+and the app had no way to turn it off: an options file dropped the key and
+no setting sent it. With auto_redirect the TUN takes traffic before any
+route is looked up, so another VPN's routes (OpenVPN, WireGuard) could be
+ignored (#2489). The switch, under VPN mode's routing settings on Linux,
+sends auto-redirect to the core and an options file carries it. Router
+mode needs nftables routing, so the switch shows on and locked there._
+
+* Feat(psiphon): offer any country when the chosen one has no reachable server. 
+  _With a fixed Psiphon egress country, the unblocker only tries that
+country's few servers (about ten for Finland), and a network may block
+all of them; none of them may be reachable through a CDN either. The
+deep search offered after a minute only tries the same servers again,
+so the user waited with nothing loading (hiddify-app#2766).
+
+When the search of the Psiphon unblocker gives up and a country is set,
+the dialog now offers "Use any country" first, next to the deep search.
+It sets the unblocker region to Auto, and the app reconnects as for any
+region change. The country is not changed without asking: the user chose
+it on purpose._
+
+* Fix(profile): confirm a single subscription update with a toast. 
+  _Updating one subscription from the home card or the profile's menu gave
+no sign that it worked: the button's short flash was easy to miss. A
+success now shows a toast; a failure still opens its dialog, and the
+update of all subscriptions reports in its own dialog instead.
+
+Closes #2748_
+
+* Feat(profiles): update all subscriptions in a dialog that can go to the background. 
+  _"Update subscriptions" now opens a dialog with a progress ring and each
+subscription's step: waiting, updating, updated, or failed with its
+reason. It can be sent to the background: a small pill above every page
+shows the progress, and tapping it opens the dialog again.
+
+When the run ends, the dialog sums it up: how many were updated, how many
+profiles come from a file and have no link to update from, and how many
+failed, with each error. The subscriptions failing for more than 3 days
+are listed there, checked, to delete them in one step.
+
+The manual run no longer goes through the scheduler's trigger, which
+dropped it while a periodic run was under way: runs now queue one after
+the other, so the button always updates._
+
+* Fix(settings): explain the "Resolve destination" switch. 
+  _The core now acts on it (hiddify-app #2687): a short line under the switch says it looks up domains
+first so the IP rules apply to them too, at a small cost in speed._
+
+* Feat(routing): let a subscription turn on block-quic, with a Block QUIC choice in the routing settings. 
+  _#2735. A subscription may send `block-quic: true` (an HTTP header or a `#block-quic: true`
+content line); only true or 1 turns it on, sent to the core as a bool. Routing gets a Block QUIC
+choice: by subscription (the default), on or off; the user's on or off wins over the
+subscription. Profiles without the header behave as before._
+
+* Fix(settings): remove the "Automatically check connection IP" switch (#2559) 
+  _The switch only gated the app's own IP lookup, which no widget used any more:
+the IP and country shown come from the core's monitoring, so the switch had
+no effect. Remove it with the dead lookup it controlled (IpInfoNotifier,
+ProxyRepository.getCurrentIpInfo, the app-side IpInfo model) and the
+commented-out widgets that were its last users._
+
+* Fix(routing): send shared app lists to the issues bot as a file. 
+  _"Share your changes" on the app-based routing page opened a pre-filled
+issue in hiddify/Android-GFW-Apps, where issues were turned off, so the
+list could not be sent; it also needed a GitHub account, which most
+users in Iran do not have.
+
+The sheet now opens @hiddify_issues_bot with t=a and then shares the
+list as hiddify-apps-<region>-<mode>.json (kind hiddify-app-list,
+version 1: addedPkgs, removedPkgs, app labels, build, OS) with an
+issue-like caption. Continue on GitHub stays as a secondary action.
+telegramReportLinkFor takes a TelegramReportType instead of a crash flag.
+
+Fixes #2753_
+
+* Fix(profile): put back the received-data hunks lost from the dialog commit. 
+  _04ef74ea left out part of its changes to the profile parser and the
+dialog notifier: onReceived, _received and showInvalidProfile were
+missing or misplaced, so a clean checkout did not compile.
+
+Refs #2689_
+
+* Feat(settings): auto select by goal, on one page with the test interval. 
+  _Support found the balancer strategies and the default proxy confusing, and
+the default, balance with round-robin, moved each site to the next server;
+most users with problems were fixed by switching to lowest (#2522).
+
+The two settings are one choice now, the auto mode: Fastest (the new
+default), Most stable, Spread, First working, Gaming and Streaming, which
+hiddify-core maps to its groups. A saved "balance" loads as Spread and
+"first" as First working. Gaming and Streaming have the core measure each
+server's jitter; Gaming tests the servers every minute unless the user set
+an interval. The goal and the interval are together on a new Auto select
+page; the routing page links to it and the proxy card's chip switches the
+goal. Choosing a goal also moves the main group to the goal's group, now or
+once the core answers, since the core keeps the group's last pick over it._
+
+* Fix(settings): list Chain in Settings before the first profile is added. 
+  _Chain wraps the main profile, so its page stays closed until a profile
+exists. The Settings entry was hidden in the same case, and a fresh
+install looked as if the feature were missing (#2743). The entry is now
+always listed; without a profile it says to add one first and opens the
+add-profile sheet._
+
+* Fix(release): take the macOS minimum in the release notes from the Xcode project. 
+  _The release page still said macOS 10.15+ after the packet tunnel system
+extension moved the deployment target to 12.0, so the app would not start
+on the systems the page listed. The label is now read from the highest
+MACOSX_DEPLOYMENT_TARGET in the Runner project, which also sets
+LSMinimumSystemVersion.
+
+Fixes #2704_
+
+* Feat(profile): show what was received when a profile can not be read. 
+  _A subscription that holds no config failed with the core's words alone,
+so neither the user nor support could tell a login page from an empty
+answer or a link meant for another app.
+
+The failure now carries what the server sent, or what was pasted, and
+its own dialog says what it is (empty, a web page, or no server it can
+read), with steps to try and the core's reason. Its Details show the
+received headers and content, with their own copy button; the content
+holds the user's servers, so it stays out of the failure's text and the
+logs.
+
+Refs #2689_
+
+* Fix(profile): a profile the core can not read is an invalid profile, not an unexpected error. 
+  _addLocal wrapped its own invalidConfig failure in an unexpected one, and
+a failed parse was shown with the core's "FAILED" response code in
+front of the reason.
+
+Refs #2689_
+
+* Fix(routing): auto-selection lines ending in .* cover the installed apps under that prefix. 
+  _direct_ru lists ru.* for every ru.… app, but each line was stored as a literal
+package name, so it never matched an installed app and the Russia list stayed
+almost empty. Patterns are now matched against the installed apps after the
+list is applied and at each start, each covered app as its own auto entry.
+
+Fixes #2664_
+
+* Fix(review): ask for the store review only after a real use of a connection. 
+  _Android asked on the first connection. The prompt now waits until a connection has been up for
+5 minutes and has downloaded more than 5 MB (the core's download counter starts with each
+connection), and both start again on every new connection. It is still asked once: a request
+the system took marks it done; one refused because the app was in the background or a request
+was still open is tried again on a later stats update._
+
+* Feat(ios): adopt the UIScene life cycle. 
+  _Apps built with the coming Xcode no longer start without a scene manifest. Info.plist declares
+one scene with Flutter's FlutterSceneDelegate, and since the engine now comes up with the scene,
+after launch, the plugins and the app's own channels register in
+didInitializeImplicitFlutterEngine on the implicit engine's registry._
+
+* Fix(proxy): show a cached country that comes without an IP. 
+  _The core now gives a proxy named with a flag ("🇺🇸 150 - US - Hysteria2/QUIC") that country as
+cached IP info, with no IP, until its lookup answers. The row showed the faded cached flag only
+when the cached info had an IP, so these proxies showed an empty square. A cached country is
+enough._
+
+* Build: move to Flutter 3.50. 
+  _- Material and Cupertino come from material_ui and cupertino_ui, which 3.50 split out of the SDK
+  (package:flutter/material.dart is deprecated). flutter_markdown_plus and window_manager still
+  read the legacy theme, so the app wraps its pages in MaterialUiCompatibilityBridge until they
+  move.
+- The arrow keys leave a text field again: 3.50's EditableText looks up the vertical caret
+  action under ExtendSelectionVerticallyToAdjacentLineIntent, and the override typed for it no
+  longer matched (a cast error on every up or down arrow).
+- Android: AGP 9.3.1 with its built-in Kotlin (3.50 rejects AGP below 9.1.1) and Gradle 9.5.
+  Wire 6.4.7 is the first that works with the built-in Kotlin and still compiles against SDK 36.
+  in_app_review applies the Kotlin plugin itself, so the store review moves to
+  advanced_in_app_review. The native Sentry close channel goes with the native Sentry SDK.
+- Plugin majors the built-in Kotlin needs: file_picker 13 (static API, saveFile writes the file
+  on every platform), share_plus 13 (SharePlus.instance), package_info_plus 10. Those need win32
+  6, so the Windows URL protocol code moves to its API, and launch_at_startup, which pins win32
+  5, is vendored in third_party/ on win32_registry 3. json_path 0.9 for file_picker's
+  dependencies; go_router 18, upgrader 14, accessibility_tools 3, dynamic_color 2.1,
+  flutter_typeahead 7, app_links 7.2.
+- iOS and macOS: Swift Package Manager is the default, and flutter migrated both projects; the
+  plugins without a package still come from CocoaPods.
+- Riverpod 3 leftovers from the merge: valueOrNull is value, AutoDisposeNotifier is Notifier._
+
+* Fix(core): a paused gRPC stream no longer stalls every call on the channel. 
+  _cancelOnUnsubscribe passed a listener's pause on to the gRPC call. http2 gives the connection's
+flow-control window back only for data its listener took, so once the core had sent 64 KB into a
+paused call no other call on the channel got an answer. Riverpod 3 pauses a provider's stream
+whenever nothing visible listens to it (the home page under the proxies page, a provider kept
+alive after its page closed), and one proxy list is hundreds of KB: the proxies page showed "No
+proxies available", the active proxy "Not responding", and selecting a proxy timed out with
+DEADLINE_EXCEEDED while the core itself answered at once.
+
+The call is now read on while its listener is paused, holding only the last events for it (the
+last one for the state streams, up to 1000 lines for the core log), and they are delivered on
+resume or before the stream ends._
+
+* Merge branch 'main' of https://github.com/hiddify/hiddify-app. 
+
+* Merge pull request #2776 from hiddify/docs/readme-5.9-downloads. 
+
+* README: all Linux downloads of the latest release and the one-line install command. 
+  _Adds the AppImage arm64, Deb arm64 and RPM x64/arm64 files to the download
+table in every language, plus the install.sh command for macOS and Linux.
+
+Closes #2580_
+
+* Merge branch 'main' of https://github.com/hiddify/hiddify-app. 
+
+* Merge pull request #2775 from veto9292/chore/flutter-3.47. 
+  _chore(build): upgrade to Flutter 3.47 and Riverpod 3_
+
+* Chore(deps): refresh pubspec.lock. 
+  _pub get re-resolved the lock after the rebase: drift 2.35.4, drift_dev
+2.35.3 and other patch releases within the pubspec's ranges._
+
+* Fix(profile): reset the add retry only when loading really changes. 
+  _Riverpod 3 also calls listenSelf for a provider's first value, while it
+builds, and changing another provider (addProfileRetryProvider) then throws
+"Tried to modify a provider while the widget tree was building" at
+startup. The reset is meant for the add starting or ending only._
+
+* Refactor(ui): ambient motion reads TickerMode.getValuesNotifier. 
+  _TickerMode.getNotifier is deprecated in Flutter 3.47._
+
+* Refactor(crash-report): send diagnostics with the Dart Sentry SDK. 
+  _sentry_flutter is gone; SentryClient and the event types come from the
+sentry package with the same API._
+
+* Chore(db): database recovery on sqlite3 3. 
+  _sqlite3 3 bundles SQLite through its build hook, so the old-Android
+workaround of sqlite3_flutter_libs is gone, and a database is closed with
+close() instead of the deprecated dispose()._
+
+* Refactor(ui): Material icons in public main's newer code. 
+  _The crash report, trace session, about, logs and proxy info screens used
+Fluent icons, whose package the upgrade dropped. Same icons as the rest of
+the app got in 1b3706d4._
+
+* Chore(deps): move public main's newer code to Riverpod 3. 
+  _valueOrNull -> value, the family provider called as a function, and the
+imports Riverpod 3 needs (select comes from hooks_riverpod) or no longer
+needs, in the code that landed on main after the upgrade began._
+
+* Chore(analysis): skip the native platform folders. 
+
+* Refactor(ui): use Material icons and in-app SVG logos, drop three icon packages. 
+  _- fluentui_system_icons: its 57 icons become their closest Material icons,
+  mostly the _rounded ones the app already uses.
+- font_awesome_flutter: the JSON editor's carets become arrow_drop_down and
+  arrow_right.
+- simple_icons: the provider badges and the Telegram/GitHub support icons are
+  Simple Icons SVGs (CC0) in assets/images/orgs, in the same brand colors.
+  Azure, AWS and Oracle, which simple_icons removed at the brands' request,
+  come from Simple Icons 10._
+
+* Refactor(core): report to Sentry with the Dart SDK only. 
+  _sentry_flutter 10's native SDK needs Android minSdk 26 (the app supports
+24), and through jni a JDK for desktop builds (the reason for bee8c9ba).
+The Dart-only sentry package needs neither, so minSdk stays 24.
+
+Flutter and uncaught errors already reach Sentry through the logger's
+sink. Lost: native crashes that kill the process (Go core, Kotlin), ANR
+reports, the exact device model, and the tap breadcrumbs of
+SentryUserInteractionWidget._
+
+* Refactor: drop imports that riverpod_annotation already provides. 
+
+* Refactor: replace APIs deprecated in Flutter 3.47 and drift 2.35. 
+  _- TickerMode.getNotifier/of -> getValuesNotifier/valuesOf(...).enabled.
+- ReorderableListView.onReorder -> onReorderItem, which already gives the
+  index after the removal, so RulesNotifier.reorder no longer subtracts one.
+- The migration test closes the raw database instead of disposing it._
+
+* Fix(android): compile plugins that pin compileSdk below 34 against 34. 
+  _flutter_displaymode, flutter_keyboard_visibility and flutter_native_splash
+pin 31 or 33, and the AndroidX libraries the app resolves need 34; AGP 9
+fails their AAR metadata check. 36 is not used: installed_apps does not
+compile against it (PackageInfo.applicationInfo is nullable there)._
+
+* Chore(deps): upgrade file_picker to 10.3.10 and dynamic_color to 1.9. 
+  _Both pinned an old compileSdk (34 and 31) while their AndroidX dependencies
+need 36, which AGP 9 rejects. 10.3.10 keeps the FilePicker.platform API
+(11 makes it static); 9's web blobs and 10's compression default don't
+affect the app._
+
+* Fix(core): startup under Riverpod 3's provider life-cycle. 
+  _Found by running the app on Windows:
+- bootstrap listens while it awaits a provider's future. Riverpod 3 pauses
+  a provider nobody listens to, and a paused StreamProvider (the active
+  profile) never completes, so startup hung before runApp.
+- WindowNotifier calls its own show() instead of reading its provider:
+  Riverpod 3 asserts that a provider does not depend on itself.
+- hiddifyCoreService drops dependencies: it is never scoped, and in
+  Riverpod 3 the list makes every provider that watches it fail._
+
+* Fix(windows): bundle the native assets next to the exe. 
+  _sqlite3 3 ships sqlite3.dll through a build hook, and the Windows CMake
+file predates Flutter's install step for native assets, so the app could
+not open its database. The block is Flutter's own template; Linux has it._
+
+* Fix(models): turn off copyWith on the one-case failure unions. 
+  _freezed 4 builds their copyWith on the abstract base class, which does not
+compile (the analyzer misses it; the compiler and the tests catch it).
+Nothing copies these failures._
+
+* Chore(deps): move to Riverpod 3, freezed 4 and the analyzer 14 generators. 
+  _Flutter 3.47's SDK uses dot shorthands, which analyzer 7 (freezed 2,
+riverpod_generator 2) can't read, so build_runner crashed. The generators
+now run on analyzer 14: freezed 4.0.3, riverpod_generator 4.0.9,
+json_serializable 6.15, drift_dev 2.35, build_runner 2.16.
+
+- drift 2.35 needs sqlite3 3, so drift_flutter goes to 0.3 and the retired
+  sqlite3_flutter_libs is dropped. No schema change.
+- Translations come from the slang CLI (make translate) before build_runner:
+  slang_build_runner writes them in a post-process step that other builders
+  can't read, and riverpod_generator now needs the real types.
+- build.yaml keeps Riverpod 2's provider names (fooNotifierProvider).
+- Riverpod 3 migration guide: valueOrNull -> value, legacy import for
+  StateNotifierProvider, ProviderObserverContext, Ref without a type,
+  family providers called as functions, automatic retry turned off.
+- Two switch statements gain a no-op default: AsyncValue and
+  AppUpdateState are sealed now, so the switches must be exhaustive._
+
+* Refactor(models): mark freezed classes abstract or sealed. 
+  _freezed 3 requires the keyword; freezed 2 accepts it too._
+
+* Fix(proxy): square flags from world_flags, the lion and sun from the app. 
+  _The hiddify-com fork of circle_flags only added Iran's lion and sun flag, and
+its build.yaml (left out of pub.dev releases) makes the new build_runner
+fail. circle_flags 5 and later bake a circle mask into every SVG, so the
+routing page's rounded-square flags showed as circles, and 4.0.2, the last
+release without it, ships that build.yaml too. world_flags draws square
+flags with their whole proportions. countryFlag() picks the app's lion and
+sun SVG for Iran, and clips each flag to the shape its caller asks for,
+with the text direction a BorderRadiusDirectional needs._
+
+* Chore(deps): upgrade font_awesome_flutter to 11 and simple_icons to 16. 
+  _IconData is final since Flutter 3.44, so FontAwesome icons need FaIcon.
+simple_icons 16 removed the Amazon, Azure and Oracle icons, so those
+providers show no badge, like any provider not on the list._
+
+* Chore(android): move to Gradle 9.3.1, AGP 9.1.0 and Kotlin 2.4.0. 
+
+* Chore(build): upgrade sentry_flutter to 10.3.0. 
+  _Sentry 8 sets Kotlin languageVersion 1.6, which Kotlin 2.4 rejects.
+Sentry 9 was dropped in bee8c9ba because its jni 0.14 forced a JDK on
+desktop builds; Sentry 10 uses jni 1.x, which builds without one.
+SentryEvent.copyWith is gone in 10, so the filter sets the user directly._
+
+* Chore(build): require Flutter 3.47.9. 
+
+* Style: format the Telegram channel dialog. 
+
+* Fix(logger): every log line carries its error, not only the log file's. 
+  _The error was appended only for the log file, so the in-memory log and the
+reports showed "failed to update profile" without saying what failed. It is
+left out when the message already quotes it._
+
+* Fix(desktop): start and stop the proxy engine one at a time. 
+  _A connect while the last engine still exited, or two connects at once,
+started a second engine process that lost the engine's port: the connect
+failed with "bind: Only one usage of each socket address", and a
+disconnect during a start left the started engine running with the
+system proxy set. The retry for a taken port also missed the Windows
+wording of the error. (hiddify-app#2721)_
+
+* Fix(core): coming back to the app sets the core up only once the close of going away has ended. 
+  _Going to the background closes the app's own core and coming back sets it up
+again, and neither waited for the other. Switching away and back quickly set
+up while the close was still on its way: the setup found the server up and
+kept it, then the close stopped it, and every call to the core (a
+subscription update) was refused until the app was closed.
+
+Fixes hiddify/Hiddify-Manager#5723_
+
+* Fix(android): a network change no longer blocks the main thread in the core. 
+  _The network callbacks ran on the main looper and told the core the new
+default interface from there, ten times per change, as the retry loop had
+no exit once the interface was found. A busy core then held up the app's
+broadcasts until Android reported it not responding (ANR on SCREEN_ON).
+
+The callbacks now run on their own thread, and the interface is pushed once.
+
+Fixes #2754_
+
+* Fix(android): a denied notification permission no longer blocks connecting. 
+  _With "Display speed in notification" on (the default), denying the
+notification permission failed the start with "No notification
+permission". After two refusals Android answers "no" without showing
+the dialog, so every connect failed and the error offered no way out.
+A VPN foreground service runs without the permission; its notification
+is then shown only in the task manager. The start now goes on either
+way. Drops the unused legacy permission request paths that failed the
+same way.
+
+Fixes #2758_
+
+* Feat(subscription): send a device id (HWID) to subscription panels, and let the user agent and HWID be set. 
+  _Panels such as Remnawave limit the devices of a subscription by the x-hwid
+header, and some refuse a subscription without it. A subscription request,
+in the core and here, now carries x-hwid, and nothing else about the device.
+
+By default each host gets its own id: an HMAC of the host keyed by the
+device id, random and made on first use, so two providers cannot tell they
+see the same device, while one sees the same id on every update. No hardware
+id goes into it. With "a different device ID for each provider" off, the
+device id is sent as it is to every host, for one copied from another app.
+
+Settings > General: the subscription user agent, editable, with common ones
+(mihomo, clash-verge, sing-box, Xray, v2rayNG, Happ...) offered; sending the
+device id, on by default; a different id per provider, on by default; and
+the device id, which the user can set to any value or reset to a new random
+one. The device id is left out of diagnostics reports.
+
+Refs #1702_
+
+* Fix(core): a failed core setup is the error of a profile import, not an uninitialized client. 
+  _validateConfigByPath set the core up again when its call failed, ignored the
+result of that setup and called the client the failed setup never made: adding
+a profile failed with "LateInitializationError: Field 'fgClient' has not been
+initialized" instead of the reason the core could not start (#2707)._
+
+* Build: bump hiddify-core. 
+  _Brings the sing-box hot reload that sets a new log level on the running
+log instead of refusing it, so turning detailed logging on or off no
+longer restarts the connection (hiddify-app #2712), with the core's other
+fixes since the last bump._
+
+* Fix(diagnostics): a report includes the VPN service the app lost. 
+  _When the VPN service stopped unexpectedly, the app dropped it and no longer
+had a background core, so the report left out the service's own crash
+reports and log: the only record of why it stopped (#2718). The service
+starts again by itself, and the report now asks it on a channel of its own._
+
+* Fix(report): what was written in Report a problem is kept until it is sent. 
+  _The description lived only in the dialog, and the dialog is left to make
+the problem happen under detailed logging, so the text was gone on return
+(hiddify-app #2712). It is now a draft in the preferences, there again
+after the app was closed too, and cleared once the report went out; the
+diagnostics show it only as set._
+
+* Feat(crash-report): keep a native crash's signal and backtrace. 
+  _A native crash was recorded only as Android's exit description, usually just
+"crash", which cannot tell where it happened. From Android 12 on, decode the
+tombstone Android gives the app and keep the signal, abort message, cause and
+the crashing thread's backtrace. Registers, memory, maps, logcat and open
+files are not decoded, so they never reach a report._
+
+* Fix(android): register the widget observer once the service has a Context. 
+  _BoxService is built in VPNService's and ProxyService's constructors, before
+Android attaches the service's Context. observeForever calls the observer at
+once, so the widget read SharedPreferences on a null base context and every
+start of the service crashed with a NullPointerException. Register it in the
+service's onCreate and remove it in onDestroy._
+
+* Fix(linux): fall back to Flutter's software renderer when GTK has no OpenGL. 
+  _On Wayland with Mesa 26.3.1, GTK 3 cannot create a GL context, and Flutter's
+view then has no compositor and stays black. Probe the same call before the
+view is created and choose the software renderer when it fails.
+
+Fixes #2650_
+
+* Feat(settings): trusted root certificates setting, Chrome's list by default. 
+  _The core trusts Chrome's root list unless the user picks Mozilla's or this
+device's (Settings > General > Trusted root certificates). Chrome's list
+leaves out roots that vendors or states add to a device.
+
+Refs hiddify/hiddify-core#182_
+
+* Ci(winget): publish releases to Hiddify.App and pre-releases to Hiddify.Next. 
+  _The old token was dead, the job passed the tag with its "v" as the version, and the default
+installer pattern also took the MSIX. Only the Inno setup is published now, from the
+hiddify-com fork._
+
+* Build(packaging): remove the kill switch's firewall rule when Hiddify is uninstalled. 
+  _The rule outlives the app and its service, so with them gone nothing
+would remove it and the computer would stay offline. The Windows
+uninstaller runs `admin_bgservice killswitch release`, and removing the
+.deb deletes the nftables table; an upgrade keeps the rule, which the new
+service takes over._
+
+* Feat(apple): the kill switch through Apple's includeAllNetworks. 
+  _On iOS, and on macOS with the Network Extension, the Mac App Store build
+among them, the kill switch is the one Apple gives a VPN app: the VPN
+profile's includeAllNetworks sends all traffic into the tunnel and
+drops it while the tunnel is down, until the user disconnects, and
+excludeLocalNetworks lets the local network through when allowed. No
+firewall rule and no administrator rights. The tunnel tells the core,
+whose own connections then go into the tunnel too.
+
+The profile follows the settings on every connect and as soon as the
+user changes them, so turning the kill switch off lets the traffic out
+also while a tunnel is down._
+
+* Feat(android): the kill switch blocks traffic while connecting and after a crash. 
+  _With the kill switch on, the service keeps a TUN that takes every app's
+traffic and drops it while the core starts or reloads, and after the
+core stops by itself (a crash, a failed start or reload), so nothing
+goes out around the tunnel (hiddify-app#2486). The notification says so.
+The block goes when the core's TUN replaces it, when the user stops,
+when the kill switch is turned off, or when Android revokes the VPN.
+
+While blocked the local network still gets through, unless the user
+turns that off. Android's own VPN settings (Always-on VPN, Block
+connections without VPN) open from the app, for the time Hiddify does
+not run at all.
+
+The tile, the notification and the widget open the app only while
+holding to stop is on._
+
+* Feat(kill-switch): its own settings page, a warning, the firewall check and removal. 
+  _The kill switch moves from the inbound settings to a page of its own in
+the main settings:
+
+- a card with the switch, and how it protects the user
+- options: the firewall rule and its check (computers with the VPN
+  service), the local network exception, holding to stop, and showing it
+  in the quick settings; on Android, Android's Always-on VPN; on Apple's
+  VPN, a line that the system keeps it
+- a link to the leak test
+
+Turning it on first shows what it means: no internet while the VPN is
+down, VPN mode only, administrator rights on a computer (or the system's
+own blocking on Apple's VPN), the region's sites through the proxy, and
+holding the button to stop.
+
+The quick settings show its row, a shield that closes and lights up,
+with turning hints, only while it is on or when the user keeps it there.
+
+Off, the firewall rule goes at once: through the VPN service, else the
+administrator prompt (Linux, macOS), else the user is told how; a rule
+left by a crash, while the service was down, goes as soon as the
+service answers again, also after the app starts. A profile does not
+turn the kill switch, its firewall or the local network exception on or
+off._
+
+* Feat(android): the kill switch opens the app instead of stopping. 
+  _With the kill switch on, the quick settings tile, the notification's
+Stop, the home screen widget and the launcher shortcut open the app,
+which says how to stop (hold the button, or turn the kill switch off in
+the quick settings), instead of stopping the VPN. A widget link that
+asks to disconnect shows the same hint.
+
+The notification's Stop goes through ShortcutActivity now: a broadcast
+started from a notification may not open an activity on Android 12+._
+
+* Feat(kill-switch): a kill switch that keeps the VPN and stops only on hold. 
+  _A new setting, Kill switch and no leak, in the quick settings and the
+inbound settings. While it is on:
+
+- the core runs in VPN mode (router mode stays), with strict routes and
+  no region bypass: neither the core's region rules nor the region rule
+  of the routing list; a profile's settings do not undo it
+- the mode can not be changed in the quick settings, the settings page
+  or the tray, and the desktop admin prompt no longer falls back to the
+  system proxy
+- a tap on the home button says how to stop instead of stopping; holding
+  it fills the face and closes a ring round it, and the connection stops
+  once the ring is full
+- the tray's Disconnect opens the window with the same hint
+
+It is not part of the settings import and export._
+
+* Feat(leak-test): show whether the DNS server of the settings answers. 
+  _The DNS check counted any public resolver as safe, so a custom DoH that
+failed through the proxy, with a fallback answering in its place, looked
+fine (#2682). The check now finds the remote DNS the core uses (the
+profile's, when it sets one), and tells whether its network answered the
+test's names; when a fallback did, the result is unsure and says so.
+
+On Android, which leaves the app out of its VPN, the test's names are
+now looked up through the local proxy's UDP relay, which the core takes
+to its own DNS. Before, only the proxy server's resolver showed there,
+never the DNS server of the settings. The SOCKS5 UDP exchange moves out
+of the STUN client for both to use._
+
+* Fix(linux): use the GTK header bar only on GNOME, so KDE Wayland gets its native title bar. 
+  _On Wayland the window always got a client-side header bar, which on KDE
+Plasma showed an Adwaita bar with no window buttons. Pick the header bar
+from XDG_CURRENT_DESKTOP on Wayland, as X11 already did from the window
+manager name; elsewhere GTK asks the compositor for its own decorations.
+
+Fixes #2675_
+
+* Fix(windows): keep the portable build's settings in its own folder. 
+  _The Windows shared_preferences plugin always writes
+%APPDATA%\Hiddify\hiddify\shared_preferences.json, so the portable zip
+left its settings in AppData; the "portable." key prefix only kept them
+apart from the installed build's (#2695). The portable build now keeps
+them in its data folder, and moves its keys out of the AppData file on
+the first run (the file is deleted when nothing else is left in it).
+
+The data folder also follows the coming zip layout: an executable in
+an "app" folder keeps its data in "data" beside it, so a new release
+replaces only "app". An older "hiddify_portable_data" next to the new
+"app" folder is renamed to "data"; the old flat layout keeps its folder._
+
+* Fix(ios): name the iOS app bundle Hiddify.app instead of Runner.app. 
+  _On Apple Silicon Macs the iPhone/iPad app installs as /Applications/Runner.app,
+and the native Mac app, which shares its bundle ID, then updates it in place and
+keeps that name (#2699)._
+
+* Feat(leak-test): check for DNS and WebRTC leaks, with fixes for each. 
+  _A page, opened from the home bar or the connection health sheet, runs
+once connected and shows pass, unsure or leak per check (#2614):
+
+- What sites see: the exit address next to the real one, and the
+  country the device is likely in.
+- DNS: the resolvers that answer the device's lookups (bash.ws),
+  grouped by network, each tagged as the proxy's, a public DNS
+  service, the user's network or the user's country.
+- WebRTC: the IPv4 and IPv6 addresses a STUN server sees, as a browser
+  would hand them to sites.
+- Browser: advice and a link to EFF's Cover Your Tracks for
+  fingerprinting and cookies, which an app can not measure.
+
+Each leak says how to fix it: VPN mode, the DNS or routing settings.
+
+The country comes from the mobile network, the SIM, the time zone
+(IANA or Windows names), the region setting and, only when nothing
+else names one, the language; read on the device, nothing is sent.
+
+Android leaves the app out of its own VPN, so there the probes go
+through the local proxy (SOCKS5 with UDP associate for STUN); when it
+is closed, the page offers to open it._
+
+* Feat(widget): home screen widgets for Android and iOS. 
+  _Laid out as the app's home page: the profile on top (opens the profile
+list), the Hi button in the middle (connects or disconnects), the state
+and ping under it, and the active proxy at the bottom (opens the proxy
+list). Extra security and unblocker show as on the app: a badge on the
+button and the hop's row on the proxy card.
+
+- Android: RemoteViews layouts from 4x1 to tall 4x4, picked by size; the
+  button toggles the VPN without opening the app, as the quick settings
+  tile. Persian layouts in Shabnam (tool/gen_widget_fa_layouts.py).
+- iOS: a WidgetKit extension with small, medium, large and lock screen
+  faces, sharing the app group store with the app and the packet tunnel.
+- The app sends a snapshot only when what the widget shows changes; the
+  VPN service and packet tunnel report their own start and stop, so the
+  widget stays right with the app closed. No polling, no update period.
+- Taps open hiddify://widget/<action>, handled in the router._
+
+* Fix(analytics): turning analytics off no longer freezes Android. 
+  _sentry_flutter closes the native SDK on the main thread, and sentry-java's
+close waits up to 17 s for a send that a blocked network holds, so Android
+showed "not responding" (#2645). The native SDK is now closed on the
+platform channel's background queue first, without flushing what it has not
+sent, since the user asked it to stop sending._
+
+* Feat(profile): build a profile from proxies in the new profile sheet. 
+  _Manually now offers "Build a profile from proxies" above the subscription
+link: it opens the config editor on an empty profile and saves the proxies
+added there as a local profile._
+
+* Feat(profile): edit a profile's proxies in forms built from the core's schema. 
+  _The config editor lists the outbounds and endpoints with their tag, protocol
+summary (VLESS · WS · REALITY) and server, and marks the ones that are not
+secure. A tap opens a form built from the schema, with each field's label and
+description, its TLS, transport and multiplex panels, the connection options
+and an option search; the JSON tree stays one tap away. Add proxy picks a
+protocol and walks through server, account, transport and security, then opens
+the draft in the form. Each protocol links to its docs on hiddify.com or
+sing-box.sagernet.org._
+
+* Build(profile): generate the config editor's schema and field docs. 
+  _tool/config_editor/gen_config_editor_assets.py trims hiddify-sing-box's
+docs/schema.json to the Outbound and Endpoint defs (168 KB) and writes English
+labels and descriptions keyed by JSON path (vless.uuid, *.tls.server_name,
+*.transport[ws].path) from the core's docs, with field_docs.manual.json on top.
+make config-editor-assets runs it._
+
+* Fix(proxies): the deep search prompt says the search took a minute. 
+  _The core now offers the deep search after a 1 minute search instead of
+3 (hiddify-app#2652), so the prompt no longer says "a few minutes", in
+English, Persian and Chinese._
+
+* Feat(crash-report): name a VPN service that ended without stopping. 
+  _The core lists in unclean_exits/ a run that ended while it ran: iOS
+ended the network extension, or it crashed (hiddify-app #2635). The
+report dialog now says so for it, instead of reading a file that is not
+a log._
+
+* Fix(ios): the network extension tells the core the app's version. 
+  _The core now runs the OOM killer in the extension and keeps its reports
+in oom_reports/. A report names the build it came from, and one of
+another build is not taken for this one's, as in sing-box for Apple: the
+extension passes CFBundleVersion and CFBundleShortVersionString to the
+core's Setup._
+
+* Chore(i18n): translate the missing Simplified and Traditional Chinese keys. 
+
+* Fix(profile): pasting several subscription links no longer freezes the app. 
+  _The URL check ran on the whole pasted text, and its regex matched the same
+text in many ways, so a second line made it backtrack for seconds on the UI
+isolate; on 32-bit Android TV this ended in an ANR. Each part of the regex now
+matches one way only and accepts exactly the same strings.
+
+Fixes hiddify/hiddify-app#2657_
+
+* Fix(tv): arrow keys leave a text field once the caret cannot move. 
+  _A text field took all four arrow keys for its caret, even with nowhere
+to go, so a TV remote could never move the focus out of one: the crash
+report dialog's Continue could not be reached. On Android an arrow the
+caret cannot use now moves the focus, as in an EditText.
+
+Fixes #2658_
+
+* Fix(proxy): the core's lowest and balance groups show in the app language. 
+  _The core names its own groups "lowest" and "balance" and sends a spreading
+balancer's strategy ("round-robin") where a group's chosen server goes. The
+proxy list, the home card, the health sheet and the proxy info dialog showed
+these config tags as they are, in English in every language. They now show
+the default proxy setting's names and the translated strategy; a profile's
+own groups keep their names. The balancer strategies are translated in
+Simplified and Traditional Chinese.
+
+Fixes #2655_
+
+* Chore: update macOS runner version to macos-27 in workflows. 
+
+* Docs(windows): the portable zip's launcher is signed by SignPath too. 
+
+* Ci(windows): SignPath signs the portable zip's launcher. 
+  _The launcher is built outside the Release tree, so signpath_tree.ps1 sends it with the tree (-Extra) and puts the signed copy back where it was built; the zip then carries it signed as Hiddify.exe._
+
+* Feat(windows): portable zip with an app folder and a launcher. 
+  _The portable zip now unpacks to
+
+  Hiddify\Hiddify.exe   a small launcher (windows/launcher)
+  Hiddify\app\          the whole release
+  Hiddify\data\         settings and profiles, made on the first run
+
+so a new release replaces only the app folder and keeps the data
+(#2695). The launcher starts app\Hiddify.exe and passes its arguments
+on; a shortcut can not do this, as it holds an absolute path that breaks
+once the folder is moved.
+
+The launcher is built with the app but not installed into the Release
+tree, so Setup.exe and the MSIX do not carry it; windows-zip-release
+copies it into the zip and stops when it was not built._
+
+* Docs(windows): SignPath setup and what the release job does with it. 
+
+* Ci(windows): sign the Windows release with SignPath. 
+  _When the repository variable SIGNPATH_SIGNING_POLICY_SLUG is set, a release
+build has SignPath sign it instead of the PFX:
+
+- the Release tree's unsigned PE files and the Inno Setup engine (Setup.tmp,
+  unins000.exe) go to SignPath once (artifact configuration release-tree);
+  the fastforge hook puts the signed copies back after every rebuild and
+  fails when a rebuilt file differs from the one that was signed
+- Setup.exe is signed afterwards (artifact configuration setup)
+
+The artifact configurations are in windows/signpath/. The MSIX package
+signature stays on the PFX; the Store re-signs it._
+
+* Merge pull request #2662 from ArtemChikolaev/fix/config-editor-ascii-digits. 
+  _fix(profile): keep ASCII digits readable in the config editor_
+
+* Style(profile): format the config value menu item. 
+
+* Fix(profile): keep ASCII digits readable in the config editor. 
+
+
+
+## v5.9.15 (2026-11-19)
 
 #### Other
 

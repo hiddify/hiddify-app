@@ -139,7 +139,7 @@
    "label": "Max streams"
   },
   "*.multiplex.min_streams": {
-   "description": "Minimum multiplexed streams in a connection before opening a new connection.\nConflict with `max_streams`.",
+   "description": "Minimum multiplexed streams in a connection before opening a new connection.\n`8` is used by default when neither `max_connections` nor `max_streams` is set.\nConflict with `max_streams`.",
    "label": "Min streams"
   },
   "*.multiplex.padding": {
@@ -365,7 +365,7 @@
    "required": true
   },
   "*.tls.reality.key_share": {
-   "description": "`\"\"` or `hybrid`: send the X25519MLKEM768 and X25519 key shares, as current browsers do (works with all Xray versions). `classical`: X25519 only, the ClientHello of an older browser that fits one TCP segment; only Xray servers older than v26.9.8 accept it. `auto`: hybrid, and classical, tested once per server, when hybrid handshakes get no answer (see above).",
+   "description": "`\"\"`: `auto` until 2027-03-15, then `hybrid` (sunset). `hybrid`: send the X25519MLKEM768 and X25519 key shares, as current browsers do (works with all Xray versions). `classical`: X25519 only, the ClientHello of an older browser that fits one TCP segment; only Xray servers older than v26.9.8 accept it. `auto`: hybrid, and classical, tested once per server, when hybrid handshakes get no answer (see above).",
    "label": "Key share"
   },
   "*.tls.reality.max_time_difference": {
@@ -864,7 +864,7 @@
    "label": "Use REALITY"
   },
   "*.transport[xhttp].download.tls.reality.key_share": {
-   "description": "`\"\"` or `hybrid`: send the X25519MLKEM768 and X25519 key shares, as current browsers do (works with all Xray versions). `classical`: X25519 only, the ClientHello of an older browser that fits one TCP segment; only Xray servers older than v26.9.8 accept it. `auto`: hybrid, and classical, tested once per server, when hybrid handshakes get no answer (see above).",
+   "description": "`\"\"`: `auto` until 2027-03-15, then `hybrid` (sunset). `hybrid`: send the X25519MLKEM768 and X25519 key shares, as current browsers do (works with all Xray versions). `classical`: X25519 only, the ClientHello of an older browser that fits one TCP segment; only Xray servers older than v26.9.8 accept it. `auto`: hybrid, and classical, tested once per server, when hybrid handshakes get no answer (see above).",
    "label": "Key share"
   },
   "*.transport[xhttp].download.tls.reality.public_key": {
@@ -1397,8 +1397,12 @@
    "description": "When a member dies, or at the one move after start, also close the connections that came in from inbounds. Without it, only connections opened inside sing-box are closed.",
    "label": "Interrupt exist connections"
   },
+  "balancer.jitter_weight": {
+   "description": "For `lowest-delay`: rank a member by its delay plus this many times its jitter; needs the monitoring's `measure_jitter`. `0` ranks by delay alone.",
+   "label": "Jitter weight"
+  },
   "balancer.max_retry": {
-   "description": "For `consistent-hashing` and `sticky-sessions`: how many other hash picks to try before going down the list.",
+   "description": "For `consistent-hashing` and `sticky-sessions`: how many hash picks to try before going down the list.",
    "label": "Max retry"
   },
   "balancer.outbounds": {
@@ -2340,6 +2344,62 @@
    "description": "Where to download the server list.",
    "label": "Remote server list URL"
   },
+  "psiphon.scanner": {
+   "description": "The CDN edge scanner, below.",
+   "label": "Scanner"
+  },
+  "psiphon.scanner.block_bits_ipv4": {
+   "description": "Size of the IPv4 blocks rated on each network.",
+   "label": "Block bits IPv4"
+  },
+  "psiphon.scanner.block_bits_ipv6": {
+   "description": "Size of the IPv6 blocks rated on each network.",
+   "label": "Block bits IPv6"
+  },
+  "psiphon.scanner.candidates": {
+   "description": "How many answering edges of each CDN go to the tunnel core; the scan stops once that many per CDN set answered.",
+   "label": "Candidates"
+  },
+  "psiphon.scanner.cidrs": {
+   "description": "Edges to scan instead of the built-in sets.",
+   "label": "Cidrs"
+  },
+  "psiphon.scanner.concurrency": {
+   "description": "Probes run at once.",
+   "label": "Concurrency"
+  },
+  "psiphon.scanner.count": {
+   "description": "The most edges probed in one round of a scan.",
+   "label": "Count"
+  },
+  "psiphon.scanner.deep_concurrency": {
+   "description": "Probes a deep search runs at once.",
+   "label": "Deep concurrency"
+  },
+  "psiphon.scanner.enabled": {
+   "description": "Turn the scanner on or off. Unset: on when Psiphon is the first hop (no `detour` and no `upstream_proxy_url`), off behind another proxy.",
+   "label": "Enabled"
+  },
+  "psiphon.scanner.max_rtt": {
+   "description": "The slowest handshake accepted.",
+   "label": "Max RTT"
+  },
+  "psiphon.scanner.search_timeout": {
+   "description": "How long the search goes on before it offers a deep search. Below zero, a deep search from the start; above `3m`, a deep one with that limit.",
+   "label": "Search timeout"
+  },
+  "psiphon.scanner.server_names": {
+   "description": "TLS server names tried with `cidrs`; each edge is also tried without one.",
+   "label": "Server names"
+  },
+  "psiphon.scanner.sets": {
+   "description": "The built-in CDN sets to use, for the scanner and the tunnel core's own scan: `legacy-android-overrides`, `curated-fronting`, `psiphon-akamai`, `fastly`, `psiphon-bunny`, `cloudflare`, `cloudfront`, `vercel`, `github`, `google`.",
+   "label": "Sets"
+  },
+  "psiphon.scanner.timeout": {
+   "description": "How long one probe waits for its handshake.",
+   "label": "Timeout"
+  },
   "psiphon.sponsor_id": {
    "description": "Psiphon client identity value.",
    "label": "Sponsor ID"
@@ -2506,6 +2566,80 @@
    "description": "The Snell protocol version, one of `4` `6`.\nVersion `4` supports HTTP obfuscation (`obfs_mode` / `obfs_host`); version `6` replaces it with traffic shaping (`mode`) and requires a `psk` of 12 to 255 bytes.\nSince we intentionally do not support the QUIC proxy mode of Snell v5, the v5 wire protocol is effectively identical to v4, so no separate v4 server or v5 client is provided.",
    "label": "Version",
    "required": true
+  },
+  "soar.connect_timeout": {
+   "description": "How long a connection waits for the session.",
+   "label": "Connect timeout"
+  },
+  "soar.domain": {
+   "description": "The tunnel zone delegated to the server (`soar-server -zone`).",
+   "label": "Domain",
+   "required": true
+  },
+  "soar.hold": {
+   "description": "How long the server may hold an idle query.",
+   "label": "Hold"
+  },
+  "soar.max_answer": {
+   "description": "Largest DNS answer probed up to, in bytes.",
+   "label": "Max answer"
+  },
+  "soar.max_inflight": {
+   "description": "Queries outstanding over all resolvers (at most 1024).",
+   "label": "Max inflight"
+  },
+  "soar.max_path_window": {
+   "description": "Queries outstanding over one resolver.",
+   "label": "Max path window"
+  },
+  "soar.max_qname": {
+   "description": "Longest name a resolver is probed up to.",
+   "label": "Max qname"
+  },
+  "soar.max_streams": {
+   "description": "Connections open at once (at most 256).",
+   "label": "Max streams"
+  },
+  "soar.pretest_domain": {
+   "description": "With the pool: the name queried to check a resolver.",
+   "label": "Pretest domain"
+  },
+  "soar.pretest_record_type": {
+   "description": "With the pool: the record type of that query.",
+   "label": "Pretest record type"
+  },
+  "soar.public_key": {
+   "description": "The server's Ed25519 public key, as `soar-server pubkey` prints it (base64; base64url and hex are read too).",
+   "label": "Public key",
+   "required": true
+  },
+  "soar.resolvers": {
+   "description": "Resolvers: `\"8.8.8.8\"`, `\"1.1.1.1:5353\"`, or `\"auto\"` for Soar's discovery. With the smart pool also `tcp://`, `dot://host:853` and `https://host/dns-query`.",
+   "label": "Resolvers"
+  },
+  "soar.safe_qname": {
+   "description": "Name length every resolver starts at.",
+   "label": "Safe qname"
+  },
+  "soar.send_buffer": {
+   "description": "Each connection's send buffer, in bytes.",
+   "label": "Send buffer"
+  },
+  "soar.session_idle": {
+   "description": "A session without connections ends after this; keep it below the server's 2 minutes.",
+   "label": "Session idle"
+  },
+  "soar.smart_pool": {
+   "description": "The smart pool for the resolvers written, as described above; `false` turns it off. The object takes the pool's settings, among them `discovery`, which also steers Soar's own discovery: `country`, `sample_ranges`, `want` (default 16 here), `concurrency` (16), `pace` (`20ms`). With the pool off, write `{\"enabled\": false, \"discovery\": {...}}`.",
+   "label": "Smart pool"
+  },
+  "soar.stream_window": {
+   "description": "Each connection's receive window, in bytes.",
+   "label": "Stream window"
+  },
+  "soar.tcp": {
+   "description": "DNS over TCP: `auto` (for a resolver whose UDP never answers), `on`, `only` or `off`. `off` with the pool alone.",
+   "label": "TCP"
   },
   "socks.network": {
    "description": "Enabled network\nOne of `tcp` `udp`.\nBoth is enabled by default.",
@@ -3217,7 +3351,7 @@
    "label": "Auth token"
   },
   "warp.profile.detour": {
-   "description": "Outbound tag used to reach Cloudflare's API for registration.",
+   "description": "Outbound or endpoint tag used first to reach Cloudflare's API for registration; the others are tried after it.",
    "label": "Detour"
   },
   "warp.profile.id": {
@@ -3244,6 +3378,14 @@
    "description": "Searches for a WARP address and port that work on this network, and moves to another one when it stops working.",
    "label": "Endpoint scanner"
   },
+  "warp.scanner.block_bits_ipv4": {
+   "description": "Size of the IPv4 blocks rated on each network.",
+   "label": "Block bits IPv4"
+  },
+  "warp.scanner.block_bits_ipv6": {
+   "description": "Size of the IPv6 blocks rated on each network.",
+   "label": "Block bits IPv6"
+  },
   "warp.scanner.cidrs": {
    "description": "Ranges to pick random addresses from.",
    "label": "Cidrs"
@@ -3255,6 +3397,10 @@
   "warp.scanner.count": {
    "description": "Most endpoints tried in one round of a scan. Known endpoints are always tried.",
    "label": "Count"
+  },
+  "warp.scanner.deep_concurrency": {
+   "description": "Probes a deep search runs at once.",
+   "label": "Deep concurrency"
   },
   "warp.scanner.enabled": {
    "description": "Scan for an endpoint that answers, and fail over.",
@@ -3275,6 +3421,10 @@
   "warp.scanner.search_noise": {
    "description": "Also look for a noise preset that gets through (for MASQUE, a server name).",
    "label": "Search noise"
+  },
+  "warp.scanner.search_timeout": {
+   "description": "How long a search goes on, round after round, before it gives up and offers a deep search. A deep search has no limit or a long one: below zero, a deep search from the start; above `3m`, a deep one with that limit.",
+   "label": "Search timeout"
   },
   "warp.scanner.timeout": {
    "description": "How long one probe waits for an answer.",
@@ -3574,6 +3724,10 @@
    "label": "GooseRelay",
    "site": "hiddify"
   },
+  "hlazy": {
+   "kind": "outbound",
+   "label": "Hlazy"
+  },
   "http": {
    "description": "An HTTP CONNECT proxy, optionally over TLS.",
    "doc": "configuration/outbound/http",
@@ -3706,6 +3860,13 @@
    "kind": "outbound",
    "label": "Snell",
    "site": "singbox"
+  },
+  "soar": {
+   "description": "Soar carries your TCP connections inside DNS queries and answers, through recursive resolvers, to a Soar server that you run as the authority for a delegated zone.",
+   "doc": "features/protocols/soar",
+   "kind": "outbound",
+   "label": "Soar",
+   "site": "hiddify"
   },
   "socks": {
    "description": "A SOCKS4 or SOCKS5 proxy. Not encrypted.",
