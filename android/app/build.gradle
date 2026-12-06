@@ -87,7 +87,10 @@ android {
 
     splits {
         abi {
-            enable true
+            // An app bundle is split by Google Play itself; with ABI splits on, AGP 9's optimized
+            // resource shrinking leaves one shrunk-resources file per APK and bundleRelease fails
+            // (issuetracker.google.com/402800800).
+            enable !gradle.startParameter.taskNames.any { it.toLowerCase().contains("bundle") }
             reset()
             //noinspection ChromeOsAbiSupport
             include "x86_64", "armeabi-v7a", "arm64-v8a"
