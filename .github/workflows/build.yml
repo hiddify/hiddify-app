@@ -40,8 +40,8 @@ on:
         default: dev
       platforms:
         description: >-
-          all, ipa-apk to build only the iOS IPA and the Android APKs, or apk for the Android
-          APKs alone (to fix those quickly). Both publish nothing: no release, draft, store upload or cache pruning.
+          all, ipa-apk to build only the iOS IPA and the Android APKs, apk for the APKs alone or
+          aab for the Google Play bundle alone (to fix those quickly). These publish nothing: no release, draft, store upload or cache pruning.
         type: string
         default: all
 
@@ -126,7 +126,8 @@ jobs:
       channel: ${{ inputs.channel }}
       upload-symbols: ${{ inputs.tag-name != 'draft' }}
       build-number: ${{ needs.codegen.outputs.build-number }}
-      targets: ${{ inputs.platforms == 'all' && '["apk", "aab"]' || '["apk"]' }}
+      targets: >-
+        ${{ inputs.platforms == 'all' && '["apk", "aab"]' || inputs.platforms == 'aab' && '["aab"]' || '["apk"]' }}
 
   linux:
     if: inputs.platforms == 'all'
@@ -168,7 +169,7 @@ jobs:
     with: *build-inputs
 
   ios:
-    if: inputs.platforms != 'apk'
+    if: inputs.platforms == 'all' || inputs.platforms == 'ipa-apk'
     needs: codegen
     uses: ./.github/workflows/build-ios.yml
     secrets: inherit
