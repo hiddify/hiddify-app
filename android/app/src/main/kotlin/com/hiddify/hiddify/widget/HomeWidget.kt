@@ -270,6 +270,8 @@ object HomeWidget {
                 else -> COLOR_HI_OFF
             }
         )
+        // a ring turns round the button until the service is up or down: the tap was taken
+        v.setViewVisibility(R.id.widget_hi_busy, if (s.busy) View.VISIBLE else View.GONE)
         v.setTextViewText(R.id.widget_status, s.statusText)
         val actionText = s.label(context, if (s.running || s.busy) "disconnect" else "connect")
         v.setContentDescription(R.id.widget_hi_tap, "$actionText · ${s.statusText}")

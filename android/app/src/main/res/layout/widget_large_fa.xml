@@ -16,6 +16,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/widget_profile_card"
+        android:foreground="@drawable/widget_card_ripple_18"
         android:orientation="vertical"
         android:paddingStart="14dp"
         android:paddingTop="10dp"
@@ -136,13 +137,24 @@
         <FrameLayout
             android:id="@+id/widget_hi_tap"
             android:layout_width="96dp"
-            android:layout_height="96dp">
+            android:layout_height="96dp"
+            android:foreground="@drawable/widget_hi_ripple">
 
             <ImageView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:importantForAccessibility="no"
                 android:src="@drawable/widget_hi_disc" />
+
+            <!-- turns while the VPN connects or disconnects: the tap was taken -->
+            <ProgressBar
+                android:id="@+id/widget_hi_busy"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:indeterminate="true"
+                android:indeterminateTint="@color/widget_hi_busy"
+                android:importantForAccessibility="no"
+                android:visibility="gone" />
 
             <ImageView
                 android:id="@+id/widget_hi"
@@ -198,6 +210,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/widget_proxy_card"
+        android:foreground="@drawable/widget_card_ripple_16"
         android:orientation="vertical">
 
         <LinearLayout

@@ -41,13 +41,24 @@
     <FrameLayout
         android:id="@+id/widget_hi_tap"
         android:layout_width="64dp"
-        android:layout_height="64dp">
+        android:layout_height="64dp"
+        android:foreground="@drawable/widget_hi_ripple">
 
         <ImageView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:src="@drawable/widget_hi_disc" />
+
+        <!-- turns while the VPN connects or disconnects: the tap was taken -->
+        <ProgressBar
+            android:id="@+id/widget_hi_busy"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/widget_hi_busy"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
 
         <ImageView
             android:id="@+id/widget_hi"

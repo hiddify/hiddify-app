@@ -12,4 +12,7 @@
     <color name="widget_track">#DDE1FF</color>
     <color name="widget_text">#1B1B21</color>
     <color name="widget_text_secondary">#46464F</color>
+    <!-- the ring round the Hi button while it connects or disconnects: the busy Hi's blue
+         (HomeWidget.COLOR_HI_BUSY), which reads on both -->
+    <color name="widget_hi_busy">#455FE9</color>
 </resources>
