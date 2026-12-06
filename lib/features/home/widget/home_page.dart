@@ -34,21 +34,7 @@ class HomePage extends HookConsumerWidget {
         //         },
         //       )
         //     : null,
-        title: Row(
-          children: [
-            Assets.images.logo.svg(height: 24),
-            const Gap(8),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: t.common.appTitle),
-                  const TextSpan(text: " "),
-                  const WidgetSpan(child: AppVersionLabel(), alignment: PlaceholderAlignment.middle),
-                ],
-              ),
-            ),
-          ],
-        ),
+        title: const HomeTitle(),
         actions: [
           // IconButton(
           //     onPressed: () => const QuickSettingsRoute().push(context),
@@ -229,6 +215,34 @@ class HomePage extends HookConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The logo, the app's name and its version, at the top of the home page.
+class HomeTitle extends ConsumerWidget {
+  const HomeTitle({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    return Row(
+      children: [
+        // Both sides: the SVG is decoded after the first frame, and until then flutter_svg lays
+        // out an empty box of the given size. With the height alone that box had no width,
+        // so the title moved right when the logo arrived (#2789).
+        Assets.images.logo.svg(width: 24, height: 24),
+        const Gap(8),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: t.common.appTitle),
+              const TextSpan(text: " "),
+              const WidgetSpan(child: AppVersionLabel(), alignment: PlaceholderAlignment.middle),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
