@@ -7,6 +7,8 @@
 //  changes (WidgetShared), so it costs nothing while nothing changes.
 //
 
+import AppIntents
+import NetworkExtension
 import SwiftUI
 import WidgetKit
 
@@ -55,7 +57,8 @@ struct HiddifyWidgetView: View {
         let data = entry.data
         switch family {
         case .systemSmall:
-            SmallFace(data: data).widgetURL(data.toggleURL)
+            // the whole 2x2 is one tap before iOS 17; from 17 the Hi button connects by itself
+            SmallFace(data: data).widgetURL(data.smallFaceURL)
         case .systemMedium:
             MediumFace(data: data).widgetURL(data.homeURL)
         case .systemLarge, .systemExtraLarge:
@@ -121,5 +124,51 @@ struct HiddifyWidget: Widget {
 struct HiddifyWidgetBundle: WidgetBundle {
     var body: some Widget {
         HiddifyWidget()
+    }
+}
+
+// MARK: - Connect and disconnect from the widget
+
+/// The Hi button's tap: starts or stops the packet tunnel from the widget itself, without opening
+/// the app. Started this way the tunnel gets no options and starts the core from the app's last
+/// request (ExtensionProvider), as when the VPN is turned on in Settings. What it does follows the
+/// tunnel's real state, not the widget's last picture of it.
+@available(iOSApplicationExtension 17.0, *)
+struct ToggleVPNIntent: AppIntent {
+    static var title: LocalizedStringResource = "Connect or disconnect"
+    static var description = IntentDescription("Starts or stops the Hiddify VPN.")
+    static var openAppWhenRun = false
+    static var isDiscoverable = false
+
+    func perform() async throws -> some IntentResult {
+        // the app makes the VPN configuration at its first connection; until then only it can
+        guard let manager = try await NETunnelProviderManager.loadAllFromPreferences().first else {
+            return .result()
+        }
+        switch manager.connection.status {
+        case .connected, .connecting, .reasserting:
+            WidgetShared.saveServiceStatus("disconnecting")
+            // on-demand (always on) would start it again at once: the app's disconnect turns it off too
+            if manager.isOnDemandEnabled {
+                manager.isOnDemandEnabled = false
+                manager.onDemandRules = []
+                try? await manager.saveToPreferences()
+            }
+            manager.connection.stopVPNTunnel()
+        default:
+            WidgetShared.saveServiceStatus("connecting")
+            do {
+                if !manager.isEnabled {
+                    manager.isEnabled = true
+                    try await manager.saveToPreferences()
+                    try await manager.loadFromPreferences()
+                }
+                try manager.connection.startVPNTunnel()
+            } catch {
+                WidgetShared.saveServiceStatus("stopped")
+                throw error
+            }
+        }
+        return .result()
     }
 }

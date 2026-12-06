@@ -72,6 +72,12 @@ struct WidgetData {
     var toggleURL: URL { profile == nil ? Self.link("add") : Self.link(running || busy ? "disconnect" : "connect") }
     var profilesURL: URL { Self.link(profile == nil ? "add" : "profiles") }
     var proxiesURL: URL { Self.link("proxies") }
+    /// The 2x2's only tap before iOS 17, the toggle; from 17 its Hi button toggles and the rest
+    /// opens the app.
+    var smallFaceURL: URL {
+        if #available(iOSApplicationExtension 17.0, *), profile != nil { return homeURL }
+        return toggleURL
+    }
 
     private static func link(_ action: String) -> URL { URL(string: "hiddify://widget/\(action)")! }
 
@@ -197,6 +203,25 @@ struct WidgetLink<Label: View>: View {
         label()
         #else
         Link(destination: destination, label: label)
+        #endif
+    }
+}
+
+/// The Hi button's tap target. From iOS 17 it connects or disconnects in the widget itself
+/// (ToggleVPNIntent) and the app stays closed; before, and with no profile yet, it opens the app.
+struct WidgetToggle<Label: View>: View {
+    let data: WidgetData
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        #if WIDGET_RENDER
+        label()
+        #else
+        if #available(iOSApplicationExtension 17.0, *), data.profile != nil {
+            Button(intent: ToggleVPNIntent(), label: label).buttonStyle(.plain)
+        } else {
+            Link(destination: data.toggleURL, label: label)
+        }
         #endif
     }
 }
@@ -538,12 +563,17 @@ struct SmallFace: View {
             }
             .foregroundColor(.primary)
             Spacer(minLength: 4)
-            HiButton(look: data.look, size: 62, chain: data)
-            Spacer(minLength: 4)
-            HStack(spacing: 5) {
-                StatusText(data: data, size: 13)
-                PingPill(data: data, compact: true)
+            WidgetToggle(data: data) {
+                VStack(spacing: 0) {
+                    HiButton(look: data.look, size: 62, chain: data)
+                    Spacer(minLength: 4)
+                    HStack(spacing: 5) {
+                        StatusText(data: data, size: 13)
+                        PingPill(data: data, compact: true)
+                    }
+                }
             }
+            .accessibilityLabel("\(data.actionText), \(data.statusText)")
             if let proxy = data.proxy {
                 HStack(spacing: 3) {
                     if let flag = data.snapshot.flag { Text(flag) }
@@ -566,7 +596,7 @@ struct MediumFace: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            WidgetLink(destination: data.toggleURL) {
+            WidgetToggle(data: data) {
                 VStack(spacing: 6) {
                     HiButton(look: data.look, size: 70, chain: data)
                     StatusText(data: data, size: 13)
@@ -597,7 +627,7 @@ struct LargeFace: View {
         VStack(spacing: 0) {
             WidgetLink(destination: data.profilesURL) { ProfileCard(data: data) }
             Spacer(minLength: 6)
-            WidgetLink(destination: data.toggleURL) {
+            WidgetToggle(data: data) {
                 VStack(spacing: 7) {
                     HiButton(look: data.look, size: 100, chain: data)
                     StatusText(data: data, size: 16)

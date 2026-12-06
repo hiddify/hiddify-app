@@ -75,8 +75,9 @@ public enum WidgetShared {
         reload()
     }
 
-    /// The packet tunnel's status: "started", "stopped". The widget follows it while the app does
-    /// not run, as when the VPN is turned off in Settings or stops by itself.
+    /// The packet tunnel's status: "started", "stopped", and "connecting" or "disconnecting" from
+    /// the widget's own tap until the tunnel answers. The widget follows it while the app does not
+    /// run, as when the VPN is turned off in Settings or stops by itself.
     public static func saveServiceStatus(_ status: String) {
         guard let defaults, defaults.string(forKey: serviceKey) != status else { return }
         defaults.set(status, forKey: serviceKey)
@@ -91,13 +92,16 @@ public enum WidgetShared {
         if let service = defaults.string(forKey: serviceKey),
            defaults.double(forKey: serviceAtKey) > defaults.double(forKey: snapshotAtKey) {
             let running = ["on", "waiting", "error", "connecting"].contains(snapshot.status ?? "off")
-            if service == "stopped" && running {
-                snapshot.status = "off"
-                snapshot.statusText = snapshot.l?["off"]
-                snapshot.ping = nil
-            } else if service == "started" && !running {
-                snapshot.status = "on"
-                snapshot.statusText = snapshot.l?["on"]
+            let shown: String? = switch service {
+            case "stopped" where running: "off"
+            case "started" where !running: "on"
+            case "connecting" where !running: "connecting"
+            case "disconnecting" where running: "disconnecting"
+            default: nil
+            }
+            if let shown {
+                snapshot.status = shown
+                snapshot.statusText = snapshot.l?[shown]
                 snapshot.ping = nil
             }
         }
