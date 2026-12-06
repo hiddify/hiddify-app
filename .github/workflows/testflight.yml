@@ -28,7 +28,7 @@ on:
 jobs:
   upload:
     name: testflight-upload
-    runs-on: macos-27
+    runs-on: xcode-27
     timeout-minutes: 60
     permissions:
       actions: read

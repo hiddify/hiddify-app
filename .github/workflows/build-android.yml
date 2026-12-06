@@ -62,11 +62,13 @@ jobs:
 
       # No Gradle cache: it had grown to 5 GB, and restoring it took 65-185 s of every build -
       # about what Gradle needs to download its dependencies again.
+      # JDK 21, as Flutter uses with Android Studio's: the lint of AGP 9.3 calls Java 21 APIs
+      # (List.removeLast) and crashes on 17. The app still compiles for Java 17.
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
           distribution: zulu
-          java-version: 17
+          java-version: 21
 
       - name: Set up the Android SDK
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
@@ -104,8 +106,27 @@ jobs:
         with:
           build: ${{ inputs.build-number }}
 
+      # Maven Central rate-limits the runners for long stretches; Google's mirror of it has the
+      # same files and is put first in every repository list.
+      - name: Resolve Maven Central through Google's mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/gradle/maven-central-mirror.init.gradle ~/.gradle/init.d/
+
+      # Maven Central answers 429 (Too Many Requests) to the runners at busy times, and Gradle's
+      # own retry waits only 100 ms; without a Gradle cache every build downloads its
+      # dependencies. A build that failed on a download is run again after a pause.
       - name: Build
-        run: make android-${{ matrix.target }}-release
+        run: |
+          set -o pipefail
+          for wait in 90 180 0; do
+            if make android-${{ matrix.target }}-release 2>&1 | tee build.log; then exit 0; fi
+            if [[ $wait == 0 ]] || ! grep -qE 'status code 429|Could not (GET|resolve)|while downloading artifacts' build.log; then
+              exit 1
+            fi
+            echo "::warning::a download failed; building again in ${wait}s"
+            sleep "$wait"
+          done
 
       - name: Upload debug symbols to Sentry
         if: inputs.release && inputs.upload-symbols

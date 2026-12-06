@@ -38,6 +38,12 @@ on:
         description: dev or prod (the Makefile's CHANNEL - which core and which main file).
         type: string
         default: dev
+      platforms:
+        description: >-
+          all, ipa-apk to build only the iOS IPA and the Android APKs, apk for the APKs alone or
+          aab for the Google Play bundle alone (to fix those quickly). These publish nothing: no release, draft, store upload or cache pruning.
+        type: string
+        default: all
 
 jobs:
   # The generated Dart code (*.g.dart, *.freezed.dart, ..., the translations) is the same on every
@@ -115,7 +121,23 @@ jobs:
     secrets: inherit
     permissions:
       contents: read
-    # The same inputs for every platform (`*build-inputs` below).
+    with:
+      release: ${{ inputs.upload-artifact }}
+      channel: ${{ inputs.channel }}
+      upload-symbols: ${{ inputs.tag-name != 'draft' }}
+      build-number: ${{ needs.codegen.outputs.build-number }}
+      targets: >-
+        ${{ inputs.platforms == 'all' && '["apk", "aab"]' || inputs.platforms == 'aab' && '["aab"]' || '["apk"]' }}
+
+  linux:
+    if: inputs.platforms == 'all'
+    needs: codegen
+    uses: ./.github/workflows/build-linux.yml
+    secrets: inherit
+    permissions:
+      contents: read
+    # The same inputs for every platform (`*build-inputs` below; android has them too, and its
+    # targets).
     with: &build-inputs
       release: ${{ inputs.upload-artifact }}
       channel: ${{ inputs.channel }}
@@ -123,15 +145,8 @@ jobs:
       upload-symbols: ${{ inputs.tag-name != 'draft' }}
       build-number: ${{ needs.codegen.outputs.build-number }}
 
-  linux:
-    needs: codegen
-    uses: ./.github/workflows/build-linux.yml
-    secrets: inherit
-    permissions:
-      contents: read
-    with: *build-inputs
-
   windows:
+    if: inputs.platforms == 'all'
     needs: codegen
     uses: ./.github/workflows/build-windows.yml
     secrets: inherit
@@ -145,6 +160,7 @@ jobs:
     with: *build-inputs
 
   macos:
+    if: inputs.platforms == 'all'
     needs: codegen
     uses: ./.github/workflows/build-macos.yml
     secrets: inherit
@@ -153,6 +169,7 @@ jobs:
     with: *build-inputs
 
   ios:
+    if: inputs.platforms == 'all' || inputs.platforms == 'ipa-apk'
     needs: codegen
     uses: ./.github/workflows/build-ios.yml
     secrets: inherit
@@ -167,7 +184,7 @@ jobs:
   # that was narrowed to actions, contents, id-token and attestations, the create-release API
   # answered 403 "Resource not accessible by integration" on the v5.2.0 run.
   release:
-    if: inputs.upload-artifact && inputs.tag-name != 'draft'
+    if: inputs.upload-artifact && inputs.tag-name != 'draft' && inputs.platforms == 'all'
     needs: [codegen, test, android, linux, windows, macos, ios]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -186,7 +203,7 @@ jobs:
   # with no build at all the previous draft stays.
   draft:
     if: >-
-      !cancelled() && inputs.upload-artifact && needs.test.result == 'success' &&
+      !cancelled() && inputs.upload-artifact && inputs.platforms == 'all' && needs.test.result == 'success' &&
       (needs.release.result == 'success' || needs.release.result == 'skipped')
     needs: [test, android, linux, windows, macos, ios, release]
     runs-on: ubuntu-latest
@@ -211,7 +228,7 @@ jobs:
   # when it was published here.
   google-play:
     if: >-
-      !cancelled() && inputs.upload-artifact && needs.test.result == 'success' &&
+      !cancelled() && inputs.upload-artifact && inputs.platforms == 'all' && needs.test.result == 'success' &&
       (needs.release.result == 'success' || needs.release.result == 'skipped')
     needs: [test, android, release]
     uses: ./.github/workflows/google-play.yml
@@ -226,7 +243,7 @@ jobs:
 
   # Like the releases, it waits for every build, also those it does not upload.
   testflight:
-    if: inputs.upload-artifact
+    if: inputs.upload-artifact && inputs.platforms == 'all'
     needs: [codegen, test, android, linux, windows, macos, ios]
     uses: ./.github/workflows/testflight.yml
     secrets: inherit
@@ -242,6 +259,7 @@ jobs:
   # is an older one - of an earlier Flutter version or pubspec.lock - and is removed. Not after
   # a failed or skipped job: its caches were not touched either.
   prune-caches:
+    if: inputs.platforms == 'all'
     needs: [codegen, test, android, linux, windows, macos, ios]
     runs-on: ubuntu-latest
     timeout-minutes: 10

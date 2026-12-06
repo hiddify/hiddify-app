@@ -32,7 +32,7 @@ env:
 jobs:
   build:
     name: ${{ matrix.platform }}
-    runs-on: macos-27
+    runs-on: xcode-27
     timeout-minutes: 60
     # A failed build does not stop the release of the other platforms.
     continue-on-error: true

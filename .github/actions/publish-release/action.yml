@@ -32,8 +32,7 @@ runs:
     - name: Download the build artifacts
       uses: actions/download-artifact@v7
       with:
-        path: out
-        merge-multiple: true
+        path: artifacts
         run-id: ${{ inputs.run-id || github.run_id }}
         github-token: ${{ inputs.token }}
 
@@ -42,8 +41,16 @@ runs:
       env:
         ATTACH_ANDROID_BUNDLE: ${{ inputs.attach-android-bundle }}
       run: |
-        # Not a build: the generated code the build jobs shared.
-        rm -f out/generated-code.tar.gz
+        # One folder per artifact. Not builds: the generated code the build jobs shared, and the
+        # unsigned Windows files that went to SignPath (the loose DLLs and EXEs of the Release tree).
+        shopt -s nullglob
+        mkdir -p out
+        for dir in artifacts/*/; do
+          case "$(basename "$dir")" in
+            generated-code | windows-unsigned-*) echo "leaving out $(basename "$dir")"; continue ;;
+          esac
+          mv "$dir"* out/
+        done
         # The Mac App Store build goes to TestFlight only: a user cannot install it from a download.
         rm -fv out/Hiddify-MacOS-AppStore.*
         if [[ "$ATTACH_ANDROID_BUNDLE" != 'true' ]]; then

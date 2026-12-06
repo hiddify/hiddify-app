@@ -10,6 +10,11 @@ on:
         description: Sign the builds and publish them as the draft release
         type: boolean
         default: true
+      platforms:
+        description: What to build. ipa-apk builds only the iOS IPA and the Android APKs, apk only the APKs, aab only the Google Play bundle; these publish nothing.
+        type: choice
+        options: [all, ipa-apk, apk, aab]
+        default: all
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -24,3 +29,4 @@ jobs:
     permissions: write-all
     with:
       upload-artifact: ${{ inputs.upload-artifact }}
+      platforms: ${{ inputs.platforms }}
