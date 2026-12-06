@@ -185,6 +185,15 @@ private struct WidgetFont: ViewModifier {
 }
 
 extension View {
+    /// A changed text fades into the new one when the widget redraws (iOS 16 and up).
+    @ViewBuilder func fadesOnChange() -> some View {
+        if #available(iOSApplicationExtension 16.0, *) {
+            contentTransition(.opacity)
+        } else {
+            self
+        }
+    }
+
     func wfont(_ size: CGFloat, _ weight: Font.Weight = .regular) -> some View {
         modifier(WidgetFont(size: size, weight: weight))
     }
@@ -218,7 +227,9 @@ struct WidgetToggle<Label: View>: View {
         label()
         #else
         if #available(iOSApplicationExtension 17.0, *), data.profile != nil {
-            Button(intent: ToggleVPNIntent(), label: label).buttonStyle(.plain)
+            // the system dims the label from the tap until the intent is done and the widget
+            // redrawn, so the tap shows at once
+            Button(intent: ToggleVPNIntent()) { label().invalidatableContent() }.buttonStyle(.plain)
         } else {
             Link(destination: data.toggleURL, label: label)
         }
@@ -244,6 +255,19 @@ struct HiButton: View {
                 .frame(width: size * 0.5, height: size * 0.5)
         }
         .frame(width: size, height: size)
+        .overlay {
+            // while it connects or disconnects, an open ring round the button in the busy blue:
+            // the tap was taken. A widget draws no running animation; the ring goes, with the
+            // system's transition, when the tunnel is up or down.
+            if look == .busy {
+                Circle()
+                    .trim(from: 0, to: 0.72)
+                    .stroke(Palette.Look.busy.colors.last ?? .blue, style: StrokeStyle(lineWidth: max(2, size * 0.045), lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .padding(-size * 0.07)
+                    .transition(.opacity)
+            }
+        }
         .overlay(alignment: .topLeading) {
             // on the rim at the top left, half on the button, as in the app
             if let chain {
@@ -263,6 +287,7 @@ struct StatusText: View {
 
     var body: some View {
         Text(data.statusText)
+            .fadesOnChange()
             .wfont(size, .semibold)
             .foregroundColor(.primary)
             .lineLimit(1)
