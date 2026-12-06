@@ -1,5 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/features/profile/data/subscription_identity.dart';
 import 'package:hiddify/features/profile/protection/config_public_key_tile.dart';
 import 'package:hiddify/features/settings/widget/preference_tile.dart';
@@ -59,6 +61,16 @@ class SubscriptionPage extends ConsumerWidget {
                 : '$value\n${t.pages.settings.general.hwidAsIsMsg}',
             validateInput: (value) => isValidHwid(value.trim()),
             inputToValue: (input) => input.trim(),
+            // whoever shares a config locked to this device needs the id: copying it works
+            // whether or not subscription requests send it
+            trailing: IconButton(
+              icon: const Icon(Icons.copy_rounded, size: 18),
+              tooltip: t.pages.profiles.share.copy,
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: ref.read(SubscriptionPreferences.hwid)));
+                ref.read(inAppNotificationControllerProvider).showSuccessToast(t.dialogs.qrCode.copied);
+              },
+            ),
           ),
           const ConfigPublicKeyTile(),
         ],
