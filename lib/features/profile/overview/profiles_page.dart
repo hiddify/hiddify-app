@@ -70,16 +70,17 @@ class ProfilesPage extends HookConsumerWidget {
         icon: const Icon(Icons.add_rounded),
       ),
       body: asyncProfiles.when(
-        data: (data) => ReorderableListView.separated(
+        data: (data) => ReorderableListView.builder(
           padding: const EdgeInsets.all(12).copyWith(bottom: 84),
           buildDefaultDragHandles: false,
-          onReorder: (oldIndex, newIndex) =>
+          // onReorderItem reports newIndex already adjusted for the dragged item's removal
+          onReorderItem: (oldIndex, newIndex) =>
               ref.read(profilesNotifierProvider.notifier).reorder(oldIndex, newIndex),
-          separatorBuilder: (context, index) => const Gap(12),
-          itemBuilder: (context, index) => ProfileTile(
+          itemBuilder: (context, index) => Padding(
+            // the gap a separated list would put between items, kept on the item itself
             key: ValueKey(data[index].id),
-            profile: data[index],
-            dragIndex: index,
+            padding: EdgeInsets.only(bottom: index < data.length - 1 ? 12 : 0),
+            child: ProfileTile(profile: data[index], dragIndex: index),
           ),
           itemCount: data.length,
         ),

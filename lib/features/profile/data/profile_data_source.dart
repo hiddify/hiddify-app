@@ -66,35 +66,33 @@ class ProfileDao extends DatabaseAccessor<Db> with _$ProfileDaoMixin, InfraLogge
   @override
   Stream<List<ProfileEntry>> watchAll({required ProfilesSort sort, required SortMode sortMode}) {
     final manual = sort == ProfilesSort.manual;
-    return (profileEntries.select()
-          ..orderBy([
-            (tbl) => OrderingTerm(expression: tbl.active, mode: OrderingMode.desc),
-            (tbl) => OrderingTerm(expression: tbl.pinned, mode: OrderingMode.desc),
-            // The user's own order decides only where the profiles that have one
-            // stand; the rest keep the order the app gives them, after those.
-            // Nulls sort last either way, so no case is needed for that.
-            if (manual)
-              (tbl) => OrderingTerm(expression: tbl.sortIndex, mode: OrderingMode.asc)
-            else ...[
-              (tbl) {
-                final trafficRatio = (tbl.download + tbl.upload) / tbl.total;
-                final isExpired = tbl.expire.isSmallerOrEqualValue(DateTime.now());
-                return OrderingTerm(
-                  expression:
-                      (trafficRatio.isNull() | trafficRatio.isSmallerThanValue(1)) &
-                      (isExpired.isNull() | isExpired.equals(false)),
-                  mode: OrderingMode.desc,
-                );
-              },
-              switch (sort) {
-                ProfilesSort.name => (tbl) => OrderingTerm(expression: tbl.name, mode: orderMap[sortMode]!),
-                ProfilesSort.lastUpdate => (tbl) =>
-                  OrderingTerm(expression: tbl.lastUpdate, mode: orderMap[sortMode]!),
-                // handled above
-                ProfilesSort.manual => (tbl) => OrderingTerm(expression: tbl.sortIndex),
-              },
-            ],
-          ]))
+    return (profileEntries.select()..orderBy([
+          (tbl) => OrderingTerm(expression: tbl.active, mode: OrderingMode.desc),
+          (tbl) => OrderingTerm(expression: tbl.pinned, mode: OrderingMode.desc),
+          // The user's own order decides only where the profiles that have one
+          // stand; the rest keep the order the app gives them, after those.
+          // Nulls sort last either way, so no case is needed for that.
+          if (manual)
+            (tbl) => OrderingTerm(expression: tbl.sortIndex)
+          else ...[
+            (tbl) {
+              final trafficRatio = (tbl.download + tbl.upload) / tbl.total;
+              final isExpired = tbl.expire.isSmallerOrEqualValue(DateTime.now());
+              return OrderingTerm(
+                expression:
+                    (trafficRatio.isNull() | trafficRatio.isSmallerThanValue(1)) &
+                    (isExpired.isNull() | isExpired.equals(false)),
+                mode: OrderingMode.desc,
+              );
+            },
+            switch (sort) {
+              ProfilesSort.name => (tbl) => OrderingTerm(expression: tbl.name, mode: orderMap[sortMode]!),
+              ProfilesSort.lastUpdate => (tbl) => OrderingTerm(expression: tbl.lastUpdate, mode: orderMap[sortMode]!),
+              // handled above
+              ProfilesSort.manual => (tbl) => OrderingTerm(expression: tbl.sortIndex),
+            },
+          ],
+        ]))
         .watch();
   }
 
