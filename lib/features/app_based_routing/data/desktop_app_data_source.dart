@@ -4,21 +4,40 @@ import 'package:hiddify/features/app_based_routing/model/desktop_app_program.dar
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 
-part 'desktop_apps_dao.g.dart';
+part 'desktop_app_data_source.g.dart';
 
 /// Desktop App-based routing's stored state: picks per mode, the user's edits of apps that aren't theirs, and the
 /// apps they made. What an app's programs are comes from Hiddify's app list, the scan or the custom app, and is
 /// resolved at connect.
+abstract interface class DesktopAppDataSource {
+  Stream<List<AppPickEntry>> watchPicks(AppProxyMode mode);
+  Future<void> setPicked(AppProxyMode mode, Iterable<String> appIds, {required bool picked});
+  Future<int> clearPicks(AppProxyMode mode);
+  Future<Set<String>> referencedAppIds();
+  Stream<List<AppEditEntry>> watchEdits();
+  Future<void> saveEdit(String appId, {List<DesktopAppProgram> added, List<String> removed, List<String>? tags});
+  Future<int> resetEdit(String appId);
+  Stream<List<CustomAppEntry>> watchCustomApps(DesktopPlatform platform);
+  Future<void> saveCustomApp(CustomAppEntry app);
+  Future<void> deleteCustomApp(String id);
+  Future<void> moveApp(String from, String to);
+  Future<void> adoptAsCustomApp({required String listId, required CustomAppEntry app});
+}
+
 @DriftAccessor(tables: [CustomAppEntries, AppEditEntries, AppPickEntries])
-class DesktopAppsDao extends DatabaseAccessor<Db> with _$DesktopAppsDaoMixin, InfraLogger {
-  DesktopAppsDao(super.db);
+class DesktopAppDao extends DatabaseAccessor<Db>
+    with _$DesktopAppDaoMixin, InfraLogger
+    implements DesktopAppDataSource {
+  DesktopAppDao(super.db);
 
   // ---------- picks ----------
 
+  @override
   Stream<List<AppPickEntry>> watchPicks(AppProxyMode mode) =>
       (select(appPickEntries)..where((t) => t.mode.equalsValue(mode))).watch();
 
   /// Picks or unpicks [appIds] in [mode]. Picking an app already picked keeps its first time.
+  @override
   Future<void> setPicked(AppProxyMode mode, Iterable<String> appIds, {required bool picked}) => transaction(() async {
     final ids = appIds.toSet();
     if (ids.isEmpty) return;
@@ -39,14 +58,24 @@ class DesktopAppsDao extends DatabaseAccessor<Db> with _$DesktopAppsDaoMixin, In
   });
 
   /// Unpicks every app in [mode]; edits and custom apps stay.
+  @override
   Future<int> clearPicks(AppProxyMode mode) => (delete(appPickEntries)..where((t) => t.mode.equalsValue(mode))).go();
+
+  /// The ids that a pick (in either mode) or an edit refers to.
+  @override
+  Future<Set<String>> referencedAppIds() async => {
+    for (final p in await select(appPickEntries).get()) p.appId,
+    for (final e in await select(appEditEntries).get()) e.appId,
+  };
 
   // ---------- edits ----------
 
+  @override
   Stream<List<AppEditEntry>> watchEdits() => select(appEditEntries).watch();
 
   /// Saves the user's changes to an app that isn't theirs. With nothing added, nothing removed and no tags of its
   /// own, the row goes: the app is as the list (or the scan) has it.
+  @override
   Future<void> saveEdit(
     String appId, {
     List<DesktopAppProgram> added = const [],
@@ -71,16 +100,20 @@ class DesktopAppsDao extends DatabaseAccessor<Db> with _$DesktopAppsDaoMixin, In
   }
 
   /// Drops the user's changes: Reset on an app of Hiddify's list.
+  @override
   Future<int> resetEdit(String appId) => (delete(appEditEntries)..where((t) => t.appId.equals(appId))).go();
 
   // ---------- custom apps ----------
 
+  @override
   Stream<List<CustomAppEntry>> watchCustomApps(DesktopPlatform platform) =>
       (select(customAppEntries)..where((t) => t.platform.equalsValue(platform))).watch();
 
+  @override
   Future<void> saveCustomApp(CustomAppEntry app) => into(customAppEntries).insertOnConflictUpdate(app);
 
   /// Deletes a custom app with its picks in both modes.
+  @override
   Future<void> deleteCustomApp(String id) => transaction(() async {
     await (delete(appPickEntries)..where((t) => t.appId.equals(id))).go();
     await (delete(appEditEntries)..where((t) => t.appId.equals(id))).go();
@@ -91,6 +124,7 @@ class DesktopAppsDao extends DatabaseAccessor<Db> with _$DesktopAppsDaoMixin, In
 
   /// Moves picks and edits from [from] to [to]: an installed app that Hiddify's list now covers, or a scan key that
   /// changed. Where [to] already has its own pick or edit, that one wins and [from]'s is dropped.
+  @override
   Future<void> moveApp(String from, String to) => transaction(() async {
     if (from == to) return;
     for (final mode in AppProxyMode.values) {
@@ -110,6 +144,7 @@ class DesktopAppsDao extends DatabaseAccessor<Db> with _$DesktopAppsDaoMixin, In
 
   /// Turns an app that Hiddify's list dropped into a custom app with the same programs, so a pick keeps working:
   /// the new custom app takes over the pick under its own id, and the edit is folded into its programs.
+  @override
   Future<void> adoptAsCustomApp({required String listId, required CustomAppEntry app}) => transaction(() async {
     final edit = await (select(appEditEntries)..where((t) => t.appId.equals(listId))).getSingleOrNull();
     final programs = [

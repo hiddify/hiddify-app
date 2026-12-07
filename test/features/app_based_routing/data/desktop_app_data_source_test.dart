@@ -1,17 +1,17 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/db/db.dart';
-import 'package:hiddify/features/app_based_routing/data/desktop_apps_dao.dart';
+import 'package:hiddify/features/app_based_routing/data/desktop_app_data_source.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_program.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 
 void main() {
   late Db db;
-  late DesktopAppsDao dao;
+  late DesktopAppDataSource dao;
 
   setUp(() {
     db = Db(NativeDatabase.memory());
-    dao = DesktopAppsDao(db);
+    dao = DesktopAppDao(db);
   });
   tearDown(() => db.close());
 
