@@ -1,0 +1,128 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/core/db/db.dart';
+import 'package:hiddify/features/app_based_routing/data/desktop_app_rules.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_program.dart';
+import 'package:hiddify/features/app_based_routing/model/hiddify_app.dart';
+import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
+import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
+
+void main() {
+  const list = HiddifyAppList(
+    platform: DesktopPlatform.windows,
+    version: 1,
+    apps: [
+      HiddifyApp(id: 'Telegram', name: 'Telegram', processNames: ['Telegram.exe', 'TelegramWidgetHelper.exe']),
+      HiddifyApp(id: 'Discord', name: 'Discord', processNames: ['Discord.exe']),
+    ],
+  );
+  final myGame = CustomAppEntry(
+    id: 'uuid-1',
+    name: 'MyGame',
+    platform: DesktopPlatform.windows,
+    programs: const [
+      DesktopAppProgram(r'D:\Games\MyGame\mygame.exe', ProgramKind.path),
+      DesktopAppProgram(r'D:\Games\MyGame\updater.exe', ProgramKind.path),
+    ],
+    tags: const [],
+    createdAt: DateTime.utc(2026, 12, 7),
+  );
+  AppEditEntry edit(String id, {List<DesktopAppProgram> added = const [], List<String> removed = const []}) =>
+      AppEditEntry(appId: id, added: added, removed: removed, editedAt: DateTime.utc(2026, 12, 7));
+
+  DesktopAppRoutingState state({
+    Set<String> picked = const {},
+    Map<String, AppEditEntry> edits = const {},
+    DesktopPlatform platform = DesktopPlatform.windows,
+    HiddifyAppList appList = list,
+  }) => DesktopAppRoutingState(
+    platform: platform,
+    list: appList,
+    pickedIds: picked,
+    edits: edits,
+    customApps: {myGame.id: myGame},
+    installed: const {
+      r'folder:c:\program files\notepad++': [DesktopAppProgram('notepad++.exe', ProgramKind.name)],
+    },
+  );
+
+  test('nothing picked, App-based routing off, or Include: no rules', () {
+    expect(desktopAppRules(AppProxyMode.exclude, state()), isEmpty);
+    expect(desktopAppRules(null, state(picked: {'Telegram'})), isEmpty);
+    expect(desktopAppRules(AppProxyMode.include, state(picked: {'Telegram'})), isEmpty);
+  });
+
+  test('Exclude: names and paths in separate direct rules, first in order', () {
+    final rules = desktopAppRules(
+      AppProxyMode.exclude,
+      state(picked: {'Telegram', 'uuid-1', r'folder:c:\program files\notepad++'}),
+    );
+    expect(rules, hasLength(2));
+    for (final r in rules) {
+      expect(r.outbound, Outbound.direct);
+      expect(r.enabled, isTrue);
+      expect(r.listOrder, 0);
+    }
+    expect(rules[0].processNames, unorderedEquals(['Telegram.exe', 'TelegramWidgetHelper.exe', 'notepad++.exe']));
+    expect(rules[0].processPaths, isEmpty);
+    expect(rules[1].processPaths, [r'D:\Games\MyGame\mygame.exe', r'D:\Games\MyGame\updater.exe']);
+    expect(rules[1].processNames, isEmpty);
+  });
+
+  test("the user's edits: added programs in, unticked ones out, for any kind of app", () {
+    final rules = desktopAppRules(
+      AppProxyMode.exclude,
+      state(
+        picked: {'Telegram', 'uuid-1'},
+        edits: {
+          'Telegram': edit(
+            'Telegram',
+            added: const [DesktopAppProgram('Telegram Beta.exe', ProgramKind.name)],
+            removed: ['TelegramWidgetHelper.exe'],
+          ),
+          'uuid-1': edit('uuid-1', removed: [r'D:\Games\MyGame\updater.exe']),
+        },
+      ),
+    );
+    expect(rules[0].processNames, ['Telegram.exe', 'Telegram Beta.exe']);
+    expect(rules[1].processPaths, [r'D:\Games\MyGame\mygame.exe']);
+  });
+
+  test('an edit of an unpicked app adds nothing', () {
+    final rules = desktopAppRules(
+      AppProxyMode.exclude,
+      state(
+        picked: {'Discord'},
+        edits: {
+          'Telegram': edit('Telegram', added: const [DesktopAppProgram('x.exe', ProgramKind.name)]),
+        },
+      ),
+    );
+    expect(rules.single.processNames, ['Discord.exe']);
+  });
+
+  test('a picked id that is nowhere (gone from list, custom app and scan) adds nothing', () {
+    expect(desktopAppRules(AppProxyMode.exclude, state(picked: {'Skype'})), isEmpty);
+  });
+
+  test('Linux: Flatpak ids in their own rule', () {
+    const linux = HiddifyAppList(
+      platform: DesktopPlatform.linux,
+      version: 1,
+      apps: [
+        HiddifyApp(
+          id: 'Telegram',
+          name: 'Telegram',
+          processNames: ['telegram-desktop'],
+          flatpakIds: ['org.telegram.desktop'],
+        ),
+      ],
+    );
+    final rules = desktopAppRules(
+      AppProxyMode.exclude,
+      state(picked: {'Telegram'}, platform: DesktopPlatform.linux, appList: linux),
+    );
+    expect(rules, hasLength(2));
+    expect(rules[0].processNames, ['telegram-desktop']);
+    expect(rules[1].packageNames, ['org.telegram.desktop']);
+  });
+}

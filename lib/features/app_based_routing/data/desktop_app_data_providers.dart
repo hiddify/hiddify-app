@@ -1,0 +1,79 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:hiddify/core/db/provider/db_providers.dart';
+import 'package:hiddify/core/directories/directories_provider.dart';
+import 'package:hiddify/core/http_client/http_client_provider.dart';
+import 'package:hiddify/core/preferences/general_preferences.dart';
+import 'package:hiddify/features/app_based_routing/data/desktop_app_data_source.dart';
+import 'package:hiddify/features/app_based_routing/data/desktop_app_rules.dart';
+import 'package:hiddify/features/app_based_routing/data/hiddify_app_list_repository.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_program.dart';
+import 'package:hiddify/features/app_based_routing/model/hiddify_app.dart';
+import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
+import 'package:hiddify/utils/platform_utils.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:rxdart/rxdart.dart';
+
+part 'desktop_app_data_providers.g.dart';
+
+/// This computer's platform, or null on Android and iOS.
+DesktopPlatform? get currentDesktopPlatform => PlatformUtils.isWindows
+    ? DesktopPlatform.windows
+    : PlatformUtils.isMacOS
+    ? DesktopPlatform.macos
+    : PlatformUtils.isLinux
+    ? DesktopPlatform.linux
+    : null;
+
+/// Where hiddify/app-geo publishes the compiled list (tool/app_list/FORMAT.md).
+String hiddifyAppListUrl(DesktopPlatform platform) =>
+    'https://raw.githubusercontent.com/hiddify/app-geo/main/dist/${platform.name}.json';
+
+@Riverpod(keepAlive: true)
+DesktopAppDataSource desktopAppDataSource(Ref ref) => DesktopAppDao(ref.watch(dbProvider));
+
+@Riverpod(keepAlive: true)
+HiddifyAppListRepository hiddifyAppListRepository(Ref ref) {
+  final platform = currentDesktopPlatform!;
+  return HiddifyAppListRepositoryImpl(
+    loadBundled: () => rootBundle.loadString('assets/app_list/${platform.name}.json'),
+    cacheFile: File('${ref.watch(appDirectoriesProvider).requireValue.workingDir.path}/app_list.json'),
+    download: () async => (await ref.read(httpClientProvider).get<String>(hiddifyAppListUrl(platform))).data!,
+    dataSource: ref.watch(desktopAppDataSourceProvider),
+    platform: platform,
+  );
+}
+
+/// Hiddify's app list in use on this computer.
+@Riverpod(keepAlive: true)
+Future<HiddifyAppList> hiddifyAppList(Ref ref) => ref.watch(hiddifyAppListRepositoryProvider).current();
+
+/// The route rules desktop App-based routing adds at connect; none on Android and iOS, where it is native.
+@Riverpod(keepAlive: true)
+Stream<List<Rule>> desktopAppRouteRules(Ref ref) async* {
+  final platform = currentDesktopPlatform;
+  final mode = ref.watch(Preferences.perAppProxyModeInUse);
+  if (platform == null || mode == null) {
+    yield const [];
+    return;
+  }
+  final list = await ref.watch(hiddifyAppListProvider.future);
+  final source = ref.watch(desktopAppDataSourceProvider);
+  // any change to picks, edits or custom apps builds the rules again
+  yield* Rx.combineLatest3(
+    source.watchPicks(mode),
+    source.watchEdits(),
+    source.watchCustomApps(platform),
+    (picks, edits, customApps) => desktopAppRules(
+      mode,
+      DesktopAppRoutingState(
+        platform: platform,
+        list: list,
+        pickedIds: {for (final p in picks) p.appId},
+        edits: {for (final e in edits) e.appId: e},
+        customApps: {for (final c in customApps) c.id: c},
+      ),
+    ),
+  );
+}
