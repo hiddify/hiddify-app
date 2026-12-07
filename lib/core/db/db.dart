@@ -184,7 +184,7 @@ class ProfileEntries extends Table {
   /// Where the profile sits in the user's own order (0, 1, 2, …). Null for a
   /// profile saved before the order existed, and for one added since without
   /// the user having reordered: those keep the order the app gives them.
-  IntColumn get sortIndex => integer().nullable();
+  IntColumn get sortIndex => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

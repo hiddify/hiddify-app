@@ -197,6 +197,16 @@
             "default_dart": "const CustomExpression('0')",
             "default_client_dart": null,
             "dsl_features": []
+          },
+          {
+            "name": "sort_index",
+            "getter_name": "sortIndex",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
           }
         ],
         "is_virtual": false,
@@ -266,7 +276,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"profile_entries\" (\"id\" TEXT NOT NULL, \"type\" TEXT NOT NULL, \"active\" INTEGER NOT NULL CHECK (\"active\" IN (0, 1)), \"name\" TEXT NOT NULL, \"url\" TEXT NULL, \"last_update\" TEXT NOT NULL, \"update_interval\" INTEGER NULL, \"upload\" INTEGER NULL, \"download\" INTEGER NULL, \"total\" INTEGER NULL, \"expire\" TEXT NULL, \"web_page_url\" TEXT NULL, \"support_url\" TEXT NULL, \"populated_headers\" TEXT NULL, \"user_override\" TEXT NULL, \"pinned\" INTEGER NOT NULL DEFAULT 0 CHECK (\"pinned\" IN (0, 1)), PRIMARY KEY (\"id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"profile_entries\" (\"id\" TEXT NOT NULL, \"type\" TEXT NOT NULL, \"active\" INTEGER NOT NULL CHECK (\"active\" IN (0, 1)), \"name\" TEXT NOT NULL, \"url\" TEXT NULL, \"last_update\" TEXT NOT NULL, \"update_interval\" INTEGER NULL, \"upload\" INTEGER NULL, \"download\" INTEGER NULL, \"total\" INTEGER NULL, \"expire\" TEXT NULL, \"web_page_url\" TEXT NULL, \"support_url\" TEXT NULL, \"populated_headers\" TEXT NULL, \"user_override\" TEXT NULL, \"pinned\" INTEGER NOT NULL DEFAULT 0 CHECK (\"pinned\" IN (0, 1)), \"sort_index\" INTEGER NULL, PRIMARY KEY (\"id\"));"
         }
       ]
     },

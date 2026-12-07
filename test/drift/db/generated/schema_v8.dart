@@ -139,6 +139,14 @@ class ProfileEntries extends Table
     $customConstraints: 'NOT NULL DEFAULT 0 CHECK (pinned IN (0, 1))',
     defaultValue: const CustomExpression('0'),
   );
+  late final GeneratedColumn<int> sortIndex = GeneratedColumn<int>(
+    'sort_index',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NULL',
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -157,6 +165,7 @@ class ProfileEntries extends Table
     populatedHeaders,
     userOverride,
     pinned,
+    sortIndex,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -233,6 +242,10 @@ class ProfileEntries extends Table
         DriftSqlType.int,
         data['${effectivePrefix}pinned'],
       )!,
+      sortIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_index'],
+      ),
     );
   }
 
@@ -265,6 +278,7 @@ class ProfileEntriesData extends DataClass
   final String? populatedHeaders;
   final String? userOverride;
   final int pinned;
+  final int? sortIndex;
   const ProfileEntriesData({
     required this.id,
     required this.type,
@@ -282,6 +296,7 @@ class ProfileEntriesData extends DataClass
     this.populatedHeaders,
     this.userOverride,
     required this.pinned,
+    this.sortIndex,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -322,6 +337,9 @@ class ProfileEntriesData extends DataClass
       map['user_override'] = Variable<String>(userOverride);
     }
     map['pinned'] = Variable<int>(pinned);
+    if (!nullToAbsent || sortIndex != null) {
+      map['sort_index'] = Variable<int>(sortIndex);
+    }
     return map;
   }
 
@@ -361,6 +379,9 @@ class ProfileEntriesData extends DataClass
           ? const Value.absent()
           : Value(userOverride),
       pinned: Value(pinned),
+      sortIndex: sortIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sortIndex),
     );
   }
 
@@ -386,6 +407,7 @@ class ProfileEntriesData extends DataClass
       populatedHeaders: serializer.fromJson<String?>(json['populatedHeaders']),
       userOverride: serializer.fromJson<String?>(json['userOverride']),
       pinned: serializer.fromJson<int>(json['pinned']),
+      sortIndex: serializer.fromJson<int?>(json['sortIndex']),
     );
   }
   @override
@@ -408,6 +430,7 @@ class ProfileEntriesData extends DataClass
       'populatedHeaders': serializer.toJson<String?>(populatedHeaders),
       'userOverride': serializer.toJson<String?>(userOverride),
       'pinned': serializer.toJson<int>(pinned),
+      'sortIndex': serializer.toJson<int?>(sortIndex),
     };
   }
 
@@ -428,6 +451,7 @@ class ProfileEntriesData extends DataClass
     Value<String?> populatedHeaders = const Value.absent(),
     Value<String?> userOverride = const Value.absent(),
     int? pinned,
+    Value<int?> sortIndex = const Value.absent(),
   }) => ProfileEntriesData(
     id: id ?? this.id,
     type: type ?? this.type,
@@ -449,6 +473,7 @@ class ProfileEntriesData extends DataClass
         : this.populatedHeaders,
     userOverride: userOverride.present ? userOverride.value : this.userOverride,
     pinned: pinned ?? this.pinned,
+    sortIndex: sortIndex.present ? sortIndex.value : this.sortIndex,
   );
   ProfileEntriesData copyWithCompanion(ProfileEntriesCompanion data) {
     return ProfileEntriesData(
@@ -480,6 +505,7 @@ class ProfileEntriesData extends DataClass
           ? data.userOverride.value
           : this.userOverride,
       pinned: data.pinned.present ? data.pinned.value : this.pinned,
+      sortIndex: data.sortIndex.present ? data.sortIndex.value : this.sortIndex,
     );
   }
 
@@ -501,7 +527,8 @@ class ProfileEntriesData extends DataClass
           ..write('supportUrl: $supportUrl, ')
           ..write('populatedHeaders: $populatedHeaders, ')
           ..write('userOverride: $userOverride, ')
-          ..write('pinned: $pinned')
+          ..write('pinned: $pinned, ')
+          ..write('sortIndex: $sortIndex')
           ..write(')'))
         .toString();
   }
@@ -524,6 +551,7 @@ class ProfileEntriesData extends DataClass
     populatedHeaders,
     userOverride,
     pinned,
+    sortIndex,
   );
   @override
   bool operator ==(Object other) =>
@@ -544,7 +572,8 @@ class ProfileEntriesData extends DataClass
           other.supportUrl == this.supportUrl &&
           other.populatedHeaders == this.populatedHeaders &&
           other.userOverride == this.userOverride &&
-          other.pinned == this.pinned);
+          other.pinned == this.pinned &&
+          other.sortIndex == this.sortIndex);
 }
 
 class ProfileEntriesCompanion extends UpdateCompanion<ProfileEntriesData> {
@@ -564,6 +593,7 @@ class ProfileEntriesCompanion extends UpdateCompanion<ProfileEntriesData> {
   final Value<String?> populatedHeaders;
   final Value<String?> userOverride;
   final Value<int> pinned;
+  final Value<int?> sortIndex;
   final Value<int> rowid;
   const ProfileEntriesCompanion({
     this.id = const Value.absent(),
@@ -582,6 +612,7 @@ class ProfileEntriesCompanion extends UpdateCompanion<ProfileEntriesData> {
     this.populatedHeaders = const Value.absent(),
     this.userOverride = const Value.absent(),
     this.pinned = const Value.absent(),
+    this.sortIndex = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProfileEntriesCompanion.insert({
@@ -601,6 +632,7 @@ class ProfileEntriesCompanion extends UpdateCompanion<ProfileEntriesData> {
     this.populatedHeaders = const Value.absent(),
     this.userOverride = const Value.absent(),
     this.pinned = const Value.absent(),
+    this.sortIndex = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        type = Value(type),
@@ -624,6 +656,7 @@ class ProfileEntriesCompanion extends UpdateCompanion<ProfileEntriesData> {
     Expression<String>? populatedHeaders,
     Expression<String>? userOverride,
     Expression<int>? pinned,
+    Expression<int>? sortIndex,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -643,6 +676,7 @@ class ProfileEntriesCompanion extends UpdateCompanion<ProfileEntriesData> {
       if (populatedHeaders != null) 'populated_headers': populatedHeaders,
       if (userOverride != null) 'user_override': userOverride,
       if (pinned != null) 'pinned': pinned,
+      if (sortIndex != null) 'sort_index': sortIndex,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -664,6 +698,7 @@ class ProfileEntriesCompanion extends UpdateCompanion<ProfileEntriesData> {
     Value<String?>? populatedHeaders,
     Value<String?>? userOverride,
     Value<int>? pinned,
+    Value<int?>? sortIndex,
     Value<int>? rowid,
   }) {
     return ProfileEntriesCompanion(
@@ -683,6 +718,7 @@ class ProfileEntriesCompanion extends UpdateCompanion<ProfileEntriesData> {
       populatedHeaders: populatedHeaders ?? this.populatedHeaders,
       userOverride: userOverride ?? this.userOverride,
       pinned: pinned ?? this.pinned,
+      sortIndex: sortIndex ?? this.sortIndex,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -738,6 +774,9 @@ class ProfileEntriesCompanion extends UpdateCompanion<ProfileEntriesData> {
     if (pinned.present) {
       map['pinned'] = Variable<int>(pinned.value);
     }
+    if (sortIndex.present) {
+      map['sort_index'] = Variable<int>(sortIndex.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -763,6 +802,7 @@ class ProfileEntriesCompanion extends UpdateCompanion<ProfileEntriesData> {
           ..write('populatedHeaders: $populatedHeaders, ')
           ..write('userOverride: $userOverride, ')
           ..write('pinned: $pinned, ')
+          ..write('sortIndex: $sortIndex, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
