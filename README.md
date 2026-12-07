@@ -214,3 +214,7 @@ We thank everyone who takes part in this project, here on GitHub and the many mo
 <p align=center>
 Made with <a target="_blank" href="https://contrib.rocks">Contrib.Rocks</a>
 </p>
+
+## Related MCP server
+
+- [CISA KEV and NVD CVE Vulnerability MCP](https://mcpstamp.com/free-servers/cisa-kev-nvd-cve-vulnerability-mcp/) lets AI agents query known exploited vulnerabilities and NVD CVE records with zero API keys.
