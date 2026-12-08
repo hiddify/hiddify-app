@@ -12,10 +12,13 @@ import 'package:material_ui/material_ui.dart';
 /// An app's icon: Hiddify's list's, the installed program's, or its first letter on a colored circle. Not installed:
 /// a download badge on its top-end corner; running now: a green dot in the same spot.
 class DesktopAppAvatar extends HookConsumerWidget {
-  const DesktopAppAvatar(this.app, {super.key, this.size = 40});
+  const DesktopAppAvatar(this.app, {super.key, this.size = 40, this.badges = true});
 
   final DesktopAppEntry app;
   final double size;
+
+  /// Off where only the logo is wanted, such as the Routing page's row of picked apps.
+  final bool badges;
 
   static const online = Color(0xFF34A853);
 
@@ -78,7 +81,7 @@ class DesktopAppAvatar extends HookConsumerWidget {
             ),
           );
     final notInstalled = !app.installed && app.origin != DesktopAppOrigin.custom;
-    if (!notInstalled && !app.online) return face;
+    if (!badges || (!notInstalled && !app.online)) return face;
     final badge = size * .42;
     final dot = size * .28;
     return SizedBox.square(

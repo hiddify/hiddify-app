@@ -866,6 +866,8 @@
           "autoTag": "Auto",
           "outsideVpn": "Outside the VPN",
           "ruleWontApply": "Outside the VPN · rule won’t apply",
+          "vpnOnly": "Works only in VPN mode",
+          "proxyOnly": "Outside VPN mode, only apps that use the proxy",
           "notInstalled": "Not installed",
           "share": {
             "invite": "Help improve auto selection",
@@ -963,10 +965,8 @@
               "government": "Government"
             },
             "newApp": "New app",
-            "addTo": "Add to $name",
             "browse": "Browse for a program",
             "browseHint": "Its folder’s programs come in too",
-            "browseOneHint": "A program on this computer",
             "typeName": "Type a name",
             "typeNameHint": "A program’s file name, like game.exe",
             "programFileName": "Program file name",

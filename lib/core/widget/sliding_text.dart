@@ -3,10 +3,13 @@ import 'package:material_ui/material_ui.dart';
 /// One line whose text changes in turn: the old text fades out in the first half, then the new one
 /// fades in with a small lift, so the two never share the line.
 class SlidingText extends StatelessWidget {
-  const SlidingText(this.text, {super.key, this.style});
+  const SlidingText(this.text, {super.key, this.style, this.leading});
 
   final String text;
   final TextStyle? style;
+
+  /// Shown before the text and changing with it, such as a warning's icon.
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
@@ -23,6 +26,18 @@ class SlidingText extends StatelessWidget {
         child: child,
       ),
     ),
-    child: Text(text, key: ValueKey(text), maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+    child: leading == null
+        ? Text(text, key: ValueKey(text), maxLines: 1, overflow: TextOverflow.ellipsis, style: style)
+        : Row(
+            key: ValueKey(text),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              leading!,
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+              ),
+            ],
+          ),
   );
 }
