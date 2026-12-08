@@ -134,4 +134,11 @@ void main() {
   test('an options file carries auto-redirect (#2489)', () {
     expect(ConfigOptions.preferences['auto-redirect'], same(ConfigOptions.autoRedirect));
   });
+
+  test('an options file carries the Tailscale bypass (#2791)', () {
+    expect(
+      ConfigOptions.preferences['tun-exclude-virtual-networks'],
+      same(ConfigOptions.tunExcludeVirtualNetworks),
+    );
+  });
 }

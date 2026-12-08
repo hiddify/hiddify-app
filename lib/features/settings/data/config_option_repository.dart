@@ -108,6 +108,7 @@ abstract class ConfigOptions {
     "udp://1.1.1.1",
     possibleValues: List.of([
       "local",
+      "https://223.5.5.5/dns-query",
       "udp://223.5.5.5",
       "udp://1.1.1.1",
       "udp://1.1.1.2",
@@ -117,7 +118,10 @@ abstract class ConfigOptions {
       "4.4.2.2",
       "8.8.8.8",
     ]),
-    defaultValueFunction: (ref) => ref.read(region) == Region.cn ? "223.5.5.5" : "1.1.1.1",
+    // China: AliDNS over HTTPS, which the ISPs there cannot rewrite as they do plain DNS (#2791).
+    // Watched: a region chosen in the routing settings changes the default at once, not at the
+    // next start of the app.
+    defaultValueFunction: (ref) => ref.watch(region) == Region.cn ? "https://223.5.5.5/dns-query" : "1.1.1.1",
     validator: (value) => value.isNotBlank,
   );
 
@@ -169,6 +173,14 @@ abstract class ConfigOptions {
   /// Linux: the TUN may use nftables routing (auto_redirect). Off for the plain ip-rule TUN, for a
   /// machine where another VPN's routes have to win (hiddify-app #2489).
   static final autoRedirect = PreferencesNotifier.create<bool, bool>("auto-redirect", true);
+
+  /// Desktop: the TUN leaves Tailscale's ranges out of its routes, so a mesh VPN beside it keeps
+  /// working (hiddify-app #2791). Off by default: a proxy, site or DNS server in the carrier-grade
+  /// NAT range 100.64.0.0/10 (an ISP's resolver, say) would then leave the tunnel, unhijacked.
+  static final tunExcludeVirtualNetworks = PreferencesNotifier.create<bool, bool>(
+    "tun-exclude-virtual-networks",
+    false,
+  );
 
   /// Kill switch and no leak: VPN mode with strict routes and no region bypass, whatever the
   /// other settings and the profile say, and the home button stops the connection only when held
@@ -548,6 +560,7 @@ abstract class ConfigOptions {
     "mtu": mtu,
     "strict-route": strictRoute,
     "auto-redirect": autoRedirect,
+    "tun-exclude-virtual-networks": tunExcludeVirtualNetworks,
     "connection-test-url": connectionTestUrl,
     "url-test-interval": urlTestInterval,
     "upload-test-size": uploadTestSize,
@@ -696,6 +709,8 @@ abstract class ConfigOptions {
       mtu: ref.watch(mtu),
       strictRoute: ref.watch(strictRoute),
       autoRedirect: ref.watch(autoRedirect),
+      // a mobile VPN cannot run beside another one, so only a computer leaves their ranges out
+      tunExcludeVirtualNetworks: PlatformUtils.isDesktop && ref.watch(tunExcludeVirtualNetworks),
       connectionTestUrl: ref.watch(connectionTestUrl),
       urlTestInterval: ref.watch(checkInterval),
       enableClashApi: ref.watch(enableClashApi),

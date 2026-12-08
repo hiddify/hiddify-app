@@ -881,6 +881,8 @@
         "strictRoute": "مسیربندی سخت‌گیرانه",
         "autoRedirect": "هدایت خودکار (nftables)",
         "autoRedirectHint": "مسیریابی سریع‌تر در لینوکس. اگر VPN دیگری روی این دستگاه (OpenVPN، WireGuard) به شبکه‌هایش نمی‌رسد، خاموشش کنید.",
+        "tunExcludeVirtualNetworks": "عبور Tailscale",
+        "tunExcludeVirtualNetworksHint": "نشانی‌های Tailscale (100.64.0.0/10) را بیرون از VPN نگه می‌دارد تا دستگاه‌هایش در دسترس بمانند. پروکسی، سایت یا سرور DNS که در این محدوده باشد هم بیرون از VPN می‌رود. با روشن بودن کیل‌سوییچ کار نمی‌کند.",
         "tunImplementation": "پیاده‌سازی TUN",
         "tunImplementations": {
           "sing15": "Sing 15",

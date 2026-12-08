@@ -991,6 +991,8 @@
         "strictRoute": "Strict route",
         "autoRedirect": "Auto redirect (nftables)",
         "autoRedirectHint": "Faster routing on Linux. Turn it off if another VPN on this device (OpenVPN, WireGuard) cannot reach its networks.",
+        "tunExcludeVirtualNetworks": "Bypass Tailscale",
+        "tunExcludeVirtualNetworksHint": "Keeps Tailscale's addresses (100.64.0.0/10) out of the VPN, so its devices stay reachable. A proxy, site or DNS server in that range then goes outside the VPN. Off while the kill switch is on.",
         "tunImplementation": "TUN implementation",
         "tunImplementations": {
           "sing15": "Sing 15",

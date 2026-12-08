@@ -53,6 +53,12 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     /// Off, it routes by ip rules only, which honour the routes other VPNs add. Router mode always
     /// uses it (the core decides).
     @Default(true) bool autoRedirect,
+
+    /// Desktop: the TUN leaves the mesh VPNs' ranges (Tailscale's 100.64.0.0/10 and its IPv6) out
+    /// of its routes, so they reach their own interface (`tun-exclude-virtual-networks`). The core
+    /// ignores it behind the kill switch, and on a Linux TUN without auto redirect, where a mesh
+    /// VPN's own routing rules already come first.
+    @Default(false) bool tunExcludeVirtualNetworks,
     required String connectionTestUrl,
 
     /// Subscription `ipinfo-url` override — custom ipapi-compatible geolocation endpoint.

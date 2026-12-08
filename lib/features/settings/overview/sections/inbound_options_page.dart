@@ -69,6 +69,15 @@ class InboundOptionsPage extends HookConsumerWidget with AppLogger {
               value: mode == ServiceMode.router || ref.watch(ConfigOptions.autoRedirect),
               onChanged: mode == ServiceMode.router ? null : ref.read(ConfigOptions.autoRedirect.notifier).update,
             ),
+          // a mesh VPN runs beside this one only on a computer; the kill switch keeps everything in
+          if (PlatformUtils.isDesktop)
+            SwitchListTile.adaptive(
+              title: Text(text.tunExcludeVirtualNetworks),
+              subtitle: Text(text.tunExcludeVirtualNetworksHint),
+              secondary: const Icon(Icons.hub_rounded),
+              value: !killSwitch && ref.watch(ConfigOptions.tunExcludeVirtualNetworks),
+              onChanged: killSwitch ? null : ref.read(ConfigOptions.tunExcludeVirtualNetworks.notifier).update,
+            ),
           ChoicePreferenceWidget(
             selected: ref.watch(ConfigOptions.tunImplementation),
             preferences: ref.watch(ConfigOptions.tunImplementation.notifier),
