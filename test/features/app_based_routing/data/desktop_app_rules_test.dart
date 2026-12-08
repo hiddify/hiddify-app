@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/db/db.dart';
 import 'package:hiddify/features/app_based_routing/data/desktop_app_rules.dart';
+import 'package:hiddify/features/app_based_routing/data/desktop_app_scanner.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_program.dart';
 import 'package:hiddify/features/app_based_routing/model/hiddify_app.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
@@ -29,30 +31,41 @@ void main() {
   AppEditEntry edit(String id, {List<DesktopAppProgram> added = const [], List<String> removed = const []}) =>
       AppEditEntry(appId: id, added: added, removed: removed, editedAt: DateTime.utc(2026, 12, 7));
 
-  DesktopAppRoutingState state({
+  (DesktopAppCatalog, Set<String>) state({
     Set<String> picked = const {},
     Map<String, AppEditEntry> edits = const {},
     DesktopPlatform platform = DesktopPlatform.windows,
     HiddifyAppList appList = list,
-  }) => DesktopAppRoutingState(
-    platform: platform,
-    list: appList,
-    pickedIds: picked,
-    edits: edits,
-    customApps: {myGame.id: myGame},
-    installed: const {
-      r'folder:c:\program files\notepad++': [DesktopAppProgram('notepad++.exe', ProgramKind.name)],
-    },
+  }) => (
+    DesktopAppCatalog(
+      platform: platform,
+      list: appList,
+      edits: edits,
+      customApps: [myGame],
+      installed: const [
+        DesktopApp(
+          keys: [r'folder:c:\program files\notepad++'],
+          name: 'Notepad++',
+          roots: {},
+          exePaths: {r'C:\Program Files\Notepad++\notepad++.exe'},
+          matchNames: {},
+          sources: {DesktopAppSource.startMenu},
+          iconSource: null,
+        ),
+      ],
+    ),
+    picked,
   );
+  List<Rule> build(AppProxyMode? mode, (DesktopAppCatalog, Set<String>) s) => desktopAppRules(mode, s.$1, s.$2);
 
   test('nothing picked, App-based routing off, or Include: no rules', () {
-    expect(desktopAppRules(AppProxyMode.exclude, state()), isEmpty);
-    expect(desktopAppRules(null, state(picked: {'Telegram'})), isEmpty);
-    expect(desktopAppRules(AppProxyMode.include, state(picked: {'Telegram'})), isEmpty);
+    expect(build(AppProxyMode.exclude, state()), isEmpty);
+    expect(build(null, state(picked: {'Telegram'})), isEmpty);
+    expect(build(AppProxyMode.include, state(picked: {'Telegram'})), isEmpty);
   });
 
   test('Exclude: names and paths in separate direct rules, first in order', () {
-    final rules = desktopAppRules(
+    final rules = build(
       AppProxyMode.exclude,
       state(picked: {'Telegram', 'uuid-1', r'folder:c:\program files\notepad++'}),
     );
@@ -69,7 +82,7 @@ void main() {
   });
 
   test("the user's edits: added programs in, unticked ones out, for any kind of app", () {
-    final rules = desktopAppRules(
+    final rules = build(
       AppProxyMode.exclude,
       state(
         picked: {'Telegram', 'uuid-1'},
@@ -88,7 +101,7 @@ void main() {
   });
 
   test('an edit of an unpicked app adds nothing', () {
-    final rules = desktopAppRules(
+    final rules = build(
       AppProxyMode.exclude,
       state(
         picked: {'Discord'},
@@ -101,7 +114,7 @@ void main() {
   });
 
   test('a picked id that is nowhere (gone from list, custom app and scan) adds nothing', () {
-    expect(desktopAppRules(AppProxyMode.exclude, state(picked: {'Skype'})), isEmpty);
+    expect(build(AppProxyMode.exclude, state(picked: {'Skype'})), isEmpty);
   });
 
   test('Linux: Flatpak ids in their own rule', () {
@@ -117,7 +130,7 @@ void main() {
         ),
       ],
     );
-    final rules = desktopAppRules(
+    final rules = build(
       AppProxyMode.exclude,
       state(picked: {'Telegram'}, platform: DesktopPlatform.linux, appList: linux),
     );

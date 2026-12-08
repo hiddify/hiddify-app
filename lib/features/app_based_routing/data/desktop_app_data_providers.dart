@@ -7,7 +7,9 @@ import 'package:hiddify/core/http_client/http_client_provider.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/features/app_based_routing/data/desktop_app_data_source.dart';
 import 'package:hiddify/features/app_based_routing/data/desktop_app_rules.dart';
+import 'package:hiddify/features/app_based_routing/data/desktop_app_scanner.dart';
 import 'package:hiddify/features/app_based_routing/data/hiddify_app_list_repository.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_program.dart';
 import 'package:hiddify/features/app_based_routing/model/hiddify_app.dart';
 import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
@@ -49,6 +51,27 @@ HiddifyAppListRepository hiddifyAppListRepository(Ref ref) {
 @Riverpod(keepAlive: true)
 Future<HiddifyAppList> hiddifyAppList(Ref ref) => ref.watch(hiddifyAppListRepositoryProvider).current();
 
+final _scanner = DesktopAppScanner.forPlatform();
+
+/// The apps installed on this computer. Scanned once, then again each time the desktop list opens.
+@Riverpod(keepAlive: true)
+Future<List<DesktopApp>> installedDesktopApps(Ref ref) async => await _scanner?.scan() ?? const [];
+
+/// Full paths of the programs running now, every few seconds while the list shows them.
+@riverpod
+Stream<Set<String>> runningDesktopPrograms(Ref ref) async* {
+  final scanner = _scanner;
+  if (scanner == null) return;
+  while (true) {
+    yield (await scanner.runningPrograms()).keys.toSet();
+    await Future<void>.delayed(const Duration(seconds: 3));
+  }
+}
+
+/// An installed app's icon as PNG, or null.
+@Riverpod(keepAlive: true)
+Future<Uint8List?> desktopAppIcon(Ref ref, String iconSource) async => _scanner?.icon(iconSource);
+
 /// The route rules desktop App-based routing adds at connect; none on Android and iOS, where it is native.
 @Riverpod(keepAlive: true)
 Stream<List<Rule>> desktopAppRouteRules(Ref ref) async* {
@@ -65,15 +88,18 @@ Stream<List<Rule>> desktopAppRouteRules(Ref ref) async* {
     source.watchPicks(mode),
     source.watchEdits(),
     source.watchCustomApps(platform),
-    (picks, edits, customApps) => desktopAppRules(
-      mode,
-      DesktopAppRoutingState(
-        platform: platform,
-        list: list,
-        pickedIds: {for (final p in picks) p.appId},
-        edits: {for (final e in edits) e.appId: e},
-        customApps: {for (final c in customApps) c.id: c},
-      ),
-    ),
-  );
+    (picks, edits, customApps) => (picks: {for (final p in picks) p.appId}, edits: edits, customApps: customApps),
+  ).asyncMap((s) async {
+    // only a picked installed app the list lacks needs the scan
+    final custom = {for (final c in s.customApps) c.id};
+    final needsScan = s.picks.any((id) => list.byId(id) == null && !custom.contains(id));
+    final catalog = DesktopAppCatalog(
+      platform: platform,
+      list: list,
+      customApps: s.customApps,
+      edits: {for (final e in s.edits) e.appId: e},
+      installed: needsScan ? await ref.read(installedDesktopAppsProvider.future) : const [],
+    );
+    return desktopAppRules(mode, catalog, s.picks);
+  });
 }

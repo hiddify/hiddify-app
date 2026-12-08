@@ -1,0 +1,270 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/preferences/general_preferences.dart';
+import 'package:hiddify/features/app_based_routing/data/desktop_app_data_providers.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
+import 'package:hiddify/features/app_based_routing/overview/desktop_app_list_notifier.dart';
+import 'package:hiddify/features/app_based_routing/overview/desktop_app_tile.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+/// App-based routing's list on Windows, macOS and Linux: Hiddify's list, the installed apps it lacks and the user's
+/// own apps, picked whole or program by program.
+class DesktopAppListPage extends HookConsumerWidget {
+  const DesktopAppListPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final desktop = t.pages.settings.routing.appBasedRouting.desktop;
+    final localizations = MaterialLocalizations.of(context);
+    final mode = ref.watch(Preferences.perAppProxyMode);
+    final apps = ref.watch(desktopAppListProvider(mode));
+    final notifier = ref.read(desktopAppListProvider(mode).notifier);
+
+    final searching = useState(false);
+    final query = useState('');
+    final filter = useState<DesktopAppFilter>(const AllApps());
+    final opened = useState(<String>{});
+
+    // what is installed may have changed since the last look
+    useEffect(() {
+      Future.microtask(() => ref.invalidate(installedDesktopAppsProvider));
+      return null;
+    }, const []);
+
+    final all = apps.value ?? const <DesktopAppEntry>[];
+    // the order is kept while the user ticks, so a row doesn't jump away under the pointer; it is sorted again
+    // when the filter, the search or the set of apps changes
+    final idsKey = (all.map((a) => a.id).toList()..sort()).join('\n');
+    final order = useMemoized(
+      () => [for (final a in searchDesktopApps(all.where(filter.value.matches), query.value)) a.id],
+      [filter.value, query.value, idsKey],
+    );
+    final byId = {for (final a in all) a.id: a};
+    final shown = [for (final id in order) ?byId[id]];
+
+    final tagBar = PreferredSize(
+      preferredSize: const Size.fromHeight(48),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: _TagFilter(apps: all, filter: filter.value, onChanged: (f) => filter.value = f),
+        ),
+      ),
+    );
+
+    Widget body() {
+      if (apps.hasError && !apps.hasValue) {
+        return _Message(
+          icon: Icons.error_outline_rounded,
+          title: desktop.scanFailed,
+          text: apps.error.toString(),
+          action: FilledButton.tonal(
+            onPressed: () => ref.invalidate(installedDesktopAppsProvider),
+            child: Text(desktop.tryAgain),
+          ),
+        );
+      }
+      if (!apps.hasValue) return const Center(child: CircularProgressIndicator());
+      if (shown.isEmpty && query.value.trim().isNotEmpty) {
+        return _Message(
+          icon: Icons.search_off_rounded,
+          title: desktop.noMatch(query: query.value.trim()),
+          text: desktop.noMatchHint,
+        );
+      }
+      return ListView.builder(
+        padding: const EdgeInsets.only(bottom: 88),
+        itemCount: shown.length,
+        itemBuilder: (context, i) {
+          final app = shown[i];
+          return DesktopAppTile(
+            key: ValueKey(app.id),
+            app: app,
+            open: opened.value.contains(app.id),
+            onOpen: () => opened.value = opened.value.contains(app.id)
+                ? ({...opened.value}..remove(app.id))
+                : {...opened.value, app.id},
+            onPick: () => notifier.togglePick(app),
+            onPickProgram: (p) => notifier.toggleProgram(app, p),
+          );
+        },
+      );
+    }
+
+    return Scaffold(
+      appBar: searching.value
+          ? AppBar(
+              title: TextFormField(
+                onChanged: (value) => query.value = value,
+                autofocus: true,
+                decoration: InputDecoration(
+                  hintText: '${localizations.searchFieldLabel}...',
+                  isDense: true,
+                  filled: false,
+                  border: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                ),
+              ),
+              leading: IconButton(
+                onPressed: () {
+                  query.value = '';
+                  searching.value = false;
+                },
+                icon: const Icon(Icons.close),
+                tooltip: localizations.cancelButtonLabel,
+              ),
+              bottom: tagBar,
+            )
+          : AppBar(
+              title: Text(mode.listTitle(t)),
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.search_rounded),
+                  onPressed: () => searching.value = true,
+                  tooltip: localizations.searchFieldLabel,
+                ),
+              ],
+              bottom: tagBar,
+            ),
+      body: body(),
+    );
+  }
+}
+
+/// One chip under the app bar: All apps, or one tag, or the apps with no tag. A chosen tag fills the chip.
+class _TagFilter extends ConsumerWidget {
+  const _TagFilter({required this.apps, required this.filter, required this.onChanged});
+
+  final List<DesktopAppEntry> apps;
+  final DesktopAppFilter filter;
+  final ValueChanged<DesktopAppFilter> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final desktop = t.pages.settings.routing.appBasedRouting.desktop;
+    final names = desktop.tagNames;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final counts = desktopAppTagCounts(apps);
+    // regions first, then the categories, in the app's own order; a tag the app doesn't know yet comes last
+    final known = [
+      for (final tag in names.keys)
+        if (counts.containsKey(tag)) tag,
+    ];
+    final regions = known.where((tag) => tag.startsWith('region:')).toList();
+    final categories = known.where((tag) => !tag.startsWith('region:')).toList();
+    final unknown = counts.keys.where((tag) => !names.containsKey(tag)).toList()..sort();
+    final others = apps.where(const OtherApps().matches).length;
+    final on = filter is! AllApps;
+    final label = switch (filter) {
+      AllApps() => desktop.allApps,
+      TaggedApps(:final tag) => names[tag] ?? tag,
+      OtherApps() => desktop.otherApps,
+    };
+    final countStyle = theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant);
+
+    Widget item(DesktopAppFilter f, String text, int? n) => MenuItemButton(
+      onPressed: () => onChanged(f),
+      leadingIcon: SizedBox(width: 24, child: f == filter ? const Icon(Icons.check_rounded) : null),
+      trailingIcon: n == null ? null : Text('$n', style: countStyle),
+      child: Text(text),
+    );
+
+    return MenuAnchor(
+      alignmentOffset: const Offset(0, 4),
+      style: MenuStyle(
+        maximumSize: const WidgetStatePropertyAll(Size(280, 470)),
+        elevation: const WidgetStatePropertyAll(3),
+        backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainer),
+        shape: const WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+        ),
+      ),
+      menuChildren: [
+        item(const AllApps(), desktop.allApps, null),
+        if (regions.isNotEmpty) const Divider(height: 9),
+        for (final tag in regions) item(TaggedApps(tag), names[tag]!, counts[tag]),
+        if (categories.isNotEmpty || unknown.isNotEmpty) const Divider(height: 9),
+        for (final tag in categories) item(TaggedApps(tag), names[tag]!, counts[tag]),
+        for (final tag in unknown) item(TaggedApps(tag), tag, counts[tag]),
+        const Divider(height: 9),
+        item(const OtherApps(), desktop.otherApps, others),
+      ],
+      builder: (context, controller, _) => Material(
+        color: on ? scheme.secondaryContainer : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: on ? BorderSide.none : BorderSide(color: scheme.outlineVariant),
+        ),
+        child: InkWell(
+          onTap: () => controller.isOpen ? controller.close() : controller.open(),
+          borderRadius: BorderRadius.circular(8),
+          child: SizedBox(
+            height: 32,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(width: 8),
+                Icon(Icons.sell_outlined, size: 18, color: on ? scheme.onSecondaryContainer : scheme.primary),
+                const SizedBox(width: 8),
+                Text(
+                  label,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: on ? scheme.onSecondaryContainer : scheme.onSurfaceVariant,
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_drop_down_rounded,
+                  size: 20,
+                  color: on ? scheme.onSecondaryContainer : scheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 4),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A full-page message: nothing found, or the apps couldn't be read.
+class _Message extends StatelessWidget {
+  const _Message({required this.icon, required this.title, required this.text, this.action});
+
+  final IconData icon;
+  final String title;
+  final String text;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 48, color: muted),
+            const SizedBox(height: 16),
+            Text(title, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),
+            const SizedBox(height: 4),
+            Text(
+              text,
+              style: theme.textTheme.bodyMedium?.copyWith(color: muted),
+              textAlign: TextAlign.center,
+            ),
+            if (action != null) ...[const SizedBox(height: 16), action!],
+          ],
+        ),
+      ),
+    );
+  }
+}
