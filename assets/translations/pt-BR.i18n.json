@@ -147,6 +147,8 @@
         "resting": "Dormindo"
       },
       "signalStyle": "Estilo de sinal",
+      "usedBefore": "Já usado",
+      "clearUsed": "Limpar marcas de usados",
       "keepTop": {
         "picking": "Procurando os $keep mais rápidos de $count…",
         "pickingBody": "Todos os proxies são testados uma vez; depois só os mais rápidos continuam ativos.",

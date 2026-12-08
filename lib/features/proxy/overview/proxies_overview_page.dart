@@ -9,11 +9,15 @@ import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
+import 'package:hiddify/features/proxy/used/used_proxies.dart';
 import 'package:hiddify/features/proxy/widget/proxy_tile.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// The items of the proxies page's "more" menu.
+enum _MoreAction { signalStyle, clearUsed }
 
 class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
   const ProxiesOverviewPage({super.key});
@@ -45,24 +49,38 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
               return [...ProxiesSort.values.map((e) => PopupMenuItem(value: e, child: Text(e.present(t))))];
             },
           ),
-          // "Signal style" (off by default) shows pings as the signal instead of numbers
-          PopupMenuButton<bool>(
-            onSelected: (_) => ref.read(proxyPingStyleNotifierProvider.notifier).toggle(),
+          PopupMenuButton<_MoreAction>(
+            onSelected: (action) => switch (action) {
+              _MoreAction.signalStyle => ref.read(proxyPingStyleNotifierProvider.notifier).toggle(),
+              _MoreAction.clearUsed => ref.read(usedProxiesProvider.notifier).clear(),
+            },
             icon: Icon(AdaptiveIcon(context).more),
             tooltip: MaterialLocalizations.of(context).showMenuTooltip,
             itemBuilder: (context) => [
-              // a null value would close the menu as cancelled
+              // "Signal style" (off by default) shows pings as the signal instead of numbers
               PopupMenuItem(
-                value: true,
+                value: _MoreAction.signalStyle,
                 child: Row(
                   children: [
                     Checkbox(
                       value: ref.read(proxyPingStyleNotifierProvider) == ProxyPingStyle.signal,
                       // a tap on the box itself does what a tap on the item does
-                      onChanged: (_) => Navigator.pop(context, true),
+                      onChanged: (_) => Navigator.pop(context, _MoreAction.signalStyle),
                     ),
                     const Gap(8),
                     Text(t.pages.proxies.signalStyle),
+                  ],
+                ),
+              ),
+              // the marks of the proxies picked before, of this profile; none to clear, it is greyed
+              PopupMenuItem(
+                value: _MoreAction.clearUsed,
+                enabled: ref.read(usedProxiesProvider).isNotEmpty,
+                child: Row(
+                  children: [
+                    const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.history_toggle_off_rounded)),
+                    const Gap(8),
+                    Text(t.pages.proxies.clearUsed),
                   ],
                 ),
               ),

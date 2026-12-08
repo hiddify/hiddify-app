@@ -13,6 +13,7 @@ import 'package:hiddify/features/proxy/active/ip_widget.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
+import 'package:hiddify/features/proxy/used/used_proxies.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
 import 'package:hiddify/features/proxy/widget/proxy_type_label.dart';
 import 'package:hiddify/features/proxy/widget/server_upgrade.dart';
@@ -88,6 +89,8 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
         return p != null && p.keepsTop && p.keepTopPinned.contains(proxy.tag);
       }),
     );
+    // picked by the user before: in a profile of many proxies, the ones already tried show it
+    final bool used = !proxy.isGroup && ref.watch(usedProxiesProvider.select((tags) => tags.contains(proxy.tag)));
     final word = switch (state) {
       ProxyRowState.connecting => t.pages.proxies.status.connecting,
       ProxyRowState.registering => t.pages.proxies.status.registering,
@@ -142,6 +145,7 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
           if (proxy.isNotSecure) InsecureProxyBadge(proxy, faded: faded),
           // its server needs an upgrade before a compatibility path it takes is removed
           if (proxy.needsServerUpgrade) ServerUpgradeBadge(proxy, faded: faded),
+          if (used) _UsedBadge(faded: faded),
           Flexible(
             child: ProxyTypeLabel(
               proxy.typeWithoutStatus,
@@ -438,6 +442,31 @@ class _PinBadge extends StatelessWidget {
         border: Border.all(color: s.surface, width: 2),
       ),
       child: Icon(Icons.push_pin_rounded, size: 11, color: s.onPrimary),
+    );
+  }
+}
+
+/// A proxy the user picked before ([UsedProxies]): a quiet clock before its type, not a warning.
+class _UsedBadge extends ConsumerWidget {
+  const _UsedBadge({required this.faded});
+
+  final bool faded;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final Translations t = ref.watch(translationsProvider).requireValue;
+    final Color color = Theme.of(context).colorScheme.onSurfaceVariant;
+    return Tooltip(
+      message: t.pages.proxies.usedBefore,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(end: 6),
+        child: Icon(
+          Icons.history_rounded,
+          size: 14,
+          color: faded ? color.withValues(alpha: _fadedAlpha) : color,
+          semanticLabel: t.pages.proxies.usedBefore,
+        ),
+      ),
     );
   }
 }

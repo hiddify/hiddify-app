@@ -7,10 +7,13 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/data/proxy_data_providers.dart';
 import 'package:hiddify/features/proxy/data/proxy_repository.dart';
 import 'package:hiddify/features/proxy/model/proxy_failure.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
+import 'package:hiddify/features/proxy/used/used_proxies.dart';
 import 'package:hiddify/features/proxy/widget/proxy_tile.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/google/protobuf/timestamp.pb.dart';
@@ -79,6 +82,13 @@ class _Notifications extends InAppNotificationController {
   void showErrorToast(String message) => errors.add(message);
 }
 
+/// The profile the proxies are of: the proxies used are kept per profile.
+class _Profile extends ActiveProfile {
+  @override
+  Stream<ProfileEntity?> build() =>
+      Stream.value(ProfileEntity.local(id: 'p1', active: true, name: 'p1', lastUpdate: DateTime(2026)));
+}
+
 /// A proxy as the core reports it; [testedAt] is the second its ping was measured. The core sends
 /// the ping again as sort_delay, which the list sorts by.
 OutboundInfo proxy(String tag, int delay, {int testedAt = 1, bool group = false}) => OutboundInfo(
@@ -104,11 +114,14 @@ void main() {
         proxyRepositoryProvider.overrideWithValue(repository),
         inAppNotificationControllerProvider.overrideWithValue(notifications),
         translationsProvider.overrideWith((ref) => AppLocale.en.build()),
+        activeProfileProvider.overrideWith(_Profile.new),
       ],
     );
     addTearDown(container.dispose);
     await tester.runAsync(() => container.read(sharedPreferencesProvider.future));
     await tester.runAsync(() => container.read(translationsProvider.future));
+    // the proxies used are of the active profile, there once its stream sends it
+    container.listen(activeProfileProvider, (_, _) {});
     // the page listens while it is open
     container.listen(proxiesOverviewNotifierProvider, (_, _) {});
     await tester.pump();
@@ -173,6 +186,44 @@ void main() {
     expect(await stream(tester, after, selected: 'lowest'), ['balance', 'lowest', 'b', 'a']);
   });
 
+  group('proxies used before', () {
+    Set<String> used() => container.read(usedProxiesProvider);
+    List<String>? saved() => container.read(sharedPreferencesProvider).requireValue.getStringList('proxies_used.p1');
+
+    testWidgets('a picked proxy is marked, and kept for the profile', (tester) async {
+      await open(tester);
+      await stream(tester, [proxy('a', 100), proxy('b', 200)]);
+      await notifier().changeProxy('select', 'b');
+      expect(used(), {'b'});
+      expect(saved(), ['b']);
+    });
+
+    testWidgets('a picked group is not marked: it picks servers of its own', (tester) async {
+      await open(tester);
+      await stream(tester, [proxy('lowest', 100, group: true), proxy('a', 200)]);
+      await notifier().changeProxy('select', 'lowest');
+      expect(used(), isEmpty);
+    });
+
+    testWidgets('a proxy the core did not switch to is not marked', (tester) async {
+      await open(tester);
+      await stream(tester, [proxy('a', 100), proxy('b', 200)]);
+      repository.selectFails = true;
+      await notifier().changeProxy('select', 'b');
+      expect(used(), isEmpty);
+    });
+
+    testWidgets('clearing forgets the marks of the profile', (tester) async {
+      await open(tester);
+      await stream(tester, [proxy('a', 100), proxy('b', 200)]);
+      await notifier().changeProxy('select', 'a');
+      await notifier().changeProxy('select', 'b');
+      await container.read(usedProxiesProvider.notifier).clear();
+      expect(used(), isEmpty);
+      expect(saved(), isNull);
+    });
+  });
+
   group('proxy row', () {
     /// One row of the page, for [info].
     Future<void> row(WidgetTester tester, OutboundInfo info) async {
@@ -189,6 +240,16 @@ void main() {
 
     // the ping's own tap area, inside the row's
     Finder ping() => find.descendant(of: find.byType(ListTile), matching: find.byType(InkWell)).last;
+
+    testWidgets('a proxy used before shows it, one never used does not', (tester) async {
+      await open(tester);
+      await stream(tester, [proxy('a', 300), proxy('b', 100)]);
+      await row(tester, proxy('b', 100));
+      expect(find.byIcon(Icons.history_rounded), findsNothing);
+      await notifier().changeProxy('select', 'b');
+      await tester.pump();
+      expect(find.byIcon(Icons.history_rounded), findsOneWidget);
+    });
 
     testWidgets('a tap on the ping tests only that proxy', (tester) async {
       await open(tester);

@@ -157,6 +157,8 @@
         "resting": "Asleep"
       },
       "signalStyle": "Signal style",
+      "usedBefore": "Used before",
+      "clearUsed": "Clear used marks",
       "keepTop": {
         "picking": "Finding the $keep fastest of $count…",
         "pickingBody": "All the proxies are tested once; then only the fastest stay awake.",

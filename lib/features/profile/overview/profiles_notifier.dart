@@ -13,6 +13,7 @@ import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/notifier/profiles_update_notifier.dart';
+import 'package:hiddify/features/proxy/used/used_proxies.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -144,6 +145,7 @@ class ProfilesNotifier extends _$ProfilesNotifier with AppLogger {
           },
           (_) async {
             loggy.info('successfully deleted profile, was active? [${profile.active}]');
+            await UsedProxies.forget(ref.read(sharedPreferencesProvider).requireValue, profile.id);
 
             final activePrfile = await ref.read(activeProfileProvider.future);
             if (profile.id == ref.read(ConfigOptions.extraSecurityProfileId)) {
