@@ -97,11 +97,8 @@ class BottomSheetsNotifier extends _$BottomSheetsNotifier {
   );
 
   /// Desktop App-based routing: where a program comes from, Browse or Type a name.
-  Future<DesktopProgramSource?> showDesktopProgramSource({required String title, required bool wholeApp}) =>
-      _show<DesktopProgramSource>(
-        isScrollControlled: false,
-        child: DesktopProgramSourceSheet(title: title, wholeApp: wholeApp),
-      );
+  Future<DesktopProgramSource?> showDesktopProgramSource({required String title}) =>
+      _show<DesktopProgramSource>(isScrollControlled: false, child: DesktopProgramSourceSheet(title: title));
 
   /// Desktop App-based routing: one app's sheet, to edit it or to add a new one.
   Future<void> showDesktopApp({

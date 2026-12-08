@@ -1,7 +1,15 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:hiddify/core/db/db.dart';
+import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/features/app_based_routing/data/desktop_app_data_providers.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_backup.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_draft.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_program.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
@@ -109,4 +117,85 @@ class DesktopAppList extends _$DesktopAppList {
 
   /// Deletes one of the user's own apps, with its picks and edits.
   Future<void> delete(String id) => ref.read(desktopAppDataSourceProvider).deleteCustomApp(id);
+
+  /// Unpicks every app in this mode; edits and the user's own apps stay.
+  Future<void> clearAll() => ref.read(desktopAppDataSourceProvider).clearPicks(mode);
+
+  /// Every pick in both modes, the user's own apps (of every platform) and their edits.
+  Future<String> exportJson() async {
+    final source = ref.read(desktopAppDataSourceProvider);
+    return DesktopAppBackup(
+      picks: {
+        for (final m in AppProxyMode.values) m: [for (final p in await source.watchPicks(m).first) p.appId],
+      },
+      custom: [for (final platform in DesktopPlatform.values) ...await source.watchCustomApps(platform).first],
+      edits: await source.watchEdits().first,
+    ).encode();
+  }
+
+  /// Replaces the picks of both modes with the file's, and adds its apps and edits.
+  Future<void> importJson(String input) async {
+    final backup = DesktopAppBackup.decode(input);
+    final source = ref.read(desktopAppDataSourceProvider);
+    for (final c in backup.custom) {
+      await source.saveCustomApp(c);
+    }
+    for (final e in backup.edits) {
+      await source.saveEdit(e.appId, added: e.added, removed: e.removed, tags: e.tags);
+    }
+    for (final m in AppProxyMode.values) {
+      await source.clearPicks(m);
+      await source.setPicked(m, backup.picks[m] ?? const [], picked: true);
+    }
+  }
+
+  Future<void> importClipboard() async {
+    final t = ref.read(translationsProvider).requireValue;
+    final toast = ref.read(inAppNotificationControllerProvider);
+    try {
+      final input = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+      await importJson(input ?? '');
+      toast.showSuccessToast(t.common.msg.import.success);
+    } catch (e) {
+      toast.showErrorToast(t.common.msg.import.failure);
+    }
+  }
+
+  Future<void> importFile() async {
+    final t = ref.read(translationsProvider).requireValue;
+    final toast = ref.read(inAppNotificationControllerProvider);
+    try {
+      final picked = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['json']);
+      if (picked == null) return;
+      await importJson(utf8.decode(await picked.readAsBytes()));
+      toast.showSuccessToast(t.common.msg.import.success);
+    } catch (e) {
+      toast.showErrorToast(t.common.msg.import.failure);
+    }
+  }
+
+  Future<void> exportClipboard() async {
+    final t = ref.read(translationsProvider).requireValue;
+    final toast = ref.read(inAppNotificationControllerProvider);
+    try {
+      await Clipboard.setData(ClipboardData(text: await exportJson()));
+      toast.showSuccessToast(t.common.msg.export.clipboard.success);
+    } catch (e) {
+      toast.showErrorToast(t.common.msg.export.clipboard.failure);
+    }
+  }
+
+  Future<void> exportFile() async {
+    final t = ref.read(translationsProvider).requireValue;
+    final toast = ref.read(inAppNotificationControllerProvider);
+    try {
+      final saved = await FilePicker.saveFile(
+        fileName: 'app-based routing.json',
+        bytes: utf8.encode(await exportJson()),
+      );
+      if (saved != null) toast.showSuccessToast(t.common.msg.export.file.success);
+    } catch (e) {
+      toast.showErrorToast(t.common.msg.export.file.failure);
+    }
+  }
 }

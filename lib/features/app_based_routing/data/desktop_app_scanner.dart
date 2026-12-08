@@ -237,7 +237,43 @@ DesktopApp? _fromFileWindows(String path) {
   if (!exe.toLowerCase().endsWith('.exe') || !File(exe).existsSync()) return null;
   final draft = _Collector().forExe(exe)..add(DesktopAppSource.picked, null, exePath: exe);
   draft.iconSource ??= exe;
+  // the app is found by its folder: every program in it comes along (the user unticks the ones they don't want)
+  final root = draft.root;
+  if (root != null) {
+    for (final other in _programsUnder(root)) {
+      draft.add(DesktopAppSource.picked, null, exePath: other);
+    }
+  }
   return _merge([draft]).firstOrNull;
+}
+
+/// The programs in an app's own folder and below it, nearest first (level by level), a few levels deep and at most
+/// [limit], so a folder that holds a whole toolset (Git's usrin) brings its main programs, not a flood.
+/// Uninstallers are left out.
+List<String> _programsUnder(String root, {int depth = 4, int limit = 60}) {
+  final found = <String>[];
+  var level = [Directory(root)];
+  for (var d = 0; d <= depth && level.isNotEmpty && found.length < limit; d++) {
+    final next = <Directory>[];
+    for (final dir in level) {
+      final List<FileSystemEntity> entries;
+      try {
+        entries = dir.listSync(followLinks: false)..sort((a, b) => a.path.compareTo(b.path));
+      } on FileSystemException {
+        continue;
+      }
+      for (final e in entries) {
+        if (e is Directory) {
+          next.add(e);
+        } else if (e is File && found.length < limit) {
+          final name = _lastSegment(e.path).toLowerCase();
+          if (name.endsWith('.exe') && !name.startsWith('unins') && !_shortcutNoise.hasMatch(name)) found.add(e.path);
+        }
+      }
+    }
+    level = next;
+  }
+  return found;
 }
 
 /// Start menu shortcuts of all users and this user: name + target exe.

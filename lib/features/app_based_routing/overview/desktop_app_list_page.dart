@@ -2,6 +2,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
+import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/app_based_routing/data/desktop_app_data_providers.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_draft.dart';
@@ -37,15 +38,27 @@ class DesktopAppListPage extends HookConsumerWidget {
     }, const []);
 
     final all = apps.value ?? const <DesktopAppEntry>[];
-    // the order is kept while the user ticks, so a row doesn't jump away under the pointer; it is sorted again
-    // when the filter, the search or the set of apps changes
-    final idsKey = (all.map((a) => a.id).toList()..sort()).join('\n');
-    final order = useMemoized(
-      () => [for (final a in searchDesktopApps(all.where(filter.value.matches), query.value)) a.id],
-      [filter.value, query.value, idsKey],
-    );
+    // as on Android, the order holds while the user ticks, so a picked row doesn't vanish from under the pointer; the
+    // list is sorted again when the page opens again or the filter or the search changes. An app added meanwhile (New
+    // app) goes to the top, where the picked apps start.
+    final order = useRef(<String>[]);
+    final sortedFor = useRef<(DesktopAppFilter, String)?>(null);
+    final matching = searchDesktopApps(all.where(filter.value.matches), query.value).map((a) => a.id).toList();
+    if (sortedFor.value != (filter.value, query.value) || order.value.isEmpty) {
+      order.value = matching;
+      if (all.isNotEmpty) sortedFor.value = (filter.value, query.value);
+    } else {
+      final known = order.value.toSet();
+      final now = matching.toSet();
+      order.value = [
+        for (final id in matching)
+          if (!known.contains(id)) id,
+        for (final id in order.value)
+          if (now.contains(id)) id,
+      ];
+    }
     final byId = {for (final a in all) a.id: a};
-    final shown = [for (final id in order) ?byId[id]];
+    final shown = [for (final id in order.value) ?byId[id]];
 
     final tagBar = PreferredSize(
       preferredSize: const Size.fromHeight(48),
@@ -138,6 +151,10 @@ class DesktopAppListPage extends HookConsumerWidget {
                   onPressed: () => searching.value = true,
                   tooltip: localizations.searchFieldLabel,
                 ),
+                // M3 top app bar: trailing icons 4 apart, the last one 8 from the edge
+                const SizedBox(width: 4),
+                _MoreMenu(notifier: notifier),
+                const SizedBox(width: 8),
               ],
               bottom: tagBar,
             ),
@@ -281,6 +298,54 @@ class _Message extends StatelessWidget {
             if (action != null) ...[const SizedBox(height: 16), action!],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Import, Export and Clear all selections, as on Android.
+class _MoreMenu extends ConsumerWidget {
+  const _MoreMenu({required this.notifier});
+
+  final DesktopAppList notifier;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final options = t.pages.settings.routing.appBasedRouting.options;
+    final dialogs = ref.read(dialogNotifierProvider.notifier);
+    Future<void> confirmImport(String title, String message, Future<void> Function() import) async {
+      if (await dialogs.showConfirmation(title: title, message: message)) await import();
+    }
+
+    return MenuAnchor(
+      menuChildren: [
+        SubmenuButton(
+          menuChildren: [
+            MenuItemButton(
+              onPressed: () => confirmImport(t.common.msg.import.confirm, options.import.msg, notifier.importClipboard),
+              child: Text(options.import.clipboard),
+            ),
+            MenuItemButton(
+              onPressed: () => confirmImport(options.import.file, options.import.msg, notifier.importFile),
+              child: Text(options.import.file),
+            ),
+          ],
+          child: Text(t.common.import),
+        ),
+        SubmenuButton(
+          menuChildren: [
+            MenuItemButton(onPressed: notifier.exportClipboard, child: Text(options.export.clipboard)),
+            MenuItemButton(onPressed: notifier.exportFile, child: Text(options.export.file)),
+          ],
+          child: Text(t.common.export),
+        ),
+        const PopupMenuDivider(),
+        MenuItemButton(onPressed: notifier.clearAll, child: Text(options.clearAllSelections)),
+      ],
+      builder: (context, controller, _) => IconButton(
+        onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+        icon: const Icon(Icons.more_vert_rounded),
       ),
     );
   }

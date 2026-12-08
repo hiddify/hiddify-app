@@ -183,4 +183,15 @@ void main() {
     expect(c.programsOf(r'folder:c:\program files\notepad++').map((p) => p.value), ['notepad++.exe']);
     expect(c.programsOf('Skype'), isEmpty);
   });
+
+  test('running apps come first in their group, after the edited ones', () {
+    final apps = sortDesktopApps(
+      catalog(running: {r'C:\Users\me\AppData\Roaming\Telegram Desktop\telegram.exe'}).entries(const {}),
+    );
+    final installed = [
+      for (final a in apps)
+        if (a.origin != DesktopAppOrigin.custom && a.installed) a.name,
+    ];
+    expect(installed, ['Telegram', 'Google Chrome', 'Notepad++']);
+  });
 }

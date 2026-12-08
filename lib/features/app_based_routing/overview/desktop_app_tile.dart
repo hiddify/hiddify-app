@@ -9,7 +9,7 @@ import 'package:hiddify/features/app_based_routing/model/desktop_app_program.dar
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// An app's icon: Hiddify's list's, the installed program's, or its first letter on a colored circle. Not installed:
+/// An app's icon: the installed program's, Hiddify's list's, or its first letter on a colored circle. Not installed:
 /// a download badge on its top-end corner; running now: a green dot in the same spot.
 class DesktopAppAvatar extends HookConsumerWidget {
   const DesktopAppAvatar(this.app, {super.key, this.size = 40, this.badges = true});
@@ -48,22 +48,19 @@ class DesktopAppAvatar extends HookConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final listIcon = useMemoized(() => app.listIcon.isEmpty ? null : base64Decode(app.listIcon), [app.listIcon]);
-    final scanned = listIcon == null && app.iconSource != null
-        ? ref.watch(desktopAppIconProvider(app.iconSource!)).value
-        : null;
-    final image = listIcon != null
-        ? (listIcon[0] == 0x89 ? Image.memory(listIcon) : SvgPicture.memory(listIcon))
-        : scanned != null
+    // an installed app shows its own program's icon, the one this computer shows; a store's icon can be another
+    // version (Docker's store tile is purple, the app's own icon blue). Hiddify's list icon is for apps not installed,
+    // and stands in while the program's icon loads.
+    final scanned = app.iconSource != null ? ref.watch(desktopAppIconProvider(app.iconSource!)).value : null;
+    final image = scanned != null
         ? Image.memory(scanned)
+        : listIcon != null
+        ? (listIcon[0] == 0x89 ? Image.memory(listIcon) : SvgPicture.memory(listIcon))
         : null;
     final face = image != null
         ? SizedBox.square(
             dimension: size,
-            // rounded like a launcher icon: square store icons get soft corners, round ones stay as they are
-            child: Padding(
-              padding: EdgeInsets.all(size / 10),
-              child: ClipRRect(borderRadius: BorderRadius.circular(size * .2), child: image),
-            ),
+            child: Padding(padding: EdgeInsets.all(size / 10), child: image),
           )
         : SizedBox.square(
             dimension: size,
@@ -127,9 +124,12 @@ class DesktopAppAvatar extends HookConsumerWidget {
 
 /// Where a program matches: by name in any folder, or by path in one folder.
 class DesktopProgramWhere extends ConsumerWidget {
-  const DesktopProgramWhere(this.program, {super.key});
+  const DesktopProgramWhere(this.program, {super.key, this.base});
 
   final DesktopAppProgram program;
+
+  /// The app's folder ([DesktopAppCatalog.baseFolder]): a path shows only where it sits inside it, and nothing in it.
+  final String? base;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -138,26 +138,25 @@ class DesktopProgramWhere extends ConsumerWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
     final byName = program.kind == ProgramKind.name;
     final path = program.value;
-    final folder = byName ? t.pages.settings.routing.appBasedRouting.desktop.anyFolder : _folder(path);
-    return Row(
-      children: [
-        Icon(byName ? Icons.travel_explore_rounded : Icons.folder_outlined, size: 14, color: muted),
-        const SizedBox(width: 4),
-        Flexible(
-          child: Text(
-            folder,
-            style: theme.textTheme.bodySmall?.copyWith(color: muted),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
+    final folder = DesktopAppCatalog.folderOf(path);
+    final b = base;
+    final where = byName
+        ? t.pages.settings.routing.appBasedRouting.desktop.anyFolder
+        : b == null
+        ? folder
+        : folder.length > b.length
+        ? folder.substring(b.length + 1)
+        : '';
+    if (where.isEmpty) return const SizedBox.shrink();
+    return Tooltip(
+      message: byName ? '' : folder,
+      child: Text(
+        where,
+        style: theme.textTheme.bodySmall?.copyWith(color: muted),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
     );
-  }
-
-  static String _folder(String path) {
-    final i = path.lastIndexOf(RegExp(r'[\\/]'));
-    return i <= 0 ? path : path.substring(0, i);
   }
 }
 
@@ -235,6 +234,7 @@ class DesktopAppTile extends ConsumerWidget {
       trailing: Checkbox(value: app.checked, tristate: true, onChanged: (_) => onPick()),
     );
     if (!(opens && open)) return tile;
+    final base = DesktopAppCatalog.baseFolder(app.programs.map((p) => p.program));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -262,7 +262,7 @@ class DesktopAppTile extends ConsumerWidget {
                           ],
                         ],
                       ),
-                      DesktopProgramWhere(p.program),
+                      DesktopProgramWhere(p.program, base: base),
                     ],
                   ),
                 ),

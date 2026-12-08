@@ -114,7 +114,7 @@ void main() {
     expect(find.text('Telegram.exe +1'), findsOneWidget);
   });
 
-  testWidgets('a pick keeps the row where it is', (tester) async {
+  testWidgets('a pick keeps the row where it is until the page opens again', (tester) async {
     await pumpPage(tester);
     await tester.tap(find.descendant(of: find.widgetWithText(ListTile, 'Telegram'), matching: find.byType(Checkbox)));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
@@ -204,7 +204,7 @@ void main() {
     );
     await tester.tap(helperBox);
     await tester.pumpAndSettle();
-    expect(find.descendant(of: sheet(), matching: find.text('edited')), findsOneWidget);
+    expect(find.descendant(of: sheet(), matching: find.text('From Hiddify’s app list · edited')), findsOneWidget);
     expect(find.descendant(of: sheet(), matching: find.text('Reset')), findsOneWidget);
     await tester.tap(find.descendant(of: sheet(), matching: find.text('Save')));
     await settle(tester);
@@ -276,6 +276,8 @@ void main() {
     expect(custom!.single.name, 'mygame');
     expect(custom.single.tags, ['browser']);
     expect(await tester.runAsync(() => source.watchPicks(AppProxyMode.exclude).first), hasLength(1));
+    await settle(tester);
+    expect(names(tester).first, 'mygame', reason: 'an app added while the page is open goes to the top');
   });
 
   testWidgets('a search with no results offers New app', (tester) async {

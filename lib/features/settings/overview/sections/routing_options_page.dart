@@ -209,7 +209,8 @@ class _AppBasedRoutingSection extends HookConsumerWidget {
     final turn = useState(0);
     useEffect(() {
       if (!warn) return null;
-      final timer = Timer.periodic(const Duration(seconds: 3), (_) => turn.value++);
+      // long enough to read, slow enough not to pull the eye
+      final timer = Timer.periodic(const Duration(seconds: 6), (_) => turn.value++);
       return timer.cancel;
     }, [warn]);
     final showWarning = warn && turn.value.isOdd;
@@ -226,7 +227,8 @@ class _AppBasedRoutingSection extends HookConsumerWidget {
             title: SlidingText(
               showWarning ? (desktop ? appBasedRouting.proxyOnly : appBasedRouting.vpnOnly) : appBasedRouting.title,
               style: showWarning ? TextStyle(color: error) : null,
-              leading: showWarning ? Icon(Icons.remove_moderator_outlined, size: 18, color: error) : null,
+              // slower than the toggles' hints: a warning that moves fast reads as an alarm
+              duration: const Duration(milliseconds: 1600),
             ),
             subtitle: mode == null
                 ? null
@@ -284,8 +286,10 @@ class _ModeOption extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: selected ? BoxDecoration(color: colorScheme.secondaryContainer, borderRadius: radius) : null,
+          // the line's extra height split above and below, so the label sits in the pill's middle
           child: Text(
             label,
+            textHeightBehavior: const TextHeightBehavior(leadingDistribution: TextLeadingDistribution.even),
             style: TextStyle(color: selected ? colorScheme.onSecondaryContainer : colorScheme.onSurfaceVariant),
           ),
         ),
@@ -431,7 +435,19 @@ class _DesktopAppListRow extends ConsumerWidget {
     }
     final logos = picked.take(_maxLogos).toList();
     return row(
-      leading: _LogoStack(children: [for (final app in logos) DesktopAppAvatar(app, size: 24, badges: false)]),
+      // each logo on a small round tile, as the design has it: square icons sit inside it whole, uncut
+      leading: _LogoStack(
+        children: [
+          for (final app in logos)
+            Container(
+              width: 24,
+              height: 24,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHighest, shape: BoxShape.circle),
+              child: DesktopAppAvatar(app, size: 20, badges: false),
+            ),
+        ],
+      ),
       title: Text(
         picked.length > logos.length
             ? appBasedRouting.moreApps(n: picked.length - logos.length)

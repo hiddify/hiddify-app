@@ -107,6 +107,32 @@ class DesktopAppCatalog {
 
   static String fileName(String path) => path.substring(path.lastIndexOf(RegExp(r'[\\/]')) + 1);
 
+  static String folderOf(String path) {
+    final i = path.lastIndexOf(RegExp(r'[\\/]'));
+    return i <= 0 ? path : path.substring(0, i);
+  }
+
+  /// The deepest folder all of [programs]' paths are in, or null when none is a path. Each program then shows only
+  /// where it sits inside it.
+  static String? baseFolder(Iterable<DesktopAppProgram> programs) {
+    final folders = [
+      for (final p in programs)
+        if (p.kind == ProgramKind.path) folderOf(p.value),
+    ];
+    if (folders.isEmpty) return null;
+    var base = folders.first;
+    for (final f in folders.skip(1)) {
+      while (base.isNotEmpty &&
+          !(f.toLowerCase() == base.toLowerCase() ||
+              f.toLowerCase().startsWith('${base.toLowerCase()}\\') ||
+              f.startsWith('$base/'))) {
+        final i = base.lastIndexOf(RegExp(r'[\\/]'));
+        base = i <= 0 ? '' : base.substring(0, i);
+      }
+    }
+    return base.isEmpty ? null : base;
+  }
+
   late final Map<String, CustomAppEntry> _custom = {for (final c in customApps) c.id: c};
   late final Map<String, DesktopApp> _byKey = {
     for (final a in installed)
@@ -260,7 +286,7 @@ class DesktopAppCatalog {
 }
 
 /// The list's order: picked apps first, then the rest. In each half: the user's apps, installed apps, then apps not
-/// installed; inside each of those, edited apps first, then A to Z.
+/// installed; inside each of those, edited apps first, then apps running now, then A to Z.
 List<DesktopAppEntry> sortDesktopApps(Iterable<DesktopAppEntry> apps) {
   int group(DesktopAppEntry a) =>
       (a.picked ? 0 : 3) +
@@ -273,6 +299,7 @@ List<DesktopAppEntry> sortDesktopApps(Iterable<DesktopAppEntry> apps) {
     final g = group(a).compareTo(group(b));
     if (g != 0) return g;
     if (a.edited != b.edited) return a.edited ? -1 : 1;
+    if (a.online != b.online) return a.online ? -1 : 1;
     return a.name.toLowerCase().compareTo(b.name.toLowerCase());
   });
 }

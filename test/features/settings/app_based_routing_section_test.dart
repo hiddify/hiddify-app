@@ -111,19 +111,18 @@ void main() {
   testWidgets('outside VPN mode a warning takes turns with the name; in VPN mode it never shows', (tester) async {
     await show(tester, serviceMode: 'system-proxy');
     expect(find.text('App-based routing'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(const Duration(seconds: 2));
     expect(find.text('Outside VPN mode, only apps that use the proxy'), findsOneWidget);
-    expect(find.byIcon(Icons.remove_moderator_outlined), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(const Duration(seconds: 2));
     expect(find.text('App-based routing'), findsOneWidget);
   });
 
   testWidgets('in VPN mode no warning', (tester) async {
     await show(tester, serviceMode: 'vpn');
-    await tester.pump(const Duration(seconds: 4));
-    expect(find.byIcon(Icons.remove_moderator_outlined), findsNothing);
+    await tester.pump(const Duration(seconds: 7));
+    expect(find.text('Outside VPN mode, only apps that use the proxy'), findsNothing);
   });
 
   testWidgets("on desktop the switch turns it on and off without Android's package list", (tester) async {

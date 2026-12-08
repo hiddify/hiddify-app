@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -14,6 +15,8 @@ import 'package:hiddify/features/app_based_routing/model/desktop_app_program.dar
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/app_based_routing/overview/desktop_app_list_notifier.dart';
 import 'package:hiddify/features/app_based_routing/overview/desktop_app_tile.dart';
+import 'package:hiddify/utils/platform_utils.dart';
+import 'package:hiddify/utils/validators.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,7 +32,14 @@ Future<DesktopNewApp?> pickDesktopPrograms(WidgetRef ref, DesktopProgramSource s
   final t = ref.read(translationsProvider).requireValue.pages.settings.routing.appBasedRouting.desktop;
   switch (source) {
     case DesktopProgramSource.type:
-      final typed = await ref.read(dialogNotifierProvider.notifier).showSettingText(lable: t.programFileName);
+      final rule = ref.read(translationsProvider).requireValue.pages.settings.routing.routeRule.rule;
+      // the rule pages' check, for this computer's system
+      final typed = await ref
+          .read(dialogNotifierProvider.notifier)
+          .showSettingText(
+            lable: t.programFileName,
+            validator: (value) => isProcessNameHere((value ?? '').trim()) ? null : rule.validProcessName,
+          );
       final name = typed?.trim() ?? '';
       if (name.isEmpty) return null;
       final dot = name.lastIndexOf('.');
@@ -66,7 +76,8 @@ Future<DesktopNewApp?> pickDesktopPrograms(WidgetRef ref, DesktopProgramSource s
       return (
         name: app.name,
         programs: [for (final p in paths) DesktopAppProgram(p, ProgramKind.path)],
-        note: t.programsIn(folder: app.roots.firstOrNull ?? folder),
+        // the folder's name only; each program then shows where it sits in it
+        note: t.programsIn(folder: DesktopAppCatalog.fileName(app.roots.firstOrNull ?? folder)),
       );
   }
 }
@@ -75,19 +86,18 @@ Future<DesktopNewApp?> pickDesktopPrograms(WidgetRef ref, DesktopProgramSource s
 Future<void> startNewDesktopApp(WidgetRef ref, AppProxyMode mode) async {
   final t = ref.read(translationsProvider).requireValue.pages.settings.routing.appBasedRouting.desktop;
   final sheets = ref.read(bottomSheetsNotifierProvider.notifier);
-  final source = await sheets.showDesktopProgramSource(title: t.newApp, wholeApp: true);
+  final source = await sheets.showDesktopProgramSource(title: t.newApp);
   if (source == null) return;
   final found = await pickDesktopPrograms(ref, source, wholeApp: true);
   if (found == null) return;
   await sheets.showDesktopApp(mode: mode, draft: DesktopAppDraft.custom(found.name, found.programs), note: found.note);
 }
 
-/// The sheet + opens: Browse for a program, or Type a name.
+/// New app's first question: Browse for a program, or Type a name.
 class DesktopProgramSourceSheet extends ConsumerWidget {
-  const DesktopProgramSourceSheet({super.key, required this.title, required this.wholeApp});
+  const DesktopProgramSourceSheet({super.key, required this.title});
 
   final String title;
-  final bool wholeApp;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -116,12 +126,7 @@ class DesktopProgramSourceSheet extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
               child: Text(title, style: theme.textTheme.titleLarge),
             ),
-            option(
-              Icons.folder_open_rounded,
-              t.browse,
-              wholeApp ? t.browseHint : t.browseOneHint,
-              DesktopProgramSource.browse,
-            ),
+            option(Icons.folder_open_rounded, t.browse, t.browseHint, DesktopProgramSource.browse),
             option(Icons.keyboard_rounded, t.typeName, t.typeNameHint, DesktopProgramSource.type),
           ],
         ),
@@ -171,10 +176,7 @@ class DesktopAppSheet extends HookConsumerWidget {
             DesktopAppOrigin.installed => [desktop.installedHere, if (edited) desktop.edited],
           };
 
-    Future<void> addProgram() async {
-      final sheets = ref.read(bottomSheetsNotifierProvider.notifier);
-      final source = await sheets.showDesktopProgramSource(title: desktop.addTo(name: d.name), wholeApp: false);
-      if (source == null) return;
+    Future<void> addProgram(DesktopProgramSource source) async {
       final found = await pickDesktopPrograms(ref, source, wholeApp: false);
       if (found != null) draft.value = draft.value.add(found.programs);
     }
@@ -198,7 +200,7 @@ class DesktopAppSheet extends HookConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // the name, then the note's parts stacked beside it; Delete's question takes the note's place
+                // the name, then the note beside it on one line; Delete's question takes the note's place
                 Row(
                   children: [
                     Flexible(
@@ -213,22 +215,14 @@ class DesktopAppSheet extends HookConsumerWidget {
                     const SizedBox(width: 12),
                     Flexible(
                       flex: 2,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final line in confirmDelete.value ? [desktop.deleteQuestion] : noteLines)
-                            Text(
-                              line,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                height: 1.25,
-                                color: confirmDelete.value ? scheme.error : scheme.onSurfaceVariant,
-                                fontWeight: confirmDelete.value ? FontWeight.w500 : null,
-                              ),
-                            ),
-                        ],
+                      child: Text(
+                        confirmDelete.value ? desktop.deleteQuestion : noteLines.join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: confirmDelete.value ? scheme.error : scheme.onSurfaceVariant,
+                          fontWeight: confirmDelete.value ? FontWeight.w500 : null,
+                        ),
                       ),
                     ),
                   ],
@@ -302,85 +296,119 @@ class DesktopAppSheet extends HookConsumerWidget {
     );
 
     final muted = scheme.onSurfaceVariant;
+    final base = DesktopAppCatalog.baseFolder(d.programs.map((p) => p.program));
+    // never the full height, as Add profile: a fixed ceiling on desktop, part of the screen on a phone; a long list of
+    // programs scrolls inside it
+    final screen = MediaQuery.sizeOf(context).height;
+    final maxHeight = PlatformUtils.isDesktop ? math.min(640.0, screen * .85) : screen * .7;
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.only(top: 24, bottom: 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            header,
-            const Divider(height: 1, indent: 16, endIndent: 16),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final p in d.programs)
-                    ListTile(
-                      dense: true,
-                      contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
-                      title: Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              DesktopAppCatalog.fileName(p.program.value),
-                              style: theme.textTheme.bodyLarge,
-                              overflow: TextOverflow.ellipsis,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: Padding(
+          padding: const EdgeInsets.only(top: 24, bottom: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              header,
+              const Divider(height: 1, indent: 16, endIndent: 16),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final p in d.programs)
+                      ListTile(
+                        dense: true,
+                        contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+                        title: Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                DesktopAppCatalog.fileName(p.program.value),
+                                style: theme.textTheme.bodyLarge,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                          ),
-                          if (p.added) ...[
-                            const SizedBox(width: 6),
-                            Text(
-                              desktop.added,
-                              style: theme.textTheme.labelMedium?.copyWith(color: muted, fontWeight: FontWeight.w400),
+                            if (p.added) ...[
+                              const SizedBox(width: 6),
+                              Text(
+                                desktop.added,
+                                style: theme.textTheme.labelMedium?.copyWith(color: muted, fontWeight: FontWeight.w400),
+                              ),
+                            ],
+                          ],
+                        ),
+                        subtitle: DesktopProgramWhere(p.program, base: base),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (d.canDelete(p.program))
+                              IconButton(
+                                onPressed: () => draft.value = draft.value.delete(p.program),
+                                icon: Icon(Icons.delete_outline_rounded, color: muted),
+                                tooltip: t.common.delete,
+                              ),
+                            Checkbox(
+                              value: p.ticked,
+                              onChanged: (_) => draft.value = draft.value.toggle(p.program.value),
                             ),
                           ],
-                        ],
+                        ),
                       ),
-                      subtitle: DesktopProgramWhere(p.program),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (d.canDelete(p.program))
-                            IconButton(
-                              onPressed: () => draft.value = draft.value.delete(p.program),
-                              icon: Icon(Icons.delete_outline_rounded, color: muted),
-                              tooltip: t.common.delete,
-                            ),
-                          Checkbox(
-                            value: p.ticked,
-                            onChanged: (_) => draft.value = draft.value.toggle(p.program.value),
-                          ),
-                        ],
+                    // a menu, not a second sheet over this one
+                    MenuAnchor(
+                      style: MenuStyle(
+                        elevation: const WidgetStatePropertyAll(3),
+                        backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainer),
+                        shape: const WidgetStatePropertyAll(
+                          RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                        ),
+                      ),
+                      alignmentOffset: const Offset(56, 0),
+                      menuChildren: [
+                        MenuItemButton(
+                          leadingIcon: const Icon(Icons.folder_open_rounded),
+                          onPressed: () => addProgram(DesktopProgramSource.browse),
+                          child: Text(desktop.browse),
+                        ),
+                        MenuItemButton(
+                          leadingIcon: const Icon(Icons.keyboard_rounded),
+                          onPressed: () => addProgram(DesktopProgramSource.type),
+                          child: Text(desktop.typeName),
+                        ),
+                      ],
+                      builder: (context, controller, _) => ListTile(
+                        onTap: () => controller.isOpen ? controller.close() : controller.open(),
+                        contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+                        leading: CircleAvatar(
+                          radius: 18,
+                          backgroundColor: scheme.secondaryContainer,
+                          child: Icon(Icons.add_rounded, color: scheme.onSecondaryContainer),
+                        ),
+                        title: Text(desktop.addProgram),
+                        subtitle: Text(
+                          desktop.addProgramHint,
+                          style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                        ),
                       ),
                     ),
-                  ListTile(
-                    onTap: addProgram,
-                    contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
-                    leading: CircleAvatar(
-                      radius: 18,
-                      backgroundColor: scheme.secondaryContainer,
-                      child: Icon(Icons.add_rounded, color: scheme.onSecondaryContainer),
-                    ),
-                    title: Text(desktop.addProgram),
-                    subtitle: Text(desktop.addProgramHint, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-              child: FilledButton(
-                onPressed: d.canSave && !confirmDelete.value
-                    ? () async {
-                        await notifier.save(draft.value);
-                        if (context.mounted) Navigator.of(context).pop();
-                      }
-                    : null,
-                child: Text(d.isNew ? desktop.addApp : t.common.save),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                child: FilledButton(
+                  onPressed: d.canSave && !confirmDelete.value
+                      ? () async {
+                          await notifier.save(draft.value);
+                          if (context.mounted) Navigator.of(context).pop();
+                        }
+                      : null,
+                  child: Text(d.isNew ? desktop.addApp : t.common.save),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -437,19 +465,14 @@ class _TagPill extends HookWidget {
         children: [
           Icon(empty ? Icons.add_rounded : Icons.sell_outlined, size: 14, color: fg),
           const SizedBox(width: 4),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: Text(
-              current,
-              key: ValueKey(current),
-              style: theme.textTheme.labelMedium?.copyWith(color: fg),
-            ),
-          ),
+          _FadeLabel(current, style: theme.textTheme.labelMedium?.copyWith(color: fg)),
           if (tags.length > 1) ...[
             const SizedBox(width: 5),
             for (var i = 0; i < tags.length; i++) ...[
               if (i > 0) const SizedBox(width: 2),
-              Container(
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 800),
+                curve: Curves.easeInOut,
                 width: 4,
                 height: 4,
                 decoration: BoxDecoration(
@@ -486,6 +509,48 @@ class _TagPill extends HookWidget {
         onTap: () => controller.isOpen ? controller.close() : controller.open(),
         borderRadius: BorderRadius.circular(6),
         child: pill,
+      ),
+    );
+  }
+}
+
+/// A label that changes in three calm steps: the old text fades out, the box eases to the new width, then the new
+/// text fades in. Nothing is cut off or drifts, as it did when the fade and the resize ran together.
+class _FadeLabel extends HookWidget {
+  const _FadeLabel(this.text, {this.style});
+
+  final String text;
+  final TextStyle? style;
+
+  static const _fade = Duration(milliseconds: 320);
+  static const _resize = Duration(milliseconds: 360);
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = useState(text);
+    final visible = useState(true);
+    useEffect(() {
+      if (text == shown.value) return null;
+      var cancelled = false;
+      visible.value = false;
+      Future<void>.delayed(_fade, () {
+        if (cancelled || !context.mounted) return;
+        shown.value = text;
+        Future<void>.delayed(_resize, () {
+          if (!cancelled && context.mounted) visible.value = true;
+        });
+      });
+      return () => cancelled = true;
+    }, [text]);
+    return AnimatedSize(
+      duration: _resize,
+      curve: Curves.easeInOutCubic,
+      alignment: AlignmentDirectional.centerStart,
+      child: AnimatedOpacity(
+        opacity: visible.value ? 1 : 0,
+        duration: _fade,
+        curve: Curves.easeInOut,
+        child: Text(shown.value, style: style),
       ),
     );
   }

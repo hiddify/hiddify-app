@@ -18,6 +18,10 @@ class SettingTextDialog extends HookConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     final formKey = useMemoized(() => GlobalKey<FormState>());
     final tController = useTextEditingController(text: value);
+    void submit() {
+      if (formKey.currentState!.validate()) context.pop(tController.text.trim());
+    }
+
     return AlertDialog(
       content: ConstrainedBox(
         constraints: AlertDialogConst.boxConstraints,
@@ -32,20 +36,16 @@ class SettingTextDialog extends HookConsumerWidget {
               return validator!.call(value);
             },
             autofocus: true,
+            // Enter is OK, as a desktop user expects
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => submit(),
           ),
         ),
       ),
       actions: [
         if (defaultValue != null) TextButton(child: Text(t.common.reset), onPressed: () => context.pop(defaultValue)),
         TextButton(child: Text(t.common.cancel), onPressed: () => context.pop()),
-        TextButton(
-          child: Text(t.common.ok),
-          onPressed: () {
-            if (formKey.currentState!.validate()) {
-              context.pop(tController.text.trim());
-            }
-          },
-        ),
+        TextButton(onPressed: submit, child: Text(t.common.ok)),
       ],
     );
   }
