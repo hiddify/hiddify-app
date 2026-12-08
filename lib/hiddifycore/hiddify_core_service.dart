@@ -77,6 +77,26 @@ class HiddifyCoreService with InfraLogger {
         .run();
   }
 
+  /// Whether the app's own core is set up: false until a setup succeeds, and again once going to
+  /// the background has closed it.
+  bool _frontUp = false;
+
+  /// The client of the app's own core, for one call made now. It is taken once the setups and
+  /// closes asked for before have ended: going to the background (the file picker is another
+  /// screen) closes the core and coming back sets it up on a new channel, and a call made on the
+  /// old channel in between waited for a server that was gone, then failed with "Connection
+  /// shutting down" when the setup shut that channel (hiddify-app#2796). A core that is closed or
+  /// was never set up (its setup failed at start, hiddify-app#2707) is set up first, and so is one
+  /// that has gone since its setup (its process was given up on after crashing, desktop), which
+  /// only a setup starts again; a failed setup is the error.
+  Future<CoreClient> _front() => _inFrontOrder(() async {
+    if (!_frontUp || core.frontNeedsSetup) {
+      final setupResult = await _setup();
+      if (setupResult.getLeft().toNullable() case final failure?) throw CoreSetupFailure(failure);
+    }
+    return core.fgClient;
+  });
+
   /// validates config by path and save it
   ///
   /// [path] is used to save validated config
@@ -89,15 +109,10 @@ class HiddifyCoreService with InfraLogger {
     return TaskEither(() async {
       final request = ParseRequest(tempPath: tempPath, configPath: path, debug: false, hwid: hwid);
       try {
-        final response = await core.fgClient.parse(request);
+        final response = await (await _front()).parse(request);
         if (response.responseCode != ResponseCode.OK) return left(_parseFailure(response));
       } catch (e) {
-        // the core may not be set up (its setup failed at start): a failed setup is the error to
-        // show, its client was never made (hiddify-app#2707)
-        final setupResult = await setup().run();
-        if (setupResult.isLeft()) return left(setupResult.getLeft().toNullable()!);
-        final response = await core.fgClient.parse(request);
-        if (response.responseCode != ResponseCode.OK) return left(_parseFailure(response));
+        return left(e.toString());
       }
       return right(unit);
     });
@@ -105,12 +120,12 @@ class HiddifyCoreService with InfraLogger {
 
   /// Turns the encrypted profile at [path] into a plain one with its decryption [password]. The
   /// response tells a wrong password by need_password.
-  Future<ParseResponse> unlockConfig(String path, String password) =>
-      core.fgClient.parse(ParseRequest(tempPath: path, configPath: path, unlock: true, password: password));
+  Future<ParseResponse> unlockConfig(String path, String password) async =>
+      (await _front()).parse(ParseRequest(tempPath: path, configPath: path, unlock: true, password: password));
 
   /// Decodes an encodify text of any method; [secrets] are tried in order on a locked one.
-  Future<EncodifyDecodeResponse> encodifyDecode(String text, List<String> secrets) =>
-      core.fgClient.encodifyDecode(EncodifyDecodeRequest(text: text, secrets: secrets));
+  Future<EncodifyDecodeResponse> encodifyDecode(String text, List<String> secrets) async =>
+      (await _front()).encodifyDecode(EncodifyDecodeRequest(text: text, secrets: secrets));
 
   /// Writes [content] as encodify text. [carrier] is the ordinary text the methods that hide data
   /// inside a text (zwc, stealth) hide it in; empty for the one built in for [lang].
@@ -120,44 +135,62 @@ class HiddifyCoreService with InfraLogger {
     String lang = '',
     String secret = '',
     String carrier = '',
-  }) => core.fgClient.encodifyEncode(
+  }) async => (await _front()).encodifyEncode(
     EncodifyEncodeRequest(content: utf8.encode(content), method: method, lang: lang, secret: secret, carrier: carrier),
   );
 
   /// Encrypts [content] with the app public key, [mode] fields or full, with an optional
   /// decryption [password].
-  Future<ConfigEncryptResponse> configEncrypt(String content, {required String mode, String password = ''}) =>
-      core.fgClient.configEncrypt(ConfigEncryptRequest(content: utf8.encode(content), mode: mode, password: password));
+  Future<ConfigEncryptResponse> configEncrypt(String content, {required String mode, String password = ''}) async =>
+      (await _front()).configEncrypt(
+        ConfigEncryptRequest(content: utf8.encode(content), mode: mode, password: password),
+      );
 
   /// How [content] is protected, without revealing it; empty content gives the app public key.
-  Future<ConfigInspectResponse> configInspect(String content) =>
-      core.fgClient.configInspect(ConfigInspectRequest(content: utf8.encode(content)));
+  Future<ConfigInspectResponse> configInspect(String content) async =>
+      (await _front()).configInspect(ConfigInspectRequest(content: utf8.encode(content)));
 
   /// Why the core could not read a profile, in its words.
   static String _parseFailure(ParseResponse response) =>
       response.message.isEmpty ? '${response.responseCode}' : response.message;
 
-  /// Downloads [url] in the core, with the TLS handshake of Chrome; cancel the returned call to
-  /// stop it. A status other than 2xx is a response, not an error.
-  ResponseFuture<FetchUrlResponse> fetchUrl(
+  /// Downloads [url] in the core, with the TLS handshake of Chrome; [cancel] completing stops it.
+  /// A status other than 2xx is a response, not an error.
+  Future<FetchUrlResponse> fetchUrl(
     String url, {
     required String userAgent,
     required Duration timeout,
     Map<String, String> headers = const {},
-  }) => core.fgClient.fetchUrl(
-    FetchUrlRequest(
-      url: url,
-      userAgent: userAgent,
-      timeoutMs: timeout.inMilliseconds,
-      headers: [for (final MapEntry(:key, :value) in headers.entries) HttpHeader(name: key, value: value)],
-    ),
-  );
+    Future<void>? cancel,
+  }) async {
+    final front = _front();
+    // a cancel that comes while waiting for the core ends the wait: the core is not asked at all
+    final client = cancel == null
+        ? await front
+        : await Future.any<CoreClient?>([front, cancel.then<CoreClient?>((_) => null)]);
+    if (client == null) throw const GrpcError.cancelled('cancelled while waiting for the core');
+    final call = client.fetchUrl(
+      FetchUrlRequest(
+        url: url,
+        userAgent: userAgent,
+        timeoutMs: timeout.inMilliseconds,
+        headers: [for (final MapEntry(:key, :value) in headers.entries) HttpHeader(name: key, value: value)],
+      ),
+    );
+    if (cancel != null) unawaited(cancel.then((_) => call.cancel()));
+    return call;
+  }
 
   TaskEither<String, String> generateFullConfigByPath(String path) {
     return TaskEither(() async {
-      final response = await core.fgClient.parse(ParseRequest(configPath: path, debug: false));
-      if (response.responseCode != ResponseCode.OK) return left("${response.responseCode} ${response.message}");
-      return right(response.content);
+      try {
+        final response = await (await _front()).parse(ParseRequest(configPath: path, debug: false));
+        if (response.responseCode != ResponseCode.OK) return left("${response.responseCode} ${response.message}");
+        return right(response.content);
+      } catch (e) {
+        // a core that could not be set up or reached is this task's failure, not a thrown error
+        return left(e.toString());
+      }
     });
   }
 
@@ -168,6 +201,7 @@ class HiddifyCoreService with InfraLogger {
   Future<Either<String, Unit>> _setup() async {
     // the status listener in place stops counting before its channel is replaced
     _statusListener++;
+    _frontUp = false;
     try {
       final directories = ref.read(appDirectoriesProvider).requireValue;
       final debug = kDebugMode || ref.read(ConfigOptions.logLevel).isVerbose;
@@ -177,6 +211,7 @@ class HiddifyCoreService with InfraLogger {
       if (setupResponse.isNotEmpty) {
         return left(setupResponse);
       }
+      _frontUp = true;
 
       await startListeningLogs("fg", core.fgClient);
       if (core.clientChanges != null && !subscriptions.containsKey('managedClients')) {
@@ -207,15 +242,26 @@ class HiddifyCoreService with InfraLogger {
     return TaskEither(() async {
       loggy.debug("changing options");
       // latestOptions = options;
-      try {
-        if (core.managesLifecycle) {
+      if (core.managesLifecycle) {
+        try {
           await core.setOptions(options);
-          return right(unit);
+        } on GrpcError catch (e) {
+          if (e.code != StatusCode.unavailable) rethrow;
+          loggy.debug("background core is not started yet! $e");
         }
-        final res = await core.fgClient.changeHiddifySettings(
+        return right(unit);
+      }
+      // the app's own core checks every profile with these settings: not reaching it is a failure,
+      // not a background core that has not started
+      try {
+        final res = await (await _front()).changeHiddifySettings(
           ChangeHiddifySettingsRequest(hiddifySettingsJson: jsonEncode(options.toJson())),
         );
         if (res.messageType != MessageType.EMPTY) return left("${res.messageType} ${res.message}");
+      } catch (e) {
+        return left(e.toString());
+      }
+      try {
         await core.bgClient.changeHiddifySettings(
           ChangeHiddifySettingsRequest(hiddifySettingsJson: jsonEncode(options.toJson())),
         );
@@ -950,6 +996,7 @@ class HiddifyCoreService with InfraLogger {
       return;
     }
     if (!core.isSingleChannel()) {
+      _frontUp = false;
       await stopListenSingle("fg");
       await stopListenSingle("bg");
       // Only one of the two modes matches how the channel was opened, so the
@@ -970,7 +1017,7 @@ class HiddifyCoreService with InfraLogger {
   TaskEither<String, LANIPResponse> getLANIP() {
     return TaskEither(() async {
       try {
-        final response = await core.fgClient.getLANIP(Empty());
+        final response = await (await _front()).getLANIP(Empty());
         return right(response);
       } catch (e) {
         loggy.error("failed to get LAN IP: $e");
@@ -978,4 +1025,14 @@ class HiddifyCoreService with InfraLogger {
       }
     });
   }
+}
+
+/// The app's own core could not be set up; [message] is the setup's reason.
+class CoreSetupFailure implements Exception {
+  const CoreSetupFailure(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
 }

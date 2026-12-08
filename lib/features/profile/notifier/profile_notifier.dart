@@ -153,14 +153,9 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     if (LinkParser.parse(input) != null) return input;
     final core = ref.read(hiddifyCoreServiceProvider);
     final hwid = ref.read(SubscriptionPreferences.hwid);
-    final EncodifyDecodeResponse first;
-    try {
-      first = await core.encodifyDecode(input, [hwid]);
-    } catch (e) {
-      loggy.warning("could not check for an encodify text", e);
-      return input;
-    }
-    var response = first;
+    // the core answers not-encoded for any other text; failing to reach it is the add's failure,
+    // or a locked text went on undecoded and failed later for another reason
+    var response = await core.encodifyDecode(input, [hwid]);
     String? error;
     while (response.status == EncodifyStatus.ENCODIFY_NEED_PASSWORD) {
       final t = ref.read(translationsProvider).requireValue;

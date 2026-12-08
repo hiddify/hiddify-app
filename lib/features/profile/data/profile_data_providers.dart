@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:hiddify/core/db/provider/db_providers.dart';
 import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/http_client/http_client_provider.dart';
@@ -43,16 +41,13 @@ ProfileParser profileParser(Ref ref) {
   final core = ref.watch(hiddifyCoreServiceProvider);
   return ProfileParser(
     httpClient: ref.watch(httpClientProvider),
-    coreFetch: (url, identity, {required cancel}) {
-      final call = core.fetchUrl(
-        url,
-        userAgent: identity.userAgent,
-        headers: identity.headersFor(url),
-        timeout: const Duration(seconds: 30),
-      );
-      unawaited(cancel.then((_) => call.cancel()));
-      return call;
-    },
+    coreFetch: (url, identity, {required cancel}) => core.fetchUrl(
+      url,
+      userAgent: identity.userAgent,
+      headers: identity.headersFor(url),
+      timeout: const Duration(seconds: 30),
+      cancel: cancel,
+    ),
     identity: () async => ref.read(subscriptionIdentityProvider),
   );
 }

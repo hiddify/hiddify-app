@@ -118,6 +118,10 @@ class CoreInterface {
     return "";
   }
 
+  /// Whether the app's own core has gone since its setup and only another [setup] brings it back
+  /// (desktop: its process crashed and was not started again).
+  bool get frontNeedsSetup => false;
+
   Future<CoreStatus> setupBackground(String path, String name) async {
     return const CoreStarted();
   }
