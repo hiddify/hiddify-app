@@ -157,6 +157,11 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
     }
   }
 
+  // the home title draws the logo in the app's first frame, so it must be decoded by then (#2800); if this
+  // fails or is slow (on the web the asset is a network request) the logo only appears a moment later, as
+  // before, so it never stops the app and holds it for a second at most
+  await _safeInit("logo", NativeSplash.precacheLogo, timeout: 1000);
+
   Logger.bootstrap.info("bootstrap took [${stopWatch.elapsedMilliseconds}ms]");
   stopWatch.stop();
 
