@@ -927,7 +927,7 @@
             "added": "Added",
             "anyFolder": "Any folder",
             "noMatch": "No apps match “$query”",
-            "noMatchHint": "It isn’t installed here or in Hiddify’s app list",
+            "noMatchHint": "It isn’t installed here or in Hiddify’s app list. You can add it yourself.",
             "scanFailed": "Couldn’t read the apps on this computer",
             "tryAgain": "Try again",
             "tagNames(map)": {
@@ -961,7 +961,26 @@
               "telecom": "Telecom",
               "travel": "Travel",
               "government": "Government"
-            }
+            },
+            "newApp": "New app",
+            "addTo": "Add to $name",
+            "browse": "Browse for a program",
+            "browseHint": "Its folder’s programs come in too",
+            "browseOneHint": "A program on this computer",
+            "typeName": "Type a name",
+            "typeNameHint": "A program’s file name, like game.exe",
+            "programFileName": "Program file name",
+            "notAProgram": "That file isn’t a program",
+            "addProgram": "Add a program",
+            "addProgramHint": "Browse for it, or type its name",
+            "addApp": "Add app",
+            "addTag": "Add tag",
+            "deleteQuestion": "Delete this app?",
+            "fromList": "From Hiddify’s app list",
+            "installedHere": "Installed here",
+            "madeByYou": "Made by you",
+            "programsIn": "Programs in $folder",
+            "namedAfter": "Named after $program"
           }
         },
         "region": "Region",

@@ -4,7 +4,11 @@ import 'package:hiddify/core/router/bottom_sheets/widgets/quick_settings_modal.d
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/features/app_based_routing/model/app_package_info.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_draft.dart';
+import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_share_modal.dart';
+import 'package:hiddify/features/app_based_routing/overview/desktop_app_sheet.dart';
 import 'package:hiddify/features/connection/widget/connection_health_sheet.dart';
 import 'package:hiddify/features/log/overview/logs_modals.dart';
 import 'package:hiddify/features/profile/add/add_profile_modal.dart';
@@ -90,5 +94,23 @@ class BottomSheetsNotifier extends _$BottomSheetsNotifier {
   }) async => await _show(
     isScrollControlled: true,
     child: AppListShareModal(added: added, removed: removed, apps: apps),
+  );
+
+  /// Desktop App-based routing: where a program comes from, Browse or Type a name.
+  Future<DesktopProgramSource?> showDesktopProgramSource({required String title, required bool wholeApp}) =>
+      _show<DesktopProgramSource>(
+        isScrollControlled: false,
+        child: DesktopProgramSourceSheet(title: title, wholeApp: wholeApp),
+      );
+
+  /// Desktop App-based routing: one app's sheet, to edit it or to add a new one.
+  Future<void> showDesktopApp({
+    required AppProxyMode mode,
+    required DesktopAppDraft draft,
+    DesktopAppEntry? app,
+    String? note,
+  }) => _show<void>(
+    isScrollControlled: true,
+    child: DesktopAppSheet(mode: mode, initial: draft, app: app, note: note),
   );
 }

@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -8,6 +7,7 @@ import 'package:hiddify/features/app_based_routing/data/desktop_app_data_provide
 import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_program.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// An app's icon: Hiddify's list's, the installed program's, or its first letter on a colored circle. Not installed:
 /// a download badge on its top-end corner; running now: a green dot in the same spot.
@@ -56,7 +56,11 @@ class DesktopAppAvatar extends HookConsumerWidget {
     final face = image != null
         ? SizedBox.square(
             dimension: size,
-            child: Padding(padding: EdgeInsets.all(size / 10), child: image),
+            // rounded like a launcher icon: square store icons get soft corners, round ones stay as they are
+            child: Padding(
+              padding: EdgeInsets.all(size / 10),
+              child: ClipRRect(borderRadius: BorderRadius.circular(size * .2), child: image),
+            ),
           )
         : SizedBox.square(
             dimension: size,
@@ -154,7 +158,7 @@ class DesktopProgramWhere extends ConsumerWidget {
   }
 }
 
-/// A row of the desktop list. The box picks the app whole; an app with more than one program opens from its count
+/// A row of the desktop list. The row opens the app's sheet; the box picks the app whole; an app with more than one program opens from its count
 /// line, listing each program with its own box.
 class DesktopAppTile extends ConsumerWidget {
   const DesktopAppTile({
@@ -162,6 +166,7 @@ class DesktopAppTile extends ConsumerWidget {
     required this.app,
     required this.open,
     required this.onOpen,
+    required this.onTap,
     required this.onPick,
     required this.onPickProgram,
   });
@@ -169,6 +174,9 @@ class DesktopAppTile extends ConsumerWidget {
   final DesktopAppEntry app;
   final bool open;
   final VoidCallback onOpen;
+
+  /// Opens the app's sheet.
+  final VoidCallback onTap;
   final VoidCallback onPick;
   final void Function(DesktopAppProgramEntry program) onPickProgram;
 
@@ -187,6 +195,7 @@ class DesktopAppTile extends ConsumerWidget {
     final idText = Text(id, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis);
     final tile = ListTile(
       contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+      onTap: onTap,
       leading: DesktopAppAvatar(app),
       title: Row(
         children: [

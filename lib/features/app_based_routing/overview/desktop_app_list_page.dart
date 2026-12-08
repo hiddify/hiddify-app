@@ -1,12 +1,15 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
+import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
 import 'package:hiddify/features/app_based_routing/data/desktop_app_data_providers.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_draft.dart';
 import 'package:hiddify/features/app_based_routing/overview/desktop_app_list_notifier.dart';
+import 'package:hiddify/features/app_based_routing/overview/desktop_app_sheet.dart';
 import 'package:hiddify/features/app_based_routing/overview/desktop_app_tile.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// App-based routing's list on Windows, macOS and Linux: Hiddify's list, the installed apps it lacks and the user's
 /// own apps, picked whole or program by program.
@@ -73,6 +76,11 @@ class DesktopAppListPage extends HookConsumerWidget {
           icon: Icons.search_off_rounded,
           title: desktop.noMatch(query: query.value.trim()),
           text: desktop.noMatchHint,
+          action: FilledButton.tonalIcon(
+            onPressed: () => startNewDesktopApp(ref, mode),
+            icon: const Icon(Icons.add_rounded),
+            label: Text(desktop.newApp),
+          ),
         );
       }
       return ListView.builder(
@@ -87,6 +95,9 @@ class DesktopAppListPage extends HookConsumerWidget {
             onOpen: () => opened.value = opened.value.contains(app.id)
                 ? ({...opened.value}..remove(app.id))
                 : {...opened.value, app.id},
+            onTap: () => ref
+                .read(bottomSheetsNotifierProvider.notifier)
+                .showDesktopApp(mode: mode, draft: DesktopAppDraft.of(app), app: app),
             onPick: () => notifier.togglePick(app),
             onPickProgram: (p) => notifier.toggleProgram(app, p),
           );
@@ -130,6 +141,12 @@ class DesktopAppListPage extends HookConsumerWidget {
               ],
               bottom: tagBar,
             ),
+      floatingActionButton: FloatingActionButton.extended(
+        elevation: 0,
+        onPressed: () => startNewDesktopApp(ref, mode),
+        icon: const Icon(Icons.add_rounded),
+        label: Text(desktop.newApp),
+      ),
       body: body(),
     );
   }

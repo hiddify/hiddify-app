@@ -1,8 +1,11 @@
+import 'package:hiddify/core/db/db.dart';
 import 'package:hiddify/features/app_based_routing/data/desktop_app_data_providers.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_draft.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:uuid/uuid.dart';
 
 part 'desktop_app_list_notifier.g.dart';
 
@@ -71,4 +74,39 @@ class DesktopAppList extends _$DesktopAppList {
     );
     if (!app.picked) await source.setPicked(mode, [app.id], picked: true);
   }
+
+  /// Saves the app's sheet. A new app is the user's own and comes in picked.
+  Future<void> save(DesktopAppDraft draft) async {
+    final source = ref.read(desktopAppDataSourceProvider);
+    final programs = draft.programs;
+    final removed = [
+      for (final p in programs)
+        if (!p.ticked) p.program.value,
+    ];
+    if (draft.origin == DesktopAppOrigin.custom) {
+      final id = draft.id ?? const Uuid().v4();
+      await source.saveCustomApp(
+        CustomAppEntry(
+          id: id,
+          name: draft.name,
+          platform: currentDesktopPlatform!,
+          programs: draft.added,
+          tags: draft.tags,
+          createdAt: DateTime.now(),
+        ),
+      );
+      await source.saveEdit(id, removed: removed);
+      if (draft.isNew) await source.setPicked(mode, [id], picked: true);
+      return;
+    }
+    await source.saveEdit(
+      draft.id!,
+      added: draft.added,
+      removed: removed,
+      tags: draft.origin == DesktopAppOrigin.installed && draft.tags.isNotEmpty ? draft.tags : null,
+    );
+  }
+
+  /// Deletes one of the user's own apps, with its picks and edits.
+  Future<void> delete(String id) => ref.read(desktopAppDataSourceProvider).deleteCustomApp(id);
 }

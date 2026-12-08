@@ -1,0 +1,108 @@
+import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_program.dart';
+
+/// An app being edited in its sheet, or made with New app. Nothing is stored until Save.
+class DesktopAppDraft {
+  const DesktopAppDraft({
+    this.id,
+    required this.name,
+    required this.origin,
+    this.own = const [],
+    this.added = const [],
+    this.removed = const {},
+    this.tags = const [],
+  });
+
+  /// The app as the list shows it; the user's edit is split back into what they added and unticked.
+  factory DesktopAppDraft.of(DesktopAppEntry app) => DesktopAppDraft(
+    id: app.id,
+    name: app.name,
+    origin: app.origin,
+    own: app.origin == DesktopAppOrigin.custom
+        ? const []
+        : [
+            for (final p in app.programs)
+              if (!p.added) p.program,
+          ],
+    added: [
+      for (final p in app.programs)
+        if (p.added || app.origin == DesktopAppOrigin.custom) p.program,
+    ],
+    removed: {
+      for (final p in app.programs)
+        if (!p.ticked) p.program.value,
+    },
+    tags: app.tags,
+  );
+
+  /// A new app of the user's, from the programs Browse or Type a name found.
+  factory DesktopAppDraft.custom(String name, List<DesktopAppProgram> programs) =>
+      DesktopAppDraft(name: name, origin: DesktopAppOrigin.custom, added: programs);
+
+  /// Null for a new app.
+  final String? id;
+  final String name;
+  final DesktopAppOrigin origin;
+
+  /// The programs Hiddify's list or the scan gives the app; none for the user's own apps.
+  final List<DesktopAppProgram> own;
+
+  /// The programs the user added: all of a custom app's.
+  final List<DesktopAppProgram> added;
+
+  /// Values of the programs the user unticked.
+  final Set<String> removed;
+  final List<String> tags;
+
+  bool get isNew => id == null;
+
+  /// Tags are the user's own on their apps and on installed apps the list lacks; the list's apps carry the list's.
+  bool get tagsEditable => origin != DesktopAppOrigin.list;
+
+  /// Only the user's own apps can be deleted; the others can be reset to how the list or the scan has them.
+  bool get canReset => origin != DesktopAppOrigin.custom && (added.isNotEmpty || removed.isNotEmpty);
+
+  /// Every program, each ticked unless unticked.
+  List<DesktopAppProgramEntry> get programs => [
+    for (final p in own) DesktopAppProgramEntry(p, ticked: !removed.contains(p.value)),
+    for (final p in added)
+      DesktopAppProgramEntry(p, added: origin != DesktopAppOrigin.custom, ticked: !removed.contains(p.value)),
+  ];
+
+  /// Something to save: at least one ticked program.
+  bool get canSave => programs.any((p) => p.ticked);
+
+  /// Whether the user may delete [program] from the app: only one they added.
+  bool canDelete(DesktopAppProgram program) => added.contains(program);
+
+  DesktopAppDraft copyWith({List<DesktopAppProgram>? added, Set<String>? removed, List<String>? tags}) =>
+      DesktopAppDraft(
+        id: id,
+        name: name,
+        origin: origin,
+        own: own,
+        added: added ?? this.added,
+        removed: removed ?? this.removed,
+        tags: tags ?? this.tags,
+      );
+
+  DesktopAppDraft toggle(String value) =>
+      copyWith(removed: removed.contains(value) ? ({...removed}..remove(value)) : {...removed, value});
+
+  /// Adds [programs] ticked; one the app already has is ticked again instead of added twice.
+  DesktopAppDraft add(Iterable<DesktopAppProgram> programs) {
+    final known = {...own, ...added};
+    return copyWith(
+      added: [...added, ...programs.where((p) => !known.contains(p)).toSet()],
+      removed: {...removed}..removeAll(programs.map((p) => p.value)),
+    );
+  }
+
+  DesktopAppDraft delete(DesktopAppProgram program) =>
+      copyWith(added: [...added]..remove(program), removed: {...removed}..remove(program.value));
+
+  DesktopAppDraft reset() => copyWith(added: const [], removed: const {});
+
+  DesktopAppDraft toggleTag(String tag) =>
+      copyWith(tags: tags.contains(tag) ? ([...tags]..remove(tag)) : [...tags, tag]);
+}
