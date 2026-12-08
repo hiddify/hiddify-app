@@ -116,6 +116,7 @@
       "unknownIp": "Unknown IP",
       "checkingIp": "Checking IP…",
       "switchFailed": "Couldn’t switch to this proxy. Try again.",
+      "testFailed": "Couldn’t test the proxies. Try again.",
       "notResponding": "Not responding",
       "noneResponding": "No proxy is responding",
       "deepSearch": {

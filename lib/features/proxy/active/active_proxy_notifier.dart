@@ -152,9 +152,13 @@ class ActiveProxyNotifier extends _$ActiveProxyNotifier with AppLogger {
     _urlTestThrottler(() async {
       if (state case AsyncData()) {
         await ref.read(hapticServiceProvider.notifier).lightImpact();
+        // The throttler runs this without awaiting it: a rethrown failure reached only the zone,
+        // which logged it as an uncaught error, and the tap seemed ignored (#2838).
         await ref.read(proxyRepositoryProvider).urlTest(groupTag).getOrElse((err) {
           loggy.warning("error testing group", err);
-          throw err;
+          final t = ref.read(translationsProvider).requireValue;
+          ref.read(inAppNotificationControllerProvider).showErrorToast(t.pages.proxies.testFailed);
+          return unit;
         }).run();
       }
     });

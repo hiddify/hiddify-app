@@ -508,11 +508,9 @@ class KeepTopFooter extends HookConsumerWidget {
       ];
       if (tags.isEmpty) return;
       retest.value = {for (final tag in tags) tag: times[tag]!};
-      try {
-        await ref.read(proxiesOverviewNotifierProvider.notifier).urlTestProxies(tags);
-      } catch (_) {
-        if (context.mounted) retest.value = const {};
-      }
+      // a test the core did not take has no result to wait for; the notifier told the user why
+      final started = await ref.read(proxiesOverviewNotifierProvider.notifier).urlTestProxies(tags);
+      if (!started && context.mounted) retest.value = const {};
     }
 
     final kinds = kindsOf(all);

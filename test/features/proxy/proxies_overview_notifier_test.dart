@@ -33,16 +33,18 @@ class _Repository implements ProxyRepository {
   TaskEither<ProxyFailure, Unit> selectProxy(String groupTag, String outboundTag) =>
       selectFails ? TaskEither.left(const ProxyFailure.unexpected()) : TaskEither.right(unit);
 
+  bool testFails = false;
+
   @override
   TaskEither<ProxyFailure, Unit> urlTestProxies(List<String> tags) {
     tested.addAll(tags);
-    return TaskEither.right(unit);
+    return testFails ? TaskEither.left(const ProxyFailure.unexpected()) : TaskEither.right(unit);
   }
 
   @override
   TaskEither<ProxyFailure, Unit> urlTest(String groupTag) {
     tested.add(groupTag);
-    return TaskEither.right(unit);
+    return testFails ? TaskEither.left(const ProxyFailure.unexpected()) : TaskEither.right(unit);
   }
 
   final uploaded = <(String, int)>[];
@@ -134,6 +136,18 @@ void main() {
     await notifier().changeProxy('select', 'b');
     expect(notifications.errors, [container.read(translationsProvider).requireValue.pages.proxies.switchFailed]);
     expect(container.read(proxiesOverviewNotifierProvider).requireValue!.selected, 'a');
+  });
+
+  // #2838: the failure was rethrown from a tap nothing awaits and ended as an uncaught error
+  testWidgets('a failed ping test tells the user instead of throwing', (tester) async {
+    await open(tester);
+    await stream(tester, [proxy('a', 300), proxy('b', 100)]);
+    repository.testFails = true;
+    await notifier().urlTest('select');
+    // the keep top card and the picker stop waiting for results on this
+    expect(await notifier().urlTestProxies(['a', 'b']), isFalse);
+    final failed = container.read(translationsProvider).requireValue.pages.proxies.testFailed;
+    expect(notifications.errors, [failed, failed]);
   });
 
   testWidgets('the picked proxy stays in its row while the rest re-sorts', (tester) async {

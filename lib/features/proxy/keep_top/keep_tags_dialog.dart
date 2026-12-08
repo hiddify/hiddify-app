@@ -341,11 +341,17 @@ class KeepTagsDialog extends HookConsumerWidget {
     // which the core loads a few at a time for it
     Future<void> pingTags(List<String> targets) async {
       if (targets.isEmpty) return;
-      pinging.value = {for (final tag in targets) tag: live[tag]!.urlTestTime.seconds.toInt()};
+      final asked = {for (final tag in targets) tag: live[tag]!.urlTestTime.seconds.toInt()};
+      pinging.value = asked;
       // one that never answers, or was not tested, stops saying so
       pingTimeout.value?.cancel();
       pingTimeout.value = Timer(const Duration(seconds: 30), () => pinging.value = const {});
-      await ref.read(proxiesOverviewNotifierProvider.notifier).urlTestProxies(targets);
+      final started = await ref.read(proxiesOverviewNotifierProvider.notifier).urlTestProxies(targets);
+      // a test the core did not take has no result to wait for; a later ping keeps its own rows
+      if (!started && context.mounted && identical(pinging.value, asked)) {
+        pingTimeout.value?.cancel();
+        pinging.value = const {};
+      }
     }
 
     Future<void> ping() => pingTags(shownLive);

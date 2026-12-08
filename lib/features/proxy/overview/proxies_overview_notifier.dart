@@ -356,29 +356,45 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
   }
 
   /// Tests the proxies [tags], a few at a time: also the ones keep top left at rest, each loaded
-  /// for its test and left at rest after it.
-  Future<void> urlTestProxies(List<String> tags) async {
-    if (tags.isEmpty) return;
+  /// for its test and left at rest after it. Whether the core took the test: false when there was
+  /// nothing to test, the list is not loaded, or it failed, which the user is told here.
+  Future<bool> urlTestProxies(List<String> tags) async {
+    if (tags.isEmpty) return false;
     loggy.debug("testing ${tags.length} proxies");
     if (state case AsyncData()) {
+      final tellFailed = _testFailedToast();
       await ref.read(hapticServiceProvider.notifier).lightImpact();
-      await ref.read(proxyRepositoryProvider).urlTestProxies(tags).getOrElse((err) {
-        loggy.error("error testing proxies", err);
-        throw err;
+      return ref.read(proxyRepositoryProvider).urlTestProxies(tags).map((_) => true).getOrElse((err) {
+        loggy.warning("error testing proxies", err);
+        tellFailed();
+        return false;
       }).run();
     }
+    return false;
   }
 
   /// Tests [groupTag]'s proxies, or only the one proxy when given a proxy's tag (a tap on its ping).
   Future<void> urlTest(String groupTag) async {
     loggy.debug("testing group: [$groupTag]");
     if (state case AsyncData()) {
+      final tellFailed = _testFailedToast();
       await ref.read(hapticServiceProvider.notifier).lightImpact();
       await ref.read(proxyRepositoryProvider).urlTest(groupTag).getOrElse((err) {
-        loggy.error("error testing group", err);
-        throw err;
+        loggy.warning("error testing group", err);
+        tellFailed();
+        return unit;
       }).run();
     }
+  }
+
+  // The tests run from taps that nothing awaits: a rethrown failure reached only the zone, which
+  // logged it as an uncaught error, and the tap seemed ignored (#2838). Made before the test: by
+  // the time the core answers the page may be left and this notifier disposed, and a disposed ref
+  // throws when read.
+  void Function() _testFailedToast() {
+    final t = ref.read(translationsProvider).requireValue;
+    final notifications = ref.read(inAppNotificationControllerProvider);
+    return () => notifications.showErrorToast(t.pages.proxies.testFailed);
   }
 }
 

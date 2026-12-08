@@ -45,7 +45,10 @@ class _Proxies extends ProxiesOverviewNotifier {
   Stream<OutboundGroup?> build() => Stream.value(OutboundGroup(tag: 'select'));
 
   @override
-  Future<void> urlTestProxies(List<String> tags) async => tested.add(tags);
+  Future<bool> urlTestProxies(List<String> tags) async {
+    tested.add(tags);
+    return true;
+  }
 }
 
 void main() {

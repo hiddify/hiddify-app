@@ -116,6 +116,7 @@
       "unknownIp": "IP ناشناخته",
       "checkingIp": "در حال بررسی IP…",
       "switchFailed": "تغییر به این پروکسی ممکن نشد. دوباره تلاش کنید.",
+      "testFailed": "تست پروکسی‌ها ممکن نشد. دوباره تلاش کنید.",
       "notResponding": "پاسخ نمی‌دهد",
       "noneResponding": "هیچ پروکسی‌ای پاسخ نمی‌دهد",
       "deepSearch": {
