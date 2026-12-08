@@ -6,7 +6,7 @@ import 'package:path/path.dart' as p;
 /// run can offer them in a report: the in-memory log of the run that crashed is gone by then.
 ///
 /// The Android side writes its crashes here too (AppCrashRecorder.kt), with the same names:
-/// `<UTC time to the millisecond>-<kind>.txt`, kind `dart`, `android`, `native` or `anr`.
+/// `<UTC time to the millisecond>-<kind>.txt`, kind `dart`, `android`, `native`, `anr` or `exit`.
 const appCrashDirectory = 'app_crashes';
 
 /// The newest files kept; older ones are deleted as new ones come.

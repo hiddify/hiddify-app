@@ -9,8 +9,13 @@ import 'package:path/path.dart' as p;
 typedef CrashExcerpt = ({String headline, String text});
 
 /// The kinds of app crash that ended the process (app_crash_store_io.dart, AppCrashRecorder.kt);
-/// a `dart` one is an error the app went on after, so it is sent along but offers no report.
+/// a `dart` one is an error the app went on after, and an `exit` one how Android says a run ended
+/// otherwise (memory, a signal, the user), so they are sent along but offer no report.
 const fatalAppCrashKinds = {'android', 'native', 'anr'};
+
+/// How long after a run's last heartbeat its process may have ended: the core writes one every
+/// 10 s (hcore heartbeat.go heartbeatEvery), and a sleeping device delays it a little.
+const _exitAfterHeartbeat = Duration(minutes: 2);
 
 /// Of a GitHub link's 8 KB, what is left for the crash once the rest is in.
 const _maxText = 3000;
@@ -50,11 +55,13 @@ CrashExcerpt? readCrashExcerpt(Directory workingDir, CrashReport report) {
         );
       case 'unclean_exits':
         // the core's heartbeat of a run that ended while it ran, with no stop (hcore heartbeat.go)
+        final exit = _exitOf(workingDir, report);
         return (
           headline: 'The VPN service ended without stopping',
-          text:
-              'The system ended the VPN service, or it crashed, while it ran (unclean_exits/${report.name}). '
-              'The report holds its last memory use.',
+          text: exit != null
+              ? '${exit.headline}\n(unclean_exits/${report.name}, $appCrashDirectory/${p.basename(exit.file.path)})'
+              : 'The system ended the VPN service, or it crashed, while it ran (unclean_exits/${report.name}). '
+                    'The report holds its last memory use.',
         );
       case 'crash_reports':
         content = File(p.join(workingDir.path, 'crash_reports', report.name, 'go.log')).readAsStringSync();
@@ -67,6 +74,27 @@ CrashExcerpt? readCrashExcerpt(Directory workingDir, CrashReport report) {
   } catch (_) {
     return null;
   }
+}
+
+/// What Android recorded about how the run of an unclean_exits [report] ended (AppCrashRecorder.kt):
+/// the first app crash file written at its last heartbeat or soon after. Null on Android 10 and
+/// older, other systems, or when nothing was recorded.
+({File file, String headline})? _exitOf(Directory workingDir, CrashReport report) {
+  final seen = DateTime.tryParse(report.crashedAt);
+  if (seen == null) return null;
+  try {
+    for (final file in appCrashFiles(workingDir)) {
+      if (_kind(file) == 'dart') continue;
+      final time = DateTime.tryParse(_time(file));
+      // the file name has whole seconds, the heartbeat too
+      if (time == null || time.isBefore(seen) || time.isAfter(seen.add(_exitAfterHeartbeat))) continue;
+      final headline = _excerpt(file.readAsStringSync(), 0)?.headline;
+      if (headline != null) return (file: file, headline: headline);
+    }
+  } catch (_) {
+    // an app crash file that cannot be read: the unclean exit still says what the core knows
+  }
+  return null;
 }
 
 CrashExcerpt? _excerpt(String content, int start) {

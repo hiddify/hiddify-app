@@ -25,11 +25,17 @@ import java.util.TimeZone
  * - `native` and `anr`: what Android recorded about how earlier runs ended (Android 11 and
  *   later): a native crash, the Flutter engine's among them, with its signal and backtrace from
  *   Android 12 on, or the app not responding.
+ * - `exit`: any other way Android says an earlier run ended while it was in the foreground or ran
+ *   the VPN's foreground service: killed for memory, by a signal, by the user or a battery
+ *   manager, for its resource use. It is no crash of the app (crash_excerpt.dart does not offer it
+ *   on its own), but it is the only record of why a VPN that never stopped is gone: the core's
+ *   unclean_exits report of that run shows it.
  */
 object AppCrashRecorder {
     private const val TAG = "AppCrashRecorder"
     private const val DIRECTORY = "app_crashes"
     private const val KEEP = 10
+    private const val KEEP_EXITS = 3
     private const val MAX_TRACE = 256 * 1024
     private const val SEEN_PREFERENCES = "app_crash_recorder"
     private const val SEEN_KEY = "last_exit_timestamp"
@@ -66,7 +72,7 @@ object AppCrashRecorder {
         }
     }
 
-    /** Native crashes and ANRs of earlier runs, each once: the newest one written is remembered. */
+    /** How earlier runs ended, each once: the newest one read is remembered. */
     private fun recordExitReasons(context: Context, directory: File) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         val activityManager = context.getSystemService<ActivityManager>() ?: return
@@ -79,7 +85,12 @@ object AppCrashRecorder {
             val kind = when (exit.reason) {
                 ApplicationExitInfo.REASON_CRASH_NATIVE -> "native"
                 ApplicationExitInfo.REASON_ANR -> "anr"
-                else -> continue
+                // written by the uncaught exception handler above, with its stack
+                ApplicationExitInfo.REASON_CRASH -> continue
+                // a cached app's process ending in the background is how Android works and would
+                // push the real crashes out of the newest kept; with the VPN running the process
+                // runs a foreground service
+                else -> if (exit.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_PERCEPTIBLE) "exit" else continue
             }
             write(directory, kind, exit.timestamp, describe(exit, kind))
         }
@@ -89,11 +100,13 @@ object AppCrashRecorder {
     private fun describe(exit: ApplicationExitInfo, kind: String): String {
         val headline = when (kind) {
             "native" -> "Native crash in ${exit.processName}: ${exit.description ?: "no description"}"
-            else -> "App not responding (ANR) in ${exit.processName}: ${exit.description ?: "no description"}"
+            "anr" -> "App not responding (ANR) in ${exit.processName}: ${exit.description ?: "no description"}"
+            else -> "${exitReason(exit)} (${exit.processName}${exit.description?.let { ": $it" } ?: ""})"
         }
         val text = StringBuilder()
             .append(headline).append("\n\n")
             .append("time: ").append(iso(exit.timestamp)).append('\n')
+            .append("reason: ").append(exit.reason).append('\n')
             .append("status: ").append(exit.status).append('\n')
             .append("importance: ").append(exit.importance).append('\n')
             .append("pss: ").append(exit.pss).append(" KB, rss: ").append(exit.rss).append(" KB\n")
@@ -116,6 +129,25 @@ object AppCrashRecorder {
         return text.toString()
     }
 
+    /** What Android says ended the process, in words a user can act on. */
+    private fun exitReason(exit: ApplicationExitInfo): String = when (exit.reason) {
+        ApplicationExitInfo.REASON_LOW_MEMORY -> "Android ended the app because the device was low on memory"
+        ApplicationExitInfo.REASON_SIGNALED -> "The app was killed by signal ${exit.status}, by the system or a battery or memory manager"
+        // every force stop of the package has this reason, a battery manager's as much as the user's
+        ApplicationExitInfo.REASON_USER_REQUESTED -> "The app was force stopped or cleared from recent apps, by the user or a system or battery manager"
+        ApplicationExitInfo.REASON_USER_STOPPED -> "The app was stopped because its user profile was stopped"
+        ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "Android ended the app for using too much battery or CPU"
+        ApplicationExitInfo.REASON_PERMISSION_CHANGE -> "Android ended the app because a permission was changed"
+        ApplicationExitInfo.REASON_DEPENDENCY_DIED -> "Android ended the app because a process it depended on died"
+        ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "The app failed to start"
+        ApplicationExitInfo.REASON_EXIT_SELF -> "The app ended itself with exit status ${exit.status}"
+        ApplicationExitInfo.REASON_FREEZER -> "Android ended the app while it was frozen"
+        ApplicationExitInfo.REASON_PACKAGE_STATE_CHANGE -> "Android ended the app because it was disabled or its state changed"
+        ApplicationExitInfo.REASON_PACKAGE_UPDATED -> "Android ended the app to update it"
+        // the description follows in the headline (describe)
+        else -> "Android ended the app (reason ${exit.reason})"
+    }
+
     private fun directory(context: Context): File? {
         // the working directory the Dart side uses on Android: getExternalStorageDirectory()
         val working = context.getExternalFilesDir(null) ?: return null
@@ -131,7 +163,12 @@ object AppCrashRecorder {
         var file = File(directory, "${format.format(Date(at))}-$kind.txt")
         while (file.exists()) file = File(directory, "${format.format(Date(++at))}-$kind.txt")
         file.writeText(text)
-        directory.listFiles()?.sortedBy { it.name }?.dropLast(KEEP)?.forEach { it.delete() }
+        val files = directory.listFiles()?.sortedBy { it.name } ?: return
+        // an exit is no crash and can come at every start, and nothing drops it for its age: only
+        // the newest few are kept, so they push no crash out of the files kept here, nor out of
+        // the newest ones a report carries
+        val oldExits = files.filter { it.name.endsWith("-exit.txt") }.dropLast(KEEP_EXITS)
+        (oldExits + (files - oldExits.toSet()).dropLast(KEEP)).forEach { it.delete() }
     }
 
     private fun iso(time: Long): String =

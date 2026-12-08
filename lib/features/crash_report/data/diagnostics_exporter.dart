@@ -75,7 +75,7 @@ class DiagnosticsExporter {
     }
 
     // the app's own crashes, newest first: a Dart error with its stack, and on Android a Java or
-    // Kotlin crash, a native one or an ANR (crash_excerpt.dart)
+    // Kotlin crash, a native one, an ANR or how Android says a run ended otherwise (crash_excerpt.dart)
     final crashes = appCrashFiles(_ref.read(appDirectoriesProvider).requireValue.workingDir).reversed;
     for (final crash in crashes.take(_maxAppCrashes)) {
       try {

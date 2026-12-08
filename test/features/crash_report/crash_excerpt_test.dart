@@ -70,6 +70,33 @@ void main() {
     expect(appCrashFiles(working), hasLength(3));
   });
 
+  test('an unclean exit says how Android ended that run, and the exit is no report of its own', () {
+    final directory = Directory(p.join(working.path, appCrashDirectory))..createSync();
+    // an earlier run's exit, and the one of the run that ended without a stop
+    File(
+      p.join(directory.path, '2026-12-06T08-00-00-000-exit.txt'),
+    ).writeAsStringSync('The app was stopped by the user (force stop, or cleared from recent apps) (x)\n');
+    File(p.join(directory.path, '2026-12-06T09-32-51-123-exit.txt')).writeAsStringSync(
+      'Android ended the app because the device was low on memory (app.hiddify.com)\n\n'
+      'time: 2026-12-06T09:32:51Z\nreason: 3\n',
+    );
+    final report = CrashReport(
+      name: '2026-12-06T09-32-47',
+      source: 'unclean_exits',
+      isCrash: true,
+      crashedAt: '2026-12-06T09:32:47Z',
+    );
+
+    final excerpt = readCrashExcerpt(working, report)!;
+    expect(excerpt.headline, 'The VPN service ended without stopping');
+    expect(excerpt.text, startsWith('Android ended the app because the device was low on memory'));
+    expect(appCrashReports(working), isEmpty);
+
+    // nothing recorded at that time (Android 10, another system): the general words
+    final other = CrashReport(name: '2026-12-07T10-00-00', source: 'unclean_exits', crashedAt: '2026-12-07T10:00:00Z');
+    expect(readCrashExcerpt(working, other)!.text, startsWith('The system ended the VPN service, or it crashed'));
+  });
+
   test('records each error once and keeps the newest ten', () {
     openAppCrashStore(working.path);
     recordAppCrash('dart', 'same error');
