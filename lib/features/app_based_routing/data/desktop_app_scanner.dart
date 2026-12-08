@@ -78,6 +78,9 @@ abstract interface class DesktopAppScanner {
   /// The app's icon as PNG, [size] pixels square; null when it has none. Load it lazily, per visible row.
   Future<Uint8List?> icon(String iconSource, {int size = 48});
 
+  /// Every icon of [iconSources] at once, by source; much faster than one [icon] call each (one isolate).
+  Future<Map<String, Uint8List>> icons(Iterable<String> iconSources, {int size = 48});
+
   /// The app of a file the user picked (Windows: an exe or a shortcut; macOS: an app bundle or a program;
   /// Linux: a program or an AppImage), grouped the way [scan] groups it; null when the file isn't a program.
   Future<DesktopApp?> fromFile(String path);
@@ -100,6 +103,12 @@ class WindowsAppScanner implements DesktopAppScanner {
 
   @override
   Future<Uint8List?> icon(String iconSource, {int size = 48}) => Isolate.run(() => _iconPng(iconSource, size));
+
+  @override
+  Future<Map<String, Uint8List>> icons(Iterable<String> iconSources, {int size = 48}) {
+    final sources = iconSources.toSet().toList();
+    return Isolate.run(() => {for (final s in sources) s: ?_iconPng(s, size)});
+  }
 
   @override
   Future<DesktopApp?> fromFile(String path) => Isolate.run(() => _fromFileWindows(path));

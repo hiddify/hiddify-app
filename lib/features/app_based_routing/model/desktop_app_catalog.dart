@@ -170,12 +170,19 @@ class DesktopAppCatalog {
     };
   }();
 
-  /// Installed apps Hiddify's list lacks.
+  /// Installed apps Hiddify's list lacks. Programs inside the folder of an app the list covers are that app's helpers
+  /// (Claude's chrome-native-host.exe), not an app of their own.
   late final List<DesktopApp> _notInList = () {
     final covered = {for (final apps in _covers.values) ...apps};
+    final sep = platform == DesktopPlatform.windows ? r'\' : '/';
+    final roots = [
+      for (final a in covered)
+        for (final r in a.roots) '${_norm(r)}$sep',
+    ];
+    bool helper(DesktopApp a) => a.exePaths.isNotEmpty && a.exePaths.every((e) => roots.any(_norm(e).startsWith));
     return [
       for (final a in installed)
-        if (!covered.contains(a)) a,
+        if (!covered.contains(a) && !helper(a)) a,
     ];
   }();
 

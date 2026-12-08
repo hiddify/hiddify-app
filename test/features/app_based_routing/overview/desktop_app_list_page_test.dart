@@ -192,6 +192,7 @@ void main() {
   Finder sheet() => find.byType(DesktopAppSheet);
 
   testWidgets("a row opens its sheet; unticking a program there and saving edits the app", (tester) async {
+    await tester.runAsync(() => source.setPicked(AppProxyMode.exclude, ['Telegram'], picked: true));
     await pumpPage(tester);
     await tester.tap(find.text('Telegram'));
     await tester.pumpAndSettle();

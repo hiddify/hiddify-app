@@ -68,6 +68,13 @@ Stream<Set<String>> runningDesktopPrograms(Ref ref) async* {
   }
 }
 
+/// The icons of the installed apps, by icon source: loaded together once the scan is in.
+@Riverpod(keepAlive: true)
+Future<Map<String, Uint8List>> desktopAppIcons(Ref ref) async {
+  final apps = await ref.watch(installedDesktopAppsProvider.future);
+  return await _scanner?.icons(apps.map((a) => a.iconSource).nonNulls) ?? const {};
+}
+
 /// An installed app's icon as PNG, or null.
 @Riverpod(keepAlive: true)
 Future<Uint8List?> desktopAppIcon(Ref ref, String iconSource) async => _scanner?.icon(iconSource);

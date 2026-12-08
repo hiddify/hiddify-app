@@ -200,37 +200,20 @@ class DesktopAppSheet extends HookConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // the name, then the note beside it on one line; Delete's question takes the note's place
-                Row(
-                  children: [
-                    Flexible(
-                      flex: 3,
-                      child: Text(
-                        d.name,
-                        style: theme.textTheme.titleLarge,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Flexible(
-                      flex: 2,
-                      child: Text(
-                        confirmDelete.value ? desktop.deleteQuestion : noteLines.join(' · '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: confirmDelete.value ? scheme.error : scheme.onSurfaceVariant,
-                          fontWeight: confirmDelete.value ? FontWeight.w500 : null,
-                        ),
-                      ),
-                    ),
-                  ],
+                // the name, then the note under it, wrapping rather than cut; Delete's question takes the note's place
+                Text(d.name, style: theme.textTheme.titleLarge),
+                Text(
+                  confirmDelete.value ? desktop.deleteQuestion : noteLines.join(' · '),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: confirmDelete.value ? scheme.error : scheme.onSurfaceVariant,
+                    fontWeight: confirmDelete.value ? FontWeight.w500 : null,
+                  ),
                 ),
-                const SizedBox(height: 6),
-                // the tags, then the header's buttons; Delete asks here, so the height never changes
+                const SizedBox(height: 4),
+                // the tags, then the header's buttons; Delete asks here, so the height never changes. As tall as the
+                // compact buttons, so the pill sits close under the note
                 SizedBox(
-                  height: 36,
+                  height: 32,
                   child: Row(
                     children: [
                       if (!confirmDelete.value)

@@ -980,7 +980,38 @@
             "installedHere": "Installed here",
             "madeByYou": "Made by you",
             "programsIn": "Programs in $folder",
-            "namedAfter": "Named after $program"
+            "namedAfter": "Named after $program",
+            "shareInvite": "Help improve Hiddify’s app list",
+            "shareNew": {
+              "one": "$n new app",
+              "other": "$n new apps"
+            },
+            "shareEdited": {
+              "one": "$n edited",
+              "other": "$n edited"
+            },
+            "shareNewApps": "New apps",
+            "shareEditedApps": "Edited apps",
+            "notInList": "Installed here, not in the list",
+            "showMore": "Show $n more",
+            "selectAll": "Select all",
+            "shareNote": "Opens a public issue on GitHub with the ticked apps’ names, tags and program file names. Folders stay on this computer.",
+            "shareAction": {
+              "one": "Continue on GitHub ($n app)",
+              "other": "Continue on GitHub ($n apps)"
+            },
+            "shareMineNote": "Apps you made",
+            "shareInstalled": "Installed here",
+            "shareInstalledNote": "On this computer, not in Hiddify’s list",
+            "clearAll": "Clear",
+            "shareMineCount": {
+              "one": "$n made by you",
+              "other": "$n made by you"
+            },
+            "shareInstalledCount": {
+              "one": "$n installed here",
+              "other": "$n installed here"
+            }
           }
         },
         "region": "Region",

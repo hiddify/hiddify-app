@@ -31,6 +31,12 @@ class MacosAppScanner implements DesktopAppScanner {
   Future<Uint8List?> icon(String iconSource, {int size = 48}) => Isolate.run(() => _iconPng(iconSource, size));
 
   @override
+  Future<Map<String, Uint8List>> icons(Iterable<String> iconSources, {int size = 48}) {
+    final sources = iconSources.toSet().toList();
+    return Isolate.run(() => {for (final s in sources) s: ?_iconPng(s, size)});
+  }
+
+  @override
   Future<DesktopApp?> fromFile(String path) => Isolate.run(() => _fromFileMacos(path));
 }
 

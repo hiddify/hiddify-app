@@ -12,6 +12,7 @@ void main() {
     id: 'Telegram',
     name: 'Telegram',
     origin: DesktopAppOrigin.list,
+    picked: true,
     tags: ['messenger'],
     programs: [
       DesktopAppProgramEntry(telegram),
@@ -43,6 +44,7 @@ void main() {
     expect(d.canReset, isFalse);
     d = d.toggle('Telegram.exe');
     expect(d.removed, {'Telegram.exe'});
+    expect(d.picked, isTrue);
     // adding a program the app already has ticks it again instead of adding it twice
     d = d.add(const [telegram, beta]);
     expect(d.removed, isEmpty);
@@ -61,5 +63,25 @@ void main() {
     expect(d.toggleTag('gaming').tags, ['gaming']);
     expect(d.toggleTag('gaming').toggleTag('gaming').tags, isEmpty);
     expect(d.toggle(r'D:\Games\mygame.exe').canSave, isFalse, reason: 'nothing ticked: nothing to save');
+  });
+
+  test('the boxes show what a pick sends, as in the list', () {
+    final unpicked = DesktopAppDraft.of(
+      const DesktopAppEntry(
+        id: 'Telegram',
+        name: 'Telegram',
+        origin: DesktopAppOrigin.list,
+        programs: [DesktopAppProgramEntry(telegram), DesktopAppProgramEntry(helper)],
+      ),
+    );
+    expect(unpicked.programs.every((p) => !p.ticked), isTrue, reason: 'not picked: nothing is sent');
+    // ticking one program of an unpicked app picks it with only that program
+    var d = unpicked.toggle('TelegramWidgetHelper.exe');
+    expect(d.picked, isTrue);
+    expect(d.programs.map((p) => p.ticked), [false, true]);
+    // unticking the last ticked program unpicks it
+    d = d.toggle('TelegramWidgetHelper.exe');
+    expect(d.picked, isFalse);
+    expect(d.canSave, isTrue, reason: 'an existing app can be saved unpicked');
   });
 }

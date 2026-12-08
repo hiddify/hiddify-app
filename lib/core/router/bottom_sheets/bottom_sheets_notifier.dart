@@ -5,9 +5,11 @@ import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/features/app_based_routing/model/app_package_info.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_contribution.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_draft.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_share_modal.dart';
+import 'package:hiddify/features/app_based_routing/overview/desktop_app_share_sheet.dart';
 import 'package:hiddify/features/app_based_routing/overview/desktop_app_sheet.dart';
 import 'package:hiddify/features/connection/widget/connection_health_sheet.dart';
 import 'package:hiddify/features/log/overview/logs_modals.dart';
@@ -99,6 +101,10 @@ class BottomSheetsNotifier extends _$BottomSheetsNotifier {
   /// Desktop App-based routing: where a program comes from, Browse or Type a name.
   Future<DesktopProgramSource?> showDesktopProgramSource({required String title}) =>
       _show<DesktopProgramSource>(isScrollControlled: false, child: DesktopProgramSourceSheet(title: title));
+
+  /// Desktop App-based routing: what Share sends to Hiddify's app list, before it leaves.
+  Future<void> showDesktopAppShare(DesktopAppContribution contribution) =>
+      _show<void>(isScrollControlled: true, child: DesktopAppShareSheet(contribution: contribution));
 
   /// Desktop App-based routing: one app's sheet, to edit it or to add a new one.
   Future<void> showDesktopApp({

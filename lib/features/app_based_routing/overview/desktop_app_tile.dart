@@ -51,7 +51,7 @@ class DesktopAppAvatar extends HookConsumerWidget {
     // an installed app shows its own program's icon, the one this computer shows; a store's icon can be another
     // version (Docker's store tile is purple, the app's own icon blue). Hiddify's list icon is for apps not installed,
     // and stands in while the program's icon loads.
-    final scanned = app.iconSource != null ? ref.watch(desktopAppIconProvider(app.iconSource!)).value : null;
+    final scanned = app.iconSource != null ? (ref.watch(desktopAppIconsProvider).value?[app.iconSource]) : null;
     final image = scanned != null
         ? Image.memory(scanned)
         : listIcon != null

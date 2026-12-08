@@ -5,7 +5,9 @@ import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/app_based_routing/data/desktop_app_data_providers.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_contribution.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_draft.dart';
+import 'package:hiddify/features/app_based_routing/overview/app_list_share_bar.dart';
 import 'package:hiddify/features/app_based_routing/overview/desktop_app_list_notifier.dart';
 import 'package:hiddify/features/app_based_routing/overview/desktop_app_sheet.dart';
 import 'package:hiddify/features/app_based_routing/overview/desktop_app_tile.dart';
@@ -118,7 +120,26 @@ class DesktopAppListPage extends HookConsumerWidget {
       );
     }
 
+    // while there are apps or edits the shared list lacks, a bar invites the user to send them; it can't be closed
+    final contribution = DesktopAppContribution.of(currentDesktopPlatform!, all);
+    final mineCount = contribution.newApps.where((a) => a.origin == DesktopAppOrigin.custom).length;
+    final installedCount = contribution.newApps.length - mineCount;
+    final shareBar = contribution.count > 0 && MediaQuery.viewInsetsOf(context).bottom == 0
+        ? AppListShareBar(
+            title: desktop.shareInvite,
+            // the share sheet's three groups, counted
+            counts: [
+              if (mineCount > 0) desktop.shareMineCount(n: mineCount),
+              if (installedCount > 0) desktop.shareInstalledCount(n: installedCount),
+              if (contribution.edited.isNotEmpty) desktop.shareEdited(n: contribution.edited.length),
+            ].join(' · '),
+            label: t.common.share,
+            onShare: () => ref.read(bottomSheetsNotifierProvider.notifier).showDesktopAppShare(contribution),
+          )
+        : null;
+
     return Scaffold(
+      bottomNavigationBar: shareBar,
       appBar: searching.value
           ? AppBar(
               title: TextFormField(
@@ -205,7 +226,13 @@ class _TagFilter extends ConsumerWidget {
     Widget item(DesktopAppFilter f, String text, int? n) => MenuItemButton(
       onPressed: () => onChanged(f),
       leadingIcon: SizedBox(width: 24, child: f == filter ? const Icon(Icons.check_rounded) : null),
-      trailingIcon: n == null ? null : Text('$n', style: countStyle),
+      // clear of the menu's scrollbar
+      trailingIcon: n == null
+          ? null
+          : Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: Text('$n', style: countStyle),
+            ),
       child: Text(text),
     );
 
@@ -346,6 +373,7 @@ class _MoreMenu extends ConsumerWidget {
       builder: (context, controller, _) => IconButton(
         onPressed: () => controller.isOpen ? controller.close() : controller.open(),
         icon: const Icon(Icons.more_vert_rounded),
+        tooltip: MaterialLocalizations.of(context).showMenuTooltip,
       ),
     );
   }

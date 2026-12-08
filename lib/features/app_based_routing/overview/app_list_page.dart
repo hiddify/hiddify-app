@@ -10,6 +10,7 @@ import 'package:hiddify/features/app_based_routing/data/selected_data_provider.d
 import 'package:hiddify/features/app_based_routing/model/app_package_info.dart';
 import 'package:hiddify/features/app_based_routing/model/pkg_flag.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_notifier.dart';
+import 'package:hiddify/features/app_based_routing/overview/app_list_share_bar.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:installed_apps/installed_apps.dart';
@@ -198,7 +199,7 @@ class AppListPage extends HookConsumerWidget with PresLogger {
       // it steps aside for the keyboard, which would push it up over the list
       bottomNavigationBar:
           autoOn && (added.isNotEmpty || removed.isNotEmpty) && MediaQuery.viewInsetsOf(context).bottom == 0
-          ? _ShareBar(
+          ? AppListShareBar(
               title: appBasedRouting.share.invite,
               counts: [
                 if (removed.isNotEmpty) appBasedRouting.share.removed(n: removed.length),
@@ -352,46 +353,6 @@ class AppListPage extends HookConsumerWidget with PresLogger {
         ),
         error: (error, _) => SliverErrorBodyPlaceholder(error.toString()),
         loading: () => const Center(child: CircularProgressIndicator()),
-      ),
-    );
-  }
-}
-
-class _ShareBar extends StatelessWidget {
-  const _ShareBar({required this.title, required this.counts, required this.label, required this.onShare});
-
-  final String title;
-  final String counts;
-  final String label;
-  final VoidCallback onShare;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = theme.colorScheme.onSecondaryContainer;
-    return Material(
-      color: theme.colorScheme.secondaryContainer,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(title, style: theme.textTheme.titleSmall?.copyWith(color: color)),
-                    Text(counts, style: theme.textTheme.bodySmall?.copyWith(color: color)),
-                  ],
-                ),
-              ),
-              const Gap(8),
-              FilledButton(onPressed: onShare, child: Text(label)),
-            ],
-          ),
-        ),
       ),
     );
   }

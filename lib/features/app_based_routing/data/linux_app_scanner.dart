@@ -41,6 +41,12 @@ class LinuxAppScanner implements DesktopAppScanner {
   final _iconDirs = <int, Future<List<String>>>{};
 
   @override
+  @override
+  Future<Map<String, Uint8List>> icons(Iterable<String> iconSources, {int size = 48}) async => {
+    for (final s in iconSources.toSet()) s: ?await icon(s, size: size),
+  };
+
+  @override
   Future<Uint8List?> icon(String iconSource, {int size = 48}) async {
     final dirs = await _iconDirs.putIfAbsent(size, () => Isolate.run(() => _iconSearchDirs(size)));
     final (png, svg) = await Isolate.run(() => _findIcon(iconSource, size, dirs));

@@ -86,13 +86,13 @@ class DesktopAppList extends _$DesktopAppList {
   /// Saves the app's sheet. A new app is the user's own and comes in picked.
   Future<void> save(DesktopAppDraft draft) async {
     final source = ref.read(desktopAppDataSourceProvider);
-    final programs = draft.programs;
-    final removed = [
-      for (final p in programs)
-        if (!p.ticked) p.program.value,
-    ];
+    final values = {
+      for (final p in [...draft.own, ...draft.added]) p.value,
+    };
+    final removed = draft.removed.where(values.contains).toList();
+    final String id;
     if (draft.origin == DesktopAppOrigin.custom) {
-      final id = draft.id ?? const Uuid().v4();
+      id = draft.id ?? const Uuid().v4();
       await source.saveCustomApp(
         CustomAppEntry(
           id: id,
@@ -104,15 +104,16 @@ class DesktopAppList extends _$DesktopAppList {
         ),
       );
       await source.saveEdit(id, removed: removed);
-      if (draft.isNew) await source.setPicked(mode, [id], picked: true);
-      return;
+    } else {
+      id = draft.id!;
+      await source.saveEdit(
+        id,
+        added: draft.added,
+        removed: removed,
+        tags: draft.origin == DesktopAppOrigin.installed && draft.tags.isNotEmpty ? draft.tags : null,
+      );
     }
-    await source.saveEdit(
-      draft.id!,
-      added: draft.added,
-      removed: removed,
-      tags: draft.origin == DesktopAppOrigin.installed && draft.tags.isNotEmpty ? draft.tags : null,
-    );
+    await source.setPicked(mode, draft.picked ? [id] : {id, ...draft.ids}, picked: draft.picked);
   }
 
   /// Deletes one of the user's own apps, with its picks and edits.
