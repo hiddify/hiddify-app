@@ -120,6 +120,10 @@ dependencies:
   app_links: ^7.2.2
   # Used for registering custom schemes in the Windows registry
   win32: ^6.4.0
+  # Desktop App-based routing: installed apps from the registry and Store manifests, their icons
+  win32_registry: ^3.0.3
+  xml: ^6.6.1
+  image: ^4.6.0
   humanizer: ^3.0.1
   battery_plus: ^7.1.2
   material_ui: ^1.12.0
