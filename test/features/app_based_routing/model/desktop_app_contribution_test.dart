@@ -61,4 +61,23 @@ void main() {
     expect(url.path, '/hiddify/app-geo/issues/new');
     expect(url.queryParameters['title'], 'windows | 2 apps');
   });
+
+  test('a list too long for a link goes through the clipboard', () {
+    expect(c.fitsUrl({'uuid-1', 'Telegram'}), isTrue);
+    final many = DesktopAppContribution.of(DesktopPlatform.windows, [
+      for (var i = 0; i < 400; i++)
+        DesktopAppEntry(
+          id: 'app$i',
+          name: 'Application number $i',
+          origin: DesktopAppOrigin.custom,
+          programs: [DesktopAppProgramEntry(DesktopAppProgram('application-number-$i.exe', ProgramKind.name))],
+        ),
+    ]);
+    final all = {for (var i = 0; i < 400; i++) 'app$i'};
+    expect(many.fitsUrl(all), isFalse);
+    final short = many.issueUrl(all, pasteBody: true);
+    expect(short.toString().length, lessThan(DesktopAppContribution.maxUrlLength));
+    expect(short.queryParameters['body'], contains('clipboard'));
+    expect(short.queryParameters['title'], 'windows | 400 apps');
+  });
 }

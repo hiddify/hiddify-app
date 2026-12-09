@@ -28,9 +28,15 @@ DesktopPlatform? get currentDesktopPlatform => PlatformUtils.isWindows
     ? DesktopPlatform.linux
     : null;
 
-/// Where hiddify/app-geo publishes the compiled list (tool/app_list/FORMAT.md).
-String hiddifyAppListUrl(DesktopPlatform platform) =>
-    'https://raw.githubusercontent.com/hiddify/app-geo/main/dist/${platform.name}.json';
+/// Where app-geo publishes the compiled lists: its dist branch (tool/app_list/FORMAT.md). For now the fork that
+/// builds them; it moves to hiddify/app-geo once that repository takes the build.
+const hiddifyAppListBase = 'https://raw.githubusercontent.com/veto9292/app-geo/dist';
+
+String hiddifyAppListUrl(DesktopPlatform platform) => '$hiddifyAppListBase/${platform.name}.json';
+
+/// iOS's list, in the same format: each app's sites and IP addresses, compiled from its rule sets and edits, which
+/// iOS App-based routing shows and routes by.
+const hiddifyIosAppListUrl = '$hiddifyAppListBase/ios.json';
 
 @Riverpod(keepAlive: true)
 DesktopAppDataSource desktopAppDataSource(Ref ref) => DesktopAppDao(ref.watch(dbProvider));

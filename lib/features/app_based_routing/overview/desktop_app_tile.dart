@@ -236,11 +236,13 @@ class DesktopAppTile extends ConsumerWidget {
     );
     if (!(opens && open)) return tile;
     final base = DesktopAppCatalog.baseFolder(app.programs.map((p) => p.program));
+    final programs = DesktopHelpersTitle.order(app.programs, (p) => p.program);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         tile,
-        for (final p in app.programs)
+        for (final (i, p) in programs.list.indexed) ...[
+          if (i == programs.helpersFrom) DesktopHelpersTitle(programs.list.length - i, start: 72),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(72, 0, 8, 4),
             child: Row(
@@ -271,8 +273,44 @@ class DesktopAppTile extends ConsumerWidget {
               ],
             ),
           ),
+        ],
         const SizedBox(height: 4),
       ],
+    );
+  }
+}
+
+/// The title over an app's helpers, after its main programs.
+class DesktopHelpersTitle extends ConsumerWidget {
+  const DesktopHelpersTitle(this.count, {super.key, required this.start});
+
+  final int count;
+  final double start;
+
+  /// [items] with the main programs first, and where the helpers start: null when there is nothing to split (no
+  /// helper, or only helpers).
+  static ({List<T> list, int? helpersFrom}) order<T>(Iterable<T> items, DesktopAppProgram Function(T) program) {
+    final main = [
+      for (final i in items)
+        if (!program(i).isHelper) i,
+    ];
+    final helpers = [
+      for (final i in items)
+        if (program(i).isHelper) i,
+    ];
+    return (list: [...main, ...helpers], helpersFrom: main.isEmpty || helpers.isEmpty ? null : main.length);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsetsDirectional.fromSTEB(start, 12, 16, 4),
+      child: Text(
+        '${t.pages.settings.routing.appBasedRouting.desktop.helpers} · $count',
+        style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+      ),
     );
   }
 }

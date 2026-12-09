@@ -28,6 +28,20 @@ class DesktopAppProgram {
   factory DesktopAppProgram.fromJson(Map<String, dynamic> json) =>
       DesktopAppProgram(json['value'] as String, ProgramKind.values.byName(json['kind'] as String));
 
+  /// A program that serves its app rather than being it, listed under its own title: a helper (`Code Helper`,
+  /// `TelegramWidgetHelper.exe`), a macOS service named by its id (`com.apple.Safari.SandboxBroker`), or anything
+  /// in a macOS bundle's Frameworks, XPCServices or LoginItems folder.
+  bool get isHelper {
+    final path = value.replaceAll(r'\', '/');
+    final name = path.substring(path.lastIndexOf('/') + 1);
+    return name.toLowerCase().contains('helper') ||
+        (_serviceId.hasMatch(name) && !name.toLowerCase().endsWith('.exe')) ||
+        RegExp(r'\.app/Contents/(Frameworks|XPCServices|Library/LoginItems)/').hasMatch(path);
+  }
+
+  /// `com.apple.Safari.SandboxBroker`: three or more dotted parts and no file extension a program has.
+  static final _serviceId = RegExp(r'^[A-Za-z][\w-]*(\.[A-Za-z][\w-]*){2,}$');
+
   @override
   bool operator ==(Object other) => other is DesktopAppProgram && other.value == value && other.kind == kind;
 

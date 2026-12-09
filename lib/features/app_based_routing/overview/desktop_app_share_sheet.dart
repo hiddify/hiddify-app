@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_contribution.dart';
 import 'package:hiddify/features/app_based_routing/overview/desktop_app_tile.dart';
@@ -262,7 +264,15 @@ class DesktopAppShareSheet extends HookConsumerWidget {
                         ? null
                         : () async {
                             Navigator.of(context).pop();
-                            await UriUtils.tryLaunch(c.issueUrl(ticked.value));
+                            final chosen = ticked.value;
+                            if (c.fitsUrl(chosen)) {
+                              await UriUtils.tryLaunch(c.issueUrl(chosen));
+                              return;
+                            }
+                            // too long for a link: the list goes through the clipboard, and the issue asks to paste it
+                            await Clipboard.setData(ClipboardData(text: c.issueBody(chosen)));
+                            ref.read(inAppNotificationControllerProvider).showInfoToast(desktop.shareCopied);
+                            await UriUtils.tryLaunch(c.issueUrl(chosen, pasteBody: true));
                           },
                     icon: const Icon(Icons.open_in_new_rounded, size: 18),
                     label: Text(desktop.shareAction(n: n)),

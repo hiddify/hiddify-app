@@ -928,6 +928,7 @@
             "edited": "edited",
             "added": "Added",
             "anyFolder": "Any folder",
+            "helpers": "Helpers",
             "noMatch": "No apps match “$query”",
             "noMatchHint": "It isn’t installed here or in Hiddify’s app list. You can add it yourself.",
             "scanFailed": "Couldn’t read the apps on this computer",
@@ -1011,7 +1012,8 @@
             "shareInstalledCount": {
               "one": "$n installed here",
               "other": "$n installed here"
-            }
+            },
+            "shareCopied": "The list is copied: paste it into the issue on GitHub"
           }
         },
         "region": "Region",

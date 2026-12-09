@@ -73,12 +73,22 @@ class DesktopAppContribution {
         '```json\n${const JsonEncoder.withIndent('  ').convert(json)}\n```\n';
   }
 
-  /// The prefilled new issue on GitHub; nothing is sent until the user submits it there.
-  Uri issueUrl(Set<String> ticked) {
+  /// Where shared apps go: issues of the repository that keeps Hiddify's app list.
+  static const repository = 'hiddify/app-geo';
+
+  /// Longer links are cut by browsers and GitHub; the body then goes through the clipboard.
+  static const maxUrlLength = 7000;
+
+  /// The prefilled new issue on GitHub; nothing is sent until the user submits it there. With [pasteBody] the body
+  /// only asks to paste the list, which the caller copies to the clipboard (a long list doesn't fit a link).
+  Uri issueUrl(Set<String> ticked, {bool pasteBody = false}) {
     final n = [...newApps, ...edited].where((a) => ticked.contains(a.id)).length;
-    return Uri.https('github.com', '/hiddify/app-geo/issues/new', {
+    return Uri.https('github.com', '/$repository/issues/new', {
       'title': '${platform.name} | $n ${n == 1 ? 'app' : 'apps'}',
-      'body': issueBody(ticked),
+      'body': pasteBody ? 'Paste the app list here: Hiddify copied it to the clipboard.\n\n' : issueBody(ticked),
     });
   }
+
+  /// Whether the full issue fits a link.
+  bool fitsUrl(Set<String> ticked) => issueUrl(ticked).toString().length <= maxUrlLength;
 }

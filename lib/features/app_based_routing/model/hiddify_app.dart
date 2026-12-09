@@ -59,7 +59,7 @@ class HiddifyApp {
     this.snapNames = const [],
   });
 
-  /// The app's file name in app-geo: it never changes, even when [name] does.
+  /// From the app's file name in app-geo (`telegram`): it never changes, even when [name] does.
   final String id;
   final String name;
   final List<String> tags;
@@ -67,7 +67,7 @@ class HiddifyApp {
   /// Base64 of an SVG or a PNG; empty when there is none yet.
   final String icon;
 
-  /// Program names, matched in any folder (package names on Android).
+  /// Program names, matched in any folder.
   final List<String> processNames;
 
   /// macOS: tells whether the app is installed.
@@ -94,7 +94,7 @@ class HiddifyApp {
       name: name,
       tags: strings(json['tags']),
       icon: json['icon'] is String ? json['icon'] as String : '',
-      processNames: strings(json['processNames'] ?? json['packageNames']),
+      processNames: strings(json['processNames']),
       bundleIds: strings(json['bundleIds']),
       flatpakIds: strings(json['flatpakIds']),
       snapNames: strings(json['snapNames']),

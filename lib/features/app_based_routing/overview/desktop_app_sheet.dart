@@ -286,6 +286,7 @@ class DesktopAppSheet extends HookConsumerWidget {
 
     final muted = scheme.onSurfaceVariant;
     final base = DesktopAppCatalog.baseFolder(d.programs.map((p) => p.program));
+    final programs = DesktopHelpersTitle.order(d.programs, (p) => p.program);
     // never the full height, as Add profile: a fixed ceiling on desktop, part of the screen on a phone; a long list of
     // programs scrolls inside it
     final screen = MediaQuery.sizeOf(context).height;
@@ -305,7 +306,8 @@ class DesktopAppSheet extends HookConsumerWidget {
                 child: ListView(
                   shrinkWrap: true,
                   children: [
-                    for (final p in d.programs)
+                    for (final (i, p) in programs.list.indexed) ...[
+                      if (i == programs.helpersFrom) DesktopHelpersTitle(programs.list.length - i, start: 16),
                       ListTile(
                         dense: true,
                         contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
@@ -344,6 +346,7 @@ class DesktopAppSheet extends HookConsumerWidget {
                           ],
                         ),
                       ),
+                    ],
                     // a menu, not a second sheet over this one
                     MenuAnchor(
                       style: MenuStyle(
