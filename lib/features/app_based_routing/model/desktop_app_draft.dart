@@ -99,13 +99,14 @@ class DesktopAppDraft {
       );
 
   /// A program's box, as in the list's opened row: ticking one of an unpicked app picks the app with only that
-  /// program; unticking the last ticked one unpicks the app and keeps its other programs as they were.
+  /// program; unticking the last ticked one unpicks the app and ticks all its programs again, so picking it
+  /// next time picks it whole.
   DesktopAppDraft toggle(String value) {
     final all = [...own, ...added].map((p) => p.value);
     if (!picked) return copyWith(picked: true, removed: {...all}..remove(value));
     if (!removed.contains(value)) {
       final ticked = all.where((v) => !removed.contains(v)).length;
-      if (ticked == 1) return copyWith(picked: false);
+      if (ticked == 1) return copyWith(picked: false, removed: const {});
       return copyWith(removed: {...removed, value});
     }
     return copyWith(removed: {...removed}..remove(value));

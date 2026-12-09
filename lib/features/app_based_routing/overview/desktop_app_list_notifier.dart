@@ -49,7 +49,8 @@ class DesktopAppList extends _$DesktopAppList {
       ref.read(desktopAppDataSourceProvider).setPicked(mode, app.picked ? app.ids : [app.id], picked: !app.picked);
 
   /// A program's box in an opened row. Ticking one of an unpicked app picks the app with only that program;
-  /// unticking the last ticked one unpicks the app and keeps its other programs as they were.
+  /// unticking the last ticked one unpicks the app and ticks all its programs again, so picking it next time picks it
+  /// whole.
   Future<void> toggleProgram(DesktopAppEntry app, DesktopAppProgramEntry program) async {
     final source = ref.read(desktopAppDataSourceProvider);
     final value = program.program.value;
@@ -64,6 +65,14 @@ class DesktopAppList extends _$DesktopAppList {
     } else if (program.ticked) {
       if (app.programs.where((p) => p.ticked).length == 1) {
         await source.setPicked(mode, app.ids, picked: false);
+        await source.saveEdit(
+          app.id,
+          added: [
+            for (final p in app.programs)
+              if (p.added) p.program,
+          ],
+          tags: app.origin == DesktopAppOrigin.installed && app.tags.isNotEmpty ? app.tags : null,
+        );
         return;
       }
       removed.add(value);
@@ -119,8 +128,15 @@ class DesktopAppList extends _$DesktopAppList {
   /// Deletes one of the user's own apps, with its picks and edits.
   Future<void> delete(String id) => ref.read(desktopAppDataSourceProvider).deleteCustomApp(id);
 
-  /// Unpicks every app in this mode; edits and the user's own apps stay.
-  Future<void> clearAll() => ref.read(desktopAppDataSourceProvider).clearPicks(mode);
+  /// Unpicks every app in this mode and ticks every program again, so nothing of the old selection lingers; the
+  /// programs the user added, their tags and their own apps stay.
+  Future<void> clearAll() async {
+    final source = ref.read(desktopAppDataSourceProvider);
+    await source.clearPicks(mode);
+    for (final e in await source.watchEdits().first) {
+      if (e.removed.isNotEmpty) await source.saveEdit(e.appId, added: e.added, tags: e.tags);
+    }
+  }
 
   /// Every pick in both modes, the user's own apps (of every platform) and their edits.
   Future<String> exportJson() async {

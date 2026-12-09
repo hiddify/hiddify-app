@@ -82,6 +82,7 @@ void main() {
     // unticking the last ticked program unpicks it
     d = d.toggle('TelegramWidgetHelper.exe');
     expect(d.picked, isFalse);
+    expect(d.removed, isEmpty, reason: 'picked again, it is picked whole');
     expect(d.canSave, isTrue, reason: 'an existing app can be saved unpicked');
   });
 }

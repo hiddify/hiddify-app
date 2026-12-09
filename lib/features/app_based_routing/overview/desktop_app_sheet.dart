@@ -38,6 +38,12 @@ Future<DesktopNewApp?> pickDesktopPrograms(WidgetRef ref, DesktopProgramSource s
           .read(dialogNotifierProvider.notifier)
           .showSettingText(
             lable: t.programFileName,
+            // what a program's file name looks like on this system
+            hint: Platform.isWindows
+                ? 'app.exe'
+                : Platform.isMacOS
+                ? 'App Name'
+                : 'app',
             validator: (value) => isProcessNameHere((value ?? '').trim()) ? null : rule.validProcessName,
           );
       final name = typed?.trim() ?? '';

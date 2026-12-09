@@ -245,8 +245,7 @@ class DialogNotifier extends _$DialogNotifier {
   /// Whether the user wants a deep search on [name], whose search for a way through gave up, or,
   /// with [region] (the Psiphon country chosen), any country instead.
   Future<DeepSearchChoice> showDeepSearch({required String name, String? region}) async {
-    return await _show<DeepSearchChoice?>(DeepSearchDialog(name: name, region: region)) ??
-        DeepSearchChoice.notNow;
+    return await _show<DeepSearchChoice?>(DeepSearchDialog(name: name, region: region)) ?? DeepSearchChoice.notNow;
   }
 
   Future<void> showProxyInfo({required OutboundInfo outboundInfo}) async {
@@ -258,9 +257,10 @@ class DialogNotifier extends _$DialogNotifier {
     String value = '',
     String? defaultValue,
     FormFieldValidator<String>? validator,
+    String? hint,
   }) async {
     return await _show<String?>(
-      SettingTextDialog(lable: lable, value: value, defaultValue: defaultValue, validator: validator),
+      SettingTextDialog(lable: lable, value: value, defaultValue: defaultValue, validator: validator, hint: hint),
     );
   }
 

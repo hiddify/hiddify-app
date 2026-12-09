@@ -71,7 +71,8 @@ class DesktopAppAvatar extends HookConsumerWidget {
                 child: Center(
                   child: Text(
                     app.name.characters.first.toUpperCase(),
-                    style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                    // sized to the circle, so a small logo (the Routing page's row) keeps its letter whole
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: size * .4, height: 1),
                   ),
                 ),
               ),
