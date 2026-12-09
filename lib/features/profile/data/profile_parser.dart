@@ -505,10 +505,14 @@ class ProfileParser with InfraLogger {
           name = filenameFromContentDisposition(contentDispositionHeader);
         }
         if (profile case RemoteProfileEntity(:final url) when !isEncryptedLink(url)) {
-          if (Uri.parse(url).fragment case final fragment when name.isBlank) {
+          final uri = Uri.parse(url);
+          if (uri.fragment case final fragment when name.isBlank) {
             name = fragment;
           }
-          if (url.split("/").lastOrNull case final part? when name.isBlank) {
+          // a link without a path ends with its host, and the user name and password before it
+          // (https://user:pass@host): a password is not shown as the name
+          final shown = uri.userInfo.isEmpty ? url : uri.replace(userInfo: '').toString();
+          if (shown.split("/").lastOrNull case final part? when name.isBlank) {
             final pattern = RegExp(r"\.(json|yaml|yml|txt)[\s\S]*");
             name = part.replaceFirst(pattern, "");
           }
@@ -575,8 +579,8 @@ class ProfileParser with InfraLogger {
     if (content.contains("[Interface]")) {
       return ProxyType.wireguard.label;
     }
-    // a .ovpn file: its certificate inline, and the server it connects to
-    if (content.contains('<ca>') && RegExp(r'^\s*remote\s', multiLine: true).hasMatch(content)) {
+    // a .ovpn file: its certificate inline (or the server's pinned, peer-fingerprint), and the server it connects to
+    if ((content.contains('<ca>') || content.contains('peer-fingerprint')) && RegExp(r'^\s*remote\s', multiLine: true).hasMatch(content)) {
       return 'OpenVPN';
     }
     final lines = content.split('\n');

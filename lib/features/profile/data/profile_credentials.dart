@@ -1,0 +1,222 @@
+import 'dart:convert';
+
+/// A user name and password the user gave for a subscription or an OpenVPN server.
+typedef Credentials = ({String username, String password});
+
+/// Credentials and trust the user gives for a profile, kept in the profile itself where the core
+/// reads them, the same way for every kind:
+///
+/// - a subscription behind HTTP basic authentication keeps them in its link,
+///   `https://user:pass@host/path`, which the core's and the app's downloads both send;
+/// - an OpenVPN profile keeps them in its endpoint, as `username` and `password`, and a server
+///   certificate the user trusts as `tls.peer_fingerprint` in place of the certificate authority,
+///   as OpenVPN 2.6 pins one with `peer-fingerprint`.
+abstract final class ProfileCredentials {
+  /// [url] with [credentials] as its user info, each part percent-encoded.
+  static String withBasicAuth(String url, Credentials credentials) {
+    final uri = Uri.parse(url.trim());
+    final userInfo = '${Uri.encodeComponent(credentials.username)}:${Uri.encodeComponent(credentials.password)}';
+    return uri.replace(userInfo: userInfo).toString();
+  }
+
+  /// The credentials in the user info of [url], decoded; null when it has none.
+  static Credentials? basicAuthOf(String url) {
+    final userInfo = Uri.tryParse(url.trim())?.userInfo ?? '';
+    if (userInfo.isEmpty) return null;
+    final colon = userInfo.indexOf(':');
+    final username = colon < 0 ? userInfo : userInfo.substring(0, colon);
+    final password = colon < 0 ? '' : userInfo.substring(colon + 1);
+    return (username: decodeUserInfo(username), password: decodeUserInfo(password));
+  }
+
+  /// [part] of a link's user info, decoded; as it is when its percent-encoded bytes are not UTF-8.
+  static String decodeUserInfo(String part) {
+    try {
+      return Uri.decodeComponent(part);
+    } on FormatException {
+      return part;
+    }
+  }
+
+  /// Whether a server asked for HTTP basic authentication: its `WWW-Authenticate` header names
+  /// the Basic scheme. A panel that refuses an expired subscription answers 401 or 403 without it.
+  static bool asksBasicAuth(Iterable<String> wwwAuthenticate) =>
+      wwwAuthenticate.any((value) => RegExp(r'(^|,)\s*basic\b', caseSensitive: false).hasMatch(value));
+
+  static final _ovpnRemote = RegExp(r'^\s*remote\s', multiLine: true);
+  static final _ovpnAuthUserPass = RegExp(r'^\s*auth-user-pass\b', multiLine: true);
+  static final _ovpnAuthBlock = RegExp(r'<auth-user-pass>.*?</auth-user-pass>\s*', dotAll: true, caseSensitive: false);
+
+  /// Whether [content] is an OpenVPN profile that asks the user for a user name and password:
+  /// `auth-user-pass` with nothing after it, or with a file the app cannot read, and no inline
+  /// `<auth-user-pass>` block.
+  static bool ovpnNeedsCredentials(String content) {
+    if (!_ovpnRemote.hasMatch(content)) return false;
+    if (content.toLowerCase().contains('<auth-user-pass>')) return false;
+    return _ovpnAuthUserPass.hasMatch(content);
+  }
+
+  /// The server an OpenVPN profile connects to first, to name it to the user.
+  static String ovpnServer(String content) =>
+      RegExp(r'^\s*remote\s+(\S+)', multiLine: true).firstMatch(content)?.group(1) ?? 'OpenVPN';
+
+  /// [content], an OpenVPN profile, with [credentials] as its inline `<auth-user-pass>` block, in
+  /// place of the one it had.
+  static String ovpnWithCredentials(String content, Credentials credentials) {
+    final text = content.replaceAll(_ovpnAuthBlock, '');
+    final separator = text.endsWith('\n') ? '' : '\n';
+    return '$text$separator<auth-user-pass>\n${credentials.username}\n${credentials.password}\n</auth-user-pass>\n';
+  }
+
+  /// The OpenVPN client endpoints of a stored profile (sing-box JSON), with the config they are
+  /// in; null when it is not JSON, an encrypted one among them.
+  static (Map<String, dynamic>, List<Map<String, dynamic>>)? _ovpnEndpoints(String json) {
+    final Object? config;
+    try {
+      config = jsonDecode(json);
+    } on FormatException {
+      return null;
+    }
+    if (config is! Map<String, dynamic>) return null;
+    final endpoints = config['endpoints'];
+    if (endpoints is! List) return (config, const []);
+    return (
+      config,
+      [
+        for (final endpoint in endpoints)
+          if (endpoint is Map<String, dynamic> && endpoint['type'] == 'openvpn-client') endpoint,
+      ],
+    );
+  }
+
+  /// The endpoints of [endpoints] that [tag] names; all of them when it names none and there is
+  /// one (the app may show a tag the core shortened).
+  static List<Map<String, dynamic>> _tagged(List<Map<String, dynamic>> endpoints, String? tag) {
+    final named = endpoints.where((e) => e['tag'] == tag).toList();
+    if (named.isNotEmpty) return named;
+    return endpoints.length == 1 ? endpoints : const [];
+  }
+
+  /// Whether the stored profile [json] has an OpenVPN endpoint.
+  static bool hasOvpnEndpoint(String json) => _ovpnEndpoints(json)?.$2.isNotEmpty ?? false;
+
+  /// The user name of the OpenVPN endpoint [tag] of the stored profile [json], to fill the
+  /// dialog with; null when it has none.
+  static String? ovpnUsername(String json, String? tag) {
+    final endpoints = _ovpnEndpoints(json);
+    if (endpoints == null) return null;
+    final username = _tagged(endpoints.$2, tag).firstOrNull?['username'];
+    return username is String && username.isNotEmpty ? username : null;
+  }
+
+  /// The stored profile [json] with [credentials] in its OpenVPN endpoint [tag]; null when it has
+  /// no such endpoint.
+  static String? ovpnJsonWithCredentials(String json, String? tag, Credentials credentials) {
+    final endpoints = _ovpnEndpoints(json);
+    if (endpoints == null) return null;
+    final (config, all) = endpoints;
+    final targets = _tagged(all, tag);
+    if (targets.isEmpty) return null;
+    for (final endpoint in targets) {
+      endpoint['username'] = credentials.username;
+      endpoint['password'] = credentials.password;
+    }
+    return const JsonEncoder.withIndent('  ').convert(config);
+  }
+
+  /// The stored profile [json] with the server certificate of [fingerprint] (canonical: 64
+  /// lowercase hex digits) pinned in its OpenVPN endpoint [tag], in place of its certificate
+  /// authority and the fingerprints it pinned before; null when it has no such endpoint.
+  static String? ovpnJsonTrusting(String json, String? tag, String fingerprint) {
+    final endpoints = _ovpnEndpoints(json);
+    if (endpoints == null) return null;
+    final (config, all) = endpoints;
+    final targets = _tagged(all, tag);
+    if (targets.isEmpty) return null;
+    for (final endpoint in targets) {
+      final tls = endpoint['tls'] is Map<String, dynamic> ? endpoint['tls'] as Map<String, dynamic> : <String, dynamic>{};
+      tls.remove('certificate');
+      tls.remove('certificate_path');
+      tls['peer_fingerprint'] = [fingerprint];
+      endpoint['tls'] = tls;
+    }
+    return const JsonEncoder.withIndent('  ').convert(config);
+  }
+
+  /// The endpoint of [olds], a profile before its update, that [endpoint] of the updated one was.
+  /// A subscription numbers its links by position in their tags ("name § 3"), so a link added or
+  /// removed before one gives it another tag, or the tag another server had: the one that connects
+  /// to the same server is it, with the same tag when several do; else the one with the same tag,
+  /// whose server changed. Its server changed only when no endpoint of [news], the updated ones,
+  /// connects to it any more: when one does, the tag went to another server, which gets nothing of it.
+  static Map<String, dynamic>? _endpointBefore(
+    List<Map<String, dynamic>> olds,
+    List<Map<String, dynamic>> news,
+    Map<String, dynamic> endpoint,
+  ) {
+    String server(Map<String, dynamic> e) => jsonEncode([e['server'], e['server_port'], e['servers'], e['network']]);
+    final sameTag = olds.where((e) => e['tag'] == endpoint['tag']).firstOrNull;
+    final sameServer = olds.where((e) => server(e) == server(endpoint)).toList();
+    if (sameTag != null && sameServer.contains(sameTag)) return sameTag;
+    if (sameServer.length == 1) return sameServer.single;
+    if (sameTag != null && news.any((e) => server(e) == server(sameTag))) return null;
+    return sameTag;
+  }
+
+  /// [newJson], a subscription's profile as the server sent it now, with what the user gave its
+  /// OpenVPN endpoints in [oldJson] before: the credentials, where the server sent none, and a
+  /// trusted server certificate, where the server pins none. [newJson] as it is when nothing
+  /// carries over.
+  static String carryOvpnUserEdits(String oldJson, String newJson) {
+    final before = _ovpnEndpoints(oldJson);
+    final after = _ovpnEndpoints(newJson);
+    if (before == null || after == null || before.$2.isEmpty || after.$2.isEmpty) return newJson;
+    var changed = false;
+    for (final endpoint in after.$2) {
+      final old = _endpointBefore(before.$2, after.$2, endpoint);
+      if (old == null) continue;
+      final username = old['username'];
+      if ((endpoint['username'] ?? '') == '' && username is String && username.isNotEmpty) {
+        endpoint['username'] = username;
+        endpoint['password'] = old['password'] ?? '';
+        changed = true;
+      }
+      final oldTls = old['tls'];
+      // the core stores a list of one as the value alone, so one pinned fingerprint is a string
+      final stored = oldTls is Map ? oldTls['peer_fingerprint'] : null;
+      final pinned = switch (stored) {
+        final String one when one.isNotEmpty => <Object?>[one],
+        final List<dynamic> many => many,
+        _ => const <Object?>[],
+      };
+      final trustedByUser = oldTls is Map && oldTls['certificate'] == null && pinned.isNotEmpty;
+      final tls = endpoint['tls'];
+      if (trustedByUser && tls is Map<String, dynamic> && tls['peer_fingerprint'] == null) {
+        tls.remove('certificate');
+        tls.remove('certificate_path');
+        tls['peer_fingerprint'] = List<Object?>.of(pinned);
+        changed = true;
+      }
+    }
+    return changed ? const JsonEncoder.withIndent('  ').convert(after.$1) : newJson;
+  }
+
+  static final _peerFingerprint = RegExp(r'peer-fingerprint ((?:[0-9A-F]{2}:){31}[0-9A-F]{2})');
+
+  /// The server certificate an OpenVPN endpoint does not trust, from its error: the fingerprint it
+  /// offers to pin, canonical; null when the error is another.
+  static String? ovpnUntrustedFingerprint(String error) =>
+      _peerFingerprint.firstMatch(error)?.group(1)!.replaceAll(':', '').toLowerCase();
+
+  /// Whether the error of an OpenVPN endpoint is a refused user name and password (AUTH_FAILED): not
+  /// a failure the server calls temporary, nor a challenge it asks, which other credentials do not answer.
+  static bool ovpnAuthFailed(String error) =>
+      error.contains('authentication failed') &&
+      !error.contains('authentication failed: temporary failure') &&
+      !error.contains('authentication failed: dynamic challenge required');
+
+  /// A canonical fingerprint as people compare them: upper case byte pairs separated by colons.
+  static String displayFingerprint(String fingerprint) => [
+    for (var i = 0; i + 1 < fingerprint.length; i += 2) fingerprint.substring(i, i + 2).toUpperCase(),
+  ].join(':');
+}

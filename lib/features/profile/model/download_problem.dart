@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/features/profile/data/profile_credentials.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 
 /// Why a subscription could not be downloaded, in terms a user can act on.
@@ -14,6 +15,10 @@ enum DownloadProblem {
 
   /// 404, 410: nothing at this link
   notFound,
+
+  /// 401 with a Basic challenge (WWW-Authenticate): the link is behind a user name and password, which
+  /// the user may give, and which the link then keeps (https://user:pass@host/...)
+  authRequired,
 
   /// 401, 403: the provider refuses the link, an expired or disabled subscription
   denied,
@@ -52,13 +57,16 @@ enum DownloadProblem {
 
   /// Whether trying again may help: not when the server said no, or its certificate is wrong.
   bool get mayPass => switch (this) {
-    notFound || denied || badStatus || tooLarge || certificate => false,
+    notFound || authRequired || denied || badStatus || tooLarge || certificate => false,
     _ => true,
   };
 
-  static DownloadProblem ofStatus(int code) => switch (code) {
+  /// [wwwAuthenticate] is what the server asked to authenticate with: a Basic challenge on a 401
+  /// asks the user for credentials.
+  static DownloadProblem ofStatus(int code, {Iterable<String> wwwAuthenticate = const []}) => switch (code) {
     >= 500 => serverError,
     404 || 410 => notFound,
+    401 when ProfileCredentials.asksBasicAuth(wwwAuthenticate) => authRequired,
     401 || 403 => denied,
     429 => tooManyRequests,
     _ => badStatus,
@@ -67,7 +75,15 @@ enum DownloadProblem {
   /// The problem of a download in the core that failed, null when it did not.
   static DownloadProblem? ofCore(FetchUrlResponse response) => switch (response.error) {
     FetchUrlError.FETCH_URL_ERROR_NONE =>
-      response.statusCode >= 200 && response.statusCode <= 299 ? null : ofStatus(response.statusCode),
+      response.statusCode >= 200 && response.statusCode <= 299
+          ? null
+          : ofStatus(
+              response.statusCode,
+              wwwAuthenticate: [
+                for (final header in response.headers)
+                  if (header.name == 'www-authenticate') header.value,
+              ],
+            ),
     FetchUrlError.FETCH_URL_ERROR_TIMEOUT => timeout,
     FetchUrlError.FETCH_URL_ERROR_DNS => dns,
     FetchUrlError.FETCH_URL_ERROR_REFUSED => refused,
@@ -80,7 +96,9 @@ enum DownloadProblem {
   };
 
   static DownloadProblem ofDio(DioException err) {
-    if (err.response?.statusCode case final code? when code < 200 || code > 299) return ofStatus(code);
+    if (err.response?.statusCode case final code? when code < 200 || code > 299) {
+      return ofStatus(code, wwwAuthenticate: err.response?.headers[HttpHeaders.wwwAuthenticateHeader] ?? const []);
+    }
     switch (err.type) {
       case DioExceptionType.connectionTimeout || DioExceptionType.sendTimeout || DioExceptionType.receiveTimeout:
         return timeout;
@@ -131,7 +149,7 @@ enum DownloadProblem {
   /// The error number shown with every failure as "ERROR 403", for the user to quote to support:
   /// the HTTP status when the server answered, a short name otherwise.
   String code(int? status) => switch (this) {
-    serverError || notFound || denied || tooManyRequests || badStatus => '${status ?? '?'}',
+    serverError || notFound || authRequired || denied || tooManyRequests || badStatus => '${status ?? '?'}',
     tooLarge => 'TOO_LARGE',
     noInternet => 'NET_OFFLINE',
     dns => 'DNS_NOT_FOUND',
@@ -148,14 +166,14 @@ enum DownloadProblem {
   int? get failedStop => switch (this) {
     noInternet => 0,
     dns || certificate || reset || tls || timeout => 1,
-    serverError || notFound || denied || tooManyRequests || badStatus || tooLarge || refused => 2,
+    serverError || notFound || authRequired || denied || tooManyRequests || badStatus || tooLarge || refused => 2,
     unknown => null,
   };
 
   /// Whose side the problem is on, for the user to know who can fix it.
   DownloadProblemSide get side => switch (this) {
     serverError || tooManyRequests || badStatus || tooLarge || refused => DownloadProblemSide.provider,
-    notFound || denied => DownloadProblemSide.subscription,
+    notFound || authRequired || denied => DownloadProblemSide.subscription,
     noInternet || dns || certificate || reset || tls || timeout => DownloadProblemSide.network,
     unknown => DownloadProblemSide.unknown,
   };
@@ -166,6 +184,7 @@ enum DownloadProblem {
     return switch (this) {
       serverError => (title: d.serverError.title, why: d.serverError.why(code: code ?? 500), tips: d.serverError.tips),
       notFound => (title: d.notFound.title, why: d.notFound.why, tips: d.notFound.tips),
+      authRequired => (title: d.authRequired.title, why: d.authRequired.why, tips: d.authRequired.tips),
       denied => (title: d.denied.title, why: d.denied.why, tips: d.denied.tips),
       tooManyRequests => (title: d.tooManyRequests.title, why: d.tooManyRequests.why, tips: d.tooManyRequests.tips),
       badStatus => (title: d.badStatus.title, why: d.badStatus.why(code: code ?? 0), tips: d.badStatus.tips),

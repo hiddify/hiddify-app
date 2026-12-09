@@ -167,6 +167,16 @@ class DioHttpClient with InfraLogger {
     );
   }
 
+  /// [part] of a link's user info, decoded; as it is when its percent-encoded bytes are not UTF-8,
+  /// which fails the decoding and would fail the request with it.
+  static String _decodeUserInfo(String part) {
+    try {
+      return Uri.decodeComponent(part);
+    } catch (_) {
+      return part;
+    }
+  }
+
   Options _options(
     String url, {
     String? userAgent,
@@ -180,7 +190,11 @@ class DioHttpClient with InfraLogger {
     if (credentials != null) {
       userInfo = "${credentials.username}:${credentials.password}";
     } else if (uri.userInfo.isNotEmpty) {
-      userInfo = uri.userInfo;
+      // the link carries them percent-encoded (a password with ":" or "@"); the header carries them as they are
+      userInfo = uri.userInfo.split(':').map(_decodeUserInfo).join(':');
+      // a link with a user name alone (https://token@host/...): the Basic scheme is "user:password", and a
+      // server refuses the header without the colon, which the core's download sends
+      if (!uri.userInfo.contains(':')) userInfo = '$userInfo:';
     }
 
     String? basicAuth;

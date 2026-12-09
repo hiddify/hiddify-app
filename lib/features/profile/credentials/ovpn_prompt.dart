@@ -1,0 +1,175 @@
+import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
+import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/profile/data/profile_credentials.dart';
+import 'package:hiddify/features/profile/data/profile_data_providers.dart';
+import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/profile/widget/credentials_dialog.dart';
+import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
+import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'ovpn_prompt.g.dart';
+
+/// What an OpenVPN server that refused the connection needs from the user, from the error its
+/// endpoint gave up with (the core reports it as the proxy's error): a user name and password, or
+/// trust in a server certificate the profile does not trust.
+sealed class OvpnNeed {
+  const OvpnNeed(this.proxy);
+  final OutboundInfo proxy;
+
+  /// The need of [proxy], null when it has none the user can meet.
+  static OvpnNeed? of(OutboundInfo proxy) {
+    if (proxy.isGroup || proxy.error.isEmpty) return null;
+    if (ProfileCredentials.ovpnUntrustedFingerprint(proxy.error) case final fingerprint?) {
+      return OvpnTrustNeed(proxy, fingerprint, changed: proxy.error.contains('peer fingerprint mismatch'));
+    }
+    if (proxy.type.toLowerCase().contains('openvpn') && ProfileCredentials.ovpnAuthFailed(proxy.error)) {
+      return OvpnCredentialsNeed(proxy);
+    }
+    return null;
+  }
+}
+
+/// The server refused the user name and password, or the profile had none (AUTH_FAILED).
+class OvpnCredentialsNeed extends OvpnNeed {
+  const OvpnCredentialsNeed(super.proxy);
+}
+
+/// The server's certificate is not trusted: [fingerprint] (canonical) is the one it showed;
+/// [changed] when the profile trusted another one.
+class OvpnTrustNeed extends OvpnNeed {
+  const OvpnTrustNeed(super.proxy, this.fingerprint, {required this.changed});
+  final String fingerprint;
+  final bool changed;
+}
+
+/// Asks the user for what an OpenVPN server of the active profile needs (see [OvpnNeed]), saves it
+/// in the profile and connects again. It asks once for each proxy and error in a connection, and
+/// again when the answer it saved is refused too (a password typed wrong).
+@Riverpod(keepAlive: true)
+class OvpnPrompt extends _$OvpnPrompt with AppLogger {
+  final _asked = <String>{};
+
+  /// The asked ones whose answer was saved in the profile. Connecting again with it keeps the service
+  /// running, so [_asked] is not cleared: once the core has taken the profile, which shows as the
+  /// error being gone, the same error is the server refusing the answer, and is asked for again.
+  final _saved = <String>{};
+  bool _showing = false;
+
+  @override
+  void build() {
+    ref.listen(serviceRunningProvider, (previous, next) {
+      if (previous != next && next == false) {
+        _asked.clear();
+        _saved.clear();
+      }
+    });
+    ref.listen(mainOutboundsNotifierProvider, (_, next) => _check(next.value));
+  }
+
+  void _check(OutboundGroupList? list) {
+    if (list == null || !ref.read(serviceRunningProvider)) return;
+    final items = [for (final group in list.items) ...group.items, if (list.hasChainHop()) list.chainHop];
+    final needs = [for (final item in items) ?OvpnNeed.of(item)];
+    if (_saved.isNotEmpty) {
+      // a list that still has the error may be the one from before the profile was saved
+      final shown = {for (final need in needs) _key(need.proxy)};
+      final gone = _saved.difference(shown);
+      _asked.removeAll(gone);
+      _saved.removeAll(gone);
+    }
+    for (final need in needs) {
+      // one that was asked already does not hold back the next proxy's
+      if (_asked.contains(_key(need.proxy))) continue;
+      _ask(need);
+      return;
+    }
+  }
+
+  static String _key(OutboundInfo proxy) => '${proxy.tag}\n${proxy.error}';
+
+  Future<void> _ask(OvpnNeed need) async {
+    final key = _key(need.proxy);
+    if (_showing || _asked.contains(key)) return;
+    _asked.add(key);
+    // from here, not from the dialog: the profile is read first, and a need that comes meanwhile
+    // must not open a second dialog. It lasts until the profile is saved and connected again.
+    _showing = true;
+    try {
+      await _askAndSave(need);
+    } finally {
+      _showing = false;
+    }
+    // a need that came meanwhile was not asked, and the list may not change again to tell it
+    _check(ref.read(mainOutboundsNotifierProvider).value);
+  }
+
+  Future<void> _askAndSave(OvpnNeed need) async {
+    final proxy = need.proxy;
+    final profile = await ref.read(activeProfileProvider.future);
+    if (profile == null) return;
+    final repo = ref.read(profileRepositoryProvider).requireValue;
+    final stored = (await repo.getRawConfig(profile.id).run()).toNullable();
+    if (stored == null || !ProfileCredentials.hasOvpnEndpoint(stored)) return;
+
+    final t = ref.read(translationsProvider).requireValue;
+    final c = t.pages.profiles.credentials;
+    final dialogs = ref.read(dialogNotifierProvider.notifier);
+    final notification = ref.read(inAppNotificationControllerProvider);
+    final name = proxy.tagDisplay.isNotEmpty ? proxy.tagDisplay : proxy.tag;
+    // what the answer changes in the stored profile; null while the user gave none
+    String? Function(String json)? change;
+    switch (need) {
+      case OvpnTrustNeed(:final fingerprint, :final changed):
+        loggy.info("OpenVPN [${proxy.tag}] does not trust the server certificate, asking the user");
+        final trust = await dialogs.show<bool>(
+          TrustCertificateDialog(name: name, fingerprint: fingerprint, changed: changed),
+        );
+        if (trust == true) {
+          change = (json) => ProfileCredentials.ovpnJsonTrusting(json, proxy.tag, fingerprint);
+        }
+      case OvpnCredentialsNeed():
+        loggy.info("OpenVPN [${proxy.tag}] refused the credentials, asking the user");
+        final username = ProfileCredentials.ovpnUsername(stored, proxy.tag);
+        final credentials = await dialogs.show<Credentials>(
+          CredentialsDialog(
+            title: c.openvpnTitle,
+            message: c.openvpnMsg(name: name),
+            username: username,
+            error: username == null ? null : c.wrong,
+          ),
+        );
+        if (credentials != null) {
+          change = (json) => ProfileCredentials.ovpnJsonWithCredentials(json, proxy.tag, credentials);
+        }
+    }
+    if (change == null) return;
+
+    // the dialog may have stayed open for long: the answer goes in the profile as it is now, which an
+    // update of the subscription may have changed meanwhile, and nowhere when another profile became
+    // the active one, as the connection is no longer this profile's
+    final current = await ref.read(activeProfileProvider.future);
+    if (current == null || current.id != profile.id) return;
+    final now = (await repo.getRawConfig(current.id).run()).toNullable();
+    final updated = now == null ? null : change(now);
+    if (updated == null) {
+      // the user answered, but the profile has no endpoint to keep the answer in (its tag names none)
+      loggy.warning("no OpenVPN endpoint [${proxy.tag}] in the profile to save the change in");
+      notification.showErrorToast(c.saveFailed);
+      return;
+    }
+
+    final saved = await repo.offlineUpdate(current, updated).run();
+    if (saved.isLeft()) {
+      loggy.warning("could not save the OpenVPN change in the profile", saved.getLeft().toNullable());
+      notification.showErrorToast(c.saveFailed);
+      return;
+    }
+    notification.showSuccessToast(c.saved);
+    _saved.add(_key(proxy));
+    await ref.read(connectionNotifierProvider.notifier).reconnect(current);
+  }
+}

@@ -2,6 +2,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/profile/credentials/ovpn_prompt.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/deep_search/deep_search_prompt.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
@@ -32,6 +33,9 @@ class _ConnectionWrapperState extends ConsumerState<ConnectionWrapper> with AppL
 
     // a proxy whose search for a way through gave up is offered a deep search
     ref.listen(deepSearchPromptProvider, (_, _) {});
+
+    // an OpenVPN server that refused the credentials, or whose certificate is not trusted, asks the user
+    ref.listen(ovpnPromptProvider, (_, _) {});
 
     ref.listen(configOptionNotifierProvider, (previous, next) async {
       if (next case AsyncData(value: true)) {

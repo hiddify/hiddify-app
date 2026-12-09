@@ -306,6 +306,21 @@
       "freeSubNotFoundForRegion": "No free subscription found for “${region}”",
       "failedToLoad": "Failed to load",
       "updateSubscriptions": "Update subscriptions",
+      "credentials": {
+        "subscriptionTitle": "Sign in to the subscription",
+        "subscriptionMsg": "The server of this link asks for a user name and password. They are kept in the link of the profile.",
+        "openvpnTitle": "Sign in to the OpenVPN server",
+        "openvpnMsg": "“${name}” asks for a user name and password. They are kept in the profile.",
+        "wrong": "The user name or password is wrong. Try again.",
+        "username": "User name",
+        "trustTitle": "Trust this server?",
+        "trustMsg": "The certificate of “${name}” is not signed by the authority in its profile. Trust it only if you know this server, for example when your provider gave you this fingerprint. The profile then accepts this certificate alone.",
+        "trustChangedMsg": "The certificate of “${name}” is not the one you trusted. Someone may be intercepting the connection. Trust the new one only if your provider told you it changed.",
+        "fingerprint": "SHA-256 fingerprint",
+        "trust": "Trust",
+        "saved": "Saved, reconnecting",
+        "saveFailed": "Could not save it in the profile"
+      },
       "protection": {
         "fullMsg": "This profile is encrypted by its provider. You can connect with it, but its config cannot be viewed, edited or shared.",
         "fieldsMsg": "The servers, addresses and secrets of this profile are encrypted. You can change its other settings.",
@@ -2042,6 +2057,14 @@
         "tips": [
           "Check that you copied the whole link",
           "Ask your VPN provider for a new link: the subscription may have been removed"
+        ]
+      },
+      "authRequired": {
+        "title": "This link needs a user name and password",
+        "why": "The server of this subscription asks you to sign in.",
+        "tips": [
+          "Add the link again and enter the user name and password your VPN provider gave you",
+          "Contact your VPN provider if you do not have them"
         ]
       },
       "denied": {

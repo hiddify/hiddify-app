@@ -297,6 +297,7 @@ class DownloadFailureDialog extends HookConsumerWidget {
   static IconData _icon(DownloadProblem problem) => switch (problem) {
     DownloadProblem.serverError => Icons.dns_rounded,
     DownloadProblem.notFound => Icons.link_off_rounded,
+    DownloadProblem.authRequired => Icons.lock_rounded,
     DownloadProblem.denied => Icons.do_not_disturb_on_rounded,
     DownloadProblem.tooManyRequests => Icons.hourglass_top_rounded,
     DownloadProblem.badStatus => Icons.report_gmailerrorred_rounded,

@@ -12,14 +12,17 @@ import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/add/model/free_profiles_model.dart';
+import 'package:hiddify/features/profile/data/profile_credentials.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
 import 'package:hiddify/features/profile/data/subscription_identity.dart';
+import 'package:hiddify/features/profile/model/download_problem.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/model/profile_protection.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/protection/password_dialog.dart';
+import 'package:hiddify/features/profile/widget/credentials_dialog.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
@@ -41,6 +44,24 @@ void showProfileFailure(Ref ref, TranslationsEn t, Object error, {required Strin
   } else {
     dialogs.showCustomAlertFromErr(t.presentError(error, action: action));
   }
+}
+
+/// Asks the user for the user name and password of the subscription at [link], whose server asks
+/// for them (HTTP basic authentication); null when cancelled. A link that carries some already
+/// had wrong ones.
+Future<Credentials?> askSubscriptionCredentials(Ref ref, String link) {
+  final given = ProfileCredentials.basicAuthOf(link);
+  final c = ref.read(translationsProvider).requireValue.pages.profiles.credentials;
+  return ref
+      .read(dialogNotifierProvider.notifier)
+      .show<Credentials>(
+        CredentialsDialog(
+          title: c.subscriptionTitle,
+          message: c.subscriptionMsg,
+          username: given?.username,
+          error: given == null ? null : c.wrong,
+        ),
+      );
 }
 
 /// A download attempt that failed while the next one runs, for the add profile sheet to show why
@@ -121,16 +142,21 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
         );
       } else if (LinkParser.parse(input) case (final rs)?) {
         loggy.debug("adding remote profile");
-        task = _profilesRepo.upsertRemote(
+        task = _withBasicAuth(
           rs.url,
-          userOverride: rs.name.isNotEmpty ? UserOverride(name: rs.name) : null,
-          cancelToken: _cancelToken = CancelToken(),
-          activate: true,
-          onRetry: _onRetry,
+          (link, replaces) => _profilesRepo.upsertRemote(
+            link,
+            replaces: replaces,
+            userOverride: rs.name.isNotEmpty ? UserOverride(name: rs.name) : null,
+            cancelToken: _cancelToken = CancelToken(),
+            activate: true,
+            onRetry: _onRetry,
+          ),
         );
       } else {
         loggy.debug("adding profile, content");
-        task = _profilesRepo.addLocal(safeDecodeBase64(input)).map((_) => unit);
+        final content = await _withOvpnCredentials(safeDecodeBase64(input));
+        task = _profilesRepo.addLocal(content).map((_) => unit);
       }
       return await task
           .match(
@@ -145,6 +171,48 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           )
           .run();
     });
+  }
+
+  /// [download] of the subscription at [url]; while its server asks for a user name and password
+  /// (HTTP basic authentication), asks the user for them and downloads it again with them in the
+  /// link, which the profile then keeps. Cancelling ends with the failure. [download] is told the
+  /// link the one it downloads replaces, [url] as it was given, null the first time: a profile that is
+  /// there with that link takes the new one when its download succeeds, so adding the link of a
+  /// profile again does not add a second profile, and credentials that are refused do not take the
+  /// place of its link.
+  TaskEither<ProfileFailure, Unit> _withBasicAuth(
+    String url,
+    TaskEither<ProfileFailure, Unit> Function(String url, String? replaces) download,
+  ) => TaskEither(() async {
+    var link = url;
+    String? replaces;
+    while (true) {
+      final result = await download(link, replaces).run();
+      final failure = result.getLeft().toNullable();
+      if (failure is! ProfileDownloadFailure || failure.problem != DownloadProblem.authRequired) return result;
+      // a link encrypted with the app key is the core's alone to open: credentials can not be put in it
+      if (isEncryptedLink(link)) return result;
+      final credentials = await askSubscriptionCredentials(ref, link);
+      if (credentials == null) return result;
+      loggy.debug("the subscription asks for basic authentication, trying with the user's credentials");
+      replaces ??= link;
+      link = ProfileCredentials.withBasicAuth(link, credentials);
+    }
+  });
+
+  /// [content] with the user name and password the user gives, when it is an OpenVPN profile that
+  /// asks for them (auth-user-pass) and does not carry them; as it is otherwise. Cancelling adds it
+  /// without them: the core then asks again when it connects.
+  Future<String> _withOvpnCredentials(String content) async {
+    if (!ProfileCredentials.ovpnNeedsCredentials(content)) return content;
+    final c = ref.read(translationsProvider).requireValue.pages.profiles.credentials;
+    final credentials = await ref
+        .read(dialogNotifierProvider.notifier)
+        .show<Credentials>(
+          CredentialsDialog(title: c.openvpnTitle, message: c.openvpnMsg(name: ProfileCredentials.ovpnServer(content))),
+        );
+    if (credentials == null) return content;
+    return ProfileCredentials.ovpnWithCredentials(content, credentials);
   }
 
   /// [input] decoded when it is an encodify text, trying this device's HWID, then asking for a
@@ -235,7 +303,16 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     if (state.isLoading) return;
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      final task = _profilesRepo.upsertRemote(url, userOverride: userOverride, activate: true, onRetry: _onRetry);
+      final task = _withBasicAuth(
+        url,
+        (link, replaces) => _profilesRepo.upsertRemote(
+          link,
+          replaces: replaces,
+          userOverride: userOverride,
+          activate: true,
+          onRetry: _onRetry,
+        ),
+      );
       return await task
           .match(
             (err) {
@@ -265,14 +342,32 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
 
   ProfileRepository get _profilesRepo => ref.read(profileRepositoryProvider).requireValue;
 
+  /// Updates [profile]; while its server asks for a user name and password, asks the user for them
+  /// and keeps them in its link once the update with them succeeds: the link stays as it is when
+  /// they are refused. A bulk update runs unattended and does not ask.
+  TaskEither<ProfileFailure, Unit> _update(RemoteProfileEntity profile, {required bool isBulk}) => TaskEither(() async {
+    var url = profile.url;
+    String? replaces;
+    while (true) {
+      final result = await _profilesRepo.upsertRemote(url, replaces: replaces).run();
+      final failure = result.getLeft().toNullable();
+      // a link encrypted with the app key is the core's alone to open: credentials can not be put in it
+      if (isBulk || isEncryptedLink(url)) return result;
+      if (failure is! ProfileDownloadFailure || failure.problem != DownloadProblem.authRequired) return result;
+      final credentials = await askSubscriptionCredentials(ref, url);
+      if (credentials == null) return result;
+      replaces ??= url;
+      url = ProfileCredentials.withBasicAuth(url, credentials);
+    }
+  });
+
   Future<void> updateProfile(RemoteProfileEntity profile, {bool isBulk = false}) async {
     if (state.isLoading) return;
     _resetTimer?.cancel();
     state = const AsyncLoading();
     if (!isBulk) await ref.read(hapticServiceProvider.notifier).lightImpact();
     state = await AsyncValue.guard(() async {
-      return await _profilesRepo
-          .upsertRemote(profile.url)
+      return await _update(profile, isBulk: isBulk)
           .match(
             (err) {
               loggy.warning("failed to update profile", err);
