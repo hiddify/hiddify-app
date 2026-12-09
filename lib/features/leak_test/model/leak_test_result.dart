@@ -1,4 +1,7 @@
+import 'package:hiddify/core/model/region.dart';
 import 'package:hiddify/features/leak_test/data/region_hints.dart';
+import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
+import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 
 /// An address with where it is and whose network it belongs to.
 class IpGeo {
@@ -207,6 +210,73 @@ class TorrentPeer {
   final int port;
 }
 
+/// What the routing settings send around the proxy, as the core gets them: the sites of the region,
+/// and the user's own rules to direct. Nothing is measured: a site reached that way sees the user's
+/// own address, and their internet provider sees which sites they are, however clean the other
+/// checks are.
+class RoutingRisk {
+  const RoutingRisk({this.region, this.rules = const []});
+
+  /// The region whose sites go direct; null when none does.
+  final Region? region;
+
+  /// The names of the user's own enabled rules that go direct, in the list's order.
+  final List<String> rules;
+
+  bool get any => region != null || rules.isNotEmpty;
+
+  LeakVerdict get verdict => any ? LeakVerdict.unsure : LeakVerdict.safe;
+
+  /// The risk of the region and the rule list the core gets, after the kill switch and the profile.
+  /// Of the built-in rules only the region one counts: the local network rule reaches the user's own
+  /// devices, not sites, and the system rule reaches only the system's own services.
+  static RoutingRisk of({required String region, required Iterable<Rule> rules}) {
+    final known = Region.values.asNameMap()[region] ?? Region.other;
+    final regionless = region.isEmpty || region == Region.other.name;
+    final direct = [
+      for (final rule in rules)
+        if (rule.enabled &&
+            (rule.outbound == Outbound.direct || rule.outbound == Outbound.direct_with_fragment) &&
+            _applies(rule, regionless: regionless))
+          rule,
+    ];
+    return RoutingRisk(
+      // the region rule does nothing while the region is Other: the core drops its rule sets
+      region: known != Region.other && direct.any((r) => BuiltinRule.of(r) == BuiltinRule.bypassRegion)
+          ? known
+          : null,
+      rules: [
+        for (final rule in direct)
+          if (BuiltinRule.of(rule) == null) rule.name,
+      ],
+    );
+  }
+
+  /// Whether the core keeps [rule] (hiddify-core's appRouteRules.add): a rule set of the region is
+  /// dropped while there is no region, a rule whose only destination was such a rule set goes with
+  /// it, and so does a rule with no condition at all. A rule the core drops sends nothing direct.
+  static bool _applies(Rule rule, {required bool regionless}) {
+    final ruleSets = rule.ruleSets.where((url) => url.trim().isNotEmpty && !(regionless && url.contains('{region}')));
+    final destination =
+        rule.domains.isNotEmpty ||
+        rule.domainSuffixes.isNotEmpty ||
+        rule.domainKeywords.isNotEmpty ||
+        rule.domainRegexes.isNotEmpty ||
+        rule.ipCidrs.isNotEmpty;
+    if (rule.ruleSets.isNotEmpty && ruleSets.isEmpty && !destination) return false;
+    return destination ||
+        ruleSets.isNotEmpty ||
+        rule.sourceIpCidrs.isNotEmpty ||
+        rule.portRanges.isNotEmpty ||
+        rule.sourcePortRanges.isNotEmpty ||
+        rule.processNames.isNotEmpty ||
+        rule.processPaths.isNotEmpty ||
+        rule.packageNames.isNotEmpty ||
+        rule.network != Network.all ||
+        rule.protocols.isNotEmpty;
+  }
+}
+
 /// One run of the leak test.
 class LeakTestReport {
   const LeakTestReport({
@@ -218,6 +288,7 @@ class LeakTestReport {
     this.families,
     this.region = const RegionHints([]),
     this.proxyMode = false,
+    this.routing = const RoutingRisk(),
   });
 
   /// The addresses sites see the device come from, through the proxy.
@@ -242,6 +313,9 @@ class LeakTestReport {
   /// apps go around it.
   final bool proxyMode;
 
+  /// What the routing settings send around the proxy, as they were when the run started.
+  final RoutingRisk routing;
+
   LeakVerdict get dnsVerdict => dnsError ? LeakVerdict.unknown : dns?.verdict ?? LeakVerdict.pending;
   LeakVerdict get webRtcVerdict => webRtc?.verdict ?? LeakVerdict.pending;
   LeakVerdict get ipv6Verdict => families?.verdict ?? LeakVerdict.pending;
@@ -262,5 +336,6 @@ class LeakTestReport {
     families: families ?? this.families,
     region: region,
     proxyMode: proxyMode,
+    routing: routing,
   );
 }

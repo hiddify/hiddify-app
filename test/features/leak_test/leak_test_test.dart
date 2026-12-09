@@ -2,11 +2,15 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/core/model/region.dart';
 import 'package:hiddify/features/leak_test/data/leak_test_service.dart';
 import 'package:hiddify/features/leak_test/data/region_hints.dart';
 import 'package:hiddify/features/leak_test/data/stun_client.dart';
 import 'package:hiddify/features/leak_test/data/zone_countries.dart';
 import 'package:hiddify/features/leak_test/model/leak_test_result.dart';
+import 'package:hiddify/features/leak_test/notifier/leak_test_notifier.dart';
+import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
+import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 
 Uint8List _response({required Uint8List transaction, required List<int> attribute, int type = 0x0101}) {
   final header = BytesBuilder()
@@ -326,6 +330,86 @@ void main() {
 
     test('neither version answering is unknown', () {
       expect(const IpFamilyResult().verdict, LeakVerdict.unknown);
+    });
+  });
+
+  group('routing risk', () {
+    Rule rule(String name, Outbound outbound, {bool enabled = true}) =>
+        Rule(name: name, outbound: outbound, enabled: enabled, domainSuffixes: ['$name.example']);
+    Rule builtin(BuiltinRule builtin, {bool enabled = true}) => builtin.rule..enabled = enabled;
+
+    test('nothing goes direct but the local network: no risk', () {
+      final risk = RoutingRisk.of(
+        region: 'other',
+        rules: [builtin(BuiltinRule.bypassLan), rule('proxied', Outbound.proxy), rule('ads', Outbound.block)],
+      );
+      expect(risk.any, false);
+      expect(risk.verdict, LeakVerdict.safe);
+    });
+
+    test('the region rule on, with a region, sends its sites direct', () {
+      final risk = RoutingRisk.of(
+        region: 'ir',
+        rules: [builtin(BuiltinRule.bypassLan), builtin(BuiltinRule.bypassRegion)],
+      );
+      expect(risk.region, Region.ir);
+      expect(risk.rules, isEmpty);
+      expect(risk.verdict, LeakVerdict.unsure);
+    });
+
+    test('the region rule switched off, or the region Other, sends nothing direct', () {
+      expect(RoutingRisk.of(region: 'ir', rules: [builtin(BuiltinRule.bypassRegion, enabled: false)]).any, false);
+      // the kill switch sets the region to Other and drops the rule
+      expect(RoutingRisk.of(region: 'other', rules: [builtin(BuiltinRule.bypassRegion)]).any, false);
+      expect(RoutingRisk.of(region: 'ir', rules: []).any, false);
+    });
+
+    test("the user's own enabled direct rules count, in order; disabled ones and the system rule do not", () {
+      final risk = RoutingRisk.of(
+        region: 'cn',
+        rules: [
+          rule('bank', Outbound.direct),
+          rule('off', Outbound.direct, enabled: false),
+          builtin(BuiltinRule.systemDirect),
+          rule('fragmented', Outbound.direct_with_fragment),
+        ],
+      );
+      expect(risk.region, isNull);
+      expect(risk.rules, ['bank', 'fragmented']);
+      expect(risk.verdict, LeakVerdict.unsure);
+    });
+
+    test('a direct rule the core drops sends nothing direct', () {
+      // a copy of the region rule: its rule sets are the region's, which the core drops without one
+      Rule copy() => BuiltinRule.bypassRegion.rule
+        ..name = 'copy'
+        ..enabled = true;
+      expect(RoutingRisk.of(region: 'other', rules: [copy()]).any, false);
+      expect(RoutingRisk.of(region: 'ir', rules: [copy()]).rules, ['copy']);
+      // a destination of its own keeps the rule
+      expect(RoutingRisk.of(region: 'other', rules: [copy()..domains.add('bank.example')]).rules, ['copy']);
+      // no condition at all
+      final empty = Rule(name: 'empty', outbound: Outbound.direct, enabled: true);
+      expect(RoutingRisk.of(region: 'ir', rules: [empty]).any, false);
+      expect(
+        RoutingRisk.of(
+          region: 'ir',
+          rules: [Rule(name: 'app', outbound: Outbound.direct, enabled: true, packageNames: ['org.example'])],
+        ).rules,
+        ['app'],
+      );
+    });
+
+    test('a clean run with a routing risk is unsure, and its measurements stay safe', () {
+      const report = LeakTestReport(
+        dns: DnsLeakResult(servers: [ClassifiedAddress(IpGeo(ip: '1.1.1.1'), AddressKind.publicDns)]),
+        webRtc: WebRtcLeakResult(),
+        families: IpFamilyResult(v4: IpGeo(ip: '203.0.113.1')),
+        routing: RoutingRisk(region: Region.ir),
+      );
+      const state = LeakTestState(report: report);
+      expect(state.measured, LeakVerdict.safe);
+      expect(state.verdict, LeakVerdict.unsure);
     });
   });
 }

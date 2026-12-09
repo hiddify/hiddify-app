@@ -1227,6 +1227,8 @@
         "unsureMsg": "A server outside your proxy shows up. See below whether it’s yours.",
         "leak": "Your connection leaks",
         "leakMsg": "Sites can see your own network. See below how to fix it.",
+        "routing": "Some sites go around your proxy",
+        "routingMsg": "No leaks found, but your routing settings send some sites directly. They see your own address.",
         "unknown": "The test didn’t finish",
         "unknownMsg": "A test server didn’t answer. Try again in a moment.",
         "disconnected": "Connect to run the test",
@@ -1300,6 +1302,17 @@
         "leakTipProxy": "In proxy mode, UDP doesn’t go through the proxy. Use VPN mode, or turn off WebRTC in your browser.",
         "leakTipV6": "Your IPv6 traffic goes around the proxy. Turn on IPv6 in the routing settings, or turn off IPv6 on this device.",
         "leakTipVpn": "UDP goes around the proxy. Turn off WebRTC in your browser, or use an extension that blocks it."
+      },
+      "routing": {
+        "title": "Routing",
+        "about": "Routing rules can send some sites or apps directly, around the proxy. Those sites see your own address, and your internet provider sees which ones you visit.",
+        "safe": "Everything goes through your proxy",
+        "region": "Sites of ${region} go around your proxy",
+        "rules": "Your own rules send some traffic around your proxy",
+        "both": "Sites of ${region} and your own rules go around your proxy",
+        "regionTip": "Sites of ${region} are reached directly: they see your own address, and your internet provider sees them. Turn off the region rule in the routing settings if they should go through the proxy too. The kill switch also sends them through the proxy.",
+        "rulesTip": "Whatever these rules match is reached directly, with your own address. Check that this is what you want.",
+        "yourRules": "Your rules that go directly"
       },
       "browser": {
         "title": "Cookies and fingerprint",

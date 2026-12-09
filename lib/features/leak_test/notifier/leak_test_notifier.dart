@@ -9,7 +9,9 @@ import 'package:hiddify/features/leak_test/model/leak_test_result.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_data_providers.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
+import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -37,6 +39,14 @@ class LeakTestState {
         ].where((d) => d).length;
 
   LeakVerdict get verdict => switch (report) {
+    _ when needsLocalProxy => LeakVerdict.unknown,
+    null => LeakVerdict.pending,
+    final r => LeakVerdict.worst([measured, r.routing.verdict]),
+  };
+
+  /// The verdict of the measurements alone, without what the routing settings send around the
+  /// proxy.
+  LeakVerdict get measured => switch (report) {
     _ when needsLocalProxy => LeakVerdict.unknown,
     null => LeakVerdict.pending,
     final r => LeakVerdict.worst([r.ipv6Verdict, r.dnsVerdict, r.webRtcVerdict]),
@@ -94,7 +104,17 @@ class LeakTestNotifier extends Notifier<LeakTestState> with AppLogger {
     }
     final hints = await const RegionHintsReader().read(region);
     if (cancel.isCancelled) return;
-    var report = LeakTestReport(region: hints, proxyMode: proxyMode);
+    final options = _options();
+    var report = LeakTestReport(
+      region: hints,
+      proxyMode: proxyMode,
+      routing: options == null
+          ? const RoutingRisk()
+          : RoutingRisk.of(
+              region: options.region,
+              rules: (RouteRule.create()..mergeFromProto3Json(options.routeRule, ignoreUnknownFields: true)).rules,
+            ),
+    );
     state = LeakTestState(report: report, running: true);
     void publish(LeakTestReport next) {
       if (cancel.isCancelled) return;
@@ -115,7 +135,7 @@ class LeakTestNotifier extends Notifier<LeakTestState> with AppLogger {
     final realFuture = proxyMode || outsideVpn ? service.realAddress(cancel) : Future<IpGeo?>.value();
     // the remote DNS the core uses, the profile's own when it has one; in proxy mode the lookups do
     // not go through it
-    final dnsAddress = proxyMode ? null : _remoteDns();
+    final dnsAddress = proxyMode ? null : options?.remoteDnsAddress ?? ref.read(ConfigOptions.remoteDnsAddress);
     final configuredFuture = dnsAddress == null ? Future<IpGeo?>.value() : service.dnsServer(dnsAddress, cancel);
     final dnsFuture = service
         .dnsServers(cancel, lookups: !proxyMode && !outsideVpn, socks: socks)
@@ -240,14 +260,14 @@ class LeakTestNotifier extends Notifier<LeakTestState> with AppLogger {
     state = LeakTestState(report: report);
   }
 
-  /// The remote DNS of the settings, with the active profile's on top, as the core gets it.
-  String? _remoteDns() {
+  /// The options of the settings, with the active profile's on top and the kill switch applied, as
+  /// the core gets them; null when they cannot be built.
+  SingboxConfigOption? _options() {
     final profile = ref.read(activeProfileProvider).value;
     return ref
         .read(configOptionRepositoryProvider)
         .fullOptionsOverrided(profile?.profileOverride())
-        .map((options) => options.remoteDnsAddress)
-        .getOrElse((_) => ref.read(ConfigOptions.remoteDnsAddress));
+        .toNullable();
   }
 }
 
