@@ -46,6 +46,21 @@ Future<void> setKillSwitchAllowLan(WidgetRef ref, bool allow) async {
   await _systemFollows(ref);
 }
 
+/// Lets the user's routing (the region and its bypass rule) apply under the kill switch, after the
+/// user has read that the sites it sends direct see their own IP, or not.
+Future<void> setKillSwitchCustomRouting(WidgetRef ref, bool on) async {
+  // read before the dialog: the page, and its ref, may be gone by the time the user answers
+  final customRouting = ref.read(ConfigOptions.killSwitchCustomRouting.notifier);
+  if (on) {
+    final w = ref.read(translationsProvider).requireValue.pages.killSwitch.customRoutingWarning;
+    final agreed = await ref
+        .read(dialogNotifierProvider.notifier)
+        .showConfirmation(title: w.title, message: w.msg, icon: Icons.warning_amber_rounded, positiveBtnTxt: w.confirm);
+    if (!agreed) return;
+  }
+  await customRouting.update(on);
+}
+
 /// Apple's VPN profile follows the kill switch at once (includeAllNetworks), so a tunnel that is
 /// down stops holding the traffic back as soon as the user turns it off.
 Future<void> _systemFollows(WidgetRef ref) => ref
@@ -77,7 +92,11 @@ class KillSwitchQuickRow extends HookConsumerWidget {
     final shown = on || ref.watch(ConfigOptions.killSwitchInQuickSettings);
 
     // the hints turn slowly, only while on and seen
-    final tips = [k.tipBlocks, if (ref.watch(ConfigOptions.killSwitchHold)) k.tipHold, k.tipStrict];
+    final tips = [
+      k.tipBlocks,
+      if (ref.watch(ConfigOptions.killSwitchHold)) k.tipHold,
+      if (ref.watch(ConfigOptions.killSwitchCustomRouting)) k.tipCustomRouting else k.tipStrict,
+    ];
     final tip = useState(0);
     useEffect(() {
       tip.value = 0;

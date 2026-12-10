@@ -1410,12 +1410,14 @@
       "tipBlocks": "Nothing gets out around the VPN",
       "tipHold": "Hold the connect button to stop",
       "tipStrict": "VPN mode, strict routes, no region bypass",
+      "tipCustomRouting": "VPN mode, strict routes, your routing rules",
       "heroOn": "Your traffic can only leave through the VPN",
       "heroOff": "Turn it on so nothing leaves outside the VPN",
       "how": {
         "title": "How it protects you",
         "vpn": "Runs in VPN mode with strict routes, so every app goes through the tunnel.",
         "region": "Sites of your region go through the proxy too, not around it.",
+        "customRouting": "Custom routing is on: sites of your region and those your routing rules send direct go around the proxy and see your own IP.",
         "drop": "While the VPN connects, and if it drops or Hiddify stops by itself, traffic is blocked instead of going out directly.",
         "hold": "The connection stops only when you hold the connect button."
       },
@@ -1429,6 +1431,13 @@
       "firewallCheck": "Check",
       "allowLan": "Allow local network",
       "allowLanSubtitle": "Printers, a NAS and your router still work while traffic is blocked.",
+      "customRouting": "Custom routing",
+      "customRoutingSubtitle": "Your region and routing rules apply as without the kill switch. Sites sent direct see your own IP.",
+      "customRoutingWarning": {
+        "title": "Turn on custom routing?",
+        "msg": "Sites of your region and those your routing rules send direct will go around the proxy. They may leak your IP: they see your own IP and network, not the VPN's.",
+        "confirm": "Turn on"
+      },
       "hold": "Hold to stop",
       "holdSubtitle": "A tap on the connect button, the tray, the notification or the tile doesn't stop the VPN.",
       "quick": "Show in quick settings",
@@ -1443,7 +1452,7 @@
         "noInternet": "If the VPN drops or can't connect, you have no internet until it connects again or you turn the kill switch off.",
         "vpnMode": "VPN mode is required and can't be changed while it's on.",
         "admin": "On this computer it runs with administrator rights, to keep a firewall rule in place.",
-        "region": "Sites of your region also go through the proxy, so they may be slower.",
+        "region": "Sites of your region also go through the proxy: they may be slower, and sites that open only from inside your country may not open. Custom routing in the kill switch's options sends them direct.",
         "hold": "To disconnect, hold the connect button.",
         "confirm": "Turn on",
         "system": "Apple's VPN sends all traffic into the tunnel and blocks it while the tunnel is down. No firewall rule or administrator rights needed."

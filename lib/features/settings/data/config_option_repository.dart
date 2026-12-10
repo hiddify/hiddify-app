@@ -182,10 +182,10 @@ abstract class ConfigOptions {
     false,
   );
 
-  /// Kill switch and no leak: VPN mode with strict routes and no region bypass, whatever the
-  /// other settings and the profile say, and the home button stops the connection only when held
-  /// (see [ConfigOptionRepository.withKillSwitch]). Not in [preferences]: an imported settings file
-  /// never turns it on or off.
+  /// Kill switch and no leak: VPN mode with strict routes and no region bypass (unless the user
+  /// turns on [killSwitchCustomRouting]), whatever the other settings and the profile say, and the
+  /// home button stops the connection only when held (see [ConfigOptionRepository.withKillSwitch]).
+  /// Not in [preferences]: an imported settings file never turns it on or off.
   static final killSwitch = PreferencesNotifier.create<bool, bool>("kill-switch", false);
 
   /// While the kill switch blocks the traffic (the core starting, or down without the user
@@ -200,6 +200,12 @@ abstract class ConfigOptions {
   /// Only holding the home button stops the VPN; a tap there, the tray, the notification, the tile
   /// and the widget do not.
   static final killSwitchHold = PreferencesNotifier.create<bool, bool>("kill-switch-hold", true);
+
+  /// The user's routing applies under the kill switch as without it: the region and its bypass
+  /// rule stay, so the sites they send direct see the user's own IP. Off by default, and turned on
+  /// only after the user agrees to that (see [ConfigOptionRepository.withKillSwitch]). Not in
+  /// [preferences], like the kill switch: an imported settings file never turns it on.
+  static final killSwitchCustomRouting = PreferencesNotifier.create<bool, bool>("kill-switch-custom-routing", false);
 
   /// The kill switch has a row in the quick settings also while off; while on it always has one.
   static final killSwitchInQuickSettings = PreferencesNotifier.create<bool, bool>("kill-switch-quick", false);
@@ -667,7 +673,9 @@ abstract class ConfigOptions {
 
     final options = _singboxConfigOptions(ref);
     return ref.watch(killSwitch)
-        ? SingboxConfigOption.fromJson(ConfigOptionRepository.withKillSwitch(options.toJson()))
+        ? SingboxConfigOption.fromJson(
+            ConfigOptionRepository.withKillSwitch(options.toJson(), customRouting: ref.watch(killSwitchCustomRouting)),
+          )
         : options;
   });
 
@@ -790,12 +798,15 @@ class ConfigOptionRepository with ExceptionHandler, InfraLogger {
     required this.preferences,
     required SingboxConfigOption Function() getConfigOptions,
     bool Function() killSwitch = _off,
+    bool Function() killSwitchCustomRouting = _off,
   }) : _getConfigOptions = getConfigOptions,
-       _killSwitch = killSwitch;
+       _killSwitch = killSwitch,
+       _killSwitchCustomRouting = killSwitchCustomRouting;
 
   final SharedPreferences preferences;
   final SingboxConfigOption Function() _getConfigOptions;
   final bool Function() _killSwitch;
+  final bool Function() _killSwitchCustomRouting;
 
   static bool _off() => false;
 
@@ -814,7 +825,9 @@ class ConfigOptionRepository with ExceptionHandler, InfraLogger {
           );
           // a profile does not undo the kill switch, nor turn it or its firewall on or off
           final kept = keepOwnBlockQuic(own, keepOwnKillSwitch(own, merged));
-          return SingboxConfigOption.fromJson(_killSwitch() ? withKillSwitch(kept) : kept);
+          return SingboxConfigOption.fromJson(
+            _killSwitch() ? withKillSwitch(kept, customRouting: _killSwitchCustomRouting()) : kept,
+          );
         }, ConfigOptionFailure.unexpected),
       );
 
@@ -834,26 +847,30 @@ class ConfigOptionRepository with ExceptionHandler, InfraLogger {
       own['block-quic'] == null ? merged : {...merged, 'block-quic': own['block-quic']};
 
   /// The kill switch on [options]: VPN mode (router mode stays, it is a VPN for the network), routes
-  /// that no app goes around, and no region bypass, by the core's region rules or the region rule
-  /// of the routing list. Without these, a proxy-mode app, a route around the TUN or a site of the
-  /// region shows the user's own network.
+  /// that no app goes around, and, without [customRouting], no region bypass, by the core's region
+  /// rules or the region rule of the routing list. Without these, a proxy-mode app, a route around
+  /// the TUN or a site of the region shows the user's own network. With [customRouting] the user
+  /// has agreed that the sites their routing sends direct see their IP, so the region stays; that
+  /// traffic leaves from the core's own sockets, which the kill switch lets out.
   @visibleForTesting
-  static Map<String, dynamic> withKillSwitch(Map<String, dynamic> options) {
+  static Map<String, dynamic> withKillSwitch(Map<String, dynamic> options, {bool customRouting = false}) {
     final rules = options['route-rule'] is Map ? (options['route-rule'] as Map)['rules'] : null;
     return {
       ...options,
       'enable-tun': true,
       'set-system-proxy': false,
       'strict-route': true,
-      'region': Region.other.name,
-      if (rules is List)
-        'route-rule': {
-          ...(options['route-rule'] as Map).cast<String, dynamic>(),
-          'rules': [
-            for (final rule in rules)
-              if (rule is! Map || rule['name'] != BuiltinRule.bypassRegion.key) rule,
-          ],
-        },
+      if (!customRouting) ...{
+        'region': Region.other.name,
+        if (rules is List)
+          'route-rule': {
+            ...(options['route-rule'] as Map).cast<String, dynamic>(),
+            'rules': [
+              for (final rule in rules)
+                if (rule is! Map || rule['name'] != BuiltinRule.bypassRegion.key) rule,
+            ],
+          },
+      },
     };
   }
 

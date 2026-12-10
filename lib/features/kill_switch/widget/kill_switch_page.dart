@@ -76,7 +76,10 @@ class KillSwitchPage extends ConsumerWidget {
           _Hero(on: on),
           _Heading(k.how.title),
           _Point(Icons.vpn_lock_rounded, k.how.vpn),
-          _Point(Icons.public_rounded, k.how.region),
+          _Point(
+            Icons.public_rounded,
+            ref.watch(ConfigOptions.killSwitchCustomRouting) ? k.how.customRouting : k.how.region,
+          ),
           _Point(Icons.wifi_off_rounded, k.how.drop),
           if (ref.watch(ConfigOptions.killSwitchHold)) _Point(Icons.touch_app_rounded, k.how.hold),
           _Heading(k.options),
@@ -102,6 +105,13 @@ class KillSwitchPage extends ConsumerWidget {
             subtitle: k.allowLanSubtitle,
             value: ref.watch(ConfigOptions.killSwitchAllowLan),
             onChanged: (value) => setKillSwitchAllowLan(ref, value),
+          ),
+          option(
+            icon: Icons.alt_route_rounded,
+            title: k.customRouting,
+            subtitle: k.customRoutingSubtitle,
+            value: ref.watch(ConfigOptions.killSwitchCustomRouting),
+            onChanged: (value) => setKillSwitchCustomRouting(ref, value),
           ),
           option(
             icon: Icons.touch_app_rounded,

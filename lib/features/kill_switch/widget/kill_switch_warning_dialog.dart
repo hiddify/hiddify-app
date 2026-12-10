@@ -2,13 +2,15 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/features/kill_switch/widget/kill_switch_controls.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What turning the kill switch on means, before it is on: no internet while the VPN is down, VPN
-/// mode only, administrator rights on a computer, the region's sites through the proxy, and
-/// holding the button to stop. Pops true when the user turns it on.
+/// mode only, administrator rights on a computer, the region's sites through the proxy (or, with
+/// custom routing on, around it), and holding the button to stop. Pops true when the user turns it
+/// on.
 class KillSwitchWarningDialog extends ConsumerWidget {
   const KillSwitchWarningDialog({super.key});
 
@@ -49,7 +51,11 @@ class KillSwitchWarningDialog extends ConsumerWidget {
                 point(Icons.verified_user_rounded, w.system)
               else if (core.hasKillSwitchFirewall)
                 point(Icons.admin_panel_settings_rounded, w.admin),
-              point(Icons.public_rounded, w.region),
+              // with custom routing on, the region's sites go direct: the user reads that here too
+              point(
+                Icons.public_rounded,
+                ref.watch(ConfigOptions.killSwitchCustomRouting) ? t.pages.killSwitch.how.customRouting : w.region,
+              ),
               point(Icons.touch_app_rounded, w.hold),
             ],
           ),

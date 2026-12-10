@@ -75,6 +75,16 @@ void main() {
       expect(names, [BuiltinRule.bypassLan.key, 'mine']);
     });
 
+    test('custom routing keeps the region and its rule, and still VPN mode with strict routes', () {
+      final out = ConfigOptionRepository.withKillSwitch(options(), customRouting: true);
+      expect(out['enable-tun'], true);
+      expect(out['set-system-proxy'], false);
+      expect(out['strict-route'], true);
+      expect(out['region'], 'ir');
+      final names = [for (final rule in (out['route-rule'] as Map)['rules'] as List) (rule as Map)['name']];
+      expect(names, [BuiltinRule.bypassLan.key, BuiltinRule.bypassRegion.key, 'mine']);
+    });
+
     test('router mode stays a VPN for the network', () {
       final out = ConfigOptionRepository.withKillSwitch(options(router: true));
       expect(out['router-mode'], true);
