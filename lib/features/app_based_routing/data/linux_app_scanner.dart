@@ -62,7 +62,15 @@ class LinuxAppScanner implements DesktopAppScanner {
     if (package != null) {
       package.add(DesktopAppSource.picked, null);
     } else if (_isExecutable(exe) && !_isScript(exe)) {
-      c.forProgram(exe).add(DesktopAppSource.picked, null, exePath: exe);
+      final draft = c.forProgram(exe)..add(DesktopAppSource.picked, null, exePath: exe);
+      // as on Windows, the app is found by its own folder: every program in it comes along (/opt/google/chrome brings
+      // chrome_crashpad_handler); the user unticks the ones they don't want
+      final root = draft.root;
+      if (root != null && draft.key.startsWith('folder:')) {
+        for (final other in _programsUnder(root)) {
+          draft.add(DesktopAppSource.picked, null, exePath: other);
+        }
+      }
     } else {
       return null;
     }
@@ -520,6 +528,35 @@ void _collectPath(_Collector c) {
     }
   }
 }
+
+/// The programs in an app's own folder and below it, nearest first (level by level), a few levels deep and at most
+/// [limit]. Libraries (`.so`, which have the x bit too) and scripts are left out.
+List<String> _programsUnder(String root, {int depth = 4, int limit = 60}) {
+  final found = <String>[];
+  var level = [Directory(root)];
+  for (var d = 0; d <= depth && level.isNotEmpty && found.length < limit; d++) {
+    final next = <Directory>[];
+    for (final dir in level) {
+      final List<FileSystemEntity> entries;
+      try {
+        entries = dir.listSync(followLinks: false)..sort((a, b) => a.path.compareTo(b.path));
+      } on FileSystemException {
+        continue;
+      }
+      for (final e in entries) {
+        if (e is Directory) {
+          next.add(e);
+        } else if (e is File && found.length < limit && !_library.hasMatch(e.path) && _isExecutable(e.path)) {
+          if (!_isScript(e.path)) found.add(e.path);
+        }
+      }
+    }
+    level = next;
+  }
+  return found;
+}
+
+final _library = RegExp(r'\.so(\.[\d.]+)?$');
 
 bool _isScript(String path) {
   try {
