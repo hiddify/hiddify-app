@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
@@ -26,6 +27,13 @@ enum DesktopProgramSource { browse, type }
 /// What New app found: the app's name, its programs, and the sheet's note about where they came from.
 typedef DesktopNewApp = ({String name, List<DesktopAppProgram> programs, String note});
 
+/// What a program's name looks like on this system.
+String get desktopProgramExample => Platform.isWindows
+    ? 'app.exe'
+    : Platform.isMacOS
+    ? 'App Name'
+    : 'app';
+
 /// Opens the file picker or the name dialog. With [wholeApp], Browse brings every program of the picked file's app
 /// (grouped the way the scan groups apps); without, only the picked file.
 Future<DesktopNewApp?> pickDesktopPrograms(WidgetRef ref, DesktopProgramSource source, {required bool wholeApp}) async {
@@ -37,13 +45,9 @@ Future<DesktopNewApp?> pickDesktopPrograms(WidgetRef ref, DesktopProgramSource s
       final typed = await ref
           .read(dialogNotifierProvider.notifier)
           .showSettingText(
-            lable: t.programFileName,
+            lable: t.programName,
             // what a program's file name looks like on this system
-            hint: Platform.isWindows
-                ? 'app.exe'
-                : Platform.isMacOS
-                ? 'App Name'
-                : 'app',
+            hint: desktopProgramExample,
             validator: (value) => isProcessNameHere((value ?? '').trim()) ? null : rule.validProcessName,
           );
       final name = typed?.trim() ?? '';
@@ -55,10 +59,17 @@ Future<DesktopNewApp?> pickDesktopPrograms(WidgetRef ref, DesktopProgramSource s
         note: t.namedAfter(program: name),
       );
     case DesktopProgramSource.browse:
-      final picked = await FilePicker.pickFile(
-        type: Platform.isWindows ? FileType.custom : FileType.any,
-        allowedExtensions: Platform.isWindows ? ['exe', 'lnk'] : null,
-      );
+      final PlatformFile? picked;
+      try {
+        picked = await FilePicker.pickFile(
+          type: Platform.isWindows ? FileType.custom : FileType.any,
+          allowedExtensions: Platform.isWindows ? ['exe', 'lnk'] : null,
+        );
+      } on PlatformException catch (e) {
+        // the picker couldn't open: say so rather than close in silence
+        ref.read(inAppNotificationControllerProvider).showErrorToast(e.message ?? e.code);
+        return null;
+      }
       final path = picked?.path;
       if (path == null) return null;
       final app = await DesktopAppScanner.forPlatform()?.fromFile(path);
@@ -66,9 +77,13 @@ Future<DesktopNewApp?> pickDesktopPrograms(WidgetRef ref, DesktopProgramSource s
         ref.read(inAppNotificationControllerProvider).showErrorToast(t.notAProgram);
         return null;
       }
+      // the picked file, or for a picked app (a macOS bundle) its main program rather than a helper
       final main = app.exePaths.firstWhere(
         (e) => e.toLowerCase() == path.toLowerCase(),
-        orElse: () => app.exePaths.first,
+        orElse: () => app.exePaths.firstWhere(
+          (e) => !DesktopAppProgram(e, ProgramKind.path).isHelper,
+          orElse: () => app.exePaths.first,
+        ),
       );
       final paths = wholeApp
           ? [
@@ -133,7 +148,12 @@ class DesktopProgramSourceSheet extends ConsumerWidget {
               child: Text(title, style: theme.textTheme.titleLarge),
             ),
             option(Icons.folder_open_rounded, t.browse, t.browseHint, DesktopProgramSource.browse),
-            option(Icons.keyboard_rounded, t.typeName, t.typeNameHint, DesktopProgramSource.type),
+            option(
+              Icons.keyboard_rounded,
+              t.typeName,
+              t.typeNameHint(example: desktopProgramExample),
+              DesktopProgramSource.type,
+            ),
           ],
         ),
       ),
@@ -286,7 +306,43 @@ class DesktopAppSheet extends HookConsumerWidget {
 
     final muted = scheme.onSurfaceVariant;
     final base = DesktopAppCatalog.baseFolder(d.programs.map((p) => p.program));
-    final programs = DesktopHelpersTitle.order(d.programs, (p) => p.program);
+    final split = DesktopHelpersGroup.split(d.programs, (p) => p.program);
+    Widget row(DesktopAppProgramEntry p) => ListTile(
+      dense: true,
+      contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+      title: Row(
+        children: [
+          Flexible(
+            child: Text(
+              DesktopAppCatalog.fileName(p.program.value),
+              style: theme.textTheme.bodyLarge,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (p.added) ...[
+            const SizedBox(width: 6),
+            Text(
+              desktop.added,
+              style: theme.textTheme.labelMedium?.copyWith(color: muted, fontWeight: FontWeight.w400),
+            ),
+          ],
+        ],
+      ),
+      // no empty second line: the row stays one line high
+      subtitle: DesktopProgramWhere.text(p.program, base).isEmpty ? null : DesktopProgramWhere(p.program, base: base),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (d.canDelete(p.program))
+            IconButton(
+              onPressed: () => draft.value = draft.value.delete(p.program),
+              icon: Icon(Icons.delete_outline_rounded, color: muted),
+              tooltip: t.common.delete,
+            ),
+          Checkbox(value: p.ticked, onChanged: (_) => draft.value = draft.value.toggle(p.program.value)),
+        ],
+      ),
+    );
     // never the full height, as Add profile: a fixed ceiling on desktop, part of the screen on a phone; a long list of
     // programs scrolls inside it
     final screen = MediaQuery.sizeOf(context).height;
@@ -306,47 +362,9 @@ class DesktopAppSheet extends HookConsumerWidget {
                 child: ListView(
                   shrinkWrap: true,
                   children: [
-                    for (final (i, p) in programs.list.indexed) ...[
-                      if (i == programs.helpersFrom) DesktopHelpersTitle(programs.list.length - i, start: 16),
-                      ListTile(
-                        dense: true,
-                        contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
-                        title: Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                DesktopAppCatalog.fileName(p.program.value),
-                                style: theme.textTheme.bodyLarge,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            if (p.added) ...[
-                              const SizedBox(width: 6),
-                              Text(
-                                desktop.added,
-                                style: theme.textTheme.labelMedium?.copyWith(color: muted, fontWeight: FontWeight.w400),
-                              ),
-                            ],
-                          ],
-                        ),
-                        subtitle: DesktopProgramWhere(p.program, base: base),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (d.canDelete(p.program))
-                              IconButton(
-                                onPressed: () => draft.value = draft.value.delete(p.program),
-                                icon: Icon(Icons.delete_outline_rounded, color: muted),
-                                tooltip: t.common.delete,
-                              ),
-                            Checkbox(
-                              value: p.ticked,
-                              onChanged: (_) => draft.value = draft.value.toggle(p.program.value),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    for (final p in split.main) row(p),
+                    if (split.helpers.isNotEmpty)
+                      DesktopHelpersGroup(start: 16, children: [for (final p in split.helpers) row(p)]),
                     // a menu, not a second sheet over this one
                     MenuAnchor(
                       style: MenuStyle(

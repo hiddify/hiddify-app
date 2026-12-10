@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/db/db.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -129,8 +130,9 @@ void main() {
     await pumpPage(tester);
     await tester.tap(find.text('Telegram.exe +1'));
     await tester.pumpAndSettle();
+    expect(find.text('Helpers'), findsOneWidget);
     expect(find.text('TelegramWidgetHelper.exe'), findsOneWidget);
-    expect(find.text('Any folder'), findsNWidgets(2));
+    expect(find.text('Any folder'), findsNothing); // names match in any folder: no line for it
     final helperBox = find.descendant(
       of: find.ancestor(of: find.text('TelegramWidgetHelper.exe'), matching: find.byType(Row)).at(1),
       matching: find.byType(Checkbox),
@@ -166,6 +168,18 @@ void main() {
     await tester.enterText(find.byType(TextFormField), 'xyz');
     await tester.pumpAndSettle();
     expect(find.text('No apps match “xyz”'), findsOneWidget);
+  });
+
+  testWidgets('Ctrl+F opens the search and Esc closes it', (tester) async {
+    await pumpPage(tester);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsNothing);
   });
 
   test("a letter circle's color comes from the name alone, the same every time", () {

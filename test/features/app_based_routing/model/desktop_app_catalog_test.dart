@@ -194,4 +194,35 @@ void main() {
     ];
     expect(installed, ['Telegram', 'Google Chrome', 'Notepad++']);
   });
+
+  test("an app the user made gets its icon from its program's path, or from a program running under its name", () {
+    expect(byId(catalog().entries(const {}))['uuid-1']!.iconSource, r'D:\Games\MyGame\mygame.exe');
+    final byName = CustomAppEntry(
+      id: 'uuid-2',
+      name: 'Chrome',
+      platform: DesktopPlatform.windows,
+      programs: const [DesktopAppProgram('chrome.exe', ProgramKind.name)],
+      tags: const [],
+      createdAt: DateTime.utc(2026, 12, 10),
+    );
+    DesktopAppEntry entry(Set<String> running) => byId(
+      DesktopAppCatalog(platform: DesktopPlatform.windows, list: list, customApps: [byName], running: running)
+          .entries(const {}),
+    )['uuid-2']!;
+    expect(entry(const {}).iconSource, isNull);
+    const path = r'C:\Program Files\Google\Chrome\Application\chrome.exe';
+    expect(entry(const {path}).iconSource, path);
+  });
+
+  test('a program inside a macOS app is located at the app', () {
+    const chrome = '/Applications/Google Chrome.app';
+    expect(DesktopAppCatalog.locationOf('$chrome/Contents/MacOS/Google Chrome'), chrome);
+    expect(
+      DesktopAppCatalog.locationOf(
+        '$chrome/Contents/Frameworks/F.framework/Helpers/Google Chrome Helper.app/Contents/MacOS/Google Chrome Helper',
+      ),
+      chrome,
+    );
+    expect(DesktopAppCatalog.locationOf('/usr/local/bin/aria2c'), '/usr/local/bin');
+  });
 }

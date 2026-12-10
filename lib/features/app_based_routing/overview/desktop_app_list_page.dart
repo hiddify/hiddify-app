@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
@@ -138,54 +139,67 @@ class DesktopAppListPage extends HookConsumerWidget {
           )
         : null;
 
-    return Scaffold(
-      bottomNavigationBar: shareBar,
-      appBar: searching.value
-          ? AppBar(
-              title: TextFormField(
-                onChanged: (value) => query.value = value,
-                autofocus: true,
-                decoration: InputDecoration(
-                  hintText: '${localizations.searchFieldLabel}...',
-                  isDense: true,
-                  filled: false,
-                  border: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  enabledBorder: InputBorder.none,
+    void closeSearch() {
+      query.value = '';
+      searching.value = false;
+    }
+
+    // Ctrl+F (Cmd+F on macOS) opens the search, Esc closes it, as in a desktop app
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyF, control: true): () => searching.value = true,
+        const SingleActivator(LogicalKeyboardKey.keyF, meta: true): () => searching.value = true,
+        if (searching.value) const SingleActivator(LogicalKeyboardKey.escape): closeSearch,
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          bottomNavigationBar: shareBar,
+          appBar: searching.value
+              ? AppBar(
+                  title: TextFormField(
+                    onChanged: (value) => query.value = value,
+                    autofocus: true,
+                    decoration: InputDecoration(
+                      hintText: '${localizations.searchFieldLabel}...',
+                      isDense: true,
+                      filled: false,
+                      border: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                    ),
+                  ),
+                  leading: IconButton(
+                    onPressed: closeSearch,
+                    icon: const Icon(Icons.close),
+                    tooltip: localizations.cancelButtonLabel,
+                  ),
+                  bottom: tagBar,
+                )
+              : AppBar(
+                  title: Text(mode.listTitle(t)),
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.search_rounded),
+                      onPressed: () => searching.value = true,
+                      tooltip: localizations.searchFieldLabel,
+                    ),
+                    // M3 top app bar: trailing icons 4 apart, the last one 8 from the edge
+                    const SizedBox(width: 4),
+                    _MoreMenu(notifier: notifier),
+                    const SizedBox(width: 8),
+                  ],
+                  bottom: tagBar,
                 ),
-              ),
-              leading: IconButton(
-                onPressed: () {
-                  query.value = '';
-                  searching.value = false;
-                },
-                icon: const Icon(Icons.close),
-                tooltip: localizations.cancelButtonLabel,
-              ),
-              bottom: tagBar,
-            )
-          : AppBar(
-              title: Text(mode.listTitle(t)),
-              actions: [
-                IconButton(
-                  icon: const Icon(Icons.search_rounded),
-                  onPressed: () => searching.value = true,
-                  tooltip: localizations.searchFieldLabel,
-                ),
-                // M3 top app bar: trailing icons 4 apart, the last one 8 from the edge
-                const SizedBox(width: 4),
-                _MoreMenu(notifier: notifier),
-                const SizedBox(width: 8),
-              ],
-              bottom: tagBar,
-            ),
-      floatingActionButton: FloatingActionButton.extended(
-        elevation: 0,
-        onPressed: () => startNewDesktopApp(ref, mode),
-        icon: const Icon(Icons.add_rounded),
-        label: Text(desktop.newApp),
+          floatingActionButton: FloatingActionButton.extended(
+            elevation: 0,
+            onPressed: () => startNewDesktopApp(ref, mode),
+            icon: const Icon(Icons.add_rounded),
+            label: Text(desktop.newApp),
+          ),
+          body: body(),
+        ),
       ),
-      body: body(),
     );
   }
 }

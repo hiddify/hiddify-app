@@ -107,6 +107,13 @@ class DesktopAppCatalog {
 
   static String fileName(String path) => path.substring(path.lastIndexOf(RegExp(r'[\\/]')) + 1);
 
+  /// Where a program is, for showing it: its folder, or for a program inside a macOS app bundle (helpers included),
+  /// the bundle (`/Applications/Google Chrome.app`), since the bundle is what the user sees as the app.
+  static String locationOf(String path) {
+    final i = path.indexOf('.app/');
+    return i < 0 ? folderOf(path) : path.substring(0, i + '.app'.length);
+  }
+
   static String folderOf(String path) {
     final i = path.lastIndexOf(RegExp(r'[\\/]'));
     return i <= 0 ? path : path.substring(0, i);
@@ -117,7 +124,7 @@ class DesktopAppCatalog {
   static String? baseFolder(Iterable<DesktopAppProgram> programs) {
     final folders = [
       for (final p in programs)
-        if (p.kind == ProgramKind.path) folderOf(p.value),
+        if (p.kind == ProgramKind.path) locationOf(p.value),
     ];
     if (folders.isEmpty) return null;
     var base = folders.first;
@@ -221,6 +228,18 @@ class DesktopAppCatalog {
       if (e.ticked) e.program,
   ];
 
+  /// An icon for an app the scan didn't find (one the user made by typing a program's name): its first program
+  /// given by path, or one running now under that name; on macOS the app bundle around it.
+  String? _programIcon(Iterable<DesktopAppProgramEntry> programs) {
+    for (final e in programs) {
+      final path = e.program.kind != ProgramKind.name
+          ? e.program.value
+          : running.where((p) => _norm(fileName(p)) == _norm(e.program.value)).firstOrNull;
+      if (path != null) return path.contains('.app/') ? locationOf(path) : path;
+    }
+    return null;
+  }
+
   bool _runs(Iterable<DesktopAppProgramEntry> programs) => programs.any(
     (e) => e.program.kind == ProgramKind.name
         ? _runningNames.contains(_norm(e.program.value))
@@ -256,7 +275,7 @@ class DesktopAppCatalog {
         edited: origin != DesktopAppOrigin.custom && edit != null && (edit.added.isNotEmpty || edit.removed.isNotEmpty),
         picked: ids.any(pickedIds.contains),
         listIcon: listIcon,
-        iconSource: iconSource,
+        iconSource: iconSource ?? _programIcon(programs),
         detail: detail,
       );
     }

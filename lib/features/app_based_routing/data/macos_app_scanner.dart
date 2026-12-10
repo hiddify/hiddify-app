@@ -234,6 +234,8 @@ DesktopApp? _fromFileMacos(String path) => _pool(() {
   final _Draft? draft;
   if (path.toLowerCase().endsWith('.app')) {
     draft = Directory(path).existsSync() ? c.bundle(path) : null;
+    // the whole app, as Browse brings on Windows: its helpers and services are bundles inside it
+    draft?.exePaths.addAll(_nestedPrograms(path));
   } else {
     final String exe;
     try {
@@ -246,6 +248,45 @@ DesktopApp? _fromFileMacos(String path) => _pool(() {
   draft?.sources.add(DesktopAppSource.picked);
   return draft == null ? null : _merge(c.drafts.values.toList()).firstOrNull;
 });
+
+/// The programs of the bundles inside an app (helpers, XPC services, login items), nearest first, a few levels deep
+/// and at most [limit]. A nested bundle isn't searched in turn.
+List<String> _nestedPrograms(String app, {int depth = 8, int limit = 60}) {
+  final found = <String>[];
+  var level = [Directory('$app/Contents')];
+  for (var d = 0; d <= depth && level.isNotEmpty && found.length < limit; d++) {
+    final next = <Directory>[];
+    for (final dir in level) {
+      final List<FileSystemEntity> entries;
+      try {
+        entries = dir.listSync(followLinks: false)..sort((a, b) => a.path.compareTo(b.path));
+      } on FileSystemException {
+        continue;
+      }
+      // a framework keeps its old versions after an update: only the one Versions/Current points to runs
+      String? current;
+      if (_lastSegment(dir.path) == 'Versions') {
+        try {
+          current = _lastSegment(Link('${dir.path}/Current').targetSync());
+        } on FileSystemException {
+          current = null;
+        }
+      }
+      for (final e in entries.whereType<Directory>()) {
+        if (current != null && _lastSegment(e.path) != current) continue;
+        final low = e.path.toLowerCase();
+        if (!low.endsWith('.app') && !low.endsWith('.xpc')) {
+          next.add(e);
+        } else if (found.length < limit) {
+          final exe = _bundleInfo(e.path).exe;
+          if (exe != null && File(exe).existsSync()) found.add(exe);
+        }
+      }
+    }
+    level = next;
+  }
+  return found;
+}
 
 /// App bundles in the Applications folders, and one folder deeper (`/Applications/Utilities`, a vendor's
 /// folder of apps).

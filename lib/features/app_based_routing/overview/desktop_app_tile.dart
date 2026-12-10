@@ -51,7 +51,12 @@ class DesktopAppAvatar extends HookConsumerWidget {
     // an installed app shows its own program's icon, the one this computer shows; a store's icon can be another
     // version (Docker's store tile is purple, the app's own icon blue). Hiddify's list icon is for apps not installed,
     // and stands in while the program's icon loads.
-    final scanned = app.iconSource != null ? (ref.watch(desktopAppIconsProvider).value?[app.iconSource]) : null;
+    // the scan's icons come in one batch; an icon outside it (a program of an app the user made) loads on its own
+    final source = app.iconSource;
+    final batch = ref.watch(desktopAppIconsProvider).value;
+    final scanned = source == null || batch == null
+        ? null
+        : batch[source] ?? ref.watch(desktopAppIconProvider(source)).value;
     final image = scanned != null
         ? Image.memory(scanned)
         : listIcon != null
@@ -132,25 +137,22 @@ class DesktopProgramWhere extends ConsumerWidget {
   /// The app's folder ([DesktopAppCatalog.baseFolder]): a path shows only where it sits inside it, and nothing in it.
   final String? base;
 
+  /// What the line says: nothing for a name (it matches in any folder) or for a program at the app's own place.
+  static String text(DesktopAppProgram program, String? base) {
+    if (program.kind == ProgramKind.name) return '';
+    final folder = DesktopAppCatalog.locationOf(program.value);
+    if (base == null) return folder;
+    return folder.length > base.length ? folder.substring(base.length + 1) : '';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationsProvider).requireValue;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
-    final byName = program.kind == ProgramKind.name;
-    final path = program.value;
-    final folder = DesktopAppCatalog.folderOf(path);
-    final b = base;
-    final where = byName
-        ? t.pages.settings.routing.appBasedRouting.desktop.anyFolder
-        : b == null
-        ? folder
-        : folder.length > b.length
-        ? folder.substring(b.length + 1)
-        : '';
+    final where = text(program, base);
     if (where.isEmpty) return const SizedBox.shrink();
     return Tooltip(
-      message: byName ? '' : folder,
+      message: DesktopAppCatalog.folderOf(program.value),
       child: Text(
         where,
         style: theme.textTheme.bodySmall?.copyWith(color: muted),
@@ -236,81 +238,91 @@ class DesktopAppTile extends ConsumerWidget {
     );
     if (!(opens && open)) return tile;
     final base = DesktopAppCatalog.baseFolder(app.programs.map((p) => p.program));
-    final programs = DesktopHelpersTitle.order(app.programs, (p) => p.program);
+    final (:main, :helpers) = DesktopHelpersGroup.split(app.programs, (p) => p.program);
+    Widget row(DesktopAppProgramEntry p) => Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(72, 0, 8, 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(DesktopAppCatalog.fileName(p.program.value), style: theme.textTheme.bodyMedium),
+                    ),
+                    if (p.added) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        desktop.added,
+                        style: small?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w400),
+                      ),
+                    ],
+                  ],
+                ),
+                DesktopProgramWhere(p.program, base: base),
+              ],
+            ),
+          ),
+          Checkbox(value: app.picked && p.ticked, onChanged: (_) => onPickProgram(p)),
+        ],
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         tile,
-        for (final (i, p) in programs.list.indexed) ...[
-          if (i == programs.helpersFrom) DesktopHelpersTitle(programs.list.length - i, start: 72),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(72, 0, 8, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(DesktopAppCatalog.fileName(p.program.value), style: theme.textTheme.bodyMedium),
-                          ),
-                          if (p.added) ...[
-                            const SizedBox(width: 6),
-                            Text(
-                              desktop.added,
-                              style: small?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w400),
-                            ),
-                          ],
-                        ],
-                      ),
-                      DesktopProgramWhere(p.program, base: base),
-                    ],
-                  ),
-                ),
-                Checkbox(value: app.picked && p.ticked, onChanged: (_) => onPickProgram(p)),
-              ],
-            ),
-          ),
-        ],
+        for (final p in main) row(p),
+        if (helpers.isNotEmpty) DesktopHelpersGroup(start: 72, children: [for (final p in helpers) row(p)]),
         const SizedBox(height: 4),
       ],
     );
   }
 }
 
-/// The title over an app's helpers, after its main programs.
-class DesktopHelpersTitle extends ConsumerWidget {
-  const DesktopHelpersTitle(this.count, {super.key, required this.start});
+/// An app's helpers, after its main programs, under their title. Helpers carry much
+/// of an app's traffic (Chrome, Electron apps) but look alike, so they are kept together, always shown.
+class DesktopHelpersGroup extends ConsumerWidget {
+  const DesktopHelpersGroup({super.key, required this.start, required this.children});
 
-  final int count;
+  /// Where the title starts, in line with the programs' names.
   final double start;
+  final List<Widget> children;
 
-  /// [items] with the main programs first, and where the helpers start: null when there is nothing to split (no
-  /// helper, or only helpers).
-  static ({List<T> list, int? helpersFrom}) order<T>(Iterable<T> items, DesktopAppProgram Function(T) program) {
+  /// [items] split into main programs and helpers; all main when none, or all, are helpers.
+  static ({List<T> main, List<T> helpers}) split<T>(Iterable<T> items, DesktopAppProgram Function(T) program) {
     final main = [
       for (final i in items)
         if (!program(i).isHelper) i,
     ];
-    final helpers = [
-      for (final i in items)
-        if (program(i).isHelper) i,
-    ];
-    return (list: [...main, ...helpers], helpersFrom: main.isEmpty || helpers.isEmpty ? null : main.length);
+    if (main.isEmpty || main.length == items.length) return (main: items.toList(), helpers: const []);
+    return (
+      main: main,
+      helpers: [
+        for (final i in items)
+          if (program(i).isHelper) i,
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final theme = Theme.of(context);
-    return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(start, 12, 16, 4),
-      child: Text(
-        '${t.pages.settings.routing.appBasedRouting.desktop.helpers} · $count',
-        style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-      ),
+    // a section title in the theme's accent colour, with room above it, so it reads as a heading, not a row
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(start, 16, 16, 4),
+          child: Text(
+            t.pages.settings.routing.appBasedRouting.desktop.helpers,
+            style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary),
+          ),
+        ),
+        ...children,
+      ],
     );
   }
 }
