@@ -75,7 +75,7 @@ struct WidgetData {
     /// The 2x2's only tap before iOS 17, the toggle; from 17 its Hi button toggles and the rest
     /// opens the app.
     var smallFaceURL: URL {
-        if #available(iOSApplicationExtension 17.0, *), profile != nil { return homeURL }
+        if #available(iOS 17.0, *), profile != nil { return homeURL }
         return toggleURL
     }
 
@@ -187,7 +187,7 @@ private struct WidgetFont: ViewModifier {
 extension View {
     /// A changed text fades into the new one when the widget redraws (iOS 16 and up).
     @ViewBuilder func fadesOnChange() -> some View {
-        if #available(iOSApplicationExtension 16.0, *) {
+        if #available(iOS 16.0, *) {
             contentTransition(.opacity)
         } else {
             self
@@ -226,7 +226,7 @@ struct WidgetToggle<Label: View>: View {
         #if WIDGET_RENDER
         label()
         #else
-        if #available(iOSApplicationExtension 17.0, *), data.profile != nil {
+        if #available(iOS 17.0, *), data.profile != nil {
             // the system dims the label from the tap until the intent is done and the widget
             // redrawn, so the tap shows at once
             Button(intent: ToggleVPNIntent()) { label().invalidatableContent() }.buttonStyle(.plain)

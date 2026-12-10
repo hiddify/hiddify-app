@@ -9,6 +9,8 @@ import subprocess
 import sys
 import tempfile
 
+from verify_ios_widget_intents import verify_widget_intents
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -42,7 +44,7 @@ def xcconfig_value(name: str) -> str:
     return match.group(1)
 
 
-def verify_bundle(path: Path, expected_bundle_id: str, expected_team_id: str, vpn: bool = True) -> None:
+def verify_bundle(path: Path, expected_bundle_id: str, expected_team_id: str, vpn_api: bool = True) -> None:
     with (path / "Info.plist").open("rb") as handle:
         info = plistlib.load(handle)
     if info.get("CFBundleIdentifier") != expected_bundle_id:
@@ -84,9 +86,7 @@ def verify_bundle(path: Path, expected_bundle_id: str, expected_team_id: str, vp
     if expected_group not in profile_entitlements.get("com.apple.security.application-groups", []):
         fail(f"{path.name} profile is missing App Group {expected_group}")
 
-    # the widget only reads the shared App Group; the app and the packet tunnel run the VPN
-    if not vpn:
-        return
+    # all three start or stop the packet tunnel: the widget from its Hi button (ToggleVPNIntent)
     network_extensions = entitlements.get("com.apple.developer.networking.networkextension", [])
     if network_extensions != ["packet-tunnel-provider"]:
         fail(f"{path.name} has unexpected Network Extension entitlements: {network_extensions}")
@@ -94,6 +94,9 @@ def verify_bundle(path: Path, expected_bundle_id: str, expected_team_id: str, vp
         "com.apple.developer.networking.networkextension", []
     ):
         fail(f"{path.name} profile does not allow Packet Tunnel Network Extension")
+    # the VPN API is for the app and the packet tunnel only
+    if not vpn_api:
+        return
     if "allow-vpn" not in profile_entitlements.get("com.apple.developer.networking.vpn.api", []):
         fail(f"{path.name} profile does not allow the VPN API")
 
@@ -125,7 +128,8 @@ def main() -> None:
 
         verify_bundle(app, bundle_id, team_id)
         verify_bundle(extensions[tunnel_id], tunnel_id, team_id)
-        verify_bundle(extensions[widget_id], widget_id, team_id, vpn=False)
+        verify_bundle(extensions[widget_id], widget_id, team_id, vpn_api=False)
+        verify_widget_intents(extensions[widget_id])
         run("codesign", "--verify", "--deep", "--strict", "--verbose=2", str(app))
         if not (app / "PrivacyInfo.xcprivacy").is_file():
             fail("PrivacyInfo.xcprivacy is missing from the app bundle")

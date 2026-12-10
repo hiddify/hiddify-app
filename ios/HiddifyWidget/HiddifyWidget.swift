@@ -47,7 +47,7 @@ struct HiddifyWidgetView: View {
     }
 
     private var isAccessory: Bool {
-        if #available(iOSApplicationExtension 16.0, *) {
+        if #available(iOS 16.0, *) {
             return family == .accessoryCircular || family == .accessoryRectangular || family == .accessoryInline
         }
         return false
@@ -69,7 +69,7 @@ struct HiddifyWidgetView: View {
     }
 
     @ViewBuilder private func accessoryFace(_ data: WidgetData) -> some View {
-        if #available(iOSApplicationExtension 16.0, *) {
+        if #available(iOS 16.0, *) {
             switch family {
             case .accessoryCircular:
                 ZStack {
@@ -89,7 +89,7 @@ struct HiddifyWidgetView: View {
 extension View {
     /// The widget's background, where iOS 17 wants it (it then adds the margins itself).
     @ViewBuilder func widgetBackground(_ background: Color?) -> some View {
-        if #available(iOSApplicationExtension 17.0, *) {
+        if #available(iOS 17.0, *) {
             containerBackground(for: .widget) {
                 if let background { background } else { Color.clear }
             }
@@ -104,7 +104,7 @@ extension View {
 struct HiddifyWidget: Widget {
     private var families: [WidgetFamily] {
         var families: [WidgetFamily] = [.systemSmall, .systemMedium, .systemLarge]
-        if #available(iOSApplicationExtension 16.0, *) {
+        if #available(iOS 16.0, *) {
             families += [.accessoryCircular, .accessoryRectangular, .accessoryInline]
         }
         return families
@@ -133,7 +133,7 @@ struct HiddifyWidgetBundle: WidgetBundle {
 /// the app. Started this way the tunnel gets no options and starts the core from the app's last
 /// request (ExtensionProvider), as when the VPN is turned on in Settings. What it does follows the
 /// tunnel's real state, not the widget's last picture of it.
-@available(iOSApplicationExtension 17.0, *)
+@available(iOS 17.0, *)
 struct ToggleVPNIntent: AppIntent {
     static var title: LocalizedStringResource = "Connect or disconnect"
     static var description = IntentDescription("Starts or stops the Hiddify VPN.")
