@@ -138,4 +138,32 @@ void main() {
     expect(rules[0].processNames, ['telegram-desktop']);
     expect(rules[1].packageNames, ['org.telegram.desktop']);
   });
+
+  test("iOS: a picked app's sites and IP ranges, and the ones the user added, one rule per kind", () {
+    final ios = HiddifyAppList.parse(
+      '{"format":1,"platform":"ios","version":1,"apps":[{"id":"telegram","name":"Telegram",'
+      '"domains":["t.me"],"domainSuffixes":["telegram.org"],"ipCidrs":["149.154.160.0/20"]}]}',
+      DesktopPlatform.ios,
+    );
+    final rules = build(
+      AppProxyMode.exclude,
+      state(
+        picked: {'telegram'},
+        platform: DesktopPlatform.ios,
+        appList: ios,
+        edits: {
+          'telegram': edit('telegram', added: const [DesktopAppProgram('web.telegram.org', ProgramKind.domainSuffix)]),
+        },
+      ),
+    );
+    expect([for (final r in rules) r.name], [
+      'App-based routing: domain',
+      'App-based routing: domainSuffix',
+      'App-based routing: ipCidr',
+    ]);
+    expect(rules[0].domains, ['t.me']);
+    expect(rules[1].domainSuffixes, ['telegram.org', 'web.telegram.org']);
+    expect(rules[2].ipCidrs, ['149.154.160.0/20']);
+    expect(rules.every((r) => r.outbound == Outbound.direct), isTrue);
+  });
 }

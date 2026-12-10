@@ -232,7 +232,7 @@ class DesktopAppCatalog {
   /// given by path, or one running now under that name; on macOS the app bundle around it.
   String? _programIcon(Iterable<DesktopAppProgramEntry> programs) {
     for (final e in programs) {
-      final path = e.program.kind != ProgramKind.name
+      final path = e.program.kind == ProgramKind.path
           ? e.program.value
           : running.where((p) => _norm(fileName(p)) == _norm(e.program.value)).firstOrNull;
       if (path != null) return path.contains('.app/') ? locationOf(path) : path;
@@ -291,7 +291,8 @@ class DesktopAppCatalog {
           name: app.name,
           origin: DesktopAppOrigin.list,
           tags: app.tags,
-          installed: _covers[app.id]!.isNotEmpty,
+          // iOS can't tell what is installed: every app counts as there
+          installed: platform == DesktopPlatform.ios || _covers[app.id]!.isNotEmpty,
           online: _covers[app.id]!.any(runs),
           listIcon: app.icon,
           iconSource: _covers[app.id]!.map((a) => a.iconSource).nonNulls.firstOrNull,
@@ -376,6 +377,9 @@ Iterable<DesktopAppEntry> searchDesktopApps(Iterable<DesktopAppEntry> apps, Stri
   final q = query.trim().toLowerCase();
   if (q.isEmpty) return apps;
   return apps.where(
-    (a) => a.name.toLowerCase().contains(q) || a.programs.any((p) => p.program.value.toLowerCase().contains(q)),
+    // by name, or by a program's name; never by an iOS app's sites, which name other services (a CDN, telemetry)
+    (a) =>
+        a.name.toLowerCase().contains(q) ||
+        a.programs.any((p) => !p.program.isSite && p.program.value.toLowerCase().contains(q)),
   );
 }

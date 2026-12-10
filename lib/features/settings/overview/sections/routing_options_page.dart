@@ -22,7 +22,6 @@ import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/route_rules/widget/rule_tile.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
-import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -76,7 +75,7 @@ class RoutingOptionsPage extends HookConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // native on Android; on desktop its rules go before every other rule
-            if (PlatformUtils.isAndroid || PlatformUtils.isDesktop) const _AppBasedRoutingSection(),
+            const _AppBasedRoutingSection(),
             const _PinnedOptions(),
           ],
         ),

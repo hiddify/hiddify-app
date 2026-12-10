@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 /// The desktop platforms whose apps App-based routing picks by program.
-enum DesktopPlatform { windows, macos, linux }
+enum DesktopPlatform { windows, macos, linux, ios }
 
 /// How a program is matched when the rule is built: by its file name in any folder, or by its full path.
 enum ProgramKind {
@@ -12,6 +12,14 @@ enum ProgramKind {
 
   /// A process path, one folder only: programs picked with Browse.
   path,
+
+  /// iOS, where an app is routed by its sites and IP addresses: one site, a site and its subdomains, sites with a word
+  /// in their name, sites matching a pattern, and IP ranges.
+  domain,
+  domainSuffix,
+  domainKeyword,
+  domainRegex,
+  ipCidr,
 }
 
 /// One program of an app. Its kind is fixed when it is added and never changes.
@@ -31,7 +39,11 @@ class DesktopAppProgram {
   /// A program that serves its app rather than being it, listed under its own title: a helper (`Code Helper`,
   /// `TelegramWidgetHelper.exe`), a macOS service named by its id (`com.apple.Safari.SandboxBroker`), or anything
   /// in a macOS bundle's Frameworks, XPCServices or LoginItems folder.
+  /// A site or an IP range (iOS), not a program.
+  bool get isSite => kind.index >= ProgramKind.domain.index;
+
   bool get isHelper {
+    if (isSite) return false;
     final path = value.replaceAll(r'\', '/');
     final name = path.substring(path.lastIndexOf('/') + 1);
     return name.toLowerCase().contains('helper') ||

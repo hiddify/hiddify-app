@@ -57,6 +57,7 @@ class HiddifyApp {
     this.bundleIds = const [],
     this.flatpakIds = const [],
     this.snapNames = const [],
+    this.sites = const [],
   });
 
   /// From the app's file name in app-geo (`telegram`): it never changes, even when [name] does.
@@ -76,6 +77,9 @@ class HiddifyApp {
   /// Linux.
   final List<String> flatpakIds;
   final List<String> snapNames;
+
+  /// iOS: what the app is routed by, since iPhone doesn't let apps see each other: its sites and IP addresses.
+  final List<DesktopAppProgram> sites;
 
   factory HiddifyApp.fromJson(Map<String, dynamic> json) {
     final id = json['id'];
@@ -98,9 +102,22 @@ class HiddifyApp {
       bundleIds: strings(json['bundleIds']),
       flatpakIds: strings(json['flatpakIds']),
       snapNames: strings(json['snapNames']),
+      sites: [
+        for (final (key, kind) in const [
+          ('domains', ProgramKind.domain),
+          ('domainSuffixes', ProgramKind.domainSuffix),
+          ('domainKeywords', ProgramKind.domainKeyword),
+          ('domainRegexes', ProgramKind.domainRegex),
+          ('ipCidrs', ProgramKind.ipCidr),
+        ])
+          for (final v in strings(json[key])) DesktopAppProgram(v, kind),
+      ],
     );
   }
 
-  /// The app's programs: process names, matched in any folder.
-  List<DesktopAppProgram> get programs => [for (final n in processNames) DesktopAppProgram(n, ProgramKind.name)];
+  /// What a pick routes: process names, matched in any folder; on iOS the sites and IP addresses.
+  List<DesktopAppProgram> get programs => [
+    for (final n in processNames) DesktopAppProgram(n, ProgramKind.name),
+    ...sites,
+  ];
 }

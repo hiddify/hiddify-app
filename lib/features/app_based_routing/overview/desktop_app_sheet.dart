@@ -9,6 +9,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/features/app_based_routing/data/desktop_app_data_providers.dart';
 import 'package:hiddify/features/app_based_routing/data/desktop_app_scanner.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_draft.dart';
@@ -22,7 +23,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where a program comes from: a file on this computer, or a typed file name.
-enum DesktopProgramSource { browse, type }
+/// Where a program comes from; on iOS an app's entry is a site or an IP address, typed by the user.
+enum DesktopProgramSource { browse, type, site }
 
 /// What New app found: the app's name, its programs, and the sheet's note about where they came from.
 typedef DesktopNewApp = ({String name, List<DesktopAppProgram> programs, String note});
@@ -39,6 +41,17 @@ String get desktopProgramExample => Platform.isWindows
 Future<DesktopNewApp?> pickDesktopPrograms(WidgetRef ref, DesktopProgramSource source, {required bool wholeApp}) async {
   final t = ref.read(translationsProvider).requireValue.pages.settings.routing.appBasedRouting.desktop;
   switch (source) {
+    case DesktopProgramSource.site:
+      final typed = await ref
+          .read(dialogNotifierProvider.notifier)
+          .showSettingText(
+            lable: t.siteOrIp,
+            hint: 'example.com, 1.2.3.0/24',
+            validator: (value) => _siteOf((value ?? '').trim()) != null ? null : t.notASite,
+          );
+      final site = _siteOf(typed?.trim() ?? '');
+      if (site == null) return null;
+      return (name: site.value, programs: [site], note: t.madeByYou);
     case DesktopProgramSource.type:
       final rule = ref.read(translationsProvider).requireValue.pages.settings.routing.routeRule.rule;
       // the rule pages' check, for this computer's system
@@ -103,11 +116,20 @@ Future<DesktopNewApp?> pickDesktopPrograms(WidgetRef ref, DesktopProgramSource s
   }
 }
 
-/// New app: where its first program comes from, then the app's sheet.
+/// A typed site or IP address as what routes it: an IP range, or the site with its subdomains.
+DesktopAppProgram? _siteOf(String value) => isIpCidr(value)
+    ? DesktopAppProgram(value, ProgramKind.ipCidr)
+    : isDomainSuffix(value)
+    ? DesktopAppProgram(value.toLowerCase(), ProgramKind.domainSuffix)
+    : null;
+
+/// New app: where its first program comes from, then the app's sheet. On iOS it starts from a site.
 Future<void> startNewDesktopApp(WidgetRef ref, AppProxyMode mode) async {
   final t = ref.read(translationsProvider).requireValue.pages.settings.routing.appBasedRouting.desktop;
   final sheets = ref.read(bottomSheetsNotifierProvider.notifier);
-  final source = await sheets.showDesktopProgramSource(title: t.newApp);
+  final source = currentDesktopPlatform == DesktopPlatform.ios
+      ? DesktopProgramSource.site
+      : await sheets.showDesktopProgramSource(title: t.newApp);
   if (source == null) return;
   final found = await pickDesktopPrograms(ref, source, wholeApp: true);
   if (found == null) return;
@@ -305,6 +327,8 @@ class DesktopAppSheet extends HookConsumerWidget {
     );
 
     final muted = scheme.onSurfaceVariant;
+    final ios = currentDesktopPlatform == DesktopPlatform.ios;
+    final own = d.origin == DesktopAppOrigin.custom;
     final base = DesktopAppCatalog.baseFolder(d.programs.map((p) => p.program));
     final split = DesktopHelpersGroup.split(d.programs, (p) => p.program);
     Widget row(DesktopAppProgramEntry p) => ListTile(
@@ -362,46 +386,93 @@ class DesktopAppSheet extends HookConsumerWidget {
                 child: ListView(
                   shrinkWrap: true,
                   children: [
-                    for (final p in split.main) row(p),
-                    if (split.helpers.isNotEmpty)
-                      DesktopHelpersGroup(start: 16, children: [for (final p in split.helpers) row(p)]),
-                    // a menu, not a second sheet over this one
-                    MenuAnchor(
-                      style: MenuStyle(
-                        elevation: const WidgetStatePropertyAll(3),
-                        backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainer),
-                        shape: const WidgetStatePropertyAll(
-                          RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                    if (ios) ...[
+                      // the user's own app is all theirs: everything sits under Added by you
+                      // what a pick routes, as small chips: the list's sites, its IP addresses, then the user's own,
+                      // each with a delete mark
+                      for (final (title, entries) in [
+                        (
+                          desktop.sites,
+                          [
+                            for (final p in d.programs)
+                              if (!own && !p.added && p.program.kind != ProgramKind.ipCidr) p,
+                          ],
                         ),
-                      ),
-                      alignmentOffset: const Offset(56, 0),
-                      menuChildren: [
-                        MenuItemButton(
-                          leadingIcon: const Icon(Icons.folder_open_rounded),
-                          onPressed: () => addProgram(DesktopProgramSource.browse),
-                          child: Text(desktop.browse),
+                        (
+                          desktop.ipAddresses,
+                          [
+                            for (final p in d.programs)
+                              if (!own && !p.added && p.program.kind == ProgramKind.ipCidr) p,
+                          ],
                         ),
-                        MenuItemButton(
-                          leadingIcon: const Icon(Icons.keyboard_rounded),
-                          onPressed: () => addProgram(DesktopProgramSource.type),
-                          child: Text(desktop.typeName),
+                        (
+                          desktop.addedByYou,
+                          [
+                            for (final p in d.programs)
+                              if (own || p.added) p,
+                          ],
                         ),
-                      ],
-                      builder: (context, controller, _) => ListTile(
-                        onTap: () => controller.isOpen ? controller.close() : controller.open(),
+                      ])
+                        if (entries.isNotEmpty)
+                          _SiteSection(
+                            title: title,
+                            values: [for (final p in entries) p.program.value],
+                            onDelete: (i) => draft.value = draft.value.delete(entries[i].program),
+                            deletable: [for (final p in entries) own || d.canDelete(p.program)],
+                          ),
+                      ListTile(
+                        onTap: () => addProgram(DesktopProgramSource.site),
                         contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
                         leading: CircleAvatar(
                           radius: 18,
                           backgroundColor: scheme.secondaryContainer,
                           child: Icon(Icons.add_rounded, color: scheme.onSecondaryContainer),
                         ),
-                        title: Text(desktop.addProgram),
-                        subtitle: Text(
-                          desktop.addProgramHint,
-                          style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                        title: Text(desktop.addSite),
+                        subtitle: Text(desktop.addSiteHint, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+                      ),
+                    ] else ...[
+                      for (final p in split.main) row(p),
+                      if (split.helpers.isNotEmpty)
+                        DesktopHelpersGroup(start: 16, children: [for (final p in split.helpers) row(p)]),
+                      // a menu, not a second sheet over this one
+                      MenuAnchor(
+                        style: MenuStyle(
+                          elevation: const WidgetStatePropertyAll(3),
+                          backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainer),
+                          shape: const WidgetStatePropertyAll(
+                            RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                          ),
+                        ),
+                        alignmentOffset: const Offset(56, 0),
+                        menuChildren: [
+                          MenuItemButton(
+                            leadingIcon: const Icon(Icons.folder_open_rounded),
+                            onPressed: () => addProgram(DesktopProgramSource.browse),
+                            child: Text(desktop.browse),
+                          ),
+                          MenuItemButton(
+                            leadingIcon: const Icon(Icons.keyboard_rounded),
+                            onPressed: () => addProgram(DesktopProgramSource.type),
+                            child: Text(desktop.typeName),
+                          ),
+                        ],
+                        builder: (context, controller, _) => ListTile(
+                          onTap: () => controller.isOpen ? controller.close() : controller.open(),
+                          contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+                          leading: CircleAvatar(
+                            radius: 18,
+                            backgroundColor: scheme.secondaryContainer,
+                            child: Icon(Icons.add_rounded, color: scheme.onSecondaryContainer),
+                          ),
+                          title: Text(desktop.addProgram),
+                          subtitle: Text(
+                            desktop.addProgramHint,
+                            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -420,6 +491,80 @@ class DesktopAppSheet extends HookConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// iOS: one kind of what a pick routes, under its title: the first few entries as chips and "+N" that shows the rest.
+class _SiteSection extends HookWidget {
+  const _SiteSection({required this.title, required this.values, required this.deletable, required this.onDelete});
+
+  final String title;
+  final List<String> values;
+  final List<bool> deletable;
+  final void Function(int index) onDelete;
+
+  static const _first = 6;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final all = useState(false);
+    final shown = all.value ? values.length : math.min(_first, values.length);
+    Widget chip(String text, {VoidCallback? onTap, VoidCallback? onDelete, bool more = false}) => InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: more ? scheme.primary.withValues(alpha: .12) : scheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: Text(
+                text,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: more ? scheme.primary : scheme.onSurfaceVariant,
+                  fontWeight: more ? FontWeight.w600 : null,
+                ),
+              ),
+            ),
+            if (onDelete != null) ...[
+              const SizedBox(width: 4),
+              InkWell(
+                onTap: onDelete,
+                child: Icon(Icons.close_rounded, size: 14, color: scheme.onSurfaceVariant),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // a section title in the accent colour, like the desktop's Helpers
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 8),
+            child: Text(title, style: theme.textTheme.titleSmall?.copyWith(color: scheme.primary)),
+          ),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (var i = 0; i < shown; i++) chip(values[i], onDelete: deletable[i] ? () => onDelete(i) : null),
+              if (shown < values.length) chip('+${values.length - shown}', more: true, onTap: () => all.value = true),
+            ],
+          ),
+        ],
       ),
     );
   }

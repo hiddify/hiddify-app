@@ -8,22 +8,34 @@ import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 ///
 /// Exclude sends the picked apps' ticked programs direct. The core ANDs the conditions inside one rule, so names,
 /// paths and Linux Flatpak ids each get their own rule. Include needs the core's inverted "name or path" rule and
-/// is not built yet: it returns no rules.
+/// is not built yet: it returns no rules. On iOS an app is its sites and IP addresses, one rule per kind as well.
 List<Rule> desktopAppRules(AppProxyMode? mode, DesktopAppCatalog catalog, Set<String> pickedIds) {
   if (mode != AppProxyMode.exclude || pickedIds.isEmpty) return const [];
-  final names = <String>{};
-  final paths = <String>{};
+  final byKind = <ProgramKind, Set<String>>{};
   final packages = <String>{};
   for (final id in pickedIds) {
     for (final p in catalog.programsOf(id)) {
-      (p.kind == ProgramKind.name ? names : paths).add(p.value);
+      (byKind[p.kind] ??= {}).add(p.value);
     }
     if (catalog.platform == DesktopPlatform.linux) packages.addAll(catalog.list.byId(id)?.flatpakIds ?? const []);
   }
   Rule rule(String name) => Rule(listOrder: 0, enabled: true, name: name, outbound: Outbound.direct);
+  Rule? of(ProgramKind kind, List<String> Function(Rule r) field) {
+    final values = byKind[kind];
+    if (values == null) return null;
+    final r = rule('App-based routing: ${kind.name}');
+    field(r).addAll(values);
+    return r;
+  }
+
   return [
-    if (names.isNotEmpty) rule('App-based routing: names')..processNames.addAll(names),
-    if (paths.isNotEmpty) rule('App-based routing: paths')..processPaths.addAll(paths),
+    ?of(ProgramKind.name, (r) => r.processNames),
+    ?of(ProgramKind.path, (r) => r.processPaths),
     if (packages.isNotEmpty) rule('App-based routing: Flatpak')..packageNames.addAll(packages),
+    ?of(ProgramKind.domain, (r) => r.domains),
+    ?of(ProgramKind.domainSuffix, (r) => r.domainSuffixes),
+    ?of(ProgramKind.domainKeyword, (r) => r.domainKeywords),
+    ?of(ProgramKind.domainRegex, (r) => r.domainRegexes),
+    ?of(ProgramKind.ipCidr, (r) => r.ipCidrs),
   ];
 }

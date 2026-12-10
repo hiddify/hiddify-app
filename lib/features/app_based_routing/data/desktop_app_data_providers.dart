@@ -19,8 +19,11 @@ import 'package:rxdart/rxdart.dart';
 
 part 'desktop_app_data_providers.g.dart';
 
-/// This computer's platform, or null on Android and iOS.
-DesktopPlatform? get currentDesktopPlatform => PlatformUtils.isWindows
+/// The platform whose App-based routing works through Hiddify's app list and rules: a desktop system, or iOS (where
+/// apps are routed by their sites and IP addresses); null on Android, which has its own app list.
+DesktopPlatform? get currentDesktopPlatform => PlatformUtils.isIOS
+    ? DesktopPlatform.ios
+    : PlatformUtils.isWindows
     ? DesktopPlatform.windows
     : PlatformUtils.isMacOS
     ? DesktopPlatform.macos
@@ -33,10 +36,6 @@ DesktopPlatform? get currentDesktopPlatform => PlatformUtils.isWindows
 const hiddifyAppListBase = 'https://raw.githubusercontent.com/veto9292/app-geo/dist';
 
 String hiddifyAppListUrl(DesktopPlatform platform) => '$hiddifyAppListBase/${platform.name}.json';
-
-/// iOS's list, in the same format: each app's sites and IP addresses, compiled from its rule sets and edits, which
-/// iOS App-based routing shows and routes by.
-const hiddifyIosAppListUrl = '$hiddifyAppListBase/ios.json';
 
 @Riverpod(keepAlive: true)
 DesktopAppDataSource desktopAppDataSource(Ref ref) => DesktopAppDao(ref.watch(dbProvider));
@@ -85,7 +84,7 @@ Future<Map<String, Uint8List>> desktopAppIcons(Ref ref) async {
 @Riverpod(keepAlive: true)
 Future<Uint8List?> desktopAppIcon(Ref ref, String iconSource) async => _scanner?.icon(iconSource);
 
-/// The route rules desktop App-based routing adds at connect; none on Android and iOS, where it is native.
+/// The route rules App-based routing adds at connect on desktop and iOS; none on Android, where it is native.
 @Riverpod(keepAlive: true)
 Stream<List<Rule>> desktopAppRouteRules(Ref ref) async* {
   final platform = currentDesktopPlatform;

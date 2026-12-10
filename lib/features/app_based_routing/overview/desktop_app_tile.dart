@@ -139,7 +139,7 @@ class DesktopProgramWhere extends ConsumerWidget {
 
   /// What the line says: nothing for a name (it matches in any folder) or for a program at the app's own place.
   static String text(DesktopAppProgram program, String? base) {
-    if (program.kind == ProgramKind.name) return '';
+    if (program.kind != ProgramKind.path) return '';
     final folder = DesktopAppCatalog.locationOf(program.value);
     if (base == null) return folder;
     return folder.length > base.length ? folder.substring(base.length + 1) : '';
@@ -192,9 +192,16 @@ class DesktopAppTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final small = theme.textTheme.labelMedium;
-    final opens = app.programs.length > 1;
+    // iOS routes an app by its sites and IP addresses: the row says which it has, and its sheet shows them
+    final sites = app.programs.isNotEmpty && app.programs.every((p) => p.program.isSite);
+    final opens = !sites && app.programs.length > 1;
     final first = app.programs.firstOrNull?.program.value;
-    final id = first == null
+    final id = sites
+        ? [
+            if (app.programs.any((p) => p.program.kind != ProgramKind.ipCidr)) desktop.sites,
+            if (app.programs.any((p) => p.program.kind == ProgramKind.ipCidr)) desktop.ipAddresses,
+          ].join(' · ')
+        : first == null
         ? app.detail
         : [DesktopAppCatalog.fileName(first), if (opens) '+${app.programs.length - 1}'].join(' ');
     final idText = Text(id, style: theme.textTheme.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis);

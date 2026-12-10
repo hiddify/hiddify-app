@@ -8,6 +8,7 @@ import 'package:hiddify/features/app_based_routing/data/desktop_app_data_provide
 import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_contribution.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_draft.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_program.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_share_bar.dart';
 import 'package:hiddify/features/app_based_routing/overview/desktop_app_list_notifier.dart';
 import 'package:hiddify/features/app_based_routing/overview/desktop_app_sheet.dart';
@@ -99,11 +100,14 @@ class DesktopAppListPage extends HookConsumerWidget {
           ),
         );
       }
+      // iOS routes apps differently, said once above the list
+      final note = currentDesktopPlatform == DesktopPlatform.ios ? 1 : 0;
       return ListView.builder(
         padding: const EdgeInsets.only(bottom: 88),
-        itemCount: shown.length,
+        itemCount: shown.length + note,
         itemBuilder: (context, i) {
-          final app = shown[i];
+          if (i < note) return const _IosNote();
+          final app = shown[i - note];
           return DesktopAppTile(
             key: ValueKey(app.id),
             app: app,
@@ -388,6 +392,41 @@ class _MoreMenu extends ConsumerWidget {
         onPressed: () => controller.isOpen ? controller.close() : controller.open(),
         icon: const Icon(Icons.more_vert_rounded),
         tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+      ),
+    );
+  }
+}
+
+/// Why iOS works differently, said once, in a card that catches the eye.
+class _IosNote extends ConsumerWidget {
+  const _IosNote();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final desktop = ref.watch(translationsProvider).requireValue.pages.settings.routing.appBasedRouting.desktop;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        gradient: LinearGradient(
+          colors: [scheme.primaryContainer, scheme.tertiaryContainer],
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            desktop.iosNoteTitle,
+            style: theme.textTheme.titleSmall?.copyWith(color: scheme.onPrimaryContainer, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 2),
+          Text(desktop.iosNote, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onPrimaryContainer)),
+        ],
       ),
     );
   }
