@@ -58,10 +58,18 @@ void main() {
   );
   List<Rule> build(AppProxyMode? mode, (DesktopAppCatalog, Set<String>) s) => desktopAppRules(mode, s.$1, s.$2);
 
-  test('nothing picked, App-based routing off, or Include: no rules', () {
+  test('Include: the picked apps to the proxy, then everything else direct', () {
+    final rules = build(AppProxyMode.include, state(picked: {'Telegram'}));
+    expect(rules.map((r) => r.outbound), [...List.filled(rules.length - 1, Outbound.proxy), Outbound.direct]);
+    expect(rules.first.processNames, isNotEmpty);
+    expect(rules.last.portRanges, ['0:65535']);
+    // nothing picked: everything direct
+    expect(build(AppProxyMode.include, state()).single.portRanges, ['0:65535']);
+  });
+
+  test('nothing picked or App-based routing off: no rules', () {
     expect(build(AppProxyMode.exclude, state()), isEmpty);
     expect(build(null, state(picked: {'Telegram'})), isEmpty);
-    expect(build(AppProxyMode.include, state(picked: {'Telegram'})), isEmpty);
   });
 
   test('Exclude: names and paths in separate direct rules, first in order', () {
@@ -156,11 +164,10 @@ void main() {
         },
       ),
     );
-    expect([for (final r in rules) r.name], [
-      'App-based routing: domain',
-      'App-based routing: domainSuffix',
-      'App-based routing: ipCidr',
-    ]);
+    expect(
+      [for (final r in rules) r.name],
+      ['App-based routing: domain', 'App-based routing: domainSuffix', 'App-based routing: ipCidr'],
+    );
     expect(rules[0].domains, ['t.me']);
     expect(rules[1].domainSuffixes, ['telegram.org', 'web.telegram.org']);
     expect(rules[2].ipCidrs, ['149.154.160.0/20']);

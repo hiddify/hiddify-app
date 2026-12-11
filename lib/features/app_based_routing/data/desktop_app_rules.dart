@@ -7,10 +7,13 @@ import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 /// where App-based routing works below every rule).
 ///
 /// Exclude sends the picked apps' ticked programs direct. The core ANDs the conditions inside one rule, so names,
-/// paths and Linux Flatpak ids each get their own rule. Include needs the core's inverted "name or path" rule and
-/// is not built yet: it returns no rules. On iOS an app is its sites and IP addresses, one rule per kind as well.
+/// paths and Linux Flatpak ids each get their own rule. Include sends them to the proxy the same way, then
+/// everything else direct (a rule every connection matches): the first rule a connection matches wins, so "not any
+/// of these" needs no inverted rule. Include with nothing picked sends everything direct. On iOS an app is its
+/// sites and IP addresses, one rule per kind as well.
 List<Rule> desktopAppRules(AppProxyMode? mode, DesktopAppCatalog catalog, Set<String> pickedIds) {
-  if (mode != AppProxyMode.exclude || pickedIds.isEmpty) return const [];
+  if (mode == null || (mode == AppProxyMode.exclude && pickedIds.isEmpty)) return const [];
+  final include = mode == AppProxyMode.include;
   final byKind = <ProgramKind, Set<String>>{};
   final packages = <String>{};
   for (final id in pickedIds) {
@@ -19,7 +22,8 @@ List<Rule> desktopAppRules(AppProxyMode? mode, DesktopAppCatalog catalog, Set<St
     }
     if (catalog.platform == DesktopPlatform.linux) packages.addAll(catalog.list.byId(id)?.flatpakIds ?? const []);
   }
-  Rule rule(String name) => Rule(listOrder: 0, enabled: true, name: name, outbound: Outbound.direct);
+  Rule rule(String name) =>
+      Rule(listOrder: 0, enabled: true, name: name, outbound: include ? Outbound.proxy : Outbound.direct);
   Rule? of(ProgramKind kind, List<String> Function(Rule r) field) {
     final values = byKind[kind];
     if (values == null) return null;
@@ -37,5 +41,14 @@ List<Rule> desktopAppRules(AppProxyMode? mode, DesktopAppCatalog catalog, Set<St
     ?of(ProgramKind.domainKeyword, (r) => r.domainKeywords),
     ?of(ProgramKind.domainRegex, (r) => r.domainRegexes),
     ?of(ProgramKind.ipCidr, (r) => r.ipCidrs),
+    // every port: a condition every connection meets, with no DNS rule of its own
+    if (include)
+      Rule(
+        listOrder: 0,
+        enabled: true,
+        name: 'App-based routing: everything else',
+        outbound: Outbound.direct,
+        portRanges: ['0:65535'],
+      ),
   ];
 }
