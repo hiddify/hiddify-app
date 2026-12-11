@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 abstract class PlatformUtils {
   static bool get isWindows => !kIsWeb && (Platform.isWindows);
@@ -20,4 +21,19 @@ abstract class PlatformUtils {
   static bool get isIOS => !kIsWeb && Platform.isIOS;
 
   static bool get isAndroid => !kIsWeb && Platform.isAndroid;
+
+  /// The phone opens into a tablet: its unfolded screen is still one hand holds, so the
+  /// compact layout stays. Read once at startup by [readFormFactor].
+  static bool isFoldable = false;
+
+  /// Reads what the device is made of. A failure leaves the defaults: an unknown device is
+  /// treated as a plain phone or tablet by its width alone.
+  static Future<void> readFormFactor() async {
+    if (!isAndroid) return;
+    try {
+      isFoldable = await const MethodChannel('com.hiddify.app/platform').invokeMethod<bool>('is_foldable') ?? false;
+    } catch (_) {
+      // the channel is missing in tests and on a platform without it: the width decides then
+    }
+  }
 }

@@ -73,6 +73,18 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
     final themeMode = ref.watch(themePreferencesProvider);
     final theme = AppTheme(themeMode, locale.preferredFontFamily);
     final upgrader = ref.watch(upgraderProvider);
+    // A window moved to a display of its own (DeX, an external monitor) or back changes what
+    // the device is without a restart, so the form factor read at startup goes stale: ask again
+    // whenever the window changes, and rebuild if the answer changed.
+    final windowSize = MediaQuery.sizeOf(context);
+    final foldable = useState(PlatformUtils.isFoldable);
+    useEffect(() {
+      var cancelled = false;
+      PlatformUtils.readFormFactor().then((_) {
+        if (!cancelled && foldable.value != PlatformUtils.isFoldable) foldable.value = PlatformUtils.isFoldable;
+      });
+      return () => cancelled = true;
+    }, [windowSize]);
     final activeBreakpoint = Breakpoint(context).activeBreakpoint;
 
     ref.listen(foregroundProfilesUpdateNotifierProvider, (_, _) {});
