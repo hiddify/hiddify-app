@@ -60,6 +60,7 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
   openAppCrashStore(container.read(appDirectoriesProvider).requireValue.workingDir.path);
 
   final appInfo = await _init("app info", () => _awaitListened(container, appInfoProvider.future));
+  await _safeInit("form factor", PlatformUtils.readFormFactor);
   await _init("preferences", () => _awaitListened(container, sharedPreferencesProvider.future));
   // The ring starts at a safe default and only now learns the size the user
   // picked, since nothing could be read from disk before this point.

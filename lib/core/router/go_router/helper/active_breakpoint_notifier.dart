@@ -1,3 +1,4 @@
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -31,9 +32,17 @@ class Breakpoint {
   static const sDesktop = 841.0;
   static const eDesktop = double.infinity;
 
+  /// Wider than a tablet: a foldable on an external display (DeX) or a desktop window, where
+  /// the extra width is real and the compact layout would only waste it.
+  static const foldableMaxWidth = 1200.0;
+
   Breakpoint(BuildContext context) {
     _width = MediaQuery.of(context).size.width;
-    if (_width < eMobile) {
+    if (PlatformUtils.isFoldable && _width < foldableMaxWidth) {
+      // An unfolded foldable is a phone in two hands, not a tablet: the bottom navigation
+      // stays where the folded phone has it, instead of a rail on the side.
+      activeBreakpoint = Breakpoints.mobile;
+    } else if (_width < eMobile) {
       activeBreakpoint = Breakpoints.mobile;
     } else if (_width < eTable) {
       activeBreakpoint = Breakpoints.tablet;

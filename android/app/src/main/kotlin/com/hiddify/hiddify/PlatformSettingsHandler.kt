@@ -15,6 +15,7 @@ import android.net.Uri
 import android.os.Build
 import android.telephony.TelephonyManager
 import android.util.Base64
+import android.view.Display
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
 import com.hiddify.hiddify.Application.Companion.packageManager
@@ -52,6 +53,7 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
             GetInstalledPackages("get_installed_packages"),
             GetPackagesIcon("get_package_icon"),
             IsTelevision("is_television"),
+            IsFoldable("is_foldable"),
             SupportedAbis("supported_abis"),
             OsVersion("os_version"),
             InstallApk("install_apk"),
@@ -209,6 +211,20 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
                     val uiMode = Application.application.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
                     packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK) ||
                         uiMode?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
+                }
+            }
+
+            // A phone that opens into a tablet: the hinge is what tells it from one. On a
+            // display of its own (DeX, an external monitor) the window is a desktop one
+            // whatever its width, so the rail stays.
+            Trigger.IsFoldable.method -> {
+                result.answerNow(call.method) {
+                    @Suppress("DEPRECATION")
+                    val displayId = activity?.display?.displayId ?: Display.DEFAULT_DISPLAY
+                    displayId == Display.DEFAULT_DISPLAY && (
+                        packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE) ||
+                            packageManager.hasSystemFeature("android.hardware.sensor.hinge")
+                        )
                 }
             }
 

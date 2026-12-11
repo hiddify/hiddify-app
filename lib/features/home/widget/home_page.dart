@@ -175,40 +175,47 @@ class HomePage extends HookConsumerWidget {
                   right: 0,
                   left: 0,
                   bottom: 0,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    // tabs of either height stand on the bottom edge
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      // in proxy mode, a smaller tab beside this one on how to point apps at the proxy
-                      const Flexible(child: LocalProxyHint()),
-                      Material(
-                        color: theme.colorScheme.primaryContainer,
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(16),
-                          topRight: Radius.circular(16),
-                        ),
-                        child: InkWell(
+                  // Wide layouts have no bottom navigation bar, so the body reaches the system bar:
+                  // without the safe area the tabs sit under the gesture/navigation bar and are cut
+                  // off (a foldable unfolded, a tablet). On phones the shell's nav bar already
+                  // removes the bottom padding from the body, so this adds nothing there.
+                  child: SafeArea(
+                    top: false,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      // tabs of either height stand on the bottom edge
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        // in proxy mode, a smaller tab beside this one on how to point apps at the proxy
+                        const Flexible(child: LocalProxyHint()),
+                        Material(
+                          color: theme.colorScheme.primaryContainer,
                           borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(16),
                             topRight: Radius.circular(16),
                           ),
-                          onTap: () => ref.read(bottomSheetsNotifierProvider.notifier).showQuickSettings(),
-                          child: Container(
-                            height: 32,
-                            padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(t.pages.home.quickSettings),
-                                const Gap(4),
-                                const Icon(Icons.arrow_drop_up_rounded, size: 16),
-                              ],
+                          child: InkWell(
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(16),
+                              topRight: Radius.circular(16),
+                            ),
+                            onTap: () => ref.read(bottomSheetsNotifierProvider.notifier).showQuickSettings(),
+                            child: Container(
+                              height: 32,
+                              padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(t.pages.home.quickSettings),
+                                  const Gap(4),
+                                  const Icon(Icons.arrow_drop_up_rounded, size: 16),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
             ],
