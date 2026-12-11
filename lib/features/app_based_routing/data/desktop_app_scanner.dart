@@ -594,7 +594,8 @@ Map<String, bool> _listRunning() {
     if (!EnumProcesses(pids, max * 4, bytes).value) return;
     for (var i = 0; i < bytes.value ~/ 4; i++) {
       final path = _processPath(pids[i]);
-      if (path != null) out[path] = (out[path] ?? false) || online.contains(pids[i]);
+      // a program whose file was deleted or replaced while it runs (an update) has no file to route by
+      if (path != null && File(path).existsSync()) out[path] = (out[path] ?? false) || online.contains(pids[i]);
     }
   });
   return out;
