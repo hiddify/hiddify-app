@@ -447,10 +447,14 @@ class _DesktopAppListRow extends ConsumerWidget {
             ),
         ],
       ),
+      // one app is named; more show as a count
       title: Text(
-        picked.length > logos.length
+        picked.length == 1
+            ? picked.single.name
+            : picked.length > logos.length
             ? appBasedRouting.moreApps(n: picked.length - logos.length)
             : appBasedRouting.apps(n: picked.length),
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }
