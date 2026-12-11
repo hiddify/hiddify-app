@@ -78,9 +78,11 @@ Future<DesktopNewApp?> pickDesktopPrograms(WidgetRef ref, DesktopProgramSource s
           type: Platform.isWindows ? FileType.custom : FileType.any,
           allowedExtensions: Platform.isWindows ? ['exe', 'lnk'] : null,
         );
-      } on PlatformException catch (e) {
-        // the picker couldn't open: say so rather than close in silence
-        ref.read(inAppNotificationControllerProvider).showErrorToast(e.message ?? e.code);
+      } catch (e) {
+        // the picker couldn't open (on Linux, no zenity or portal): say so rather than close in silence
+        ref
+            .read(inAppNotificationControllerProvider)
+            .showErrorToast(e is PlatformException ? e.message ?? e.code : '$e');
         return null;
       }
       final path = picked?.path;

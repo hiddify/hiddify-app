@@ -700,7 +700,7 @@
             "notInList": "Terpasang di sini, tidak ada di daftar",
             "showMore": "Tampilkan $n lagi",
             "selectAll": "Pilih semua",
-            "shareNote": "Dibagikan secara publik di GitHub. Folder tetap ada di komputer ini.",
+            "shareNote": "Dibagikan secara publik di GitHub.",
             "shareAction": {
               "one": "Lanjutkan di GitHub ($n aplikasi)",
               "other": "Lanjutkan di GitHub ($n aplikasi)"

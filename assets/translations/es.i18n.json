@@ -700,7 +700,7 @@
             "notInList": "Instalada aquí, pero no está en la lista",
             "showMore": "Mostrar $n más",
             "selectAll": "Seleccionar todo",
-            "shareNote": "Se comparte públicamente en GitHub. Las carpetas se quedan en este equipo.",
+            "shareNote": "Se comparte públicamente en GitHub.",
             "shareAction": {
               "one": "Continuar en GitHub ($n aplicación)",
               "other": "Continuar en GitHub ($n aplicaciones)"

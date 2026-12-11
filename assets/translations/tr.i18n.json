@@ -700,7 +700,7 @@
             "notInList": "Burada yüklü, listede yok",
             "showMore": "$n tane daha göster",
             "selectAll": "Tümünü seç",
-            "shareNote": "GitHub’da herkese açık olarak paylaşılır. Klasörler bu bilgisayarda kalır.",
+            "shareNote": "GitHub’da herkese açık olarak paylaşılır.",
             "shareAction": {
               "one": "GitHub’da devam et ($n uygulama)",
               "other": "GitHub’da devam et ($n uygulama)"

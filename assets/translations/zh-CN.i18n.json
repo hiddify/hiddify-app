@@ -726,7 +726,7 @@
             "notInList": "已安装在本机，但不在列表中",
             "showMore": "再显示 $n 个",
             "selectAll": "全选",
-            "shareNote": "将在 GitHub 上公开分享。文件夹仍留在这台电脑上。",
+            "shareNote": "将在 GitHub 上公开分享。",
             "shareAction": {
               "one": "在 GitHub 上继续（$n 个应用）",
               "other": "在 GitHub 上继续（$n 个应用）"
