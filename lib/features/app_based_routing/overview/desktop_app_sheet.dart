@@ -547,21 +547,6 @@ class DesktopAppSheet extends HookConsumerWidget {
                           : null,
                       child: Text(desktop.addApp),
                     ),
-                  )
-                else
-                  // each change is already kept: no Save, a quiet word instead
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.cloud_done_outlined, size: 16, color: muted),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(desktop.savedAsYouGo, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
-                        ),
-                      ],
-                    ),
                   ),
               ],
             ),

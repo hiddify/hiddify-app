@@ -936,7 +936,6 @@
             "discardQuestion": "Discard this new app?",
             "keepEditing": "Keep editing",
             "discard": "Discard",
-            "savedAsYouGo": "Changes are saved as you make them",
             "addSite": "Add a site or IP address",
             "addSiteHint": "Like example.com or 1.2.3.0/24",
             "siteOrIp": "Site or IP address",
@@ -1010,7 +1009,7 @@
             "notInList": "Installed here, not in the list",
             "showMore": "Show $n more",
             "selectAll": "Select all",
-            "shareNote": "Opens a public issue on GitHub with the ticked apps’ names, tags and program names. Folders stay on this computer.",
+            "shareNote": "Shared publicly on GitHub. Folders stay on this computer.",
             "shareAction": {
               "one": "Continue on GitHub ($n app)",
               "other": "Continue on GitHub ($n apps)"
