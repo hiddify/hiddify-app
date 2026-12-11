@@ -205,6 +205,11 @@ class DesktopAppSheet extends HookConsumerWidget {
     final scheme = theme.colorScheme;
     final draft = useState(initial);
     final confirmDelete = useState(false);
+    // a new app is kept only by Add app, so closing it first asks, in Delete's place
+    final confirmDiscard = useState(false);
+    final asking = confirmDelete.value;
+    // an app already in the list keeps each change at once, one save after another
+    final saving = useRef<Future<void>>(Future.value());
     final notifier = ref.read(desktopAppListProvider(mode).notifier);
     final d = draft.value;
     final all = ref.watch(desktopAppListProvider(mode)).value ?? const <DesktopAppEntry>[];
@@ -224,9 +229,26 @@ class DesktopAppSheet extends HookConsumerWidget {
             DesktopAppOrigin.installed => [desktop.installedHere, if (edited) desktop.edited],
           };
 
+    void update(DesktopAppDraft next) {
+      draft.value = next;
+      if (!next.isNew) saving.value = saving.value.then((_) => notifier.save(next));
+    }
+
+    Future<void> rename() async {
+      final typed = await ref
+          .read(dialogNotifierProvider.notifier)
+          .showSettingText(
+            lable: desktop.appName,
+            value: draft.value.name,
+            validator: (value) => (value ?? '').trim().isEmpty ? desktop.appNameEmpty : null,
+          );
+      final name = typed?.trim() ?? '';
+      if (name.isNotEmpty) draft.value = draft.value.copyWith(name: name);
+    }
+
     Future<void> addProgram(DesktopProgramSource source) async {
       final found = await pickDesktopPrograms(ref, source, wholeApp: false);
-      if (found != null) draft.value = draft.value.add(found.programs);
+      if (found != null) update(draft.value.add(found.programs));
     }
 
     final avatarApp = app ?? DesktopAppEntry(id: '', name: d.name, origin: DesktopAppOrigin.custom);
@@ -234,7 +256,7 @@ class DesktopAppSheet extends HookConsumerWidget {
       padding: const EdgeInsets.fromLTRB(24, 0, 16, 8),
       child: Row(
         children: [
-          if (confirmDelete.value)
+          if (asking)
             Container(
               width: 56,
               height: 56,
@@ -249,12 +271,27 @@ class DesktopAppSheet extends HookConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // the name, then the note under it, wrapping rather than cut; Delete's question takes the note's place
-                Text(d.name, style: theme.textTheme.titleLarge),
+                // a new app's name can be changed: a small pen after it
+                if (d.isNew && !asking)
+                  InkWell(
+                    onTap: rename,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(child: Text(d.name, style: theme.textTheme.titleLarge)),
+                        const SizedBox(width: 6),
+                        Icon(Icons.edit_outlined, size: 18, color: scheme.primary, semanticLabel: desktop.appName),
+                      ],
+                    ),
+                  )
+                else
+                  Text(d.name, style: theme.textTheme.titleLarge),
                 Text(
                   confirmDelete.value ? desktop.deleteQuestion : noteLines.join(' · '),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: confirmDelete.value ? scheme.error : scheme.onSurfaceVariant,
-                    fontWeight: confirmDelete.value ? FontWeight.w500 : null,
+                    color: asking ? scheme.error : scheme.onSurfaceVariant,
+                    fontWeight: asking ? FontWeight.w500 : null,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -264,19 +301,19 @@ class DesktopAppSheet extends HookConsumerWidget {
                   height: 32,
                   child: Row(
                     children: [
-                      if (!confirmDelete.value)
+                      if (!asking)
                         _TagPill(
                           tags: d.tags,
                           names: names,
                           offered: offered,
                           editable: d.tagsEditable,
                           addLabel: desktop.addTag,
-                          onToggle: (tag) => draft.value = draft.value.toggleTag(tag),
+                          onToggle: (tag) => update(draft.value.toggleTag(tag)),
                         ),
                       const Spacer(),
-                      if (d.canReset)
+                      if (d.canReset && !asking)
                         TextButton.icon(
-                          onPressed: () => draft.value = draft.value.reset(),
+                          onPressed: () => update(draft.value.reset()),
                           style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
                           icon: const Icon(Icons.restore_rounded, size: 18),
                           label: Text(t.common.reset),
@@ -359,11 +396,11 @@ class DesktopAppSheet extends HookConsumerWidget {
         children: [
           if (d.canDelete(p.program))
             IconButton(
-              onPressed: () => draft.value = draft.value.delete(p.program),
+              onPressed: () => update(draft.value.delete(p.program)),
               icon: Icon(Icons.delete_outline_rounded, color: muted),
               tooltip: t.common.delete,
             ),
-          Checkbox(value: p.ticked, onChanged: (_) => draft.value = draft.value.toggle(p.program.value)),
+          Checkbox(value: p.ticked, onChanged: (_) => update(draft.value.toggle(p.program.value))),
         ],
       ),
     );
@@ -371,124 +408,163 @@ class DesktopAppSheet extends HookConsumerWidget {
     // programs scrolls inside it
     final screen = MediaQuery.sizeOf(context).height;
     final maxHeight = PlatformUtils.isDesktop ? math.min(640.0, screen * .85) : screen * .7;
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxHeight),
-        child: Padding(
-          padding: const EdgeInsets.only(top: 24, bottom: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              header,
-              const Divider(height: 1, indent: 16, endIndent: 16),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    if (ios) ...[
-                      // the user's own app is all theirs: everything sits under Added by you
-                      // what a pick routes, as small chips: the list's sites, its IP addresses, then the user's own,
-                      // each with a delete mark
-                      for (final (title, entries) in [
-                        (
-                          desktop.sites,
-                          [
-                            for (final p in d.programs)
-                              if (!own && !p.added && p.program.kind != ProgramKind.ipCidr) p,
-                          ],
-                        ),
-                        (
-                          desktop.ipAddresses,
-                          [
-                            for (final p in d.programs)
-                              if (!own && !p.added && p.program.kind == ProgramKind.ipCidr) p,
-                          ],
-                        ),
-                        (
-                          desktop.addedByYou,
-                          [
-                            for (final p in d.programs)
-                              if (own || p.added) p,
-                          ],
-                        ),
-                      ])
-                        if (entries.isNotEmpty)
-                          _SiteSection(
-                            title: title,
-                            values: [for (final p in entries) p.program.value],
-                            onDelete: (i) => draft.value = draft.value.delete(entries[i].program),
-                            deletable: [for (final p in entries) own || d.canDelete(p.program)],
+    // closing a new app (back, a tap outside) asks first; Discard and Add app close it themselves
+    return PopScope(
+      canPop: !d.isNew,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) confirmDiscard.value = true;
+      },
+      child: SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 24, bottom: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                header,
+                const Divider(height: 1, indent: 16, endIndent: 16),
+                Flexible(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      if (ios) ...[
+                        // the user's own app is all theirs: everything sits under Added by you
+                        // what a pick routes, as small chips: the list's sites, its IP addresses, then the user's own,
+                        // each with a delete mark
+                        for (final (title, entries) in [
+                          (
+                            desktop.sites,
+                            [
+                              for (final p in d.programs)
+                                if (!own && !p.added && p.program.kind != ProgramKind.ipCidr) p,
+                            ],
                           ),
-                      ListTile(
-                        onTap: () => addProgram(DesktopProgramSource.site),
-                        contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
-                        leading: CircleAvatar(
-                          radius: 18,
-                          backgroundColor: scheme.secondaryContainer,
-                          child: Icon(Icons.add_rounded, color: scheme.onSecondaryContainer),
-                        ),
-                        title: Text(desktop.addSite),
-                        subtitle: Text(desktop.addSiteHint, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
-                      ),
-                    ] else ...[
-                      for (final p in split.main) row(p),
-                      if (split.helpers.isNotEmpty)
-                        DesktopHelpersGroup(start: 16, children: [for (final p in split.helpers) row(p)]),
-                      // a menu, not a second sheet over this one
-                      MenuAnchor(
-                        style: MenuStyle(
-                          elevation: const WidgetStatePropertyAll(3),
-                          backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainer),
-                          shape: const WidgetStatePropertyAll(
-                            RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                          (
+                            desktop.ipAddresses,
+                            [
+                              for (final p in d.programs)
+                                if (!own && !p.added && p.program.kind == ProgramKind.ipCidr) p,
+                            ],
                           ),
-                        ),
-                        alignmentOffset: const Offset(56, 0),
-                        menuChildren: [
-                          MenuItemButton(
-                            leadingIcon: const Icon(Icons.folder_open_rounded),
-                            onPressed: () => addProgram(DesktopProgramSource.browse),
-                            child: Text(desktop.browse),
+                          (
+                            desktop.addedByYou,
+                            [
+                              for (final p in d.programs)
+                                if (own || p.added) p,
+                            ],
                           ),
-                          MenuItemButton(
-                            leadingIcon: const Icon(Icons.keyboard_rounded),
-                            onPressed: () => addProgram(DesktopProgramSource.type),
-                            child: Text(desktop.typeName),
-                          ),
-                        ],
-                        builder: (context, controller, _) => ListTile(
-                          onTap: () => controller.isOpen ? controller.close() : controller.open(),
+                        ])
+                          if (entries.isNotEmpty)
+                            _SiteSection(
+                              title: title,
+                              values: [for (final p in entries) p.program.value],
+                              onDelete: (i) => update(draft.value.delete(entries[i].program)),
+                              deletable: [for (final p in entries) own || d.canDelete(p.program)],
+                            ),
+                        ListTile(
+                          onTap: () => addProgram(DesktopProgramSource.site),
                           contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
                           leading: CircleAvatar(
                             radius: 18,
                             backgroundColor: scheme.secondaryContainer,
                             child: Icon(Icons.add_rounded, color: scheme.onSecondaryContainer),
                           ),
-                          title: Text(desktop.addProgram),
-                          subtitle: Text(
-                            desktop.addProgramHint,
-                            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                          title: Text(desktop.addSite),
+                          subtitle: Text(desktop.addSiteHint, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+                        ),
+                      ] else ...[
+                        for (final p in split.main) row(p),
+                        if (split.helpers.isNotEmpty)
+                          DesktopHelpersGroup(start: 16, children: [for (final p in split.helpers) row(p)]),
+                        // a menu, not a second sheet over this one
+                        MenuAnchor(
+                          style: MenuStyle(
+                            elevation: const WidgetStatePropertyAll(3),
+                            backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainer),
+                            shape: const WidgetStatePropertyAll(
+                              RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+                            ),
+                          ),
+                          alignmentOffset: const Offset(56, 0),
+                          menuChildren: [
+                            MenuItemButton(
+                              leadingIcon: const Icon(Icons.folder_open_rounded),
+                              onPressed: () => addProgram(DesktopProgramSource.browse),
+                              child: Text(desktop.browse),
+                            ),
+                            MenuItemButton(
+                              leadingIcon: const Icon(Icons.keyboard_rounded),
+                              onPressed: () => addProgram(DesktopProgramSource.type),
+                              child: Text(desktop.typeName),
+                            ),
+                          ],
+                          builder: (context, controller, _) => ListTile(
+                            onTap: () => controller.isOpen ? controller.close() : controller.open(),
+                            contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+                            leading: CircleAvatar(
+                              radius: 18,
+                              backgroundColor: scheme.secondaryContainer,
+                              child: Icon(Icons.add_rounded, color: scheme.onSecondaryContainer),
+                            ),
+                            title: Text(desktop.addProgram),
+                            subtitle: Text(
+                              desktop.addProgramHint,
+                              style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                child: FilledButton(
-                  onPressed: d.canSave && !confirmDelete.value
-                      ? () async {
-                          await notifier.save(draft.value);
-                          if (context.mounted) Navigator.of(context).pop();
-                        }
-                      : null,
-                  child: Text(d.isNew ? desktop.addApp : t.common.save),
-                ),
-              ),
-            ],
+                if (confirmDiscard.value)
+                  // closing a new app asks in Add app's place, where the eye already is: one line, two quiet buttons
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 16, 0),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(desktop.discardQuestion, style: theme.textTheme.bodyMedium)),
+                        TextButton(onPressed: () => confirmDiscard.value = false, child: Text(desktop.keepEditing)),
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          style: TextButton.styleFrom(foregroundColor: scheme.error),
+                          child: Text(desktop.discard),
+                        ),
+                      ],
+                    ),
+                  )
+                else if (d.isNew)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                    child: FilledButton(
+                      onPressed: d.canSave && !asking
+                          ? () async {
+                              await notifier.save(draft.value);
+                              if (context.mounted) Navigator.of(context).pop();
+                            }
+                          : null,
+                      child: Text(desktop.addApp),
+                    ),
+                  )
+                else
+                  // each change is already kept: no Save, a quiet word instead
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.cloud_done_outlined, size: 16, color: muted),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(desktop.savedAsYouGo, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

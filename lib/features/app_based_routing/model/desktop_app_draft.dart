@@ -1,7 +1,8 @@
 import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
 import 'package:hiddify/features/app_based_routing/model/desktop_app_program.dart';
 
-/// An app being edited in its sheet, or made with New app. Nothing is stored until Save.
+/// An app being edited in its sheet, or made with New app. A new app is stored by Add app; an app already in the
+/// list keeps each change at once.
 class DesktopAppDraft {
   const DesktopAppDraft({
     this.id,
@@ -85,18 +86,23 @@ class DesktopAppDraft {
   /// Whether the user may delete [program] from the app: only one they added.
   bool canDelete(DesktopAppProgram program) => added.contains(program);
 
-  DesktopAppDraft copyWith({List<DesktopAppProgram>? added, Set<String>? removed, List<String>? tags, bool? picked}) =>
-      DesktopAppDraft(
-        id: id,
-        name: name,
-        origin: origin,
-        own: own,
-        added: added ?? this.added,
-        removed: removed ?? this.removed,
-        tags: tags ?? this.tags,
-        picked: picked ?? this.picked,
-        ids: ids,
-      );
+  DesktopAppDraft copyWith({
+    String? name,
+    List<DesktopAppProgram>? added,
+    Set<String>? removed,
+    List<String>? tags,
+    bool? picked,
+  }) => DesktopAppDraft(
+    id: id,
+    name: name ?? this.name,
+    origin: origin,
+    own: own,
+    added: added ?? this.added,
+    removed: removed ?? this.removed,
+    tags: tags ?? this.tags,
+    picked: picked ?? this.picked,
+    ids: ids,
+  );
 
   /// A program's box, as in the list's opened row: ticking one of an unpicked app picks the app with only that
   /// program; unticking the last ticked one unpicks the app and ticks all its programs again, so picking it

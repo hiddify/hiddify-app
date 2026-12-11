@@ -205,7 +205,7 @@ void main() {
 
   Finder sheet() => find.byType(DesktopAppSheet);
 
-  testWidgets("a row opens its sheet; unticking a program there and saving edits the app", (tester) async {
+  testWidgets("a row opens its sheet; unticking a program there edits the app at once", (tester) async {
     await tester.runAsync(() => source.setPicked(AppProxyMode.exclude, ['Telegram'], picked: true));
     await pumpPage(tester);
     await tester.tap(find.text('Telegram'));
@@ -221,12 +221,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.descendant(of: sheet(), matching: find.text('From Hiddify’s app list · edited')), findsOneWidget);
     expect(find.descendant(of: sheet(), matching: find.text('Reset')), findsOneWidget);
-    await tester.tap(find.descendant(of: sheet(), matching: find.text('Save')));
+    expect(find.descendant(of: sheet(), matching: find.text('Save')), findsNothing);
     await settle(tester);
-    expect(sheet(), findsNothing);
     final edits = await tester.runAsync(() => source.watchEdits().first);
     expect(edits!.single.appId, 'Telegram');
     expect(edits.single.removed, ['TelegramWidgetHelper.exe']);
+    // closing asks nothing: the change is already kept
+    await tester.tapAt(const Offset(8, 8));
+    await settle(tester);
+    expect(sheet(), findsNothing);
     expect(find.text('· edited'), findsOneWidget);
   });
 
@@ -293,6 +296,42 @@ void main() {
     expect(await tester.runAsync(() => source.watchPicks(AppProxyMode.exclude).first), hasLength(1));
     await settle(tester);
     expect(names(tester).first, 'mygame', reason: 'an app added while the page is open goes to the top');
+  });
+
+  testWidgets('New app: the name can be changed; closing before Add app asks, then discards', (tester) async {
+    await pumpPage(tester);
+    await tester.runAsync(
+      () async => unawaited(
+        container
+            .read(bottomSheetsNotifierProvider.notifier)
+            .showDesktopApp(
+              mode: AppProxyMode.exclude,
+              draft: DesktopAppDraft.custom('mygame', const [DesktopAppProgram('mygame.exe', ProgramKind.name)]),
+            ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextFormField), findsOneWidget);
+    // the dialog's OK closes it through go_router, which this page test has none of: answer as OK would
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop('My Game');
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: sheet(), matching: find.text('My Game')), findsOneWidget);
+    // a tap outside asks instead of closing
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pumpAndSettle();
+    expect(sheet(), findsOneWidget);
+    expect(find.text('Discard this new app?'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add app'), findsOneWidget);
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await settle(tester);
+    expect(sheet(), findsNothing);
+    expect(await tester.runAsync(() => source.watchCustomApps(currentDesktopPlatform!).first), isEmpty);
   });
 
   testWidgets('a search with no results offers New app', (tester) async {

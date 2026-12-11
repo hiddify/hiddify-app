@@ -26,7 +26,7 @@ class BottomSheetsNotifier extends _$BottomSheetsNotifier {
   @override
   void build() {}
 
-  Future<T?> _show<T>({required Widget child, required bool isScrollControlled}) async {
+  Future<T?> _show<T>({required Widget child, required bool isScrollControlled, bool enableDrag = true}) async {
     final context = rootNavKey.currentContext;
     if (context == null) return null;
     // ref.read(popupCountNotifierProvider.notifier).increase();
@@ -36,6 +36,7 @@ class BottomSheetsNotifier extends _$BottomSheetsNotifier {
       useRootNavigator: true,
       constraints: BottomSheetConst.boxConstraints,
       isScrollControlled: isScrollControlled,
+      enableDrag: enableDrag,
       builder: (context) => ClipRRect(
         borderRadius: BottomSheetConst.borderRadius,
         child: Material(
@@ -114,6 +115,8 @@ class BottomSheetsNotifier extends _$BottomSheetsNotifier {
     String? note,
   }) => _show<void>(
     isScrollControlled: true,
+    // a drag would close a new app without its question (a drag pops past PopScope)
+    enableDrag: !draft.isNew,
     child: DesktopAppSheet(mode: mode, initial: draft, app: app, note: note),
   );
 }
