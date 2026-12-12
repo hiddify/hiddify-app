@@ -1,6 +1,7 @@
 import Foundation
 import HiddifyCore
 import NetworkExtension
+import os
 import os.log
 
 // Packet tunnel provider, following sing-box-for-apple's Library/Network/ExtensionProvider.swift,
@@ -9,6 +10,21 @@ import os.log
 // tunnel (Always-on, or the switch in the iOS Settings) does the extension start the core itself.
 open class ExtensionProvider: NEPacketTunnelProvider {
     public static let errorFile = FilePath.workingDirectory.appendingPathComponent("network_extension_error.log")
+    /// How much of the log of earlier runs is kept at a start.
+    private static let maxErrorFileSize = 64 * 1024
+    /// The app's log in the same shared folder (log_path_resolver.dart), the "App and core log" users
+    /// share from the Logs page. The app's log alone only showed that the extension went away
+    /// (#2838), so the extension writes there how its runs end.
+    private static let appLogFile = FilePath.workingDirectory.appendingPathComponent("app.log")
+    /// When this run started and, every [runRecordInterval], the extension's memory. Removed when
+    /// the tunnel stops, so finding it at a start means iOS ended the previous run without
+    /// stopping it: over its memory limit, a crash or a hang.
+    private static let runFile = FilePath.workingDirectory.appendingPathComponent("packet_tunnel_run.json")
+    private static let runRecordInterval: DispatchTimeInterval = .seconds(30)
+    private let runQueue = DispatchQueue(label: "apple.hiddify.com.HiddifyPacketTunnel.run", qos: .utility)
+    private var runRecordTimer: DispatchSourceTimer?
+    private var runStarted = Date()
+    private var asleep = false
     private let logger = Logger(subsystem: "apple.hiddify.com.HiddifyPacketTunnel", category: "PacketTunnel")
 
     private var platformInterface: ExtensionPlatformInterface!
@@ -47,8 +63,10 @@ open class ExtensionProvider: NEPacketTunnelProvider {
     }
 
     override open func startTunnel(options: [String: NSObject]?) async throws {
-        try? FileManager.default.removeItem(at: ExtensionProvider.errorFile)
-        writeMessage("(packet-tunnel) starting")
+        // Kept, not deleted: when iOS ended the extension and the tunnel came up again, the start
+        // removed the only record of the run that ended (#2838).
+        Self.trimErrorFile()
+        writeMessage("(packet-tunnel) starting, \(options == nil ? "by the system" : "by the app")")
         applyStartOptions(options)
 
         let grpcServiceModePort = (options?["GrpcServiceModePort"] as? NSNumber)?.intValue ?? 17079
@@ -58,6 +76,8 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         } catch {
             throw startupError("(packet-tunnel) error: create directories: \(error.localizedDescription)")
         }
+        reportUnfinishedRun()
+        startRunRecord()
 
         if platformInterface == nil {
             platformInterface = ExtensionPlatformInterface(self)
@@ -118,28 +138,161 @@ open class ExtensionProvider: NEPacketTunnelProvider {
     }
 
     private func startupError(_ message: String) -> NSError {
-        writeMessage(message)
+        logError(message)
         logger.fault("\(message, privacy: .public)")
+        // a tunnel that failed to start is not stopped: its record would read as a run iOS ended
+        finishRunRecord()
         return NSError(domain: "ExtensionProvider", code: 0, userInfo: [NSLocalizedDescriptionKey: message])
+    }
+
+    /// Writes [message] to the extension's log and, as an error, to the app's log.
+    func logError(_ message: String) {
+        writeMessage(message)
+        Self.append("\(Self.timestamp(Date())) [ERROR] [packet-tunnel] \(message)\n", to: Self.appLogFile)
+    }
+
+    /// Appends with O_APPEND: the app writes to the same file line by line.
+    private static func append(_ line: String, to url: URL) {
+        let fd = Darwin.open(url.path, O_WRONLY | O_APPEND | O_CREAT, 0o644)
+        guard fd >= 0 else { return }
+        defer { Darwin.close(fd) }
+        let bytes = Array(line.utf8)
+        _ = bytes.withUnsafeBufferPointer { Darwin.write(fd, $0.baseAddress, $0.count) }
+    }
+
+    /// Local time with the date, as the app's log shows its runs: a line of the extension may come
+    /// days after the app's last run.
+    private static let timestampFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSS"
+        return formatter
+    }()
+
+    private static func timestamp(_ date: Date) -> String {
+        timestampFormatter.string(from: date)
+    }
+
+    private static func trimErrorFile() {
+        guard let data = try? Data(contentsOf: errorFile), data.count > maxErrorFileSize else { return }
+        var kept = data.suffix(maxErrorFileSize)
+        // from the first whole line: not half a line, nor half a character
+        if let newline = kept.firstIndex(of: UInt8(ascii: "\n")) {
+            kept = kept[kept.index(after: newline)...]
+        }
+        try? Data(kept).write(to: errorFile, options: .atomic)
+    }
+
+    // MARK: how a run ends
+
+    /// The extension's memory as iOS counts it against the limit, and its highest since it started.
+    private static func memory() -> (footprint: Double, peak: Double)? {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let result = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        guard result == KERN_SUCCESS else { return nil }
+        return (Double(info.phys_footprint), Double(info.ledger_phys_footprint_peak))
+    }
+
+    private static func megabytes(_ bytes: Double?) -> String {
+        bytes.map { String(format: "%.1f MB", $0 / 1_048_576) } ?? "?"
+    }
+
+    private static func describeMemory() -> String {
+        let memory = memory()
+        return "memory \(megabytes(memory?.footprint)), peak \(megabytes(memory?.peak)), "
+            + "\(megabytes(Double(os_proc_available_memory()))) left before the limit"
+    }
+
+    /// Writes the run file: when the run started, now, whether the device sleeps, and the memory.
+    /// On [runQueue].
+    private func recordRun() {
+        var run: [String: Any] = [
+            "started": runStarted.timeIntervalSince1970,
+            "seen": Date().timeIntervalSince1970,
+            "asleep": asleep,
+            "available": Double(os_proc_available_memory()),
+        ]
+        if let memory = Self.memory() {
+            run["footprint"] = memory.footprint
+            run["peak"] = memory.peak
+        }
+        if let data = try? JSONSerialization.data(withJSONObject: run) {
+            try? data.write(to: Self.runFile, options: .atomic)
+        }
+    }
+
+    private func startRunRecord() {
+        runQueue.sync {
+            runRecordTimer?.cancel()
+            runStarted = Date()
+            asleep = false
+            recordRun()
+            // not woken for it: while the device sleeps the record keeps the time it fell asleep
+            let timer = DispatchSource.makeTimerSource(queue: runQueue)
+            timer.schedule(deadline: .now() + Self.runRecordInterval, repeating: Self.runRecordInterval, leeway: .seconds(10))
+            timer.setEventHandler { [weak self] in self?.recordRun() }
+            timer.resume()
+            runRecordTimer = timer
+        }
+    }
+
+    private func finishRunRecord() {
+        runQueue.sync {
+            // no record of this run yet (a start that failed before it): the file is the previous
+            // run's, which reportUnfinishedRun still has to report
+            guard let runRecordTimer else { return }
+            runRecordTimer.cancel()
+            self.runRecordTimer = nil
+            try? FileManager.default.removeItem(at: Self.runFile)
+        }
+    }
+
+    /// The previous run left its record: nothing stopped it, iOS ended the process. Its peak memory
+    /// near the limit (50 MB) says iOS ended it for memory; a Go crash is in crash_reports.
+    private func reportUnfinishedRun() {
+        guard let data = try? Data(contentsOf: Self.runFile) else { return }
+        try? FileManager.default.removeItem(at: Self.runFile)
+        let run = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+        func time(_ key: String) -> String {
+            (run[key] as? Double).map { Self.timestamp(Date(timeIntervalSince1970: $0)) } ?? "?"
+        }
+        let sleeping = (run["asleep"] as? Bool) == true ? " while the device slept" : ""
+        logError(
+            "(packet-tunnel) the previous run ended without being stopped (iOS ended the extension: over its memory limit, a crash or a hang; "
+                + "or the device turned off): "
+                + "started \(time("started")), last seen \(time("seen"))\(sleeping) with memory \(Self.megabytes(run["footprint"] as? Double)), "
+                + "peak \(Self.megabytes(run["peak"] as? Double)), \(Self.megabytes(run["available"] as? Double)) left before the limit"
+        )
+    }
+
+    /// NEProviderStopReason by its raw value, so a reason newer than the SDK still builds.
+    private static func describe(_ reason: NEProviderStopReason) -> String {
+        let names = [
+            0: "none", 1: "user initiated", 2: "provider failed", 3: "no network available",
+            4: "unrecoverable network change", 5: "provider disabled", 6: "authentication canceled",
+            7: "configuration failed", 8: "idle timeout", 9: "configuration disabled",
+            10: "configuration removed", 11: "superseded", 12: "user logout", 13: "user switch",
+            14: "connection failed", 15: "sleep", 16: "app update", 17: "internal error",
+        ]
+        return "\(names[reason.rawValue] ?? "unknown") (\(reason.rawValue))"
     }
 
     func writeMessage(_ message: String) {
         logger.debug("\(message, privacy: .public)")
-        let line = "[\(Date())] \(message)\n"
-        guard let data = line.data(using: .utf8) else {
-            return
-        }
-        if let fileHandle = try? FileHandle(forWritingTo: ExtensionProvider.errorFile) {
-            defer { fileHandle.closeFile() }
-            fileHandle.seekToEndOfFile()
-            fileHandle.write(data)
-        } else {
-            try? data.write(to: ExtensionProvider.errorFile, options: .atomic)
-        }
+        // the same local time as the lines in the app's log; O_APPEND, as the core's thread
+        // (writeFatalError) may write at the same time
+        Self.append("[\(Self.timestamp(Date()))] \(message)\n", to: ExtensionProvider.errorFile)
     }
 
     public func writeFatalError(_ message: String) {
-        writeMessage("FATAL: \(message)")
+        logError("FATAL: \(message); \(Self.describeMemory())")
+        // the extension ends the tunnel itself, a stop: stopTunnel is not called for it
+        finishRunRecord()
         cancelTunnelWithError(NSError(domain: "ExtensionProvider", code: 0, userInfo: [NSLocalizedDescriptionKey: message]))
     }
 
@@ -160,7 +313,14 @@ open class ExtensionProvider: NEPacketTunnelProvider {
     }
 
     override open func stopTunnel(with reason: NEProviderStopReason) async {
-        writeMessage("(packet-tunnel) stopping, reason: \(reason.rawValue)")
+        let stopping = "(packet-tunnel) stopping, reason: \(Self.describe(reason)); \(Self.describeMemory())"
+        // the user's or the app's own stop is no error; iOS stopping the tunnel is
+        if reason == .userInitiated {
+            writeMessage(stopping)
+        } else {
+            logError(stopping)
+        }
+        finishRunRecord()
         stopService()
         // as sing-box-for-apple: let the core finish closing before the extension goes away
         try? await Task.sleep(nanoseconds: 100 * NSEC_PER_MSEC)
@@ -173,10 +333,20 @@ open class ExtensionProvider: NEPacketTunnelProvider {
 
     override open func sleep() async {
         // the core is not paused on sleep (pausing broke reconnecting after wake)
+        runQueue.async { [weak self] in
+            guard let self, runRecordTimer != nil else { return }
+            asleep = true
+            recordRun()
+        }
     }
 
     override open func wake() {
         MobileWake()
+        runQueue.async { [weak self] in
+            guard let self, runRecordTimer != nil else { return }
+            asleep = false
+            recordRun()
+        }
     }
 }
 
