@@ -562,6 +562,8 @@
           "autoTag": "Auto",
           "outsideVpn": "Hors du VPN",
           "ruleWontApply": "Hors du VPN · la règle ne s’appliquera pas",
+          "vpnOnly": "Fonctionne uniquement en mode VPN",
+          "proxyOnly": "Hors du mode VPN, seulement les applications qui utilisent le proxy",
           "notInstalled": "Non installée",
           "share": {
             "invite": "Aidez à améliorer la sélection automatique",
@@ -574,7 +576,34 @@
               "other": "$n ajoutées"
             },
             "title": "Partagez vos modifications",
-            "action": "Continuer sur GitHub"
+            "intro": "Aide la liste d’applis de Hiddify. Cochez ce qu’il faut envoyer, puis choisissez où.",
+            "addedGroup": "Ajoutées par vous",
+            "addedNote": "Vous les avez choisies, pas la sélection automatique",
+            "removedGroup": "Retirées par vous",
+            "removedNote": "La sélection automatique les a choisies, vous les avez décochées",
+            "sendTo": "Envoyer à",
+            "github": {
+              "title": "GitHub",
+              "note": "Public : tout le monde peut le voir. Nécessite un compte GitHub.",
+              "send": {
+                "one": "Envoyer $n appli sur GitHub",
+                "other": "Envoyer $n applis sur GitHub"
+              }
+            },
+            "bot": {
+              "title": "Bot Telegram",
+              "note": "Privé : seul Hiddify le voit. Nécessite un compte Telegram.",
+              "start": "Démarrer le bot (une seule fois)",
+              "send": {
+                "one": "Envoyer $n appli au bot",
+                "other": "Envoyer $n applis au bot"
+              },
+              "copy": {
+                "one": "Copier $n appli et ouvrir le bot",
+                "other": "Copier $n applis et ouvrir le bot"
+              },
+              "copied": "Copié : collez-le dans le chat du bot"
+            }
           },
           "options": {
             "import": {
@@ -610,6 +639,107 @@
               "one": "$n sélection automatique restaurée",
               "other": "$n sélections automatiques restaurées"
             }
+          },
+          "desktop": {
+            "allApps": "Toutes les applications",
+            "otherApps": "Autres applications",
+            "edited": "modifiée",
+            "added": "Ajoutée",
+            "helpers": "Assistants",
+            "sites": "Sites",
+            "ipAddresses": "Adresses IP",
+            "addedByYou": "Ajoutée par vous",
+            "appName": "Nom de l’application",
+            "appNameEmpty": "Donnez un nom à l’application",
+            "discardQuestion": "Abandonner cette nouvelle application ?",
+            "keepEditing": "Continuer la modification",
+            "discard": "Abandonner",
+            "addSite": "Ajouter un site ou une adresse IP",
+            "addSiteHint": "Par exemple example.com ou 1.2.3.0/24",
+            "siteOrIp": "Site ou adresse IP",
+            "notASite": "Ce n’est ni un site ni une adresse IP",
+            "iosNoteTitle": "Routage par sites et IP",
+            "iosNote": "L’iPhone ne permet pas aux applications de se voir entre elles, donc Hiddify route une application selon les sites et les adresses IP qu’elle utilise.",
+            "noMatch": "Aucune application ne correspond à « $query »",
+            "noMatchHint": "Elle n’est pas installée ici ni dans la liste d’applications de Hiddify. Vous pouvez l’ajouter vous-même.",
+            "scanFailed": "Impossible de lire les applications de cet ordinateur",
+            "tryAgain": "Réessayer",
+            "tagNames(map)": {
+              "region:ir": "Iraniennes",
+              "region:ru": "Russes",
+              "region:cn": "Chinoises",
+              "region:tr": "Turques",
+              "region:af": "Afghanes",
+              "messenger": "Messageries",
+              "social": "Réseaux sociaux",
+              "browser": "Navigateurs",
+              "video": "Vidéo",
+              "music": "Musique",
+              "gaming": "Jeux",
+              "ai": "IA",
+              "developer": "Outils de développement",
+              "productivity": "Productivité",
+              "email": "E-mail",
+              "cloud-storage": "Stockage cloud",
+              "conferencing": "Réunions",
+              "remote-desktop": "Bureau à distance",
+              "download": "Téléchargements",
+              "maps": "Cartes",
+              "shopping": "Achats",
+              "banking": "Banque",
+              "crypto": "Crypto",
+              "news": "Actualités",
+              "education": "Éducation",
+              "vpn": "VPN",
+              "app-store": "Boutiques d’applications",
+              "telecom": "Télécoms",
+              "travel": "Voyage",
+              "government": "Administration"
+            },
+            "newApp": "Nouvelle application",
+            "browse": "Rechercher un programme",
+            "browseHint": "Le reste de son application est ajouté aussi",
+            "typeName": "Saisir un nom",
+            "typeNameHint": "Le nom d’un programme, comme $example",
+            "programName": "Nom du programme",
+            "notAProgram": "Ce n’est pas un programme",
+            "addProgram": "Ajouter un programme",
+            "addProgramHint": "Recherchez-le ou saisissez son nom",
+            "addApp": "Ajouter une application",
+            "addTag": "Ajouter une étiquette",
+            "deleteQuestion": "Supprimer cette application ?",
+            "fromList": "Depuis la liste d’applications de Hiddify",
+            "installedHere": "Installée ici",
+            "madeByYou": "Créée par vous",
+            "programsIn": "Programmes dans $folder",
+            "namedAfter": "Nommée d’après $program",
+            "shareInvite": "Aidez à améliorer la liste d’applications de Hiddify",
+            "shareNew": {
+              "one": "$n nouvelle application",
+              "other": "$n nouvelles applications"
+            },
+            "shareEdited": {
+              "one": "$n modifiée",
+              "other": "$n modifiées"
+            },
+            "shareNewApps": "Nouvelles applications",
+            "shareEditedApps": "Applications modifiées",
+            "notInList": "Installée ici, absente de la liste",
+            "showMore": "Afficher $n de plus",
+            "selectAll": "Tout sélectionner",
+            "shareMineNote": "Applications que vous avez créées",
+            "shareInstalled": "Installées ici",
+            "shareInstalledNote": "Sur cet ordinateur, absentes de la liste de Hiddify",
+            "clearAll": "Effacer",
+            "shareMineCount": {
+              "one": "$n créée par vous",
+              "other": "$n créées par vous"
+            },
+            "shareInstalledCount": {
+              "one": "$n installée ici",
+              "other": "$n installées ici"
+            },
+            "shareCopied": "Liste copiée : collez-la dans l’issue sur GitHub"
           }
         },
         "region": "Région",

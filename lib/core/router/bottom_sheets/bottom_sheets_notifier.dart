@@ -4,7 +4,13 @@ import 'package:hiddify/core/router/bottom_sheets/widgets/quick_settings_modal.d
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/features/app_based_routing/model/app_package_info.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_catalog.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_contribution.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_draft.dart';
+import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_share_modal.dart';
+import 'package:hiddify/features/app_based_routing/overview/desktop_app_share_sheet.dart';
+import 'package:hiddify/features/app_based_routing/overview/desktop_app_sheet.dart';
 import 'package:hiddify/features/connection/widget/connection_health_sheet.dart';
 import 'package:hiddify/features/log/overview/logs_modals.dart';
 import 'package:hiddify/features/profile/add/add_profile_modal.dart';
@@ -20,7 +26,7 @@ class BottomSheetsNotifier extends _$BottomSheetsNotifier {
   @override
   void build() {}
 
-  Future<T?> _show<T>({required Widget child, required bool isScrollControlled}) async {
+  Future<T?> _show<T>({required Widget child, required bool isScrollControlled, bool enableDrag = true}) async {
     final context = rootNavKey.currentContext;
     if (context == null) return null;
     // ref.read(popupCountNotifierProvider.notifier).increase();
@@ -30,6 +36,7 @@ class BottomSheetsNotifier extends _$BottomSheetsNotifier {
       useRootNavigator: true,
       constraints: BottomSheetConst.boxConstraints,
       isScrollControlled: isScrollControlled,
+      enableDrag: enableDrag,
       builder: (context) => ClipRRect(
         borderRadius: BottomSheetConst.borderRadius,
         child: Material(
@@ -90,5 +97,26 @@ class BottomSheetsNotifier extends _$BottomSheetsNotifier {
   }) async => await _show(
     isScrollControlled: true,
     child: AppListShareModal(added: added, removed: removed, apps: apps),
+  );
+
+  /// Desktop App-based routing: where a program comes from, Browse or Type a name.
+  Future<DesktopProgramSource?> showDesktopProgramSource({required String title}) =>
+      _show<DesktopProgramSource>(isScrollControlled: false, child: DesktopProgramSourceSheet(title: title));
+
+  /// Desktop App-based routing: what Share sends to Hiddify's app list, before it leaves.
+  Future<void> showDesktopAppShare(DesktopAppContribution contribution) =>
+      _show<void>(isScrollControlled: true, child: DesktopAppShareSheet(contribution: contribution));
+
+  /// Desktop App-based routing: one app's sheet, to edit it or to add a new one.
+  Future<void> showDesktopApp({
+    required AppProxyMode mode,
+    required DesktopAppDraft draft,
+    DesktopAppEntry? app,
+    String? note,
+  }) => _show<void>(
+    isScrollControlled: true,
+    // a drag would close a new app without its question (a drag pops past PopScope)
+    enableDrag: !draft.isNew,
+    child: DesktopAppSheet(mode: mode, initial: draft, app: app, note: note),
   );
 }

@@ -866,6 +866,8 @@
           "autoTag": "Auto",
           "outsideVpn": "Outside the VPN",
           "ruleWontApply": "Outside the VPN · rule won’t apply",
+          "vpnOnly": "Works only in VPN mode",
+          "proxyOnly": "Outside VPN mode, only apps that use the proxy",
           "notInstalled": "Not installed",
           "share": {
             "invite": "Help improve auto selection",
@@ -878,12 +880,34 @@
               "other": "$n added"
             },
             "title": "Share your changes",
-            "bot": {
-              "where": "Sends these app names as one file to our Telegram bot, $bot. No GitHub account needed. Open the bot first, then send the file and pick the bot in Telegram.",
-              "open": "Open the bot",
-              "send": "Send the file"
+            "intro": "Helps Hiddify’s app list. Tick what to send, then pick where.",
+            "addedGroup": "Added by you",
+            "addedNote": "You picked them; auto selection did not",
+            "removedGroup": "Removed by you",
+            "removedNote": "Auto selection picked them; you unticked",
+            "sendTo": "Send to",
+            "github": {
+              "title": "GitHub",
+              "note": "Public: anyone can see it. Needs a GitHub account.",
+              "send": {
+                "one": "Send $n app on GitHub",
+                "other": "Send $n apps on GitHub"
+              }
             },
-            "action": "Continue on GitHub"
+            "bot": {
+              "title": "Telegram bot",
+              "note": "Private: only Hiddify sees it. Needs a Telegram account.",
+              "start": "Start the bot (only once)",
+              "send": {
+                "one": "Send $n app to the bot",
+                "other": "Send $n apps to the bot"
+              },
+              "copy": {
+                "one": "Copy $n app and open the bot",
+                "other": "Copy $n apps and open the bot"
+              },
+              "copied": "Copied: paste it in the bot’s chat"
+            }
           },
           "options": {
             "import": {
@@ -919,6 +943,107 @@
               "one": "$n auto pick restored",
               "other": "$n auto picks restored"
             }
+          },
+          "desktop": {
+            "allApps": "All apps",
+            "otherApps": "Other apps",
+            "edited": "edited",
+            "added": "Added",
+            "helpers": "Helpers",
+            "sites": "Sites",
+            "ipAddresses": "IP addresses",
+            "addedByYou": "Added by you",
+            "appName": "App name",
+            "appNameEmpty": "Give the app a name",
+            "discardQuestion": "Discard this new app?",
+            "keepEditing": "Keep editing",
+            "discard": "Discard",
+            "addSite": "Add a site or IP address",
+            "addSiteHint": "Like example.com or 1.2.3.0/24",
+            "siteOrIp": "Site or IP address",
+            "notASite": "That isn’t a site or an IP address",
+            "iosNoteTitle": "Routed by sites and IPs",
+            "iosNote": "iPhone doesn’t let apps see each other, so Hiddify routes an app by the sites and IP addresses it uses.",
+            "noMatch": "No apps match “$query”",
+            "noMatchHint": "It isn’t installed here or in Hiddify’s app list. You can add it yourself.",
+            "scanFailed": "Couldn’t read the apps on this computer",
+            "tryAgain": "Try again",
+            "tagNames(map)": {
+              "region:ir": "Iranian",
+              "region:ru": "Russian",
+              "region:cn": "Chinese",
+              "region:tr": "Turkish",
+              "region:af": "Afghan",
+              "messenger": "Messengers",
+              "social": "Social",
+              "browser": "Browsers",
+              "video": "Video",
+              "music": "Music",
+              "gaming": "Games",
+              "ai": "AI",
+              "developer": "Developer tools",
+              "productivity": "Productivity",
+              "email": "Email",
+              "cloud-storage": "Cloud storage",
+              "conferencing": "Meetings",
+              "remote-desktop": "Remote desktop",
+              "download": "Downloads",
+              "maps": "Maps",
+              "shopping": "Shopping",
+              "banking": "Banking",
+              "crypto": "Crypto",
+              "news": "News",
+              "education": "Education",
+              "vpn": "VPN",
+              "app-store": "App stores",
+              "telecom": "Telecom",
+              "travel": "Travel",
+              "government": "Government"
+            },
+            "newApp": "New app",
+            "browse": "Browse for a program",
+            "browseHint": "The rest of its app comes in too",
+            "typeName": "Type a name",
+            "typeNameHint": "A program’s name, like $example",
+            "programName": "Program name",
+            "notAProgram": "That isn’t a program",
+            "addProgram": "Add a program",
+            "addProgramHint": "Browse for it, or type its name",
+            "addApp": "Add app",
+            "addTag": "Add tag",
+            "deleteQuestion": "Delete this app?",
+            "fromList": "From Hiddify’s app list",
+            "installedHere": "Installed here",
+            "madeByYou": "Made by you",
+            "programsIn": "Programs in $folder",
+            "namedAfter": "Named after $program",
+            "shareInvite": "Help improve Hiddify’s app list",
+            "shareNew": {
+              "one": "$n new app",
+              "other": "$n new apps"
+            },
+            "shareEdited": {
+              "one": "$n edited",
+              "other": "$n edited"
+            },
+            "shareNewApps": "New apps",
+            "shareEditedApps": "Edited apps",
+            "notInList": "Installed here, not in the list",
+            "showMore": "Show $n more",
+            "selectAll": "Select all",
+            "shareMineNote": "Apps you made",
+            "shareInstalled": "Installed here",
+            "shareInstalledNote": "On this computer, not in Hiddify’s list",
+            "clearAll": "Clear",
+            "shareMineCount": {
+              "one": "$n made by you",
+              "other": "$n made by you"
+            },
+            "shareInstalledCount": {
+              "one": "$n installed here",
+              "other": "$n installed here"
+            },
+            "shareCopied": "The list is copied: paste it into the issue on GitHub"
           }
         },
         "region": "Region",

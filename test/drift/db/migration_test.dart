@@ -127,6 +127,29 @@ void main() {
     );
   });
 
+  test('v7 to v8 keeps profiles and Android picks, and adds the empty desktop tables', () async {
+    final schema = await verifier.schemaAt(7);
+    schema.rawDatabase.execute(
+      "INSERT INTO profile_entries (id, type, active, name, last_update, pinned) "
+      "VALUES ('p1', 'remote', 1, 'Home', '2026-12-07T00:00:00.000', 0)",
+    );
+    schema.rawDatabase.execute(
+      "INSERT INTO app_proxy_entries (mode, pkg_name, flags) "
+      "VALUES ('exclude', 'org.telegram.messenger', 1)",
+    );
+    final db = Db(schema.newConnection());
+    await verifier.migrateAndValidate(db, 8);
+    expect((await db.select(db.profileEntries).get()).single.name, 'Home');
+    expect(
+      (await db.select(db.appProxyEntries).get()).single.pkgName,
+      'org.telegram.messenger',
+    );
+    expect(await db.select(db.customAppEntries).get(), isEmpty);
+    expect(await db.select(db.appEditEntries).get(), isEmpty);
+    expect(await db.select(db.appPickEntries).get(), isEmpty);
+    await db.close();
+  });
+
   group('_columnExists-backed migrations', () {
     test('migration from v3 to v4 adds test_url when missing', () async {
       final schema = await verifier.schemaAt(3);

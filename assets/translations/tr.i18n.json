@@ -562,6 +562,8 @@
           "autoTag": "Otomatik",
           "outsideVpn": "VPN dışında",
           "ruleWontApply": "VPN dışında · kural uygulanmaz",
+          "vpnOnly": "Yalnızca VPN modunda çalışır",
+          "proxyOnly": "VPN modu dışında yalnızca proxy kullanan uygulamalar",
           "notInstalled": "Yüklü değil",
           "share": {
             "invite": "Otomatik seçimi geliştirmeye yardım edin",
@@ -574,7 +576,34 @@
               "other": "$n eklendi"
             },
             "title": "Değişikliklerinizi paylaşın",
-            "action": "GitHub'da devam et"
+            "intro": "Hiddify’ın uygulama listesine katkı sağlar. Gönderilecekleri işaretleyin, ardından nereye gideceğini seçin.",
+            "addedGroup": "Sizin eklediğiniz",
+            "addedNote": "Siz seçtiniz; otomatik seçim seçmedi",
+            "removedGroup": "Sizin kaldırdığınız",
+            "removedNote": "Otomatik seçim seçti; siz işareti kaldırdınız",
+            "sendTo": "Gönderilecek yer",
+            "github": {
+              "title": "GitHub",
+              "note": "Herkese açık: herkes görebilir. GitHub hesabı gerekir.",
+              "send": {
+                "one": "$n uygulamayı GitHub’da gönder",
+                "other": "$n uygulamayı GitHub’da gönder"
+              }
+            },
+            "bot": {
+              "title": "Telegram botu",
+              "note": "Özel: yalnızca Hiddify görür. Telegram hesabı gerekir.",
+              "start": "Botu başlat (yalnızca bir kez)",
+              "send": {
+                "one": "$n uygulamayı bota gönder",
+                "other": "$n uygulamayı bota gönder"
+              },
+              "copy": {
+                "one": "$n uygulamayı kopyala ve botu aç",
+                "other": "$n uygulamayı kopyala ve botu aç"
+              },
+              "copied": "Kopyalandı: botun sohbetine yapıştırın"
+            }
           },
           "options": {
             "import": {
@@ -610,6 +639,107 @@
               "one": "$n otomatik seçim geri getirildi",
               "other": "$n otomatik seçim geri getirildi"
             }
+          },
+          "desktop": {
+            "allApps": "Tüm uygulamalar",
+            "otherApps": "Diğer uygulamalar",
+            "edited": "düzenlendi",
+            "added": "Eklendi",
+            "helpers": "Yardımcılar",
+            "sites": "Siteler",
+            "ipAddresses": "IP adresleri",
+            "addedByYou": "Sizin eklediğiniz",
+            "appName": "Uygulama adı",
+            "appNameEmpty": "Uygulamaya bir ad verin",
+            "discardQuestion": "Bu yeni uygulama silinsin mi?",
+            "keepEditing": "Düzenlemeye devam et",
+            "discard": "Sil",
+            "addSite": "Site veya IP adresi ekle",
+            "addSiteHint": "Örneğin example.com veya 1.2.3.0/24",
+            "siteOrIp": "Site veya IP adresi",
+            "notASite": "Bu bir site veya IP adresi değil",
+            "iosNoteTitle": "Sitelere ve IP’lere göre yönlendirilir",
+            "iosNote": "iPhone uygulamaların birbirini görmesine izin vermez, bu yüzden Hiddify bir uygulamayı kullandığı sitelere ve IP adreslerine göre yönlendirir.",
+            "noMatch": "“$query” ile eşleşen uygulama yok",
+            "noMatchHint": "Burada veya Hiddify’ın uygulama listesinde yüklü değil. Kendiniz ekleyebilirsiniz.",
+            "scanFailed": "Bu bilgisayardaki uygulamalar okunamadı",
+            "tryAgain": "Tekrar dene",
+            "tagNames(map)": {
+              "region:ir": "İran",
+              "region:ru": "Rus",
+              "region:cn": "Çin",
+              "region:tr": "Türk",
+              "region:af": "Afgan",
+              "messenger": "Mesajlaşma",
+              "social": "Sosyal medya",
+              "browser": "Tarayıcılar",
+              "video": "Video",
+              "music": "Müzik",
+              "gaming": "Oyunlar",
+              "ai": "Yapay zeka",
+              "developer": "Geliştirici araçları",
+              "productivity": "Üretkenlik",
+              "email": "E-posta",
+              "cloud-storage": "Bulut depolama",
+              "conferencing": "Toplantılar",
+              "remote-desktop": "Uzak masaüstü",
+              "download": "İndirmeler",
+              "maps": "Haritalar",
+              "shopping": "Alışveriş",
+              "banking": "Bankacılık",
+              "crypto": "Kripto",
+              "news": "Haberler",
+              "education": "Eğitim",
+              "vpn": "VPN",
+              "app-store": "Uygulama mağazaları",
+              "telecom": "Telekom",
+              "travel": "Seyahat",
+              "government": "Devlet"
+            },
+            "newApp": "Yeni uygulama",
+            "browse": "Program ara",
+            "browseHint": "Uygulamasının geri kalanı da eklenir",
+            "typeName": "Bir ad yazın",
+            "typeNameHint": "Bir programın adı, örneğin $example",
+            "programName": "Program adı",
+            "notAProgram": "Bu bir program değil",
+            "addProgram": "Program ekle",
+            "addProgramHint": "Programı bulun veya adını yazın",
+            "addApp": "Uygulama ekle",
+            "addTag": "Etiket ekle",
+            "deleteQuestion": "Bu uygulama silinsin mi?",
+            "fromList": "Hiddify’ın uygulama listesinden",
+            "installedHere": "Burada yüklü",
+            "madeByYou": "Sizin oluşturduğunuz",
+            "programsIn": "$folder içindeki programlar",
+            "namedAfter": "$program adından",
+            "shareInvite": "Hiddify’ın uygulama listesini iyileştirmeye yardım edin",
+            "shareNew": {
+              "one": "$n yeni uygulama",
+              "other": "$n yeni uygulama"
+            },
+            "shareEdited": {
+              "one": "$n düzenlendi",
+              "other": "$n düzenlendi"
+            },
+            "shareNewApps": "Yeni uygulamalar",
+            "shareEditedApps": "Düzenlenen uygulamalar",
+            "notInList": "Burada yüklü, listede yok",
+            "showMore": "$n tane daha göster",
+            "selectAll": "Tümünü seç",
+            "shareMineNote": "Oluşturduğunuz uygulamalar",
+            "shareInstalled": "Burada yüklü",
+            "shareInstalledNote": "Bu bilgisayarda var, Hiddify listesinde yok",
+            "clearAll": "Temizle",
+            "shareMineCount": {
+              "one": "$n sizin oluşturduğunuz",
+              "other": "$n sizin oluşturduğunuz"
+            },
+            "shareInstalledCount": {
+              "one": "$n burada yüklü",
+              "other": "$n burada yüklü"
+            },
+            "shareCopied": "Liste kopyalandı: GitHub’daki issue’ya yapıştırın"
           }
         },
         "region": "Bölge",

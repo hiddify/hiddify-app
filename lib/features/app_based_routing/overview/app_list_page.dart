@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dartx/dartx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
@@ -10,6 +12,7 @@ import 'package:hiddify/features/app_based_routing/data/selected_data_provider.d
 import 'package:hiddify/features/app_based_routing/model/app_package_info.dart';
 import 'package:hiddify/features/app_based_routing/model/pkg_flag.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_notifier.dart';
+import 'package:hiddify/features/app_based_routing/overview/app_list_share_bar.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:installed_apps/installed_apps.dart';
@@ -198,7 +201,7 @@ class AppListPage extends HookConsumerWidget with PresLogger {
       // it steps aside for the keyboard, which would push it up over the list
       bottomNavigationBar:
           autoOn && (added.isNotEmpty || removed.isNotEmpty) && MediaQuery.viewInsetsOf(context).bottom == 0
-          ? _ShareBar(
+          ? AppListShareBar(
               title: appBasedRouting.share.invite,
               counts: [
                 if (removed.isNotEmpty) appBasedRouting.share.removed(n: removed.length),
@@ -315,11 +318,8 @@ class AppListPage extends HookConsumerWidget with PresLogger {
             )
           : null,
       body: displayedApps.when(
-        data: (packages) => ListView.builder(
-          padding: const EdgeInsets.only(bottom: 88),
-          controller: scrollController,
-          itemBuilder: (context, index) {
-            final package = packages[index];
+        data: (packages) {
+          Widget tile(AppPackageInfo package) {
             final flag = selectedApps.requireValue[package.packageName];
             return CheckboxListTile.adaptive(
               title: Row(
@@ -347,51 +347,41 @@ class AppListPage extends HookConsumerWidget with PresLogger {
                   ? null
                   : Image.memory(package.icon!, width: 48, height: 48, cacheWidth: 48, cacheHeight: 48),
             );
-          },
-          itemCount: packages.length,
-        ),
+          }
+
+          // wide screens (tablets): cards side by side, one column per 420 wide, as the proxies page does
+          return LayoutBuilder(
+            builder: (context, box) {
+              final columns = PlatformUtils.isMobile && box.maxWidth < 600 ? 1 : max(1, (box.maxWidth / 420).floor());
+              if (columns == 1) {
+                return ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 88),
+                  controller: scrollController,
+                  itemCount: packages.length,
+                  itemBuilder: (context, index) => tile(packages[index]),
+                );
+              }
+              return GridView.builder(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                controller: scrollController,
+                itemCount: packages.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisExtent: 76,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
+                ),
+                itemBuilder: (context, index) => Card.outlined(
+                  margin: EdgeInsets.zero,
+                  clipBehavior: Clip.antiAlias,
+                  child: Center(child: tile(packages[index])),
+                ),
+              );
+            },
+          );
+        },
         error: (error, _) => SliverErrorBodyPlaceholder(error.toString()),
         loading: () => const Center(child: CircularProgressIndicator()),
-      ),
-    );
-  }
-}
-
-class _ShareBar extends StatelessWidget {
-  const _ShareBar({required this.title, required this.counts, required this.label, required this.onShare});
-
-  final String title;
-  final String counts;
-  final String label;
-  final VoidCallback onShare;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final color = theme.colorScheme.onSecondaryContainer;
-    return Material(
-      color: theme.colorScheme.secondaryContainer,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(title, style: theme.textTheme.titleSmall?.copyWith(color: color)),
-                    Text(counts, style: theme.textTheme.bodySmall?.copyWith(color: color)),
-                  ],
-                ),
-              ),
-              const Gap(8),
-              FilledButton(onPressed: onShare, child: Text(label)),
-            ],
-          ),
-        ),
       ),
     );
   }

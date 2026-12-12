@@ -120,6 +120,10 @@ dependencies:
   app_links: ^7.2.2
   # Used for registering custom schemes in the Windows registry
   win32: ^6.4.0
+  # Desktop App-based routing: installed apps from the registry and Store manifests, their icons
+  win32_registry: ^3.0.3
+  xml: ^6.6.1
+  image: ^4.6.0
   humanizer: ^3.0.1
   battery_plus: ^7.1.2
   material_ui: ^1.12.0
@@ -187,6 +191,8 @@ flutter:
     - assets/images/disconnect_norouz.PNG
     - assets/images/world_map.png
     - assets/images/source/ic_launcher_border.png
+    # Hiddify's app list per platform for App-based routing, until a newer one is downloaded (tool/app_list)
+    - assets/app_list/
     # the config editor's schema and field docs (make config-editor-assets)
     - assets/config_editor/config_schema.json
     - assets/config_editor/config_field_docs.json
