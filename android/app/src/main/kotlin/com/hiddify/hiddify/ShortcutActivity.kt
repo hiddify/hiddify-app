@@ -19,8 +19,8 @@ import com.hiddify.hiddify.widget.HomeWidget
 
 /**
  * Runs one VPN action from outside the app: the static shortcuts (res/xml/shortcuts.xml, which
- * launchers, Samsung Modes & Routines, Tasker and the like list as app actions) and the
- * notification's Stop. No UI is shown: the activity does the work and leaves.
+ * launchers, Samsung Modes & Routines, Tasker and the like list as app actions). No UI is shown:
+ * the activity is translucent, does the work and leaves.
  */
 class ShortcutActivity : Activity(), ServiceConnection.Callback {
 
@@ -30,12 +30,6 @@ class ShortcutActivity : Activity(), ServiceConnection.Callback {
         Application.initialize(this)
         super.onCreate(savedInstanceState)
         when (intent.action) {
-            ACTION_STOP -> {
-                // the notification's Stop
-                stopOrOpenApp()
-                finish()
-                return
-            }
             Intent.ACTION_CREATE_SHORTCUT -> {
                 shortcutResult()
                 return
@@ -121,9 +115,6 @@ class ShortcutActivity : Activity(), ServiceConnection.Callback {
     }
 
     companion object {
-        /** The notification's Stop: stops the VPN, or opens the app with the kill switch on. */
-        const val ACTION_STOP = "com.hiddify.app.NOTIFICATION_STOP"
-
         /** The static shortcuts of res/xml/shortcuts.xml. */
         const val ACTION_CONNECT = "com.hiddify.app.CONNECT"
         const val ACTION_DISCONNECT = "com.hiddify.app.DISCONNECT"
