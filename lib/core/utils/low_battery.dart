@@ -20,10 +20,17 @@ bool useLowBattery() {
   useEffect(() {
     final battery = Battery();
     var disposed = false;
+    StreamSubscription<BatteryState>? changes;
     Future<void> check() async {
       var drained = false;
       try {
-        if (await battery.batteryState == BatteryState.discharging) {
+        final state = await battery.batteryState;
+        // Listened to only once a read worked: on Linux without UPower (unkernel, containers) battery_plus
+        // throws the stream's connect error outside the stream, as an uncaught error.
+        if (!disposed) {
+          changes ??= battery.onBatteryStateChanged.listen((_) => unawaited(check()), onError: (Object _) {});
+        }
+        if (state == BatteryState.discharging) {
           final level = await battery.batteryLevel;
           drained = level > 0 && level < _lowLevel;
         }
@@ -35,12 +42,11 @@ bool useLowBattery() {
       low.value = drained;
     }
 
-    final changes = battery.onBatteryStateChanged.listen((_) => unawaited(check()), onError: (Object _) {});
     final timer = Timer.periodic(_poll, (_) => unawaited(check()));
     unawaited(check());
     return () {
       disposed = true;
-      unawaited(changes.cancel());
+      unawaited(changes?.cancel());
       timer.cancel();
     };
   }, const []);
