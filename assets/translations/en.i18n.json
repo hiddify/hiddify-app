@@ -1782,7 +1782,8 @@
         "challenge": "The site asks the browser to prove it is a person",
         "googlePlaces": "Google's own page takes this address for ${country}; Gemini goes by where the address is",
         "offeredFrom": "On sale from ${price}",
-        "noPlan": "The page offers no plan and gives no reason"
+        "noPlan": "The page offers no plan and gives no reason",
+        "addressCountry": "The page tells no region; the country of the address decides"
       },
       "sheet": {
         "howChecked": "How it is checked",
@@ -1810,10 +1811,15 @@
         "youtubePremium": "Opens youtube.com/premium and looks for a plan on sale (its price, the trial button). YouTube sells Premium only where it places the address, and says \"Premium is not available in your country\" elsewhere; its \"ad-free\" text and country are on the page everywhere, so they decide nothing alone.",
         "spotify": "Opens spotify.com/premium without following its redirect, and reads the country it sends the visitor to.",
         "primeVideo": "Opens primevideo.com and reads the territory of the page, and whether it says the service is restricted there.",
-        "tiktok": "Opens tiktok.com and reads the region of the page.",
+        "tiktok": "Opens tiktok.com and reads the region of the page. When the page tells none, as the short page TikTok first serves some addresses does, the country of the address decides: TikTok is not offered in China, Hong Kong and India.",
         "googleSearch": "Searches Google: Google sends an address it takes for a bot to a CAPTCHA page, or refuses with \"too many requests\".",
         "wikipediaEditing": "Opens the edit page of Wikipedia's sandbox, which says when edits from the address are blocked, as Wikipedia blocks open proxies and hosting networks.",
         "steam": "Opens the Steam store and reads the country it shows prices for.",
+        "notebooklm": "Opens notebooklm.google.com, which must answer without a CAPTCHA, looks up the country of the address the services see, and finds it in Google's list of countries where NotebookLM is offered, those of the Gemini web app. NotebookLM also goes by the country of your Google account, which no check can see.",
+        "qwen": "Opens chat.qwen.ai, which must answer without turning the address away or saying Qwen is not available in the region. Qwen publishes no list of countries, so nothing else decides; the country shown is the address's.",
+        "metaAi": "Opens meta.ai, the site of the Meta AI app and its Muse models, which must answer without turning the address away or saying Meta AI is not available in the region. Meta offers it nowhere in the sanctioned countries, Russia and China: there the country of the address decides.",
+        "youtubeMusic": "Opens youtube.com/musicpremium and looks for a plan on sale (its price, the trial button), as for YouTube Premium. YouTube sells Music Premium only where it places the address, and says \"Premium is not available in your country\" elsewhere.",
+        "playstation": "Opens playstation.com without following its redirect. Sony's network turns away addresses it distrusts (\"Access Denied\") and sends the others to the site of their country. PlayStation Network is not offered in Russia, Belarus and the sanctioned countries.",
         "ipType": "Asks ipquery.io where the address the services see is, and whether it belongs to a datacenter, a VPN, a proxy or Tor, which is what makes sites turn it away, with its risk score and network. Cloudflare tells the country when ipquery.io does not answer."
       },
       "address": {

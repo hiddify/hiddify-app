@@ -21,9 +21,12 @@ const _maxPayload = 64;
 /// - `pm`: how the app was installed ([_packageMode])
 /// - `t`: `c` crash, `b` bug, `a` an app list for app-based routing, sent next as a file, `s` a
 ///   service for the service check ([TelegramReportType])
+/// - `sv`: with `t=s`, the service whose verdict looks wrong, by the core's id (`youtube_premium`);
+///   the app has put its check's details on the clipboard. Without it, the user asks for a service
 /// - `l`: the app's language; `a`: the CPU architecture
 ///
-/// What does not fit Telegram's 64 characters is left out: `a`, then `l`, then `ov` is shortened.
+/// What does not fit Telegram's 64 characters is left out: `a`, then `l`, then `ov` is shortened. With
+/// `sv`, `pm` and then the whole `ov` go before it, and `sv` itself last.
 @visibleForTesting
 Uri telegramReportLink({
   required String os,
@@ -33,6 +36,7 @@ Uri telegramReportLink({
   String? pm,
   String? l,
   String? a,
+  String? sv,
 }) {
   String encode(Map<String, String?> fields) => base64Url
       .encode(
@@ -46,22 +50,34 @@ Uri telegramReportLink({
       .replaceAll('=', '');
 
   var version = ov;
-  Map<String, String?> fields({bool language = true, bool arch = true}) => {
+  Map<String, String?> fields({bool language = true, bool arch = true, bool mode = true, bool service = true}) => {
     'os': os,
     'ov': version,
     'v': v,
-    'pm': pm,
+    if (mode) 'pm': pm,
     't': t,
+    if (service) 'sv': sv,
     if (language) 'l': l,
     if (arch) 'a': a,
   };
   var payload = encode(fields());
   if (payload.length > _maxPayload) payload = encode(fields(arch: false));
   if (payload.length > _maxPayload) payload = encode(fields(arch: false, language: false));
+  // the service of a report is worth more than how the app was installed, which the bot can ask
+  final mode = sv == null || payload.length <= _maxPayload;
+  if (!mode) {
+    payload = encode(fields(arch: false, language: false, mode: false));
+    // and than the version, which the bot asks too, while a cut one would be wrong
+    if (payload.length > _maxPayload) {
+      version = '';
+      payload = encode(fields(arch: false, language: false, mode: false));
+    }
+  }
   while (payload.length > _maxPayload && version.isNotEmpty) {
     version = version.substring(0, version.length - 1);
-    payload = encode(fields(arch: false, language: false));
+    payload = encode(fields(arch: false, language: false, mode: mode));
   }
+  if (payload.length > _maxPayload) payload = encode(fields(arch: false, language: false, mode: mode, service: false));
   return Uri.https('t.me', '/${Constants.bugReportTelegramBot}', {'start': payload});
 }
 
@@ -83,13 +99,15 @@ enum TelegramReportType {
 }
 
 /// The link for this device, opened for [type]; [build] is the app's build number, [language]
-/// its UI language, [release] what it was built as.
+/// its UI language, [release] what it was built as; [service] is the service check whose verdict
+/// looks wrong (`sv`).
 Future<Uri> telegramReportLinkFor({
   required TelegramReportType type,
   required String build,
   required String language,
   required bool tv,
   required Release release,
+  String? service,
 }) async {
   final (os, ov) = await reportSystem(tv: tv);
   return telegramReportLink(
@@ -100,6 +118,7 @@ Future<Uri> telegramReportLinkFor({
     t: type.code,
     l: language,
     a: _arch(),
+    sv: service,
   );
 }
 
