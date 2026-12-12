@@ -198,6 +198,34 @@ void main() {
       ]);
     });
 
+    test("keeps the Apple services rule's switch only where the rule still holds Apple's services", () async {
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final expected = {
+        TargetPlatform.iOS: 'builtin:systemDirect on',
+        TargetPlatform.macOS: 'builtin:systemDirect on',
+        TargetPlatform.android: 'builtin:systemDirect off',
+        TargetPlatform.windows: 'builtin:systemDirect off',
+        TargetPlatform.linux: 'builtin:systemDirect off',
+      };
+      for (final MapEntry(key: platform, value: systemDirect) in expected.entries) {
+        debugDefaultTargetPlatformOverride = platform;
+        // saved by v5.5, where the rule held only Apple's services and was on by default on every platform
+        save([
+          Rule(name: 'builtin:bypassLan', enabled: true),
+          Rule(name: 'builtin:appleDirect', enabled: true),
+          Rule(name: 'builtin:blockAds', enabled: false),
+          Rule(name: 'builtin:bypassRegion', enabled: true),
+        ]);
+        final container = await open();
+        expect(current(container), [
+          'builtin:bypassLan on',
+          systemDirect,
+          'builtin:blockAds off',
+          'builtin:bypassRegion on',
+        ], reason: platform.name);
+      }
+    });
+
     test('drops the region rule while the region is Other', () async {
       save([
         custom('a'),

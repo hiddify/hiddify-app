@@ -36,10 +36,24 @@ enum BuiltinRule {
   String get key => 'builtin:$name';
 
   /// The names built-in rules were saved under before, each with the rule it is now.
-  static const _formerKeys = {'builtin:appleDirect': systemDirect};
+  static const _formerKeys = {_appleDirectKey: systemDirect};
+
+  /// The name [systemDirect] was saved under while it held only Apple's services.
+  static const _appleDirectKey = 'builtin:appleDirect';
 
   static BuiltinRule? of(Rule rule) =>
       values.where((builtin) => builtin.key == rule.name).firstOrNull ?? _formerKeys[rule.name];
+
+  /// Whether [rule], a saved built-in rule, keeps its switch. One saved under a former name keeps it only where
+  /// that name still means the same rule: Apple's services were on by default on every platform, and the rule
+  /// is Android's, Microsoft's or Linux's services elsewhere, which the user never turned on.
+  static bool keepsSwitch(Rule rule) => switch (rule.name) {
+    _appleDirectKey => switch (defaultTargetPlatform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => true,
+      _ => false,
+    },
+    _ => true,
+  };
 
   String present(Translations t, Region region) => switch (this) {
     bypassLan => t.pages.settings.routing.builtinRules.bypassLan,
@@ -185,7 +199,7 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
       if (builtin == null) {
         rules.add(rule);
       } else if (missing.remove(builtin)) {
-        rules.add(builtin.rule..enabled = rule.enabled);
+        rules.add(builtin.rule..enabled = BuiltinRule.keepsSwitch(rule) ? rule.enabled : builtin.enabledByDefault);
       }
     }
     return _updateListOrder([
