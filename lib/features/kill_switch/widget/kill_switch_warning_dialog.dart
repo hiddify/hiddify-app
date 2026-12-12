@@ -56,7 +56,7 @@ class KillSwitchWarningDialog extends ConsumerWidget {
                 Icons.public_rounded,
                 ref.watch(ConfigOptions.killSwitchCustomRouting) ? t.pages.killSwitch.how.customRouting : w.region,
               ),
-              point(Icons.touch_app_rounded, w.hold),
+              if (ref.watch(ConfigOptions.killSwitchHold)) point(Icons.touch_app_rounded, w.hold),
             ],
           ),
         ),

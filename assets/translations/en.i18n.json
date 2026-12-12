@@ -1485,8 +1485,7 @@
         "vpn": "Runs in VPN mode with strict routes, so every app goes through the tunnel.",
         "region": "Sites of your region go through the proxy too, not around it.",
         "customRouting": "Custom routing is on: sites of your region and those your routing rules send direct go around the proxy and see your own IP.",
-        "drop": "While the VPN connects, and if it drops or Hiddify stops by itself, traffic is blocked instead of going out directly.",
-        "hold": "The connection stops only when you hold the connect button."
+        "drop": "While the VPN connects, and if it drops or Hiddify stops by itself, traffic is blocked instead of going out directly."
       },
       "options": "Options",
       "firewall": "Firewall block",
