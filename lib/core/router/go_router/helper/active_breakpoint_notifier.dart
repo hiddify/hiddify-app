@@ -1,3 +1,4 @@
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -31,9 +32,21 @@ class Breakpoint {
   static const sDesktop = 841.0;
   static const eDesktop = double.infinity;
 
+  /// Wider than a tablet: a foldable on an external display (DeX) or a desktop window, where
+  /// the extra width is real and the compact layout would only waste it.
+  static const foldableMaxWidth = 1200.0;
+
   Breakpoint(BuildContext context) {
-    _width = MediaQuery.of(context).size.width;
-    if (_width < eMobile) {
+    // rebuilds the caller when the form factor is read again (a window moved to DeX or back)
+    context.dependOnInheritedWidgetOfExactType<FormFactorScope>();
+    final size = MediaQuery.of(context).size;
+    _width = size.width;
+    if (PlatformUtils.isFoldable && size.shortestSide >= eMobile && _width < foldableMaxWidth) {
+      // An unfolded foldable is a phone in two hands, not a tablet: the bottom navigation
+      // stays where the folded phone has it, instead of a rail on the side. Folded, in
+      // landscape, it is as short as any phone and takes the rail like one.
+      activeBreakpoint = Breakpoints.mobile;
+    } else if (_width < eMobile) {
       activeBreakpoint = Breakpoints.mobile;
     } else if (_width < eTable) {
       activeBreakpoint = Breakpoints.tablet;
@@ -56,3 +69,8 @@ class Breakpoint {
 }
 
 enum Breakpoints { mobile, tablet, desktop }
+
+/// Rebuilds every [Breakpoint] reader below it when [PlatformUtils.foldable] changes.
+class FormFactorScope extends InheritedNotifier<ValueNotifier<bool>> {
+  FormFactorScope({super.key, required super.child}) : super(notifier: PlatformUtils.foldable);
+}

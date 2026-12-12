@@ -110,108 +110,115 @@ class HomePage extends HookConsumerWidget {
               ),
             ),
           ),
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 600, // Set the maximum width here
-                  ),
-                  // The page does not move under the finger: no bounce (iOS) or stretch (Android) when it
-                  // fits the screen. It still scrolls, without them, when it does not (a small screen or a
-                  // large font).
-                  child: ScrollConfiguration(
-                    behavior: ScrollConfiguration.of(context).copyWith(overscroll: false),
-                    child: CustomScrollView(
-                      physics: const ClampingScrollPhysics(),
-                      slivers: [
-                        // switch (activeProfile) {
-                        // AsyncData(value: final profile?) =>
-                        MultiSliver(
-                          children: [
-                            // const Gap(100),
-                            switch (activeProfile) {
-                              AsyncData(value: final profile?) => ProfileTile(
-                                profile: profile,
-                                isMain: true,
-                                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                              ),
-                              _ => const Text(""),
-                            },
-                            const SliverFillRemaining(
-                              hasScrollBody: false,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [ConnectionButton(), ActiveProxyDelayIndicator()],
+          // Wide layouts have no bottom navigation bar, so the body reaches the system bar. The
+          // content and the tabs keep clear of the gesture/navigation bar (a tablet, a desktop
+          // window) while the sky and the map behind them still reach the edge. On phones the
+          // shell's navigation bar already removes the bottom padding, so this adds nothing there.
+          SafeArea(
+            top: false,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 600, // Set the maximum width here
+                    ),
+                    // The page does not move under the finger: no bounce (iOS) or stretch (Android) when it
+                    // fits the screen. It still scrolls, without them, when it does not (a small screen or a
+                    // large font).
+                    child: ScrollConfiguration(
+                      behavior: ScrollConfiguration.of(context).copyWith(overscroll: false),
+                      child: CustomScrollView(
+                        physics: const ClampingScrollPhysics(),
+                        slivers: [
+                          // switch (activeProfile) {
+                          // AsyncData(value: final profile?) =>
+                          MultiSliver(
+                            children: [
+                              // const Gap(100),
+                              switch (activeProfile) {
+                                AsyncData(value: final profile?) => ProfileTile(
+                                  profile: profile,
+                                  isMain: true,
+                                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                ),
+                                _ => const Text(""),
+                              },
+                              const SliverFillRemaining(
+                                hasScrollBody: false,
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [ConnectionButton(), ActiveProxyDelayIndicator()],
+                                      ),
                                     ),
-                                  ),
-                                  ActiveProxyFooter(),
-                                  Gap(32),
-                                ],
+                                    ActiveProxyFooter(),
+                                    Gap(32),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                        // AsyncData() => switch (hasAnyProfile) {
-                        //     AsyncData(value: true) => const EmptyActiveProfileHomeBody(),
-                        //     _ => const EmptyProfilesHomeBody(),
-                        //   },
-                        // AsyncError(:final error) => SliverErrorBodyPlaceholder(t.presentShortError(error)),
-                        // _ => const SliverToBoxAdapter(),
-                        // },
-                      ],
+                            ],
+                          ),
+                          // AsyncData() => switch (hasAnyProfile) {
+                          //     AsyncData(value: true) => const EmptyActiveProfileHomeBody(),
+                          //     _ => const EmptyProfilesHomeBody(),
+                          //   },
+                          // AsyncError(:final error) => SliverErrorBodyPlaceholder(t.presentShortError(error)),
+                          // _ => const SliverToBoxAdapter(),
+                          // },
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              if (ref.watch(hasAnyProfileProvider).value ?? false)
-                Positioned(
-                  right: 0,
-                  left: 0,
-                  bottom: 0,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    // tabs of either height stand on the bottom edge
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      // in proxy mode, a smaller tab beside this one on how to point apps at the proxy
-                      const Flexible(child: LocalProxyHint()),
-                      Material(
-                        color: theme.colorScheme.primaryContainer,
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(16),
-                          topRight: Radius.circular(16),
-                        ),
-                        child: InkWell(
+                if (ref.watch(hasAnyProfileProvider).value ?? false)
+                  Positioned(
+                    right: 0,
+                    left: 0,
+                    bottom: 0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      // tabs of either height stand on the bottom edge
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        // in proxy mode, a smaller tab beside this one on how to point apps at the proxy
+                        const Flexible(child: LocalProxyHint()),
+                        Material(
+                          color: theme.colorScheme.primaryContainer,
                           borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(16),
                             topRight: Radius.circular(16),
                           ),
-                          onTap: () => ref.read(bottomSheetsNotifierProvider.notifier).showQuickSettings(),
-                          child: Container(
-                            height: 32,
-                            padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(t.pages.home.quickSettings),
-                                const Gap(4),
-                                const Icon(Icons.arrow_drop_up_rounded, size: 16),
-                              ],
+                          child: InkWell(
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(16),
+                              topRight: Radius.circular(16),
+                            ),
+                            onTap: () => ref.read(bottomSheetsNotifierProvider.notifier).showQuickSettings(),
+                            child: Container(
+                              height: 32,
+                              padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(t.pages.home.quickSettings),
+                                  const Gap(4),
+                                  const Icon(Icons.arrow_drop_up_rounded, size: 16),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

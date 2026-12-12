@@ -73,6 +73,16 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
     final themeMode = ref.watch(themePreferencesProvider);
     final theme = AppTheme(themeMode, locale.preferredFontFamily);
     final upgrader = ref.watch(upgraderProvider);
+    // A window moved to a display of its own (DeX, an external monitor) or back changes what
+    // the device is without a restart, so the form factor read at startup goes stale: ask again
+    // whenever the window changes. A changed answer rebuilds this widget and, through
+    // [FormFactorScope], every page that lays out by [Breakpoint].
+    final windowSize = MediaQuery.sizeOf(context);
+    useValueListenable(PlatformUtils.foldable);
+    useEffect(() {
+      PlatformUtils.readFormFactor();
+      return null;
+    }, [windowSize]);
     final activeBreakpoint = Breakpoint(context).activeBreakpoint;
 
     ref.listen(foregroundProfilesUpdateNotifierProvider, (_, _) {});
@@ -163,72 +173,74 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
     ref.listen(connectionNotifierProvider, (previous, next) {
       if (previous?.value != next.value) wakeAmbientMotion();
     });
-    return TickerMode(
-      enabled: animate,
-      child: WindowWrapper(
-        ShortcutWrapper(
-          ConnectionWrapper(
-            DynamicColorBuilder(
-              builder: (ColorScheme? lightColorScheme, ColorScheme? darkColorScheme) {
-                return MaterialApp.router(
-                  routerConfig: router,
-                  scaffoldMessengerKey: appScaffoldMessengerKey,
-                  locale: locale.flutterLocale,
-                  supportedLocales: AppLocaleUtils.supportedLocales,
-                  localizationsDelegates: appLocalizationsDelegates,
-                  debugShowCheckedModeBanner: false,
-                  themeMode: themeMode.flutterThemeMode,
-                  theme: theme.lightTheme(lightColorScheme),
-                  darkTheme: theme.darkTheme(darkColorScheme),
-                  title: Constants.appName,
-                  builder: (context, child) {
-                    final theme = Theme.of(context);
-                    // flutter_markdown_plus and window_manager still read the theme of
-                    // package:flutter/material.dart, which this app no longer provides: without the
-                    // bridge, markdown in the dark theme is drawn with the light theme's colors. No
-                    // legacy widget left reads MaterialLocalizations, so no delegates: the legacy ones
-                    // would warn for the languages Flutter lacks, such as Turkmen. Remove the bridge
-                    // once those packages move to material_ui.
-                    // ignore: deprecated_member_use
-                    final page = MaterialUiCompatibilityBridge(delegates: const [], child: child ?? const SizedBox());
-                    final content = Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        SnackBarHost(
-                          child: upgrader == null
-                              ? page
-                              : UpgradeAlert(
-                                  upgrader: upgrader,
-                                  navigatorKey: router.routerDelegate.navigatorKey,
-                                  child: page,
-                                ),
+    return FormFactorScope(
+      child: TickerMode(
+        enabled: animate,
+        child: WindowWrapper(
+          ShortcutWrapper(
+            ConnectionWrapper(
+              DynamicColorBuilder(
+                builder: (ColorScheme? lightColorScheme, ColorScheme? darkColorScheme) {
+                  return MaterialApp.router(
+                    routerConfig: router,
+                    scaffoldMessengerKey: appScaffoldMessengerKey,
+                    locale: locale.flutterLocale,
+                    supportedLocales: AppLocaleUtils.supportedLocales,
+                    localizationsDelegates: appLocalizationsDelegates,
+                    debugShowCheckedModeBanner: false,
+                    themeMode: themeMode.flutterThemeMode,
+                    theme: theme.lightTheme(lightColorScheme),
+                    darkTheme: theme.darkTheme(darkColorScheme),
+                    title: Constants.appName,
+                    builder: (context, child) {
+                      final theme = Theme.of(context);
+                      // flutter_markdown_plus and window_manager still read the theme of
+                      // package:flutter/material.dart, which this app no longer provides: without the
+                      // bridge, markdown in the dark theme is drawn with the light theme's colors. No
+                      // legacy widget left reads MaterialLocalizations, so no delegates: the legacy ones
+                      // would warn for the languages Flutter lacks, such as Turkmen. Remove the bridge
+                      // once those packages move to material_ui.
+                      // ignore: deprecated_member_use
+                      final page = MaterialUiCompatibilityBridge(delegates: const [], child: child ?? const SizedBox());
+                      final content = Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          SnackBarHost(
+                            child: upgrader == null
+                                ? page
+                                : UpgradeAlert(
+                                    upgrader: upgrader,
+                                    navigatorKey: router.routerDelegate.navigatorKey,
+                                    child: page,
+                                  ),
+                          ),
+                          // a manual "update all" sent to the background, above every page
+                          const ProfilesUpdatePill(),
+                        ],
+                      );
+                      if (kDebugMode && _debugAccessibility) {
+                        return AccessibilityTools(checkFontOverflows: true, child: content);
+                      }
+                      return AnnotatedRegion<SystemUiOverlayStyle>(
+                        // The page draws behind the bars, but with 3-button navigation, and with
+                        // gestures on One UI, Android paints a navigation bar background over the
+                        // page's bottom in this color. Without it that strip is dark or black
+                        // (#2532).
+                        value: SystemUiOverlayStyle(
+                          systemNavigationBarColor: theme.scaffoldBackgroundColor,
+                          statusBarIconBrightness: theme.brightness == Brightness.dark
+                              ? Brightness.light
+                              : Brightness.dark,
+                          systemNavigationBarIconBrightness: theme.brightness == Brightness.dark
+                              ? Brightness.light
+                              : Brightness.dark,
                         ),
-                        // a manual "update all" sent to the background, above every page
-                        const ProfilesUpdatePill(),
-                      ],
-                    );
-                    if (kDebugMode && _debugAccessibility) {
-                      return AccessibilityTools(checkFontOverflows: true, child: content);
-                    }
-                    return AnnotatedRegion<SystemUiOverlayStyle>(
-                      // The page draws behind the bars, but with 3-button navigation, and with
-                      // gestures on One UI, Android paints a navigation bar background over the
-                      // page's bottom in this color. Without it that strip is dark or black
-                      // (#2532).
-                      value: SystemUiOverlayStyle(
-                        systemNavigationBarColor: theme.scaffoldBackgroundColor,
-                        statusBarIconBrightness: theme.brightness == Brightness.dark
-                            ? Brightness.light
-                            : Brightness.dark,
-                        systemNavigationBarIconBrightness: theme.brightness == Brightness.dark
-                            ? Brightness.light
-                            : Brightness.dark,
-                      ),
-                      child: content,
-                    );
-                  },
-                );
-              },
+                        child: content,
+                      );
+                    },
+                  );
+                },
+              ),
             ),
           ),
         ),
