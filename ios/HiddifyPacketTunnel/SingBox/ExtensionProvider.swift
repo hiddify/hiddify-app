@@ -1,6 +1,7 @@
 import Foundation
 import HiddifyCore
 import NetworkExtension
+import notify
 import os
 import os.log
 
@@ -115,6 +116,8 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         // Setup runs the OOM killer here, as sing-box for Apple does, and the limit is the one it
         // derives from the extension's 50 MB (hcore oom.go).
         LibboxSetMemoryLimit(true)
+        // the screen turning on ends the core's sleep pause (see wake())
+        screenObserver.start()
 
         // The app passes options; the system passes none, and no app is there to start the core.
         // An empty request makes the core start from the last one the app made, as on Android.
@@ -297,6 +300,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
     }
 
     func stopService() {
+        screenObserver.stop()
         MobileSetCoreStoppedListener(nil) // the tunnel's own close is not a stop to report
         MobileClose(2) // GRPC_BACKGROUND (mTLS)
         MobileClose(4) // GRPC_BACKGROUND_INSECURE
@@ -331,22 +335,99 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         return messageData
     }
 
+    // MARK: - Sleep and wake, as sing-box-for-apple
+
+    // The device sleeps: the core closes its idle connections (no stale socket to a server is reused
+    // after the wake) and pauses its timers (URL tests, WARP failover, ...).
     override open func sleep() async {
-        // the core is not paused on sleep (pausing broke reconnecting after wake)
         runQueue.async { [weak self] in
             guard let self, runRecordTimer != nil else { return }
             asleep = true
             recordRun()
         }
+        // only the screen observer ends the pause: without it the core would stay paused for good
+        guard screenObserver.isObserving else {
+            writeMessage("(packet-tunnel) sleep: no screen observer, the core is not paused")
+            return
+        }
+        writeMessage("(packet-tunnel) sleep: pausing the core")
+        MobilePause()
+        // a screen that turned on while the core was pausing sent its notification before the pause
+        if screenObserver.isScreenOn == true {
+            MobileWakeNow()
+        }
     }
 
+    // iOS calls wake() also for every push and background task while the device stays asleep, so it
+    // does not end the pause (the core ignores it on iOS); the screen turning on does (screenObserver).
     override open func wake() {
-        MobileWake()
         runQueue.async { [weak self] in
             guard let self, runRecordTimer != nil else { return }
             asleep = false
             recordRun()
         }
+    }
+
+    // every screen-on ends the pause, a no-op when the core is not paused: logged, not in the error file
+    private lazy var screenObserver = ScreenStateObserver { [weak self] in
+        self?.logger.debug("(packet-tunnel) screen on: ending the core's sleep pause, if any")
+        MobileWakeNow()
+    }
+}
+
+/// Calls onScreenOn when the display turns on, as sing-box-for-apple's ScreenStateObserver.
+private final class ScreenStateObserver {
+    private static let displayStatus = "com.apple.iokit.hid.displayStatus"
+    private let onScreenOn: () -> Void
+    private let lock = NSLock()
+    private var token: Int32 = NOTIFY_TOKEN_INVALID
+
+    init(onScreenOn: @escaping () -> Void) {
+        self.onScreenOn = onScreenOn
+    }
+
+    deinit {
+        stop()
+    }
+
+    func start() {
+        lock.lock()
+        defer { lock.unlock() }
+        guard token == NOTIFY_TOKEN_INVALID else { return }
+        var newToken: Int32 = NOTIFY_TOKEN_INVALID
+        let status = notify_register_dispatch(ScreenStateObserver.displayStatus, &newToken, DispatchQueue.global(qos: .utility)) { [weak self] token in
+            var state: UInt64 = 0
+            guard notify_get_state(token, &state) == NOTIFY_STATUS_OK, state != 0 else { return }
+            self?.onScreenOn()
+        }
+        if status == NOTIFY_STATUS_OK {
+            token = newToken
+        }
+    }
+
+    /// Whether start registered for the display notifications (and stop has not run since).
+    var isObserving: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return token != NOTIFY_TOKEN_INVALID
+    }
+
+    /// Whether the display is on now, nil when not observing or the state is unknown.
+    var isScreenOn: Bool? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard token != NOTIFY_TOKEN_INVALID else { return nil }
+        var state: UInt64 = 0
+        guard notify_get_state(token, &state) == NOTIFY_STATUS_OK else { return nil }
+        return state != 0
+    }
+
+    func stop() {
+        lock.lock()
+        defer { lock.unlock() }
+        guard token != NOTIFY_TOKEN_INVALID else { return }
+        notify_cancel(token)
+        token = NOTIFY_TOKEN_INVALID
     }
 }
 

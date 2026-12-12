@@ -322,14 +322,17 @@ class BoxService(
         serviceReload()
     }
 
+    // Synchronized: each change runs in its own IO coroutine, and a Doze that ends right after it
+    // starts must not have its pause run after its wake (the core would stay paused); reading the
+    // mode and acting on it under one lock makes the last call follow the current mode.
     @RequiresApi(Build.VERSION_CODES.M)
+    @Synchronized
     private fun serviceUpdateIdleMode() {
+        // Doze: the core closes its idle connections and pauses its timers until Doze ends
         if (Application.powerManager.isDeviceIdleMode) {
-//            boxService?.pause()
-            //Mobile.pause()
+            Mobile.pause()
         } else {
             Mobile.wake()
-//            boxService?.wake()
         }
     }
 
