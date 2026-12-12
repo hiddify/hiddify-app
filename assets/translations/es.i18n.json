@@ -576,7 +576,34 @@
               "other": "$n añadidas"
             },
             "title": "Comparte tus cambios",
-            "action": "Continuar en GitHub"
+            "intro": "Ayuda a la lista de apps de Hiddify. Marca qué enviar y luego elige dónde.",
+            "addedGroup": "Añadidas por ti",
+            "addedNote": "Las elegiste tú; la selección automática no",
+            "removedGroup": "Quitadas por ti",
+            "removedNote": "La selección automática las eligió; tú las desmarcaste",
+            "sendTo": "Enviar a",
+            "github": {
+              "title": "GitHub",
+              "note": "Público: cualquiera puede verlo. Requiere una cuenta de GitHub.",
+              "send": {
+                "one": "Enviar $n app en GitHub",
+                "other": "Enviar $n apps en GitHub"
+              }
+            },
+            "bot": {
+              "title": "Bot de Telegram",
+              "note": "Privado: solo Hiddify lo ve. Requiere una cuenta de Telegram.",
+              "start": "Iniciar el bot (solo una vez)",
+              "send": {
+                "one": "Enviar $n app al bot",
+                "other": "Enviar $n apps al bot"
+              },
+              "copy": {
+                "one": "Copiar $n app y abrir el bot",
+                "other": "Copiar $n apps y abrir el bot"
+              },
+              "copied": "Copiado: pégalo en el chat del bot"
+            }
           },
           "options": {
             "import": {
@@ -700,11 +727,6 @@
             "notInList": "Instalada aquí, pero no está en la lista",
             "showMore": "Mostrar $n más",
             "selectAll": "Seleccionar todo",
-            "shareNote": "Se comparte públicamente en GitHub.",
-            "shareAction": {
-              "one": "Continuar en GitHub ($n aplicación)",
-              "other": "Continuar en GitHub ($n aplicaciones)"
-            },
             "shareMineNote": "Aplicaciones que has creado",
             "shareInstalled": "Instaladas aquí",
             "shareInstalledNote": "En este equipo, pero no están en la lista de Hiddify",

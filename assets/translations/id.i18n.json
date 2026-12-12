@@ -576,7 +576,34 @@
               "other": "$n ditambahkan"
             },
             "title": "Bagikan perubahan Anda",
-            "action": "Lanjutkan di GitHub"
+            "intro": "Membantu daftar aplikasi Hiddify. Centang yang ingin dikirim, lalu pilih tujuannya.",
+            "addedGroup": "Ditambahkan oleh Anda",
+            "addedNote": "Anda memilihnya; pemilihan otomatis tidak",
+            "removedGroup": "Dihapus oleh Anda",
+            "removedNote": "Pemilihan otomatis memilihnya; Anda menghapus centangnya",
+            "sendTo": "Kirim ke",
+            "github": {
+              "title": "GitHub",
+              "note": "Publik: siapa pun dapat melihatnya. Perlu akun GitHub.",
+              "send": {
+                "one": "Kirim $n aplikasi di GitHub",
+                "other": "Kirim $n aplikasi di GitHub"
+              }
+            },
+            "bot": {
+              "title": "Bot Telegram",
+              "note": "Pribadi: hanya Hiddify yang melihatnya. Perlu akun Telegram.",
+              "start": "Mulai bot (hanya sekali)",
+              "send": {
+                "one": "Kirim $n aplikasi ke bot",
+                "other": "Kirim $n aplikasi ke bot"
+              },
+              "copy": {
+                "one": "Salin $n aplikasi dan buka bot",
+                "other": "Salin $n aplikasi dan buka bot"
+              },
+              "copied": "Disalin: tempelkan di chat bot"
+            }
           },
           "options": {
             "import": {
@@ -700,11 +727,6 @@
             "notInList": "Terpasang di sini, tidak ada di daftar",
             "showMore": "Tampilkan $n lagi",
             "selectAll": "Pilih semua",
-            "shareNote": "Dibagikan secara publik di GitHub.",
-            "shareAction": {
-              "one": "Lanjutkan di GitHub ($n aplikasi)",
-              "other": "Lanjutkan di GitHub ($n aplikasi)"
-            },
             "shareMineNote": "Aplikasi yang Anda buat",
             "shareInstalled": "Terpasang di sini",
             "shareInstalledNote": "Ada di komputer ini, tidak ada di daftar Hiddify",

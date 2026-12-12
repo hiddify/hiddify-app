@@ -602,7 +602,34 @@
               "other": "已新增 $n 個"
             },
             "title": "分享您的變更",
-            "action": "在 GitHub 繼續"
+            "intro": "協助完善 Hiddify 的應用程式清單。勾選要傳送的項目，再選擇傳送位置。",
+            "addedGroup": "你新增的",
+            "addedNote": "由你選擇，自動選擇未選",
+            "removedGroup": "你移除的",
+            "removedNote": "自動選擇已選，你取消了勾選",
+            "sendTo": "傳送到",
+            "github": {
+              "title": "GitHub",
+              "note": "公開：所有人都看得到。需要 GitHub 帳號。",
+              "send": {
+                "one": "在 GitHub 上傳送 $n 個應用程式",
+                "other": "在 GitHub 上傳送 $n 個應用程式"
+              }
+            },
+            "bot": {
+              "title": "Telegram 機器人",
+              "note": "私密：僅 Hiddify 看得到。需要 Telegram 帳號。",
+              "start": "啟動機器人（僅需一次）",
+              "send": {
+                "one": "傳送 $n 個應用程式給機器人",
+                "other": "傳送 $n 個應用程式給機器人"
+              },
+              "copy": {
+                "one": "複製 $n 個應用程式並開啟機器人",
+                "other": "複製 $n 個應用程式並開啟機器人"
+              },
+              "copied": "已複製：請貼到機器人的聊天中"
+            }
           },
           "options": {
             "import": {
@@ -726,11 +753,6 @@
             "notInList": "已安裝在本機，但不在清單中",
             "showMore": "再顯示 $n 個",
             "selectAll": "全選",
-            "shareNote": "將在 GitHub 上公開分享。",
-            "shareAction": {
-              "one": "在 GitHub 繼續（$n 個應用程式）",
-              "other": "在 GitHub 繼續（$n 個應用程式）"
-            },
             "shareMineNote": "由您建立的應用程式",
             "shareInstalled": "已安裝在本機",
             "shareInstalledNote": "在這台電腦上，但不在 Hiddify 的清單中",

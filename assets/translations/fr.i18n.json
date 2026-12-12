@@ -576,7 +576,34 @@
               "other": "$n ajoutées"
             },
             "title": "Partagez vos modifications",
-            "action": "Continuer sur GitHub"
+            "intro": "Aide la liste d’applis de Hiddify. Cochez ce qu’il faut envoyer, puis choisissez où.",
+            "addedGroup": "Ajoutées par vous",
+            "addedNote": "Vous les avez choisies, pas la sélection automatique",
+            "removedGroup": "Retirées par vous",
+            "removedNote": "La sélection automatique les a choisies, vous les avez décochées",
+            "sendTo": "Envoyer à",
+            "github": {
+              "title": "GitHub",
+              "note": "Public : tout le monde peut le voir. Nécessite un compte GitHub.",
+              "send": {
+                "one": "Envoyer $n appli sur GitHub",
+                "other": "Envoyer $n applis sur GitHub"
+              }
+            },
+            "bot": {
+              "title": "Bot Telegram",
+              "note": "Privé : seul Hiddify le voit. Nécessite un compte Telegram.",
+              "start": "Démarrer le bot (une seule fois)",
+              "send": {
+                "one": "Envoyer $n appli au bot",
+                "other": "Envoyer $n applis au bot"
+              },
+              "copy": {
+                "one": "Copier $n appli et ouvrir le bot",
+                "other": "Copier $n applis et ouvrir le bot"
+              },
+              "copied": "Copié : collez-le dans le chat du bot"
+            }
           },
           "options": {
             "import": {
@@ -700,11 +727,6 @@
             "notInList": "Installée ici, absente de la liste",
             "showMore": "Afficher $n de plus",
             "selectAll": "Tout sélectionner",
-            "shareNote": "Partagé publiquement sur GitHub.",
-            "shareAction": {
-              "one": "Continuer sur GitHub ($n application)",
-              "other": "Continuer sur GitHub ($n applications)"
-            },
             "shareMineNote": "Applications que vous avez créées",
             "shareInstalled": "Installées ici",
             "shareInstalledNote": "Sur cet ordinateur, absentes de la liste de Hiddify",

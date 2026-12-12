@@ -576,7 +576,34 @@
               "other": "$n eklendi"
             },
             "title": "Değişikliklerinizi paylaşın",
-            "action": "GitHub'da devam et"
+            "intro": "Hiddify’ın uygulama listesine katkı sağlar. Gönderilecekleri işaretleyin, ardından nereye gideceğini seçin.",
+            "addedGroup": "Sizin eklediğiniz",
+            "addedNote": "Siz seçtiniz; otomatik seçim seçmedi",
+            "removedGroup": "Sizin kaldırdığınız",
+            "removedNote": "Otomatik seçim seçti; siz işareti kaldırdınız",
+            "sendTo": "Gönderilecek yer",
+            "github": {
+              "title": "GitHub",
+              "note": "Herkese açık: herkes görebilir. GitHub hesabı gerekir.",
+              "send": {
+                "one": "$n uygulamayı GitHub’da gönder",
+                "other": "$n uygulamayı GitHub’da gönder"
+              }
+            },
+            "bot": {
+              "title": "Telegram botu",
+              "note": "Özel: yalnızca Hiddify görür. Telegram hesabı gerekir.",
+              "start": "Botu başlat (yalnızca bir kez)",
+              "send": {
+                "one": "$n uygulamayı bota gönder",
+                "other": "$n uygulamayı bota gönder"
+              },
+              "copy": {
+                "one": "$n uygulamayı kopyala ve botu aç",
+                "other": "$n uygulamayı kopyala ve botu aç"
+              },
+              "copied": "Kopyalandı: botun sohbetine yapıştırın"
+            }
           },
           "options": {
             "import": {
@@ -700,11 +727,6 @@
             "notInList": "Burada yüklü, listede yok",
             "showMore": "$n tane daha göster",
             "selectAll": "Tümünü seç",
-            "shareNote": "GitHub’da herkese açık olarak paylaşılır.",
-            "shareAction": {
-              "one": "GitHub’da devam et ($n uygulama)",
-              "other": "GitHub’da devam et ($n uygulama)"
-            },
             "shareMineNote": "Oluşturduğunuz uygulamalar",
             "shareInstalled": "Burada yüklü",
             "shareInstalledNote": "Bu bilgisayarda var, Hiddify listesinde yok",
