@@ -163,27 +163,16 @@ class DesktopProgramWhere extends ConsumerWidget {
   }
 }
 
-/// A row of the desktop list. The row opens the app's sheet; the box picks the app whole; an app with more than one program opens from its count
-/// line, listing each program with its own box.
+/// A row of the desktop list. The row opens the app's sheet, where each program has its own box; the box here picks
+/// the app whole.
 class DesktopAppTile extends ConsumerWidget {
-  const DesktopAppTile({
-    super.key,
-    required this.app,
-    required this.open,
-    required this.onOpen,
-    required this.onTap,
-    required this.onPick,
-    required this.onPickProgram,
-  });
+  const DesktopAppTile({super.key, required this.app, required this.onTap, required this.onPick});
 
   final DesktopAppEntry app;
-  final bool open;
-  final VoidCallback onOpen;
 
   /// Opens the app's sheet.
   final VoidCallback onTap;
   final VoidCallback onPick;
-  final void Function(DesktopAppProgramEntry program) onPickProgram;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -221,70 +210,10 @@ class DesktopAppTile extends ConsumerWidget {
           ],
         ],
       ),
-      subtitle: opens
-          ? Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: InkWell(
-                onTap: onOpen,
-                borderRadius: BorderRadius.circular(4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(child: idText),
-                    Icon(
-                      open ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
-                      size: 18,
-                      color: scheme.primary,
-                    ),
-                  ],
-                ),
-              ),
-            )
-          : idText,
+      subtitle: idText,
       trailing: Checkbox(value: app.checked, tristate: true, onChanged: (_) => onPick()),
     );
-    if (!(opens && open)) return tile;
-    final base = DesktopAppCatalog.baseFolder(app.programs.map((p) => p.program));
-    final (:main, :helpers) = DesktopHelpersGroup.split(app.programs, (p) => p.program);
-    Widget row(DesktopAppProgramEntry p) => Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(72, 0, 8, 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(DesktopAppCatalog.fileName(p.program.value), style: theme.textTheme.bodyMedium),
-                    ),
-                    if (p.added) ...[
-                      const SizedBox(width: 6),
-                      Text(
-                        desktop.added,
-                        style: small?.copyWith(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w400),
-                      ),
-                    ],
-                  ],
-                ),
-                DesktopProgramWhere(p.program, base: base),
-              ],
-            ),
-          ),
-          Checkbox(value: app.picked && p.ticked, onChanged: (_) => onPickProgram(p)),
-        ],
-      ),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        tile,
-        for (final p in main) row(p),
-        if (helpers.isNotEmpty) DesktopHelpersGroup(start: 72, children: [for (final p in helpers) row(p)]),
-        const SizedBox(height: 4),
-      ],
-    );
+    return tile;
   }
 }
 

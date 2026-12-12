@@ -125,25 +125,6 @@ void main() {
     expect(await tester.runAsync(() => source.watchPicks(AppProxyMode.exclude).first), hasLength(1));
   });
 
-  testWidgets('an opened row lists its programs; unticking one leaves the app partly picked', (tester) async {
-    await tester.runAsync(() => source.setPicked(AppProxyMode.exclude, ['Telegram'], picked: true));
-    await pumpPage(tester);
-    await tester.tap(find.text('Telegram.exe +1'));
-    await tester.pumpAndSettle();
-    expect(find.text('Helpers'), findsOneWidget);
-    expect(find.text('TelegramWidgetHelper.exe'), findsOneWidget);
-    expect(find.text('Any folder'), findsNothing); // names match in any folder: no line for it
-    final helperBox = find.descendant(
-      of: find.ancestor(of: find.text('TelegramWidgetHelper.exe'), matching: find.byType(Row)).at(1),
-      matching: find.byType(Checkbox),
-    );
-    await tester.tap(helperBox);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pumpAndSettle();
-    expect(boxOf(tester, 'Telegram').value, isNull);
-    expect(find.text('· edited'), findsOneWidget);
-  });
-
   testWidgets('the tag filter: one tag, or the apps with none', (tester) async {
     await pumpPage(tester);
     await tester.tap(find.text('All apps'));

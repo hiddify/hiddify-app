@@ -48,50 +48,6 @@ class DesktopAppList extends _$DesktopAppList {
   Future<void> togglePick(DesktopAppEntry app) =>
       ref.read(desktopAppDataSourceProvider).setPicked(mode, app.picked ? app.ids : [app.id], picked: !app.picked);
 
-  /// A program's box in an opened row. Ticking one of an unpicked app picks the app with only that program;
-  /// unticking the last ticked one unpicks the app and ticks all its programs again, so picking it next time picks it
-  /// whole.
-  Future<void> toggleProgram(DesktopAppEntry app, DesktopAppProgramEntry program) async {
-    final source = ref.read(desktopAppDataSourceProvider);
-    final value = program.program.value;
-    final removed = {
-      for (final p in app.programs)
-        if (!p.ticked) p.program.value,
-    };
-    if (!app.picked) {
-      removed
-        ..addAll(app.programs.map((p) => p.program.value))
-        ..remove(value);
-    } else if (program.ticked) {
-      if (app.programs.where((p) => p.ticked).length == 1) {
-        await source.setPicked(mode, app.ids, picked: false);
-        await source.saveEdit(
-          app.id,
-          added: [
-            for (final p in app.programs)
-              if (p.added) p.program,
-          ],
-          tags: app.origin == DesktopAppOrigin.installed && app.tags.isNotEmpty ? app.tags : null,
-        );
-        return;
-      }
-      removed.add(value);
-    } else {
-      removed.remove(value);
-    }
-    await source.saveEdit(
-      app.id,
-      added: [
-        for (final p in app.programs)
-          if (p.added) p.program,
-      ],
-      removed: removed.toList(),
-      // only an installed app the list lacks has tags of the user's own
-      tags: app.origin == DesktopAppOrigin.installed && app.tags.isNotEmpty ? app.tags : null,
-    );
-    if (!app.picked) await source.setPicked(mode, [app.id], picked: true);
-  }
-
   /// Saves the app's sheet. A new app is the user's own and comes in picked.
   Future<void> save(DesktopAppDraft draft) async {
     final source = ref.read(desktopAppDataSourceProvider);

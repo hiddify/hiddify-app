@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -13,6 +15,7 @@ import 'package:hiddify/features/app_based_routing/overview/app_list_share_bar.d
 import 'package:hiddify/features/app_based_routing/overview/desktop_app_list_notifier.dart';
 import 'package:hiddify/features/app_based_routing/overview/desktop_app_sheet.dart';
 import 'package:hiddify/features/app_based_routing/overview/desktop_app_tile.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,7 +36,6 @@ class DesktopAppListPage extends HookConsumerWidget {
     final searching = useState(false);
     final query = useState('');
     final filter = useState<DesktopAppFilter>(const AllApps());
-    final opened = useState(<String>{});
 
     // what is installed may have changed since the last look
     useEffect(() {
@@ -102,24 +104,49 @@ class DesktopAppListPage extends HookConsumerWidget {
       }
       // iOS routes apps differently, said once above the list
       final note = currentDesktopPlatform == DesktopPlatform.ios ? 1 : 0;
-      return ListView.builder(
-        padding: const EdgeInsets.only(bottom: 88),
-        itemCount: shown.length + note,
-        itemBuilder: (context, i) {
-          if (i < note) return const _IosNote();
-          final app = shown[i - note];
-          return DesktopAppTile(
-            key: ValueKey(app.id),
-            app: app,
-            open: opened.value.contains(app.id),
-            onOpen: () => opened.value = opened.value.contains(app.id)
-                ? ({...opened.value}..remove(app.id))
-                : {...opened.value, app.id},
-            onTap: () => ref
-                .read(bottomSheetsNotifierProvider.notifier)
-                .showDesktopApp(mode: mode, draft: DesktopAppDraft.of(app), app: app),
-            onPick: () => notifier.togglePick(app),
-            onPickProgram: (p) => notifier.toggleProgram(app, p),
+      Widget tile(DesktopAppEntry app) => DesktopAppTile(
+        key: ValueKey(app.id),
+        app: app,
+        onTap: () => ref
+            .read(bottomSheetsNotifierProvider.notifier)
+            .showDesktopApp(mode: mode, draft: DesktopAppDraft.of(app), app: app),
+        onPick: () => notifier.togglePick(app),
+      );
+      // wide screens: cards side by side, one column per 420 wide, as the proxies page does; a card that opens its
+      // programs grows only its own row
+      return LayoutBuilder(
+        builder: (context, box) {
+          final columns = PlatformUtils.isMobile && box.maxWidth < 600 ? 1 : max(1, (box.maxWidth / 420).floor());
+          if (columns == 1) {
+            return ListView.builder(
+              padding: const EdgeInsets.only(bottom: 88),
+              itemCount: shown.length + note,
+              itemBuilder: (context, i) => i < note ? const _IosNote() : tile(shown[i - note]),
+            );
+          }
+          final rows = (shown.length / columns).ceil();
+          return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 88),
+            itemCount: rows + note,
+            itemBuilder: (context, i) {
+              if (i < note) return const _IosNote();
+              final start = (i - note) * columns;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var c = 0; c < columns; c++)
+                    Expanded(
+                      child: start + c < shown.length
+                          ? Card.outlined(
+                              margin: const EdgeInsets.all(4),
+                              clipBehavior: Clip.antiAlias,
+                              child: tile(shown[start + c]),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                ],
+              );
+            },
           );
         },
       );
