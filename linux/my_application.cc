@@ -41,20 +41,23 @@ static gboolean is_gnome_desktop()
 // configurations for the given pixel format", for hardware and software GL.
 // The engine reads FLUTTER_LINUX_RENDERER when fl_view_new creates it, so this
 // must run before that, on a realized window. A value the user set is kept.
-static void use_software_renderer_without_opengl(GtkWindow *window)
+// Returns whether the software renderer is used.
+static gboolean use_software_renderer_without_opengl(GtkWindow *window)
 {
-  if (g_getenv("FLUTTER_LINUX_RENDERER") != nullptr)
-    return;
+  const gchar *renderer = g_getenv("FLUTTER_LINUX_RENDERER");
+  if (renderer != nullptr)
+    return g_strcmp0(renderer, "software") == 0;
 
   g_autoptr(GError) error = nullptr;
   g_autoptr(GdkGLContext) context = gdk_window_create_gl_context(
       gtk_widget_get_window(GTK_WIDGET(window)), &error);
   if (context != nullptr && gdk_gl_context_realize(context, &error))
-    return;
+    return FALSE;
 
   g_warning("OpenGL is not available (%s), so Flutter's software renderer is used",
             error != nullptr ? error->message : "unknown error");
   g_setenv("FLUTTER_LINUX_RENDERER", "software", TRUE);
+  return TRUE;
 }
 
 // Implements GApplication::activate.
@@ -103,9 +106,15 @@ static void my_application_activate(GApplication *application)
 
   gtk_window_set_default_size(window, 1280, 720);
   gtk_widget_show(GTK_WIDGET(window));
-  use_software_renderer_without_opengl(window);
+  gboolean software_renderer = use_software_renderer_without_opengl(window);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
+  // Flutter 3.50 turns Impeller on for every renderer, but the software renderer draws with
+  // Skia, which cannot draw Impeller's text: the first frame with text aborted the app ("Impeller
+  // DlText cannot be drawn to a Skia canvas"; a segfault in the release build), as on unkernel's
+  // Wayland, which has no GL. FLUTTER_ENGINE_SWITCHES can still turn it on again.
+  if (software_renderer)
+    fl_dart_project_set_enable_impeller(project, FALSE);
   fl_dart_project_set_dart_entrypoint_arguments(project, self->dart_entrypoint_arguments);
 
   FlView *view = fl_view_new(project);
