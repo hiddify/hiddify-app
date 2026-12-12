@@ -8,9 +8,24 @@ priority: optional
 section: x11
 installed_size: 6604
 essential: false
-# VPN mode asks for the administrator password once, through pkexec (policykit-1 on older releases)
 dependencies:
+  # VPN mode asks for the administrator password once, through pkexec (policykit-1 on older releases)
   - pkexec | policykit-1
+  # The libraries the bundle links from the system. fastforge does not run dpkg-shlibdeps (the
+  # .rpm gets its soname requirements from rpmbuild), so without these apt installed the package
+  # on a system without a desktop, such as a minimal Debian, and the app did not start: GTK 3
+  # (which brings pango, cairo, gdk-pixbuf, atk, harfbuzz, epoxy and wayland) and the tray
+  # library. Debian 13 and Ubuntu 24.04 renamed GTK for 64-bit time; older releases have the
+  # old name.
+  - libgtk-3-0t64 | libgtk-3-0
+  - libayatana-appindicator3-1
+  # GTK and Flutter do not link GL: libepoxy opens libEGL.so.1, libGL.so.1 (X11) and
+  # libGLESv2.so.2 (Flutter's renderer) when they are first used, and aborts the app ("Couldn't
+  # open libEGL.so.1") when one is missing. Without a GL driver the app falls back to Flutter's
+  # software renderer (my_application.cc).
+  - libegl1
+  - libgl1
+  - libgles2
 icon: assets/images/source/ic_launcher_border.png
 
 # Matches the GTK application id (linux/CMakeLists.txt), so the window gets the launcher's icon
