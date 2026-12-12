@@ -37,41 +37,46 @@ class DesktopAppContribution {
   static List<String> _names(Iterable<DesktopAppProgram> programs) =>
       {for (final p in programs) DesktopAppCatalog.fileName(p.value)}.toList();
 
-  /// The issue's body: a sentence, then the ticked apps as JSON a script can read.
-  String issueBody(Set<String> ticked) {
-    final json = {
-      'platform': platform.name,
-      'newApps': [
-        for (final a in newApps)
-          if (ticked.contains(a.id))
-            {
-              'name': a.name,
-              'processNames': _names([
-                for (final p in a.programs)
-                  if (p.ticked) p.program,
-              ]),
-              if (a.tags.isNotEmpty) 'tags': a.tags,
-            },
-      ],
-      'edited': [
-        for (final a in edited)
-          if (ticked.contains(a.id))
-            {
-              'id': a.id,
-              'added': _names([
-                for (final p in a.programs)
-                  if (p.added && p.ticked) p.program,
-              ]),
-              'removed': _names([
-                for (final p in a.programs)
-                  if (!p.added && !p.ticked) p.program,
-              ]),
-            },
-      ],
-    };
-    return "Apps for Hiddify's app list, sent from the app.\n\n"
-        '```json\n${const JsonEncoder.withIndent('  ').convert(json)}\n```\n';
-  }
+  /// The ticked apps as data a script can read: the issue's JSON, and the file the Telegram bot gets.
+  Map<String, Object> data(Set<String> ticked) => {
+    'platform': platform.name,
+    'newApps': [
+      for (final a in newApps)
+        if (ticked.contains(a.id))
+          {
+            'name': a.name,
+            'processNames': _names([
+              for (final p in a.programs)
+                if (p.ticked) p.program,
+            ]),
+            if (a.tags.isNotEmpty) 'tags': a.tags,
+          },
+    ],
+    'edited': [
+      for (final a in edited)
+        if (ticked.contains(a.id))
+          {
+            'id': a.id,
+            'added': _names([
+              for (final p in a.programs)
+                if (p.added && p.ticked) p.program,
+            ]),
+            'removed': _names([
+              for (final p in a.programs)
+                if (!p.added && !p.ticked) p.program,
+            ]),
+          },
+    ],
+  };
+
+  String encode(Set<String> ticked) => const JsonEncoder.withIndent('  ').convert(data(ticked));
+
+  /// The issue's body: a sentence, then the ticked apps as JSON.
+  String issueBody(Set<String> ticked) =>
+      "Apps for Hiddify's app list, sent from the app.\n\n```json\n${encode(ticked)}\n```\n";
+
+  /// The file the Telegram bot gets, named like Android's (`hiddify-apps-*.json`).
+  String get fileName => 'hiddify-apps-${platform.name}.json';
 
   /// Where shared apps go: issues of the repository that keeps Hiddify's app list.
   static const repository = 'hiddify/app-geo';
