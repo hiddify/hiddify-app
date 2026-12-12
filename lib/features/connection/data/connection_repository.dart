@@ -173,7 +173,9 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
       case hcore.AdminBgServiceDecision.ADMIN_BG_SERVICE_ALREADY_CONNECTED:
         useAdminBg = true;
       case hcore.AdminBgServiceDecision.ADMIN_BG_SERVICE_NEEDS_ADMIN:
-        if (options.enableTun && pref == UserAdminPreference.unset) {
+        // Router mode turns the TUN on too, but its choice was made in settings: it has no system
+        // proxy to fall back to, so the VPN-or-system-proxy choice is not offered, only the prompt.
+        if (options.enableTun && !options.routerMode && pref == UserAdminPreference.unset) {
           final choice = await dialogs.showVpnAdminBgService();
           _vpnChoiceShown = true;
           // the kill switch keeps VPN mode: no system proxy instead
