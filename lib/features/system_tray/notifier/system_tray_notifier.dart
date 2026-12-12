@@ -30,7 +30,45 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
       trayManager.addListener(this);
       listenerAdded = true;
     }
-    await _initializeTray();
+    // Listened, not watched: a watched change only schedules a rebuild of this provider, and
+    // Riverpod runs it from the app's next frame. A hidden window draws none, so after a silent
+    // start the tray stayed on "Connecting" until the window was first shown (#2829). A listener
+    // runs as soon as the value changes, frames or not.
+    ref.listen(connectionNotifierProvider, (_, _) => _refreshLogged());
+    ref.listen(
+      activeProxyNotifierProvider.select((proxy) => proxy.value?.urlTestDelay ?? 0),
+      (_, _) => _refreshLogged(),
+    );
+    ref.listen(translationsProvider, (_, _) => _refreshLogged());
+    ref.listen(ConfigOptions.serviceMode, (_, _) => _refreshLogged());
+    await _refresh();
+  }
+
+  // One update at a time, in order: the tray calls are asynchronous. A change that comes while one
+  // runs is shown by one more run after it, with the values of that moment.
+  Future<void>? _running;
+  bool _stale = false;
+
+  Future<void> _refresh() {
+    _stale = true;
+    return _running ??= _drain();
+  }
+
+  Future<void> _drain() async {
+    try {
+      while (_stale) {
+        _stale = false;
+        await _initializeTray();
+      }
+    } finally {
+      _running = null;
+      // a run that failed must not drop a change that came while it ran
+      if (_stale) _refreshLogged();
+    }
+  }
+
+  void _refreshLogged() {
+    _refresh().catchError((Object e, StackTrace st) => loggy.error("[system tray] error", e, st));
   }
 
   // What the tray shows now, or was last asked to show. The active proxy changes many times a
@@ -45,14 +83,12 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
   bool _badgeLabelCleared = false;
 
   Future<void> _initializeTray() async {
-    // Watch AsyncValues directly (not .future): after disconnect the proxy
+    // Read AsyncValues directly (not .future): after disconnect the proxy
     // provider used to error while still holding a previous delay, and awaiting
     // .future could leave the tray on the old green/error mark.
-    final connection = ref.watch(connectionNotifierProvider).value ?? const ConnectionStatus.disconnected();
+    final connection = ref.read(connectionNotifierProvider).value ?? const ConnectionStatus.disconnected();
     // the ping alone, which the tooltip shows: the rest of the active proxy is not the tray's
-    final urlTestDelay = connection is Connected
-        ? ref.watch(activeProxyNotifierProvider.select((proxy) => proxy.value?.urlTestDelay ?? 0))
-        : 0;
+    final urlTestDelay = connection is Connected ? ref.read(activeProxyNotifierProvider).value?.urlTestDelay ?? 0 : 0;
     // Dock/taskbar/tray mark: none when disconnected, error while the core waits for a ping,
     // green once the core reports connected.
     final badge = switch (connection) {
@@ -67,8 +103,8 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
       await DesktopStatusBadge.setStatus(badge);
     }
 
-    final t = await ref.watch(translationsProvider.future);
-    final serviceMode = ref.watch(ConfigOptions.serviceMode);
+    final t = await ref.read(translationsProvider.future);
+    final serviceMode = ref.read(ConfigOptions.serviceMode);
 
     final icon = (
       _trayIconPath(connection, badge: badge),

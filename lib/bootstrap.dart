@@ -142,8 +142,9 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
         () => container.read(connectionNotifierProvider.notifier).restoreConnectionOnStartup(),
         timeout: 5000,
       );
-      // nothing at start waits for the tray: it rebuilds on every connection change, and a
-      // connection restored just above keeps it rebuilding for a while (it used to time out here)
+      // nothing at start waits for the tray: it updates on every connection change, and a
+      // connection restored just above keeps it updating for a while (it used to time out here).
+      // Only its first update reaches this listener; later failures are logged by the notifier.
       container.listen(systemTrayNotifierProvider, (_, next) {
         if (next case AsyncError(:final error, :final stackTrace)) {
           Logger.bootstrap.error("[system tray] error", error, stackTrace);
