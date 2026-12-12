@@ -96,6 +96,14 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                           key: formKey,
                           child: Column(
                             children: [
+                              if (data.profile.announcement case final message?)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                  child: Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: SelectableText(message),
+                                  ),
+                                ),
                               Padding(
                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                 child: CustomTextFormField(
