@@ -8,6 +8,7 @@ import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/localization/locale_preferences.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/model/app_info_entity.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/features/app_based_routing/data/app_list_contribution.dart';
@@ -30,6 +31,20 @@ part 'app_list_notifier.g.dart';
 /// memory until the app closes, so this is for a few logos, like the routing page's apps row, not for whole lists.
 @Riverpod(keepAlive: true)
 Future<Uint8List?> appLogo(Ref ref, String packageName) async => (await InstalledApps.getAppInfo(packageName))?.icon;
+
+/// Opens the issues bot in Telegram, started for an app list (`t=a`). Every platform's share sheet uses it; the
+/// caller reads its providers before calling, since the sheet can close while this waits.
+Future<bool> openAppsBot({required Future<AppInfoEntity> info, required String language}) async {
+  final app = await info;
+  final link = await telegramReportLinkFor(
+    type: TelegramReportType.apps,
+    build: app.buildNumber,
+    language: language,
+    tv: await isAndroidTelevision(),
+    release: app.release,
+  );
+  return UriUtils.tryLaunch(link);
+}
 
 @riverpod
 class AppList extends _$AppList with AppLogger {
@@ -127,23 +142,10 @@ class AppList extends _$AppList with AppLogger {
     }
   }
 
-  /// Opens the issues bot in Telegram, started for an app list (`t=a`), so a user who never wrote
-  /// to it has its chat to pick when [shareWithBot] shares the file.
-  Future<bool> openIssuesBot() async {
-    // every ref read before the first await: the sheet can be closed while it waits
-    final infoFuture = ref.read(appInfoProvider.future);
-    final tvFuture = ref.read(isAndroidTvProvider.future);
-    final language = ref.read(localePreferencesProvider).languageCode;
-    final info = await infoFuture;
-    final link = await telegramReportLinkFor(
-      type: TelegramReportType.apps,
-      build: info.buildNumber,
-      language: language,
-      tv: await tvFuture,
-      release: info.release,
-    );
-    return UriUtils.tryLaunch(link);
-  }
+  /// Opens the issues bot in Telegram ([openAppsBot]), so a user who never wrote to it has its chat to pick when
+  /// [shareWithBot] shares the file.
+  Future<bool> openIssuesBot() =>
+      openAppsBot(info: ref.read(appInfoProvider.future), language: ref.read(localePreferencesProvider).languageCode);
 
   /// Shares the apps you added to the region's list and the auto picks you removed as one
   /// `hiddify-apps-*.json` file ([AppListContribution]), with an issue-like caption, for the user
