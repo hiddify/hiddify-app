@@ -81,3 +81,7 @@ windows/sign.cer
 .ci-secrets-export/
 
 .env
+
+# a local Go build cache and temp dir (GOCACHE, GOTMPDIR)
+/.gocache/
+/.gotmp/
