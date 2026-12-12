@@ -23,13 +23,14 @@ class SortProfilesDialog extends HookConsumerWidget {
             children: [
               ...ProfilesSort.values.map((e) {
                 final selected = sort.by == e;
+                final direction = e.directionLabel(t, sort.mode);
 
                 return ListTile(
                   dense: true,
                   title: Text(e.present(t)),
-                  subtitle: selected
+                  subtitle: selected && direction != null
                       ? Text(
-                          e.directionLabel(t, sort.mode),
+                          direction,
                           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary),
                         )
                       : null,

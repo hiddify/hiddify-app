@@ -25,13 +25,27 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfileTile extends HookConsumerWidget {
-  const ProfileTile({super.key, required this.profile, this.isMain = false, this.margin = EdgeInsets.zero});
+  const ProfileTile({
+    super.key,
+    required this.profile,
+    this.isMain = false,
+    this.margin = EdgeInsets.zero,
+    this.dragIndex,
+  });
 
   final ProfileEntity profile;
 
   /// home screen active profile card
   final bool isMain;
   final EdgeInsets margin;
+
+  /// Where this profile stands in the list, when the list can be reordered. The handle at the
+  /// end of the tile then moves it; without this the tile has no handle.
+  final int? dragIndex;
+
+  /// Whether this profile can be moved: not the active one, and not a pinned one, which both
+  /// always stand first.
+  bool get _canDrag => dragIndex != null && !profile.active && !profile.pinned;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -105,6 +119,21 @@ class ProfileTile extends HookConsumerWidget {
                 if (profile.active) VerticalDivider(width: 1, color: theme.colorScheme.outline) else const Gap(1),
               ],
               Expanded(child: _body(context, t, theme, subInfo, showActionButton, handleTap, showLinks)),
+              if (_canDrag)
+                SizedBox(
+                  width: 48,
+                  child: Tooltip(
+                    message: t.pages.profiles.reorder,
+                    child: ReorderableDragStartListener(
+                      index: dragIndex!,
+                      // the whole strip takes the drag, not only the icon
+                      child: const ColoredBox(
+                        color: Colors.transparent,
+                        child: Center(child: Icon(Icons.drag_handle_rounded)),
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -144,7 +173,10 @@ class ProfileTile extends HookConsumerWidget {
       namesRoute: isMain,
       label: isMain ? t.pages.profiles.viewAllProfiles : null,
       child: InkWell(
-        borderRadius: showActionButton
+        // with the drag handle after it, the body touches no corner of the card
+        borderRadius: _canDrag
+            ? BorderRadius.zero
+            : showActionButton
             ? ProfileTileConst.endBorderRadius(Directionality.of(context), squareBottom: squareBottom)
             : (squareBottom ? ProfileTileConst.topOnlyBorderRadius : ProfileTileConst.cardBorderRadius),
         onTap: onTap,

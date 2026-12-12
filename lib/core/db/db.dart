@@ -31,7 +31,7 @@ class Db extends _$Db with InfraLogger {
   // below, and regenerate — full checklist in `README.md` next to this file.
   // Migrations run on every user's device on update; a wrong one can lose data.
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   static const _name = "db";
 
@@ -145,6 +145,15 @@ class Db extends _$Db with InfraLogger {
         await m.addColumn(schema.profileEntries, schema.profileEntries.pinned);
       }
     },
+    from7To8: (m, schema) async {
+      final sortIndexExists = await _columnExists(
+        schema.profileEntries.actualTableName,
+        schema.profileEntries.sortIndex.name,
+      );
+      if (!sortIndexExists) {
+        await m.addColumn(schema.profileEntries, schema.profileEntries.sortIndex);
+      }
+    },
   );
 
   Future<bool> _columnExists(String table, String column) async {
@@ -171,6 +180,11 @@ class ProfileEntries extends Table {
   TextColumn get populatedHeaders => text().nullable()();
   TextColumn get userOverride => text().nullable()();
   BoolColumn get pinned => boolean().withDefault(const Constant(false))();
+
+  /// Where the profile sits in the user's own order (0, 1, 2, …). Null for a
+  /// profile saved before the order existed, and for one added since without
+  /// the user having reordered: those keep the order the app gives them.
+  IntColumn get sortIndex => integer().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

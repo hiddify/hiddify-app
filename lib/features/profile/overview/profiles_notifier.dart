@@ -30,12 +30,15 @@ class ProfilesSortNotifier extends _$ProfilesSortNotifier with AppLogger {
       mode: switch (sortBy) {
         ProfilesSort.name => SortMode.ascending, // A → Z
         ProfilesSort.lastUpdate => SortMode.descending, // newest first
+        ProfilesSort.manual => SortMode.ascending,
       },
     ));
   }
 
   void toggleMode() {
     final current = ref.read(Preferences.profilesSort);
+    // the manual order has no direction to flip
+    if (current.by == ProfilesSort.manual) return;
     ref.read(Preferences.profilesSort.notifier).update((
       by: current.by,
       mode: current.mode == SortMode.ascending ? SortMode.descending : SortMode.ascending,
@@ -94,6 +97,54 @@ class ProfilesNotifier extends _$ProfilesNotifier with AppLogger {
       loggy.warning('failed to toggle pin for [${profile.id}]', err);
       throw err;
     }).run();
+  }
+
+  /// Moves the profile at [oldIndex] to [newIndex] and keeps that order from then on: the list
+  /// switches to the user's own order and every profile's place in it is saved.
+  ///
+  /// Only the profiles the user can move are moved — the active one and the pinned ones always
+  /// stand first, so they keep their places at the top and the rest move around them. A failed
+  /// save is logged and the list goes back to the order it had.
+  Future<void> reorder(int oldIndex, int newIndex) async {
+    if (oldIndex == newIndex) return;
+    // read the profiles in the order the list shows them, so the indices line up
+    final sort = ref.read(Preferences.profilesSort);
+    final profiles = await _profilesRepo
+        .watchAll(sort: sort.by, sortMode: sort.mode)
+        .first
+        .then((event) => event.getOrElse((l) => throw l));
+    if (oldIndex < 0 || oldIndex >= profiles.length) return;
+
+    // the active and pinned profiles always stand first and cannot move; the indices from the
+    // list count them, the movable profiles' indices do not. newIndex is the dragged profile's
+    // final place in the list (onReorderItem has already adjusted it for the removal).
+    final movable = [...profiles.where((p) => !p.active && !p.pinned)];
+    final pinnedCount = profiles.length - movable.length;
+    final movableOldIndex = oldIndex - pinnedCount;
+    var movableNewIndex = newIndex - pinnedCount;
+    if (movableOldIndex < 0 || movableOldIndex >= movable.length) return;
+    if (movableNewIndex < 0) movableNewIndex = 0;
+    if (movableNewIndex > movable.length - 1) movableNewIndex = movable.length - 1;
+    if (movableOldIndex == movableNewIndex) return;
+
+    final reordered = [...movable];
+    reordered.insert(movableNewIndex, reordered.removeAt(movableOldIndex));
+    // the active and pinned profiles get a place too, the one they have now: once one is no
+    // longer active or pinned it then keeps a place of its own, not a stale or missing one
+    final ordered = [...profiles.where((p) => p.active || p.pinned), ...reordered];
+
+    loggy.debug('moving profile at [$oldIndex] to [$newIndex]');
+    // show the new order at once, so the dropped profile doesn't jump back until the save lands
+    state = AsyncData(ordered);
+    final saved = await _profilesRepo.reorder(ordered.map((p) => p.id).toList()).match((err) {
+      loggy.warning('failed to save the profile order', err);
+      return false;
+    }, (_) => true).run();
+    if (!saved) {
+      state = AsyncData(profiles);
+      return;
+    }
+    await ref.read(Preferences.profilesSort.notifier).update((by: ProfilesSort.manual, mode: SortMode.ascending));
   }
 
   /// The subscriptions that no longer work, to offer removing them.
