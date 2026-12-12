@@ -15,6 +15,9 @@ abstract interface class ProfileDataSource {
   Stream<List<ProfileEntry>> watchAll({required ProfilesSort sort, required SortMode sortMode});
   Future<void> insert(ProfileEntriesCompanion entry);
   Future<void> edit(String id, ProfileEntriesCompanion entry);
+
+  /// Saves the profiles' places in the user's own order, [byId] giving each one's place.
+  Future<void> setSortIndexes(Map<String, int> byId);
   Future<void> deleteById(String id, bool isActive);
 }
 
@@ -62,23 +65,33 @@ class ProfileDao extends DatabaseAccessor<Db> with _$ProfileDaoMixin, InfraLogge
 
   @override
   Stream<List<ProfileEntry>> watchAll({required ProfilesSort sort, required SortMode sortMode}) {
+    final manual = sort == ProfilesSort.manual;
     return (profileEntries.select()..orderBy([
           (tbl) => OrderingTerm(expression: tbl.active, mode: OrderingMode.desc),
           (tbl) => OrderingTerm(expression: tbl.pinned, mode: OrderingMode.desc),
-          (tbl) {
-            final trafficRatio = (tbl.download + tbl.upload) / tbl.total;
-            final isExpired = tbl.expire.isSmallerOrEqualValue(DateTime.now());
-            return OrderingTerm(
-              expression:
-                  (trafficRatio.isNull() | trafficRatio.isSmallerThanValue(1)) &
-                  (isExpired.isNull() | isExpired.equals(false)),
-              mode: OrderingMode.desc,
-            );
-          },
-          switch (sort) {
-            ProfilesSort.name => (tbl) => OrderingTerm(expression: tbl.name, mode: orderMap[sortMode]!),
-            ProfilesSort.lastUpdate => (tbl) => OrderingTerm(expression: tbl.lastUpdate, mode: orderMap[sortMode]!),
-          },
+          // The user's own order decides only where the profiles that have one
+          // stand; the rest keep the order the app gives them, after those.
+          // Nulls sort last either way, so no case is needed for that.
+          if (manual)
+            (tbl) => OrderingTerm(expression: tbl.sortIndex)
+          else ...[
+            (tbl) {
+              final trafficRatio = (tbl.download + tbl.upload) / tbl.total;
+              final isExpired = tbl.expire.isSmallerOrEqualValue(DateTime.now());
+              return OrderingTerm(
+                expression:
+                    (trafficRatio.isNull() | trafficRatio.isSmallerThanValue(1)) &
+                    (isExpired.isNull() | isExpired.equals(false)),
+                mode: OrderingMode.desc,
+              );
+            },
+            switch (sort) {
+              ProfilesSort.name => (tbl) => OrderingTerm(expression: tbl.name, mode: orderMap[sortMode]!),
+              ProfilesSort.lastUpdate => (tbl) => OrderingTerm(expression: tbl.lastUpdate, mode: orderMap[sortMode]!),
+              // handled above
+              ProfilesSort.manual => (tbl) => OrderingTerm(expression: tbl.sortIndex),
+            },
+          ],
         ]))
         .watch();
   }
@@ -109,6 +122,19 @@ class ProfileDao extends DatabaseAccessor<Db> with _$ProfileDaoMixin, InfraLogge
         await update(profileEntries).write(const ProfileEntriesCompanion(active: Value(false)));
       }
       await (update(profileEntries)..where((tbl) => tbl.id.equals(id))).write(entry);
+    });
+  }
+
+  @override
+  Future<void> setSortIndexes(Map<String, int> byId) async {
+    await batch((batch) {
+      for (final MapEntry(key: id, value: index) in byId.entries) {
+        batch.update(
+          profileEntries,
+          ProfileEntriesCompanion(sortIndex: Value(index)),
+          where: (tbl) => tbl.id.equals(id),
+        );
+      }
     });
   }
 

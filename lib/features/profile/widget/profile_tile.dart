@@ -25,13 +25,27 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfileTile extends HookConsumerWidget {
-  const ProfileTile({super.key, required this.profile, this.isMain = false, this.margin = EdgeInsets.zero});
+  const ProfileTile({
+    super.key,
+    required this.profile,
+    this.isMain = false,
+    this.margin = EdgeInsets.zero,
+    this.dragIndex,
+  });
 
   final ProfileEntity profile;
 
   /// home screen active profile card
   final bool isMain;
   final EdgeInsets margin;
+
+  /// Where this profile stands in the list, when the list can be reordered. The leading handle
+  /// then moves it; without this the tile has no handle.
+  final int? dragIndex;
+
+  /// Whether this profile can be moved: not the active one, and not a pinned one, which both
+  /// always stand first.
+  bool get _canDrag => dragIndex != null && !profile.active && !profile.pinned;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -99,7 +113,15 @@ class ProfileTile extends HookConsumerWidget {
                   width: 48,
                   child: Semantics(
                     sortKey: const OrdinalSortKey(1),
-                    child: ProfileActionButton(profile, !isMain, squareBottom: showLinks),
+                    child: _canDrag
+                        ? Tooltip(
+                          message: t.pages.profiles.reorder,
+                          child: ReorderableDragStartListener(
+                            index: dragIndex!,
+                            child: const Icon(Icons.drag_handle_rounded),
+                          ),
+                        )
+                        : ProfileActionButton(profile, !isMain, squareBottom: showLinks),
                   ),
                 ),
                 if (profile.active) VerticalDivider(width: 1, color: theme.colorScheme.outline) else const Gap(1),

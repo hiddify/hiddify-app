@@ -329,6 +329,7 @@
         "publicKey": "Config encryption public key",
         "publicKeyMsg": "Providers encrypt configs for Hiddify with this key (HiddifyCli config encrypt)."
       },
+      "reorder": "Drag to reorder",
       "share": {
         "title": "Share profile",
         "configFailed": "Couldn't build the configuration",
@@ -1462,7 +1463,8 @@
       "title": "Sort by",
       "sort": {
         "name": "Alphabetically",
-        "lastUpdate": "Recently updated"
+        "lastUpdate": "Recently updated",
+        "manual": "My order"
       },
       "direction": {
         "newestFirst": "Newest first",
