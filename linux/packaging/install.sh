@@ -10,16 +10,21 @@
 #                                   quarantine flag, so it opens without the "downloaded from the
 #                                   Internet" prompt
 #   Linux, per CPU (x64 or arm64), asks which one when the system has more than one:
-#     Debian/Ubuntu                 the .deb (apt installs its dependencies) or the AppImage
+#     Debian/Ubuntu                 the .deb or the AppImage
 #     Fedora/RHEL/openSUSE          the .rpm or the AppImage
-#     any other system              the AppImage in ~/.local/bin, with FUSE and the libraries it uses
+#     any other system              the AppImage in ~/.local/bin
+#   Before any Linux format, the package manager installs what the app takes from the system and a
+#   bare system (a server, a container, a Linux in the browser) lacks: GTK 3, the tray library, the
+#   GL libraries, fontconfig and a font, D-Bus, pkexec, CA certificates, and FUSE for the AppImage.
+#   Without FUSE (no /dev/fuse) the AppImage is unpacked into ~/.local/share/hiddify and started by
+#   ~/.local/bin/hiddify. Hiddify is started after installing when a desktop session is there.
 # Only the formats the release has are offered; a single one is installed without asking, and
 # without a terminal to ask on, the first (recommended) one is.
 #
 # Options (after the command: bash <(curl ...) --appimage):
 #   --macos                         macOS: Hiddify.app from the disk image
 #   --appimage | --deb | --rpm      Linux: install that format without asking
-#   --no-start                      do not start Hiddify after installing (macOS, AppImage)
+#   --no-start                      do not start Hiddify after installing
 #   -h | --help                     a short help
 #
 # CI fills this file in (.github/scripts/make_installer.sh): the release tag and the SHA-256 of
@@ -54,7 +59,7 @@ for arg in "$@"; do
       say "                             openSUSE: .rpm or AppImage); a single one is installed directly"
       say "  --macos                    macOS: Hiddify.app from the disk image"
       say "  --appimage | --deb | --rpm Linux: that format"
-      say "  --no-start                 do not start Hiddify after installing (macOS, AppImage)"
+      say "  --no-start                 do not start Hiddify after installing"
       exit 0 ;;
     *) die "unknown option $arg (see --help)" ;;
   esac
@@ -152,35 +157,91 @@ apt_pick() {
   return 0
 }
 
-appimage_deps() {
-  # The AppImage's runtime is static: FUSE only needs the fusermount tool. GTK 3 and the tray
-  # library are what the app links from the system.
-  local libs
+# Runs "<install command> <packages>": all at once, then one by one when that fails, so a name this
+# release of the system does not have does not stop the others.
+pkg_install() {
+  local cmd=$1 p failed=()
+  shift
+  [ $# -gt 0 ] || return 0
+  # shellcheck disable=SC2086 # the command is several words
+  root $cmd "$@" && return
+  for p; do
+    # shellcheck disable=SC2086
+    root $cmd "$p" >/dev/null 2>&1 || failed+=("$p")
+  done
+  [ ${#failed[@]} -eq 0 ] || say "    Could not install: ${failed[*]}; Hiddify may not start without them."
+}
+
+has_fuse() { [ -e /dev/fuse ] && { has fusermount3 || has fusermount; }; }
+
+# What the app takes from the system: GTK 3 (with pango, cairo, gdk-pixbuf, harfbuzz, epoxy and
+# wayland) and the tray library, which it links; the GL libraries, which libepoxy opens and
+# aborts the app without (with no GL driver the app draws in software); fontconfig and a font
+# for any text at all; dbus-run-session, for a session without a bus; pkexec, which asks for the
+# administrator password at the VPN start; CA certificates for HTTPS. The .deb and .rpm declare
+# most of them, not the GL libraries and the font, which nothing links. The AppImage also wants
+# FUSE, where the kernel has it.
+deps_present() {
+  local libs so
   libs=$(PATH=$PATH:/sbin:/usr/sbin ldconfig -p 2>/dev/null || true)
-  if { has fusermount3 || has fusermount; } && grep -q 'libgtk-3\.so\.0' <<<"$libs" \
-     && grep -q 'libayatana-appindicator3\.so\.1' <<<"$libs"; then
-    return
-  fi
-  step "Installing what the AppImage needs (FUSE, GTK 3, tray library)"
+  for so in libgtk-3.so.0 libayatana-appindicator3.so.1 libEGL.so.1 libGL.so.1 libGLESv2.so.2 libfontconfig.so.1; do
+    grep -q "$so" <<<"$libs" || return 1
+  done
+  [ -n "$(find /usr/share/fonts /usr/local/share/fonts -type f \( -name '*.ttf' -o -name '*.otf' -o -name '*.pcf*' \) -print -quit 2>/dev/null)" ] || return 1
+  has dbus-run-session && has pkexec && [ -d /etc/ssl/certs ] || return 1
+  [ "$mode" != --appimage ] || [ ! -e /dev/fuse ] || has_fuse
+}
+
+linux_deps() {
+  deps_present && return
+  local fuse=""
+  [ "$mode" != --appimage ] || [ ! -e /dev/fuse ] || fuse=1
+  step "Installing what Hiddify needs from the system (GTK 3, GL, fonts, D-Bus, pkexec${fuse:+, FUSE})"
   if has apt-get; then
     root apt-get update -qq || true
     local pkgs=() p
-    for p in "fuse3|fuse" "libgtk-3-0t64|libgtk-3-0" "libayatana-appindicator3-1"; do
+    for p in ${fuse:+"fuse3|fuse"} "libgtk-3-0t64|libgtk-3-0" libayatana-appindicator3-1 \
+      libegl1 libgl1 libgles2 libfontconfig1 fonts-dejavu-core "dbus-daemon|dbus" \
+      "pkexec|policykit-1" ca-certificates; do
       p=$(apt_pick "$p"); [ -z "$p" ] || pkgs+=("$p")
     done
-    [ ${#pkgs[@]} -eq 0 ] || root env DEBIAN_FRONTEND=noninteractive apt-get install -y "${pkgs[@]}"
-  elif has dnf; then root dnf install -y fuse3 gtk3 libayatana-appindicator-gtk3
-  elif has yum; then root yum install -y fuse gtk3 libayatana-appindicator-gtk3
-  elif has zypper; then root zypper --non-interactive install fuse3 gtk3 libayatana-appindicator3-1
-  elif has pacman; then root pacman -S --needed --noconfirm fuse3 gtk3 libayatana-appindicator
-  elif has apk; then root apk add fuse3 gtk+3.0 libayatana-appindicator
-  elif has xbps-install; then root xbps-install -Sy fuse3 gtk+3 libayatana-appindicator
-  elif has emerge; then root emerge --noreplace sys-fs/fuse:3 x11-libs/gtk+:3 dev-libs/libayatana-appindicator
-  else say "    Unknown package manager: install FUSE (fusermount), GTK 3 and libayatana-appindicator yourself."
-  fi || say "    Some of them could not be installed; Hiddify may not start without them."
-  if ! has fusermount3 && ! has fusermount; then
-    say "    No FUSE here: Hiddify.AppImage --appimage-extract-and-run starts it without FUSE."
+    pkg_install "env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends" "${pkgs[@]}"
+  elif has dnf || has yum; then
+    pkg_install "$(has dnf && echo dnf || echo yum) install -y" ${fuse:+fuse3} gtk3 \
+      libayatana-appindicator-gtk3 libglvnd-egl libglvnd-glx libglvnd-gles fontconfig \
+      dejavu-sans-fonts dbus-daemon dbus-tools polkit ca-certificates
+  elif has zypper; then
+    pkg_install "zypper --non-interactive install" ${fuse:+fuse3} libgtk-3-0 \
+      libayatana-appindicator3-1 libglvnd fontconfig dejavu-fonts dbus-1 polkit ca-certificates
+  elif has pacman; then
+    pkg_install "pacman -S --needed --noconfirm" ${fuse:+fuse3} gtk3 libayatana-appindicator \
+      libglvnd fontconfig ttf-dejavu dbus polkit ca-certificates
+  elif has apk; then
+    pkg_install "apk add" ${fuse:+fuse3} gtk+3.0 libayatana-appindicator mesa-egl mesa-gl \
+      mesa-gles fontconfig font-dejavu dbus polkit ca-certificates
+  elif has xbps-install; then
+    pkg_install "xbps-install -Sy" ${fuse:+fuse3} gtk+3 libayatana-appindicator libglvnd \
+      fontconfig dejavu-fonts-ttf dbus polkit ca-certificates
+  elif has emerge; then
+    pkg_install "emerge --noreplace" ${fuse:+sys-fs/fuse:3} x11-libs/gtk+:3 \
+      dev-libs/libayatana-appindicator media-libs/libglvnd media-libs/fontconfig \
+      media-fonts/dejavu sys-apps/dbus sys-auth/polkit app-misc/ca-certificates
+  else
+    say "    Unknown package manager: install GTK 3, libayatana-appindicator, the EGL/GL/GLES"
+    say "    libraries (libglvnd), fontconfig, a font, D-Bus, polkit${fuse:+ and FUSE} yourself."
   fi
+}
+
+# Starts Hiddify when the user ran the installer from a desktop session (not as root: sudo drops
+# the session's environment). A system without a session bus (a bare window manager, a Linux in
+# the browser) gets one of its own for the app.
+start_app() {
+  [ "$start" = 1 ] && [ "$(id -u)" != 0 ] && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || return 0
+  step "Starting Hiddify"
+  if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ ! -S "${XDG_RUNTIME_DIR:-/nonexistent}/bus" ] && has dbus-run-session; then
+    set -- dbus-run-session -- "$@"
+  fi
+  nohup "$@" >/dev/null 2>&1 </dev/null &
 }
 
 # The user the app is for: the one who ran sudo, or the one at the screen when root runs it.
@@ -193,6 +254,41 @@ target_user() {
 # Runs a command as that user (the app must not run as root).
 as_user() { if [ "$(id -un)" = "$user" ]; then "$@"; else sudo -u "$user" "$@"; fi; }
 
+# Before sudo asks for the password, a box says why it is needed and what runs as root, and the
+# user agrees on the terminal (also when the script comes on stdin). Asked once per run.
+admin_ok=
+need_admin() {
+  [ "$(id -u)" = 0 ] && return 0
+  [ -n "$admin_ok" ] && return 0
+  has sudo || die "this needs an administrator: run it from an administrator's account"
+  local why=$1; shift
+  local lines=("Administrator password needed" "" "Why:" "  $why" "" "What runs as administrator:")
+  local l w=0 b='' r='' d='' y=''
+  for l in "$@"; do lines+=("  - $l"); done
+  lines+=("" "macOS asks for the password itself; it never reaches Hiddify.")
+  for l in "${lines[@]}"; do [ ${#l} -gt "$w" ] && w=${#l}; done
+  [ -t 1 ] && { b=$'\033[1m' r=$'\033[0m' d=$'\033[33m' y=$'\033[1;33m'; }
+  local bar; bar=$(printf '%*s' $((w + 2)) '' | sed 's/ /─/g')
+  printf '\n%s╭%s╮%s\n' "$d" "$bar" "$r"
+  for l in "${lines[@]}"; do
+    if [ "$l" = "${lines[0]}" ]; then
+      printf '%s│%s %s%-*s%s %s│%s\n' "$d" "$r" "$y" "$w" "$l" "$r" "$d" "$r"
+    else
+      printf '%s│%s %-*s %s│%s\n' "$d" "$r" "$w" "$l" "$d" "$r"
+    fi
+  done
+  printf '%s╰%s╯%s\n' "$d" "$bar" "$r"
+  if { exec 3</dev/tty; } 2>/dev/null; then
+    local answer
+    printf '%sContinue and type the password? [Y/n]%s ' "$b" "$r"
+    read -r answer <&3 || answer=n
+    exec 3<&-
+    case "$answer" in ''|[Yy]*) ;; *) die "cancelled; nothing was changed" ;; esac
+  fi
+  sudo -v || die "sudo did not get the password, so nothing was changed. Run it again and type the password of this Mac's administrator account."
+  admin_ok=1
+}
+
 install_macos() {
   local app dest=/Applications/Hiddify.app i
   step "Opening the disk image"
@@ -204,27 +300,53 @@ install_macos() {
   codesign --verify --deep --strict "$app" 2>/dev/null \
     || say "    Note: the app's code signature does not verify; macOS may ask before opening it."
 
+  # /Applications belongs to the admin group: an administrator replaces an app of their own
+  # there without sudo, and the app is theirs after the first install, so later installs need no
+  # password. Otherwise (another user's or root's app, a standard user) sudo asks once, here.
+  priv=root
+  if [ "$(id -u)" != 0 ] && [ -w /Applications ] \
+     && { [ ! -e "$dest" ] || [ -z "$(find "$dest" ! -user "$(id -un)" -print -quit 2>/dev/null)" ]; }; then
+    priv=
+  elif [ ! -w /Applications ]; then
+    need_admin "This account can not write to /Applications." \
+      "copy Hiddify.app into /Applications" "give the app to $user, so its own updates need no password"
+  elif [ "$(id -u)" != 0 ]; then
+    local owner
+    owner=$(stat -f %Su "$(find "$dest" ! -user "$(id -un)" -print -quit 2>/dev/null)" 2>/dev/null) || owner="another user"
+    need_admin "The installed Hiddify.app belongs to $owner, not to $(id -un)." \
+      "replace $dest with Hiddify $TAG" "give the app to $user, so later updates need no password"
+  fi
+
   # The app and its core (also named Hiddify) are replaced while they are not running: asked to
   # quit first, so the core turns off the system proxy and the VPN on its way out.
   if pgrep -x Hiddify >/dev/null 2>&1; then
     step "Quitting the running Hiddify"
     as_user osascript -e 'quit app "Hiddify"' >/dev/null 2>&1 || true
     for i in 1 2 3 4 5 6 7 8 9 10; do pgrep -x Hiddify >/dev/null 2>&1 || break; sleep 1; done
-    pgrep -x Hiddify >/dev/null 2>&1 && root pkill -x Hiddify || true
+    # one left running is stopped: the user's own without sudo, root's (the VPN service) with it
+    if pgrep -x Hiddify >/dev/null 2>&1; then
+      pkill -x -U "$(id -u)" Hiddify 2>/dev/null || true
+      sleep 1
+      if pgrep -x Hiddify >/dev/null 2>&1; then
+        need_admin "Hiddify's VPN service runs as root and did not quit; it is stopped before the update." \
+          "stop the running Hiddify processes"
+        root pkill -x Hiddify || true
+      fi
+    fi
   fi
 
   step "Installing $dest"
-  root rm -rf "$dest.new"
+  $priv rm -rf "$dest.new"
   # ditto keeps the code signature, extended attributes and symlinks of the bundle
-  root ditto "$app" "$dest.new"
-  root rm -rf "$dest"
-  root mv "$dest.new" "$dest"
+  $priv ditto "$app" "$dest.new"
+  $priv rm -rf "$dest"
+  $priv mv "$dest.new" "$dest"
   hdiutil detach -quiet "$mnt" || true
   # A download from a browser is quarantined, and Gatekeeper asks before its first start;
   # this one was checked against the release's SHA-256 above.
-  root xattr -dr com.apple.quarantine "$dest" 2>/dev/null || true
+  $priv xattr -dr com.apple.quarantine "$dest" 2>/dev/null || true
   # owned like an app dragged in from the disk image, so the in-app update can replace it
-  root chown -R "$user:staff" "$dest"
+  [ -z "$priv" ] || root chown -R "$user:staff" "$dest"
   # Launch Services learns the hiddify:// and other links the app opens
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
     -f "$dest" >/dev/null 2>&1 || true
@@ -239,35 +361,56 @@ user=$(target_user)
 case "$mode" in
   --macos) install_macos ;;
   --deb)
+    linux_deps
     step "Installing the Debian package"
     root env DEBIAN_FRONTEND=noninteractive apt-get install -y "$work/$file"
     say "Done. Start Hiddify from the app menu."
+    start_app hiddify
     ;;
   --rpm)
+    linux_deps
     step "Installing the RPM package"
     if has dnf; then root dnf install -y "$work/$file"
     elif has zypper; then root zypper --non-interactive install --allow-unsigned-rpm "$work/$file"
     elif has yum; then root yum install -y "$work/$file"
     else die "needs dnf, zypper or yum to install the .rpm (or use --appimage)"; fi
     say "Done. Start Hiddify from the app menu."
+    start_app hiddify
     ;;
   --appimage)
-    appimage_deps
+    linux_deps
     # As root through sudo, the AppImage is the user's, not root's.
     home=$HOME
     [ "$user" = "$(id -un)" ] || home=$(getent passwd "$user" | cut -d: -f6)
     bin=${XDG_BIN_HOME:-$home/.local/bin}
-    step "Installing $bin/Hiddify.AppImage"
     mkdir -p "$bin"
-    # a new file renamed over the old one: a running Hiddify keeps its own copy
-    cp "$work/$file" "$bin/.Hiddify.AppImage.new"
-    chmod 755 "$bin/.Hiddify.AppImage.new"
-    mv -f "$bin/.Hiddify.AppImage.new" "$bin/Hiddify.AppImage"
-    [ "$user" = "$(id -un)" ] || chown "$user:" "$bin" "$bin/Hiddify.AppImage"
-    say "Done. Start Hiddify with $bin/Hiddify.AppImage; its first start adds it to the app menu."
-    if [ "$start" = 1 ] && [ "$(id -u)" != 0 ] && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
-      step "Starting Hiddify"
-      nohup "$bin/Hiddify.AppImage" >/dev/null 2>&1 &
+    if has_fuse; then
+      step "Installing $bin/Hiddify.AppImage"
+      # a new file renamed over the old one: a running Hiddify keeps its own copy
+      cp "$work/$file" "$bin/.Hiddify.AppImage.new"
+      chmod 755 "$bin/.Hiddify.AppImage.new"
+      mv -f "$bin/.Hiddify.AppImage.new" "$bin/Hiddify.AppImage"
+      [ "$user" = "$(id -un)" ] || chown "$user:" "$bin" "$bin/Hiddify.AppImage"
+      say "Done. Start Hiddify with $bin/Hiddify.AppImage; its first start adds it to the app menu."
+      run=$bin/Hiddify.AppImage
+    else
+      # No FUSE to mount the AppImage (a container, a kernel without it): its files unpacked once,
+      # and a launcher that runs them. Hiddify runs from them like from an installed package.
+      dir=${XDG_DATA_HOME:-$home/.local/share}/hiddify
+      step "No FUSE here: unpacking the AppImage into $dir"
+      chmod 755 "$work/$file"
+      (cd "$work" && "./$file" --appimage-extract >/dev/null) || die "could not unpack $file"
+      mkdir -p "$(dirname "$dir")"
+      rm -rf "$dir.old"
+      [ ! -e "$dir" ] || mv "$dir" "$dir.old"
+      mv "$work/squashfs-root" "$dir"
+      rm -rf "$dir.old"
+      printf '#!/bin/sh\nexec "%s/AppRun" "$@"\n' "$dir" >"$bin/hiddify"
+      chmod 755 "$bin/hiddify"
+      [ "$user" = "$(id -un)" ] || chown -R "$user:" "$bin" "$bin/hiddify" "$dir"
+      say "Done. Start Hiddify with $bin/hiddify."
+      run=$bin/hiddify
     fi
+    start_app "$run"
     ;;
 esac

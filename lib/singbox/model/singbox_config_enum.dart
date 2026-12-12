@@ -30,10 +30,52 @@ enum ServiceMode {
   /// the user can switch to the system proxy from that prompt instead.
   static ServiceMode get defaultMode => tun;
 
+  /// Linux sets the system proxy through GNOME's gsettings or KDE's kwriteconfig (hiddify-sing-box
+  /// common/settings/proxy_linux.go). A desktop with neither, such as unkernel's Debian or a bare
+  /// window manager, has no system proxy to set: the mode failed every connect with "initialize
+  /// system proxy: unsupported desktop environment", so it is not offered there.
+  static final bool _linuxCanSetSystemProxy = () {
+    final path = (Platform.environment['PATH'] ?? '').split(':').where((dir) => dir.isNotEmpty);
+    return const [
+      'gsettings',
+      'kwriteconfig6',
+      'kwriteconfig5',
+    ].any((program) => path.any((dir) => File('$dir/$program').existsSync()));
+  }();
+
+  /// Router mode is the TUN with auto_redirect, whose nftables chains need the kernel's nf_tables
+  /// (hiddify-core v2/config/router_mode.go). A kernel without it, such as unkernel's, failed every
+  /// connect with "missing nftables support: create inet nat chain", so the mode is not offered
+  /// there. The kernel has it when the module is loaded or built in (/sys/module), or can load it:
+  /// modules.dep and modules.builtin list it, and OpenWrt keeps its modules flat in the release's
+  /// directory. Reading these needs no root.
+  static final bool _linuxHasNftables = () {
+    const module = 'nf_tables';
+    if (Directory('/sys/module/$module').existsSync()) return true;
+    final String release;
+    try {
+      release = File('/proc/sys/kernel/osrelease').readAsStringSync().trim();
+    } on FileSystemException {
+      return false;
+    }
+    final dir = '/lib/modules/$release';
+    if (File('$dir/$module.ko').existsSync()) return true;
+    for (final list in const ['modules.dep', 'modules.builtin']) {
+      try {
+        if (File('$dir/$list').readAsStringSync().contains('/$module.ko')) return true;
+      } on FileSystemException {
+        // not there: the next list, or the kernel has no such module
+      }
+    }
+    return false;
+  }();
+
   /// supported service mode based on platform, use this instead of [values] in UI
   static List<ServiceMode> get choices {
     if (Platform.isLinux) {
-      return values;
+      return values
+          .where((mode) => (mode != systemProxy || _linuxCanSetSystemProxy) && (mode != router || _linuxHasNftables))
+          .toList();
     } else if (Platform.isWindows) {
       return [proxy, systemProxy, tun];
     } else if (_macAppStore) {
