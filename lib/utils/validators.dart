@@ -128,3 +128,48 @@ bool isGithubProxy(String input) {
       !uri.hasQuery &&
       !uri.hasFragment;
 }
+
+// What RE2, which the core matches a proxy filter with, does not have: lookaround.
+final _notRe2 = RegExp(r'\(\?<?[=!]');
+
+// RE2's inline flags, which Dart's RegExp does not read: "(?i)", "(?i-s:".
+final _re2FlagGroup = RegExp(r'\(\?[imsU]*(?:-[imsU]*)?:');
+final _re2Flags = RegExp(r'\(\?[imsU]+(?:-[imsU]*)?\)');
+
+// The letters and digits RE2 takes after a backslash; any other one, or a character past ASCII,
+// is an error there, where Dart reads it as the character itself.
+const _re2EscapeLetters = 'afnrtvxdDsSwWbBAzpPQE01234567';
+final _alnum = RegExp(r'[A-Za-z0-9]');
+
+/// Whether RE2 takes the escapes of [input]: no backreference (a lone \1 to \7, \8, \9), no
+/// escaped letter it does not know (\y, \e, \Z), no escaped character past ASCII.
+bool _re2Escapes(String input) {
+  for (var i = 0; i < input.length; i++) {
+    if (input[i] != r'\') continue;
+    if (++i >= input.length) return false;
+    final c = input.codeUnitAt(i);
+    if (c >= 0x80) return false;
+    final ch = input[i];
+    if (_alnum.hasMatch(ch) && !_re2EscapeLetters.contains(ch)) return false;
+    // \1 to \7 is octal only with another octal digit after it; alone it is a backreference
+    if ('1234567'.contains(ch) && (i + 1 >= input.length || !'01234567'.contains(input[i + 1]))) return false;
+  }
+  return true;
+}
+
+/// A rule's proxy filter (hiddify-core route_rule.proto proxy_filter): empty, or a regular
+/// expression the core can use. The core matches it without case on the names of the proxies.
+bool isProxyFilter(String input) {
+  if (input.trim().isEmpty) return true;
+  if (_notRe2.hasMatch(input) || !_re2Escapes(input)) return false;
+  final dart = input
+      .replaceAll(_re2FlagGroup, '(?:')
+      .replaceAll(_re2Flags, '')
+      .replaceAll('(?P<', '(?<');
+  try {
+    RegExp(dart);
+    return true;
+  } on FormatException {
+    return false;
+  }
+}

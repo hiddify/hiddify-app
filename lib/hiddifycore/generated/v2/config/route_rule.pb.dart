@@ -84,6 +84,7 @@ class Rule extends $pb.GeneratedMessage {
     $core.Iterable<$core.String>? domainSuffixes,
     $core.Iterable<$core.String>? domainKeywords,
     $core.Iterable<$core.String>? domainRegexes,
+    $core.String? proxyFilter,
   }) {
     final result = create();
     if (listOrder != null) result.listOrder = listOrder;
@@ -104,6 +105,7 @@ class Rule extends $pb.GeneratedMessage {
     if (domainSuffixes != null) result.domainSuffixes.addAll(domainSuffixes);
     if (domainKeywords != null) result.domainKeywords.addAll(domainKeywords);
     if (domainRegexes != null) result.domainRegexes.addAll(domainRegexes);
+    if (proxyFilter != null) result.proxyFilter = proxyFilter;
     return result;
   }
 
@@ -135,6 +137,7 @@ class Rule extends $pb.GeneratedMessage {
     ..pPS(16, _omitFieldNames ? '' : 'domain_suffix', protoName: 'domain_suffixes')
     ..pPS(17, _omitFieldNames ? '' : 'domain_keyword', protoName: 'domain_keywords')
     ..pPS(18, _omitFieldNames ? '' : 'domain_regex', protoName: 'domain_regexes')
+    ..aOS(19, _omitFieldNames ? '' : 'proxy_filter')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -237,6 +240,23 @@ class Rule extends $pb.GeneratedMessage {
 
   @$pb.TagNumber(18)
   $pb.PbList<$core.String> get domainRegexes => $_getList(17);
+
+  /// With the proxy outbound: a regular expression (RE2, case-insensitive) on the names of the
+  /// profile's proxies, e.g. "🇩🇪|germany". The rule's traffic goes to a group of the proxies whose
+  /// name matches it: a selector beside the main one, shown with the filter as its name (its tag
+  /// ends in "§rule-N§"), with its own auto and balance groups, where the user picks as in the main
+  /// one. Rules with the same filter share it. Empty, matching no proxy, not a valid expression, or
+  /// the extra security chain: the main proxy. A filter that matches most proxies (".") makes keep
+  /// top keep the group's fastest too, so it keeps more. The rule's domains are resolved by the
+  /// remote DNS, through the main proxy, as for any proxy rule.
+  @$pb.TagNumber(19)
+  $core.String get proxyFilter => $_getSZ(18);
+  @$pb.TagNumber(19)
+  set proxyFilter($core.String value) => $_setString(18, value);
+  @$pb.TagNumber(19)
+  $core.bool hasProxyFilter() => $_has(18);
+  @$pb.TagNumber(19)
+  void clearProxyFilter() => $_clearField(19);
 }
 
 const $core.bool _omitFieldNames = $core.bool.fromEnvironment('protobuf.omit_field_names');

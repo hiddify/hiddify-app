@@ -568,7 +568,8 @@ class HiddifyCoreService with InfraLogger {
   //   // res?.cancel();
   // }
 
-  Stream<OutboundGroup?> watchGroup() async* {
+  /// Every group the core lists, the main one ("select") first.
+  Stream<OutboundGroupList> watchGroups() async* {
     loggy.debug("watching group");
     // interrupt managed by core
 
@@ -577,10 +578,7 @@ class HiddifyCoreService with InfraLogger {
       return;
     }
     try {
-      yield* core.bgClient
-          .outboundsInfo(Empty())
-          .cancelOnUnsubscribe
-          .map((event) => event.items.isEmpty ? null : event.items.first);
+      yield* core.bgClient.outboundsInfo(Empty()).cancelOnUnsubscribe;
     } catch (e) {
       loggy.error("error watching group: $e");
       rethrow;

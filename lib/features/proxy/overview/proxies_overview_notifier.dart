@@ -128,6 +128,10 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
       _lastSortBy = sortBy;
       _pinned = null;
       _resubscribeDelay = _minResubscribeDelay;
+      // a new connection starts on the main group; the groups of the last one are gone
+      _shownTag = null;
+      _last = null;
+      groups = const [];
     }
     if (!serviceRunning) {
       // Empty data (not Stream.error / not loading): the page shows "Connect to see proxies".
@@ -144,7 +148,7 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
           (event) => event.fold((err) {
             loggy.warning("error receiving proxies", err);
             return null;
-          }, (group) => group),
+          }, (groups) => _shown(groups)),
         )
         .startWith(null)
         .doOnData((_) => _resubscribeDelay = _minResubscribeDelay)
@@ -165,6 +169,38 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
   static const _minResubscribeDelay = Duration(seconds: 2);
   static const _maxResubscribeDelay = Duration(seconds: 30);
   Duration _resubscribeDelay = _minResubscribeDelay;
+
+  /// The last list the core sent, and the group the page shows of it: the main one (null), or
+  /// the group of a routing rule's proxy filter the user switched to.
+  OutboundGroupList? _last;
+  String? _shownTag;
+
+  /// The groups the page switches between: the main one, then the groups of the routing rules'
+  /// proxy filters (hiddify-core proxy_filter), each one selectable like the main one.
+  List<OutboundGroup> groups = const [];
+
+  /// The main group of the last list, with every proxy of the profile, whichever group the page
+  /// shows: what keep top reads to know what the core runs. Null while there is no list.
+  OutboundGroup? get mainGroup => state.value == null ? null : groups.firstOrNull ?? state.value;
+
+  /// The group of [list] the page shows, and the ones it can switch to ([groups]).
+  OutboundGroup? _shown(OutboundGroupList list) {
+    _last = list;
+    final main = list.items.firstOrNull;
+    groups = [if (main != null) main, ...list.items.skip(1).where((g) => g.selectable && isRuleGroupTag(g.tag))];
+    final shown = groups.where((g) => g.tag == _shownTag).firstOrNull;
+    if (shown == null) _shownTag = null; // the rule, or its group, is gone: back to the main one
+    return shown ?? main;
+  }
+
+  /// Shows the group [tag] of [groups] in place of the one shown.
+  Future<void> showGroup(String tag) async {
+    final last = _last;
+    if (last == null || tag == state.value?.tag) return;
+    _shownTag = tag;
+    _pinned = null;
+    state = AsyncValue.data(await _sortOutbounds(_shown(last), ref.read(proxiesSortNotifierProvider)));
+  }
 
   // Future<List<OutboundGroup>> _sortOutbounds(
   //   List<OutboundGroup> proxies,

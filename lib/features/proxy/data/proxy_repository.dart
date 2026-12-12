@@ -6,7 +6,9 @@ import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 
 abstract interface class ProxyRepository {
-  Stream<Either<ProxyFailure, OutboundGroup?>> watchProxies();
+  /// Every group of the core: the main one first, then the others, such as the groups of the
+  /// routing rules' proxy filters.
+  Stream<Either<ProxyFailure, OutboundGroupList>> watchProxies();
   Stream<Either<ProxyFailure, OutboundGroupList>> watchActiveProxies();
   TaskEither<ProxyFailure, Unit> selectProxy(String groupTag, String outboundTag);
   TaskEither<ProxyFailure, Unit> urlTest(String groupTag);
@@ -35,8 +37,8 @@ class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRep
   final HiddifyCoreService singbox;
 
   @override
-  Stream<Either<ProxyFailure, OutboundGroup?>> watchProxies() {
-    return singbox.watchGroup().handleExceptions((error, stackTrace) {
+  Stream<Either<ProxyFailure, OutboundGroupList>> watchProxies() {
+    return singbox.watchGroups().handleExceptions((error, stackTrace) {
       loggy.error("error watching proxies", error, stackTrace);
       return ProxyUnexpectedFailure(error, stackTrace);
     });

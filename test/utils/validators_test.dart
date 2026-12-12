@@ -69,4 +69,30 @@ void main() {
       }
     });
   });
+
+  group('isProxyFilter', () {
+    test('accepts empty and the expressions the core reads', () {
+      for (final value in [
+        '',
+        '  ',
+        '🇩🇪',
+        '🇩🇪|germany',
+        r'^🇩🇪 germany \[\d\]$',
+        'de|nl',
+        '(?i)DE',
+        '(?i:de)|nl',
+        '(?P<c>de)',
+        r'a\\1',
+        r'\x41',
+      ]) {
+        expect(isProxyFilter(value), isTrue, reason: value);
+      }
+    });
+
+    test('rejects what is not an RE2 expression', () {
+      for (final value in ['(🇩🇪', '[de', r'(?=de)', r'(?<!x)de', r'(de)\1', r'\y', r'de\Z', r'(de)\8', '\\🇩🇪']) {
+        expect(isProxyFilter(value), isFalse, reason: value);
+      }
+    });
+  });
 }

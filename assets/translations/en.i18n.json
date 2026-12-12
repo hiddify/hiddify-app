@@ -150,6 +150,8 @@
       "testFailed": "Couldn’t test the proxies. Try again.",
       "notResponding": "Not responding",
       "noneResponding": "No proxy is responding",
+      "mainGroup": "Main",
+      "ruleGroupNote": "A routing rule sends its sites through this group: the proxies whose name matches “${filter}”. Pick one of them, or let “Fastest” choose.",
       "deepSearch": {
         "title": "Keep searching?",
         "message": "${name} looked for a way through (a WARP endpoint or a Psiphon route) for a minute and found none. A deep search keeps looking with no time limit. It may take hours and use a lot of battery and CPU.",
@@ -848,6 +850,8 @@
             "validDomainSuffixEx": ".com or .ir",
             "validDomainSuffix": "Valid “Domain suffix” like\n@:pages.settings.routing.routeRule.rule.validDomainSuffixEx",
             "builtinReadOnly": "A built-in rule cannot be changed. Duplicate it and edit the copy.",
+            "proxyFilterHint": "All proxies. Or only those whose name matches, e.g. 🇩🇪|germany: they get a group of their own on the proxies page",
+            "validProxyFilter": "A valid regular expression, like 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Name",
               "outbound": "Outbound if match",
@@ -864,7 +868,8 @@
               "domain": "Domain",
               "domain_suffixe": "Domain suffix",
               "domain_keyword": "Domain keyword",
-              "domain_regex": "Domain regex"
+              "domain_regex": "Domain regex",
+              "proxy_filter": "Proxy filter"
             },
             "outbound(map)": {
               "proxy": "Proxy",

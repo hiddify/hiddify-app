@@ -43,6 +43,11 @@ String _sanitizedTag(String tag) => tag.replaceFirst(RegExp(r"\§[^]*"), "").tri
 const lowestGroupTag = 'lowest';
 const balanceGroupTag = 'balance';
 
+/// Whether [tag] is the group the core made for a routing rule's proxy filter, or one of its auto
+/// groups: the core marks them after their name, "<filter> §rule-1§" (hiddify-core route_rules.go).
+/// Its shown name is the filter, and its auto groups show as lowest and balance.
+bool isRuleGroupTag(String tag) => tag.contains('§rule-');
+
 /// The name the app shows for a group: the core's own groups are tags in the config, shown by
 /// their name in the app's language: lowest as the fastest goal of auto select, balance, which
 /// follows the goal chosen there, as auto. A profile's own group keeps its name.
@@ -294,3 +299,6 @@ extension OutboundInfoFlag on OutboundInfo {
     };
   }
 }
+
+/// The name a group's tag shows, without the core's marks after it ("§rule-1§", "§hide§").
+String groupTagName(String tag) => _sanitizedTag(tag);

@@ -10,6 +10,7 @@ import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/proxy/widget/proxy_tile.dart';
+import 'package:hiddify/gen/fonts.gen.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -143,7 +144,9 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
             ),
           const Gap(12),
           FloatingActionButton(
-            onPressed: () async => await ref.read(proxiesOverviewNotifierProvider.notifier).urlTest("select"),
+            // the group shown: the main one, or a routing rule's
+            onPressed: () async =>
+                await ref.read(proxiesOverviewNotifierProvider.notifier).urlTest(proxies.value?.tag ?? "select"),
             tooltip: t.pages.proxies.testDelay,
             child: const Icon(Icons.bolt_rounded),
           ),
@@ -159,7 +162,11 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
                   // the proxies in use, then, folded, the ones keep top left at rest
                   final inUse = group.items.where((e) => !e.resting).toList();
                   final resting = group.items.where((e) => e.resting).toList();
-                  final listed = inUse.where((e) => e.tag != lowestGroupTag && e.tag != balanceGroupTag).length;
+                  // a routing rule's group has its own auto groups, "lowest §rule-1§": by their shown name
+                  final listed = inUse
+                      .where((e) => !(e.isGroup && (e.tagDisplay == lowestGroupTag || e.tagDisplay == balanceGroupTag)))
+                      .length;
+                  final groups = ref.read(proxiesOverviewNotifierProvider.notifier).groups;
                   Widget grid(List<OutboundInfo> items) => SliverGrid.builder(
                     itemCount: items.length,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -189,6 +196,15 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
                   );
                   return CustomScrollView(
                     slivers: [
+                      // the main group and, beside it, the group of each routing rule's proxy filter
+                      if (groups.length > 1)
+                        SliverToBoxAdapter(
+                          child: _GroupSwitcher(
+                            groups: groups,
+                            shown: group.tag,
+                            onShow: ref.read(proxiesOverviewNotifierProvider.notifier).showGroup,
+                          ),
+                        ),
                       // under the proxies that run; over the ones still being tested, none of which
                       // is kept yet
                       if (group.keepTopPicking) ...[
@@ -248,3 +264,55 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
 
 /// The items of the proxies page menu.
 enum _ProxiesMenuItem { signalStyle, clearUsedMarks }
+
+/// The groups the proxies page shows, one at a time: the main one, and the group of each routing
+/// rule's proxy filter, with a word on what such a group is while it is shown.
+class _GroupSwitcher extends ConsumerWidget {
+  const _GroupSwitcher({required this.groups, required this.shown, required this.onShow});
+
+  final List<OutboundGroup> groups;
+  final String shown;
+  final Future<void> Function(String tag) onShow;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final group in groups)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ChoiceChip(
+                      avatar: isRuleGroupTag(group.tag) ? const Icon(Icons.alt_route_rounded, size: 18) : null,
+                      label: Text(
+                        isRuleGroupTag(group.tag) ? groupTagName(group.tag) : t.pages.proxies.mainGroup,
+                        style: TextStyle(fontFamily: PlatformUtils.isWindows ? FontFamily.emoji : null),
+                      ),
+                      selected: group.tag == shown,
+                      onSelected: (_) => onShow(group.tag),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (isRuleGroupTag(shown))
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                t.pages.proxies.ruleGroupNote(filter: groupTagName(shown)),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

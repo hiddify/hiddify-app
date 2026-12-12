@@ -30,7 +30,8 @@ enum RuleEnum {
   domain,
   domainSuffix,
   domainKeyword,
-  domainRegex;
+  domainRegex,
+  proxyFilter;
 
   int getIndex() => index + 1;
 
@@ -53,6 +54,7 @@ enum RuleEnum {
     domainSuffix => t.pages.settings.routing.routeRule.rule.tileTitle['domain_suffixe']!,
     domainKeyword => t.pages.settings.routing.routeRule.rule.tileTitle['domain_keyword']!,
     domainRegex => t.pages.settings.routing.routeRule.rule.tileTitle['domain_regex']!,
+    proxyFilter => t.pages.settings.routing.routeRule.rule.tileTitle['proxy_filter']!,
   };
 
   FormFieldValidator<String>? validator(Translations t) => switch (this) {
@@ -66,6 +68,7 @@ enum RuleEnum {
     domain => (value) => isDomain('$value') ? null : t.pages.settings.routing.routeRule.rule.validDomain,
     domainSuffix =>
       (value) => isDomainSuffix('$value') ? null : t.pages.settings.routing.routeRule.rule.validDomainSuffix,
+    proxyFilter => (value) => isProxyFilter('$value') ? null : t.pages.settings.routing.routeRule.rule.validProxyFilter,
     _ => null,
   };
 }

@@ -25,6 +25,15 @@ message Rule {
   repeated string domain_suffixes = 16 [json_name = "domain_suffix"];
   repeated string domain_keywords = 17 [json_name = "domain_keyword"];
   repeated string domain_regexes = 18 [json_name = "domain_regex"];
+  // With the proxy outbound: a regular expression (RE2, case-insensitive) on the names of the
+  // profile's proxies, e.g. "🇩🇪|germany". The rule's traffic goes to a group of the proxies whose
+  // name matches it: a selector beside the main one, shown with the filter as its name (its tag
+  // ends in "§rule-N§"), with its own auto and balance groups, where the user picks as in the main
+  // one. Rules with the same filter share it. Empty, matching no proxy, not a valid expression, or
+  // the extra security chain: the main proxy. A filter that matches most proxies (".") makes keep
+  // top keep the group's fastest too, so it keeps more. The rule's domains are resolved by the
+  // remote DNS, through the main proxy, as for any proxy rule.
+  string proxy_filter = 19 [json_name = "proxy_filter"];
 }
 
 enum Outbound {

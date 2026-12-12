@@ -113,6 +113,23 @@ class RulePage extends HookConsumerWidget {
                       t: t.pages.settings.routing.routeRule.rule.outbound,
                     ),
                   ),
+                  // through the proxy: only the proxies whose name matches, in a group of their own
+                  // (hiddify-core proxy_filter), shown next to the main group on the proxies page
+                  if (ref.watch(ruleNotifierProvider(ruleListOrder).select((value) => value.outbound)) ==
+                      Outbound.proxy)
+                    _Guarded(
+                      locked: readOnly,
+                      onLockedTap: lock,
+                      child: SettingText(
+                        title: RuleEnum.proxyFilter.present(t),
+                        value: ref.watch(ruleNotifierProvider(ruleListOrder).select((value) => value.proxyFilter)),
+                        hint: t.pages.settings.routing.routeRule.rule.proxyFilterHint,
+                        validator: RuleEnum.proxyFilter.validator(t),
+                        setValue: (value) => ref
+                            .read(ruleNotifierProvider(ruleListOrder).notifier)
+                            .update<String>(RuleEnum.proxyFilter, value.trim()),
+                      ),
+                    ),
                   const SettingDivider(),
                   SettingGenericList<String>(
                     title: RuleEnum.ruleSet.present(t),

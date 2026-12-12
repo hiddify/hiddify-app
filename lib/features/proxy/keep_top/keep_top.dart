@@ -259,7 +259,9 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
   Future<List<(String, int)>> countries(ProfileEntity profile) async {
     final proxies = await readProfileProxies(ref.read(profilePathResolverProvider).file(profile.id));
     final live = {
-      for (final e in ref.read(proxiesOverviewNotifierProvider).value?.items ?? const <OutboundInfo>[]) e.tag: e,
+      // the main group: a routing rule's group, if the proxies page shows one, has only some proxies
+      for (final e in ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup?.items ?? const <OutboundInfo>[])
+        e.tag: e,
     };
     final counts = <String, int>{};
     for (final proxy in proxies) {

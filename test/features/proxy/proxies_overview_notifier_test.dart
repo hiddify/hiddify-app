@@ -22,12 +22,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// The core's side: the test sends each proxy list the core would stream.
 class _Repository implements ProxyRepository {
-  final updates = StreamController<Either<ProxyFailure, OutboundGroup?>>.broadcast();
+  final updates = StreamController<Either<ProxyFailure, OutboundGroupList>>.broadcast();
   bool selectFails = false;
   final tested = <String>[];
 
   @override
-  Stream<Either<ProxyFailure, OutboundGroup?>> watchProxies() => updates.stream;
+  Stream<Either<ProxyFailure, OutboundGroupList>> watchProxies() => updates.stream;
 
   @override
   TaskEither<ProxyFailure, Unit> selectProxy(String groupTag, String outboundTag) =>
@@ -133,7 +133,8 @@ void main() {
 
   /// The rows the page shows after the core streams [items], with [selected] picked (the first by default).
   Future<List<String>> stream(WidgetTester tester, List<OutboundInfo> items, {String? selected}) async {
-    repository.updates.add(right(OutboundGroup(tag: 'select', selected: selected ?? items.first.tag, items: items)));
+    final group = OutboundGroup(tag: 'select', selected: selected ?? items.first.tag, items: items);
+    repository.updates.add(right(OutboundGroupList(items: [group])));
     await tester.pump();
     return rows();
   }
@@ -383,5 +384,45 @@ void main() {
     // by download: equal downloads go by upload, a failed one after a measured one
     proxies.sort((a, b) => compareBySpeeds(a, b, uploadFirst: false));
     expect(proxies.take(2).map((e) => e.tag), ['slow up', 'failed up']);
+  });
+
+  // hiddify-core proxy_filter: a routing rule's group is shown next to the main one, and picked in
+  testWidgets('the page switches between the main group and a routing rule\'s', (tester) async {
+    await open(tester);
+    const rule = '🇩🇪 §rule-1§';
+    OutboundGroupList list({bool withRule = true}) => OutboundGroupList(
+      items: [
+        OutboundGroup(tag: 'select', selectable: true, selected: 'a', items: [proxy('a', 100), proxy('de', 200)]),
+        // the auto groups are not switched to: the page lists them inside their group
+        OutboundGroup(tag: 'lowest', selected: 'a', items: [proxy('a', 100)]),
+        if (withRule) ...[
+          OutboundGroup(
+            tag: rule,
+            selectable: true,
+            selected: 'lowest §rule-1§',
+            items: [proxy('lowest §rule-1§', 200, group: true), proxy('de', 200)],
+          ),
+          OutboundGroup(tag: 'lowest §rule-1§', selected: 'de', items: [proxy('de', 200)]),
+        ],
+      ],
+    );
+    repository.updates.add(right(list()));
+    await tester.pump();
+    expect(notifier().groups.map((g) => g.tag), ['select', rule]);
+    expect(container.read(proxiesOverviewNotifierProvider).requireValue!.tag, 'select');
+
+    await notifier().showGroup(rule);
+    expect(container.read(proxiesOverviewNotifierProvider).requireValue!.tag, rule);
+    expect(rows(), ['lowest §rule-1§', 'de']);
+    // the next list keeps the group shown
+    repository.updates.add(right(list()));
+    await tester.pump();
+    expect(container.read(proxiesOverviewNotifierProvider).requireValue!.tag, rule);
+
+    // the rule is gone: back to the main group
+    repository.updates.add(right(list(withRule: false)));
+    await tester.pump();
+    expect(container.read(proxiesOverviewNotifierProvider).requireValue!.tag, 'select');
+    expect(notifier().groups.map((g) => g.tag), ['select']);
   });
 }

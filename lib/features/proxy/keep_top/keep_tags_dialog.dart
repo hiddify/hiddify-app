@@ -155,7 +155,9 @@ class KeepTagsDialog extends HookConsumerWidget {
     final showChosen = useState(true);
 
     // what the core knows of the proxies it runs: ping, speeds
-    final group = ref.watch(proxiesOverviewNotifierProvider).value;
+    // the main group, with every proxy, even while the proxies page shows a routing rule's group
+    ref.watch(proxiesOverviewNotifierProvider);
+    final group = ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup;
     final live = {
       for (final e in group?.items ?? const <OutboundInfo>[])
         if (!e.isGroup) e.tag: e,
