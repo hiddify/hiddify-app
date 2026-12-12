@@ -30,10 +30,23 @@ enum ServiceMode {
   /// the user can switch to the system proxy from that prompt instead.
   static ServiceMode get defaultMode => tun;
 
+  /// Linux sets the system proxy through GNOME's gsettings or KDE's kwriteconfig (hiddify-sing-box
+  /// common/settings/proxy_linux.go). A desktop with neither, such as unkernel's Debian or a bare
+  /// window manager, has no system proxy to set: the mode failed every connect with "initialize
+  /// system proxy: unsupported desktop environment", so it is not offered there.
+  static final bool _linuxCanSetSystemProxy = () {
+    final path = (Platform.environment['PATH'] ?? '').split(':').where((dir) => dir.isNotEmpty);
+    return const [
+      'gsettings',
+      'kwriteconfig6',
+      'kwriteconfig5',
+    ].any((program) => path.any((dir) => File('$dir/$program').existsSync()));
+  }();
+
   /// supported service mode based on platform, use this instead of [values] in UI
   static List<ServiceMode> get choices {
     if (Platform.isLinux) {
-      return values;
+      return _linuxCanSetSystemProxy ? values : values.where((mode) => mode != systemProxy).toList();
     } else if (Platform.isWindows) {
       return [proxy, systemProxy, tun];
     } else if (_macAppStore) {
