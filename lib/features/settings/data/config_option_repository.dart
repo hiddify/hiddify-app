@@ -255,6 +255,29 @@ abstract class ConfigOptions {
     return isSet ? chosen : mode.defaultCheckInterval;
   });
 
+  /// Auto select by real speed test: after each test of the servers, the fastest few of each
+  /// automatic group must carry an upload and a download of the sizes below through Cloudflare's
+  /// speed test, and one that fails is picked only when nothing else works (hiddify-core
+  /// `transfer-check`). Off by default: it uses a lot of internet bandwidth.
+  static final realSpeedTest = PreferencesNotifier.create<bool, bool>("real-speed-test", false);
+
+  /// The sizes the real speed test moves through each server checked, in bytes; 0 for no upload, or
+  /// no download. Both 0 by default, which tests nothing until the user picks a size. Only one of
+  /// [realSpeedTestSizes]: an imported options file cannot set a size the page does not offer.
+  static final realSpeedTestUploadBytes = PreferencesNotifier.create<int, int>(
+    "real-speed-test-upload-bytes",
+    0,
+    validator: (value) => realSpeedTestSizes.contains(value),
+  );
+  static final realSpeedTestDownloadBytes = PreferencesNotifier.create<int, int>(
+    "real-speed-test-download-bytes",
+    0,
+    validator: (value) => realSpeedTestSizes.contains(value),
+  );
+
+  /// The sizes the user can pick for the real speed test: none, then 1 KiB to 128 KiB, doubling.
+  static const realSpeedTestSizes = [0, 1 << 10, 2 << 10, 4 << 10, 8 << 10, 16 << 10, 32 << 10, 64 << 10, 128 << 10];
+
   /// How many megabytes an upload test sends through each proxy.
   static final uploadTestSize = PreferencesNotifier.create<int, int>("upload-test-size", 1);
 
@@ -603,6 +626,9 @@ abstract class ConfigOptions {
     "tun-exclude-virtual-networks": tunExcludeVirtualNetworks,
     "connection-test-url": connectionTestUrl,
     "url-test-interval": urlTestInterval,
+    "transfer-check.enable": realSpeedTest,
+    "transfer-check.upload-bytes": realSpeedTestUploadBytes,
+    "transfer-check.download-bytes": realSpeedTestDownloadBytes,
     "upload-test-size": uploadTestSize,
     "upload-test-limit": uploadTestLimit,
     "speed-test-direction": speedTestDirection,
@@ -758,6 +784,11 @@ abstract class ConfigOptions {
       tunExcludeVirtualNetworks: PlatformUtils.isDesktop && ref.watch(tunExcludeVirtualNetworks),
       connectionTestUrl: ref.watch(connectionTestUrl),
       urlTestInterval: ref.watch(checkInterval),
+      transferCheck: SingboxTransferCheckOption(
+        enable: ref.watch(realSpeedTest),
+        uploadBytes: ref.watch(realSpeedTestUploadBytes),
+        downloadBytes: ref.watch(realSpeedTestDownloadBytes),
+      ),
       enableClashApi: ref.watch(enableClashApi),
       clashApiPort: ref.watch(clashApiPort),
       enableTun: mode == ServiceMode.tun || mode == ServiceMode.router,

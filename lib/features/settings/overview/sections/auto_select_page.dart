@@ -3,6 +3,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/features/settings/widget/preference_tile.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:humanizer/humanizer.dart';
@@ -53,8 +54,77 @@ class AutoSelectPage extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Text(a.jitterNote, style: theme.textTheme.bodySmall),
           ),
+          const Divider(),
+          const _RealSpeedTest(),
         ],
       ),
+    );
+  }
+}
+
+/// Select by real speed test (hiddify-core `transfer-check`): the switch, which asks first as it
+/// uses a lot of internet bandwidth, and the sizes moved each way, none by default.
+class _RealSpeedTest extends ConsumerWidget {
+  const _RealSpeedTest();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final a = t.pages.settings.autoSelect;
+    final theme = Theme.of(context);
+    final enabled = ref.watch(ConfigOptions.realSpeedTest);
+    final upload = ref.watch(ConfigOptions.realSpeedTestUploadBytes);
+    final download = ref.watch(ConfigOptions.realSpeedTestDownloadBytes);
+    String present(int bytes) => bytes == 0 ? a.realSpeedTestNone : a.realSpeedTestKb(size: bytes >> 10);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SwitchListTile.adaptive(
+          title: Text(a.realSpeedTest),
+          subtitle: Text(a.realSpeedTestDescription),
+          secondary: const Icon(Icons.speed_rounded),
+          value: enabled,
+          onChanged: (value) async {
+            if (value) {
+              final accepted = await ref
+                  .read(dialogNotifierProvider.notifier)
+                  .showConfirmation(
+                    title: a.realSpeedTest,
+                    message: a.realSpeedTestWarning,
+                    icon: Icons.warning_amber_rounded,
+                  );
+              if (!accepted) return;
+            }
+            await ref.read(ConfigOptions.realSpeedTest.notifier).update(value);
+          },
+        ),
+        ChoicePreferenceWidget<int>(
+          selected: upload,
+          preferences: ref.watch(ConfigOptions.realSpeedTestUploadBytes.notifier),
+          choices: ConfigOptions.realSpeedTestSizes,
+          title: a.realSpeedTestUpload,
+          icon: Icons.upload_rounded,
+          presentChoice: present,
+          enabled: enabled,
+        ),
+        ChoicePreferenceWidget<int>(
+          selected: download,
+          preferences: ref.watch(ConfigOptions.realSpeedTestDownloadBytes.notifier),
+          choices: ConfigOptions.realSpeedTestSizes,
+          title: a.realSpeedTestDownload,
+          icon: Icons.download_rounded,
+          presentChoice: present,
+          enabled: enabled,
+        ),
+        if (enabled)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Text(
+              upload == 0 && download == 0 ? a.realSpeedTestNoSize : a.realSpeedTestWarning,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+            ),
+          ),
+      ],
     );
   }
 }

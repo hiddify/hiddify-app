@@ -88,6 +88,9 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     /// The profile's proxies the user chose to run, and only them (`keep-tags`).
     @Default(<String>[]) List<String> keepTags,
     @IntervalInSecondsConverter() required Duration urlTestInterval,
+
+    /// Auto select by real speed test (`transfer-check`): off by default, and off with both sizes 0.
+    @Default(SingboxTransferCheckOption()) SingboxTransferCheckOption transferCheck,
     required bool enableClashApi,
     required int clashApiPort,
     required bool enableTun,
@@ -335,6 +338,22 @@ abstract class SingboxUnblockerProfileOption with _$SingboxUnblockerProfileOptio
 
 //   factory SingboxMuxOption.fromJson(Map<String, dynamic> json) => _$SingboxMuxOptionFromJson(json);
 // }
+
+/// The core's `transfer-check`: after each test of the servers, the fastest few of each automatic
+/// group must carry an upload of [uploadBytes] and a download of [downloadBytes] (0: that direction
+/// is not tested); one that fails is picked only when nothing else works.
+@freezed
+abstract class SingboxTransferCheckOption with _$SingboxTransferCheckOption {
+  @JsonSerializable(fieldRename: FieldRename.kebab)
+  const factory SingboxTransferCheckOption({
+    @Default(false) bool enable,
+    @Default(0) int uploadBytes,
+    @Default(0) int downloadBytes,
+  }) = _SingboxTransferCheckOption;
+
+  factory SingboxTransferCheckOption.fromJson(Map<String, dynamic> json) =>
+      _$SingboxTransferCheckOptionFromJson(json);
+}
 
 @freezed
 abstract class SingboxTlsTricks with _$SingboxTlsTricks {
