@@ -10,6 +10,7 @@ import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/utils/preferences_utils.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/proxy/data/proxy_data_providers.dart';
+import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/widget/upload_speed.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
@@ -88,6 +89,27 @@ class ProxyPingStyleNotifier extends _$ProxyPingStyleNotifier {
 
   /// The "Signal style" menu item: number ↔ signal.
   Future<void> toggle() => update(state == ProxyPingStyle.number ? ProxyPingStyle.signal : ProxyPingStyle.number);
+}
+
+/// What the flag of a proxy shows (the "Flag shows" menu): its server's country and its exit's by
+/// default, split along the diagonal when they differ.
+@Riverpod(keepAlive: true)
+class ProxyFlagNotifier extends _$ProxyFlagNotifier {
+  late final _pref = PreferencesEntry(
+    preferences: ref.watch(sharedPreferencesProvider).requireValue,
+    key: "proxies_flag",
+    defaultValue: ProxyFlag.both,
+    mapFrom: ProxyFlag.values.byName,
+    mapTo: (value) => value.name,
+  );
+
+  @override
+  ProxyFlag build() => _pref.read();
+
+  Future<void> update(ProxyFlag value) {
+    state = value;
+    return _pref.write(value);
+  }
 }
 
 @riverpod

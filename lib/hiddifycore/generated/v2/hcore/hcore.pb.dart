@@ -668,6 +668,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
     $core.bool? deepSearchAvailable,
     $core.Iterable<ServerUpgrade>? needsUpgrade,
     $fixnum.Int64? lastUse,
+    IpInfo? serverIpinfo,
   }) {
     final $result = create();
     if (tag != null) {
@@ -763,6 +764,9 @@ class OutboundInfo extends $pb.GeneratedMessage {
     if (lastUse != null) {
       $result.lastUse = lastUse;
     }
+    if (serverIpinfo != null) {
+      $result.serverIpinfo = serverIpinfo;
+    }
     return $result;
   }
   OutboundInfo._() : super();
@@ -801,6 +805,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
     ..aOB(29, _omitFieldNames ? '' : 'deepSearchAvailable')
     ..pc<ServerUpgrade>(30, _omitFieldNames ? '' : 'needsUpgrade', $pb.PbFieldType.PM, subBuilder: ServerUpgrade.create)
     ..aInt64(31, _omitFieldNames ? '' : 'lastUse')
+    ..aOM<IpInfo>(32, _omitFieldNames ? '' : 'serverIpinfo', subBuilder: IpInfo.create)
     ..hasRequiredFields = false
   ;
 
@@ -1101,6 +1106,17 @@ class OutboundInfo extends $pb.GeneratedMessage {
   $core.bool hasLastUse() => $_has(30);
   @$pb.TagNumber(31)
   void clearLastUse() => clearField(31);
+
+  @$pb.TagNumber(32)
+  IpInfo get serverIpinfo => $_getN(31);
+  @$pb.TagNumber(32)
+  set serverIpinfo(IpInfo v) { setField(32, v); }
+  @$pb.TagNumber(32)
+  $core.bool hasServerIpinfo() => $_has(31);
+  @$pb.TagNumber(32)
+  void clearServerIpinfo() => clearField(32);
+  @$pb.TagNumber(32)
+  IpInfo ensureServerIpinfo() => $_ensure(31);
 }
 
 /// ServerUpgrade is a compatibility path (hiddify-sing-box hiddify/sunset) that a proxy takes because

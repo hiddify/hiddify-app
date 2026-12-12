@@ -141,7 +141,9 @@
       "ipInfo": {
         "address": "آدرس IP",
         "country": "کشور",
-        "organization": "سازمان"
+        "organization": "سازمان",
+        "serverCountry": "کشور سرور",
+        "exitCountry": "کشور خروجی"
       },
       "delay": {
         "result": "تأخیر: ${delay} میلی‌ثانیه",
@@ -162,6 +164,12 @@
       "usedBefore": "قبلاً استفاده شده",
       "clearUsedMarks": "پاک کردن نشان‌های استفاده‌شده",
       "clearUsedMarksFailed": "پاک کردن نشان‌های استفاده‌شده ممکن نشد. دوباره تلاش کنید.",
+      "flag": {
+        "title": "پرچم نشان می‌دهد",
+        "both": "سرور و خروجی",
+        "server": "کشور سرور",
+        "exit": "کشور خروجی"
+      },
       "keepTop": {
         "picking": "در حال یافتن $keep تای سریع‌تر از $count پروکسی…",
         "pickingBody": "همه‌ی پروکسی‌ها یک بار سنجیده می‌شوند؛ سپس فقط سریع‌ترها روشن می‌مانند.",

@@ -45,21 +45,24 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
               return [...ProxiesSort.values.map((e) => PopupMenuItem(value: e, child: Text(e.present(t))))];
             },
           ),
-          // "Signal style" (off by default) shows pings as the signal instead of numbers
-          PopupMenuButton<_ProxiesMenuItem>(
-            onSelected: (item) async {
-              switch (item) {
+          // "Signal style" (off by default) shows pings as the signal instead of numbers; "Flag
+          // shows" picks whose country the flag is: the server's and the exit's (the default), or one
+          PopupMenuButton<Object>(
+            onSelected: (value) async {
+              switch (value) {
                 case _ProxiesMenuItem.signalStyle:
                   await ref.read(proxyPingStyleNotifierProvider.notifier).toggle();
                 case _ProxiesMenuItem.clearUsedMarks:
                   await ref.read(proxiesOverviewNotifierProvider.notifier).clearUsedMarks();
+                case final ProxyFlag flag:
+                  await ref.read(proxyFlagNotifierProvider.notifier).update(flag);
               }
             },
             icon: Icon(AdaptiveIcon(context).more),
             tooltip: MaterialLocalizations.of(context).showMenuTooltip,
             itemBuilder: (context) => [
               // a null value would close the menu as cancelled
-              PopupMenuItem(
+              PopupMenuItem<Object>(
                 value: _ProxiesMenuItem.signalStyle,
                 child: Row(
                   children: [
@@ -77,7 +80,7 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
               // Only while connected: the core that runs the proxies keeps the marks, and with
               // none running the call reached no core (mobile) or one that keeps other marks
               // (the VPN service of a desktop), so the marks were back at the next connect
-              PopupMenuItem(
+              PopupMenuItem<Object>(
                 value: _ProxiesMenuItem.clearUsedMarks,
                 enabled: ref.read(serviceRunningProvider),
                 child: Row(
@@ -91,6 +94,30 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
                   ],
                 ),
               ),
+              const PopupMenuDivider(),
+              PopupMenuItem<Object>(
+                enabled: false,
+                child: Text(t.pages.proxies.flag.title, style: Theme.of(context).textTheme.labelMedium),
+              ),
+              for (final flag in ProxyFlag.values)
+                PopupMenuItem<Object>(
+                  value: flag,
+                  child: Semantics(
+                    selected: ref.read(proxyFlagNotifierProvider) == flag,
+                    child: Row(
+                      children: [
+                        SizedBox.square(
+                          dimension: 40,
+                          child: ref.read(proxyFlagNotifierProvider) == flag
+                              ? const Icon(Icons.check_rounded, size: 20)
+                              : null,
+                        ),
+                        const Gap(8),
+                        Text(flag.present(t)),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
           const Gap(8),

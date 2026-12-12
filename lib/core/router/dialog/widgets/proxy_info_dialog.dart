@@ -287,7 +287,8 @@ class _Header extends ConsumerWidget {
     };
     return Row(
       children: [
-        IPCountryFlag(countryCode: proxy.ipinfo.countryCode, organization: proxy.ipinfo.org, size: 48),
+        // whose country, as the proxies page shows it: the server's and the exit's when they differ
+        proxyCountryFlag(proxy.flagCountries(ref.watch(proxyFlagNotifierProvider)), size: 48),
         const Gap(12),
         Expanded(
           child: Column(
@@ -365,10 +366,18 @@ class OutboundInfoWidget extends ConsumerWidget {
     final theme = Theme.of(context);
     final proxy = outboundInfo;
     final ip = proxy.ipinfo;
+    // where its server is, beside where it exits, as the flag in the header may show it (#2837)
+    final serverCountry = proxy.serverInfo?.countryCode ?? '';
     final server = proxy.host.isEmpty ? '' : (proxy.port == 0 ? proxy.host : '${proxy.host}:${proxy.port}');
     final rows = [
       if (ip.ip.isNotEmpty) (Icons.public_rounded, info.ip, ip.ip),
-      if (ip.countryCode.isNotEmpty) (Icons.flag_outlined, info.country, ip.countryCode),
+      if (serverCountry.isNotEmpty) (Icons.flag_outlined, t.pages.proxies.ipInfo.serverCountry, serverCountry),
+      if (ip.countryCode.isNotEmpty)
+        (
+          Icons.flag_outlined,
+          serverCountry.isEmpty ? info.country : t.pages.proxies.ipInfo.exitCountry,
+          ip.countryCode,
+        ),
       if (ip.org.isNotEmpty) (Icons.business_outlined, info.organization, ip.org),
       if (server.isNotEmpty) (Icons.dns_outlined, info.server, server),
       if (proxy.tag != proxy.tagDisplay) (Icons.sell_outlined, info.fullTag, proxy.tag),

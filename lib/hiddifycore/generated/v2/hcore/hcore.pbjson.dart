@@ -421,11 +421,13 @@ const OutboundInfo$json = {
     {'1': 'deep_search_available', '3': 29, '4': 1, '5': 8, '10': 'deepSearchAvailable'},
     {'1': 'needs_upgrade', '3': 30, '4': 3, '5': 11, '6': '.hcore.ServerUpgrade', '10': 'needsUpgrade'},
     {'1': 'last_use', '3': 31, '4': 1, '5': 3, '10': 'lastUse'},
+    {'1': 'server_ipinfo', '3': 32, '4': 1, '5': 11, '6': '.hcore.IpInfo', '9': 3, '10': 'serverIpinfo', '17': true},
   ],
   '8': [
     {'1': '_ipinfo'},
     {'1': '_group_selected_tag'},
     {'1': '_group_selected_tag_display'},
+    {'1': '_server_ipinfo'},
   ],
 };
 
@@ -450,9 +452,10 @@ final $typed_data.Uint8List outboundInfoDescriptor = $convert.base64Decode(
     'bGF5GBogASgFUglzb3J0RGVsYXkSGAoHcmVzdGluZxgbIAEoCFIHcmVzdGluZxInCg9pbnNlY3Vy'
     'ZV9yZWFzb24YHCABKAlSDmluc2VjdXJlUmVhc29uEjIKFWRlZXBfc2VhcmNoX2F2YWlsYWJsZRgd'
     'IAEoCFITZGVlcFNlYXJjaEF2YWlsYWJsZRI5Cg1uZWVkc191cGdyYWRlGB4gAygLMhQuaGNvcmUu'
-    'U2VydmVyVXBncmFkZVIMbmVlZHNVcGdyYWRlEhkKCGxhc3RfdXNlGB8gASgDUgdsYXN0VXNlQgkK'
+    'U2VydmVyVXBncmFkZVIMbmVlZHNVcGdyYWRlEhkKCGxhc3RfdXNlGB8gASgDUgdsYXN0VXNlEjcK'
+    'DXNlcnZlcl9pcGluZm8YICABKAsyDS5oY29yZS5JcEluZm9IA1IMc2VydmVySXBpbmZviAEBQgkK'
     'B19pcGluZm9CFQoTX2dyb3VwX3NlbGVjdGVkX3RhZ0IdChtfZ3JvdXBfc2VsZWN0ZWRfdGFnX2Rp'
-    'c3BsYXk=');
+    'c3BsYXlCEAoOX3NlcnZlcl9pcGluZm8=');
 
 @$core.Deprecated('Use serverUpgradeDescriptor instead')
 const ServerUpgrade$json = {

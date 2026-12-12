@@ -62,6 +62,7 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
     final theme = Theme.of(context);
     final t = ref.watch(translationsProvider).requireValue;
     final style = ref.watch(proxyPingStyleNotifierProvider);
+    final flagMode = ref.watch(proxyFlagNotifierProvider);
     final state = proxy.rowState;
     // pops play when a value arrives in this row, not when the row is first built or scrolled in
     final previousState = usePrevious(state);
@@ -121,6 +122,7 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
               opacity: faded ? _fadedAlpha : 1,
               child: _FlagSlot(
                 proxy,
+                mode: flagMode,
                 reconnectingBadge: state == ProxyRowState.reconnecting && style == ProxyPingStyle.number,
                 popIn: !quiet && previousHasIp == false,
               ),
@@ -597,9 +599,12 @@ class _WaitingShimmer extends StatelessWidget {
 /// The flag of [proxy]'s IP. This run's IP: the flag, popping in on arrival. Only the last run's
 /// IP: that flag, faded and shimmering. No IP while waiting: a shimmering placeholder; after a failure:
 /// the plain empty square. With [reconnectingBadge] the flag fades and wears the spinning sync.
+/// [mode] says whose country the flag is: the server's, the exit's, or both, split along the
+/// diagonal when they differ ([OutboundInfoFlag.flagCountries]).
 class _FlagSlot extends StatelessWidget {
-  const _FlagSlot(this.proxy, {required this.reconnectingBadge, required this.popIn});
+  const _FlagSlot(this.proxy, {required this.mode, required this.reconnectingBadge, required this.popIn});
   final OutboundInfo proxy;
+  final ProxyFlag mode;
   final bool reconnectingBadge;
 
   /// This run's IP just arrived: the flag pops in with a ring.
@@ -611,8 +616,9 @@ class _FlagSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
-    final ip = proxy.ipinfo;
-    final flag = IPCountryFlag(countryCode: ip.countryCode, organization: ip.org, size: size);
+    final shown = proxy.flagCountries(mode);
+    final ip = shown.main;
+    final flag = proxyCountryFlag(shown, size: size);
     final state = proxy.rowState;
     final gaveUp = state == ProxyRowState.pingFailed || state == ProxyRowState.failed;
     // the shimmer says a result is on its way: only while the row is still being tested. A row

@@ -251,3 +251,46 @@ final _statusMark = RegExp(r'\s+(⏳|⌛|🔍|❌|🔑)\s.*$');
 /// ping got no answer; [failed] is the core's FAILED, the proxy gave up; [resting] is one keep top
 /// left at rest: not loaded and not tested until it is selected, tested or kept loaded.
 enum ProxyRowState { ready, untested, pingFailed, connecting, registering, searching, reconnecting, failed, resting }
+
+/// What the flag of a proxy shows: where its server is (the address it connects to), where it
+/// exits (the address the internet sees), or both. A relay or a tunnel through a CDN has two
+/// countries, and its name usually names the server's (#2837).
+enum ProxyFlag {
+  /// The server's country and the exit's, the flag split along its diagonal when they differ.
+  both,
+  server,
+  exit;
+
+  String present(TranslationsEn t) => switch (this) {
+    ProxyFlag.both => t.pages.proxies.flag.both,
+    ProxyFlag.server => t.pages.proxies.flag.server,
+    ProxyFlag.exit => t.pages.proxies.flag.exit,
+  };
+}
+
+/// The countries a proxy's flag shows: [main] alone, or, split along the diagonal, [server] in
+/// the top corner and [main], the exit, in the bottom one.
+typedef ProxyFlagCountries = ({IpInfo main, IpInfo? server});
+
+extension OutboundInfoFlag on OutboundInfo {
+  /// Where its server is, once the core has looked it up; [ipinfo] is where it exits. A group
+  /// carries its chosen member's. Null for a proxy without a single server, or one not looked up yet.
+  IpInfo? get serverInfo => hasServerIpinfo() && serverIpinfo.countryCode.isNotEmpty ? serverIpinfo : null;
+
+  /// What its flag shows for [mode]. Both countries only when they differ: the same country on
+  /// both sides is one flag. When the server is not known yet the exit stands for both.
+  ProxyFlagCountries flagCountries(ProxyFlag mode) {
+    final server = serverInfo;
+    return switch (mode) {
+      ProxyFlag.exit => (main: ipinfo, server: null),
+      ProxyFlag.server when server != null => (main: server, server: null),
+      ProxyFlag.server => (main: ipinfo, server: null),
+      ProxyFlag.both
+          when server != null &&
+              ipinfo.countryCode.isNotEmpty &&
+              server.countryCode.toUpperCase() != ipinfo.countryCode.toUpperCase() =>
+        (main: ipinfo, server: server),
+      ProxyFlag.both => (main: ipinfo.countryCode.isEmpty && server != null ? server : ipinfo, server: null),
+    };
+  }
+}
