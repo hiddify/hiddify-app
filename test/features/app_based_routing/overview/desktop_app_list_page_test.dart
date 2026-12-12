@@ -212,15 +212,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(sheet(), findsOneWidget);
     expect(find.descendant(of: sheet(), matching: find.text('From Hiddify’s app list')), findsOneWidget);
-    expect(find.descendant(of: sheet(), matching: find.text('Reset')), findsNothing);
+    expect(find.descendant(of: sheet(), matching: find.byIcon(Icons.undo_rounded)), findsNothing);
     final helperBox = find.descendant(
       of: find.widgetWithText(ListTile, 'TelegramWidgetHelper.exe'),
       matching: find.byType(Checkbox),
     );
     await tester.tap(helperBox);
     await tester.pumpAndSettle();
-    expect(find.descendant(of: sheet(), matching: find.text('From Hiddify’s app list · edited')), findsOneWidget);
-    expect(find.descendant(of: sheet(), matching: find.text('Reset')), findsOneWidget);
+    expect(find.descendant(of: sheet(), matching: find.text('edited')), findsOneWidget);
+    expect(find.descendant(of: sheet(), matching: find.byIcon(Icons.undo_rounded)), findsOneWidget);
     expect(find.descendant(of: sheet(), matching: find.text('Save')), findsNothing);
     await settle(tester);
     final edits = await tester.runAsync(() => source.watchEdits().first);

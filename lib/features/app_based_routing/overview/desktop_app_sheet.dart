@@ -222,13 +222,12 @@ class DesktopAppSheet extends HookConsumerWidget {
         if (counts.containsKey(tag) || d.tags.contains(tag)) tag,
     ];
 
-    final edited = d.added.isNotEmpty || d.removed.isNotEmpty;
     final noteLines = note != null
         ? [note!]
         : switch (d.origin) {
             DesktopAppOrigin.custom => [desktop.madeByYou],
-            DesktopAppOrigin.list => [desktop.fromList, if (edited) desktop.edited],
-            DesktopAppOrigin.installed => [desktop.installedHere, if (edited) desktop.edited],
+            DesktopAppOrigin.list => [desktop.fromList],
+            DesktopAppOrigin.installed => [desktop.installedHere],
           };
 
     void update(DesktopAppDraft next) {
@@ -313,13 +312,21 @@ class DesktopAppSheet extends HookConsumerWidget {
                           onToggle: (tag) => update(draft.value.toggleTag(tag)),
                         ),
                       const Spacer(),
-                      if (d.canReset && !asking)
-                        TextButton.icon(
-                          onPressed: () => update(draft.value.reset()),
-                          style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-                          icon: const Icon(Icons.restore_rounded, size: 18),
-                          label: Text(t.common.reset),
+                      // "edited" and Reset in one button: pops in when the app is edited
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 250),
+                        transitionBuilder: (child, animation) => FadeTransition(
+                          opacity: animation,
+                          child: ScaleTransition(scale: animation, child: child),
                         ),
+                        child: d.canReset && !asking
+                            ? _EditedPill(
+                                label: desktop.edited,
+                                reset: t.common.reset,
+                                onReset: () => update(draft.value.reset()),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                       if (d.origin == DesktopAppOrigin.custom && !d.isNew && !confirmDelete.value)
                         TextButton(
                           onPressed: () => confirmDelete.value = true,
@@ -557,6 +564,24 @@ class DesktopAppSheet extends HookConsumerWidget {
       ),
     );
   }
+}
+
+/// "edited" as a capsule button like Delete beside it: the undo arrow first; it puts the app back to how the list
+/// or the scan has it.
+class _EditedPill extends StatelessWidget {
+  const _EditedPill({required this.label, required this.reset, required this.onReset});
+
+  final String label;
+  final String reset;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) => TextButton.icon(
+    onPressed: onReset,
+    style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+    icon: Icon(Icons.undo_rounded, size: 18, semanticLabel: reset),
+    label: Text(label),
+  );
 }
 
 /// iOS: one kind of what a pick routes, under its title: the first few entries as chips and "+N" that shows the rest.
