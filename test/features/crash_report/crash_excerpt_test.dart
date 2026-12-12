@@ -97,6 +97,55 @@ void main() {
     expect(readCrashExcerpt(working, other)!.text, startsWith('The system ended the VPN service, or it crashed'));
   });
 
+  test("an unclean exit takes the end Android recorded before the next run's start, however late", () {
+    final directory = Directory(p.join(working.path, appCrashDirectory))..createSync();
+    // the device slept: the last heartbeat 09:00, the kill at 12:00, the next run 12:05
+    File(
+      p.join(directory.path, '2026-12-06T12-00-00-000-exit.txt'),
+    ).writeAsStringSync('The app was killed by signal 9, by the system or a battery or memory manager (x)\n');
+    final archived = File(p.join(working.path, 'unclean_exits', '2026-12-06T09-00-00', 'heartbeat.json'))
+      ..createSync(recursive: true)
+      ..setLastModifiedSync(DateTime.utc(2026, 12, 6, 12, 5));
+    final slept = CrashReport(
+      name: '2026-12-06T09-00-00',
+      source: 'unclean_exits',
+      isCrash: true,
+      crashedAt: '2026-12-06T09:00:00Z',
+    );
+    expect(readCrashExcerpt(working, slept)!.text, startsWith('The app was killed by signal 9'));
+
+    // a run that left no exit (a reboot), then a later run force stopped within a minute after
+    // the next start: that stop is not this run's end
+    archived.setLastModifiedSync(DateTime.utc(2026, 12, 6, 11, 59, 30));
+    expect(readCrashExcerpt(working, slept)!.text, startsWith('The system ended the VPN service, or it crashed'));
+
+    // a clock set back at the next start put the archive before the last heartbeat: the fixed window
+    File(
+      p.join(directory.path, '2026-12-06T09-01-00-000-exit.txt'),
+    ).writeAsStringSync('Android ended the app because the device was low on memory (x)\n');
+    archived.setLastModifiedSync(DateTime.utc(2026, 12, 6, 8));
+    expect(readCrashExcerpt(working, slept)!.text, startsWith('Android ended the app because the device was low'));
+  });
+
+  test("a later run's unclean exit bounds the end of an earlier one archived late", () {
+    final directory = Directory(p.join(working.path, appCrashDirectory))..createSync();
+    // the run's own exit is gone; a later run, with its own heartbeat at 11:00, ended at 11:30
+    File(
+      p.join(directory.path, '2026-12-06T11-30-00-000-exit.txt'),
+    ).writeAsStringSync('The app was killed by signal 9, by the system or a battery or memory manager (x)\n');
+    File(p.join(working.path, 'unclean_exits', '2026-12-06T09-00-00', 'heartbeat.json'))
+      ..createSync(recursive: true)
+      ..setLastModifiedSync(DateTime.utc(2026, 12, 6, 12));
+    Directory(p.join(working.path, 'unclean_exits', '2026-12-06T11-00-00')).createSync();
+    final early = CrashReport(
+      name: '2026-12-06T09-00-00',
+      source: 'unclean_exits',
+      isCrash: true,
+      crashedAt: '2026-12-06T09:00:00Z',
+    );
+    expect(readCrashExcerpt(working, early)!.text, startsWith('The system ended the VPN service, or it crashed'));
+  });
+
   test('records each error once and keeps the newest ten', () {
     openAppCrashStore(working.path);
     recordAppCrash('dart', 'same error');
