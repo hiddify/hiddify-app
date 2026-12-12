@@ -47,6 +47,13 @@ abstract class ConfigOptions {
     mapFrom: Region.values.byName,
     mapTo: (value) => value.name,
   );
+  /// A GitHub proxy for where GitHub is blocked (hiddify-core#108): the core downloads the rule sets
+  /// it gets from GitHub (the region's, the block lists', the routing rules') through it. Empty: directly.
+  static final githubProxy = PreferencesNotifier.create<String, String>(
+    "github-proxy",
+    "",
+    validator: isGithubProxy,
+  );
   static final useSystemTlsEngine = PreferencesNotifier.create<bool, bool>("use-system-tls-engine", true);
   static final certificateStore = PreferencesNotifier.create<CertificateStore, String>(
     "certificate-store",
@@ -541,6 +548,7 @@ abstract class ConfigOptions {
 
   static final Map<String, StateNotifierProvider<PreferencesNotifier, dynamic>> preferences = {
     "region": region,
+    "github-proxy": githubProxy,
     "default-proxy": defaultProxy,
     // "block-ads": blockAds,
     "use-system-tls-engine": useSystemTlsEngine,
@@ -690,6 +698,7 @@ abstract class ConfigOptions {
     // final reg = ref.watch(Preferences.region.notifier).raw();
     return SingboxConfigOption(
       region: ref.watch(region).name,
+      githubProxy: ref.watch(githubProxy).trim(),
       defaultProxy: ref.watch(defaultProxy),
       // blockAds: ref.watch(blockAds),
       useSystemTlsEngine: ref.watch(useSystemTlsEngine),

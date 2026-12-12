@@ -17,6 +17,7 @@ import 'package:hiddify/features/proxy/active/ip_widget.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/route_rules/widget/rule_tile.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/features/settings/widget/preference_tile.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -510,6 +511,16 @@ class _PinnedOptions extends ConsumerWidget {
           subtitle: Text(routing.resolveDestinationHint),
           value: ref.watch(ConfigOptions.resolveDestination),
           onChanged: ref.read(ConfigOptions.resolveDestination.notifier).update,
+        ),
+        divider,
+        // the region's rule sets come from GitHub: where it is blocked, they come through a mirror
+        ValuePreferenceWidget(
+          title: routing.githubProxy,
+          value: ref.watch(ConfigOptions.githubProxy),
+          preferences: ref.watch(ConfigOptions.githubProxy.notifier),
+          presentValue: (value) => value.trim().isEmpty ? routing.githubProxyNone : value,
+          validateInput: isGithubProxy,
+          inputToValue: (input) => input.trim(),
         ),
         divider,
         _MenuOption(

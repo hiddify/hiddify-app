@@ -2,6 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/utils/validators.dart';
 
 void main() {
+  // hiddify-core#108
+  test('isGithubProxy', () {
+    for (final value in ['', '  ', 'https://mirror.example', 'https://mirror.example/', 'http://1.2.3.4:8080/gh/']) {
+      expect(isGithubProxy(value), isTrue, reason: value);
+    }
+    for (final value in ['mirror.example', 'ftp://mirror.example/', 'https://', 'https://m.example/?u=', 'https://m.example/#a', 'https://m ex.example/', 'https://m.example/a b/', 'https://m.example/%zz/']) {
+      expect(isGithubProxy(value), isFalse, reason: value);
+    }
+  });
+
   group('isUrl', () {
     const link = 'https://raw.githubusercontent.com/someone/vpn-configs/refs/heads/main/BLACK_VLESS_RUS.txt';
 

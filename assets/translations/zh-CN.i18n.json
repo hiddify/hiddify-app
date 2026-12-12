@@ -649,6 +649,8 @@
           "br": "巴西 (br)",
           "other": "其他"
         },
+        "githubProxy": "GitHub 代理",
+        "githubProxyNone": "无：规则列表直接从 GitHub 获取",
         "resolveDestination": "解析目的地",
         "resolveDestinationHint": "先解析域名，使 IP 规则（地区、局域网）也作用于它们；稍慢一些",
         "ipv6Route": "IPv6",

@@ -108,3 +108,23 @@ bool isDomain(String input) {
 bool isDomainSuffix(String input) {
   return _domainSuffix.hasMatch(input);
 }
+
+final _githubProxyUnparsable = RegExp(r'\s|%(?![0-9A-Fa-f]{2})');
+final _githubProxyHost = RegExp(r'^[A-Za-z0-9.\-_:]+$');
+
+/// A GitHub proxy (`github-proxy`): empty for none, or an http(s) address without a query, which
+/// the core puts before a whole GitHub URL (https://mirror.example/https://raw.githubusercontent.com/...).
+bool isGithubProxy(String input) {
+  final value = input.trim();
+  if (value.isEmpty) return true;
+  // Uri.tryParse escapes what the core's url.Parse refuses (a space, a bad %-escape, an odd
+  // character in the host), and the core then fails the whole config: refuse those here too.
+  if (_githubProxyUnparsable.hasMatch(value)) return false;
+  final uri = Uri.tryParse(value);
+  return uri != null &&
+      (uri.scheme == 'https' || uri.scheme == 'http') &&
+      uri.host.isNotEmpty &&
+      _githubProxyHost.hasMatch(uri.host) &&
+      !uri.hasQuery &&
+      !uri.hasFragment;
+}
