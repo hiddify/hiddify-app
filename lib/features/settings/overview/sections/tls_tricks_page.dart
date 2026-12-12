@@ -1,7 +1,9 @@
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/model/environment.dart';
 import 'package:hiddify/core/model/optional_range.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/widget/preference_tile.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,6 +24,11 @@ class TlsTricksPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final canChangeOption = ref.watch(ConfigOptions.enableTlsFragment);
+    // only a desktop core can be given the rights to send raw packets; the Mac App Store build is
+    // sandboxed and never asks for root
+    final spoofPossible = PlatformUtils.isDesktop && Release.read() != Release.appStore;
+    // an imported settings file may keep spaces around the name (the core trims them)
+    final spoofSni = ref.watch(ConfigOptions.tlsSpoofSni).trim();
     return Scaffold(
       appBar: AppBar(title: Text(t.pages.settings.tlsTricks.title)),
       body: ListView(
@@ -82,6 +89,41 @@ class TlsTricksPage extends HookConsumerWidget {
             presentValue: (value) => value.format(),
             formatInputValue: (value) => value.format(),
             enabled: canChangeOption,
+          ),
+          // SNI spoof does not hang on the fragment switch above: it is a trick of its own
+          ValuePreferenceWidget(
+            value: ref.watch(ConfigOptions.tlsSpoofSni),
+            preferences: ref.watch(ConfigOptions.tlsSpoofSni.notifier),
+            title: t.pages.settings.tlsTricks.spoof.sni,
+            icon: Icons.theater_comedy_rounded,
+            presentValue: (value) => value.trim().isEmpty ? t.pages.settings.tlsTricks.spoof.off : value.trim(),
+            inputToValue: (input) => input.trim(),
+            // the preference refuses anything else without a word: say it in the input dialog. Where
+            // the spoof is impossible, a name an imported settings file set can still be cleared
+            validateInput: (input) => ConfigOptions.isSpoofSni(input) && (spoofPossible || input.trim().isEmpty),
+            enabled: spoofPossible || spoofSni.isNotEmpty,
+          ),
+          ChoicePreferenceWidget(
+            selected: ref.watch(ConfigOptions.tlsSpoofMethod),
+            preferences: ref.watch(ConfigOptions.tlsSpoofMethod.notifier),
+            choices: ConfigOptions.tlsSpoofMethods,
+            title: t.pages.settings.tlsTricks.spoof.method,
+            icon: Icons.alt_route_rounded,
+            presentChoice: (value) => value,
+            enabled: spoofPossible && spoofSni.isNotEmpty,
+          ),
+          // the fake hello is sent with raw packets: the core needs administrator/root rights, which
+          // the app never has on Android or iOS. On macOS the core never asks for them (NeedAdminBgService
+          // is Windows/Linux only): it has them only in VPN mode (system extension, root tunnel service)
+          ListTile(
+            leading: const Icon(Icons.admin_panel_settings_rounded),
+            subtitle: Text(
+              !spoofPossible
+                  ? t.pages.settings.tlsTricks.spoof.needsRoot
+                  : PlatformUtils.isMacOS
+                  ? t.pages.settings.tlsTricks.spoof.needsVpnMode
+                  : t.pages.settings.tlsTricks.spoof.needsAdmin,
+            ),
           ),
         ],
       ),

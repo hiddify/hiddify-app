@@ -346,6 +346,10 @@ abstract class SingboxTlsTricks with _$SingboxTlsTricks {
     required bool mixedSniCase,
     required bool enablePadding,
     @OptionalRangeJsonConverter() required OptionalRange paddingSize,
+    // an allowed SNI sent in a fake ClientHello before the real one (hiddify-core tls-tricks.spoof-sni);
+    // the core uses it only where it can send raw packets (administrator/root)
+    @Default("") String spoofSni,
+    @Default("wrong-sequence") String spoofMethod,
   }) = _SingboxTlsTricks;
 
   factory SingboxTlsTricks.fromJson(Map<String, dynamic> json) => _$SingboxTlsTricksFromJson(json);

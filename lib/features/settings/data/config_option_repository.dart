@@ -342,6 +342,32 @@ abstract class ConfigOptions {
     mapTo: const OptionalRangeJsonConverter().toJson,
   );
 
+  /// An allowed SNI the core sends in a fake ClientHello before the real one; empty is off. The
+  /// core sends it only with administrator/root rights (raw packets), never on Android or iOS.
+  static final tlsSpoofSni = PreferencesNotifier.create<String, String>(
+    "tls-spoof-sni",
+    "",
+    // typed or imported: the core puts the text in the fake ClientHello as it is
+    validator: isSpoofSni,
+  );
+
+  /// Whether [value] can be the SNI spoof: empty (off) or a domain name, not a URL, a host with a
+  /// port or an IP address, which would make a fake ClientHello with a useless name or none.
+  static bool isSpoofSni(String value) {
+    final name = value.trim();
+    return name.isEmpty || (isDomain(name) && !RegExp(r'\.\d+$').hasMatch(name));
+  }
+
+  static const tlsSpoofMethods = ["wrong-sequence", "wrong-checksum", "wrong-ack", "wrong-md5", "wrong-timestamp"];
+
+  static final tlsSpoofMethod = PreferencesNotifier.create<String, String>(
+    "tls-spoof-method",
+    "wrong-sequence",
+    // an imported settings file may hold any text: the core's TLS client refuses an unknown method
+    validator: (value) => tlsSpoofMethods.contains(value),
+    possibleValues: tlsSpoofMethods,
+  );
+
   static final enableMux = PreferencesNotifier.create<bool, bool>("enable-mux", false);
 
   static final muxPadding = PreferencesNotifier.create<bool, bool>("mux-padding", false);
@@ -603,6 +629,8 @@ abstract class ConfigOptions {
     "tls-tricks.mixed-sni-case": enableTlsMixedSniCase,
     "tls-tricks.enable-padding": enableTlsPadding,
     "tls-tricks.padding-size": tlsPaddingSize,
+    "tls-tricks.spoof-sni": tlsSpoofSni,
+    "tls-tricks.spoof-method": tlsSpoofMethod,
 
     // EXTRA-SECURITY
     // warp
@@ -761,6 +789,8 @@ abstract class ConfigOptions {
         mixedSniCase: ref.watch(enableTlsMixedSniCase),
         enablePadding: ref.watch(enableTlsPadding),
         paddingSize: ref.watch(tlsPaddingSize),
+        spoofSni: ref.watch(tlsSpoofSni).trim(),
+        spoofMethod: ref.watch(tlsSpoofMethod),
       ),
       chainStatus: ref.watch(chainStatus),
       extraSecurity: SingboxExtraSecurityOption(

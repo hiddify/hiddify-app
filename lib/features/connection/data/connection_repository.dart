@@ -224,7 +224,8 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
         : null;
 
     if (stripPrivileged) {
-      final stripped = options.copyWith(tlsTricks: options.tlsTricks.copyWith(mixedSniCase: false));
+      // the privileged features: the mixed SNI case and the SNI spoof (raw packets)
+      final stripped = options.copyWith(tlsTricks: options.tlsTricks.copyWith(mixedSniCase: false, spoofSni: ""));
       _configOptionsSnapshot = stripped;
       final optionsResult = await singbox.changeOptions(stripped).run();
       optionsResult.match((error) => throw ConnectionFailure.unexpected(error), (_) {});
