@@ -10,6 +10,7 @@ import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned
@@ -27,6 +28,8 @@ import com.hiddify.hiddify.constant.Action
 import com.hiddify.hiddify.constant.ServiceMode
 import com.hiddify.hiddify.constant.Status
 import org.json.JSONObject
+import java.security.MessageDigest
+import java.security.SecureRandom
 
 /**
  * The home screen widget. It shows what the app last told it ([HomeWidget.saveSnapshot]), and the
@@ -42,6 +45,15 @@ class HiddifyWidgetProvider : AppWidgetProvider() {
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
         // From Android 12 the launcher picks the layout for each size itself; before, a resize does.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) HomeWidget.update(context, manager, intArrayOf(id))
+    }
+
+    override fun onDeleted(context: Context, ids: IntArray) {
+        WidgetConfig.delete(context, ids)
+    }
+
+    override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) {
+        // Android calls onUpdate for the new ids right after
+        WidgetConfig.restored(context, oldIds, newIds)
     }
 }
 
@@ -88,6 +100,25 @@ internal class WidgetState(private val json: JSONObject, val status: String, val
     fun label(context: Context, key: String): String =
         json.optJSONObject("l")?.text(key) ?: context.getString(defaultLabels[key] ?: R.string.widget_off)
 
+    /** A text the app sent in its language, else this build's own [res]. */
+    fun label(context: Context, key: String, res: Int): String = json.optJSONObject("l")?.text(key) ?: context.getString(res)
+
+    /** Whether a setting a widget button turns on or off is on, as the app last said. */
+    fun isOn(action: WidgetAction): Boolean = json.optJSONObject("toggles")?.optBoolean(action.key) ?: false
+
+    /** Whether this device offers [action]: the app lists the settings it has. */
+    fun offers(action: WidgetAction): Boolean = !action.toggle || json.optJSONObject("toggles")?.has(action.key) != false
+
+    /** The profiles for the picker, as the app sorts them: id and name. */
+    val profiles: List<Pair<String, String>> = json.optJSONArray("profiles")?.let { list ->
+        (0 until list.length()).mapNotNull { i ->
+            val p = list.optJSONObject(i) ?: return@mapNotNull null
+            val id = p.text("id") ?: return@mapNotNull null
+            id to (p.text("name") ?: id)
+        }
+    } ?: emptyList()
+    val profileId: String? = json.text("profileId")
+
     companion object {
         private val defaultLabels = mapOf(
             "off" to R.string.widget_off,
@@ -114,6 +145,13 @@ object HomeWidget {
     private const val KEY_SNAPSHOT_AT = "snapshot_at"
     private const val KEY_SERVICE = "service"
     private const val KEY_SERVICE_AT = "service_at"
+    private const val KEY_LINK_TOKEN = "link_token"
+
+    /** The height of the row of buttons, with its gap (widget_dimens.xml widget_actions_*). */
+    private const val ACTIONS_DP = 48f
+
+    /** The extra a widget's own taps carry: see [guardLink]. */
+    internal const val EXTRA_LINK_TOKEN = "com.hiddify.app.widget.TOKEN"
 
     /** The url-test delay from which a ping is a timeout (ConnectionConst.maxDelay). */
     private const val MAX_DELAY = 65000
@@ -181,9 +219,31 @@ object HomeWidget {
 
     internal fun update(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val state = load(context)
+        for (id in ids) manager.updateAppWidget(id, viewsFor(context, manager, id, state))
+    }
+
+    /**
+     * The views of widget [id], as the user set it up ([WidgetConfig]). A size picked there is the
+     * one shown whatever the launcher's size, for launchers that cannot resize widgets; otherwise
+     * the size follows the widget's. Buttons go in a row under it where there is room.
+     */
+    private fun viewsFor(context: Context, manager: AppWidgetManager, id: Int, state: WidgetState): RemoteViews {
+        val config = WidgetConfig.load(context, id)
+        val actions = config.actions.filter(state::offers)
+        val fixed = config.size
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (fixed != null) {
+                if (actions.isEmpty()) return build(context, state, fixed)
+                // the picked size at every size; the row joins it once the widget is taller than the bar
+                return RemoteViews(
+                    mapOf(
+                        SizeF(110f, 40f) to build(context, state, fixed),
+                        SizeF(110f, 40f + ACTIONS_DP) to compose(context, state, fixed, actions),
+                    )
+                )
+            }
             // the launcher shows the largest of these that fits, and switches on resize by itself
-            val views = RemoteViews(
+            val sizes = if (actions.isEmpty()) {
                 mapOf(
                     SizeF(110f, 40f) to build(context, state, WidgetSize.Tiny),
                     SizeF(110f, 110f) to build(context, state, WidgetSize.Small),
@@ -191,24 +251,102 @@ object HomeWidget {
                     SizeF(250f, 250f) to build(context, state, WidgetSize.Large),
                     SizeF(250f, 330f) to build(context, state, WidgetSize.LargeTall),
                 )
-            )
-            for (id in ids) manager.updateAppWidget(id, views)
-        } else {
-            for (id in ids) manager.updateAppWidget(id, build(context, state, sizeOf(manager.getAppWidgetOptions(id))))
+            } else {
+                // each size with the row of buttons under it; the 2x1 bar alone has no room for it
+                mapOf(
+                    SizeF(110f, 40f) to build(context, state, WidgetSize.Tiny),
+                    SizeF(110f, 40f + ACTIONS_DP) to compose(context, state, WidgetSize.Tiny, actions),
+                    SizeF(110f, 110f + ACTIONS_DP) to compose(context, state, WidgetSize.Small, actions),
+                    SizeF(250f, 110f + ACTIONS_DP) to compose(context, state, WidgetSize.Medium, actions),
+                    SizeF(250f, 250f + ACTIONS_DP) to compose(context, state, WidgetSize.Large, actions),
+                    SizeF(250f, 330f + ACTIONS_DP) to compose(context, state, WidgetSize.LargeTall, actions),
+                )
+            }
+            return RemoteViews(sizes)
         }
-    }
-
-    private fun sizeOf(options: Bundle?): WidgetSize {
+        val options = manager.getAppWidgetOptions(id)
         val width = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
         val height = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
-        return when {
-            width == 0 || height == 0 -> WidgetSize.Medium
-            height < 110 -> WidgetSize.Tiny
-            width < 250 -> WidgetSize.Small
-            height < 250 -> WidgetSize.Medium
-            height < 330 -> WidgetSize.Large
-            else -> WidgetSize.LargeTall
+        val room = actions.isNotEmpty() && (height == 0 || height - ACTIONS_DP >= 40)
+        if (fixed != null) return if (room) compose(context, state, fixed, actions) else build(context, state, fixed)
+        if (room) {
+            val rest = if (height == 0) 0 else height - ACTIONS_DP.toInt()
+            return compose(context, state, sizeOf(width, rest), actions)
         }
+        return build(context, state, sizeOf(width, height))
+    }
+
+    private fun sizeOf(width: Int, height: Int): WidgetSize = when {
+        width == 0 || height == 0 -> WidgetSize.Medium
+        height < 110 -> WidgetSize.Tiny
+        width < 250 -> WidgetSize.Small
+        height < 250 -> WidgetSize.Medium
+        height < 330 -> WidgetSize.Large
+        else -> WidgetSize.LargeTall
+    }
+
+    /** The layout of [size], with the row of [actions] under it when there are any (widget_frame.xml). */
+    private fun compose(context: Context, s: WidgetState, size: WidgetSize, actions: List<WidgetAction>): RemoteViews {
+        val body = build(context, s, size)
+        if (actions.isEmpty()) return body
+        val frame = RemoteViews(context.packageName, R.layout.widget_frame)
+        // the frame's root (widget_frame.xml): the first view with this id, before the body's own
+        if (s.rtl) frame.setInt(android.R.id.background, "setLayoutDirection", View.LAYOUT_DIRECTION_RTL)
+        frame.removeAllViews(R.id.widget_body)
+        frame.addView(R.id.widget_body, body)
+        frame.removeAllViews(R.id.widget_actions)
+        for (action in actions) frame.addView(R.id.widget_actions, actionView(context, s, action))
+        return frame
+    }
+
+    /**
+     * One button: lit in its setting's color while that is on. A setting changes in the app,
+     * which opens for the tap: the change goes through its settings, so a running connection
+     * follows it, and a step that needs the user (the kill switch's warning) can ask.
+     */
+    private fun actionView(context: Context, s: WidgetState, action: WidgetAction): RemoteViews {
+        val v = RemoteViews(context.packageName, R.layout.widget_action)
+        val on = if (action == WidgetAction.Connect) s.running || s.busy else action.toggle && s.isOn(action)
+        val color = when {
+            !on -> COLOR_CHAIN_IDLE
+            action == WidgetAction.Extra -> COLOR_EXTRA
+            action == WidgetAction.Unblocker -> COLOR_UNBLOCKER
+            action == WidgetAction.KillSwitch -> COLOR_BAD
+            action == WidgetAction.Connect -> COLOR_HI_ON
+            else -> COLOR_HI_BUSY
+        }
+        v.setInt(R.id.widget_action, "setBackgroundResource", if (on) R.drawable.widget_action_on else R.drawable.widget_action_off)
+        if (action.icon == 0) {
+            v.setViewVisibility(R.id.widget_action_icon, View.GONE)
+            v.setViewVisibility(R.id.widget_action_text, View.VISIBLE)
+            v.setTextViewText(R.id.widget_action_text, "IPv6")
+            v.setTextColor(R.id.widget_action_text, color)
+        } else {
+            v.setImageViewResource(R.id.widget_action_icon, action.icon)
+            v.setInt(R.id.widget_action_icon, "setColorFilter", color)
+        }
+        v.setContentDescription(
+            R.id.widget_action,
+            // the power button says what a tap does, as the Hi button
+            if (action == WidgetAction.Connect && on) s.label(context, "disconnect") else s.label(context, "a_${action.key}", action.label),
+        )
+        val requestCode = 20 + action.ordinal
+        val tap = when (action) {
+            WidgetAction.Connect -> if (s.profile == null) link(context, "add", 2) else toggleIntent(context, s)
+            WidgetAction.Update -> link(context, "update", requestCode)
+            WidgetAction.Profile -> PendingIntent.getActivity(
+                context, requestCode,
+                // a new picker for each tap: one left open behind the home screen would come back
+                // with the list and the active profile it was opened with
+                Intent(context, WidgetProfileActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            // with the state the tap asks for, so a tap the app gets twice does not turn it back
+            else -> link(context, "toggle/${action.key}/${if (on) "off" else "on"}", requestCode)
+        }
+        v.setOnClickPendingIntent(R.id.widget_action, tap)
+        return v
     }
 
     /**
@@ -444,10 +582,15 @@ object HomeWidget {
     private fun link(context: Context, action: String, requestCode: Int): PendingIntent = PendingIntent.getActivity(
         context,
         requestCode,
-        Intent(Intent.ACTION_VIEW, Uri.parse("hiddify://widget/$action"), context, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        linkIntent(context, action),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
+
+    /** The intent of [link], with the widget's token: its own screens open the app with it too. */
+    internal fun linkIntent(context: Context, action: String): Intent =
+        Intent(Intent.ACTION_VIEW, Uri.parse("hiddify://widget/$action"), context, MainActivity::class.java)
+            .putExtra(EXTRA_LINK_TOKEN, linkToken(context))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
     /**
      * Starts or stops the VPN without opening the app, as the quick settings tile does: the tap
@@ -484,5 +627,66 @@ object HomeWidget {
         } else {
             PendingIntent.getService(context, 10, start, flags)
         }
+    }
+
+    /**
+     * A secret only this app knows, put on the widget's own taps. MainActivity takes any
+     * `hiddify://` link, from any app; a link that changes a setting or the profile without the
+     * user seeing it must come from the widget the user tapped.
+     */
+    private fun linkToken(context: Context): String {
+        val prefs = prefs(context)
+        prefs.getString(KEY_LINK_TOKEN, null)?.let { return it }
+        val bytes = ByteArray(16).also { SecureRandom().nextBytes(it) }
+        val token = bytes.joinToString("") { "%02x".format(it) }
+        prefs.edit().putString(KEY_LINK_TOKEN, token).commit()
+        return token
+    }
+
+    /** The widget links that act without asking: a setting, the subscription update, the profile. */
+    private val actingLinks = setOf("toggle", "update", "profile")
+
+    /** The acting links the widget itself just sent, each with its time, until the app takes it ([takeLink]). */
+    private val vouched = ArrayList<Pair<String, Long>>()
+
+    /** How long a vouched link waits for the app: on a cold start Flutter reads it only once it is up. */
+    private const val VOUCH_MS = 60_000L
+
+    /**
+     * Checks a widget link that acts without asking. One that carries this app's [linkToken] is
+     * the widget's own tap: it is kept for [takeLink], and the app acts only on a link it finds
+     * there. Any other becomes a plain "open the app": another app sent it. So does one the system
+     * hands over again ([replayed]: the activity made again from its saved state, or opened from
+     * the recents), which would act a second time. Called on every intent MainActivity gets,
+     * before Flutter reads it.
+     *
+     * Android and Dart do not read a link the same way (the host's case, `.` segments, a link
+     * inside another one's `url` query), so the app does not rely on the rewrite here alone.
+     */
+    fun guardLink(context: Context, intent: Intent?, replayed: Boolean = false) {
+        val data = intent?.data ?: return
+        if (!"hiddify".equals(data.scheme, ignoreCase = true) || !"widget".equals(data.host, ignoreCase = true)) return
+        val segments = data.pathSegments
+        if (segments.firstOrNull() !in actingLinks) return
+        val token = intent.getStringExtra(EXTRA_LINK_TOKEN)
+        val own = token != null && MessageDigest.isEqual(token.toByteArray(), linkToken(context).toByteArray())
+        val again = replayed || (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        if (own && !again) {
+            synchronized(vouched) { vouched.add(segments.joinToString("/") to SystemClock.elapsedRealtime()) }
+            return
+        }
+        intent.data = Uri.parse("hiddify://widget/home")
+    }
+
+    /**
+     * Whether the widget itself just sent the acting link [action] (its path, as `toggle/lan/on`):
+     * true once for each tap [guardLink] let through.
+     */
+    fun takeLink(action: String): Boolean = synchronized(vouched) {
+        val now = SystemClock.elapsedRealtime()
+        vouched.removeAll { now - it.second > VOUCH_MS }
+        val at = vouched.indexOfFirst { it.first == action }
+        if (at >= 0) vouched.removeAt(at)
+        at >= 0
     }
 }

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One button in the widget's row (HomeWidget.actionView): the row shares its width out evenly. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_action"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_margin="2dp"
+    android:layout_weight="1"
+    android:background="@drawable/widget_action_off"
+    android:foreground="@drawable/widget_card_ripple_16">
+
+    <ImageView
+        android:id="@+id/widget_action_icon"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_gravity="center"
+        android:importantForAccessibility="no" />
+
+    <!-- IPv6 has no icon: its name in short -->
+    <TextView
+        android:id="@+id/widget_action_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:fontFamily="sans-serif-medium"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/widget_text"
+        android:textSize="12sp"
+        android:visibility="gone" />
+</FrameLayout>

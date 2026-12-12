@@ -8,8 +8,10 @@ import 'package:hiddify/core/utils/ip_utils.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/home_widget/home_widget_actions.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
@@ -35,7 +37,7 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
       final profile = p.value;
       return profile == null
           ? null
-          : (name: profile.name, sub: profile is RemoteProfileEntity ? profile.subInfo : null);
+          : (id: profile.id, name: profile.name, sub: profile is RemoteProfileEntity ? profile.subInfo : null);
     }),
   );
   final proxy = running
@@ -72,6 +74,17 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
       : null;
   final hopStatus = hop?.status;
   final delay = running ? ref.watch(activeProxyNotifierProvider.select((p) => p.value?.urlTestDelay ?? 0)) : 0;
+  // the settings the widget's buttons turn on or off, lit while on
+  final toggles = {
+    for (final toggle in QuickToggle.values)
+      if (toggle.available) toggle.key: quickToggleOn(ref.watch, toggle),
+  };
+  // the widget's profile picker: the list as the app sorts it
+  final profiles = ref.watch(
+    profilesNotifierProvider.select(
+      (p) => [for (final e in (p.value ?? const <ProfileEntity>[]).take(_maxProfiles)) (id: e.id, name: e.name)],
+    ),
+  );
 
   final code = switch (status) {
     Disconnected() => 'off',
@@ -89,6 +102,11 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
     'statusText': status.present(t),
     if (running) 'ping': delay,
     if (profile != null) 'profile': profile.name,
+    if (profile != null) 'profileId': profile.id,
+    'profiles': [
+      for (final p in profiles) {'id': p.id, 'name': p.name},
+    ],
+    'toggles': toggles,
     if (proxy != null) ...{
       'proxy': proxy.name,
       if (proxy.group != null) 'group': groupDisplayName(proxy.group!, t),
@@ -132,9 +150,36 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
       'insecure': t.pages.proxies.insecure.badge,
       'addProfile': t.pages.profiles.add,
       'ping': t.dialogs.proxyInfo.ping,
+      // the widget's buttons and its settings screen (android WidgetConfigActivity)
+      'a_connect': t.pages.homeWidget.actions.connect,
+      'a_update': t.pages.homeWidget.actions.update,
+      'a_profile': t.pages.homeWidget.actions.profile,
+      'a_extra': t.pages.homeWidget.actions.extra,
+      'a_unblocker': t.pages.homeWidget.actions.unblocker,
+      'a_ipv6': t.pages.homeWidget.actions.ipv6,
+      'a_apps': t.pages.homeWidget.actions.apps,
+      'a_lan': t.pages.homeWidget.actions.lan,
+      'a_killswitch': t.pages.homeWidget.actions.killswitch,
+      'a_mode': t.pages.homeWidget.actions.mode,
+      'c_title': t.pages.homeWidget.config.title,
+      'c_size': t.pages.homeWidget.config.size,
+      'c_sizeHint': t.pages.homeWidget.config.sizeHint,
+      'c_auto': t.pages.homeWidget.config.auto,
+      'c_tiny': t.pages.homeWidget.config.tiny,
+      'c_small': t.pages.homeWidget.config.small,
+      'c_medium': t.pages.homeWidget.config.medium,
+      'c_large': t.pages.homeWidget.config.large,
+      'c_largeTall': t.pages.homeWidget.config.largeTall,
+      'c_buttons': t.pages.homeWidget.config.buttons,
+      'c_buttonsHint': t.pages.homeWidget.config.buttonsHint,
+      'c_save': t.pages.homeWidget.config.save,
+      'c_noProfiles': t.pages.homeWidget.config.noProfiles,
     },
   });
 });
+
+/// The most profiles the widget's picker lists.
+const _maxProfiles = 30;
 
 /// The proxy's type as the proxies page shows it, without the endpoint the WARP scanner chose.
 String _typeOf(String type) => splitScannerEndpoint(type)?.before ?? type;

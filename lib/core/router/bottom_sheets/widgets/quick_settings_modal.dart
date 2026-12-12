@@ -1,6 +1,8 @@
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/features/chain/overview/chain_quick_settings.dart';
 import 'package:hiddify/features/chain/overview/chain_quick_toggles.dart';
+import 'package:hiddify/features/home_widget/home_widget_actions.dart';
 import 'package:hiddify/features/kill_switch/widget/kill_switch_controls.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/widget/lan_sharing_tile.dart';
@@ -12,6 +14,9 @@ import 'package:material_ui/material_ui.dart';
 /// profile → Unblocker → Filtering layout ([ChainQuickSettings]) in place of the two switches.
 const _classicChainLayout = false;
 
+/// The rows the user can add to or remove from the quick settings, in the order they show.
+const _rowKeys = ['mode', 'lan', 'extra', 'unblocker', 'ipv6', 'apps', 'killswitch'];
+
 class QuickSettingsModal extends HookConsumerWidget {
   const QuickSettingsModal({super.key});
 
@@ -20,40 +25,60 @@ class QuickSettingsModal extends HookConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     // the kill switch keeps VPN mode: the other modes can not be picked while it is on
     final killSwitch = ref.watch(ConfigOptions.killSwitch);
+    final rows = ref.watch(Preferences.quickSettingsItems).toSet();
+    const divider = Divider(height: 2, thickness: 2);
+    final shownRows = <Widget>[
+      if (rows.contains('mode'))
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: SegmentedButton(
+            showSelectedIcon: false,
+            segments: ServiceMode.choices
+                .map(
+                  (e) => ButtonSegment(
+                    value: e,
+                    enabled: !killSwitch || e == ServiceMode.tun || e == ServiceMode.router,
+                    tooltip: killSwitch && e != ServiceMode.tun && e != ServiceMode.router
+                        ? t.pages.killSwitch.modeLocked
+                        : null,
+                    label: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(e.presentShort(t), textAlign: TextAlign.center),
+                    ),
+                  ),
+                )
+                .toList(),
+            selected: {ref.watch(ConfigOptions.serviceMode)},
+            onSelectionChanged: (newSet) => ref.read(ConfigOptions.serviceMode.notifier).update(newSet.first),
+          ),
+        ),
+      if (rows.contains('lan')) const LanSharingPreferenceWidget(showLeading: false),
+      if (_classicChainLayout)
+        const ChainQuickSettings()
+      else if (rows.contains('extra') || rows.contains('unblocker'))
+        ChainQuickToggles(extraSecurity: rows.contains('extra'), unblocker: rows.contains('unblocker')),
+      if (rows.contains('ipv6')) const _ToggleRow(QuickToggle.ipv6, icon: Icons.language_rounded),
+      if (rows.contains('apps') && QuickToggle.bypassApps.available)
+        const _ToggleRow(QuickToggle.bypassApps, icon: Icons.apps_rounded),
+    ];
 
     return SafeArea(
       child: SingleChildScrollView(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: SegmentedButton(
-                showSelectedIcon: false,
-                segments: ServiceMode.choices
-                    .map(
-                      (e) => ButtonSegment(
-                        value: e,
-                        enabled: !killSwitch || e == ServiceMode.tun || e == ServiceMode.router,
-                        tooltip: killSwitch && e != ServiceMode.tun && e != ServiceMode.router
-                            ? t.pages.killSwitch.modeLocked
-                            : null,
-                        label: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Text(e.presentShort(t), textAlign: TextAlign.center),
-                        ),
-                      ),
-                    )
-                    .toList(),
-                selected: {ref.watch(ConfigOptions.serviceMode)},
-                onSelectionChanged: (newSet) => ref.read(ConfigOptions.serviceMode.notifier).update(newSet.first),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: IconButton(
+                tooltip: t.pages.home.quickSettingsEdit,
+                icon: const Icon(Icons.tune_rounded),
+                onPressed: () => showDialog<void>(context: context, builder: (_) => const _QuickSettingsEditor()),
               ),
             ),
-            const Divider(height: 2, thickness: 2),
-            const LanSharingPreferenceWidget(showLeading: false),
-            const Divider(height: 2, thickness: 2),
-            if (_classicChainLayout) const ChainQuickSettings() else const ChainQuickToggles(),
-            // its own divider: the row is there only while on, or when the user keeps it there
-            const KillSwitchQuickRow(),
+            // the rows the user keeps here (the editor above), one divider between each
+            for (final (i, row) in shownRows.indexed) ...[if (i > 0) divider, row],
+            // its own divider: the row is there only while on, or when the user keeps it there;
+            // none when it is the only row
+            KillSwitchQuickRow(divider: shownRows.isNotEmpty),
             // const Gap(12),
             // ListTile(
             //   leading: const Icon(Icons.cloud_rounded),
@@ -89,6 +114,92 @@ class QuickSettingsModal extends HookConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A setting the user added to the quick settings, as a row with a switch.
+class _ToggleRow extends ConsumerWidget {
+  const _ToggleRow(this.toggle, {required this.icon});
+
+  final QuickToggle toggle;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final on = quickToggleOn(ref.watch, toggle);
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(_label(t, toggle.key)),
+      onTap: () => flipQuickToggle(ref.read, toggle),
+      trailing: Switch.adaptive(value: on, onChanged: (_) => flipQuickToggle(ref.read, toggle)),
+    );
+  }
+}
+
+String _label(Translations t, String key) {
+  final a = t.pages.homeWidget.actions;
+  return switch (key) {
+    'mode' => t.pages.settings.inbound.serviceMode,
+    'lan' => a.lan,
+    'extra' => a.extra,
+    'unblocker' => a.unblocker,
+    'ipv6' => a.ipv6,
+    'apps' => a.apps,
+    'killswitch' => a.killswitch,
+    _ => key,
+  };
+}
+
+/// Picks the rows the quick settings show.
+class _QuickSettingsEditor extends ConsumerWidget {
+  const _QuickSettingsEditor();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final rows = ref.watch(Preferences.quickSettingsItems);
+    final killSwitchRow = ref.watch(ConfigOptions.killSwitchInQuickSettings);
+
+    bool shown(String key) => key == 'killswitch' ? killSwitchRow : rows.contains(key);
+
+    Future<void> set(String key, bool show) async {
+      if (key == 'killswitch') {
+        await ref.read(ConfigOptions.killSwitchInQuickSettings.notifier).update(show);
+        return;
+      }
+      // kept in the sheet's own order, whatever order they were picked in; read now, so a second
+      // tap before the dialog is built again does not undo the first
+      final next = ref.read(Preferences.quickSettingsItems).where(_rowKeys.contains).toSet();
+      if (show) {
+        next.add(key);
+      } else {
+        next.remove(key);
+      }
+      await ref.read(Preferences.quickSettingsItems.notifier).update(_rowKeys.where(next.contains).toList());
+    }
+
+    return AlertDialog(
+      title: Text(t.pages.home.quickSettingsEdit),
+      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final key in _rowKeys)
+              if (key != 'apps' || QuickToggle.bypassApps.available)
+                CheckboxListTile(
+                  value: shown(key),
+                  title: Text(_label(t, key)),
+                  onChanged: (value) => set(key, value ?? false),
+                ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t.pages.home.quickSettingsEditDone)),
+      ],
     );
   }
 }

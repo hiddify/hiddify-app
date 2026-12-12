@@ -17,14 +17,18 @@ import 'package:material_ui/material_ui.dart';
 /// Only one can be on: there is a single chain status, so switching one on switches the other off.
 /// The previous layout is [ChainQuickSettings]; the quick settings sheet picks between them.
 class ChainQuickToggles extends StatelessWidget {
-  const ChainQuickToggles({super.key});
+  const ChainQuickToggles({super.key, this.extraSecurity = true, this.unblocker = true});
+
+  /// Whether each row shows: the user picks the quick settings rows (Preferences.quickSettingsItems).
+  final bool extraSecurity;
+  final bool unblocker;
 
   @override
-  Widget build(BuildContext context) => const Column(
+  Widget build(BuildContext context) => Column(
     children: [
-      _ChainRow(type: ChainType.extraSecurity),
-      Divider(height: 2, thickness: 2),
-      _ChainRow(type: ChainType.unblocker),
+      if (extraSecurity) const _ChainRow(type: ChainType.extraSecurity),
+      if (extraSecurity && unblocker) const Divider(height: 2, thickness: 2),
+      if (unblocker) const _ChainRow(type: ChainType.unblocker),
     ],
   );
 }

@@ -119,6 +119,14 @@ abstract class Preferences {
     (ref) => ref.watch(perAppProxyEnabled) ? ref.watch(perAppProxyMode) : null,
   );
 
+  /// The rows the quick settings sheet shows, by key: `mode` and the QuickToggle keys (the kill
+  /// switch keeps its own ConfigOptions.killSwitchInQuickSettings). The defaults are the rows it
+  /// always had.
+  static final quickSettingsItems = PreferencesNotifier.create<List<String>, List<String>>(
+    "quick_settings_items",
+    <String>["mode", "lan", "extra", "unblocker"],
+  );
+
   static final markNewProfileActive = PreferencesNotifier.create<bool, bool>("mark_new_profile_active", true);
 
   static final dynamicNotification = PreferencesNotifier.create<bool, bool>("dynamic_notification", true);

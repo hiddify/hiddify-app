@@ -22,4 +22,29 @@
     <string name="widget_insecure">Not secure</string>
     <string name="widget_add_profile">Add profile</string>
     <string name="widget_ping">Ping</string>
+    <!-- the widget's buttons and its settings screen (WidgetConfigActivity); the app sends these
+         in its own language too -->
+    <string name="widget_a_connect">Connect</string>
+    <string name="widget_a_update">Update subscription</string>
+    <string name="widget_a_profile">Choose profile</string>
+    <string name="widget_a_extra">Extra security</string>
+    <string name="widget_a_unblocker">Unblocker</string>
+    <string name="widget_a_ipv6">IPv6</string>
+    <string name="widget_a_apps">App-based routing</string>
+    <string name="widget_a_lan">Connection sharing</string>
+    <string name="widget_a_killswitch">Kill switch</string>
+    <string name="widget_a_mode">Proxy mode</string>
+    <string name="widget_c_title">Widget settings</string>
+    <string name="widget_c_size">Size</string>
+    <string name="widget_c_size_hint">Pick a size if your launcher can\'t resize widgets.</string>
+    <string name="widget_c_auto">Auto: follows the widget\'s size</string>
+    <string name="widget_c_tiny">Bar (2×1)</string>
+    <string name="widget_c_small">Small (2×2)</string>
+    <string name="widget_c_medium">Medium (4×2)</string>
+    <string name="widget_c_large">Large (4×3)</string>
+    <string name="widget_c_large_tall">Tall (4×4)</string>
+    <string name="widget_c_buttons">Buttons</string>
+    <string name="widget_c_buttons_hint">Shown in a row under the widget</string>
+    <string name="widget_c_save">Save</string>
+    <string name="widget_c_no_profiles">Open Hiddify once to list your profiles here.</string>
 </resources>

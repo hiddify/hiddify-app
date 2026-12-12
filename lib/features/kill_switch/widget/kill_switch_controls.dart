@@ -11,39 +11,47 @@ import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/misc.dart' show ProviderListenable;
 import 'package:material_ui/material_ui.dart';
 
 /// The kill switch's colour: a deep rose, apart from extra security's green and the unblocker's
 /// orange next to it in the quick settings.
 const killSwitchColor = Color(0xFFE5484D);
 
+/// Reads a provider: [WidgetRef.read] on a page, [Ref.read] where no page asks (a tap on a home
+/// screen widget).
+typedef ProviderReader = T Function<T>(ProviderListenable<T> provider);
+
 /// Turns the kill switch on, after the user has read what it means and agreed, or off.
 ///
 /// On, a proxy mode becomes VPN mode, so every page shows the mode the core runs in.
-Future<void> setKillSwitch(WidgetRef ref, bool on) async {
+Future<void> setKillSwitch(WidgetRef ref, bool on) => setKillSwitchWith(ref.read, on);
+
+/// [setKillSwitch] for a caller without a [WidgetRef]: the same warning, mode and firewall steps.
+Future<void> setKillSwitchWith(ProviderReader read, bool on) async {
   if (on) {
-    final agreed = await ref.read(dialogNotifierProvider.notifier).show<bool>(const KillSwitchWarningDialog());
+    final agreed = await read(dialogNotifierProvider.notifier).show<bool>(const KillSwitchWarningDialog());
     if (agreed != true) return;
-    if (!{ServiceMode.tun, ServiceMode.router}.contains(ref.read(ConfigOptions.serviceMode))) {
-      await ref.read(ConfigOptions.serviceMode.notifier).update(ServiceMode.tun);
+    if (!{ServiceMode.tun, ServiceMode.router}.contains(read(ConfigOptions.serviceMode))) {
+      await read(ConfigOptions.serviceMode.notifier).update(ServiceMode.tun);
     }
   }
-  await ref.read(ConfigOptions.killSwitch.notifier).update(on);
-  await _systemFollows(ref);
+  await read(ConfigOptions.killSwitch.notifier).update(on);
+  await _systemFollows(read);
   // off: no start tells the privileged core, so its firewall rule goes now
-  if (!on) await _releaseFirewall(ref);
+  if (!on) await _releaseFirewall(read);
 }
 
 /// Turns the kill switch's firewall rule on or off; off, the rule goes at once.
 Future<void> setKillSwitchFirewall(WidgetRef ref, bool on) async {
   await ref.read(ConfigOptions.killSwitchFirewall.notifier).update(on);
-  if (!on) await _releaseFirewall(ref);
+  if (!on) await _releaseFirewall(ref.read);
 }
 
 /// Lets the local network through the kill switch, or not.
 Future<void> setKillSwitchAllowLan(WidgetRef ref, bool allow) async {
   await ref.read(ConfigOptions.killSwitchAllowLan.notifier).update(allow);
-  await _systemFollows(ref);
+  await _systemFollows(ref.read);
 }
 
 /// Lets the user's routing (the region and its bypass rule) apply under the kill switch, after the
@@ -63,26 +71,28 @@ Future<void> setKillSwitchCustomRouting(WidgetRef ref, bool on) async {
 
 /// Apple's VPN profile follows the kill switch at once (includeAllNetworks), so a tunnel that is
 /// down stops holding the traffic back as soon as the user turns it off.
-Future<void> _systemFollows(WidgetRef ref) => ref
-    .read(hiddifyCoreServiceProvider)
-    .core
-    .killSwitchChanged(on: ref.read(ConfigOptions.killSwitch), allowLan: ref.read(ConfigOptions.killSwitchAllowLan));
+Future<void> _systemFollows(ProviderReader read) => read(
+  hiddifyCoreServiceProvider,
+).core.killSwitchChanged(on: read(ConfigOptions.killSwitch), allowLan: read(ConfigOptions.killSwitchAllowLan));
 
 /// Removes the firewall rule, with the administrator prompt if the service does not answer; when
 /// even that fails, says how to remove it by hand. The reconciler keeps trying meanwhile.
-Future<void> _releaseFirewall(WidgetRef ref) async {
-  if (await ref.read(killSwitchFirewallReleaseProvider)(elevate: true)) return;
-  final k = ref.read(translationsProvider).requireValue.pages.killSwitch;
-  await ref
-      .read(dialogNotifierProvider.notifier)
-      .showConfirmation(title: k.releaseFailed.title, message: k.releaseFailed.msg, positiveBtnTxt: k.releaseFailed.ok);
+Future<void> _releaseFirewall(ProviderReader read) async {
+  if (await read(killSwitchFirewallReleaseProvider)(elevate: true)) return;
+  final k = read(translationsProvider).requireValue.pages.killSwitch;
+  await read(
+    dialogNotifierProvider.notifier,
+  ).showConfirmation(title: k.releaseFailed.title, message: k.releaseFailed.msg, positiveBtnTxt: k.releaseFailed.ok);
 }
 
 /// The kill switch in the quick settings, a row like extra security and the unblocker above it: a
 /// shield that closes and lights up while on, one line under the title (what it does while off;
 /// while on, its hints in turn), and a switch. Shown while on, or when the user keeps it there.
 class KillSwitchQuickRow extends HookConsumerWidget {
-  const KillSwitchQuickRow({super.key});
+  const KillSwitchQuickRow({super.key, this.divider = true});
+
+  /// Whether a divider goes above the row: none when it is the sheet's only row.
+  final bool divider;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -111,7 +121,7 @@ class KillSwitchQuickRow extends HookConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Divider(height: 2, thickness: 2),
+        if (divider) const Divider(height: 2, thickness: 2),
         ListTile(
           leading: KillSwitchIcon(on: on),
           title: Text(k.title),

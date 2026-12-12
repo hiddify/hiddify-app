@@ -1,10 +1,13 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/home_widget/home_widget_actions.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// Whether [uri] is a tap on a home screen widget: `hiddify://widget/<action>`.
@@ -18,10 +21,19 @@ bool isHomeWidgetLink(Uri uri) => uri.scheme == 'hiddify' && uri.host == 'widget
 ///   was out of date does not turn it the other way
 /// - `killswitch`: a stop from the quick settings tile, the notification or the widget while the
 ///   kill switch is on (android bg/KillSwitch.kt): says how to stop
+/// - `toggle/<key>/<on|off>`: a setting the widget's button turns on or off ([QuickToggle]), with
+///   the state the tap asks for; one that is there already is left alone
+/// - `update`: the active profile's subscription is updated
+/// - `profile/<id>`: that profile becomes the active one (the widget's profile picker)
 /// - anything else: home
 String homeWidgetLinkLocation(Ref ref, Uri uri) {
   final action = uri.pathSegments.firstOrNull ?? '';
+  // a link that acts without asking comes only from the Android widget; iOS has no such check
+  final acting = _actingLinks.contains(action);
+  if (acting && !PlatformUtils.isAndroid) return '/home';
   WidgetsBinding.instance.addPostFrameCallback((_) async {
+    // any app, or a web page, can send a `hiddify://` link, also one inside another's `url`
+    if (acting && !await _sentByWidget(uri)) return;
     switch (action) {
       case 'profiles':
         await ref.read(bottomSheetsNotifierProvider.notifier).showProfilesOverview();
@@ -29,6 +41,22 @@ String homeWidgetLinkLocation(Ref ref, Uri uri) {
         await ref.read(bottomSheetsNotifierProvider.notifier).showAddProfile();
       case 'killswitch':
         await _killSwitchHint(ref);
+      case 'toggle':
+        final toggle = QuickToggle.fromKey(uri.pathSegments.elementAtOrNull(1) ?? '');
+        if (toggle == null) return;
+        final asked = switch (uri.pathSegments.elementAtOrNull(2)) {
+          'on' => true,
+          'off' => false,
+          _ => null,
+        };
+        // without the state it asks for, a tap can not be told from one that is out of date
+        if (asked == null || asked == quickToggleOn(ref.read, toggle)) return;
+        await flipQuickToggle(ref.read, toggle);
+      case 'update':
+        await updateActiveSubscription(ref.read);
+      case 'profile':
+        final id = uri.pathSegments.elementAtOrNull(1);
+        if (id != null && id.isNotEmpty) await selectProfile(ref.read, id);
       case 'connect' || 'disconnect':
         final status = await ref.read(connectionNotifierProvider.future);
         final wanted = action == 'connect' ? status is Disconnected : status.isRunning || status is Connecting;
@@ -39,6 +67,22 @@ String homeWidgetLinkLocation(Ref ref, Uri uri) {
     }
   });
   return action == 'proxies' ? '/home/proxies' : '/home';
+}
+
+/// The widget links that act without asking: a setting, the subscription update, the profile.
+const _actingLinks = {'toggle', 'update', 'profile'};
+
+/// Whether the Android widget itself sent the acting link [uri]. Its native side keeps each tap
+/// that carried the widget's secret (android HomeWidget.guardLink) and answers once for it, so a
+/// link another app wrote, one Android and Dart read differently, or one the router sees twice
+/// does nothing.
+Future<bool> _sentByWidget(Uri uri) async {
+  try {
+    const channel = MethodChannel('com.hiddify.app/widget');
+    return await channel.invokeMethod<bool>('takeLink', uri.pathSegments.join('/')) ?? false;
+  } on Exception {
+    return false;
+  }
 }
 
 Future<void> _killSwitchHint(Ref ref) async {

@@ -2,4 +2,8 @@
 <resources>
     <dimen name="widget_radius">24dp</dimen>
     <dimen name="widget_inner_radius">16dp</dimen>
+    <!-- the row of buttons a widget may have under it (widget_frame.xml): HomeWidget.ACTIONS_DP
+         is their sum -->
+    <dimen name="widget_actions_height">44dp</dimen>
+    <dimen name="widget_actions_gap">4dp</dimen>
 </resources>

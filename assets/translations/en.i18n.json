@@ -103,7 +103,38 @@
   "pages": {
     "home": {
       "title": "Home",
-      "quickSettings": "Quick settings"
+      "quickSettings": "Quick settings",
+      "quickSettingsEdit": "Choose what quick settings show",
+      "quickSettingsEditDone": "Done"
+    },
+    "homeWidget": {
+      "actions": {
+        "connect": "Connect",
+        "update": "Update subscription",
+        "profile": "Choose profile",
+        "extra": "Extra security",
+        "unblocker": "Unblocker",
+        "ipv6": "IPv6",
+        "apps": "App-based routing",
+        "lan": "Connection sharing",
+        "killswitch": "Kill switch",
+        "mode": "Proxy mode"
+      },
+      "config": {
+        "title": "Widget settings",
+        "size": "Size",
+        "sizeHint": "Pick a size if your launcher can't resize widgets.",
+        "auto": "Auto: follows the widget's size",
+        "tiny": "Bar (2×1)",
+        "small": "Small (2×2)",
+        "medium": "Medium (4×2)",
+        "large": "Large (4×3)",
+        "largeTall": "Tall (4×4)",
+        "buttons": "Buttons",
+        "buttonsHint": "Shown in a row under the widget",
+        "save": "Save",
+        "noProfiles": "Open Hiddify once to list your profiles here."
+      }
     },
     "proxies": {
       "title": "Proxies",

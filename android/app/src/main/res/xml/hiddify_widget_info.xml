@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No update period: the app and the VPN service redraw the widget when what it shows changes. -->
+<!-- No update period: the app and the VPN service redraw the widget when what it shows changes.
+     The settings screen (WidgetConfigActivity) opens when the widget is added and again from the
+     launcher's "reconfigure": a fixed size there serves launchers that cannot resize widgets. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.hiddify.hiddify.widget.WidgetConfigActivity"
     android:description="@string/widget_description"
     android:initialLayout="@layout/widget_small"
     android:minWidth="110dp"
@@ -13,4 +16,5 @@
     android:targetCellWidth="4"
     android:targetCellHeight="2"
     android:updatePeriodMillis="0"
-    android:widgetCategory="home_screen|keyguard" />
+    android:widgetCategory="home_screen|keyguard"
+    android:widgetFeatures="reconfigurable" />

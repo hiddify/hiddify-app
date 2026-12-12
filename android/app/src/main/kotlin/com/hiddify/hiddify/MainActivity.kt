@@ -19,6 +19,7 @@ import com.hiddify.hiddify.bg.ServiceNotification
 import com.hiddify.hiddify.constant.Alert
 import com.hiddify.hiddify.constant.ServiceMode
 import com.hiddify.hiddify.constant.Status
+import com.hiddify.hiddify.widget.HomeWidget
 import com.hiddify.hiddify.widget.HomeWidgetHandler
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -43,12 +44,21 @@ class MainActivity : FlutterFragmentActivity(), ServiceConnection.Callback {
     val serviceAlerts = MutableLiveData<ServiceEvent?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // a widget link that changes a setting must come from the widget, not from another app,
+        // and acts once: an activity made again from its saved state gets its old intent back
+        HomeWidget.guardLink(this, intent, replayed = savedInstanceState != null)
         Application.initialize(this)
         super.onCreate(savedInstanceState)
         // Android 15 draws apps targeting SDK 35 edge-to-edge; this does the same on older
         // versions, with transparent bars the Flutter UI draws behind. After super, which
         // tints the status bar for its own fullscreen look.
         enableEdgeToEdge()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        // before Flutter's plugins (app links) read it
+        HomeWidget.guardLink(this, intent)
+        super.onNewIntent(intent)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

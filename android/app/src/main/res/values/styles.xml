@@ -20,4 +20,9 @@
         <!-- the logo, not a black window, until Flutter draws its first frame -->
         <item name="android:windowBackground">@drawable/splash_window</item>
     </style>
+    <!-- the home screen widget's own small screens: its settings and its profile picker -->
+    <style name="WidgetDialogTheme" parent="@android:style/Theme.Material.Light.Dialog">
+        <item name="android:windowMinWidthMajor">90%</item>
+        <item name="android:windowMinWidthMinor">90%</item>
+    </style>
 </resources>

@@ -5,7 +5,10 @@ import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-/** Takes the app's snapshots for the home screen widget (lib/features/home_widget/home_widget_sync.dart). */
+/**
+ * Takes the app's snapshots for the home screen widget (lib/features/home_widget/home_widget_sync.dart),
+ * and tells it which acting links the widget itself sent (home_widget_links.dart).
+ */
 class HomeWidgetHandler : FlutterPlugin, MethodChannel.MethodCallHandler {
     private var channel: MethodChannel? = null
     private var context: Context? = null
@@ -33,6 +36,8 @@ class HomeWidgetHandler : FlutterPlugin, MethodChannel.MethodCallHandler {
                 HomeWidget.saveSnapshot(context, snapshot)
                 result.success(null)
             }
+            // whether the widget itself sent this acting link (HomeWidget.guardLink); once per tap
+            "takeLink" -> result.success((call.arguments as? String)?.let { HomeWidget.takeLink(it) } ?: false)
             else -> result.notImplemented()
         }
     }

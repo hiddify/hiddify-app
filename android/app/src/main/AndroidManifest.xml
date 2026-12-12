@@ -135,6 +135,29 @@
                 android:resource="@xml/hiddify_widget_info" />
         </receiver>
 
+        <!-- a widget's settings (size, buttons): the launcher opens it when the widget is added
+             and on "reconfigure"; it sets up only this app's widgets. It keeps itself through a
+             rotation: its views are made in code, and a new activity would forget what was picked -->
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale|locale|layoutDirection"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/WidgetDialogTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- the widget's profile picker, opened only by the widget's own button -->
+        <activity
+            android:name=".widget.WidgetProfileActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/WidgetDialogTheme" />
+
         <service
             android:name=".bg.TileService"
             android:exported="true"
