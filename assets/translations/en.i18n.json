@@ -880,12 +880,34 @@
               "other": "$n added"
             },
             "title": "Share your changes",
-            "bot": {
-              "where": "Sends these app names as one file to our Telegram bot, $bot. No GitHub account needed. Open the bot first, then send the file and pick the bot in Telegram.",
-              "open": "Open the bot",
-              "send": "Send the file"
+            "intro": "Helps Hiddify’s app list. Tick what to send, then pick where.",
+            "addedGroup": "Added by you",
+            "addedNote": "You picked them; auto selection did not",
+            "removedGroup": "Removed by you",
+            "removedNote": "Auto selection picked them; you unticked",
+            "sendTo": "Send to",
+            "github": {
+              "title": "GitHub",
+              "note": "Public: anyone can see it. Needs a GitHub account.",
+              "send": {
+                "one": "Send $n app on GitHub",
+                "other": "Send $n apps on GitHub"
+              }
             },
-            "action": "Continue on GitHub"
+            "bot": {
+              "title": "Telegram bot",
+              "note": "Private: only Hiddify sees it. Needs a Telegram account.",
+              "start": "Start the bot (only once)",
+              "send": {
+                "one": "Send $n app to the bot",
+                "other": "Send $n apps to the bot"
+              },
+              "copy": {
+                "one": "Copy $n app and open the bot",
+                "other": "Copy $n apps and open the bot"
+              },
+              "copied": "Copied: paste it in the bot’s chat"
+            }
           },
           "options": {
             "import": {
@@ -1009,11 +1031,6 @@
             "notInList": "Installed here, not in the list",
             "showMore": "Show $n more",
             "selectAll": "Select all",
-            "shareNote": "Shared publicly on GitHub.",
-            "shareAction": {
-              "one": "Continue on GitHub ($n app)",
-              "other": "Continue on GitHub ($n apps)"
-            },
             "shareMineNote": "Apps you made",
             "shareInstalled": "Installed here",
             "shareInstalledNote": "On this computer, not in Hiddify’s list",
