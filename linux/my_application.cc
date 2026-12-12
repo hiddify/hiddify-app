@@ -14,7 +14,9 @@ struct _MyApplication
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
-#define ICON_PATH "./hiddify.png"
+// The icon the .deb, the .rpm and the AppImage (AppRun) install in the hicolor theme. A file
+// path would be read from the working directory, where it is not.
+#define ICON_NAME "hiddify"
 
 // True when the session is GNOME, where a client-side header bar is the native
 // style. XDG_CURRENT_DESKTOP is a colon-separated list such as "ubuntu:GNOME".
@@ -69,7 +71,7 @@ static void my_application_activate(GApplication *application)
 
   GtkWindow *window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
-  gtk_window_set_icon_from_file(window, ICON_PATH, NULL);
+  gtk_window_set_icon_name(window, ICON_NAME);
 
   // Use a header bar only in GNOME, where it is the native style. Everywhere
   // else use a plain title, so the window manager draws its own frame: on X11
