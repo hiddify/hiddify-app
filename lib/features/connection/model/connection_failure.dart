@@ -55,6 +55,18 @@ sealed class ConnectionFailure with _$ConnectionFailure, Failure {
     _ => ConnectionFailure.unexpected(error, stackTrace),
   };
 
+  /// The profile's config file is gone, and [reason] says why downloading it again failed. That
+  /// reason is what the user can act on: a filtered subscription server needs another network or
+  /// another profile, not the update the bare message asks for (#2811).
+  factory ConnectionFailure.missingConfig(TranslationsEn t, [Failure? reason]) {
+    final missing = t.errors.singbox.missingConfig;
+    if (reason == null) return ConnectionFailure.invalidConfig(missing);
+    // errorToPair, not present: an unexpected failure presents no message of its own, only its cause does
+    final (:type, :message) = t.errorToPair(reason);
+    final why = message == null || message.isEmpty ? type : '$type\n$message';
+    return ConnectionFailure.invalidConfig('$missing\n\n$why');
+  }
+
   @override
   ({String type, String? message}) present(TranslationsEn t) {
     return switch (this) {

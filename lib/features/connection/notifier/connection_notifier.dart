@@ -377,7 +377,7 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
   /// The profile's config, downloaded again when it is gone and the profile is remote. iOS deleted
   /// the configs with Library/Caches, where they were kept, and the core then failed to open the
   /// file while the app stayed connecting (#2548); a local profile has no other copy, so it fails
-  /// with a message that says so.
+  /// with a message that says so. A failed download is shown with its reason (#2811).
   TaskEither<ConnectionFailure, Unit> _ensureConfig(
     ProfileEntity profile,
     ProfilePathResolver paths,
@@ -387,12 +387,12 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
     final file = paths.file(profile.id);
     if (await file.exists()) return right(unit);
     loggy.warning("the config of profile [${profile.id}] is missing");
-    if (profile is RemoteProfileEntity) {
-      final updated = await (await profiles).upsertRemote(profile.url).run();
-      if (updated.isRight() && await file.exists()) return right(unit);
-      loggy.warning("could not download the missing config again", updated.getLeft().toNullable());
-    }
-    return left(ConnectionFailure.invalidConfig(t.errors.singbox.missingConfig));
+    if (profile is! RemoteProfileEntity) return left(ConnectionFailure.missingConfig(t));
+    final updated = await (await profiles).upsertRemote(profile.url).run();
+    if (updated.isRight() && await file.exists()) return right(unit);
+    final reason = updated.getLeft().toNullable();
+    loggy.warning("could not download the missing config again", reason);
+    return left(ConnectionFailure.missingConfig(t, reason));
   });
 
   Future<void> _disconnect() async {
