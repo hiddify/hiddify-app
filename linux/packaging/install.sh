@@ -254,6 +254,41 @@ target_user() {
 # Runs a command as that user (the app must not run as root).
 as_user() { if [ "$(id -un)" = "$user" ]; then "$@"; else sudo -u "$user" "$@"; fi; }
 
+# Before sudo asks for the password, a box says why it is needed and what runs as root, and the
+# user agrees on the terminal (also when the script comes on stdin). Asked once per run.
+admin_ok=
+need_admin() {
+  [ "$(id -u)" = 0 ] && return 0
+  [ -n "$admin_ok" ] && return 0
+  has sudo || die "this needs an administrator: run it from an administrator's account"
+  local why=$1; shift
+  local lines=("Administrator password needed" "" "Why:" "  $why" "" "What runs as administrator:")
+  local l w=0 b='' r='' d='' y=''
+  for l in "$@"; do lines+=("  - $l"); done
+  lines+=("" "macOS asks for the password itself; it never reaches Hiddify.")
+  for l in "${lines[@]}"; do [ ${#l} -gt "$w" ] && w=${#l}; done
+  [ -t 1 ] && { b=$'\033[1m' r=$'\033[0m' d=$'\033[33m' y=$'\033[1;33m'; }
+  local bar; bar=$(printf '%*s' $((w + 2)) '' | sed 's/ /─/g')
+  printf '\n%s╭%s╮%s\n' "$d" "$bar" "$r"
+  for l in "${lines[@]}"; do
+    if [ "$l" = "${lines[0]}" ]; then
+      printf '%s│%s %s%-*s%s %s│%s\n' "$d" "$r" "$y" "$w" "$l" "$r" "$d" "$r"
+    else
+      printf '%s│%s %-*s %s│%s\n' "$d" "$r" "$w" "$l" "$d" "$r"
+    fi
+  done
+  printf '%s╰%s╯%s\n' "$d" "$bar" "$r"
+  if { exec 3</dev/tty; } 2>/dev/null; then
+    local answer
+    printf '%sContinue and type the password? [Y/n]%s ' "$b" "$r"
+    read -r answer <&3 || answer=n
+    exec 3<&-
+    case "$answer" in ''|[Yy]*) ;; *) die "cancelled; nothing was changed" ;; esac
+  fi
+  sudo -v || die "sudo did not get the password, so nothing was changed. Run it again and type the password of this Mac's administrator account."
+  admin_ok=1
+}
+
 install_macos() {
   local app dest=/Applications/Hiddify.app i
   step "Opening the disk image"
@@ -265,27 +300,53 @@ install_macos() {
   codesign --verify --deep --strict "$app" 2>/dev/null \
     || say "    Note: the app's code signature does not verify; macOS may ask before opening it."
 
+  # /Applications belongs to the admin group: an administrator replaces an app of their own
+  # there without sudo, and the app is theirs after the first install, so later installs need no
+  # password. Otherwise (another user's or root's app, a standard user) sudo asks once, here.
+  priv=root
+  if [ "$(id -u)" != 0 ] && [ -w /Applications ] \
+     && { [ ! -e "$dest" ] || [ -z "$(find "$dest" ! -user "$(id -un)" -print -quit 2>/dev/null)" ]; }; then
+    priv=
+  elif [ ! -w /Applications ]; then
+    need_admin "This account can not write to /Applications." \
+      "copy Hiddify.app into /Applications" "give the app to $user, so its own updates need no password"
+  elif [ "$(id -u)" != 0 ]; then
+    local owner
+    owner=$(stat -f %Su "$(find "$dest" ! -user "$(id -un)" -print -quit 2>/dev/null)" 2>/dev/null) || owner="another user"
+    need_admin "The installed Hiddify.app belongs to $owner, not to $(id -un)." \
+      "replace $dest with Hiddify $TAG" "give the app to $user, so later updates need no password"
+  fi
+
   # The app and its core (also named Hiddify) are replaced while they are not running: asked to
   # quit first, so the core turns off the system proxy and the VPN on its way out.
   if pgrep -x Hiddify >/dev/null 2>&1; then
     step "Quitting the running Hiddify"
     as_user osascript -e 'quit app "Hiddify"' >/dev/null 2>&1 || true
     for i in 1 2 3 4 5 6 7 8 9 10; do pgrep -x Hiddify >/dev/null 2>&1 || break; sleep 1; done
-    pgrep -x Hiddify >/dev/null 2>&1 && root pkill -x Hiddify || true
+    # one left running is stopped: the user's own without sudo, root's (the VPN service) with it
+    if pgrep -x Hiddify >/dev/null 2>&1; then
+      pkill -x -U "$(id -u)" Hiddify 2>/dev/null || true
+      sleep 1
+      if pgrep -x Hiddify >/dev/null 2>&1; then
+        need_admin "Hiddify's VPN service runs as root and did not quit; it is stopped before the update." \
+          "stop the running Hiddify processes"
+        root pkill -x Hiddify || true
+      fi
+    fi
   fi
 
   step "Installing $dest"
-  root rm -rf "$dest.new"
+  $priv rm -rf "$dest.new"
   # ditto keeps the code signature, extended attributes and symlinks of the bundle
-  root ditto "$app" "$dest.new"
-  root rm -rf "$dest"
-  root mv "$dest.new" "$dest"
+  $priv ditto "$app" "$dest.new"
+  $priv rm -rf "$dest"
+  $priv mv "$dest.new" "$dest"
   hdiutil detach -quiet "$mnt" || true
   # A download from a browser is quarantined, and Gatekeeper asks before its first start;
   # this one was checked against the release's SHA-256 above.
-  root xattr -dr com.apple.quarantine "$dest" 2>/dev/null || true
+  $priv xattr -dr com.apple.quarantine "$dest" 2>/dev/null || true
   # owned like an app dragged in from the disk image, so the in-app update can replace it
-  root chown -R "$user:staff" "$dest"
+  [ -z "$priv" ] || root chown -R "$user:staff" "$dest"
   # Launch Services learns the hiddify:// and other links the app opens
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
     -f "$dest" >/dev/null 2>&1 || true
