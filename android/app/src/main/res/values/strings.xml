@@ -2,6 +2,8 @@
 <resources>
     <string name="stop">Stop</string>
     <string name="quick_toggle">Toggle</string>
+    <string name="shortcut_connect">Connect</string>
+    <string name="shortcut_disconnect">Disconnect</string>
     <string name="status_starting">Connecting…</string>
     <string name="status_started">Connected</string>
     <!-- the kill switch holds all traffic back while the core is down -->
