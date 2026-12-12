@@ -46,23 +46,48 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
             },
           ),
           // "Signal style" (off by default) shows pings as the signal instead of numbers
-          PopupMenuButton<bool>(
-            onSelected: (_) => ref.read(proxyPingStyleNotifierProvider.notifier).toggle(),
+          PopupMenuButton<_ProxiesMenuItem>(
+            onSelected: (item) async {
+              switch (item) {
+                case _ProxiesMenuItem.signalStyle:
+                  await ref.read(proxyPingStyleNotifierProvider.notifier).toggle();
+                case _ProxiesMenuItem.clearUsedMarks:
+                  await ref.read(proxiesOverviewNotifierProvider.notifier).clearUsedMarks();
+              }
+            },
             icon: Icon(AdaptiveIcon(context).more),
             tooltip: MaterialLocalizations.of(context).showMenuTooltip,
             itemBuilder: (context) => [
               // a null value would close the menu as cancelled
               PopupMenuItem(
-                value: true,
+                value: _ProxiesMenuItem.signalStyle,
                 child: Row(
                   children: [
                     Checkbox(
                       value: ref.read(proxyPingStyleNotifierProvider) == ProxyPingStyle.signal,
                       // a tap on the box itself does what a tap on the item does
-                      onChanged: (_) => Navigator.pop(context, true),
+                      onChanged: (_) => Navigator.pop(context, _ProxiesMenuItem.signalStyle),
                     ),
                     const Gap(8),
                     Text(t.pages.proxies.signalStyle),
+                  ],
+                ),
+              ),
+              // the marks of the proxies picked before (the history icon) go, of every profile.
+              // Only while connected: the core that runs the proxies keeps the marks, and with
+              // none running the call reached no core (mobile) or one that keeps other marks
+              // (the VPN service of a desktop), so the marks were back at the next connect
+              PopupMenuItem(
+                value: _ProxiesMenuItem.clearUsedMarks,
+                enabled: ref.read(serviceRunningProvider),
+                child: Row(
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: Icon(Icons.history_toggle_off_rounded),
+                    ),
+                    const Gap(8),
+                    Text(t.pages.proxies.clearUsedMarks),
                   ],
                 ),
               ),
@@ -193,3 +218,6 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
     );
   }
 }
+
+/// The items of the proxies page menu.
+enum _ProxiesMenuItem { signalStyle, clearUsedMarks }

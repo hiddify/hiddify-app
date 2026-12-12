@@ -420,6 +420,7 @@ const OutboundInfo$json = {
     {'1': 'insecure_reason', '3': 28, '4': 1, '5': 9, '10': 'insecureReason'},
     {'1': 'deep_search_available', '3': 29, '4': 1, '5': 8, '10': 'deepSearchAvailable'},
     {'1': 'needs_upgrade', '3': 30, '4': 3, '5': 11, '6': '.hcore.ServerUpgrade', '10': 'needsUpgrade'},
+    {'1': 'last_use', '3': 31, '4': 1, '5': 3, '10': 'lastUse'},
   ],
   '8': [
     {'1': '_ipinfo'},
@@ -430,28 +431,28 @@ const OutboundInfo$json = {
 
 /// Descriptor for `OutboundInfo`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List outboundInfoDescriptor = $convert.base64Decode(
-    'CgxPdXRib3VuZEluZm8SEAoDdGFnGAEgASgJUgN0YWcSEgoEdHlwZRgCIAEoCVIEdHlwZRI+Cg'
-    '11cmxfdGVzdF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFILdXJsVGVz'
-    'dFRpbWUSJAoOdXJsX3Rlc3RfZGVsYXkYBCABKAVSDHVybFRlc3REZWxheRIqCgZpcGluZm8YBS'
-    'ABKAsyDS5oY29yZS5JcEluZm9IAFIGaXBpbmZviAEBEh8KC2lzX3NlbGVjdGVkGAYgASgIUgpp'
-    'c1NlbGVjdGVkEhkKCGlzX2dyb3VwGAcgASgIUgdpc0dyb3VwEjEKEmdyb3VwX3NlbGVjdGVkX3'
-    'RhZxgNIAEoCUgBUhBncm91cFNlbGVjdGVkVGFniAEBEkAKGmdyb3VwX3NlbGVjdGVkX3RhZ19k'
-    'aXNwbGF5GA4gASgJSAJSF2dyb3VwU2VsZWN0ZWRUYWdEaXNwbGF5iAEBEhsKCWlzX3NlY3VyZR'
-    'gIIAEoCFIIaXNTZWN1cmUSHQoKaXNfdmlzaWJsZRgJIAEoCFIJaXNWaXNpYmxlEhIKBHBvcnQY'
-    'CiABKA1SBHBvcnQSEgoEaG9zdBgLIAEoCVIEaG9zdBIfCgt0YWdfZGlzcGxheRgMIAEoCVIKdG'
-    'FnRGlzcGxheRIWCgZ1cGxvYWQYDyABKANSBnVwbG9hZBIaCghkb3dubG9hZBgQIAEoA1IIZG93'
-    'bmxvYWQSFgoGZGV0b3VyGBEgASgJUgZkZXRvdXISJQoGc3RhdHVzGBIgASgOMg0uaGNvcmUuU3'
-    'RhdHVzUgZzdGF0dXMSIQoMdXBsb2FkX3NwZWVkGBMgASgDUgt1cGxvYWRTcGVlZBIlCg51cGxv'
-    'YWRfdGVzdGluZxgUIAEoCFINdXBsb2FkVGVzdGluZxIlCg5kb3dubG9hZF9zcGVlZBgVIAEoA1'
-    'INZG93bmxvYWRTcGVlZBIpChBkb3dubG9hZF90ZXN0aW5nGBYgASgIUg9kb3dubG9hZFRlc3Rp'
-    'bmcSLgoTdXBsb2FkX3NwZWVkX2NhY2hlZBgXIAEoCFIRdXBsb2FkU3BlZWRDYWNoZWQSMgoVZG'
-    '93bmxvYWRfc3BlZWRfY2FjaGVkGBggASgIUhNkb3dubG9hZFNwZWVkQ2FjaGVkEhQKBWVycm9y'
-    'GBkgASgJUgVlcnJvchIdCgpzb3J0X2RlbGF5GBogASgFUglzb3J0RGVsYXkSGAoHcmVzdGluZx'
-    'gbIAEoCFIHcmVzdGluZxInCg9pbnNlY3VyZV9yZWFzb24YHCABKAlSDmluc2VjdXJlUmVhc29u'
-    'EjIKFWRlZXBfc2VhcmNoX2F2YWlsYWJsZRgdIAEoCFITZGVlcFNlYXJjaEF2YWlsYWJsZRI5Cg'
-    '1uZWVkc191cGdyYWRlGB4gAygLMhQuaGNvcmUuU2VydmVyVXBncmFkZVIMbmVlZHNVcGdyYWRl'
-    'QgkKB19pcGluZm9CFQoTX2dyb3VwX3NlbGVjdGVkX3RhZ0IdChtfZ3JvdXBfc2VsZWN0ZWRfdG'
-    'FnX2Rpc3BsYXk=');
+    'CgxPdXRib3VuZEluZm8SEAoDdGFnGAEgASgJUgN0YWcSEgoEdHlwZRgCIAEoCVIEdHlwZRI+Cg11'
+    'cmxfdGVzdF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFILdXJsVGVzdFRp'
+    'bWUSJAoOdXJsX3Rlc3RfZGVsYXkYBCABKAVSDHVybFRlc3REZWxheRIqCgZpcGluZm8YBSABKAsy'
+    'DS5oY29yZS5JcEluZm9IAFIGaXBpbmZviAEBEh8KC2lzX3NlbGVjdGVkGAYgASgIUgppc1NlbGVj'
+    'dGVkEhkKCGlzX2dyb3VwGAcgASgIUgdpc0dyb3VwEjEKEmdyb3VwX3NlbGVjdGVkX3RhZxgNIAEo'
+    'CUgBUhBncm91cFNlbGVjdGVkVGFniAEBEkAKGmdyb3VwX3NlbGVjdGVkX3RhZ19kaXNwbGF5GA4g'
+    'ASgJSAJSF2dyb3VwU2VsZWN0ZWRUYWdEaXNwbGF5iAEBEhsKCWlzX3NlY3VyZRgIIAEoCFIIaXNT'
+    'ZWN1cmUSHQoKaXNfdmlzaWJsZRgJIAEoCFIJaXNWaXNpYmxlEhIKBHBvcnQYCiABKA1SBHBvcnQS'
+    'EgoEaG9zdBgLIAEoCVIEaG9zdBIfCgt0YWdfZGlzcGxheRgMIAEoCVIKdGFnRGlzcGxheRIWCgZ1'
+    'cGxvYWQYDyABKANSBnVwbG9hZBIaCghkb3dubG9hZBgQIAEoA1IIZG93bmxvYWQSFgoGZGV0b3Vy'
+    'GBEgASgJUgZkZXRvdXISJQoGc3RhdHVzGBIgASgOMg0uaGNvcmUuU3RhdHVzUgZzdGF0dXMSIQoM'
+    'dXBsb2FkX3NwZWVkGBMgASgDUgt1cGxvYWRTcGVlZBIlCg51cGxvYWRfdGVzdGluZxgUIAEoCFIN'
+    'dXBsb2FkVGVzdGluZxIlCg5kb3dubG9hZF9zcGVlZBgVIAEoA1INZG93bmxvYWRTcGVlZBIpChBk'
+    'b3dubG9hZF90ZXN0aW5nGBYgASgIUg9kb3dubG9hZFRlc3RpbmcSLgoTdXBsb2FkX3NwZWVkX2Nh'
+    'Y2hlZBgXIAEoCFIRdXBsb2FkU3BlZWRDYWNoZWQSMgoVZG93bmxvYWRfc3BlZWRfY2FjaGVkGBgg'
+    'ASgIUhNkb3dubG9hZFNwZWVkQ2FjaGVkEhQKBWVycm9yGBkgASgJUgVlcnJvchIdCgpzb3J0X2Rl'
+    'bGF5GBogASgFUglzb3J0RGVsYXkSGAoHcmVzdGluZxgbIAEoCFIHcmVzdGluZxInCg9pbnNlY3Vy'
+    'ZV9yZWFzb24YHCABKAlSDmluc2VjdXJlUmVhc29uEjIKFWRlZXBfc2VhcmNoX2F2YWlsYWJsZRgd'
+    'IAEoCFITZGVlcFNlYXJjaEF2YWlsYWJsZRI5Cg1uZWVkc191cGdyYWRlGB4gAygLMhQuaGNvcmUu'
+    'U2VydmVyVXBncmFkZVIMbmVlZHNVcGdyYWRlEhkKCGxhc3RfdXNlGB8gASgDUgdsYXN0VXNlQgkK'
+    'B19pcGluZm9CFQoTX2dyb3VwX3NlbGVjdGVkX3RhZ0IdChtfZ3JvdXBfc2VsZWN0ZWRfdGFnX2Rp'
+    'c3BsYXk=');
 
 @$core.Deprecated('Use serverUpgradeDescriptor instead')
 const ServerUpgrade$json = {

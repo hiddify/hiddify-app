@@ -142,6 +142,10 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
           if (proxy.isNotSecure) InsecureProxyBadge(proxy, faded: faded),
           // its server needs an upgrade before a compatibility path it takes is removed
           if (proxy.needsServerUpgrade) ServerUpgradeBadge(proxy, faded: faded),
+          // the user picked it before: in a long list, the servers already tried
+          // (a time past what a DateTime holds, from a damaged marks file, would throw in build)
+          if (proxy.lastUse > 0 && proxy.lastUse <= _maxDateTimeMs)
+            _UsedBeforeBadge(lastUse: proxy.lastUse.toInt(), faded: faded),
           Flexible(
             child: ProxyTypeLabel(
               proxy.typeWithoutStatus,
@@ -416,6 +420,41 @@ class _Badge extends StatelessWidget {
         border: Border.all(color: bg, width: 1.5),
       ),
       child: icon == null ? _spinning(glyph) : glyph,
+    );
+  }
+}
+
+/// The latest time a DateTime holds, in Unix milliseconds.
+const _maxDateTimeMs = 8640000000000000;
+
+/// The mark of a proxy the user picked before; its tooltip says when, the last time (the core
+/// keeps it, OutboundInfo.last_use).
+class _UsedBeforeBadge extends ConsumerWidget {
+  const _UsedBeforeBadge({required this.lastUse, required this.faded});
+
+  /// When the user last picked it, Unix milliseconds.
+  final int lastUse;
+  final bool faded;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final color = Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: faded ? _fadedAlpha : 1);
+    final at = DateTime.fromMillisecondsSinceEpoch(lastUse);
+    final local = MaterialLocalizations.of(context);
+    // 14:05 on a device set to the 24-hour clock, which formatTimeOfDay alone does not follow
+    final time = local.formatTimeOfDay(
+      TimeOfDay.fromDateTime(at),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+    final when = '${local.formatShortDate(at)} $time';
+    return Tooltip(
+      message: '${t.pages.proxies.usedBefore} · $when',
+      // the tooltip is also what a screen reader says
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(end: 6, top: 2, bottom: 2),
+        child: Icon(Icons.history_rounded, size: 14, color: color),
+      ),
     );
   }
 }

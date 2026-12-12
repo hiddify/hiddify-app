@@ -28,7 +28,8 @@ enum ProxiesSort {
   delay,
   usage,
   upload,
-  download;
+  download,
+  lastUse;
 
   String present(TranslationsEn t) => switch (this) {
     ProxiesSort.unsorted => t.pages.proxies.sortOptions.unsorted,
@@ -37,6 +38,7 @@ enum ProxiesSort {
     ProxiesSort.usage => t.pages.proxies.sortOptions.usage,
     ProxiesSort.upload => t.pages.proxies.sortOptions.upload,
     ProxiesSort.download => t.pages.proxies.sortOptions.download,
+    ProxiesSort.lastUse => t.pages.proxies.sortOptions.lastUse,
   };
 }
 
@@ -227,6 +229,8 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
         if (!a.isGroup && b.isGroup) return 1;
         return compareBySpeeds(a, b, uploadFirst: false);
       }),
+      // the one the user picked last first (the core keeps when, last_use); never picked ones at the end
+      ProxiesSort.lastUse => _sortedByLastUse(proxies.items),
     };
     // a copy: sortedItems reads proxies.items, which is cleared below
     final items = sortedItems.toList();
@@ -239,6 +243,21 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
     proxies.items.clear();
     proxies.items.addAll(items);
     return proxies;
+  }
+
+  /// [items] by last use, the latest first. The ones never picked, most of a long list, all compare
+  /// equal, and the sort of a list keeps no order among equals: they stay in the order the core sent.
+  List<OutboundInfo> _sortedByLastUse(List<OutboundInfo> items) {
+    final sent = <String, int>{};
+    for (var i = 0; i < items.length; i++) {
+      sent[items[i].tag] = i;
+    }
+    return items.sortedWith((a, b) {
+      if (a.isGroup && !b.isGroup) return -1;
+      if (!a.isGroup && b.isGroup) return 1;
+      final byUse = b.lastUse.compareTo(a.lastUse);
+      return byUse != 0 ? byUse : sent[a.tag]!.compareTo(sent[b.tag]!);
+    });
   }
 
   // Future<void> changeProxy(String groupTag, String outboundTag) async {
@@ -323,6 +342,20 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
   Future<void> clearSpeedTests() async {
     await ref.read(proxyRepositoryProvider).clearSpeedTests().getOrElse((err) {
       loggy.warning("error clearing the speed tests", err);
+      return unit;
+    }).run();
+  }
+
+  /// Forgets which proxies the user picked before; the core sends the list again without the marks.
+  Future<void> clearUsedMarks() async {
+    // read before the call, as for the tests (_testFailedToast): by the time the core answers the
+    // page may be left and this notifier disposed, and a disposed ref throws when read
+    final t = ref.read(translationsProvider).requireValue;
+    final notifications = ref.read(inAppNotificationControllerProvider);
+    await ref.read(proxyRepositoryProvider).clearUsedMarks().getOrElse((err) {
+      loggy.warning("error clearing the used marks", err);
+      // from a menu tap, with the marks still there: logged alone, the tap seemed ignored
+      notifications.showErrorToast(t.pages.proxies.clearUsedMarksFailed);
       return unit;
     }).run();
   }

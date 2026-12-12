@@ -170,6 +170,10 @@ class CoreClient extends $grpc.Client {
       '/hcore.Core/ConfigInspect',
       ($0.ConfigInspectRequest value) => value.writeToBuffer(),
       ($core.List<$core.int> value) => $0.ConfigInspectResponse.fromBuffer(value));
+  static final _$clearUsedMarks = $grpc.ClientMethod<$1.Empty, $1.Response>(
+      '/hcore.Core/ClearUsedMarks',
+      ($1.Empty value) => value.writeToBuffer(),
+      ($core.List<$core.int> value) => $1.Response.fromBuffer(value));
 
   CoreClient($grpc.ClientChannel channel,
       {$grpc.CallOptions? options,
@@ -323,6 +327,10 @@ class CoreClient extends $grpc.Client {
 
   $grpc.ResponseFuture<$0.ConfigInspectResponse> configInspect($0.ConfigInspectRequest request, {$grpc.CallOptions? options}) {
     return $createUnaryCall(_$configInspect, request, options: options);
+  }
+
+  $grpc.ResponseFuture<$1.Response> clearUsedMarks($1.Empty request, {$grpc.CallOptions? options}) {
+    return $createUnaryCall(_$clearUsedMarks, request, options: options);
   }
 }
 
@@ -590,6 +598,13 @@ abstract class CoreServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) => $0.ConfigInspectRequest.fromBuffer(value),
         ($0.ConfigInspectResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$1.Empty, $1.Response>(
+        'ClearUsedMarks',
+        clearUsedMarks_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $1.Empty.fromBuffer(value),
+        ($1.Response value) => value.writeToBuffer()));
   }
 
   $async.Future<$0.CoreInfoResponse> start_Pre($grpc.ServiceCall call, $async.Future<$0.StartRequest> request) async {
@@ -740,6 +755,10 @@ abstract class CoreServiceBase extends $grpc.Service {
     return configInspect(call, await request);
   }
 
+  $async.Future<$1.Response> clearUsedMarks_Pre($grpc.ServiceCall call, $async.Future<$1.Empty> request) async {
+    return clearUsedMarks(call, await request);
+  }
+
   $async.Future<$0.CoreInfoResponse> start($grpc.ServiceCall call, $0.StartRequest request);
   $async.Stream<$0.CoreInfoResponse> coreInfoListener($grpc.ServiceCall call, $1.Empty request);
   $async.Stream<$0.OutboundGroupList> outboundsInfo($grpc.ServiceCall call, $1.Empty request);
@@ -777,4 +796,5 @@ abstract class CoreServiceBase extends $grpc.Service {
   $async.Future<$0.EncodifyDecodeResponse> encodifyDecode($grpc.ServiceCall call, $0.EncodifyDecodeRequest request);
   $async.Future<$0.ConfigEncryptResponse> configEncrypt($grpc.ServiceCall call, $0.ConfigEncryptRequest request);
   $async.Future<$0.ConfigInspectResponse> configInspect($grpc.ServiceCall call, $0.ConfigInspectRequest request);
+  $async.Future<$1.Response> clearUsedMarks($grpc.ServiceCall call, $1.Empty request);
 }

@@ -64,6 +64,15 @@ class _Repository implements ProxyRepository {
     return TaskEither.right(unit);
   }
 
+  int usedMarksCleared = 0;
+  bool clearUsedMarksFails = false;
+
+  @override
+  TaskEither<ProxyFailure, Unit> clearUsedMarks() {
+    usedMarksCleared++;
+    return clearUsedMarksFails ? TaskEither.left(const ProxyFailure.unexpected()) : TaskEither.right(unit);
+  }
+
   @override
   TaskEither<ProxyFailure, Unit> downloadTest(String tag, int bytes) {
     downloaded.add((tag, bytes));
@@ -245,6 +254,49 @@ void main() {
       expect(find.textContaining(t.pages.proxies.status.connecting), findsOneWidget);
       expect(find.textContaining('⏳'), findsNothing);
     });
+
+    testWidgets('a proxy the user picked before shows the history mark; another does not', (tester) async {
+      await open(tester);
+      final t = container.read(translationsProvider).requireValue;
+      await row(tester, proxy('a', 182));
+      expect(find.byIcon(Icons.history_rounded), findsNothing);
+      await row(tester, proxy('b', 182)..lastUse = Int64(DateTime(2026, 12, 7, 14, 5).millisecondsSinceEpoch));
+      expect(find.byIcon(Icons.history_rounded), findsOneWidget);
+      // the tooltip says when, the last time
+      final tooltip = tester.widget<Tooltip>(
+        find.ancestor(of: find.byIcon(Icons.history_rounded), matching: find.byType(Tooltip)).first,
+      );
+      expect(tooltip.message, startsWith(t.pages.proxies.usedBefore));
+      expect(tooltip.message, contains('2:05'));
+    });
+  });
+
+  testWidgets('clearing the used marks asks the core', (tester) async {
+    await open(tester);
+    await notifier().clearUsedMarks();
+    expect(repository.usedMarksCleared, 1);
+    expect(notifications.errors, isEmpty);
+  });
+
+  testWidgets('a failed clearing of the used marks tells the user', (tester) async {
+    await open(tester);
+    repository.clearUsedMarksFails = true;
+    await notifier().clearUsedMarks();
+    final t = container.read(translationsProvider).requireValue;
+    expect(notifications.errors, [t.pages.proxies.clearUsedMarksFailed]);
+  });
+
+  testWidgets('by last use: groups, then the proxy picked last, then the ones never picked', (tester) async {
+    await open(tester);
+    await tester.runAsync(() => container.read(proxiesSortNotifierProvider.notifier).update(ProxiesSort.lastUse));
+    await tester.pump();
+    final items = [
+      proxy('never', 100),
+      proxy('old', 100)..lastUse = Int64(1000),
+      proxy('lowest', 100, group: true),
+      proxy('latest', 100)..lastUse = Int64(2000),
+    ];
+    expect(await stream(tester, items, selected: 'lowest'), ['lowest', 'latest', 'old', 'never']);
   });
 
   testWidgets('a speed test of a short list tests its group, with the megabytes of the settings', (tester) async {

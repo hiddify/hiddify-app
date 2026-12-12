@@ -17,6 +17,9 @@ abstract interface class ProxyRepository {
   TaskEither<ProxyFailure, Unit> downloadTest(String tag, int bytes);
   TaskEither<ProxyFailure, Unit> clearSpeedTests();
 
+  /// Forgets which proxies the user picked before (OutboundInfo.lastUse).
+  TaskEither<ProxyFailure, Unit> clearUsedMarks();
+
   /// Asks the search of [tag] (WARP endpoint, Psiphon route), which found nothing in its time, to
   /// search on with no time limit.
   TaskEither<ProxyFailure, Unit> startDeepSearch(String tag);
@@ -91,6 +94,14 @@ class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRep
   TaskEither<ProxyFailure, Unit> clearSpeedTests() {
     return exceptionHandler(
       () => singbox.clearSpeedTests().mapLeft(ProxyUnexpectedFailure.new).run(),
+      ProxyUnexpectedFailure.new,
+    );
+  }
+
+  @override
+  TaskEither<ProxyFailure, Unit> clearUsedMarks() {
+    return exceptionHandler(
+      () => singbox.clearUsedMarks().mapLeft(ProxyUnexpectedFailure.new).run(),
       ProxyUnexpectedFailure.new,
     );
   }
