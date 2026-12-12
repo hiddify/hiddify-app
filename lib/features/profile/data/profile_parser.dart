@@ -60,6 +60,10 @@ class ProfileParser with InfraLogger {
   // See https://github.com/hiddify/hiddify-app/issues/1974 . 1000 TiB.
   static const infiniteTrafficThreshold = 1_099_511_627_776_000;
   static const infiniteTimeThreshold = 92_233_720_368;
+
+  // 2001-09-09, in seconds. `expire` is a UNIX timestamp; a smaller value cannot be a real expiry
+  // (a panel that sends a duration such as `expire=7` produces one), so it is read as unknown.
+  static const minimumExpireTimestamp = 1_000_000_000;
   static const allowedOverrideConfigs = [
     'ipv6-mode',
     'connection-test-url',
@@ -419,7 +423,7 @@ class ProfileParser with InfraLogger {
   /// throwing and failing the whole profile parse. Values may be decimals and
   /// are truncated to int. `upload` and `download` are required; a missing,
   /// `0` or unreadable `total`/`expire` is treated as "unlimited", and so is an
-  /// `expire` past [infiniteTimeThreshold].
+  /// `expire` past [infiniteTimeThreshold] or below [minimumExpireTimestamp].
   static SubscriptionInfo? _parseSubscriptionInfo(String subInfoStr) {
     final map = <String, int?>{};
     for (final segment in subInfoStr.split(';')) {
@@ -434,7 +438,11 @@ class ProfileParser with InfraLogger {
     if (map case {"upload": final upload?, "download": final download?, "total": final total, "expire": var expire}) {
       final total1 = (total == null || total == 0) ? infiniteTrafficThreshold + 1 : total;
       // An expiry past the threshold is no expiry; it may also be beyond what DateTime holds.
-      expire = (expire == null || expire == 0 || expire > infiniteTimeThreshold) ? infiniteTimeThreshold : expire;
+      // One below [minimumExpireTimestamp] is no instant either (e.g. a duration such as `expire=7`):
+      // it is unknown, like an unreadable value, not a 1970 date that would show "Expired".
+      expire = (expire != null && expire >= minimumExpireTimestamp && expire <= infiniteTimeThreshold)
+          ? expire
+          : infiniteTimeThreshold;
       return SubscriptionInfo(
         upload: upload,
         download: download,

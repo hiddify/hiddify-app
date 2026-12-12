@@ -536,6 +536,40 @@ void main() {
       }
     });
 
+    test("an expiry that cannot be an instant is no expiry, not expired (#2356)", () {
+      for (final expire in ["1", "7", "30", "999999999"]) {
+        expectRemote(
+          parseRemoteWithHeaders({
+            "profile-title": "p",
+            "subscription-userinfo": "upload=0;download=0;total=5368709120;expire=$expire",
+          }),
+          (rp) {
+            expect(rp.subInfo!.isExpired, isFalse, reason: "expire=$expire");
+            expect(
+              rp.subInfo!.expire,
+              equals(DateTime.fromMillisecondsSinceEpoch(ProfileParser.infiniteTimeThreshold * 1000)),
+            );
+          },
+        );
+      }
+    });
+
+    test("a real expiry is kept, past or future (#2356)", () {
+      final inSevenDays = DateTime.now().add(const Duration(days: 7)).millisecondsSinceEpoch ~/ 1000;
+      for (final (expire, expired) in [(inSevenDays, false), (ProfileParser.minimumExpireTimestamp, true)]) {
+        expectRemote(
+          parseRemoteWithHeaders({
+            "profile-title": "p",
+            "subscription-userinfo": "upload=0;download=0;total=5368709120;expire=$expire",
+          }),
+          (rp) {
+            expect(rp.subInfo!.expire, equals(DateTime.fromMillisecondsSinceEpoch(expire * 1000)));
+            expect(rp.subInfo!.isExpired, equals(expired));
+          },
+        );
+      }
+    });
+
     test("decimals are truncated to int", () {
       expectRemote(
         parseRemoteWithHeaders({
