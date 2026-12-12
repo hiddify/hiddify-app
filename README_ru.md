@@ -1,6 +1,6 @@
 <div dir="ltr" align=center>
 
-[**English 🇬🇧**](README.md) / [**فارسی 🇮🇷**](README_fa.md) / [**简体中文 🇨🇳**](README_cn.md) / [**日本語 🇯🇵**](README_ja.md) / [**Português-BR 🇧🇷**](README_br.md)
+[**English 🇬🇧**](README.md) / [**فارسی 🇮🇷**](README_fa.md) / [**简体中文 🇨🇳**](README_cn.md) / [**日本語 🇯🇵**](README_ja.md) / [**Português-BR 🇧🇷**](README_br.md) / [**ไทย 🇹🇭**](README_th.md)
 
 </div>
 <br>
@@ -33,7 +33,7 @@
 - 🛡 **Дополнительная безопасность и обход блокировок прокси** для стран с жёсткой фильтрацией, с готовыми правилами для Ирана, Китая, России и других регионов.
 - 🔀 **Режим VPN или прокси,** раздельная маршрутизация по приложениям на Android и раздача подключения другим устройствам в вашей сети.
 - 📊 **Сведения о профиле:** сколько дней и трафика осталось по каждой подписке.
-- 🌍 **30 языков,** тёмная и светлая темы.
+- 🌍 **31 язык,** тёмная и светлая темы.
 - 💻 **[HiddifyCli](https://hiddify.com/app/HiddifyCli-guide/)** для серверов и компьютеров без графического интерфейса.
 - ⭐ **Открытый исходный код, безопасность и развитие силами сообщества;** приложение доступно в официальных магазинах.
 
@@ -123,7 +123,7 @@ bash <(curl -fsSL https://github.com/hiddify/hiddify-app/releases/latest/downloa
 
 ## 🌎 Переводы
 
-Приложение доступно на 30 языках. Улучшить перевод или добавить новый язык можно, отредактировав JSON-файлы в [`assets/translations`](assets/translations), или в [онлайн-редакторе Inlang](https://fink.inlang.com/github.com/hiddify/hiddify-app) [![Translate with Inlang](https://img.shields.io/badge/%20-%20-3ECF8E?logo=i18next&logoColor=white)](https://fink.inlang.com/github.com/hiddify/hiddify-app).
+Приложение доступно на 31 языке. Улучшить перевод или добавить новый язык можно, отредактировав JSON-файлы в [`assets/translations`](assets/translations), или в [онлайн-редакторе Inlang](https://fink.inlang.com/github.com/hiddify/hiddify-app) [![Translate with Inlang](https://img.shields.io/badge/%20-%20-3ECF8E?logo=i18next&logoColor=white)](https://fink.inlang.com/github.com/hiddify/hiddify-app).
 
 ## ✏️ Благодарности
 

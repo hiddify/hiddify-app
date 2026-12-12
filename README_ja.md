@@ -1,6 +1,6 @@
 <div dir="ltr" align=center>
 
-[**English 🇬🇧**](README.md) / [**فارسی 🇮🇷**](README_fa.md) / [**Русский 🇷🇺**](README_ru.md) / [**简体中文 🇨🇳**](README_cn.md) / [**Português-BR 🇧🇷**](README_br.md)
+[**English 🇬🇧**](README.md) / [**فارسی 🇮🇷**](README_fa.md) / [**Русский 🇷🇺**](README_ru.md) / [**简体中文 🇨🇳**](README_cn.md) / [**Português-BR 🇧🇷**](README_br.md) / [**ไทย 🇹🇭**](README_th.md)
 
 </div>
 <br>
@@ -33,7 +33,7 @@ Hiddify アプリは、**Android、iOS、Windows、macOS、Linux** に対応し�
 - 🛡 **追加セキュリティとプロキシのブロック解除**：ネット規制の厳しい国向けのオプションで、イラン、中国、ロシアなどの地域向けのルールがあらかじめ用意されています。
 - 🔀 **VPN モードまたはプロキシモード**、Android でのアプリごとのルーティング、同じネットワーク内の他のデバイスとの接続共有。
 - 📊 **プロファイルの詳細**：サブスクリプションごとの残り日数と残りデータ量を表示します。
-- 🌍 **30 言語に対応**、ダークテーマとライトテーマ。
+- 🌍 **31 言語に対応**、ダークテーマとライトテーマ。
 - 💻 **[HiddifyCli](https://hiddify.com/app/HiddifyCli-guide/)**：デスクトップ環境のないサーバーやコンピューター向け。
 - ⭐ **オープンソース、安全、コミュニティ主導**。公式ストアで入手できます。
 
@@ -123,7 +123,7 @@ bash <(curl -fsSL https://github.com/hiddify/hiddify-app/releases/latest/downloa
 
 ## 🌎 翻訳
 
-アプリは 30 言語に対応しています。[`assets/translations`](assets/translations) にある JSON ファイルを編集するか、[Inlang オンラインエディター](https://fink.inlang.com/github.com/hiddify/hiddify-app) [![Translate with Inlang](https://img.shields.io/badge/%20-%20-3ECF8E?logo=i18next&logoColor=white)](https://fink.inlang.com/github.com/hiddify/hiddify-app) を使って、既存の言語を改善したり、新しい言語を追加したりできます。
+アプリは 31 言語に対応しています。[`assets/translations`](assets/translations) にある JSON ファイルを編集するか、[Inlang オンラインエディター](https://fink.inlang.com/github.com/hiddify/hiddify-app) [![Translate with Inlang](https://img.shields.io/badge/%20-%20-3ECF8E?logo=i18next&logoColor=white)](https://fink.inlang.com/github.com/hiddify/hiddify-app) を使って、既存の言語を改善したり、新しい言語を追加したりできます。
 
 ## ✏️ 謝辞
 

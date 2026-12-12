@@ -1,6 +1,6 @@
 <div dir="ltr" align=center>
 
-[**English 🇬🇧**](README.md) / [**فارسی 🇮🇷**](README_fa.md) / [**Русский 🇷🇺**](README_ru.md) / [**简体中文 🇨🇳**](README_cn.md) / [**日本語 🇯🇵**](README_ja.md)
+[**English 🇬🇧**](README.md) / [**فارسی 🇮🇷**](README_fa.md) / [**Русский 🇷🇺**](README_ru.md) / [**简体中文 🇨🇳**](README_cn.md) / [**日本語 🇯🇵**](README_ja.md) / [**ไทย 🇹🇭**](README_th.md)
 
 </div>
 <br>
@@ -33,7 +33,7 @@ O app Hiddify é um cliente de proxy e VPN gratuito, de código aberto e sem an�
 - 🛡 Opções de **segurança extra e desbloqueador de proxy** para países com censura forte, com regras prontas para Irã, China, Rússia e outras regiões.
 - 🔀 **Modo VPN ou proxy,** roteamento por app no Android e compartilhamento da conexão com outros dispositivos da sua rede.
 - 📊 **Detalhes do perfil:** dias e dados restantes de cada assinatura.
-- 🌍 **30 idiomas,** temas escuro e claro.
+- 🌍 **31 idiomas,** temas escuro e claro.
 - 💻 **[HiddifyCli](https://hiddify.com/app/HiddifyCli-guide/)** para servidores e computadores sem interface gráfica.
 - ⭐ **Código aberto, seguro e mantido pela comunidade,** disponível nas lojas oficiais.
 
@@ -123,7 +123,7 @@ Guias passo a passo, com imagens, para todos os dispositivos estão no nosso sit
 
 ## 🌎 Traduções
 
-O app está disponível em 30 idiomas. Você pode melhorar um idioma ou adicionar um novo editando os arquivos JSON em [`assets/translations`](assets/translations) ou pelo [editor online Inlang](https://fink.inlang.com/github.com/hiddify/hiddify-app) [![Translate with Inlang](https://img.shields.io/badge/%20-%20-3ECF8E?logo=i18next&logoColor=white)](https://fink.inlang.com/github.com/hiddify/hiddify-app).
+O app está disponível em 31 idiomas. Você pode melhorar um idioma ou adicionar um novo editando os arquivos JSON em [`assets/translations`](assets/translations) ou pelo [editor online Inlang](https://fink.inlang.com/github.com/hiddify/hiddify-app) [![Translate with Inlang](https://img.shields.io/badge/%20-%20-3ECF8E?logo=i18next&logoColor=white)](https://fink.inlang.com/github.com/hiddify/hiddify-app).
 
 ## ✏️ Agradecimentos
 

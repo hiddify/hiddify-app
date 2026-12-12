@@ -1,6 +1,6 @@
 <div dir="ltr" align=center>
 
-[**English 🇬🇧**](README.md) / [**فارسی 🇮🇷**](README_fa.md) / [**Русский 🇷🇺**](README_ru.md) / [**日本語 🇯🇵**](README_ja.md) / [**Português-BR 🇧🇷**](README_br.md)
+[**English 🇬🇧**](README.md) / [**فارسی 🇮🇷**](README_fa.md) / [**Русский 🇷🇺**](README_ru.md) / [**日本語 🇯🇵**](README_ja.md) / [**Português-BR 🇧🇷**](README_br.md) / [**ไทย 🇹🇭**](README_th.md)
 
 </div>
 <br>
@@ -33,7 +33,7 @@ Hiddify 应用是一款免费、开源、无广告的代理和 VPN 客户端，�
 - 🛡 **额外安全和代理解锁器**选项，适用于网络审查严格的国家，并为伊朗、中国、俄罗斯等地区提供了现成的规则。
 - 🔀 **VPN 或代理模式**，Android 分应用代理，并可与局域网内的其他设备共享连接。
 - 📊 **配置文件详情**：显示每个订阅的剩余天数和剩余流量。
-- 🌍 **30 种语言**，深色和浅色主题。
+- 🌍 **31 种语言**，深色和浅色主题。
 - 💻 **[HiddifyCli](https://hiddify.com/app/HiddifyCli-guide/)**：适用于服务器和没有桌面环境的电脑。
 - ⭐ **开源、安全、社区驱动**，已在官方应用商店上架。
 
@@ -123,7 +123,7 @@ bash <(curl -fsSL https://github.com/hiddify/hiddify-app/releases/latest/downloa
 
 ## 🌎 翻译
 
-应用支持 30 种语言。您可以编辑 [`assets/translations`](assets/translations) 中的 JSON 文件，或使用 [Inlang 在线编辑器](https://fink.inlang.com/github.com/hiddify/hiddify-app) [![Translate with Inlang](https://img.shields.io/badge/%20-%20-3ECF8E?logo=i18next&logoColor=white)](https://fink.inlang.com/github.com/hiddify/hiddify-app)，来改进现有语言或添加新语言。
+应用支持 31 种语言。您可以编辑 [`assets/translations`](assets/translations) 中的 JSON 文件，或使用 [Inlang 在线编辑器](https://fink.inlang.com/github.com/hiddify/hiddify-app) [![Translate with Inlang](https://img.shields.io/badge/%20-%20-3ECF8E?logo=i18next&logoColor=white)](https://fink.inlang.com/github.com/hiddify/hiddify-app)，来改进现有语言或添加新语言。
 
 ## ✏️ 致谢
 

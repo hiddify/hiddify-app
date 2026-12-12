@@ -1,6 +1,6 @@
 <div align="center" dir="ltr">
 
-[**English 🇬🇧**](README.md) / [**Русский 🇷🇺**](README_ru.md) / [**简体中文 🇨🇳**](README_cn.md) / [**日本語 🇯🇵**](README_ja.md) / [**Português-BR 🇧🇷**](README_br.md)
+[**English 🇬🇧**](README.md) / [**Русский 🇷🇺**](README_ru.md) / [**简体中文 🇨🇳**](README_cn.md) / [**日本語 🇯🇵**](README_ja.md) / [**Português-BR 🇧🇷**](README_br.md) / [**ไทย 🇹🇭**](README_th.md)
 
 </div>
 <br>
@@ -35,7 +35,7 @@
 - 🛡 **امنیت بیشتر و رفع مسدودیت پروکسی** برای کشورهایی با فیلترینگ شدید، با قوانین آماده برای ایران، چین، روسیه و مناطق دیگر.
 - 🔀 **حالت VPN یا پروکسی،** مسیریابی جدا برای هر برنامه در اندروید، و اشتراک‌گذاری اتصال با دستگاه‌های دیگر شبکه.
 - 📊 **اطلاعات پروفایل:** روزها و حجم باقی‌مانده هر اشتراک.
-- 🌍 **۳۰ زبان،** پوسته روشن و تیره.
+- 🌍 **۳۱ زبان،** پوسته روشن و تیره.
 - 💻 **[HiddifyCli](https://hiddify.com/fa/app/HiddifyCli-guide/)** برای سرورها و کامپیوترهای بدون محیط گرافیکی.
 - ⭐ **متن‌باز، امن و مردمی،** و در دسترس در فروشگاه‌های رسمی.
 
@@ -137,7 +137,7 @@ bash <(curl -fsSL https://github.com/hiddify/hiddify-app/releases/latest/downloa
 
 ## 🌎 ترجمه‌ها
 
-برنامه به ۳۰ زبان در دسترس است. می‌توانید ترجمه یک زبان را بهتر کنید یا زبان جدیدی اضافه کنید: فایل‌های JSON پوشه [`assets/translations`](assets/translations) را ویرایش کنید یا از [ویرایشگر آنلاین Inlang](https://fink.inlang.com/github.com/hiddify/hiddify-app) استفاده کنید.
+برنامه به ۳۱ زبان در دسترس است. می‌توانید ترجمه یک زبان را بهتر کنید یا زبان جدیدی اضافه کنید: فایل‌های JSON پوشه [`assets/translations`](assets/translations) را ویرایش کنید یا از [ویرایشگر آنلاین Inlang](https://fink.inlang.com/github.com/hiddify/hiddify-app) استفاده کنید.
 
 ## ✏️ قدردانی
 
