@@ -402,6 +402,11 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
         true
     }
 
+    // iOS and tvOS builds ship through the App Store (and TestFlight); sing-box then refuses `loopback_address`
+    public func underAppStore() -> Bool {
+        true
+    }
+
     public func includeAllNetworks() -> Bool {
         #if os(tvOS)
             return false
