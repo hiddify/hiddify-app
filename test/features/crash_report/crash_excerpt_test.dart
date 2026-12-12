@@ -88,8 +88,13 @@ void main() {
     );
 
     final excerpt = readCrashExcerpt(working, report)!;
-    expect(excerpt.headline, 'The VPN service ended without stopping');
+    expect(
+      excerpt.headline,
+      'The VPN service ended without stopping: Android ended the app because the device was low on memory (app.hiddify.com)',
+    );
+    // the whole record of the end, not only its first line
     expect(excerpt.text, startsWith('Android ended the app because the device was low on memory'));
+    expect(excerpt.text, contains('reason: 3'));
     expect(appCrashReports(working), isEmpty);
 
     // nothing recorded at that time (Android 10, another system): the general words
@@ -144,6 +149,24 @@ void main() {
       crashedAt: '2026-12-06T09:00:00Z',
     );
     expect(readCrashExcerpt(working, early)!.text, startsWith('The system ended the VPN service, or it crashed'));
+  });
+
+  test("an unclean exit carries the run's last heartbeat", () {
+    File(p.join(working.path, 'unclean_exits', '2026-12-06T09-00-00', 'heartbeat.json'))
+      ..createSync(recursive: true)
+      ..writeAsStringSync('{\n  "started_at": "2026-12-06T01:00:00Z",\n  "up_seconds": 28800,\n  "connections": 12\n}\n');
+    final report = CrashReport(
+      name: '2026-12-06T09-00-00',
+      source: 'unclean_exits',
+      isCrash: true,
+      crashedAt: '2026-12-06T09:00:00Z',
+    );
+    final excerpt = readCrashExcerpt(working, report)!;
+    expect(excerpt.headline, 'The VPN service ended without stopping');
+    expect(
+      excerpt.text,
+      endsWith('last heartbeat: { "started_at": "2026-12-06T01:00:00Z", "up_seconds": 28800, "connections": 12 }'),
+    );
   });
 
   test('records each error once and keeps the newest ten', () {

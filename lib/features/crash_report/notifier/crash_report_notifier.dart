@@ -11,6 +11,7 @@ import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
 
 final _log = appLogger('CrashReport');
@@ -99,28 +100,69 @@ class CrashReportNotifier extends Notifier<CrashReport?> {
   Future<void> _offer(List<CrashReport> reports) async {
     // one dialog at a time: a crash while it is open is offered after it, by the next check
     if (_offering) return;
-    final now = DateTime.now().toUtc();
-    final crashes = reports.where((report) {
-      if (!report.isCrash) return false;
-      final time = DateTime.tryParse(report.crashedAt)?.toUtc();
-      if (time == null) return true;
-      final before = _staleBefore;
-      return !_isOld(time, now) && (before == null || time.isAfter(before));
-    }).toList()..sort((a, b) => a.crashedAt.compareTo(b.crashedAt));
-    if (crashes.isEmpty) return;
-    final newest = crashes.last;
-    final key = _seenKey(newest);
-    if (key == ref.read(Preferences.lastSeenCrashReport)) return;
+    final newest = crashToOffer(
+      reports,
+      now: DateTime.now().toUtc(),
+      staleBefore: _staleBefore,
+      seenKey: ref.read(Preferences.lastSeenCrashReport),
+      seenAt: ref.read(Preferences.lastSeenCrashAt),
+    );
+    if (newest == null) return;
     _log.info('new crash report ${newest.name} (${newest.source}), asking to send it');
+    _logExcerpt(newest);
     _offering = true;
     try {
       state = newest;
+      // Seen once it is shown, not once the dialog closes: a dialog left open, the app sent to
+      // the background (to send the report through Telegram) and its process ended there, never
+      // closed, and the same crash was offered at every start (#2852).
+      await ref.read(Preferences.lastSeenCrashReport.notifier).update(_seenKey(newest));
+      await ref.read(Preferences.lastSeenCrashAt.notifier).update(newest.crashedAt);
       await ref.read(dialogNotifierProvider.notifier).showCrashReport();
-      await ref.read(Preferences.lastSeenCrashReport.notifier).update(key);
     } finally {
       state = null;
       _offering = false;
     }
+  }
+
+  /// What the offered report says, in the app's log too: the log goes with any later report, also
+  /// when the user does not send this one, and tells what ended the run (#2852).
+  void _logExcerpt(CrashReport report) {
+    try {
+      final workingDir = ref.read(appDirectoriesProvider).requireValue.workingDir;
+      final excerpt = readCrashExcerpt(workingDir, report);
+      if (excerpt == null) return;
+      _log.warning('${report.source}/${report.name}: ${excerpt.headline}\n${excerpt.text}');
+    } catch (e) {
+      _log.debug('reading crash report ${report.name} failed: $e');
+    }
+  }
+
+  /// The crash of [reports] to offer: the newest one that is a crash, from this version, no more
+  /// than a day old, and newer than the one offered last ([seenKey], crashed at [seenAt]); null
+  /// when there is none. Only what crashed after the last offer counts: an older report left
+  /// when the newer one is pruned (the core and the app keep a few of each) is not offered again.
+  @visibleForTesting
+  static CrashReport? crashToOffer(
+    List<CrashReport> reports, {
+    required DateTime now,
+    DateTime? staleBefore,
+    required String seenKey,
+    required String seenAt,
+  }) {
+    var seen = DateTime.tryParse(seenAt)?.toUtc();
+    // a time ahead of the clock (the clock was set back since) would hide every later crash
+    if (seen != null && seen.isAfter(now)) seen = null;
+    final crashes = reports.where((report) {
+      if (!report.isCrash) return false;
+      final time = DateTime.tryParse(report.crashedAt)?.toUtc();
+      if (time == null) return true;
+      if (seen != null && !time.isAfter(seen)) return false;
+      return !_isOld(time, now) && (staleBefore == null || time.isAfter(staleBefore));
+    }).toList()..sort((a, b) => a.crashedAt.compareTo(b.crashedAt));
+    if (crashes.isEmpty) return null;
+    final newest = crashes.last;
+    return _seenKey(newest) == seenKey ? null : newest;
   }
 
   /// An archived report is named by its time, but a live stderr file (an engine that crashed and

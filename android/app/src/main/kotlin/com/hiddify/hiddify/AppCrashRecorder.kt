@@ -2,10 +2,13 @@ package com.hiddify.hiddify
 
 import android.app.ActivityManager
 import android.app.ApplicationExitInfo
+import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.os.Build
+import android.os.PowerManager
 import android.os.Process
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.core.content.getSystemService
 import java.io.File
 import java.io.PrintWriter
@@ -89,15 +92,20 @@ object AppCrashRecorder {
                 ApplicationExitInfo.REASON_CRASH -> continue
                 // a cached app's process ending in the background is how Android works and would
                 // push the real crashes out of the newest kept; with the VPN running the process
-                // runs a foreground service
-                else -> if (exit.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_PERCEPTIBLE) "exit" else continue
+                // runs a foreground service. The service's own state says so too, should Android
+                // have counted the process as less important.
+                else -> if (
+                    exit.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_PERCEPTIBLE ||
+                    serviceRan(serviceState(exit))
+                ) "exit" else continue
             }
-            write(directory, kind, exit.timestamp, describe(exit, kind))
+            write(directory, kind, exit.timestamp, describe(context, exit, kind))
         }
         preferences.edit().putLong(SEEN_KEY, exits.maxOf { it.timestamp }).apply()
     }
 
-    private fun describe(exit: ApplicationExitInfo, kind: String): String {
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun describe(context: Context, exit: ApplicationExitInfo, kind: String): String {
         val headline = when (kind) {
             "native" -> "Native crash in ${exit.processName}: ${exit.description ?: "no description"}"
             "anr" -> "App not responding (ANR) in ${exit.processName}: ${exit.description ?: "no description"}"
@@ -110,6 +118,13 @@ object AppCrashRecorder {
             .append("status: ").append(exit.status).append('\n')
             .append("importance: ").append(exit.importance).append('\n')
             .append("pss: ").append(exit.pss).append(" KB, rss: ").append(exit.rss).append(" KB\n")
+            // what the VPN service was doing when the process ended (BoxService.recordState)
+            .append("service: ").append(serviceState(exit) ?: "not recorded").append('\n')
+        if (kind == "exit") {
+            // the settings that decide whether Android or a battery manager ends a running VPN; read
+            // now, at the next start, so they may have changed since
+            text.append(deviceContext(context))
+        }
         // an ANR's trace is the threads' stacks as text; a native crash's is a protobuf tombstone
         // from Android 12 on, of which only the signal and the crashing thread's backtrace are
         // kept (TombstoneText). Without them a native crash says no more than "crash".
@@ -126,6 +141,49 @@ object AppCrashRecorder {
         } catch (e: Throwable) {
             text.append("\ntrace not readable: ").append(e.javaClass.simpleName).append('\n')
         }
+        return text.toString()
+    }
+
+    /**
+     * Keeps what the VPN service is doing with the process (Android 11 and later), so the exit
+     * reasons of this run tell it at the next start (#2852). Android keeps 128 bytes.
+     */
+    fun recordServiceState(context: Context, state: String) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        try {
+            val bytes = state.toByteArray(Charsets.UTF_8)
+            context.getSystemService<ActivityManager>()
+                ?.setProcessStateSummary(if (bytes.size > 128) bytes.copyOf(128) else bytes)
+        } catch (e: Throwable) {
+            Log.w(TAG, "keeping the service state failed", e)
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun serviceState(exit: ApplicationExitInfo): String? =
+        exit.processStateSummary?.let { String(it, Charsets.UTF_8) }?.takeIf { it.isNotBlank() }
+
+    /** The service was up, or the kill switch blocked, when the process ended. */
+    private fun serviceRan(state: String?): Boolean =
+        state != null && listOf("Starting", "Started", "Stopping", "blocking").any { state.contains(it) }
+
+    /** The device and the settings a battery or memory manager goes by. */
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun deviceContext(context: Context): String {
+        val text = StringBuilder()
+            .append("device: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
+            .append(", Android ").append(Build.VERSION.RELEASE).append(" (SDK ").append(Build.VERSION.SDK_INT).append(")\n")
+        // each read on its own: one a vendor's system refuses does not take the others with it
+        fun line(name: String, read: () -> Any?) {
+            text.append(name).append(" (now): ").append(runCatching(read).getOrElse { "unknown" }).append('\n')
+        }
+        line("battery optimization ignored") {
+            context.getSystemService<PowerManager>()?.isIgnoringBatteryOptimizations(context.packageName)
+        }
+        line("power save") { context.getSystemService<PowerManager>()?.isPowerSaveMode }
+        // 10 active, 20 working set, 30 frequent, 40 rare, 45 restricted
+        line("standby bucket") { context.getSystemService<UsageStatsManager>()?.appStandbyBucket }
+        line("background restricted") { context.getSystemService<ActivityManager>()?.isBackgroundRestricted }
         return text.toString()
     }
 
@@ -171,7 +229,7 @@ object AppCrashRecorder {
         (oldExits + (files - oldExits.toSet()).dropLast(KEEP)).forEach { it.delete() }
     }
 
-    private fun iso(time: Long): String =
+    fun iso(time: Long): String =
         SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
             .apply { timeZone = TimeZone.getTimeZone("UTC") }
             .format(Date(time))

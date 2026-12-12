@@ -65,6 +65,10 @@ abstract class Preferences {
   /// The newest crash report the user was offered, by name, so each crash is offered once.
   static final lastSeenCrashReport = PreferencesNotifier.create<String, String>("last_seen_crash_report", "");
 
+  /// When that report's crash happened (RFC 3339, UTC): a crash from before it is not offered
+  /// either, so an older report never comes back once a newer one was offered (#2852).
+  static final lastSeenCrashAt = PreferencesNotifier.create<String, String>("last_seen_crash_at", "");
+
   /// The app version that last looked at the crash reports: a crash from an older version is dropped.
   static final crashReportsVersion = PreferencesNotifier.create<String, String>("crash_reports_version", "");
 

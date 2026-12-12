@@ -19,6 +19,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
+import com.hiddify.hiddify.AppCrashRecorder
 import com.hiddify.hiddify.Application
 import com.hiddify.hiddify.R
 import com.hiddify.hiddify.Settings
@@ -155,6 +156,17 @@ class BoxService(
     // onCreate, not here: BoxService is built in the service's constructor, before Android gives
     // the service its Context, and observeForever calls the observer at once.
     private val widgetObserver = Observer<Status> { HomeWidget.onServiceStatus(service, it) }
+
+    // What the service is doing, kept by Android with the process: when Android ends the process,
+    // the next run reads it back with how it ended (AppCrashRecorder), so an unclean exit of the
+    // VPN says what the service was doing, and since when.
+    private val stateObserver = Observer<Status> { recordState(it.name) }
+
+    private fun recordState(state: String) {
+        val kind = if (service is VPNService) "vpn" else "proxy"
+        val blocking = if (service is VPNService && service.blocking) " blocking" else ""
+        AppCrashRecorder.recordServiceState(service, "$kind $state$blocking since ${AppCrashRecorder.iso(System.currentTimeMillis())}")
+    }
 //    private var boxService: BoxService? = null
     private var commandServer: CommandServer? = null
     private var receiverRegistered = false
@@ -519,10 +531,14 @@ class BoxService(
     /** From the service's onCreate, once its Context is attached. */
     fun onCreate() {
         status.observeForever(widgetObserver)
+        status.observeForever(stateObserver)
     }
 
     fun onDestroy() {
         status.removeObserver(widgetObserver)
+        status.removeObserver(stateObserver)
+        // Android can destroy the service without a stop: a later end of the process says so
+        recordState("destroyed in ${status.value?.name}")
         if (activePlatformInterface === platformInterface) activePlatformInterface = null
         binder.close()
     }

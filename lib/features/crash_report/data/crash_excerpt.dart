@@ -55,13 +55,23 @@ CrashExcerpt? readCrashExcerpt(Directory workingDir, CrashReport report) {
         );
       case 'unclean_exits':
         // the core's heartbeat of a run that ended while it ran, with no stop (hcore heartbeat.go)
+        // Android's reason goes in the headline, the whole record of the end and the last
+        // heartbeat in the text: they are what tells a system kill from a crash (#2852).
         final exit = _exitOf(workingDir, report);
+        final heartbeat = _heartbeatOf(workingDir, report);
+        final text = [
+          if (exit != null) ...[
+            exit.text,
+            '($appCrashDirectory/${p.basename(exit.file.path)}, unclean_exits/${report.name})',
+          ] else
+            'The system ended the VPN service, or it crashed, while it ran (unclean_exits/${report.name}).',
+          if (heartbeat != null) 'last heartbeat: $heartbeat',
+        ].join('\n');
         return (
-          headline: 'The VPN service ended without stopping',
-          text: exit != null
-              ? '${exit.headline}\n(unclean_exits/${report.name}, $appCrashDirectory/${p.basename(exit.file.path)})'
-              : 'The system ended the VPN service, or it crashed, while it ran (unclean_exits/${report.name}). '
-                    'The report holds its last memory use.',
+          headline: exit != null
+              ? 'The VPN service ended without stopping: ${exit.headline}'
+              : 'The VPN service ended without stopping',
+          text: text.length > _maxText ? '${text.substring(0, _maxText)}\n…' : text,
         );
       case 'crash_reports':
         content = File(p.join(workingDir.path, 'crash_reports', report.name, 'go.log')).readAsStringSync();
@@ -80,7 +90,7 @@ CrashExcerpt? readCrashExcerpt(Directory workingDir, CrashReport report) {
 /// the first app crash file written between its last heartbeat and the next run's start. The
 /// process ended once in between, so what Android recorded there is that end. Null on Android 10
 /// and older, other systems, or when nothing was recorded.
-({File file, String headline})? _exitOf(Directory workingDir, CrashReport report) {
+({File file, String headline, String text})? _exitOf(Directory workingDir, CrashReport report) {
   final seen = DateTime.tryParse(report.crashedAt);
   if (seen == null) return null;
   try {
@@ -108,13 +118,26 @@ CrashExcerpt? readCrashExcerpt(Directory workingDir, CrashReport report) {
       final time = DateTime.tryParse(_time(file));
       // the file name has whole seconds, the heartbeat's directory too
       if (time == null || time.isBefore(seen) || time.isAfter(end)) continue;
-      final headline = _excerpt(file.readAsStringSync(), 0)?.headline;
-      if (headline != null) return (file: file, headline: headline);
+      final excerpt = _excerpt(file.readAsStringSync(), 0);
+      if (excerpt != null) return (file: file, headline: excerpt.headline, text: excerpt.text);
     }
   } catch (_) {
     // an app crash file that cannot be read: the unclean exit still says what the core knows
   }
   return null;
+}
+
+/// The core's last heartbeat of an unclean_exits [report] (hcore heartbeat.go heartbeatRecord): when
+/// the service started and was last seen, its memory and connections, on one line. Null when gone.
+String? _heartbeatOf(Directory workingDir, CrashReport report) {
+  try {
+    final file = File(p.join(workingDir.path, 'unclean_exits', report.name, 'heartbeat.json'));
+    final content = file.readAsStringSync().replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (content.isEmpty) return null;
+    return content.length > 500 ? '${content.substring(0, 500)}…' : content;
+  } catch (_) {
+    return null;
+  }
 }
 
 CrashExcerpt? _excerpt(String content, int start) {
