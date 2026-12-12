@@ -1,5 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The app's actions outside the app: launchers and automation apps (Samsung Modes & Routines,
+     Tasker, MacroDroid…) list them as app actions, so a routine can connect, disconnect or flip
+     the VPN without opening the app. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="connect"
+        android:shortcutLongLabel="@string/shortcut_connect"
+        android:shortcutShortLabel="@string/shortcut_connect">
+        <intent
+            android:action="com.hiddify.app.CONNECT"
+            android:targetClass="com.hiddify.hiddify.ShortcutActivity"
+            android:targetPackage="app.hiddify.com" />
+    </shortcut>
+
+    <shortcut
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="disconnect"
+        android:shortcutLongLabel="@string/shortcut_disconnect"
+        android:shortcutShortLabel="@string/shortcut_disconnect">
+        <intent
+            android:action="com.hiddify.app.DISCONNECT"
+            android:targetClass="com.hiddify.hiddify.ShortcutActivity"
+            android:targetPackage="app.hiddify.com" />
+    </shortcut>
+
     <shortcut
         android:icon="@mipmap/ic_launcher"
         android:shortcutId="toggle"

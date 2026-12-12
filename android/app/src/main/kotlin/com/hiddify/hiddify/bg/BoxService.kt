@@ -100,7 +100,11 @@ class BoxService(
 //                it.fixAndroidStack = Bugs.fixAndroidStack
 //
 //            })
-            Libbox.redirectStderr(File(Settings.workingDir, "stderr.log").path)
+            // The app's UI sets these when it starts; a tile or a shortcut can start the service
+            // before that, on a fresh install, and the default "./" would make the core open its
+            // log on the read-only root of the process.
+            val logDir = if (Settings.workingDir == "./") workingDir.path else Settings.workingDir
+            Libbox.redirectStderr(File(logDir, "stderr.log").path)
             initializeOnce = true
             return
         }
