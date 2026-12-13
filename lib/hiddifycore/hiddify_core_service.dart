@@ -194,6 +194,22 @@ class HiddifyCoreService with InfraLogger {
     });
   }
 
+  /// What the core makes of [content] (proxy links, a subscription body or a config): the sing-box
+  /// config as JSON, saved nowhere. A text the core cannot read is the failure, in its words; a protected
+  /// profile (its proxies are sealed for that profile alone) is null.
+  TaskEither<String, String?> parseContent(String content) {
+    return TaskEither(() async {
+      try {
+        final response = await (await _front()).parse(ParseRequest(content: content, debug: false));
+        if (response.responseCode != ResponseCode.OK) return left(_parseFailure(response));
+        if (response.protection != Protection.PROTECTION_NONE) return right(null);
+        return right(response.content);
+      } catch (e) {
+        return left(e.toString());
+      }
+    });
+  }
+
   TaskEither<String, Unit> setup() {
     return TaskEither(() => _inFrontOrder(_setup));
   }

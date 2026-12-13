@@ -58,7 +58,55 @@ class ConfigDocument {
   }
 
   String encode() => const JsonEncoder.withIndent('  ').convert(root);
+
+  /// Adds the proxies and endpoints of the config [json] (what the core makes of proxy links) after the ones
+  /// already here, and gives the number added. Groups and the built-in outbounds are left out (see
+  /// [isEditableOutbound]); a tag another item has gets a number, and a `detour` to a renamed tag of the
+  /// same import follows it.
+  int importFrom(String json) {
+    final Object? parsed;
+    try {
+      parsed = jsonDecode(json);
+    } on FormatException {
+      return 0;
+    }
+    if (parsed is! Map<String, dynamic>) return 0;
+    final imported = <(ConfigItemKind, Map<String, dynamic>)>[
+      for (final kind in ConfigItemKind.values)
+        if (parsed[kind.key] case final List<dynamic> list)
+          for (final item in list)
+            if (item is Map<String, dynamic> && (kind == ConfigItemKind.endpoint || isEditableOutbound(item)))
+              (kind, deepCopy(item)! as Map<String, dynamic>),
+    ];
+    // what each tag of the import became; a detour names the first item with its tag
+    final renamed = <String, String>{};
+    for (final (kind, item) in imported) {
+      final tag = switch (item['tag']) {
+        final String tag when tag.isNotEmpty => tag,
+        _ => null,
+      };
+      final type = switch (item['type']) {
+        final String type when type.isNotEmpty => type,
+        _ => 'proxy',
+      };
+      final unique = uniqueTag(tag ?? type);
+      if (tag != null) renamed.putIfAbsent(tag, () => unique);
+      item['tag'] = unique;
+      add(kind, item);
+    }
+    for (final (_, item) in imported) {
+      if (renamed[item['detour']] case final String tag) item['detour'] = tag;
+    }
+    return imported.length;
+  }
 }
+
+/// Whether [outbound] of a config is a proxy the user edits, not a group, a DNS or block outbound, or one
+/// of the direct outbounds the core adds itself.
+bool isEditableOutbound(Map<String, dynamic> outbound) =>
+    outbound['type'] != null &&
+    !const ['selector', 'urltest', 'dns', 'block'].contains(outbound['type']) &&
+    !const ['direct', 'bypass', 'direct-fragment'].contains(outbound['tag']);
 
 /// A copy of a JSON value that shares no list or map with it.
 Object? deepCopy(Object? value) => switch (value) {

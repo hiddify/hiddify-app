@@ -576,6 +576,19 @@
       "pickSubtitle": "Выберите протокол, который использует Ваш сервер.",
       "pickSearch": "Поиск протоколов",
       "endpointBadge": "Конечная точка",
+      "addFromQr": "Сканировать QR-код",
+      "addFromClipboard": "Вставить ссылки из буфера обмена",
+      "addManually": "Настроить вручную",
+      "addManuallyHint": "Выберите протокол и укажите сервер",
+      "importEmpty": "Ссылка на прокси не найдена.",
+      "importFailed": "Не удалось прочитать ссылки: $error",
+      "importProtected": "Защищённый профиль нельзя добавить в другой профиль.",
+      "imported(plural, param=count)": {
+        "one": "Добавлен $count прокси",
+        "few": "Добавлено $count прокси",
+        "many": "Добавлено $count прокси",
+        "other": "Добавлено $count прокси"
+      },
       "category": {
         "popular": "Популярные",
         "wireguard": "WireGuard, WARP и MASQUE",

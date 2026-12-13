@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -178,6 +179,109 @@ void main() {
     test('puts server, port and the account fields first', () {
       final vless = schema.outbounds['vless']!;
       expect(essentialsOf('vless', vless, docs).take(3), ['server', 'server_port', 'uuid']);
+    });
+  });
+
+  group('import', () {
+    ConfigDocument existing() => ConfigDocument({
+      'outbounds': [
+        {'type': 'vless', 'tag': 'server', 'server': '1.1.1.1', 'server_port': 443},
+      ],
+      'endpoints': <dynamic>[],
+    });
+
+    test('adds the proxies of a parsed link after the ones already in the profile', () {
+      final doc = existing();
+      final added = doc.importFrom(
+        jsonEncode({
+          'outbounds': [
+            {'type': 'trojan', 'tag': 'second', 'server': '2.2.2.2', 'server_port': 443},
+          ],
+        }),
+      );
+      expect(added, 1);
+      expect(doc.items(ConfigItemKind.outbound).map((o) => o['tag']), ['server', 'second']);
+    });
+
+    test('leaves out groups and the built-in outbounds, keeps endpoints', () {
+      final doc = existing();
+      final added = doc.importFrom(
+        jsonEncode({
+          'outbounds': [
+            {
+              'type': 'selector',
+              'tag': 'select',
+              'outbounds': ['a'],
+            },
+            {
+              'type': 'urltest',
+              'tag': 'auto',
+              'outbounds': ['a'],
+            },
+            {'type': 'direct', 'tag': 'direct'},
+            {'type': 'block', 'tag': 'block'},
+            {'type': 'vmess', 'tag': 'a', 'server': '3.3.3.3', 'server_port': 80},
+          ],
+          'endpoints': [
+            {'type': 'wireguard', 'tag': 'wg'},
+          ],
+        }),
+      );
+      expect(added, 2);
+      expect(doc.items(ConfigItemKind.outbound).map((o) => o['tag']), ['server', 'a']);
+      expect(doc.items(ConfigItemKind.endpoint).map((o) => o['tag']), ['wg']);
+    });
+
+    test('a taken tag gets a number, and a detour of the same import follows it', () {
+      final doc = existing();
+      doc.importFrom(
+        jsonEncode({
+          'outbounds': [
+            {'type': 'vless', 'tag': 'server', 'server': '4.4.4.4', 'server_port': 443},
+            {'type': 'socks', 'tag': 'via', 'server': '5.5.5.5', 'server_port': 1080, 'detour': 'server'},
+          ],
+        }),
+      );
+      final outbounds = doc.items(ConfigItemKind.outbound);
+      expect(outbounds.map((o) => o['tag']), ['server', 'server-2', 'via']);
+      expect(outbounds[0]['server'], '1.1.1.1');
+      expect(outbounds[2]['detour'], 'server-2');
+    });
+
+    test('a detour to a tag two imported items share follows the first', () {
+      final doc = existing();
+      doc.importFrom(
+        jsonEncode({
+          'outbounds': [
+            {'type': 'vless', 'tag': 'x', 'server': '7.7.7.7', 'server_port': 443},
+            {'type': 'vless', 'tag': 'x', 'server': '8.8.8.8', 'server_port': 443},
+            {'type': 'socks', 'tag': 'via', 'server': '9.9.9.9', 'server_port': 1080, 'detour': 'x'},
+          ],
+        }),
+      );
+      final outbounds = doc.items(ConfigItemKind.outbound);
+      expect(outbounds.map((o) => o['tag']), ['server', 'x', 'x-2', 'via']);
+      expect(outbounds[3]['detour'], 'x');
+    });
+
+    test('an item without a tag is named after its type', () {
+      final doc = existing();
+      doc.importFrom(
+        jsonEncode({
+          'outbounds': [
+            {'type': 'vless', 'server': '6.6.6.6', 'server_port': 443},
+          ],
+        }),
+      );
+      expect(doc.items(ConfigItemKind.outbound).last['tag'], 'vless');
+    });
+
+    test('adds nothing from text that is not a config', () {
+      final doc = existing();
+      expect(doc.importFrom('not json'), 0);
+      expect(doc.importFrom('[1, 2]'), 0);
+      expect(doc.importFrom(''), 0);
+      expect(doc.count, 1);
     });
   });
 }

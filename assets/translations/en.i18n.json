@@ -628,6 +628,17 @@
       "pickSubtitle": "Pick the protocol your server uses.",
       "pickSearch": "Search protocols",
       "endpointBadge": "Endpoint",
+      "addFromQr": "Scan a QR code",
+      "addFromClipboard": "Paste links from the clipboard",
+      "addManually": "Set up by hand",
+      "addManuallyHint": "Pick a protocol and fill in the server",
+      "importEmpty": "No proxy link found.",
+      "importFailed": "Could not read the links: $error",
+      "importProtected": "A protected profile cannot be added to another profile.",
+      "imported(plural, param=count)": {
+        "one": "$count proxy added",
+        "other": "$count proxies added"
+      },
       "category": {
         "popular": "Popular",
         "wireguard": "WireGuard, WARP and MASQUE",

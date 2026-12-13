@@ -60,6 +60,14 @@ from a phone to a TV. The manual form calls `addManual`.
   skipped until it is updated by hand ("update all" ignores that).
 - **Editing the config:** the details page saves with `offlineUpdate`, which validates the new
   text the same way.
+- **Adding proxies to a profile:** "Add proxy" in the config editor (`ConfigEditor`) takes proxy
+  links from a QR code (not on desktop or a TV) or the clipboard, or opens the protocol picker. The
+  links go to the core's `Parse` as content (`HiddifyCoreService.parseContent`, nothing is saved;
+  a protected profile is refused, since its sealed fields only open in that profile);
+  `ConfigDocument.importFrom` appends its proxies and endpoints, leaving out groups and the
+  built-in outbounds (`isEditableOutbound`), with a number on a tag that is taken. The profile
+  changes when it is saved. On a remote profile the next update from the subscription replaces
+  these edits, as it does every edit.
 
 ## Rules and pitfalls
 

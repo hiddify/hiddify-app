@@ -106,6 +106,18 @@ void main() {
     expect(find.text('No proxies yet'), findsOneWidget);
   });
 
+  testWidgets('"Add proxy" offers the clipboard and the manual setup, which opens the protocol picker', (tester) async {
+    await pump(tester, Scaffold(body: ConfigEditor(json: jsonEncode(config), onChanged: (_) {})));
+    await tester.tap(find.text('Add proxy'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('add_proxy_clipboard')), findsOneWidget);
+    // the tests run on a desktop, where there is no camera to scan with
+    expect(find.byKey(const ValueKey('add_proxy_qr')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('add_proxy_manual')));
+    await tester.pumpAndSettle();
+    expect(find.text('Pick the protocol your server uses.'), findsOneWidget);
+  });
+
   testWidgets('edits a VLESS proxy in a form built from the schema', (tester) async {
     Map<String, dynamic>? result;
     await pump(

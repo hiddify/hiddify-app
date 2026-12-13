@@ -1,8 +1,12 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
+import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/features/profile/add/phone_import/phone_import_notifier.dart';
 import 'package:hiddify/features/profile/config_editor/config_editor_data.dart';
 import 'package:hiddify/features/profile/config_editor/model/config_document.dart';
 import 'package:hiddify/features/profile/config_editor/model/config_schema.dart';
@@ -13,12 +17,14 @@ import 'package:hiddify/features/profile/config_editor/pages/proxy_wizard_page.d
 import 'package:hiddify/features/profile/config_editor/widgets/protocol_avatar.dart';
 import 'package:hiddify/features/profile/details/json_editor.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
+import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The proxies and endpoints of a config as a list: a tap edits one in a form built from the core's schema, and
-/// "Add proxy" picks a protocol and walks through a short wizard. [onChanged] gets the whole config as JSON
-/// after every change.
+/// "Add proxy" takes proxy links from a QR code or the clipboard, or picks a protocol and walks through a short
+/// wizard. [onChanged] gets the whole config as JSON after every change.
 class ConfigEditor extends HookConsumerWidget {
   const ConfigEditor({super.key, required this.json, required this.onChanged, this.padding = EdgeInsets.zero});
 
@@ -87,7 +93,31 @@ class ConfigEditor extends HookConsumerWidget {
         );
     }
 
-    Future<void> add() async {
+    /// Adds the proxies of [text], links from a QR code or the clipboard, as the core reads them.
+    Future<void> importLinks(String? text) async {
+      final toast = ref.read(inAppNotificationControllerProvider);
+      if (text == null || text.trim().isEmpty) {
+        toast.showErrorToast(s.importEmpty);
+        return;
+      }
+      final result = await ref.read(hiddifyCoreServiceProvider).parseContent(text.trim()).run();
+      if (!context.mounted) return;
+      result.match((error) => toast.showErrorToast(s.importFailed(error: error)), (json) {
+        if (json == null) {
+          toast.showErrorToast(s.importProtected);
+          return;
+        }
+        final added = doc.importFrom(json);
+        if (added == 0) {
+          toast.showErrorToast(s.importEmpty);
+          return;
+        }
+        commit();
+        toast.showSuccessToast(s.imported(count: added));
+      });
+    }
+
+    Future<void> addManually() async {
       final editorData = await ref.read(configEditorDataProvider.future);
       if (!context.mounted) return;
       final picked = await ProtocolPickerPage.open(context, editorData);
@@ -110,6 +140,38 @@ class ConfigEditor extends HookConsumerWidget {
       if (added == null) return;
       doc.add(picked.kind, added);
       commit();
+    }
+
+    Future<void> add() async {
+      // isAndroidTelevision asks dart:io's Platform, which a web build does not have
+      final canScan = !PlatformUtils.isDesktop && !(PlatformUtils.isMobile && await isAndroidTelevision());
+      if (!context.mounted) return;
+      final source = await showModalBottomSheet<_AddSource>(
+        context: context,
+        showDragHandle: true,
+        builder: (_) => _AddSourceSheet(canScan: canScan, t: t),
+      );
+      if (!context.mounted) return;
+      switch (source) {
+        case null:
+          return;
+        case _AddSource.qrCode:
+          final scanned = await ref.read(dialogNotifierProvider.notifier).showQrScanner();
+          // a closed scanner is no choice, not an empty code
+          if (scanned == null || !context.mounted) return;
+          await importLinks(scanned);
+        case _AddSource.clipboard:
+          String? text;
+          try {
+            text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+          } on PlatformException {
+            text = null;
+          }
+          if (!context.mounted) return;
+          await importLinks(text);
+        case _AddSource.manual:
+          await addManually();
+      }
     }
 
     Future<void> editJson() async {
@@ -362,6 +424,56 @@ class _ItemCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+enum _AddSource { qrCode, clipboard, manual }
+
+/// Where a new proxy comes from: a QR code (where there is a camera to scan with), links in the clipboard, or
+/// the protocol picker and its wizard.
+class _AddSourceSheet extends StatelessWidget {
+  const _AddSourceSheet({required this.canScan, required this.t});
+
+  final bool canScan;
+  final Translations t;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = t.pages.configEditor;
+    void pick(_AddSource source) => Navigator.of(context).pop(source);
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 8),
+            child: Text(s.addProxy, style: Theme.of(context).textTheme.titleMedium),
+          ),
+          if (canScan)
+            ListTile(
+              key: const ValueKey('add_proxy_qr'),
+              leading: const Icon(Icons.qr_code_scanner_rounded),
+              title: Text(s.addFromQr),
+              onTap: () => pick(_AddSource.qrCode),
+            ),
+          ListTile(
+            key: const ValueKey('add_proxy_clipboard'),
+            leading: const Icon(Icons.content_paste_rounded),
+            title: Text(s.addFromClipboard),
+            onTap: () => pick(_AddSource.clipboard),
+          ),
+          ListTile(
+            key: const ValueKey('add_proxy_manual'),
+            leading: const Icon(Icons.tune_rounded),
+            title: Text(s.addManually),
+            subtitle: Text(s.addManuallyHint),
+            onTap: () => pick(_AddSource.manual),
+          ),
+          const Gap(8),
+        ],
       ),
     );
   }
