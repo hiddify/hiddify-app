@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:accessibility_tools/accessibility_tools.dart';
-import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -17,6 +16,7 @@ import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/core/router/go_router/helper/active_breakpoint_notifier.dart';
 import 'package:hiddify/core/theme/app_theme.dart';
+import 'package:hiddify/core/theme/system_color_schemes.dart';
 import 'package:hiddify/core/theme/theme_preferences.dart';
 import 'package:hiddify/core/utils/low_battery.dart';
 import 'package:hiddify/core/widget/ambient_motion.dart';
@@ -72,6 +72,8 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
     final locale = ref.watch(localePreferencesProvider);
     final themeMode = ref.watch(themePreferencesProvider);
     final theme = AppTheme(themeMode, locale.preferredFontFamily);
+    // read by bootstrap before the first frame, so the app does not start in the default blue (#2862)
+    final systemColors = ref.watch(systemColorSchemesProvider).value;
     final upgrader = ref.watch(upgraderProvider);
     // A window moved to a display of its own (DeX, an external monitor) or back changes what
     // the device is without a restart, so the form factor read at startup goes stale: ask again
@@ -179,65 +181,61 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
         child: WindowWrapper(
           ShortcutWrapper(
             ConnectionWrapper(
-              DynamicColorBuilder(
-                builder: (ColorScheme? lightColorScheme, ColorScheme? darkColorScheme) {
-                  return MaterialApp.router(
-                    routerConfig: router,
-                    scaffoldMessengerKey: appScaffoldMessengerKey,
-                    locale: locale.flutterLocale,
-                    supportedLocales: AppLocaleUtils.supportedLocales,
-                    localizationsDelegates: appLocalizationsDelegates,
-                    debugShowCheckedModeBanner: false,
-                    themeMode: themeMode.flutterThemeMode,
-                    theme: theme.lightTheme(lightColorScheme),
-                    darkTheme: theme.darkTheme(darkColorScheme),
-                    title: Constants.appName,
-                    builder: (context, child) {
-                      final theme = Theme.of(context);
-                      // flutter_markdown_plus and window_manager still read the theme of
-                      // package:flutter/material.dart, which this app no longer provides: without the
-                      // bridge, markdown in the dark theme is drawn with the light theme's colors. No
-                      // legacy widget left reads MaterialLocalizations, so no delegates: the legacy ones
-                      // would warn for the languages Flutter lacks, such as Turkmen. Remove the bridge
-                      // once those packages move to material_ui.
-                      // ignore: deprecated_member_use
-                      final page = MaterialUiCompatibilityBridge(delegates: const [], child: child ?? const SizedBox());
-                      final content = Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          SnackBarHost(
-                            child: upgrader == null
-                                ? page
-                                : UpgradeAlert(
-                                    upgrader: upgrader,
-                                    navigatorKey: router.routerDelegate.navigatorKey,
-                                    child: page,
-                                  ),
-                          ),
-                          // a manual "update all" sent to the background, above every page
-                          const ProfilesUpdatePill(),
-                        ],
-                      );
-                      if (kDebugMode && _debugAccessibility) {
-                        return AccessibilityTools(checkFontOverflows: true, child: content);
-                      }
-                      return AnnotatedRegion<SystemUiOverlayStyle>(
-                        // The page draws behind the bars, but with 3-button navigation, and with
-                        // gestures on One UI, Android paints a navigation bar background over the
-                        // page's bottom in this color. Without it that strip is dark or black
-                        // (#2532).
-                        value: SystemUiOverlayStyle(
-                          systemNavigationBarColor: theme.scaffoldBackgroundColor,
-                          statusBarIconBrightness: theme.brightness == Brightness.dark
-                              ? Brightness.light
-                              : Brightness.dark,
-                          systemNavigationBarIconBrightness: theme.brightness == Brightness.dark
-                              ? Brightness.light
-                              : Brightness.dark,
-                        ),
-                        child: content,
-                      );
-                    },
+              MaterialApp.router(
+                routerConfig: router,
+                scaffoldMessengerKey: appScaffoldMessengerKey,
+                locale: locale.flutterLocale,
+                supportedLocales: AppLocaleUtils.supportedLocales,
+                localizationsDelegates: appLocalizationsDelegates,
+                debugShowCheckedModeBanner: false,
+                themeMode: themeMode.flutterThemeMode,
+                theme: theme.lightTheme(systemColors?.light),
+                darkTheme: theme.darkTheme(systemColors?.dark),
+                title: Constants.appName,
+                builder: (context, child) {
+                  final theme = Theme.of(context);
+                  // flutter_markdown_plus and window_manager still read the theme of
+                  // package:flutter/material.dart, which this app no longer provides: without the
+                  // bridge, markdown in the dark theme is drawn with the light theme's colors. No
+                  // legacy widget left reads MaterialLocalizations, so no delegates: the legacy ones
+                  // would warn for the languages Flutter lacks, such as Turkmen. Remove the bridge
+                  // once those packages move to material_ui.
+                  // ignore: deprecated_member_use
+                  final page = MaterialUiCompatibilityBridge(delegates: const [], child: child ?? const SizedBox());
+                  final content = Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      SnackBarHost(
+                        child: upgrader == null
+                            ? page
+                            : UpgradeAlert(
+                                upgrader: upgrader,
+                                navigatorKey: router.routerDelegate.navigatorKey,
+                                child: page,
+                              ),
+                      ),
+                      // a manual "update all" sent to the background, above every page
+                      const ProfilesUpdatePill(),
+                    ],
+                  );
+                  if (kDebugMode && _debugAccessibility) {
+                    return AccessibilityTools(checkFontOverflows: true, child: content);
+                  }
+                  return AnnotatedRegion<SystemUiOverlayStyle>(
+                    // The page draws behind the bars, but with 3-button navigation, and with
+                    // gestures on One UI, Android paints a navigation bar background over the
+                    // page's bottom in this color. Without it that strip is dark or black
+                    // (#2532).
+                    value: SystemUiOverlayStyle(
+                      systemNavigationBarColor: theme.scaffoldBackgroundColor,
+                      statusBarIconBrightness: theme.brightness == Brightness.dark
+                          ? Brightness.light
+                          : Brightness.dark,
+                      systemNavigationBarIconBrightness: theme.brightness == Brightness.dark
+                          ? Brightness.light
+                          : Brightness.dark,
+                    ),
+                    child: content,
                   );
                 },
               ),

@@ -18,6 +18,7 @@ import 'package:hiddify/core/model/environment.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/preferences/preferences_migration.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/core/theme/system_color_schemes.dart';
 import 'package:hiddify/core/widget/native_splash.dart';
 import 'package:hiddify/features/app/widget/app.dart';
 import 'package:hiddify/features/auto_start/notifier/auto_start_notifier.dart';
@@ -53,6 +54,8 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
     // Riverpod 3 retries failing providers by default; a failure must stay visible, as in Riverpod 2
     retry: (_, _) => null,
   );
+  // asked now, so the platform answers while the rest starts and the wait before runApp is rarely felt (#2862)
+  container.listen(systemColorSchemesProvider, (_, _) {});
 
   await _init("directories", () => _awaitListened(container, appDirectoriesProvider.future));
   // phase 2 — the folders exist, so app.log can be opened
@@ -158,6 +161,10 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
       });
     }
   }
+
+  // the first frame is drawn in the system's colors (Material You), not in the default blue that changed a
+  // moment later (#2862); a late answer only brings back that change, so it holds the app for a second at most
+  await _safeInit("system colors", () => _awaitListened(container, systemColorSchemesProvider.future), timeout: 1000);
 
   // the home title draws the logo in the app's first frame, so it must be decoded by then (#2800); if this
   // fails or is slow (on the web the asset is a network request) the logo only appears a moment later, as
