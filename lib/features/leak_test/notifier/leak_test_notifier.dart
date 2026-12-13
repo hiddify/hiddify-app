@@ -2,11 +2,17 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:hiddify/core/app_info/app_info_provider.dart';
+import 'package:hiddify/core/http_client/dio_http_client.dart';
 import 'package:hiddify/core/http_client/http_client_provider.dart';
+import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/leak_test/data/leak_test_service.dart';
 import 'package:hiddify/features/leak_test/data/region_hints.dart';
+import 'package:hiddify/features/leak_test/data/socks_udp.dart';
 import 'package:hiddify/features/leak_test/model/leak_test_result.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/settings/data/app_proxy.dart';
 import 'package:hiddify/features/settings/data/config_option_data_providers.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
@@ -17,11 +23,11 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// A run of the leak test, or none yet.
 class LeakTestState {
-  const LeakTestState({this.report, this.running = false, this.needsLocalProxy = false});
+  const LeakTestState({this.report, this.running = false, this.noTestPort = false});
 
-  /// Android leaves the app out of its VPN, so the test goes through the local proxy, which is
-  /// closed in VPN mode unless the user keeps it open.
-  final bool needsLocalProxy;
+  /// Android leaves the app out of its VPN, so the test goes through the app's own port of the
+  /// connection (appProxyProvider), and that port did not open.
+  final bool noTestPort;
 
   /// Filled in as the measurements come back; null before the first run.
   final LeakTestReport? report;
@@ -39,7 +45,7 @@ class LeakTestState {
         ].where((d) => d).length;
 
   LeakVerdict get verdict => switch (report) {
-    _ when needsLocalProxy => LeakVerdict.unknown,
+    _ when noTestPort => LeakVerdict.unknown,
     null => LeakVerdict.pending,
     final r => LeakVerdict.worst([measured, r.routing.verdict]),
   };
@@ -47,13 +53,27 @@ class LeakTestState {
   /// The verdict of the measurements alone, without what the routing settings send around the
   /// proxy.
   LeakVerdict get measured => switch (report) {
-    _ when needsLocalProxy => LeakVerdict.unknown,
+    _ when noTestPort => LeakVerdict.unknown,
     null => LeakVerdict.pending,
     final r => LeakVerdict.worst([r.ipv6Verdict, r.dnsVerdict, r.webRtcVerdict]),
   };
 }
 
 final leakTestServiceProvider = Provider.autoDispose((ref) => LeakTestService(ref.watch(httpClientProvider)));
+
+/// The leak test's requests on Android in VPN mode, which leaves the app outside the VPN: through
+/// the app's own port of the connection (appProxyProvider), with its secret; null elsewhere.
+final appPortLeakTestServiceProvider = Provider.autoDispose<LeakTestService?>((ref) {
+  final appProxy = ref.watch(appProxyProvider);
+  if (appProxy == null) return null;
+  final client = DioHttpClient(
+    timeout: const Duration(seconds: 15),
+    userAgent: ref.watch(appInfoProvider).requireValue.userAgent,
+    debug: kDebugMode,
+  )..setProxyPort(appProxy.port);
+  client.secret = appProxy.secret;
+  return LeakTestService(client);
+});
 
 final leakTestNotifierProvider = NotifierProvider.autoDispose<LeakTestNotifier, LeakTestState>(LeakTestNotifier.new);
 
@@ -66,19 +86,6 @@ class LeakTestNotifier extends Notifier<LeakTestState> with AppLogger {
     return const LeakTestState();
   }
 
-  /// Keeps the local proxy open in VPN mode, which the core applies as it reloads, then tests once
-  /// the port listens.
-  Future<void> openLocalProxy() async {
-    await ref.read(ConfigOptions.localProxyInVpn.notifier).update(true);
-    state = const LeakTestState(running: true);
-    final service = ref.read(leakTestServiceProvider);
-    for (var i = 0; i < 40; i++) {
-      if (await service.localProxy() != null) break;
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-    }
-    await run();
-  }
-
   /// Stops a run and forgets its result, as the connection goes down.
   void reset() {
     _cancel?.cancel();
@@ -86,20 +93,40 @@ class LeakTestNotifier extends Notifier<LeakTestState> with AppLogger {
     state = const LeakTestState();
   }
 
+  /// The app's own port of the connection, once it listens. A connection made before the app sent
+  /// that port (an older app, or one started from the quick settings tile with older options) gets
+  /// it as the current options are applied again.
+  Future<LocalSocks?> _testPort(LeakTestService service, CancelToken cancel) async {
+    var socks = await service.localProxy();
+    if (socks != null || cancel.isCancelled) return socks;
+    // reconnect without a profile disconnects
+    final profile = await ref.read(activeProfileProvider.future);
+    if (profile == null || cancel.isCancelled) return null;
+    loggy.info('leak test: the app port is closed, applying the options again');
+    state = const LeakTestState(running: true);
+    await ref.read(connectionNotifierProvider.notifier).reconnect(profile);
+    for (var i = 0; i < 40 && socks == null && !cancel.isCancelled; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      socks = await service.localProxy();
+    }
+    return socks;
+  }
+
   Future<void> run() async {
     _cancel?.cancel();
     final cancel = _cancel = CancelToken();
-    final service = ref.read(leakTestServiceProvider);
     final region = ref.read(ConfigOptions.region);
     final mode = ref.read(ConfigOptions.serviceMode);
     final proxyMode = mode == ServiceMode.proxy || mode == ServiceMode.systemProxy;
     // Android leaves the app's own traffic out of the VPN: what it sends directly is the user's own
-    // network, and only the local proxy takes it through the core
+    // network, and only the app's own port takes it through the core
     final outsideVpn = Platform.isAndroid && !proxyMode;
-    final socks = outsideVpn ? await service.localProxy() : null;
+    final service = (outsideVpn ? ref.read(appPortLeakTestServiceProvider) : null) ?? ref.read(leakTestServiceProvider);
+    final socks = outsideVpn ? await _testPort(service, cancel) : null;
     if (cancel.isCancelled) return;
     if (outsideVpn && socks == null) {
-      state = const LeakTestState(needsLocalProxy: true);
+      loggy.warning('leak test: the app port did not open');
+      state = const LeakTestState(noTestPort: true);
       return;
     }
     final hints = await const RegionHintsReader().read(region);

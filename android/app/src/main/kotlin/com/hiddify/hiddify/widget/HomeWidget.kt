@@ -118,6 +118,9 @@ internal class WidgetState(private val json: JSONObject, val status: String, val
         }
     } ?: emptyList()
     val profileId: String? = json.text("profileId")
+    /** The active profile has a subscription to update; [updating] while the app updates it. */
+    val remote: Boolean = json.optBoolean("remote")
+    val updating: Boolean = json.optBoolean("updating")
 
     companion object {
         private val defaultLabels = mapOf(
@@ -333,15 +336,6 @@ object HomeWidget {
         val requestCode = 20 + action.ordinal
         val tap = when (action) {
             WidgetAction.Connect -> if (s.profile == null) link(context, "add", 2) else toggleIntent(context, s)
-            WidgetAction.Update -> link(context, "update", requestCode)
-            WidgetAction.Profile -> PendingIntent.getActivity(
-                context, requestCode,
-                // a new picker for each tap: one left open behind the home screen would come back
-                // with the list and the active profile it was opened with
-                Intent(context, WidgetProfileActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
             // with the state the tap asks for, so a tap the app gets twice does not turn it back
             else -> link(context, "toggle/${action.key}/${if (on) "off" else "on"}", requestCode)
         }
@@ -501,6 +495,11 @@ object HomeWidget {
         v.setTextViewText(R.id.widget_profile_name, s.profile ?: s.label(context, "addProfile"))
         v.setViewVisibility(R.id.widget_profile_add, if (s.profile == null) View.VISIBLE else View.GONE)
         v.setContentDescription(R.id.widget_profile_card, "${s.label(context, "profile")}: ${s.profile ?: s.label(context, "addProfile")}")
+        // the subscription's update, beside the profile as in the app: turning while it runs
+        val canUpdate = s.profile != null && s.remote
+        v.setViewVisibility(R.id.widget_profile_update, if (canUpdate && !s.updating) View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.widget_profile_updating, if (canUpdate && s.updating) View.VISIBLE else View.GONE)
+        v.setContentDescription(R.id.widget_profile_update, s.label(context, "a_update", R.string.widget_a_update))
         if (s.profile != null && s.usageText != null) {
             v.setViewVisibility(R.id.widget_sub, View.VISIBLE)
             val usage = s.usage
@@ -547,13 +546,26 @@ object HomeWidget {
         v.setTextViewText(R.id.widget_insecure, s.label(context, "insecure"))
         v.setContentDescription(R.id.widget_proxy_card, "${s.label(context, "proxy")}: $proxyName")
 
-        // taps: the Hi button connects or disconnects, the profile and the proxy open their lists
+        // taps: the Hi button connects or disconnects; the profile opens the widget's own profile
+        // picker over the home screen, and its update button updates the subscription; the proxy
+        // opens its list in the app
         v.setOnClickPendingIntent(root, link(context, "home", 1))
         v.setOnClickPendingIntent(R.id.widget_hi_tap, if (s.profile == null) link(context, "add", 2) else toggleIntent(context, s))
-        v.setOnClickPendingIntent(R.id.widget_profile_card, link(context, if (s.profile == null) "add" else "profiles", 3))
+        v.setOnClickPendingIntent(R.id.widget_profile_card, if (s.profile == null) link(context, "add", 3) else profilePicker(context))
         v.setOnClickPendingIntent(R.id.widget_proxy_card, link(context, "proxies", 4))
+        if (canUpdate) v.setOnClickPendingIntent(R.id.widget_profile_update, link(context, "update", 5))
         return v
     }
+
+    /** The profile picker ([WidgetProfileActivity]). */
+    private fun profilePicker(context: Context): PendingIntent = PendingIntent.getActivity(
+        context, 6,
+        // a new picker for each tap: one left open behind the home screen would come back with the
+        // list and the active profile it was opened with
+        Intent(context, WidgetProfileActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
 
     private fun hopBackground(kind: String, top: Boolean) = when (kind) {
         "extra" -> if (top) R.drawable.widget_hop_extra_top else R.drawable.widget_hop_extra_bottom

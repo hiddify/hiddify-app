@@ -175,12 +175,12 @@ class _Hero extends ConsumerWidget {
 
     final verdict = connected ? this.verdict : (waiting ? LeakVerdict.pending : LeakVerdict.unknown);
     final color = connected || waiting ? leakColor(context, verdict) : theme.colorScheme.outline;
-    final needsLocalProxy = connected && state.needsLocalProxy;
+    final noTestPort = connected && state.noTestPort;
     // the routing settings alone make the run unsure, not a measurement or the torrent client
     final routingOnly = (state.report?.routing.any ?? false) && found != LeakVerdict.unsure;
     final (title, message) = switch (verdict) {
       _ when waiting => (h.waiting, h.disconnectedMsg),
-      _ when needsLocalProxy => (h.localProxy, h.localProxyMsg),
+      _ when noTestPort => (h.noTestPort, h.noTestPortMsg),
       _ when !connected => (h.disconnected, h.disconnectedMsg),
       LeakVerdict.pending => (h.running, h.progress(done: state.done, total: LeakTestState.total)),
       LeakVerdict.safe => (h.safe, h.safeMsg),
@@ -228,12 +228,6 @@ class _Hero extends ConsumerWidget {
             const Gap(16),
             if (connected && state.running)
               _Progress(done: state.done, total: LeakTestState.total, color: color)
-            else if (needsLocalProxy)
-              FilledButton.icon(
-                onPressed: ref.read(leakTestNotifierProvider.notifier).openLocalProxy,
-                icon: const Icon(Icons.lock_open_rounded, size: 18),
-                label: Text(h.allowLocalProxy),
-              )
             else if (connected)
               FilledButton.tonalIcon(
                 onPressed: () => _runAgain(ref),

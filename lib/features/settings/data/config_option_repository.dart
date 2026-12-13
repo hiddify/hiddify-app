@@ -13,6 +13,7 @@ import 'package:hiddify/features/crash_report/notifier/trace_session_notifier.da
 import 'package:hiddify/features/log/model/log_level.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
+import 'package:hiddify/features/settings/data/app_proxy.dart';
 import 'package:hiddify/features/settings/model/config_option_failure.dart';
 import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
@@ -619,6 +620,7 @@ abstract class ConfigOptions {
     "extra-security.warp.license-key",
     "unblocker.warp.license-key",
     "lan-sharing-password",
+    "app-proxy-secret",
   };
 
   static final Map<String, StateNotifierProvider<PreferencesNotifier, dynamic>> preferences = {
@@ -773,6 +775,7 @@ abstract class ConfigOptions {
 
   static SingboxConfigOption _singboxConfigOptions(Ref ref) {
     final mode = ref.watch(serviceMode);
+    final appProxy = ref.watch(appProxyProvider);
     final level = ref.watch(logLevel);
     // a trace session's end goes with trace only: the session starts before the level changes and
     // ends after it changes back, so each is one change of these options, one reconnect
@@ -834,6 +837,8 @@ abstract class ConfigOptions {
       lanSharingPort: ref.watch(lanSharingPort),
       localProxyAuth: ref.watch(localProxyAuth),
       localProxyInVpn: ref.watch(localProxyInVpn),
+      appProxyPort: appProxy?.port ?? 0,
+      appProxySecret: appProxy?.secret ?? '',
       enableFakeDns: ref.watch(enableFakeDns),
       // enableDnsRouting: ref.watch(enableDnsRouting),
       independentDnsCache: ref.watch(independentDnsCache),

@@ -47,6 +47,26 @@
                 android:text="@string/widget_add_profile"
                 android:textSize="16sp" />
 
+            <!-- the subscription's update, beside the profile as in the app (HomeWidget.build) -->
+            <ImageView
+                android:id="@+id/widget_profile_update"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginEnd="2dp"
+                android:padding="3dp"
+                android:src="@drawable/widget_act_update"
+                android:visibility="gone" />
+
+            <ProgressBar
+                android:id="@+id/widget_profile_updating"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_marginEnd="2dp"
+                android:padding="3dp"
+                android:indeterminate="true"
+                android:importantForAccessibility="no"
+                android:visibility="gone" />
+
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"

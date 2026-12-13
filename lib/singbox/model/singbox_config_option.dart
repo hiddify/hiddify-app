@@ -112,6 +112,11 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     required int lanSharingPort,
     required bool localProxyAuth,
     required bool localProxyInVpn,
+
+    /// The app's own port into the core in VPN mode, always asking for [appProxySecret] (see
+    /// appProxyProvider): Android leaves the app outside its VPN. 0: none.
+    @Default(0) int appProxyPort,
+    @Default('') String appProxySecret,
     required bool enableFakeDns,
     // required bool enableDnsRouting,
     required bool independentDnsCache,

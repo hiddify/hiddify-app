@@ -13,7 +13,7 @@ class WidgetConfigTest {
 
     @Test
     fun `size and buttons come back in their order`() {
-        val config = WidgetConfig(WidgetSize.Large, listOf(WidgetAction.Profile, WidgetAction.Connect, WidgetAction.KillSwitch))
+        val config = WidgetConfig(WidgetSize.Large, listOf(WidgetAction.Lan, WidgetAction.Connect, WidgetAction.KillSwitch))
         assertEquals(config, WidgetConfig.parse(config.toJson()))
     }
 
@@ -21,6 +21,12 @@ class WidgetConfigTest {
     fun `auto size, unknown and repeated buttons`() {
         val config = WidgetConfig.parse("""{"size":"","actions":["lan","gone","lan","ipv6"]}""")
         assertEquals(WidgetConfig(null, listOf(WidgetAction.Lan, WidgetAction.Ipv6)), config)
+    }
+
+    @Test
+    fun `the profile and update buttons of an older build are left out, as they are on the profile card`() {
+        val config = WidgetConfig.parse("""{"size":"Medium","actions":["profile","connect","update"]}""")
+        assertEquals(WidgetConfig(WidgetSize.Medium, listOf(WidgetAction.Connect)), config)
     }
 
     @Test

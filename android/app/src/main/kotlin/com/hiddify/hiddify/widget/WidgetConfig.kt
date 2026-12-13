@@ -12,8 +12,8 @@ import org.json.JSONObject
  */
 internal enum class WidgetAction(val key: String, val icon: Int, val label: Int, val toggle: Boolean) {
     Connect("connect", R.drawable.widget_act_power, R.string.widget_a_connect, false),
-    Update("update", R.drawable.widget_act_update, R.string.widget_a_update, false),
-    Profile("profile", R.drawable.widget_act_profile, R.string.widget_a_profile, false),
+    // the profile picker and the subscription's update are on the profile card, as in the app;
+    // a stored "profile" or "update" button is left out (WidgetConfig.parse)
     Extra("extra", R.drawable.widget_chain_shield, R.string.widget_a_extra, true),
     Unblocker("unblocker", R.drawable.widget_chain_door, R.string.widget_a_unblocker, true),
     Ipv6("ipv6", 0, R.string.widget_a_ipv6, true),

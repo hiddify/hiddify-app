@@ -11,6 +11,7 @@ import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/home_widget/home_widget_actions.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
@@ -37,9 +38,18 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
       final profile = p.value;
       return profile == null
           ? null
-          : (id: profile.id, name: profile.name, sub: profile is RemoteProfileEntity ? profile.subInfo : null);
+          : (
+              id: profile.id,
+              name: profile.name,
+              remote: profile is RemoteProfileEntity,
+              sub: profile is RemoteProfileEntity ? profile.subInfo : null,
+            );
     }),
   );
+  // the update button beside the profile turns while the subscription updates, as in the app
+  final updating = profile != null && profile.remote
+      ? ref.watch(updateProfileNotifierProvider(profile.id).select((u) => u.isLoading))
+      : false;
   final proxy = running
       ? ref.watch(
           activeProxyCardProvider.select((card) {
@@ -103,6 +113,8 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
     if (running) 'ping': delay,
     if (profile != null) 'profile': profile.name,
     if (profile != null) 'profileId': profile.id,
+    if (profile != null && profile.remote) 'remote': true,
+    if (updating) 'updating': true,
     'profiles': [
       for (final p in profiles) {'id': p.id, 'name': p.name},
     ],
