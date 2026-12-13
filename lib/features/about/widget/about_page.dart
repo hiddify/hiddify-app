@@ -60,6 +60,13 @@ class AboutPage extends HookConsumerWidget {
           value: ref.watch(Preferences.betaUpdates),
           onChanged: ref.read(Preferences.betaUpdates.notifier).update,
         ),
+      if (appInfo.release.allowCustomUpdateChecker)
+        SwitchListTile.adaptive(
+          title: Text(t.pages.about.autoCheckUpdates),
+          subtitle: Text(t.pages.about.autoCheckUpdatesMsg),
+          value: ref.watch(Preferences.autoCheckUpdates),
+          onChanged: ref.read(Preferences.autoCheckUpdates.notifier).update,
+        ),
       if (PlatformUtils.isDesktop)
         ListTile(
           title: Text(t.pages.about.openWorkingDir),

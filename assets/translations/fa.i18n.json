@@ -604,6 +604,8 @@
       "checkForUpdate": "بررسی برای به‌روزرسانی",
       "betaUpdates": "به‌روزرسانی‌های بتا",
       "betaUpdatesMsg": "نسخه‌های جدید را پیش از انتشار برای همه دریافت کنید",
+      "autoCheckUpdates": "بررسی خودکار به‌روزرسانی",
+      "autoCheckUpdatesMsg": "روزی یک بار هنگام باز شدن برنامه نسخهٔ جدید را بررسی می‌کند. نسخه‌های جدید اغلب از فیلترهای تازه عبور می‌کنند",
       "openWorkingDir": "باز کردن پوشه کاری",
       "sourceCode": "کد منبع",
       "telegramChannel": "کانال تلگرام",
@@ -1454,6 +1456,16 @@
         "other": "$days روز باقی‌مانده"
       },
       "remainingUnlimited": "نامحدود",
+      "updatedJustNow": "همین حالا به‌روز شد",
+      "updatedMinutesAgo(plural, param=n)": {
+        "other": "$n دقیقه پیش به‌روز شد"
+      },
+      "updatedHoursAgo(plural, param=n)": {
+        "other": "$n ساعت پیش به‌روز شد"
+      },
+      "updatedDaysAgo(plural, param=n)": {
+        "other": "$n روز پیش به‌روز شد"
+      },
       "remainingTrafficSemanticLabel": "${consumed} از ${total} ترافیک مصرف شده",
       "remainingTraffic": "ترافیک باقی‌مانده",
       "openWebPage": "باز کردن صفحه وب",

@@ -139,6 +139,10 @@ abstract class Preferences {
   /// too, not only to stable releases.
   static final betaUpdates = PreferencesNotifier.create<bool, bool>("beta_updates", false);
 
+  /// Whether a copy that updates itself (outside a store) looks for a new version on its own, once a
+  /// day after the start. A check from About runs either way.
+  static final autoCheckUpdates = PreferencesNotifier.create<bool, bool>("auto_check_updates", true);
+
   /// The dev build (version+build) that last joined the beta channel on its own, so that a dev
   /// build joins it once and the user can still leave it.
   static final betaUpdatesJoinedBy = PreferencesNotifier.create<String, String>("beta_updates_joined_by", "");

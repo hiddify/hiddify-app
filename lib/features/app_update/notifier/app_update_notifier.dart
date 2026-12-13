@@ -90,10 +90,11 @@ class AppUpdateNotifier extends _$AppUpdateNotifier with AppLogger {
     defaultValue: 0,
   );
 
-  /// Outside a store, at most once a day: the release this copy can update to, when there is one
-  /// the user did not ignore.
+  /// Outside a store, at most once a day and unless the user turned it off: the release this copy
+  /// can update to, when there is one the user did not ignore.
   Future<RemoteVersionEntity?> checkOnStart() async {
     if (!ref.read(appInfoProvider).requireValue.release.allowCustomUpdateChecker) return null;
+    if (!ref.read(Preferences.autoCheckUpdates)) return null;
     final now = DateTime.now().millisecondsSinceEpoch;
     if (now - _lastCheckPref.read() < const Duration(days: 1).inMilliseconds) return null;
     await _lastCheckPref.write(now);

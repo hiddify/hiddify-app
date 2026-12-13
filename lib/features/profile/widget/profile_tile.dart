@@ -193,6 +193,15 @@ class ProfileTile extends HookConsumerWidget {
                 ProfileSubscriptionInfo(subInfo),
                 const Gap(4),
               ],
+              // when a subscription last updated, so one that keeps failing stands out in the list
+              if (profile case RemoteProfileEntity(:final lastUpdate) when !isMain) ...[
+                if (subInfo == null) const Gap(2),
+                Text(
+                  profileUpdatedAgo(t, lastUpdate, DateTime.now()),
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+                const Gap(4),
+              ],
             ],
           ),
         ),
@@ -737,4 +746,15 @@ class RemainingTrafficIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     return LinearProgressIndicator(value: ratio, borderRadius: BorderRadius.circular(16), minHeight: 6);
   }
+}
+
+/// How long ago a profile last updated at [now], in the largest whole unit: "just now" under a
+/// minute (and for a time ahead of [now], from a clock that moved back), then minutes, hours, days.
+String profileUpdatedAgo(TranslationsEn t, DateTime lastUpdate, DateTime now) {
+  final ago = now.difference(lastUpdate);
+  final info = t.components.subscriptionInfo;
+  if (ago.inMinutes < 1) return info.updatedJustNow;
+  if (ago.inHours < 1) return info.updatedMinutesAgo(n: ago.inMinutes);
+  if (ago.inDays < 1) return info.updatedHoursAgo(n: ago.inHours);
+  return info.updatedDaysAgo(n: ago.inDays);
 }

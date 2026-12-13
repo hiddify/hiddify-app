@@ -58,6 +58,8 @@ from a phone to a TV. The manual form calls `addManual`.
   update; a profile without an interval is never updated on its own. Updates run one after another,
   because the core does not parse two profiles at once. A profile that has failed for 3 days is
   skipped until it is updated by hand ("update all" ignores that).
+- **In the list:** each remote profile in the profiles list (`ProfileTile`, not the home card) shows
+  how long ago it last updated (`profileUpdatedAgo`), so one that keeps failing stands out.
 - **Editing the config:** the details page saves with `offlineUpdate`, which validates the new
   text the same way.
 - **Adding proxies to a profile:** "Add proxy" in the config editor (`ConfigEditor`) takes proxy

@@ -725,6 +725,8 @@
       "checkForUpdate": "Check for update",
       "betaUpdates": "Beta updates",
       "betaUpdatesMsg": "Get new versions before they are released to everyone",
+      "autoCheckUpdates": "Check for updates",
+      "autoCheckUpdatesMsg": "Look for a new version once a day when the app starts. New versions often get past new blocks",
       "openWorkingDir": "Open working directory",
       "sourceCode": "Source code",
       "telegramChannel": "Telegram channel",
@@ -1575,6 +1577,19 @@
         "other": "$days days remaining"
       },
       "remainingUnlimited": "Unlimited",
+      "updatedJustNow": "Updated just now",
+      "updatedMinutesAgo(plural, param=n)": {
+        "one": "Updated $n minute ago",
+        "other": "Updated $n minutes ago"
+      },
+      "updatedHoursAgo(plural, param=n)": {
+        "one": "Updated $n hour ago",
+        "other": "Updated $n hours ago"
+      },
+      "updatedDaysAgo(plural, param=n)": {
+        "one": "Updated $n day ago",
+        "other": "Updated $n days ago"
+      },
       "remainingTrafficSemanticLabel": "${consumed} of ${total} traffic consumed",
       "remainingTraffic": "Remaining traffic",
       "openWebPage": "Open web page",

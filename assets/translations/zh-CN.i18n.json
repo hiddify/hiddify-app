@@ -416,6 +416,8 @@
       "checkForUpdate": "检查更新",
       "betaUpdates": "测试版更新",
       "betaUpdatesMsg": "在新版本向所有人发布之前抢先获取",
+      "autoCheckUpdates": "自动检查更新",
+      "autoCheckUpdatesMsg": "每天启动应用时检查一次新版本。新版本通常能绕过新的封锁",
       "openWorkingDir": "打开工作目录",
       "sourceCode": "源代码",
       "telegramChannel": "Telegram 频道",
@@ -927,6 +929,16 @@
         "other": "剩余 $days 天"
       },
       "remainingUnlimited": "无限制",
+      "updatedJustNow": "刚刚更新",
+      "updatedMinutesAgo(plural, param=n)": {
+        "other": "$n 分钟前更新"
+      },
+      "updatedHoursAgo(plural, param=n)": {
+        "other": "$n 小时前更新"
+      },
+      "updatedDaysAgo(plural, param=n)": {
+        "other": "$n 天前更新"
+      },
       "remainingTrafficSemanticLabel": "已使用 ${consumed} / ${total} 流量",
       "remainingTraffic": "剩余流量",
       "openWebPage": "打开网页",
