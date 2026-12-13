@@ -11,9 +11,7 @@ import 'package:hiddify/features/proxy/keep_top/country_names.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
-import 'package:hiddify/gen/fonts.gen.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
-import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -536,7 +534,6 @@ class KeepTopFooter extends HookConsumerWidget {
           builder: (context, menu) => _Fact(
             icon: Icons.public_rounded,
             label: [t.dialogs.keepTop.region, ...shownRegions.map(flagOf)].join(' '),
-            emoji: true,
             onTap: enabled
                 ? () async {
                     if (menu.isOpen) return menu.close();
@@ -909,7 +906,7 @@ class _RunBar extends StatelessWidget {
 /// One fact about the proxies that run, as a small chip: an icon and a word or two. With [onTap]
 /// it is a button, and says so with an arrow at its end.
 class _Fact extends StatelessWidget {
-  const _Fact({required this.icon, required this.label, this.color, this.onTap, this.emoji = false});
+  const _Fact({required this.icon, required this.label, this.color, this.onTap});
 
   final IconData icon;
   final String label;
@@ -917,9 +914,6 @@ class _Fact extends StatelessWidget {
   /// Its tint, when it says something is off.
   final Color? color;
   final VoidCallback? onTap;
-
-  /// The label is flags.
-  final bool emoji;
 
   @override
   Widget build(BuildContext context) {
@@ -948,7 +942,6 @@ class _Fact extends StatelessWidget {
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: color ?? s.onSurface,
                     fontWeight: FontWeight.w600,
-                    fontFamily: emoji && PlatformUtils.isWindows ? FontFamily.emoji : null,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),
@@ -1458,7 +1451,6 @@ class _CountryPill extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final s = Theme.of(context).colorScheme;
-    final emoji = PlatformUtils.isWindows ? FontFamily.emoji : null;
     final query = useTextEditingController();
     useListenable(query);
     final counts = {for (final (code, n) in available) code: n};
@@ -1486,7 +1478,6 @@ class _CountryPill extends HookConsumerWidget {
               )
               .take(_found)
               .toList();
-    final flags = TextStyle(fontFamily: emoji);
 
     return MenuAnchor(
       controller: controller,
@@ -1527,7 +1518,7 @@ class _CountryPill extends HookConsumerWidget {
                     style: TextStyle(color: s.onSurfaceVariant, fontFeatures: const [FontFeature.tabularFigures()]),
                   )
                 : null,
-            child: Text('${flagOf(code)}  ${nameOf(code)}', style: flags),
+            child: Text('${flagOf(code)}  ${nameOf(code)}'),
           ),
       ],
       builder: (context, controller, _) => builder != null
@@ -1537,7 +1528,7 @@ class _CountryPill extends HookConsumerWidget {
               label: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(chosen.isEmpty ? t.dialogs.keepTop.region : chosen.map(flagOf).join(' '), style: flags),
+                  Text(chosen.isEmpty ? t.dialogs.keepTop.region : chosen.map(flagOf).join(' ')),
                   const Gap(2),
                   const Icon(Icons.arrow_drop_down_rounded, size: 18),
                 ],

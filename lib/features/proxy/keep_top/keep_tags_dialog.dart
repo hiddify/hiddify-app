@@ -13,9 +13,7 @@ import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/proxy/widget/proxy_tile.dart';
 import 'package:hiddify/features/proxy/widget/upload_test_dialog.dart';
-import 'package:hiddify/gen/fonts.gen.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
-import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:protobuf/protobuf.dart';
@@ -405,7 +403,6 @@ class KeepTagsDialog extends HookConsumerWidget {
       if (connected && pausedCount > 0 && !woke.value) unawaited(wake());
       return null;
     }, [connected]);
-    final emoji = PlatformUtils.isWindows ? FontFamily.emoji : null;
     // a group of rare countries by their flags: "🇬🇧 🇹🇼 🇮🇹 🇰🇷"
     String groupLabel(String group) => countryGroups[group]!.map(flagOf).join('  ');
 
@@ -555,7 +552,6 @@ class KeepTagsDialog extends HookConsumerWidget {
                       ],
                       selected: countryFilter.value,
                       onChanged: (value) => countryFilter.value = value,
-                      style: TextStyle(fontFamily: emoji),
                       // a country by its code or name; a group by those of its countries
                       searchTerms: (entry) => [
                         for (final code in countryGroups[entry] ?? [entry]) '$code ${countryNames[code] ?? ''}',
@@ -727,7 +723,6 @@ class _FacetButton extends HookWidget {
     required this.options,
     required this.selected,
     required this.onChanged,
-    this.style,
     this.searchTerms,
   });
 
@@ -741,7 +736,6 @@ class _FacetButton extends HookWidget {
   final List<(String, String, int)> options;
   final Set<String> selected;
   final ValueChanged<Set<String>> onChanged;
-  final TextStyle? style;
 
   /// What a value is found by, typed in the field at the top of the values; no field when null.
   final String Function(String value)? searchTerms;
@@ -763,11 +757,7 @@ class _FacetButton extends HookWidget {
         avatar: selected.isEmpty ? Icon(icon, size: 16) : null,
         label: Row(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(title, style: style),
-            const Gap(2),
-            const Icon(Icons.arrow_drop_down_rounded, size: 18),
-          ],
+          children: [Text(title), const Gap(2), const Icon(Icons.arrow_drop_down_rounded, size: 18)],
         ),
         selected: selected.isNotEmpty,
         showCheckmark: false,
@@ -810,7 +800,7 @@ class _FacetButton extends HookWidget {
                 '$count',
                 style: TextStyle(color: s.onSurfaceVariant, fontFeatures: const [FontFeature.tabularFigures()]),
               ),
-              child: Text(name, style: style),
+              child: Text(name),
             ),
       ],
     );
@@ -933,7 +923,6 @@ class _ChosenTray extends ConsumerWidget {
       < 1500 => dark ? Colors.orange : Colors.deepOrangeAccent,
       _ => dark ? Colors.redAccent : Colors.red,
     };
-    final emoji = PlatformUtils.isWindows ? FontFamily.emoji : null;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
@@ -998,7 +987,6 @@ class _ChosenTray extends ConsumerWidget {
                                       proxy.tagDisplay.isEmpty ? tag : proxy.tagDisplay,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(fontFamily: emoji),
                                     ),
                                   ),
                                   if (answers) ...[

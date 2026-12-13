@@ -10,7 +10,6 @@ import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/proxy/widget/proxy_tile.dart';
-import 'package:hiddify/gen/fonts.gen.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -292,10 +291,7 @@ class _GroupSwitcher extends ConsumerWidget {
                     padding: const EdgeInsetsDirectional.only(end: 8),
                     child: ChoiceChip(
                       avatar: isRuleGroupTag(group.tag) ? const Icon(Icons.alt_route_rounded, size: 18) : null,
-                      label: Text(
-                        isRuleGroupTag(group.tag) ? groupTagName(group.tag) : t.pages.proxies.mainGroup,
-                        style: TextStyle(fontFamily: PlatformUtils.isWindows ? FontFamily.emoji : null),
-                      ),
+                      label: Text(isRuleGroupTag(group.tag) ? groupTagName(group.tag) : t.pages.proxies.mainGroup),
                       selected: group.tag == shown,
                       onSelected: (_) => onShow(group.tag),
                     ),

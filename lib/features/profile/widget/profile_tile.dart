@@ -19,7 +19,6 @@ import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/profile/protection/unlock_profile.dart';
 import 'package:hiddify/features/proxy/widget/server_upgrade.dart';
-import 'package:hiddify/gen/fonts.gen.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -208,7 +207,7 @@ class ProfileTile extends HookConsumerWidget {
       profile.name,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
-      style: theme.textTheme.titleMedium?.copyWith(fontFamily: PlatformUtils.isWindows ? FontFamily.emoji : null),
+      style: theme.textTheme.titleMedium,
       semanticsLabel: isMain || profile.active
           ? t.pages.profiles.activeProfileName(name: profile.name)
           : t.pages.profiles.nonActiveProfileName(name: profile.name),

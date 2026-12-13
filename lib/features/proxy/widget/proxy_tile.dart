@@ -18,10 +18,8 @@ import 'package:hiddify/features/proxy/widget/proxy_type_label.dart';
 import 'package:hiddify/features/proxy/widget/server_upgrade.dart';
 import 'package:hiddify/features/proxy/widget/upload_speed.dart';
 import 'package:hiddify/gen/assets.gen.dart';
-import 'package:hiddify/gen/fonts.gen.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
-import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -108,10 +106,7 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
       title: Text(
         proxy.displayName(t),
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontFamily: PlatformUtils.isWindows ? FontFamily.emoji : null,
-          color: faded ? theme.colorScheme.onSurface.withValues(alpha: _fadedAlpha) : null,
-        ),
+        style: TextStyle(color: faded ? theme.colorScheme.onSurface.withValues(alpha: _fadedAlpha) : null),
       ),
       leading: Padding(
         padding: const EdgeInsetsDirectional.only(end: 8),
