@@ -75,6 +75,7 @@ class ProfileParser with InfraLogger {
     'extra-security',
     'keep-top',
     'keep-top-quick',
+    'keep-top-first-found',
     'keep-top-countries',
     'keep-top-protocols',
     'keep-top-transports',
@@ -709,6 +710,7 @@ class ProfileParser with InfraLogger {
     final blockQuicInput = headers.remove('block-quic')?.toString();
     // the user's choices only, never a subscription's
     headers.remove('keep-top-quick');
+    headers.remove('keep-top-first-found');
     headers.remove('keep-top-countries');
     headers.remove('keep-top-protocols');
     headers.remove('keep-top-transports');
@@ -743,6 +745,10 @@ class ProfileParser with InfraLogger {
     // keep-top-quick: picks the fastest without testing every proxy, unless the user turned it off
     if (userOverride?.keepTopQuick ?? true) {
       headers['keep-top-quick'] = true;
+    }
+    // keep-top-first-found: the pick ends once keep-top proxies answer, if the user turned it on
+    if (userOverride?.keepTopFirstFound ?? false) {
+      headers['keep-top-first-found'] = true;
     }
     // keep-top-countries: only proxies of these countries are kept
     if (userOverride?.keepTopCountries case final countries? when countries.isNotEmpty) {

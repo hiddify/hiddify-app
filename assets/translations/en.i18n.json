@@ -1996,7 +1996,12 @@
       "quickHelp": "What does it do?",
       "quickFirst": "The fastest from last time are tested first",
       "quickStop": "Testing stops once the rest were slower before",
-      "quickNew": "New proxies, and ones not tested for a day, are always tested"
+      "quickNew": "New proxies, and ones not tested for a day, are always tested",
+      "firstFound": "Stop at the first working",
+      "firstFoundHint": "Stops once $keep proxies work",
+      "firstFoundStop": "Testing stops as soon as $keep proxies answer, the rest are not tested",
+      "firstFoundSaves": "Saves data, battery and memory on a big subscription where few proxies work",
+      "firstFoundLater": "Every hour the others are tested again, and a faster one takes a place"
     },
     "keepTags": {
       "title": "Choose proxies",

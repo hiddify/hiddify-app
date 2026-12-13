@@ -239,9 +239,10 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
   void build() {}
 
   /// Saves [keepTop] as the user's choice for [profile] (-1 for all its proxies), in place of the
-  /// proxies the user chose before, with whether a [quick] test picks them (unchanged when null),
-  /// and applies it at once when the profile is connected.
-  Future<void> set(ProfileEntity profile, int keepTop, {bool? quick, List<String>? countries}) {
+  /// proxies the user chose before, with whether a [quick] test picks them and whether the pick
+  /// ends once [keepTop] answer ([firstFound]) (each unchanged when null), and applies it at once
+  /// when the profile is connected.
+  Future<void> set(ProfileEntity profile, int keepTop, {bool? quick, bool? firstFound, List<String>? countries}) {
     final override = profile.userOverride ?? const UserOverride();
     return _save(
       profile,
@@ -249,6 +250,7 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
         keepTop: keepTop,
         keepTags: null,
         keepTopQuick: quick ?? override.keepTopQuick,
+        keepTopFirstFound: firstFound ?? override.keepTopFirstFound,
         keepTopCountries: countries ?? override.keepTopCountries,
       ),
     );
@@ -331,6 +333,7 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
           count: count,
           keep: current == keepTopAnswering || (current > 0 && current < count) ? current : keepTopDefault,
           quick: profile.userOverride?.keepTopQuick ?? true,
+          firstFound: profile.userOverride?.keepTopFirstFound ?? false,
           countries: profile.userOverride?.keepTopCountries ?? const [],
           available: await countries(profile),
         );
@@ -338,7 +341,13 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
     if (choice.keep == KeepTopDialog.pickByHand) {
       await pick(profile);
     } else {
-      await set(profile, choice.keep, quick: choice.quick, countries: choice.countries);
+      await set(
+        profile,
+        choice.keep,
+        quick: choice.quick,
+        firstFound: choice.firstFound,
+        countries: choice.countries,
+      );
     }
   }
 

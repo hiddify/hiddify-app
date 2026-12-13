@@ -105,6 +105,20 @@ void main() {
     );
   });
 
+  test('the core ends the pick at the first ones only when the user turned it on', () {
+    expect(
+      _override(userOverride: const UserOverride(keepTop: 10, keepTopFirstFound: true))['keep-top-first-found'],
+      isTrue,
+    );
+    expect(_override(userOverride: const UserOverride(keepTop: 10)).containsKey('keep-top-first-found'), isFalse);
+    expect(
+      _override(headers: {'keep-top-first-found': 'true'}).containsKey('keep-top-first-found'),
+      isFalse,
+      reason: 'a subscription can not turn it on',
+    );
+    expect(UserOverride.fromStr(const UserOverride(keepTopFirstFound: true).toStr())!.keepTopFirstFound, isTrue);
+  });
+
   test("the core gets the countries the user chose, never a subscription's", () {
     expect(
       _override(userOverride: const UserOverride(keepTop: 5, keepTopCountries: ['DE', 'FR']))['keep-top-countries'],
@@ -315,6 +329,29 @@ void main() {
       await tester.tap(find.text('Keep the 10 fastest'));
     });
     expect((result?.keep, result?.quick), (10, false));
+  });
+
+  testWidgets('the pick can end at the first ones that answer', (tester) async {
+    final result = await answer(tester, () async {
+      expect(find.text('Stops once 10 proxies work'), findsOneWidget);
+      await tester.ensureVisible(find.text('Stop at the first working'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Stop at the first working'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Keep the 10 fastest'));
+    });
+    expect((result?.keep, result?.quick, result?.firstFound), (10, true, true));
+  });
+
+  testWidgets('ending at the first ones needs a count', (tester) async {
+    final result = await answer(tester, () async {
+      await openCounts(tester);
+      await tester.tap(find.text('Working'));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Stop at the first working'), findsNothing);
+      await tester.tap(find.text('Keep working ones'));
+    });
+    expect((result?.keep, result?.firstFound), (keepTopAnswering, false));
   });
 
   test('speeds read in Mbps: three decimals below 1, one below 10, none above', () {

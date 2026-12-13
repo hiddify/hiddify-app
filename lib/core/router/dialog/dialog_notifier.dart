@@ -217,11 +217,19 @@ class DialogNotifier extends _$DialogNotifier {
     required int count,
     required int keep,
     bool quick = true,
+    bool firstFound = false,
     List<String> countries = const [],
     List<(String, int)> available = const [],
   }) async {
     return await _show<KeepTopChoice?>(
-      KeepTopDialog(count: count, keep: keep, quick: quick, countries: countries, available: available),
+      KeepTopDialog(
+        count: count,
+        keep: keep,
+        quick: quick,
+        firstFound: firstFound,
+        countries: countries,
+        available: available,
+      ),
     );
   }
 

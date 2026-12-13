@@ -74,6 +74,9 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     /// Whether keep top may pick before every proxy is tested (`keep-top-quick`).
     @Default(false) bool keepTopQuick,
 
+    /// Whether keep top ends its pick once `keepTop` proxies answer (`keep-top-first-found`).
+    @Default(false) bool keepTopFirstFound,
+
     /// The countries keep top keeps proxies of (`keep-top-countries`); empty for any.
     @Default(<String>[]) List<String> keepTopCountries,
 

@@ -37,6 +37,12 @@ hiddify-sing-box.
   (`_applyPendingAutoMode`), because the core keeps the last manual selection across restarts.
 - **URL test:** `ActiveProxyNotifier.urlTest` (once a second at most) → `UrlTest(tag)`.
 - **Speed test:** upload and download with an empty tag; the core picks the server.
+- **Keep top:** `KeepTopNotifier.choose` shows `KeepTopDialog` and saves the choice in the
+  profile's `UserOverride`; `ProfileParser.profileOverride` sends it as `keep-top`,
+  `keep-top-quick` (on unless turned off), `keep-top-first-found` (off unless turned on: the pick
+  ends once that many proxies answer, for a big subscription of which few work) and
+  `keep-top-countries`. A subscription can set only `keep-top`. The core keeps the fastest in use
+  and remembers the pings across restarts (hiddify-sing-box `keep_top`).
 - **Deep search, service check, clear speed tests:** `StartDeepSearch`, `CheckServices` (a stream),
   `ClearSpeedTests`.
 

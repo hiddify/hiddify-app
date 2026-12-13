@@ -117,11 +117,13 @@ class _Dot extends StatelessWidget {
 }
 
 /// What the keep top dialog answers: how many run, the fastest (-1 for all of them, or
-/// [KeepTopDialog.pickByHand]), and whether they are picked by a quick test.
-typedef KeepTopChoice = ({int keep, bool quick, List<String> countries});
+/// [KeepTopDialog.pickByHand]), whether they are picked by a quick test, and whether the pick ends once
+/// that many answer.
+typedef KeepTopChoice = ({int keep, bool quick, bool firstFound, List<String> countries});
 
 /// Asks how many of a profile's [count] proxies run, the fastest, starting at [keep], and whether
-/// a quick test picks them, starting at [quick]. Pops the choice: -1 to run them all,
+/// a quick test picks them, starting at [quick], and whether the pick ends once that many
+/// answer, starting at [firstFound]. Pops the choice: -1 to run them all,
 /// [keepTopAnswering] for the ones that answer, or [pickByHand] to choose them one by one.
 class KeepTopDialog extends HookConsumerWidget {
   const KeepTopDialog({
@@ -129,6 +131,7 @@ class KeepTopDialog extends HookConsumerWidget {
     required this.count,
     required this.keep,
     this.quick = true,
+    this.firstFound = false,
     this.countries = const [],
     this.available = const [],
   });
@@ -136,6 +139,7 @@ class KeepTopDialog extends HookConsumerWidget {
   final int count;
   final int keep;
   final bool quick;
+  final bool firstFound;
 
   /// The countries chosen to keep proxies of; none for any.
   final List<String> countries;
@@ -154,6 +158,7 @@ class KeepTopDialog extends HookConsumerWidget {
     final s = theme.colorScheme;
     final chosen = useState(keep);
     final quickTest = useState(quick);
+    final firstFoundTest = useState(firstFound);
     final chosenCountries = useState(<String>{...countries});
     final n = chosen.value;
     // the counts the chevron offers, below the profile's proxy count
@@ -171,7 +176,12 @@ class KeepTopDialog extends HookConsumerWidget {
           .shimmer(duration: 1400.ms, color: s.primary.withValues(alpha: .6), angle: .4);
     }
     void done(int keep) =>
-        Navigator.of(context).pop((keep: keep, quick: quickTest.value, countries: chosenCountries.value.toList()));
+        Navigator.of(context).pop((
+      keep: keep,
+      quick: quickTest.value,
+      firstFound: firstFoundTest.value,
+      countries: chosenCountries.value.toList(),
+    ));
 
     return AlertDialog(
       contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
@@ -232,7 +242,39 @@ class KeepTopDialog extends HookConsumerWidget {
                     ? const SizedBox(width: double.infinity)
                     : Padding(
                         padding: const EdgeInsets.only(top: 16),
-                        child: _QuickTestSwitch(value: quickTest.value, onChanged: (value) => quickTest.value = value),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _PickSwitch(
+                              icon: Icons.speed_rounded,
+                              title: text.quick,
+                              hint: text.quickHint,
+                              points: [
+                                (Icons.history_rounded, text.quickFirst),
+                                (Icons.flag_rounded, text.quickStop),
+                                (Icons.fiber_new_rounded, text.quickNew),
+                              ],
+                              value: quickTest.value,
+                              onChanged: (value) => quickTest.value = value,
+                            ),
+                            // ending at the first ones that answer needs a number of them
+                            if (n > 0) ...[
+                              const Gap(8),
+                              _PickSwitch(
+                                icon: Icons.bolt_rounded,
+                                title: text.firstFound,
+                                hint: text.firstFoundHint(keep: n),
+                                points: [
+                                  (Icons.check_circle_rounded, text.firstFoundStop(keep: n)),
+                                  (Icons.savings_rounded, text.firstFoundSaves),
+                                  (Icons.update_rounded, text.firstFoundLater),
+                                ],
+                                value: firstFoundTest.value,
+                                onChanged: (value) => firstFoundTest.value = value,
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
               ),
               const Gap(24),
@@ -1235,10 +1277,24 @@ class KeepTopCountPill extends StatelessWidget {
   }
 }
 
-/// The quick test, on or off: the last row of the choice card. Its help button unfolds what it
-/// does, under it.
-class _QuickTestSwitch extends HookConsumerWidget {
-  const _QuickTestSwitch({required this.value, required this.onChanged});
+/// A way the pick runs, on or off: a row of the choice card. Its help button unfolds what it does,
+/// under it.
+class _PickSwitch extends HookConsumerWidget {
+  const _PickSwitch({
+    required this.icon,
+    required this.title,
+    required this.hint,
+    required this.points,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String title;
+  final String hint;
+
+  /// What it does, a line each, unfolded by the help button.
+  final List<(IconData, String)> points;
 
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -1261,7 +1317,7 @@ class _QuickTestSwitch extends HookConsumerWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(4, 2, 0, 2),
             child: Row(
               children: [
-                Icon(Icons.speed_rounded, size: 18, color: value ? s.primary : s.onSurfaceVariant),
+                Icon(icon, size: 18, color: value ? s.primary : s.onSurfaceVariant),
                 const Gap(10),
                 Expanded(
                   child: Column(
@@ -1269,7 +1325,7 @@ class _QuickTestSwitch extends HookConsumerWidget {
                     children: [
                       Row(
                         children: [
-                          Flexible(child: Text(t.dialogs.keepTop.quick, style: theme.textTheme.labelLarge)),
+                          Flexible(child: Text(title, style: theme.textTheme.labelLarge)),
                           IconButton(
                             tooltip: t.dialogs.keepTop.quickHelp,
                             onPressed: () => help.value = !help.value,
@@ -1283,7 +1339,7 @@ class _QuickTestSwitch extends HookConsumerWidget {
                         ],
                       ),
                       Text(
-                        t.dialogs.keepTop.quickHint,
+                        hint,
                         style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant),
                       ),
                     ],
@@ -1312,16 +1368,12 @@ class _QuickTestSwitch extends HookConsumerWidget {
                   ),
                   child: Column(
                     children: [
-                      for (final (i, (icon, point)) in [
-                        (Icons.history_rounded, t.dialogs.keepTop.quickFirst),
-                        (Icons.flag_rounded, t.dialogs.keepTop.quickStop),
-                        (Icons.fiber_new_rounded, t.dialogs.keepTop.quickNew),
-                      ].indexed) ...[
+                      for (final (i, (pointIcon, point)) in points.indexed) ...[
                         if (i > 0) const Gap(8),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(icon, size: 16, color: s.primary),
+                            Icon(pointIcon, size: 16, color: s.primary),
                             const Gap(10),
                             Expanded(child: Text(point, style: theme.textTheme.bodySmall)),
                           ],

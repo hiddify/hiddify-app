@@ -117,6 +117,10 @@ abstract class UserOverride with _$UserOverride {
     /// were slower last time, and every one not tested in the last day has been. Null is on.
     bool? keepTopQuick,
 
+    /// Ends keep top's pick as soon as [keepTop] proxies answer, without testing the others: for
+    /// a large profile of which few work. Null is off.
+    bool? keepTopFirstFound,
+
     /// The countries keep top keeps proxies of (two-letter codes); null or empty for any.
     List<String>? keepTopCountries,
 
