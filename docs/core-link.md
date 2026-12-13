@@ -1,0 +1,76 @@
+# Core link
+
+The app never builds a sing-box config and never routes traffic. It asks hiddify-core, over gRPC on
+loopback, to parse profiles, take the settings, start, stop and reload, and it reads the core's
+status, logs, server list and stats as gRPC streams. The RPCs are listed in
+[hiddifyrpc.md](../hiddify-core/docs/hiddifyrpc.md); the `.proto` files are in
+`hiddify-core/v2/**`, and their Dart stubs are committed in `lib/hiddifycore/generated/`.
+
+## Two cores, two clients
+
+| Client | What it talks to | Used for |
+|---|---|---|
+| `fgClient` (front) | the app's own core, in the app process or a helper process | `Parse`, `ChangeHiddifySettings`, `FetchUrl`, encodify and config encryption, `GetLANIP` |
+| `bgClient` (background) | the core that holds the connection | `Start`, `Stop`, `HotReload`, `Restart`, status, logs, outbounds, stats, URL and speed tests; `ChangeHiddifySettings` too |
+
+`bgClient` may be the same channel as `fgClient` (desktop proxy mode without an engine process),
+an engine process, the Android or iOS VPN service, or a privileged service reached with an
+`x-hiddify-secret` header. Never assume it is the front core.
+
+| Port | Who listens |
+|---|---|
+| 17078 | front core (Android, iOS, Windows, Linux) |
+| 17079 | background core: the mobile VPN service, or the desktop engine process |
+| 17080 | the macOS app's front core |
+| 18020 | the privileged desktop service `HiddifyAdminBG` (Windows, Linux, unsigned macOS) |
+| 18021 | the Linux AppImage root service |
+
+The channels use mTLS: the app makes a client identity in `<baseDir>/grpc/`, the core trusts it, and
+the app trusts the core's public key (`grpc_client_identity.dart`, `mtls_channel_cred.dart`). On
+Android and iOS the existence of that folder is also how the native code knows which mode to use.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `lib/hiddifycore/hiddify_core_service.dart` | `HiddifyCoreService`: every call, the status subject, start/stop/reload/restart, log listeners |
+| `lib/hiddifycore/core_interface/core_interface.dart` | `CoreInterface`: the platform contract and its capability getters (`managesLifecycle`, `managedStatus`, `clientChanges`, `coreSharesProcess`, …); `startOnceStopped`, `startAndConfirm` |
+| `core_interface_wrapper.dart` | `getCoreInterface()`: Android and iOS → `CoreInterfaceMobile`, macOS → `CoreInterfaceMacOS`, Windows and Linux → `CoreInterfaceDesktopTun` |
+| `core_interface_mobile.dart` | method and event channels, the two mobile ports |
+| `core_interface_desktop.dart`, `core_process.dart` | the FFI library or core process, the engine process, crash restarts |
+| `core_interface_desktop_tun.dart`, `appimage_service.dart` | the privileged service on Windows and Linux, the AppImage service, the service watchdog |
+| `core_interface_macos.dart` | the macOS Network Extension or tunnel service |
+| `vpn_config_snapshot.dart` | inlines the files a config references, for a privileged engine that cannot read the app's folders |
+| `init_signal.dart` | `CoreRestartSignal`: bumped whenever the gRPC clients are replaced |
+| `grpc_stream_cancel.dart` | `cancelOnUnsubscribe`, `cancelOnUnsubscribeKeeping` |
+| `grpc_errors.dart` | `isCoreGoneError`: the errors expected while the core is down |
+
+## Setup
+
+`HiddifyCoreService.init()` runs at startup (`lib/bootstrap.dart`) and on every return from the
+background (`lib/features/app/widget/app.dart`). It calls `setup()`, which runs in `_inFrontOrder`
+so setups and `closeFront()` never interleave. `_setup` calls `core.setup(...)` and starts the log
+and status listeners. On success `init()` (not `_setup`) bumps `coreRestartSignalProvider`, so every
+stream provider subscribes again on the new channel; `start`, `reload` and a `clientChanges` event
+bump it too. A failed setup does not stop the app: it logs the error and, except on iOS, publishes
+STOPPED and shows an error toast.
+
+A front call takes its client with `_front()`, which first sets the core up again if it was closed
+(the app went to the background) or has gone (a desktop core process given up after crashes). That
+setup goes straight to `_setup` and does not bump `coreRestartSignalProvider`.
+
+## Rules
+
+- **A lifecycle reply is not the outcome.** The core answers `Start`, `Restart` and `HotReload` at
+  once and reports what happened on `CoreInfoListener`. Use `_startAndWait` or `startAndConfirm`.
+  A STOPPED seen before STARTING is the previous state, not a failure.
+- **Wrap every stream** with `cancelOnUnsubscribe`. An unread or paused gRPC stream fills the
+  HTTP/2 window and stalls every call on the same channel.
+- **Subscribe again.** A stream provider watches `coreRestartSignalProvider` and
+  `serviceRunningProvider` and subscribes again with a back-off when its stream ends (iOS suspend
+  and Mac sleep end them). Copy the pattern of `MainOutboundsNotifier` or `StatsNotifier`.
+- `listenSingle(key, …)` keeps one subscription per key; use it for long-lived listeners.
+- A `.proto` change is made in hiddify-core and regenerated with `make protos`, which also updates
+  the Dart and Kotlin stubs. Only additions are compatible with older cores.
+- **Never hide a core bug** with retries or delays here (see [AGENTS.md](../AGENTS.md)). The waits
+  above implement the core's documented contract; they are not a pattern for new workarounds.

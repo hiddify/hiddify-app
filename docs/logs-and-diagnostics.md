@@ -1,0 +1,58 @@
+# Logs and diagnostics
+
+The app has its own log (Dart `package:logging`) and receives the core's log over gRPC. Both go to
+an in-memory ring that the logs page shows. Crashes of the app and of the core are kept as files and
+offered as a report on the next start; a report is a diagnostics zip built by the core.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `lib/core/logger/logger_setup.dart` | the sinks: console, ring, file, Sentry |
+| `lib/core/logger/ring/log_ring.dart` | `LogRing`, the in-memory buffer (`log-buffer-size`, 1000 lines by default) |
+| `lib/core/logger/sinks/file_sink*.dart` | `<workingDir>/app.log` |
+| `lib/core/logger/core_logger.dart` | the loggers the core's lines are written to |
+| `lib/core/logger/crash/app_crash_store*.dart` | the app's own crashes, one file each in `<workingDir>/app_crashes/` |
+| `lib/utils/custom_loggers.dart` | the `AppLogger`, `InfraLogger`, `PresLogger`, `CoreLogger` mixins (`loggy`) |
+| `lib/hiddifycore/hiddify_core_service.dart` | `startListeningLogs`: the core's `LogListener` stream |
+| `lib/features/log/overview/` | the logs page and `LogsOverviewNotifier` |
+| `lib/features/log/data/log_path_resolver.dart` | `LogPathResolver`: where each log file is |
+| `lib/features/log/data/lan_file_server.dart` | serves one log file to the local network, for a TV |
+| `lib/features/crash_report/notifier/crash_report_notifier.dart` | `CrashReportNotifier.checkOnStart`: offers a report after a crash |
+| `lib/features/crash_report/notifier/trace_session_notifier.dart` | a 10-minute trace session from "Report a problem" |
+| `lib/features/crash_report/data/` | the diagnostics zip (`diagnostics_exporter.dart`), sending it (`diagnostics_sender.dart`, Sentry; `telegram_report_link.dart`) |
+
+## The app's log
+
+- Sinks: the console (DevTools, INFO and up by default); the ring, which the logs page reads;
+  `app.log` keeps SEVERE and up only, and is trimmed when it passes 1 MiB; Sentry when analytics is on.
+- A class logs through a mixin: `class X with AppLogger { … loggy.warning(…) }`.
+- Uncaught errors are logged and written to `app_crashes/` (`recordAppCrash`).
+
+## The core's log
+
+- `startListeningLogs(key, client)` subscribes to `LogListener` at the current log level and
+  writes each line to the core logger at the matching level.
+- The background listener is skipped when it would repeat the front one (the same channel, or
+  Android, where both cores share the process).
+- The level is fixed when the stream is opened. The listeners are opened again on setup, start,
+  managed reload and client changes.
+- The core also writes `data/box.log` in the working directory; its crashes are archived as
+  `crash_reports/<time>/go.log`.
+
+## Reports
+
+1. `CrashReportNotifier.checkOnStart` merges the app's crashes with the core's
+   (`ListCrashReports`) and offers each one once.
+2. The report is built by the core's `ExportDiagnostics` (crash reports, logs, the sanitized config;
+   the sensitive part encrypted, see [diagnostics-encryption.md](diagnostics-encryption.md)) plus
+   the app's own part (`app_diagnostics.dart`).
+3. It is sent to Sentry, or shared by the user.
+
+A trace session sets the level to trace for 10 minutes. The core is also given `log-level-until` and
+`log-level-after`, so it goes back by itself even when the app is closed.
+
+## Rules
+
+- Never log keys, passwords, full configs or profile links at INFO or above: logs are shared.
+- A failure the user sees is logged at warning or error with its cause, so a report explains it.

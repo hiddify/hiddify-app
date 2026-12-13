@@ -1,0 +1,75 @@
+# Profiles
+
+A profile is a subscription link (remote) or a pasted config (local). The app keeps the list in its
+database and one config file per profile; the core does all the parsing. Only the active profile is
+connected.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `lib/features/profile/notifier/profile_notifier.dart` | `AddProfileNotifier` (`addClipboard`, `addManual`, `addArchive`, `addConfig`), `UpdateProfileNotifier` |
+| `lib/features/profile/notifier/profiles_update_notifier.dart` | `ForegroundProfilesUpdateNotifier`: automatic updates |
+| `lib/features/profile/notifier/active_profile_notifier.dart` | `activeProfileProvider` |
+| `lib/features/profile/data/profile_repository.dart` | `ProfileRepositoryImpl`: `upsertRemote`, `addLocal`, `offlineUpdate`, `validateConfig`, `generateConfig` |
+| `lib/features/profile/data/profile_parser.dart` | `ProfileParser`: download, headers, name, update interval, usage info, `profileOverride` |
+| `lib/features/profile/data/profile_data_source.dart` | `ProfileDao` (drift) |
+| `lib/features/profile/data/profile_path_resolver.dart` | `configs/<id>.json` and the temporary `configs/<id>.tmp.json` |
+| `lib/features/profile/data/subscription_identity.dart` | the User-Agent and `x-hwid` sent with a download |
+| `lib/features/profile/model/profile_entity.dart` | `ProfileEntity` (`remote`, `local`), `UserOverride`, `SubscriptionInfo` |
+| `lib/utils/link_parsers.dart` | `LinkParser`: which text is a subscription link |
+
+## Adding
+
+Every way in ends in `AddProfileNotifier.addClipboard(raw)`: the paste button, a file, a QR code,
+a deep link (`hiddify://import/…`, after a confirmation dialog that names the host), and the import
+from a phone to a TV. The manual form calls `addManual`.
+
+1. `_unwrapEncoded`: a text that is not a link is tried with the core's `EncodifyDecode`; a locked
+   one asks for its password.
+2. A link encrypted with the app key (`isEncryptedLink`, then the core's `ConfigInspect`) →
+   `upsertRemote`.
+3. A subscription link (`LinkParser.parse`: http(s), or `hiddify://`, `clash://`, `sing-box://`, …
+   with `?url=`) → `upsertRemote`, with the name from the link's fragment.
+4. Anything else is content → `addLocal`.
+
+`ProfileRepositoryImpl.upsertRemote`:
+
+1. Finds an existing profile with `ProfileDao.getByUrl`; the id is that profile's, or a new UUID.
+2. `ProfileParser.addRemote` or `updateRemote` downloads into `configs/<id>.tmp.json`:
+   the core's `FetchUrl` first (a Chrome TLS fingerprint), then one try with Dio; at most
+   `downloadAttempts` (2) rounds. Lines that are themselves subscription links are fetched too.
+3. Headers are read from the HTTP response and from `#key: value` lines at the top of the body
+   (`populateHeaders`, only `allowedProfileHeaders`). They give the name (`profile-title`, …),
+   `subscription-userinfo` (traffic and expiry), `profile-update-interval` (hours, 1–8760) and
+   profile overrides (`fragment`, `keep-top`, `extra-security`, `block-quic`).
+4. `validateConfig`: sends the options with this profile's overrides (`changeOptions`), then asks
+   the core to `Parse` the temporary file. **The core writes `configs/<id>.json`.** A parse error
+   becomes `ProfileFailure.invalidConfig`, shown with what was received.
+5. The database row is inserted (a new profile is made active) or updated (`active` and `pinned`
+   are kept). The temporary file is deleted.
+
+## Updating
+
+- **By hand:** `UpdateProfileNotifier.updateProfile` → `upsertRemote(profile.url)`; when the
+  profile is active, the connection is reloaded.
+- **Automatically:** `ForegroundProfilesUpdateNotifier` looks every 15 minutes, only while the app is
+  in the foreground. A remote profile is due when its update interval has passed since its last
+  update; a profile without an interval is never updated on its own. Updates run one after another,
+  because the core does not parse two profiles at once. A profile that has failed for 3 days is
+  skipped until it is updated by hand ("update all" ignores that).
+- **Editing the config:** the details page saves with `offlineUpdate`, which validates the new
+  text the same way.
+
+## Rules and pitfalls
+
+- The app never parses proxy links. A profile that fails to import is a hiddify-core question
+  (`Parse`), unless the download itself failed.
+- `validateConfig` changes the running core's options to the validated profile's. A later reconnect
+  puts the active profile's options back; two parses must not run at once.
+- `getByUrl` is a `LIKE '%url%'` match: a URL that is part of another profile's URL can match it.
+- The update interval is in hours in `UserOverride`, and in seconds in the database column.
+- A profile override is allowed only for the keys in `ProfileParser.allowedOverrideConfigs`;
+  it is merged into the settings by `ConfigOptionRepository.fullOptionsOverrided`
+  ([settings.md](settings.md)).
+- The schema and its migrations: [lib/core/db/README.md](../lib/core/db/README.md).

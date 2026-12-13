@@ -1,0 +1,75 @@
+# Settings
+
+The settings the core uses are kept as preferences in the app, built into one object,
+`SingboxConfigOption`, and sent to the core as JSON with `ChangeHiddifySettings`. The core reads that
+JSON into its `HiddifyOptions` (kebab-case keys, `hiddify-core/v2/config/hiddify_option.go`) and builds
+the sing-box config from it. App-only preferences (window, language, intro, …) never reach the core.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `lib/features/settings/data/config_option_repository.dart` | `ConfigOptions` (one `PreferencesNotifier` per setting, the `preferences` map, `singboxConfigOptions`); `ConfigOptionRepository` (`fullOptionsOverrided`, `withKillSwitch`, `keepOwn*`) |
+| `lib/singbox/model/singbox_config_option.dart` | `SingboxConfigOption`: the JSON the core gets, `FieldRename.kebab` |
+| `lib/singbox/model/singbox_config_enum.dart` | the enums of those options; each has a `key`, the string in the JSON |
+| `lib/features/settings/notifier/config_option/config_option_notifier.dart` | `ConfigOptionNotifier`: applies a change to a running core; options export and import |
+| `lib/features/settings/overview/settings_page.dart`, `overview/sections/*` | the settings pages |
+| `lib/features/settings/widget/preference_tile.dart` | the common tiles |
+| `lib/core/preferences/general_preferences.dart` | `Preferences`: the app's own preferences, not sent to the core |
+| `lib/core/utils/preferences_utils.dart` | `PreferencesNotifier.create`, `PreferencesEntry` (key, default, validator) |
+
+## From preferences to the core
+
+1. Each setting is a `PreferencesNotifier` in `ConfigOptions`, stored in SharedPreferences under its
+   kebab-case key (`resolve-destination`, `mixed-port`, …).
+2. `ConfigOptions.singboxConfigOptions` watches all of them and builds a `SingboxConfigOption`
+   (`_singboxConfigOptions`). With the kill switch on, the result goes through `withKillSwitch`
+   (VPN mode, strict route, no system proxy).
+3. At connect, `ConfigOptionRepository.fullOptionsOverrided(profile.profileOverride())` puts the
+   profile's overrides on top. A profile cannot change the kill switch or the user's own block-QUIC
+   choice, and keeps the user's DNS behind extra security.
+4. `HiddifyCoreService.changeOptions` sends the JSON. On mobile it goes to the front core and then
+   to `bgClient`. Where the core manages its own lifecycle (Windows, Linux, macOS), it goes through
+   `core.setOptions` instead. That call keeps the options for the start and sends them to the front
+   core with `enable-tun` off when the privileged service or the extension owns the TUN. On Windows
+   and Linux it also sends them to a running proxy engine. The privileged service and the macOS
+   extension get the options only when they are started.
+
+## A change while connected
+
+`ConfigOptionNotifier` listens to `singboxConfigOptions`. It acts only while the service runs, and
+only when the new options differ from the previous ones and from what was last sent
+(`ConnectionRepository.configOptionsSnapshot`).
+
+- A change of `enable-tun` or `router-mode`: a full stop, wait for Disconnected (at most 15 s),
+  and start again.
+- Anything else: `ConnectionNotifier.reconnect` → `HiddifyCoreService.reload`, a hot reload, with a
+  restart when the core cannot hot-reload it.
+- While disconnected nothing happens; the next connect sends the current options.
+
+## Adding a setting
+
+1. **hiddify-core first.** The field exists in `HiddifyOptions` with its JSON key and a default in
+   `DefaultHiddifyOptions()`, and the builder uses it. Without that, the app's value is ignored.
+2. A `PreferencesNotifier.create<T, S>("the-key", default)` in `ConfigOptions`, with a validator
+   when the value is typed by the user.
+3. The same key in the `ConfigOptions.preferences` map, so options import and reset know it; in
+   `privatePreferencesKeys` too when it is a secret, so export leaves it out.
+4. A field in `SingboxConfigOption` whose kebab-case name is the core's key, and its value in
+   `_singboxConfigOptions`.
+5. A tile on the right page under `lib/features/settings/overview/sections/`, with its title and
+   hint in `assets/translations/en.i18n.json`.
+6. If profiles may set it, add the key to `ProfileParser.allowedOverrideConfigs`.
+7. `make gen translate`, and a test in `test/features/settings/`.
+
+## Pitfalls
+
+- Two changes within 100 ms: the second is dropped, not delayed. The next change or connect sends it.
+- Native code also reads some preference keys: on Android, `service-mode`, `kill-switch`,
+  `kill-switch-allow-lan`, `kill-switch-hold`, `per_app_proxy_*`, `started_by_user`,
+  `disable_memory_limit`, `dynamic_notification` and others (`constant/SettingsKey.kt`); on iOS,
+  `kill-switch` and `kill-switch-allow-lan` (`VPNManager.swift`). Renaming such a key breaks the
+  native side.
+- Export is `SingboxConfigOption.toJson()`; import walks the `preferences` map. A key in one and
+  not the other does not round-trip.
+- Per-app proxy on Android does not go through the core: `VPNService` reads its preference lists.

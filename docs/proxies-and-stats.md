@@ -1,0 +1,53 @@
+# Proxies and stats
+
+While connected, the core streams its groups and servers (with pings, IP info, errors and speeds)
+and its system stats. The app shows them, sends the user's selection back, and asks for URL tests,
+speed tests, deep search and service checks. All of it goes through `bgClient`
+([core-link.md](core-link.md)); groups, testing and monitoring themselves are in hiddify-core and
+hiddify-sing-box.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `lib/features/proxy/active/active_proxy_notifier.dart` | `MainOutboundsNotifier` (the main groups), `ActiveProxyNotifier` (URL test, speed tests, `switchToLowest`), `ActiveProxyCard`, `chooseAutoMode` |
+| `lib/features/proxy/overview/proxies_overview_notifier.dart` | `ProxiesOverviewNotifier` (the full list, `changeProxy`), sort, ping style and flag preferences |
+| `lib/features/proxy/data/proxy_repository.dart` | `ProxyRepository`: the calls to `HiddifyCoreService` |
+| `lib/features/proxy/deep_search/`, `service_check/`, `keep_top/` | WARP and Psiphon endpoint search, the services check, keep-top settings |
+| `lib/features/connection/widget/connection_health_sheet.dart` | the health sheet of the active server |
+| `lib/features/stats/notifier/stats_notifier.dart` | `StatsNotifier` over `GetSystemInfoStream` |
+| `lib/core/model/constants.dart` | `ConnectionConst.isValidDelay` |
+
+## The lists
+
+- `MainOutboundsNotifier` reads `HiddifyCoreService.watchActiveGroups` (`MainOutboundsInfo`);
+  `ProxiesOverviewNotifier` reads `watchGroups` (`OutboundsInfo`).
+- Both watch `serviceRunningProvider` and `coreRestartSignalProvider`, give an empty list while not
+  running, and subscribe again when the stream ends, with a back-off from 2 to 30 s.
+- The active server is the chain hop under extra security, otherwise the first item of the first
+  group (`_activeOf`).
+- A delay is valid when `0 < d < 65000`: 0 means not tested, 65000 or more means a timeout.
+
+## Actions
+
+- **Select:** `ProxiesOverviewNotifier.changeProxy(group, outbound)` → `SelectOutbound`; the state
+  is patched locally until the next list arrives.
+- **Auto mode:** `DefaultProxy` (`lowest`, `stable`, …) is sent as the `default-proxy` option.
+  `chooseAutoMode` also selects the `lowest` or `balance` group on the next list
+  (`_applyPendingAutoMode`), because the core keeps the last manual selection across restarts.
+- **URL test:** `ActiveProxyNotifier.urlTest` (once a second at most) → `UrlTest(tag)`.
+- **Speed test:** upload and download with an empty tag; the core picks the server.
+- **Deep search, service check, clear speed tests:** `StartDeepSearch`, `CheckServices` (a stream),
+  `ClearSpeedTests`.
+
+## Stats
+
+`StatsNotifier` follows the same pattern as the lists over `GetSystemInfoStream`: memory,
+goroutines, connections, up and down speed and totals, the current outbound and profile. The stats
+cards and the side bar show it.
+
+## Pitfalls
+
+- A list that stops updating after sleep or resume is a stream that ended without being followed
+  again: check the watched providers and the back-off, not the core first.
+- Tags with `§hide§` are hidden by the core; display names are cut at `§`.
