@@ -12,7 +12,7 @@ part 'logs_overview_notifier.g.dart';
 
 /// Reads the in-memory ring rather than the engine's gRPC stream.
 ///
-/// The ring holds every category — core, app, boot — so the page shows the
+/// The ring holds every category — core, sing-box, app, boot — so the page shows the
 /// whole picture instead of only what the engine said, and it has history the
 /// moment it opens.
 ///

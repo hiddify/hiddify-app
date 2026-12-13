@@ -191,11 +191,13 @@ class LogType extends $pb.ProtobufEnum {
   static const LogType CORE = LogType._(0, _omitEnumNames ? '' : 'CORE');
   static const LogType SERVICE = LogType._(1, _omitEnumNames ? '' : 'SERVICE');
   static const LogType CONFIG = LogType._(2, _omitEnumNames ? '' : 'CONFIG');
+  static const LogType SINGBOX = LogType._(3, _omitEnumNames ? '' : 'SINGBOX');
 
   static const $core.List<LogType> values = <LogType> [
     CORE,
     SERVICE,
     CONFIG,
+    SINGBOX,
   ];
 
   static final $core.Map<$core.int, LogType> _byValue = $pb.ProtobufEnum.initByValue(values);

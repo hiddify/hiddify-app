@@ -157,12 +157,14 @@ const LogType$json = {
     {'1': 'CORE', '2': 0},
     {'1': 'SERVICE', '2': 1},
     {'1': 'CONFIG', '2': 2},
+    {'1': 'SINGBOX', '2': 3},
   ],
 };
 
 /// Descriptor for `LogType`. Decode as a `google.protobuf.EnumDescriptorProto`.
 final $typed_data.Uint8List logTypeDescriptor = $convert.base64Decode(
-    'CgdMb2dUeXBlEggKBENPUkUQABILCgdTRVJWSUNFEAESCgoGQ09ORklHEAI=');
+    'CgdMb2dUeXBlEggKBENPUkUQABILCgdTRVJWSUNFEAESCgoGQ09ORklHEAISCwoHU0lOR0JPWB'
+    'AD');
 
 @$core.Deprecated('Use adminPreferenceDescriptor instead')
 const AdminPreference$json = {

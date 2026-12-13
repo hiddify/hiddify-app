@@ -288,7 +288,7 @@ class LogFilterBar extends ConsumerWidget {
         label: t.pages.logs.category,
         value: category,
         options: LogCategory.values,
-        nameOf: (value) => value.name,
+        nameOf: (value) => value.label,
         allLabel: t.common.all,
         onSelected: onCategory,
       ),
