@@ -102,8 +102,8 @@ class AddProfileOptions extends HookConsumerWidget {
     // final isLoadingProfile = ref.watch(addProfileNotifierProvider).isLoading;
     final freeSwitch = ref.watch(freeSwitchNotifierProvider);
     final isTv = ref.watch(isAndroidTvProvider).value ?? false;
-    // a TV has no camera to scan with, so it has the desktop's three buttons
-    final threeButtons = PlatformUtils.isDesktop || isTv;
+    // a TV has no camera to scan with, so it has three buttons; a desktop scans its screen
+    final threeButtons = isTv;
     // A TV screen in landscape has room for the buttons and one panel below them: with the phone
     // panel too, the free list got no height at all. So the free list takes the phone panel's
     // place while it is on; the sheet keeps serving the phone page meanwhile.

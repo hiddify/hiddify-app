@@ -60,6 +60,23 @@ static gboolean use_software_renderer_without_opengl(GtkWindow *window)
   return TRUE;
 }
 
+static void queue_resize_all(GtkWidget *widget, gpointer data)
+{
+  gtk_widget_queue_resize(widget);
+  if (GTK_IS_CONTAINER(widget))
+    gtk_container_forall(GTK_CONTAINER(widget), queue_resize_all, nullptr);
+}
+
+// On Wayland, Flutter 3.50 draws into a subsurface that it moves to the window's new wl_surface
+// only on realize, map and size-allocate. GTK replaces that surface on every hide and show, and
+// GtkWindow maps the view before it has the new surface, so after a hide and show the window
+// stayed black until it was resized. A resize once the window is on screen moves it.
+static gboolean on_window_map_event(GtkWidget *window, GdkEvent *event, gpointer view)
+{
+  queue_resize_all(GTK_WIDGET(view), nullptr);
+  return FALSE;
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication *application)
 {
@@ -125,6 +142,7 @@ static void my_application_activate(GApplication *application)
   // Flutter 3.24 breaks the gtk_widget_realize solution: https://github.com/leanflutter/window_manager/issues/179#issuecomment-2299534856
   gtk_widget_hide(GTK_WIDGET(window));
 
+  g_signal_connect(window, "map-event", G_CALLBACK(on_window_map_event), view);
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 

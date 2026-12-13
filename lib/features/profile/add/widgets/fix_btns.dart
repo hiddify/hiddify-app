@@ -7,6 +7,7 @@ import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/profile/add/widgets/widgets.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
+import 'package:hiddify/features/screen_qr/notifier/screen_qr_notifier.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,17 +78,25 @@ class FixBtns extends ConsumerWidget {
               }
             },
           ),
-          if (!isDesktop && canScan) ...[
+          if (canScan) ...[
             const Gap(AddProfileModalConst.fixBtnsGap),
             FixBtn(
               key: const ValueKey('add_by_qr_code_button'),
               height: height,
-              title: t.common.qrCode,
+              // a desktop reads the codes on its screen, a phone with its camera
+              title: isDesktop ? t.pages.profiles.fromScreen.button : t.common.qrCode,
               icon: Icons.qr_code_scanner,
               onTap: () async {
+                final add = ref.read(addProfileNotifierProvider.notifier);
+                if (isDesktop) {
+                  for (final code in await ref.read(screenQrNotifierProvider.notifier).scan()) {
+                    await add.addClipboard(code);
+                  }
+                  return;
+                }
                 final cr = await ref.read(dialogNotifierProvider.notifier).showQrScanner();
                 if (cr == null) return;
-                ref.read(addProfileNotifierProvider.notifier).addClipboard(cr);
+                add.addClipboard(cr);
               },
             ),
           ],

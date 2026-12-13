@@ -267,6 +267,24 @@
           "footer": "Cette page ne fonctionne que lorsque « Ajouter un profil » est ouvert sur le téléviseur, et seulement sur votre réseau local."
         }
       },
+      "fromScreen": {
+        "button": "QR à l’écran",
+        "found": {
+          "one": "$n code QR trouvé",
+          "other": "$n codes QR trouvés"
+        },
+        "add": {
+          "one": "Ajouter $n profil",
+          "other": "Ajouter $n profils"
+        },
+        "noCode": "Aucun code QR trouvé",
+        "failed": "Impossible de capturer l’écran",
+        "permission": {
+          "title": "Autoriser l’enregistrement de l’écran",
+          "message": "Activez Hiddify dans Réglages Système.",
+          "openSettings": "Ouvrir les Réglages"
+        }
+      },
       "update": "Mettre à jour le profil",
       "viewAllProfiles": "Voir tous les profils",
       "activeProfileName": "Nom du profil actif : « ${name} »",

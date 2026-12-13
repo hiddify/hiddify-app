@@ -286,6 +286,22 @@
           "footer": "此頁面只在電視上開啟「新增設定檔」時可用，且僅限你的區域網路。"
         }
       },
+      "fromScreen": {
+        "button": "螢幕上的 QR Code",
+        "found": {
+          "other": "找到 $n 個 QR Code"
+        },
+        "add": {
+          "other": "新增 $n 個設定檔"
+        },
+        "noCode": "找不到 QR Code",
+        "failed": "無法擷取螢幕",
+        "permission": {
+          "title": "允許螢幕錄製",
+          "message": "請在「系統設定」中開啟 Hiddify。",
+          "openSettings": "打開設定"
+        }
+      },
       "update": "更新設定檔",
       "viewAllProfiles": "檢視所有設定檔",
       "activeProfileName": "目前設定檔：「${name}」",
