@@ -65,6 +65,10 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
           }),
         )
       : null;
+  // The core's balance group runs every auto select goal but fastest (hiddify-core auto_mode.go);
+  // the widget and the notification name it by that goal: Gaming, Streaming, Most stable, ...
+  final balanceName = ref.watch(ConfigOptions.defaultProxy).balanceGroupMode.present(t);
+  String groupName(String group) => group == balanceGroupTag ? balanceName : groupDisplayName(group, t);
   // the chain hop, as the badge on the app's button: its kind and mode from the settings, its state
   // from the core while it runs
   final chain = ref.watch(ConfigOptions.chainStatus);
@@ -121,7 +125,7 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
     'toggles': toggles,
     if (proxy != null) ...{
       'proxy': proxy.name,
-      if (proxy.group != null) 'group': groupDisplayName(proxy.group!, t),
+      if (proxy.group != null) 'group': groupName(proxy.group!),
       if (proxy.type.isNotEmpty) 'type': proxy.type,
       if (_flagOf(proxy.country, proxy.name) case final flag?) 'flag': flag,
       if (proxy.insecure) 'insecure': true,
@@ -162,6 +166,9 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
       'insecure': t.pages.proxies.insecure.badge,
       'addProfile': t.pages.profiles.add,
       'ping': t.dialogs.proxyInfo.ping,
+      // the core's own groups, by the names the widget gives them (android ServiceNotification)
+      'g_$lowestGroupTag': groupName(lowestGroupTag),
+      'g_$balanceGroupTag': groupName(balanceGroupTag),
       // the widget's buttons and its settings screen (android WidgetConfigActivity)
       'a_connect': t.pages.homeWidget.actions.connect,
       'a_update': t.pages.homeWidget.actions.update,

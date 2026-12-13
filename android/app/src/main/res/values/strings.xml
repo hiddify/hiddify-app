@@ -10,6 +10,9 @@
     <string name="status_blocked">Kill switch: traffic blocked until you connect again</string>
     <string name="mode_vpn">VPN</string>
     <string name="mode_proxy">Proxy</string>
+    <!-- the core's own groups in the notification, as the app names them; the app sends them in its language -->
+    <string name="group_lowest">Fastest</string>
+    <string name="group_balance">Auto</string>
     <!-- the home screen widget; the app sends its own texts in its language once it runs -->
     <string name="widget_description">Connection, ping, profile and proxy at a glance</string>
     <string name="widget_off">Tap to connect</string>

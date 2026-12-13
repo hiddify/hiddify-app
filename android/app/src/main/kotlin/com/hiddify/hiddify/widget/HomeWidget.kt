@@ -19,6 +19,7 @@ import android.text.style.StyleSpan
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.StringRes
 import com.hiddify.hiddify.MainActivity
 import com.hiddify.hiddify.R
 import com.hiddify.hiddify.Settings
@@ -201,6 +202,15 @@ object HomeWidget {
         prefs.edit().putString(KEY_SNAPSHOT, stored).putLong(KEY_SNAPSHOT_AT, System.currentTimeMillis()).apply()
         refresh(context)
     }
+
+    /**
+     * A text the app last sent in its language (the snapshot's `l`), else this build's own [res].
+     * The app sends its snapshot whether or not a widget is on the home screen.
+     */
+    fun label(context: Context, key: String, @StringRes res: Int): String =
+        prefs(context).getString(KEY_SNAPSHOT, null)
+            ?.let { runCatching { JSONObject(it).optJSONObject("l")?.text(key) }.getOrNull() }
+            ?: context.getString(res)
 
     /** The VPN service's status, which the widget follows also while no app UI runs. */
     fun onServiceStatus(context: Context, status: Status) {

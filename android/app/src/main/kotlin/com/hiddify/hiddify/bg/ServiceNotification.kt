@@ -26,6 +26,7 @@ import com.hiddify.hiddify.constant.ServiceMode
 import com.hiddify.hiddify.constant.Status
 import com.hiddify.core.libbox.Libbox
 import com.hiddify.hiddify.utils.GrpcClientProvider
+import com.hiddify.hiddify.widget.HomeWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
@@ -242,7 +243,8 @@ class ServiceNotification(private val status: MutableLiveData<Status>, private v
     }
 
     private fun update(previous: SystemInfo?, info: SystemInfo, showSpeed: Boolean) {
-        val outbound = info.current_outbound.ifBlank { service.getString(R.string.status_started) }
+        val outbound = OutboundText.shown(info.current_outbound, ::groupName)
+            .ifBlank { service.getString(R.string.status_started) }
         val text = if (showSpeed && previous != null) {
             val up = Libbox.formatBytes(info.uplink_total - previous.uplink_total)
             val down = Libbox.formatBytes(info.downlink_total - previous.downlink_total)
@@ -251,5 +253,32 @@ class ServiceNotification(private val status: MutableLiveData<Status>, private v
             outbound
         }
         render(info.current_profile, text, modeLabel)
+    }
+
+    /** The core's own groups by the name the app gives them, in the app's language. */
+    private fun groupName(tag: String): String? = when (tag) {
+        OutboundText.LOWEST -> HomeWidget.label(service, "g_lowest", R.string.group_lowest)
+        OutboundText.BALANCE -> HomeWidget.label(service, "g_balance", R.string.group_balance)
+        else -> null
+    }
+}
+
+/**
+ * The core's current outbound (SystemInfo.current_outbound) as the notification shows it. The core
+ * sends config tags: the choice of its `select` group, then `→` and the server that group chose
+ * (hiddify-core v2/hcore/commands.go). Its own groups are named there by their tags, `lowest` and
+ * `balance`; the notification shows them by the names the app sends (home_widget_sync.dart): lowest
+ * as Fastest, balance as the auto select goal it runs (Gaming, Streaming, Most stable, ...).
+ */
+internal object OutboundText {
+    // the tags hiddify-core gives its own groups (v2/config/builder.go)
+    const val LOWEST = "lowest"
+    const val BALANCE = "balance"
+    private const val SEPARATOR = "→"
+
+    fun shown(current: String, groupName: (String) -> String?): String {
+        val group = current.substringBefore(SEPARATOR)
+        val name = groupName(group) ?: return current
+        return name + current.substring(group.length)
     }
 }
