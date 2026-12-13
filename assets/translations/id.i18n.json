@@ -267,6 +267,22 @@
           "footer": "Halaman ini hanya berfungsi saat “Tambah profil” terbuka di TV, dan hanya di jaringan lokal Anda."
         }
       },
+      "fromScreen": {
+        "button": "QR di layar",
+        "found": {
+          "other": "$n kode QR ditemukan"
+        },
+        "add": {
+          "other": "Tambah $n profil"
+        },
+        "noCode": "Kode QR tidak ditemukan",
+        "failed": "Tidak dapat menangkap layar",
+        "permission": {
+          "title": "Izinkan perekaman layar",
+          "message": "Aktifkan Hiddify di Pengaturan Sistem.",
+          "openSettings": "Buka Pengaturan"
+        }
+      },
       "update": "Perbarui profil",
       "viewAllProfiles": "Lihat semua profil",
       "activeProfileName": "Nama profil aktif: “${name}”",

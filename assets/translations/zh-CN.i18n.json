@@ -286,6 +286,22 @@
           "footer": "此页面仅在电视上打开“添加配置”时可用，且仅限你的局域网。"
         }
       },
+      "fromScreen": {
+        "button": "屏幕上的二维码",
+        "found": {
+          "other": "找到 $n 个二维码"
+        },
+        "add": {
+          "other": "添加 $n 个配置"
+        },
+        "noCode": "未找到二维码",
+        "failed": "无法截取屏幕",
+        "permission": {
+          "title": "允许屏幕录制",
+          "message": "请在“系统设置”中开启 Hiddify。",
+          "openSettings": "打开设置"
+        }
+      },
       "update": "更新配置文件",
       "viewAllProfiles": "查看所有配置文件",
       "activeProfileName": "当前配置文件：“${name}”",

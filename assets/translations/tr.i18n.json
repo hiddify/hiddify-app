@@ -267,6 +267,24 @@
           "footer": "Bu sayfa yalnızca TV'de “Profil ekle” açıkken ve yalnızca yerel ağında çalışır."
         }
       },
+      "fromScreen": {
+        "button": "Ekrandaki QR",
+        "found": {
+          "one": "$n QR kod bulundu",
+          "other": "$n QR kod bulundu"
+        },
+        "add": {
+          "one": "$n profil ekle",
+          "other": "$n profil ekle"
+        },
+        "noCode": "QR kod bulunamadı",
+        "failed": "Ekran görüntüsü alınamadı",
+        "permission": {
+          "title": "Ekran kaydına izin ver",
+          "message": "Sistem Ayarları’nda Hiddify’ı açın.",
+          "openSettings": "Ayarları aç"
+        }
+      },
       "update": "Profili güncelle",
       "viewAllProfiles": "Tüm profilleri görüntüle",
       "activeProfileName": "Aktif profil adı: “${name}”",
