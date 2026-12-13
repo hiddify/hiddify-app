@@ -511,3 +511,26 @@ enum MuxProtocol { h2mux, smux, yamux }
 //     warpOverProxy => t.pages.settings.warp.detourModes.warpOverProxyExplain,
 //   };
 // }
+
+/// The protocols Psiphon tries (hiddify-core `protocol-mode`). In-proxy (Conduit) runs on UDP from
+/// the device, so it is offered on the unblocker hop only, where Psiphon is the first hop.
+@JsonEnum(valueField: 'key')
+enum PsiphonProtocolMode {
+  auto('auto'),
+  direct('direct'),
+  cdn('cdn'),
+  inproxy('inproxy');
+
+  const PsiphonProtocolMode(this.key);
+
+  final String key;
+
+  static const behindDetour = [auto, direct, cdn];
+
+  String present(Translations t) => switch (this) {
+    auto => t.pages.settings.chain.psiphon.protocolModes.auto,
+    direct => t.pages.settings.chain.psiphon.protocolModes.direct,
+    cdn => t.pages.settings.chain.psiphon.protocolModes.cdn,
+    inproxy => t.pages.settings.chain.psiphon.protocolModes.inproxy,
+  };
+}

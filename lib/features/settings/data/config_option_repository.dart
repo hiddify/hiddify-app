@@ -422,8 +422,16 @@ abstract class ConfigOptions {
     mapTo: (value) => value.name,
   );
 
-  static final extraSecurityPsiphonConduitPairingId = PreferencesNotifier.create<String, String>(
-    "extra-security-psiphon-conduit-pairing-id",
+  static final extraSecurityPsiphonProtocolMode = PreferencesNotifier.create<PsiphonProtocolMode, String>(
+    "extra-security-psiphon-protocol-mode",
+    PsiphonProtocolMode.auto,
+    // in-proxy cannot run behind the user's proxy: the hop keeps every protocol then
+    mapFrom: (value) => PsiphonProtocolMode.behindDetour.firstWhere((e) => e.name == value, orElse: () => PsiphonProtocolMode.auto),
+    mapTo: (value) => value.name,
+  );
+
+  static final extraSecurityPsiphonOslRootUrl = PreferencesNotifier.create<String, String>(
+    "extra-security-psiphon-osl-root-url",
     "",
   );
 
@@ -437,6 +445,24 @@ abstract class ConfigOptions {
   static final unblockerPsiphonConduitPairingId = PreferencesNotifier.create<String, String>(
     "unblocker-psiphon-conduit-pairing-id",
     "",
+  );
+
+  static final unblockerPsiphonProtocolMode = PreferencesNotifier.create<PsiphonProtocolMode, String>(
+    "unblocker-psiphon-protocol-mode",
+    PsiphonProtocolMode.auto,
+    mapFrom: (value) => PsiphonProtocolMode.values.firstWhere((e) => e.name == value, orElse: () => PsiphonProtocolMode.auto),
+    mapTo: (value) => value.name,
+  );
+
+  static final unblockerPsiphonOslRootUrl = PreferencesNotifier.create<String, String>(
+    "unblocker-psiphon-osl-root-url",
+    "",
+  );
+
+  // beast mode: the unblocker's Psiphon searches deeply from the start (aggressive, more workers)
+  static final unblockerPsiphonBeastMode = PreferencesNotifier.create<bool, bool>(
+    "unblocker-psiphon-beast-mode",
+    false,
   );
 
   static final extraSecurityMode = PreferencesNotifier.create<ChainMode, String>(
@@ -665,7 +691,8 @@ abstract class ConfigOptions {
     "extra-security.warp.mtu": extraSecurityWarpMtu,
     // psiphon
     "extra-security.psiphon.region": extraSecurityPsiphonRegion,
-    "extra-security.psiphon.conduit-pairing-id": extraSecurityPsiphonConduitPairingId,
+    "extra-security.psiphon.protocol-mode": extraSecurityPsiphonProtocolMode,
+    "extra-security.psiphon.osl-root-url": extraSecurityPsiphonOslRootUrl,
     // profile
     "extra-security.profile.id": extraSecurityProfileId,
 
@@ -687,6 +714,9 @@ abstract class ConfigOptions {
     // psiphon
     "unblocker.psiphon.region": unblockerPsiphonRegion,
     "unblocker.psiphon.conduit-pairing-id": unblockerPsiphonConduitPairingId,
+    "unblocker.psiphon.protocol-mode": unblockerPsiphonProtocolMode,
+    "unblocker.psiphon.osl-root-url": unblockerPsiphonOslRootUrl,
+    "unblocker.psiphon.beast-mode": unblockerPsiphonBeastMode,
     // profile
     "unblocker.profile.id": unblockerProfileId,
   };
@@ -832,7 +862,8 @@ abstract class ConfigOptions {
         ),
         psiphon: SingboxExtraSecurityPsiphonOption(
           region: ref.watch(extraSecurityPsiphonRegion),
-          conduitPairingId: ref.watch(extraSecurityPsiphonConduitPairingId),
+          protocolMode: ref.watch(extraSecurityPsiphonProtocolMode),
+          oslRootUrl: ref.watch(extraSecurityPsiphonOslRootUrl),
         ),
         profile: SingboxExtraSecurityProfileOption(id: ref.watch(extraSecurityProfileId)),
       ),
@@ -854,7 +885,10 @@ abstract class ConfigOptions {
         ),
         psiphon: SingboxUnblockerPsiphonOption(
           region: ref.watch(unblockerPsiphonRegion),
+          protocolMode: ref.watch(unblockerPsiphonProtocolMode),
           conduitPairingId: ref.watch(unblockerPsiphonConduitPairingId),
+          oslRootUrl: ref.watch(unblockerPsiphonOslRootUrl),
+          beastMode: ref.watch(unblockerPsiphonBeastMode),
         ),
         profile: SingboxUnblockerProfileOption(id: ref.watch(unblockerProfileId)),
       ),

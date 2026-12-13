@@ -1130,6 +1130,16 @@
         },
         "psiphon": {
           "selectServerRegion": "انتخاب منطقه سرور",
+          "protocolMode": "پروتکل",
+          "protocolModes": {
+            "auto": "@:common.auto",
+            "direct": "اتصال مستقیم به سرورهای سایفون",
+            "cdn": "از پشت CDN",
+            "inproxy": "Conduit (in-proxy)"
+          },
+          "oslRootUrl": "نشانی فهرست مبهم سرورها (OSL)",
+          "beastMode": "حالت Beast",
+          "beastModeMsg": "از همان اول با تمام قدرت جست‌وجو می‌کند: همهٔ پروتکل‌ها و سرورهای بیشتر با هم. باتری و اینترنت بیشتری مصرف می‌کند.",
           "regions": {
             "auto": "@:common.auto",
             "at": "اتریش (at)",

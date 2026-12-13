@@ -291,7 +291,11 @@ abstract class SingboxUnblockerWarpOption with _$SingboxUnblockerWarpOption {
 @freezed
 abstract class SingboxExtraSecurityPsiphonOption with _$SingboxExtraSecurityPsiphonOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
-  const factory SingboxExtraSecurityPsiphonOption({required PsiphonRegion region, required String conduitPairingId}) =
+  const factory SingboxExtraSecurityPsiphonOption({
+    required PsiphonRegion region,
+    required PsiphonProtocolMode protocolMode,
+    required String oslRootUrl,
+  }) =
       _SingboxExtraSecurityPsiphonOption;
 
   factory SingboxExtraSecurityPsiphonOption.fromJson(Map<String, dynamic> json) =>
@@ -301,7 +305,13 @@ abstract class SingboxExtraSecurityPsiphonOption with _$SingboxExtraSecurityPsip
 @freezed
 abstract class SingboxUnblockerPsiphonOption with _$SingboxUnblockerPsiphonOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
-  const factory SingboxUnblockerPsiphonOption({required PsiphonRegion region, required String conduitPairingId}) =
+  const factory SingboxUnblockerPsiphonOption({
+    required PsiphonRegion region,
+    required PsiphonProtocolMode protocolMode,
+    required String conduitPairingId,
+    required String oslRootUrl,
+    required bool beastMode,
+  }) =
       _SingboxUnblockerPsiphonOption;
 
   factory SingboxUnblockerPsiphonOption.fromJson(Map<String, dynamic> json) =>

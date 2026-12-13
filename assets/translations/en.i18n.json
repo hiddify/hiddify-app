@@ -1240,6 +1240,16 @@
         },
         "psiphon": {
           "selectServerRegion": "Select server region",
+          "protocolMode": "Protocol",
+          "protocolModes": {
+            "auto": "@:common.auto",
+            "direct": "Direct to Psiphon servers",
+            "cdn": "CDN fronting",
+            "inproxy": "Conduit (in-proxy)"
+          },
+          "oslRootUrl": "Obfuscated server list (OSL) URL",
+          "beastMode": "Beast mode",
+          "beastModeMsg": "Search hard from the start: every protocol and more servers at once. Uses more battery and data.",
           "regions": {
             "auto": "@:common.auto",
             "at": "Austria (at)",
