@@ -769,6 +769,7 @@ class _StrategyChip extends ConsumerWidget {
           for (final mode in DefaultProxy.values)
             AdaptiveMenuItem(
               title: mode.present(t),
+              subtitle: mode.describe(t),
               leadingIcon: Icon(mode == current ? Icons.check_rounded : null, size: 18),
               onTap: () => ref.read(mainOutboundsNotifierProvider.notifier).chooseAutoMode(mode),
             ),

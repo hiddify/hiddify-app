@@ -101,4 +101,41 @@ void main() {
       lessThanOrEqualTo(tester.getRect(find.byIcon(Icons.arrow_drop_down)).top),
     );
   });
+
+  testWidgets('an item shows its subtitle under the title, wrapped to the item width', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const description = 'Starts on a fast server and stays on it until it stops working, whatever happens next';
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: AdaptiveMenu(
+                items: [
+                  AdaptiveMenuItem(title: 'Fastest', onTap: () {}),
+                  AdaptiveMenuItem(title: 'Most stable', subtitle: description, onTap: () {}),
+                ],
+                builder: (context, toggle, child) => IconButton(onPressed: toggle, icon: const Icon(Icons.more_vert)),
+                child: null,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+
+    final title = tester.getRect(find.text('Most stable'));
+    final subtitle = tester.getRect(find.text(description));
+    expect(subtitle.top, greaterThanOrEqualTo(title.bottom));
+    expect(subtitle.width, lessThanOrEqualTo(AdaptiveMenu.subtitleWidth));
+    // wrapped over more than one line instead of widening the menu
+    expect(subtitle.height, greaterThan(title.height * 1.5));
+    expect(tester.takeException(), isNull);
+  });
 }

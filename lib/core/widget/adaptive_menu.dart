@@ -9,6 +9,7 @@ typedef AdaptiveMenuBuilder = Widget Function(BuildContext context, void Functio
 class AdaptiveMenuItem<T> {
   AdaptiveMenuItem({
     required this.title,
+    this.subtitle,
     this.leadingIcon,
     this.trailingIcon,
     this.divider = false,
@@ -18,6 +19,9 @@ class AdaptiveMenuItem<T> {
   });
 
   final String title;
+
+  /// A line under the title saying what the choice does; it wraps at [AdaptiveMenu.subtitleWidth].
+  final String? subtitle;
   final Widget? leadingIcon;
   final Widget? trailingIcon;
   final bool divider;
@@ -25,8 +29,8 @@ class AdaptiveMenuItem<T> {
   final bool? isSelected;
   final List<AdaptiveMenuItem>? subItems;
 
-  (String, Widget?, Widget?, bool, T Function()?, bool?, List<AdaptiveMenuItem<dynamic>>?) _equality() =>
-      (title, leadingIcon, trailingIcon, divider, onTap, isSelected, subItems);
+  (String, String?, Widget?, Widget?, bool, T Function()?, bool?, List<AdaptiveMenuItem<dynamic>>?) _equality() =>
+      (title, subtitle, leadingIcon, trailingIcon, divider, onTap, isSelected, subItems);
 
   @override
   bool operator ==(covariant AdaptiveMenuItem other) {
@@ -45,8 +49,32 @@ class AdaptiveMenu extends HookConsumerWidget {
   final AdaptiveMenuBuilder builder;
   final Widget? child;
 
+  /// The widest an item with a subtitle gets. The menu is as wide as its widest item, so a long
+  /// description would otherwise stretch it across the screen on one line.
+  static const subtitleWidth = 260.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    Widget label(AdaptiveMenuItem item) {
+      final subtitle = item.subtitle;
+      if (subtitle == null) return Text(item.title);
+      return ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: subtitleWidth),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(item.title),
+              Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ],
+          ),
+        ),
+      );
+    }
+
     List<Widget> buildMenuItems(Iterable<AdaptiveMenuItem> scopeItems) {
       final menuItems = <Widget>[];
       for (final item in scopeItems) {
@@ -57,7 +85,7 @@ class AdaptiveMenu extends HookConsumerWidget {
               menuChildren: subItems,
               leadingIcon: item.leadingIcon,
               trailingIcon: item.trailingIcon,
-              child: Text(item.title),
+              child: label(item),
             ),
           );
         } else {
@@ -66,7 +94,7 @@ class AdaptiveMenu extends HookConsumerWidget {
               leadingIcon: item.leadingIcon,
               trailingIcon: item.trailingIcon,
               onPressed: item.onTap,
-              child: Text(item.title),
+              child: label(item),
             ),
           );
         }
