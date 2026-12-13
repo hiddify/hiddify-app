@@ -55,7 +55,8 @@ jobs:
         if: ${{ !inputs.release }}
         run: make ios-validate
 
-      # The widget's Hi button works only if Xcode wrote its intent's metadata (#2832).
+      # The widget's Hi button and Control Center toggle work only if Xcode wrote their intents'
+      # metadata (#2832).
       - name: Check the widget's App Intents metadata
         if: ${{ !inputs.release }}
         run: python3 .github/scripts/verify_ios_widget_intents.py build/ios/iphoneos/Hiddify.app

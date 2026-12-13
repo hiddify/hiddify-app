@@ -124,15 +124,74 @@ struct HiddifyWidget: Widget {
 struct HiddifyWidgetBundle: WidgetBundle {
     var body: some Widget {
         HiddifyWidget()
+        if #available(iOS 18.0, *) {
+            HiddifyControl()
+        }
+    }
+}
+
+// MARK: - Control Center
+
+/// The connect toggle in Control Center, the Lock Screen and the Action Button (iOS 18): the Hi
+/// button's twin. Its value is the tunnel's real state, read again each time WidgetShared reloads
+/// the controls (the packet tunnel's start and stop, the app's snapshot).
+@available(iOS 18.0, *)
+struct HiddifyControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: WidgetShared.controlKind, provider: HiddifyControlProvider()) { isOn in
+            ControlWidgetToggle("Hiddify", isOn: isOn, action: SetVPNIntent()) { on in
+                // the app's own words, in its language, once it has sent a snapshot
+                let data = WidgetData(snapshot: WidgetShared.load())
+                Label(data.label(on ? "on" : "off"), systemImage: "network.badge.shield.half.filled")
+            }
+        }
+        .displayName("Hiddify")
+        .description("Connects or disconnects the Hiddify VPN.")
+    }
+}
+
+@available(iOS 18.0, *)
+struct HiddifyControlProvider: ControlValueProvider {
+    var previewValue: Bool { false }
+
+    func currentValue() async throws -> Bool {
+        // a tap's own "connecting" or "disconnecting" reloads the toggle before the tunnel answers:
+        // keep the asked value until the tunnel writes its own status
+        switch WidgetShared.load().status {
+        case "connecting": return true
+        case "disconnecting": return false
+        default: break
+        }
+        guard let manager = try await NETunnelProviderManager.loadAllFromPreferences().first else {
+            return false
+        }
+        return WidgetVPN.isRunning(manager)
+    }
+}
+
+/// The Control Center toggle's action: turns the tunnel on or off, as the toggle asks.
+@available(iOS 18.0, *)
+struct SetVPNIntent: SetValueIntent {
+    static var title: LocalizedStringResource = "Turn Hiddify on or off"
+    static var description = IntentDescription("Connects or disconnects the Hiddify VPN.")
+    static var openAppWhenRun = false
+    static var isDiscoverable = false
+
+    @Parameter(title: "Connected")
+    var value: Bool
+
+    init() {}
+
+    func perform() async throws -> some IntentResult {
+        try await WidgetVPN.set(on: value)
+        return .result()
     }
 }
 
 // MARK: - Connect and disconnect from the widget
 
 /// The Hi button's tap: starts or stops the packet tunnel from the widget itself, without opening
-/// the app. Started this way the tunnel gets no options and starts the core from the app's last
-/// request (ExtensionProvider), as when the VPN is turned on in Settings. What it does follows the
-/// tunnel's real state, not the widget's last picture of it.
+/// the app. What it does follows the tunnel's real state, not the widget's last picture of it.
 @available(iOS 17.0, *)
 struct ToggleVPNIntent: AppIntent {
     static var title: LocalizedStringResource = "Connect or disconnect"
@@ -141,12 +200,32 @@ struct ToggleVPNIntent: AppIntent {
     static var isDiscoverable = false
 
     func perform() async throws -> some IntentResult {
+        try await WidgetVPN.set(on: nil)
+        return .result()
+    }
+}
+
+/// Starts or stops the packet tunnel from the widget extension (the Hi button, the Control Center
+/// toggle). Started this way the tunnel gets no options and starts the core from the app's last
+/// request (ExtensionProvider), as when the VPN is turned on in Settings.
+enum WidgetVPN {
+    static func isRunning(_ manager: NETunnelProviderManager) -> Bool {
+        switch manager.connection.status {
+        case .connected, .connecting, .reasserting: return true
+        default: return false
+        }
+    }
+
+    /// Turns the tunnel [on] or off; nil turns it the other way from how it is now.
+    static func set(on: Bool?) async throws {
         // the app makes the VPN configuration at its first connection; until then only it can
         guard let manager = try await NETunnelProviderManager.loadAllFromPreferences().first else {
-            return .result()
+            return
         }
-        switch manager.connection.status {
-        case .connected, .connecting, .reasserting:
+        let running = isRunning(manager)
+        let start = on ?? !running
+        if start == running { return }
+        if !start {
             WidgetShared.saveServiceStatus("disconnecting")
             // on-demand (always on) would start it again at once: the app's disconnect turns it off too
             if manager.isOnDemandEnabled {
@@ -155,20 +234,19 @@ struct ToggleVPNIntent: AppIntent {
                 try? await manager.saveToPreferences()
             }
             manager.connection.stopVPNTunnel()
-        default:
-            WidgetShared.saveServiceStatus("connecting")
-            do {
-                if !manager.isEnabled {
-                    manager.isEnabled = true
-                    try await manager.saveToPreferences()
-                    try await manager.loadFromPreferences()
-                }
-                try manager.connection.startVPNTunnel()
-            } catch {
-                WidgetShared.saveServiceStatus("stopped")
-                throw error
-            }
+            return
         }
-        return .result()
+        WidgetShared.saveServiceStatus("connecting")
+        do {
+            if !manager.isEnabled {
+                manager.isEnabled = true
+                try await manager.saveToPreferences()
+                try await manager.loadFromPreferences()
+            }
+            try manager.connection.startVPNTunnel()
+        } catch {
+            WidgetShared.saveServiceStatus("stopped")
+            throw error
+        }
     }
 }

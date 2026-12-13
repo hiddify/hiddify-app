@@ -33,8 +33,14 @@ runs, how it is started, and who reports its status. Each platform has its own `
 - `ios/Runner/` (app, `Handlers/`, `VPN/VPNManager.swift`), `ios/HiddifyPacketTunnel/` (the
   extension), `ios/Shared/`, `ios/HiddifyWidget/`. Channel names come from `SERVICE_IDENTIFIER` in
   `ios/Base.xcconfig`.
-- The extension starts its own core when iOS starts it (On-Demand, Settings); otherwise it waits for
-  the app's `Start`.
+- The extension starts its own core when iOS starts it (On-Demand, Settings, the widget); otherwise
+  it waits for the app's `Start`.
+- The widget extension (`ios/HiddifyWidget/HiddifyWidget.swift`) starts and stops the saved VPN
+  profile itself through `WidgetVPN`: the home screen widget's Hi button (`ToggleVPNIntent`, iOS 17)
+  and the Control Center toggle `HiddifyControl` (`SetVPNIntent`, iOS 18). Both need the VPN profile
+  the app makes at its first connection; until then they do nothing. `WidgetShared.reload` refreshes
+  the widget and the toggle whenever the app or the tunnel writes its status. CI checks that both
+  intents are in the extension's App Intents metadata (`verify_ios_widget_intents.py`).
 - `VPNManager` owns the VPN profile: the kill switch is `includeAllNetworks`, always-on is On-Demand.
 - The extension has a tight memory limit. The app closes its front core when it goes to the
   background (`closeFront`) and sets it up again on return; do not open extra channels to the

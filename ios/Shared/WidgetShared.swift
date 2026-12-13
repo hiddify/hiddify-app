@@ -44,9 +44,12 @@ public struct WidgetSnapshot: Codable, Equatable {
 }
 
 /// The widget's store in the app group. The app writes its snapshot, the packet tunnel its own
-/// status; each write reloads the widget's timeline, and nothing else ever does.
+/// status; each write reloads the widget's timeline and the Control Center toggle, and nothing else
+/// ever does.
 public enum WidgetShared {
     public static let kind = "HiddifyWidget"
+    /// The connect toggle in Control Center (iOS 18).
+    public static let controlKind = "HiddifyControl"
 
     private static let snapshotKey = "widget.snapshot"
     private static let snapshotAtKey = "widget.snapshotAt"
@@ -118,6 +121,11 @@ public enum WidgetShared {
         if #available(iOS 14.0, macOS 11.0, *) {
             WidgetCenter.shared.reloadTimelines(ofKind: kind)
         }
+        #if os(iOS)
+        if #available(iOS 18.0, *) {
+            ControlCenter.shared.reloadControls(ofKind: controlKind)
+        }
+        #endif
         #endif
     }
 }
