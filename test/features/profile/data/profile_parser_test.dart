@@ -797,6 +797,41 @@ void main() {
     });
   });
 
+  group("profileOverride - connection-test-url header (#2591)", () {
+    test("an http(s) URL is the profile's test URL", () {
+      expect(
+        decodeOverride(headers: {"connection-test-url": " https://example.org/ "})["connection-test-url"],
+        "https://example.org/",
+      );
+      expect(
+        decodeOverride(headers: {"connection-test-url": "http://example.org"})["connection-test-url"],
+        "http://example.org",
+      );
+    });
+
+    test("anything else is no header", () {
+      for (final value in ["", "example.org", "ftp://example.org", "https://", "not a url"]) {
+        expect(
+          decodeOverride(headers: {"connection-test-url": value}).containsKey("connection-test-url"),
+          isFalse,
+          reason: value,
+        );
+      }
+    });
+
+    test("is kept from the HTTP headers and from a content line", () {
+      final remote = ProfileParser.populateHeaders(
+        content: '',
+        remoteHeaders: {"connection-test-url": "https://example.org"},
+      );
+      expect(remote.getOrElse((_) => {})["connection-test-url"], "https://example.org");
+      final content = ProfileParser.populateHeaders(
+        content: "//connection-test-url: https://example.org\nvless://x@1.2.3.4:443#a",
+      );
+      expect(content.getOrElse((_) => {})["connection-test-url"], "https://example.org");
+    });
+  });
+
   group("profileOverride - old boolean headers are dropped", () {
     test("enable-warp is ignored", () {
       expect(decodeOverride(headers: {"enable-warp": "true"}).containsKey("chain-status"), isFalse);

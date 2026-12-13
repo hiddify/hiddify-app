@@ -43,7 +43,7 @@
   },
   {
     "region": ["ir"],
-    "title": {"en": "Anonymous Serverless", "fa": "انانیموس سرورلس"},
+    "title": {"en": "Anonymous Serverless (some sites only)", "fa": "انانیموس سرورلس (فقط برخی سایت‌ها)"},
     "sublink": "https://raw.githubusercontent.com/4n0nymou3/multi-proxy-config-fetcher/refs/heads/main/configs/hiddify/Anonymous_Serverless.jsonc",
     "tags": { "en": ["Serverless"], "fa": ["سرورلس"] },
     "consent": {

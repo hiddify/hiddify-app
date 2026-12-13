@@ -91,6 +91,7 @@ class ProfileParser with InfraLogger {
     'support-url',
     'profile-web-page-url',
     'ipinfo-url',
+    'connection-test-url',
     'extra-security',
     'fragment',
     'keep-top',
@@ -677,6 +678,14 @@ class ProfileParser with InfraLogger {
     _ => false,
   };
 
+  /// A `connection-test-url` header: an absolute http(s) URL, trimmed; anything else is no header.
+  @visibleForTesting
+  static String? connectionTestUrlHeader(String? value) {
+    final url = Uri.tryParse(value?.trim() ?? '');
+    if (url == null || !(url.isScheme('http') || url.isScheme('https')) || url.host.isEmpty) return null;
+    return url.toString();
+  }
+
   /// Build the `tls-tricks` map from a subscription `fragment` header.
   ///
   /// Mirrors the per-proxy `fragment` parameter, which needs a full triplet —
@@ -738,6 +747,13 @@ class ProfileParser with InfraLogger {
     // wins over it (ConfigOptionRepository.keepOwnBlockQuic)
     if (blockQuicHeader(blockQuicInput)) {
       headers['block-quic'] = true;
+    }
+
+    // connection-test-url: the subscription can name the URL its proxies are tested with, e.g. a
+    // site that is blocked, so a profile that only reaches some sites does not test as working.
+    // Only an http(s) URL is kept.
+    if (connectionTestUrlHeader(headers.remove('connection-test-url')?.toString()) case final url?) {
+      headers['connection-test-url'] = url;
     }
 
     // keep-top: the user's choice, else the subscription's, else the fastest few; -1 runs every proxy
