@@ -77,17 +77,31 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
     bool debug,
   ) {
     return Isolate.run(() {
-      final errPtr = _open(libraryPath).setup(
-        baseDir.toNativeUtf8().cast(),
-        workingDir.toNativeUtf8().cast(),
-        tempDir.toNativeUtf8().cast(),
-        mode,
-        listen.toNativeUtf8().cast(),
-        secret.toNativeUtf8().cast(),
-        0,
-        debug ? 1 : 0,
-      );
-      return errPtr.cast<Utf8>().toDartString();
+      final library = _open(libraryPath);
+      final args = [baseDir, workingDir, tempDir, listen, secret].map((s) => s.toNativeUtf8()).toList();
+      try {
+        final errPtr = library.setup(
+          args[0].cast(),
+          args[1].cast(),
+          args[2].cast(),
+          mode,
+          args[3].cast(),
+          args[4].cast(),
+          0,
+          debug ? 1 : 0,
+        );
+        try {
+          return errPtr.cast<Utf8>().toDartString();
+        } finally {
+          // the core hands the string over: the caller frees it (as for GetServerPublicKey)
+          library.freeString(errPtr);
+        }
+      } finally {
+        // the core copies its arguments (C.GoString), so they are freed once it returns
+        for (final arg in args) {
+          malloc.free(arg);
+        }
+      }
     });
   }
 
