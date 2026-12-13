@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import platform
 import shutil
 import subprocess
 import tarfile
@@ -53,6 +54,8 @@ source = Path(sys.argv[-2])
 if not (source / 'AppRun').is_file():
     sys.exit(9)
 Path(os.environ['PACKAGER_RECORD']).write_text(json.dumps({
+    'arguments': sys.argv[1:-2],
+    'arch': os.environ.get('ARCH'),
     'launcher': (source / 'AppRun').read_text(),
     'desktop': (source / 'hiddify.desktop').read_text(),
     'bundled_cpp': (source / 'usr/lib/libstdc++.so.6').exists(),
@@ -161,8 +164,23 @@ output.chmod(0o755)
         self.assert_built(result)
         record = json.loads(self.record.read_text())
         self.assertEqual(record["launcher"], (ROOT / "linux/packaging/appimage/AppRun").read_text())
+        machine = platform.machine()
+        release_arch = {"x86_64": "x64", "aarch64": "arm64"}[machine]
         self.assertEqual(record["desktop"],
-                         "[Desktop Entry]\nStartupWMClass=app.hiddify.com\nName=Hiddify\n")
+                         "[Desktop Entry]\n"
+                         "StartupWMClass=app.hiddify.com\n"
+                         "X-AppImage-Name=Hiddify\n"
+                         "X-AppImage-Version=5.5.5\n"
+                         f"X-AppImage-Arch={machine}\n"
+                         "X-AppImage-Homepage=https://github.com/hiddify/hiddify-app\n"
+                         "X-AppImage-UpdateURL=https://github.com/hiddify/hiddify-app\n"
+                         "Name=Hiddify\n")
+        # the update information names the .zsync CI publishes next to the renamed image
+        self.assertEqual(record["arch"], machine)
+        self.assertEqual(record["arguments"], [
+            "--no-appstream", "-u",
+            f"gh-releases-zsync|hiddify|hiddify-app|latest|Hiddify-Linux-{release_arch}.AppImage.zsync",
+        ])
         self.assertFalse(record["bundled_cpp"])
         self.assertFalse(record["stale_marker"])
         with tarfile.open(self.dist / "hiddify-linux-appimage.tar.gz") as archive:

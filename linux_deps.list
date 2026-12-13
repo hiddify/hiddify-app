@@ -20,6 +20,8 @@ rpm patchelf
 # squashfs-tools: the AppImage is unpacked without running it (fastforge packs an x86_64
 # runtime even on arm64, which can not run there), then repacked for the build machine's CPU
 locate squashfs-tools
+# zsync: the .zsync each release publishes next to its AppImage, for AppImageUpdate
+zsync
 
 # tray_manager https://pub.dev/packages/tray_manager
 libayatana-appindicator3-dev

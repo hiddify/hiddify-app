@@ -65,6 +65,11 @@ runs, how it is started, and who reports its status. Each platform has its own `
   [windows-code-signing.md](windows-code-signing.md) and [microsoft-store.md](microsoft-store.md).
 - Linux: `linux/` (GTK runner, packaging). An AppImage cannot install a service, so
   `AppImageService` runs a root `core-service` with pkexec while the app runs.
+  `linux/packaging/appimage/repackage.sh` writes the `X-AppImage-*` keys into the image's
+  `hiddify.desktop` and the update information
+  `gh-releases-zsync|hiddify|hiddify-app|latest|Hiddify-Linux-<x64|arm64>.AppImage.zsync`;
+  `build-linux.yml` makes that `.zsync` after renaming the image, and the release attaches it.
+  `latest` is the newest full (not pre-) release, so AppImageUpdate offers stable versions only.
 
 ## Rules
 

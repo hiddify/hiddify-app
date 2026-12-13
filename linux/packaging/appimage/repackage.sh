@@ -20,6 +20,20 @@ if [[ ! -d "$output_dir" ]]; then
 fi
 output_dir=$(cd -- "$output_dir" && pwd)
 
+# The image is rebuilt for the build machine's CPU. CI publishes it as Hiddify-Linux-<x64|arm64>.AppImage
+# (build-linux.yml), with a .zsync next to it: the update information below names that file.
+machine=$(uname -m)
+case "$machine" in
+    x86_64) release_arch=x64 ;;
+    aarch64) release_arch=arm64 ;;
+    *)
+        echo "No release name for CPU $machine" >&2
+        exit 1
+        ;;
+esac
+# AppImageUpdate and AppImage managers read it from the image: the newest full GitHub release.
+update_info="gh-releases-zsync|hiddify|hiddify-app|latest|Hiddify-Linux-$release_arch.AppImage.zsync"
+
 # Hiddify.AppImage is this script's own output from an earlier run of the same version.
 shopt -s nullglob
 images=()
@@ -48,16 +62,26 @@ cp -- "$script_dir/AppRun" "$app_dir/AppRun"
 chmod -R a+rX "$app_dir"
 chmod a+rx "$app_dir/AppRun"
 desktop="$app_dir/hiddify.desktop"
-sed '/^\[Desktop Entry\]/a\
-StartupWMClass=app.hiddify.com
-' "$desktop" > "$stage/hiddify.desktop"
+# The X-AppImage-* keys let AppImage managers name the image and find its updates. The version is
+# the app's, without the build number, as in the release tag.
+sed "/^\[Desktop Entry\]/a\\
+StartupWMClass=app.hiddify.com\\
+X-AppImage-Name=Hiddify\\
+X-AppImage-Version=${version%%+*}\\
+X-AppImage-Arch=$machine\\
+X-AppImage-Homepage=https://github.com/hiddify/hiddify-app\\
+X-AppImage-UpdateURL=https://github.com/hiddify/hiddify-app
+" "$desktop" > "$stage/hiddify.desktop"
 mv -f -- "$stage/hiddify.desktop" "$desktop"
 # The host's libstdc++, for Arch Linux compatibility.
 find "$app_dir/usr/lib" -name 'libstdc++.so.6' -delete
 
 echo "Rebuilding AppImage"
 rebuilt="$stage/Hiddify.AppImage"
-ARCH=$(uname -m) appimagetool --no-appstream "$app_dir" "$rebuilt" > /dev/null
+# With zsyncmake installed, appimagetool also writes Hiddify.AppImage.zsync to the current directory.
+# It runs in the stage, so that file is removed with it: it names Hiddify.AppImage, not the published
+# file, and CI makes the real one (build-linux.yml).
+(cd -- "$stage" && ARCH=$machine appimagetool --no-appstream -u "$update_info" "$app_dir" "$rebuilt" > /dev/null)
 test -s "$rebuilt"
 
 echo "Creating portable package"
