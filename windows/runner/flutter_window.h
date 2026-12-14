@@ -27,6 +27,8 @@ class FlutterWindow : public Win32Window {
 
  private:
   void RegisterDesktopStatusChannel();
+  // com.hiddify.app/opened_files: Dart takes the files opened with the app (opened_files.h).
+  void RegisterOpenedFilesChannel();
   // status: "none" | "ok" | "error"
   void SetTaskbarStatusOverlay(const std::string& status);
   // Windows ends the session, or a setup closes the app through the Restart Manager.
@@ -35,6 +37,9 @@ class FlutterWindow : public Win32Window {
   // Tells Dart the session ends ("endSession"), so the app exits as from the tray's Exit.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> session_channel_;
   bool ending_session_ = false;
+
+  // Tells Dart ("opened") that another file was opened with the app while it runs.
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> opened_files_channel_;
 
   // The project to run.
   flutter::DartProject project_;

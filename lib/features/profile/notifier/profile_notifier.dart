@@ -12,6 +12,7 @@ import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/add/model/free_profiles_model.dart';
+import 'package:hiddify/features/profile/add/profile_files.dart';
 import 'package:hiddify/features/profile/data/http_proxy_link.dart';
 import 'package:hiddify/features/profile/data/profile_credentials.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
@@ -126,62 +127,100 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
   Future<void> addClipboard(String rawInput) async {
     if (state.isLoading) return;
     state = const AsyncLoading();
+    state = await AsyncValue.guard(() => _addText(rawInput));
+  }
+
+  /// Adds the [files] the user picked, one after another, each as [addClipboard] would or, a zip, as
+  /// one profile of all its files. The sheet shows the loading view until the last one ends. When some
+  /// were added the add succeeds and a toast names the ones that failed; when none was, it fails with
+  /// the first failure.
+  Future<void> addFiles(List<ProfileFile> files) async {
+    if (files.isEmpty || state.isLoading) return;
+    state = const AsyncLoading();
+    var failed = const <({String name, Object error})>[];
+    var added = 0;
     state = await AsyncValue.guard(() async {
-      // final activeProfile = await ref.read(activeProfileProvider.future);
-      // final markAsActive = activeProfile == null || ref.read(Preferences.markNewProfileActive);
-      final TaskEither<ProfileFailure, Unit> task;
-      // an encodify text is decoded first (a password asked for when it is locked); a link
-      // encrypted with the app key is a subscription the core alone opens
-      final input = await _unwrapEncoded(rawInput);
-      if (isEncryptedLink(input) && await _isEncryptedLink(input)) {
-        loggy.debug("adding remote profile, encrypted link");
-        task = _profilesRepo.upsertRemote(
-          input.trim(),
+      final result = await addProfileFiles(
+        files,
+        addText: (file) => _addText(decodeTextBytes(file.bytes)),
+        addArchive: (file) => _addArchive(file.bytes, name: zipProfileName(file)),
+      );
+      if (result.added == 0) throw result.failed.firstOrNull?.error ?? const ProfileFailure.cancelByUser();
+      failed = result.failed;
+      added = result.added;
+      return unit;
+    });
+    // after the state is set: the success toast the new state shows would replace this one
+    if (failed.isNotEmpty && ref.mounted) {
+      final t = ref.read(translationsProvider).requireValue;
+      ref
+          .read(inAppNotificationControllerProvider)
+          .showErrorToast(
+            t.pages.profiles.msg.add.filesPartial(
+              added: added,
+              failed: failed.length,
+              names: failed.map((f) => f.name).join(', '),
+            ),
+          );
+    }
+  }
+
+  /// Adds the profile [rawInput] is: a subscription link, or a config's content.
+  Future<Unit> _addText(String rawInput) async {
+    // final activeProfile = await ref.read(activeProfileProvider.future);
+    // final markAsActive = activeProfile == null || ref.read(Preferences.markNewProfileActive);
+    final TaskEither<ProfileFailure, Unit> task;
+    // an encodify text is decoded first (a password asked for when it is locked); a link
+    // encrypted with the app key is a subscription the core alone opens
+    final input = await _unwrapEncoded(rawInput);
+    if (isEncryptedLink(input) && await _isEncryptedLink(input)) {
+      loggy.debug("adding remote profile, encrypted link");
+      task = _profilesRepo.upsertRemote(
+        input.trim(),
+        cancelToken: _cancelToken = CancelToken(),
+        activate: true,
+        onRetry: _onRetry,
+      );
+    } else if (LinkParser.parse(input) case (final rs)?) {
+      loggy.debug("adding remote profile");
+      final userOverride = rs.name.isNotEmpty ? UserOverride(name: rs.name) : null;
+      final download = _withBasicAuth(
+        rs.url,
+        (link, replaces) => _profilesRepo.upsertRemote(
+          link,
+          replaces: replaces,
+          userOverride: userOverride,
           cancelToken: _cancelToken = CancelToken(),
           activate: true,
           onRetry: _onRetry,
-        );
-      } else if (LinkParser.parse(input) case (final rs)?) {
-        loggy.debug("adding remote profile");
-        final userOverride = rs.name.isNotEmpty ? UserOverride(name: rs.name) : null;
-        final download = _withBasicAuth(
-          rs.url,
-          (link, replaces) => _profilesRepo.upsertRemote(
-            link,
-            replaces: replaces,
-            userOverride: userOverride,
-            cancelToken: _cancelToken = CancelToken(),
-            activate: true,
-            onRetry: _onRetry,
-          ),
-        );
-        // an http(s) link the user gave, not the subscription of a deep link, may be an HTTP(S) proxy.
-        // It is given to the core as the user wrote it: rs.url went through Uri, which drops :80 and :443
-        final proxyLink = input.trim();
-        task = LinkParser.simple(input) == null
-            ? download
-            : HttpProxyLink.orAsProxy(proxyLink, download, () {
-                loggy.debug("the link could not be downloaded, adding it as an HTTP proxy");
-                return _profilesRepo.addLocal(proxyLink, userOverride: userOverride).map((_) => unit);
-              });
-      } else {
-        loggy.debug("adding profile, content");
-        final content = await _withOvpnCredentials(safeDecodeBase64(input));
-        task = _profilesRepo.addLocal(content).map((_) => unit);
-      }
-      return await task
-          .match(
-            (err) {
-              loggy.warning("failed to add profile", err);
-              throw err;
-            },
-            (_) {
-              loggy.info("successfully added profile");
-              return unit;
-            },
-          )
-          .run();
-    });
+        ),
+      );
+      // an http(s) link the user gave, not the subscription of a deep link, may be an HTTP(S) proxy.
+      // It is given to the core as the user wrote it: rs.url went through Uri, which drops :80 and :443
+      final proxyLink = input.trim();
+      task = LinkParser.simple(input) == null
+          ? download
+          : HttpProxyLink.orAsProxy(proxyLink, download, () {
+              loggy.debug("the link could not be downloaded, adding it as an HTTP proxy");
+              return _profilesRepo.addLocal(proxyLink, userOverride: userOverride).map((_) => unit);
+            });
+    } else {
+      loggy.debug("adding profile, content");
+      final content = await _withOvpnCredentials(safeDecodeBase64(input));
+      task = _profilesRepo.addLocal(content).map((_) => unit);
+    }
+    return await task
+        .match(
+          (err) {
+            loggy.warning("failed to add profile", err);
+            throw err;
+          },
+          (_) {
+            loggy.info("successfully added profile");
+            return unit;
+          },
+        )
+        .run();
   }
 
   /// [download] of the subscription at [url]; while its server asks for a user name and password
@@ -267,26 +306,22 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
 
   /// Adds all the files of a zip as one profile named [name]. The files are merged into one text that goes straight to
   /// the core, which decides which of them are valid configs.
-  Future<void> addArchive(Uint8List zipBytes, {required String name}) async {
-    if (state.isLoading) return;
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(() async {
-      final text = readZipText(zipBytes);
-      if (text.isEmpty) throw const ProfileFailure.invalidConfig();
-      return await _profilesRepo
-          .addLocal(text, userOverride: UserOverride(name: name))
-          .match(
-            (err) {
-              loggy.warning("failed to add profile from zip", err);
-              throw err;
-            },
-            (_) {
-              loggy.info("successfully added profile from zip");
-              return unit;
-            },
-          )
-          .run();
-    });
+  Future<Unit> _addArchive(Uint8List zipBytes, {required String name}) async {
+    final text = readZipText(zipBytes);
+    if (text.isEmpty) throw const ProfileFailure.invalidConfig();
+    return await _profilesRepo
+        .addLocal(text, userOverride: UserOverride(name: name))
+        .match(
+          (err) {
+            loggy.warning("failed to add profile from zip", err);
+            throw err;
+          },
+          (_) {
+            loggy.info("successfully added profile from zip");
+            return unit;
+          },
+        )
+        .run();
   }
 
   /// Adds a config the user built in the config editor as a local profile named [name].

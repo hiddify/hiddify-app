@@ -10,6 +10,7 @@
 #include <shobjidl.h>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "opened_files.h"
 
 namespace {
 
@@ -100,6 +101,7 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
   RegisterDesktopStatusChannel();
+  RegisterOpenedFilesChannel();
   session_channel_ =
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
           flutter_controller_->engine()->messenger(), "com.hiddify.app/session",
@@ -157,6 +159,28 @@ void FlutterWindow::RegisterDesktopStatusChannel() {
   // Channel keeps itself alive via the engine messenger; release local unique_ptr
   // ownership after installing the handler by leaking intentionally into engine.
   channel.release();
+}
+
+void FlutterWindow::RegisterOpenedFilesChannel() {
+  opened_files_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "com.hiddify.app/opened_files",
+          &flutter::StandardMethodCodec::GetInstance());
+  opened_files_channel_->SetMethodCallHandler(
+      [](const flutter::MethodCall<flutter::EncodableValue>& call,
+         std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+        if (call.method_name() != "take") {
+          result->NotImplemented();
+          return;
+        }
+        flutter::EncodableList files;
+        for (const auto& path : TakeOpenedFiles()) {
+          files.push_back(flutter::EncodableValue(flutter::EncodableMap{
+              {flutter::EncodableValue("path"), flutter::EncodableValue(path)},
+          }));
+        }
+        result->Success(flutter::EncodableValue(files));
+      });
 }
 
 void FlutterWindow::SetTaskbarStatusOverlay(const std::string& status) {
@@ -219,6 +243,7 @@ void FlutterWindow::EndSession(HWND hwnd) {
 void FlutterWindow::OnDestroy() {
   SetTaskbarStatusOverlay("none");
   session_channel_ = nullptr;
+  opened_files_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -241,6 +266,16 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         EndSession(hwnd);
       }
       return 0;
+    // a file opened with the app while it runs, from the copy Explorer started for it
+    case WM_COPYDATA:
+      if (auto path = OpenedFileFromCopyData(lparam)) {
+        AddOpenedFiles({*path});
+        if (opened_files_channel_) {
+          opened_files_channel_->InvokeMethod("opened", nullptr);
+        }
+        return TRUE;
+      }
+      break;
     case WM_TIMER:
       if (wparam == kEndSessionTimer) {
         KillTimer(hwnd, kEndSessionTimer);

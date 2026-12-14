@@ -8,6 +8,7 @@ import 'package:hiddify/features/app_based_routing/overview/app_list_share_modal
 import 'package:hiddify/features/connection/widget/connection_health_sheet.dart';
 import 'package:hiddify/features/log/overview/logs_modals.dart';
 import 'package:hiddify/features/profile/add/add_profile_modal.dart';
+import 'package:hiddify/features/profile/add/profile_files.dart';
 import 'package:hiddify/features/profile/overview/profiles_modal.dart';
 import 'package:hiddify/utils/link_parsers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,6 +71,22 @@ class BottomSheetsNotifier extends _$BottomSheetsNotifier {
     } else {
       await _show(isScrollControlled: true, child: AddProfileModal(url: url));
     }
+  }
+
+  /// Offers to add [files] the system opened with the app as profiles; another app can open
+  /// them without a tap in Hiddify, so the user confirms first, seeing their names.
+  Future<void> showAddProfileFiles(List<ProfileFile> files) async {
+    if (files.isEmpty) return;
+    final t = ref.read(translationsProvider).requireValue;
+    final isConfirmed = await ref
+        .read(dialogNotifierProvider.notifier)
+        .showConfirmation(
+          title: t.dialogs.confirmation.addProfileFromFilesWarning.title,
+          message: t.dialogs.confirmation.addProfileFromFilesWarning.message(
+            names: files.map((f) => f.name).join("\n"),
+          ),
+        );
+    if (isConfirmed) await _show(isScrollControlled: true, child: AddProfileModal(files: files));
   }
 
   Future<void> showProfilesOverview() async => await _show(isScrollControlled: true, child: const ProfilesModal());

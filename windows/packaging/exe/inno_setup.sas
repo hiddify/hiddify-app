@@ -20,6 +20,8 @@ ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 ; Closes locked app binaries before file replace — prefer this over taskkill.exe heuristics.
 CloseApplications=force
+; Explorer reloads the file types this setup adds (the [Registry] keys for .ovpn, .conf and .zip).
+ChangesAssociations=yes
 ; VERSIONINFO for Setup.exe and the embedded uninstaller. PE files without a
 ; CompanyName/ProductName resource are an "unknown dropper" signal for AV engines.
 VersionInfoCompany={{PUBLISHER_NAME}}
@@ -112,6 +114,17 @@ Name: "{userstartup}\{{DISPLAY_NAME}}"; Filename: "{app}\{{EXECUTABLE_NAME}}"; P
 ; the autostart for the wrong user. Drop the layer for both hives.
 Root: HKCU; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"; ValueName: "{app}\{{EXECUTABLE_NAME}}"; ValueType: none; Flags: deletevalue dontcreatekey noerror
 Root: HKLM; Subkey: "Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers"; ValueName: "{app}\{{EXECUTABLE_NAME}}"; ValueType: none; Flags: deletevalue dontcreatekey noerror
+
+; "Open with" Hiddify for .ovpn (OpenVPN), .conf (WireGuard) and .zip files: Explorer starts
+; Hiddify.exe with the file's path, and the app asks before adding it as a profile
+; (windows/runner/opened_files.cpp). Only offered, never made the default: .conf and .zip belong to
+; many programs, and an OpenVPN client may own .ovpn. The user makes Hiddify the default in Explorer.
+Root: HKA; Subkey: "Software\Classes\Hiddify.Profile"; ValueType: string; ValueName: ""; ValueData: "Hiddify profile"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Hiddify.Profile\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{{EXECUTABLE_NAME}},0"
+Root: HKA; Subkey: "Software\Classes\Hiddify.Profile\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{{EXECUTABLE_NAME}}"" ""%1"""
+Root: HKA; Subkey: "Software\Classes\.ovpn\OpenWithProgids"; ValueType: string; ValueName: "Hiddify.Profile"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.conf\OpenWithProgids"; ValueType: string; ValueName: "Hiddify.Profile"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.zip\OpenWithProgids"; ValueType: string; ValueName: "Hiddify.Profile"; ValueData: ""; Flags: uninsdeletevalue
 
 [Run]
 ; shellexec: the app starts through ShellExecuteEx, as from Explorer. Should the app still need

@@ -4,6 +4,7 @@
 
 #include "flutter_window.h"
 #include "utils.h"
+#include "opened_files.h"
 #include "app_links/app_links_plugin_c_api.h"
 // #include <protocol_handler_windows/protocol_handler_windows_plugin_c_api.h>
 
@@ -58,6 +59,18 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     return EXIT_SUCCESS;
   }
 
+  // A .ovpn, .conf or .zip file opened with the app goes to the copy that runs, which asks the
+  // user before adding it; with none running, this copy starts and keeps it for Dart to take.
+  const auto opened_files = OpenedFilesFromCommandLine();
+  if (!opened_files.empty())
+  {
+    if (SendOpenedFilesToInstance(opened_files))
+    {
+      return EXIT_SUCCESS;
+    }
+    AddOpenedFiles(opened_files);
+  }
+
   // Replace "example" with the generated title found as parameter of `window.Create` in this file.
   // You may ignore the result if you need to create another window.
   if (SendAppLinkToInstance(L"Hiddify"))
@@ -70,6 +83,12 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   if (GetLastError() == ERROR_ALREADY_EXISTS)
   {
+    // Another copy took the mutex after this one looked for it (Explorer starts one copy per
+    // file at once): hand the files to it, waiting for its window, or they are lost.
+    if (!opened_files.empty() && SendOpenedFilesToInstance(opened_files))
+    {
+      return EXIT_SUCCESS;
+    }
     // Explicit paths instead of DartProject(L"data"): the ICU table ships as
   // data\icudtl.bin (not .dat), because antivirus sandboxes feed every *.dat in
   // an archive to rundll32 and trip "DLL with spoofed extension" rules.

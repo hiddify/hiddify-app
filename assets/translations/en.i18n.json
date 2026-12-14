@@ -485,7 +485,8 @@
         },
         "invalidUrl": "Invalid URL",
         "add": {
-          "failure": "Failed to add profile"
+          "failure": "Failed to add profile",
+          "filesPartial": "${added} added\n${failed} failed: ${names}"
         },
         "update": {
           "success": "Profile updated",
@@ -1767,6 +1768,10 @@
       "addProfileByDeepLinkWarning": {
         "title": "Add profile?",
         "message": "An external link from “${host}” wants to add a new profile. Import it?"
+      },
+      "addProfileFromFilesWarning": {
+        "title": "Add profiles from files?",
+        "message": "These files were opened with Hiddify:\n${names}\nAdd them as profiles?"
       },
       "importRouteRuleByDeepLinkWarning": {
         "title": "Import route rule?",

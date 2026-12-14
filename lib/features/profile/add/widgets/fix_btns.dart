@@ -14,18 +14,18 @@ import 'package:material_ui/material_ui.dart';
 /// The file types a profile can be imported from.
 const profileFileExtensions = ['txt', 'json', 'yaml', 'yml', 'conf', 'ovpn', 'zip'];
 
-/// Opens the file picker for a profile file.
+/// Opens the file picker for profile files; the user may pick several at once. Empty when cancelled.
 ///
 /// On Android and iOS file_picker turns each extension into a system file type (a MIME type,
 /// a UTI) and drops the ones the system has none for, such as conf and ovpn, which grays out
 /// WireGuard and OpenVPN files. There the picker shows all files; the import reads the
 /// content, not the name.
-Future<PlatformFile?> pickProfileFile({TargetPlatform? platform}) {
+Future<List<PlatformFile>> pickProfileFiles({TargetPlatform? platform}) {
   final filterByExtension = switch (platform ?? defaultTargetPlatform) {
     TargetPlatform.android || TargetPlatform.iOS => false,
     _ => true,
   };
-  return FilePicker.pickFile(
+  return FilePicker.pickFiles(
     type: filterByExtension ? FileType.custom : FileType.any,
     allowedExtensions: filterByExtension ? profileFileExtensions : null,
   );
@@ -66,15 +66,10 @@ class FixBtns extends ConsumerWidget {
             title: t.common.file,
             icon: Icons.insert_drive_file,
             onTap: () async {
-              final picked = await pickProfileFile();
-              if (picked == null) return;
-              final bytes = await picked.readAsBytes();
-              final notifier = ref.read(addProfileNotifierProvider.notifier);
-              if (picked.extension?.toLowerCase() == 'zip') {
-                notifier.addArchive(bytes, name: picked.name.replaceFirst(RegExp(r'\.zip$', caseSensitive: false), ''));
-              } else {
-                notifier.addClipboard(decodeTextBytes(bytes));
-              }
+              final picked = await pickProfileFiles();
+              if (picked.isEmpty) return;
+              final files = [for (final file in picked) (name: file.name, bytes: await file.readAsBytes())];
+              await ref.read(addProfileNotifierProvider.notifier).addFiles(files);
             },
           ),
           if (!isDesktop && canScan) ...[

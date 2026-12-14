@@ -28,6 +28,7 @@ import 'package:hiddify/features/crash_report/notifier/crash_report_notifier.dar
 import 'package:hiddify/features/crash_report/notifier/trace_session_notifier.dart';
 import 'package:hiddify/features/home_widget/home_widget_sync.dart';
 import 'package:hiddify/features/kill_switch/data/kill_switch_firewall.dart';
+import 'package:hiddify/features/profile/add/opened_files.dart';
 import 'package:hiddify/features/profile/notifier/profiles_update_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_update_dialog.dart';
 import 'package:hiddify/features/shortcut/shortcut_wrapper.dart';
@@ -88,6 +89,8 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
     final activeBreakpoint = Breakpoint(context).activeBreakpoint;
 
     ref.listen(foregroundProfilesUpdateNotifierProvider, (_, _) {});
+    // a .ovpn or .conf file opened with the app from a file manager, a chat or Explorer
+    if (PlatformUtils.isAndroid || PlatformUtils.isWindows) ref.listen(openedProfileFilesProvider, (_, _) {});
     // detailed logging from Report a problem ends on time, also when the app was closed meanwhile
     ref.listen(traceSessionProvider, (_, _) {});
     if (PlatformUtils.isAndroid) ref.listen(appBasedRoutingProvider, (_, _) {});

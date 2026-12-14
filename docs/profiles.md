@@ -8,7 +8,7 @@ connected.
 
 | File | What it holds |
 |---|---|
-| `lib/features/profile/notifier/profile_notifier.dart` | `AddProfileNotifier` (`addClipboard`, `addManual`, `addArchive`, `addConfig`), `UpdateProfileNotifier` |
+| `lib/features/profile/notifier/profile_notifier.dart` | `AddProfileNotifier` (`addClipboard`, `addFiles`, `addManual`, `addConfig`), `UpdateProfileNotifier` |
 | `lib/features/profile/notifier/profiles_update_notifier.dart` | `ForegroundProfilesUpdateNotifier`: automatic updates |
 | `lib/features/profile/notifier/active_profile_notifier.dart` | `activeProfileProvider` |
 | `lib/features/profile/data/profile_repository.dart` | `ProfileRepositoryImpl`: `upsertRemote`, `addLocal`, `offlineUpdate`, `validateConfig`, `generateConfig` |
@@ -18,6 +18,10 @@ connected.
 | `lib/features/profile/data/subscription_identity.dart` | the User-Agent and `x-hwid` sent with a download |
 | `lib/features/profile/model/profile_entity.dart` | `ProfileEntity` (`remote`, `local`), `UserOverride`, `SubscriptionInfo` |
 | `lib/utils/link_parsers.dart` | `LinkParser`: which text is a subscription link |
+| `lib/features/profile/add/profile_files.dart` | `addProfileFiles`: several picked or opened files, one after another |
+| `lib/features/profile/add/opened_files.dart`, `opened_file_reader.dart` | files the system opens with the app (channel `com.hiddify.app/opened_files`) |
+| `android/.../OpenFileActivity.kt` | Android: takes a file opened with the app (`ACTION_VIEW`, `content://`) |
+| `windows/runner/opened_files.cpp` | Windows: a file path given to `Hiddify.exe`, handed to the running copy |
 
 ## Adding
 
@@ -48,6 +52,30 @@ from a phone to a TV. The manual form calls `addManual`.
    becomes `ProfileFailure.invalidConfig`, shown with what was received.
 5. The database row is inserted (a new profile is made active) or updated (`active` and `pinned`
    are kept). The temporary file is deleted.
+
+### From files
+
+The File button picks one or more files (`pickProfileFiles`); `AddProfileNotifier.addFiles` adds
+them one after another in one loading state (`addProfileFiles`), since an add may ask for a password or
+OpenVPN credentials and the core parses one profile at a time. A text file goes the `addClipboard` way;
+a `.zip` becomes one profile of all its files (`readZipText`), named after the zip. A failed file does
+not stop the others: when some were added, a toast names the failed ones; when none was, the first
+failure is shown.
+
+Files opened with the app from outside ("Open with", a tap in a file manager or a chat, a double click
+in Explorer) take the same way, after a confirmation that lists their names
+(`BottomSheetsNotifier.showAddProfileFiles`):
+
+- **Android:** `OpenFileActivity` (translucent, its own task) takes an `ACTION_VIEW` of a `content://`
+  file with a profile-like MIME type (OpenVPN, zip, `text/plain`, `application/octet-stream`; no
+  system type exists for `.conf`/`.ovpn`), reads it at once (up to 8 MiB) while the read grant lasts,
+  keeps it in `OpenedFiles` and brings up `MainActivity` with no data, so Flutter's deep linking does
+  not see a route.
+- **Windows:** the installer (`inno_setup.sas`) and the MSIX manifest offer Hiddify in "Open with" for
+  `.ovpn`, `.conf` and `.zip`, never as the default. `Hiddify.exe <path>` hands the path to the running
+  copy with `WM_COPYDATA` (`kOpenedFileMessageId`) and leaves; with none running it starts and keeps it.
+- Dart (`OpenedProfileFiles`) takes them with `take` once the intro is done and the root navigator is
+  up, and again when native code says `opened`.
 
 ## Updating
 

@@ -10,6 +10,7 @@ import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/features/profile/add/phone_import/phone_import_notifier.dart';
 import 'package:hiddify/features/profile/add/phone_import/phone_import_panel.dart';
 import 'package:hiddify/features/profile/add/phone_import/phone_import_server.dart';
+import 'package:hiddify/features/profile/add/profile_files.dart';
 import 'package:hiddify/features/profile/add/widgets/free_btns.dart';
 import 'package:hiddify/features/profile/add/widgets/widgets.dart';
 import 'package:hiddify/features/profile/config_editor/pages/manual_profile_page.dart';
@@ -20,9 +21,12 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AddProfileModal extends HookConsumerWidget {
-  const AddProfileModal({super.key, this.url});
+  const AddProfileModal({super.key, this.url, this.files});
   // static const warpConsentGiven = "warp_consent_given";
   final String? url;
+
+  /// Files the system opened with the app, which the user agreed to add.
+  final List<ProfileFile>? files;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -52,6 +56,9 @@ class AddProfileModal extends HookConsumerWidget {
       if (url != null && context.mounted) {
         if (isLoading) return;
         ref.read(addProfileNotifierProvider.notifier).addClipboard(url!);
+      } else if (files != null && context.mounted) {
+        if (isLoading) return;
+        ref.read(addProfileNotifierProvider.notifier).addFiles(files!);
       }
     });
     return SafeArea(

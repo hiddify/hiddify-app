@@ -10,7 +10,7 @@ class _RecordingPicker extends FilePickerPlatform {
   List<String>? allowedExtensions;
 
   @override
-  Future<PlatformFile?> pickFile({
+  Future<List<PlatformFile>> pickFiles({
     String? dialogTitle,
     String? initialDirectory,
     FileType type = FileType.any,
@@ -25,7 +25,7 @@ class _RecordingPicker extends FilePickerPlatform {
   }) async {
     this.type = type;
     this.allowedExtensions = allowedExtensions;
-    return null;
+    return const [];
   }
 }
 
@@ -35,7 +35,7 @@ void main() {
 
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     test('${platform.name} shows every file, so conf and ovpn are not grayed out', () async {
-      await pickProfileFile(platform: platform);
+      await pickProfileFiles(platform: platform);
       expect(picker.type, FileType.any);
       expect(picker.allowedExtensions, isNull);
     });
@@ -43,7 +43,7 @@ void main() {
 
   for (final platform in [TargetPlatform.windows, TargetPlatform.macOS, TargetPlatform.linux]) {
     test('${platform.name} filters by the profile extensions', () async {
-      await pickProfileFile(platform: platform);
+      await pickProfileFiles(platform: platform);
       expect(picker.type, FileType.custom);
       expect(picker.allowedExtensions, containsAll(['conf', 'ovpn', 'zip']));
     });

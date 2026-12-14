@@ -485,7 +485,8 @@
         },
         "invalidUrl": "URL نامعتبر است",
         "add": {
-          "failure": "افزودن پروفایل ناموفق بود"
+          "failure": "افزودن پروفایل ناموفق بود",
+          "filesPartial": "${added} پروفایل افزوده شد\n${failed} فایل ناموفق بود: ${names}"
         },
         "update": {
           "success": "پروفایل به‌روز شد",
@@ -1643,6 +1644,10 @@
       "addProfileByDeepLinkWarning": {
         "title": "افزودن پروفایل؟",
         "message": "یک لینک خارجی از «${host}» می‌خواهد پروفایل جدیدی اضافه کند. وارد شود؟"
+      },
+      "addProfileFromFilesWarning": {
+        "title": "افزودن پروفایل از فایل؟",
+        "message": "این فایل‌ها با هیدیفای باز شده‌اند:\n${names}\nبه‌عنوان پروفایل افزوده شوند؟"
       },
       "importRouteRuleByDeepLinkWarning": {
         "title": "وارد کردن قانون مسیریابی؟",
