@@ -1846,6 +1846,46 @@
    "description": "Your real upload speed. Hysteria2 sends at this speed whatever the losses. Leave it empty to let it find the speed.",
    "label": "Upload speed (Mbps)"
   },
+  "ikev2-client.certificate": {
+   "description": "Trusted CA certificate line array to verify the inner TLS server certificate, in PEM format.\nThe outer trusted CA certificates are used by default.",
+   "label": "Certificate"
+  },
+  "ikev2-client.certificate_path": {
+   "description": "The path to trusted CA certificates to verify the inner TLS server certificate, in PEM format.",
+   "label": "Certificate path"
+  },
+  "ikev2-client.client_certificate": {
+   "description": "Client certificate chain line array, in PEM format.",
+   "label": "Client certificate"
+  },
+  "ikev2-client.client_certificate_path": {
+   "description": "The path to client certificate chain, in PEM format.",
+   "label": "Client certificate path"
+  },
+  "ikev2-client.client_key": {
+   "description": "Client private key line array, in PEM format.",
+   "label": "Client key"
+  },
+  "ikev2-client.client_key_path": {
+   "description": "The path to client private key, in PEM format.",
+   "label": "Client key path"
+  },
+  "ikev2-client.eap_tls.identity": {
+   "description": "EAP identity.\nThe client certificate identity is used by default.",
+   "label": "Identity"
+  },
+  "ikev2-client.eap_tls.server_name": {
+   "description": "Server name to verify the inner TLS server certificate.\n`remote_id`, or `server`, is used by default.",
+   "label": "Server name"
+  },
+  "ikev2-server.client_certificate": {
+   "description": "Trusted CA certificate line array to verify client certificates, in PEM format.",
+   "label": "Client certificate"
+  },
+  "ikev2-server.client_certificate_path": {
+   "description": "The path to trusted CA certificates to verify client certificates, in PEM format.",
+   "label": "Client certificate path"
+  },
   "juicity.congestion_control": {
    "description": "`bbr`, `cubic` or `new_reno`. Any other value stops the config from loading.",
    "label": "Congestion control"
@@ -1979,7 +2019,7 @@
    "label": "Ports"
   },
   "masque.server_name": {
-   "description": "TLS server name.",
+   "description": "TLS server name. `*.domain` gets a new random label on each connect.",
    "label": "Server name"
   },
   "masque.tls": {
@@ -2309,7 +2349,7 @@
    "label": "Client version"
   },
   "psiphon.config": {
-   "description": "A Psiphon config to start from. `\"hiddify\"` uses the config built into the Hiddify app, if this build has one; otherwise a warning is logged and the defaults are used. Any other value is the Psiphon JSON config, either encrypted with this build's key or in base64. Empty means the defaults.",
+   "description": "A Psiphon config to start from. `\"hiddify\"` uses the config built into the Hiddify app, if this build has one; otherwise a warning is logged and the defaults are used. Any other value is the Psiphon JSON config, either a `henc://` value sealed for the app public key (anyone can make one with `HiddifyCli config encrypt --mode full`; only builds with the app private key open it) or in base64. Empty means the defaults.",
    "label": "Config"
   },
   "psiphon.data_directory": {
@@ -2317,7 +2357,7 @@
    "label": "Data directory"
   },
   "psiphon.egress_region": {
-   "description": "Two-letter country code of the exit server, for example `\"US\"` or `\"DE\"`. Empty lets Psiphon choose.",
+   "description": "Two-letter country code of the exit server, for example `\"US\"` or `\"DE\"`, in either case. Empty lets Psiphon choose; any other value fails at load.",
    "label": "Egress region"
   },
   "psiphon.establish_tunnel_timeout": {
@@ -2638,7 +2678,7 @@
    "label": "Stream window"
   },
   "soar.tcp": {
-   "description": "DNS over TCP: `auto` (for a resolver whose UDP never answers), `on`, `only` or `off`. `off` with the pool alone.",
+   "description": "DNS over TCP: `auto` (for a resolver whose UDP never answers), `on`, `only` or `off`. The pool itself never gets a TCP path.",
    "label": "TCP"
   },
   "socks.network": {
@@ -3283,7 +3323,7 @@
    "label": "Tunnel"
   },
   "warp.mtu": {
-   "description": "Tunnel MTU.",
+   "description": "The tunnel's MTU is capped at this while a gateway is used.",
    "label": "MTU"
   },
   "warp.mtu_discovery": {
@@ -3747,6 +3787,20 @@
    "doc": "configuration/outbound/hysteria2",
    "kind": "outbound",
    "label": "Hysteria2",
+   "site": "singbox"
+  },
+  "ikev2-client": {
+   "description": "Connects to an IKEv2/IPsec VPN server with a pre-shared key, a username and password, or certificates.",
+   "doc": "configuration/endpoint/ikev2-client",
+   "kind": "endpoint",
+   "label": "IKEv2",
+   "site": "singbox"
+  },
+  "ikev2-server": {
+   "description": "An IKEv2/IPsec server.",
+   "doc": "configuration/endpoint/ikev2-server",
+   "kind": "endpoint",
+   "label": "IKEv2 server",
    "site": "singbox"
   },
   "juicity": {

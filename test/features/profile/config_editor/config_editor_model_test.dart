@@ -180,6 +180,19 @@ void main() {
       final vless = schema.outbounds['vless']!;
       expect(essentialsOf('vless', vless, docs).take(3), ['server', 'server_port', 'uuid']);
     });
+
+    test('offers the IKEv2 client with its account fields, not the server', () {
+      final ikev2 = schema.endpoints['ikev2-client'];
+      expect(ikev2, isNotNull);
+      expect(essentialsOf('ikev2-client', ikev2!, docs).take(5), [
+        'server',
+        'server_port',
+        'pre_shared_key',
+        'username',
+        'password',
+      ]);
+      expect(hiddenProtocols, contains('ikev2-server'));
+    });
   });
 
   group('import', () {

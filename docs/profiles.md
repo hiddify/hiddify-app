@@ -70,6 +70,12 @@ from a phone to a TV. The manual form calls `addManual`.
   built-in outbounds (`isEditableOutbound`), with a number on a tag that is taken. The profile
   changes when it is saved. On a remote profile the next update from the subscription replaces
   these edits, as it does every edit.
+- **The protocol picker** offers every outbound and endpoint type in
+  `assets/config_editor/config_schema.json` (made by `make config-editor-assets` from
+  hiddify-sing-box's `docs/schema.json`), except `hiddenProtocols` (groups and server-side
+  endpoints). The picker groups types by `protocolCatalog`, and the wizard asks for the fields in
+  `essentialFields`. A type only works if the core is built with its tag in hiddify-core's
+  `Makefile` (e.g. `with_ikev2` for `ikev2-client`).
 
 ## Rules and pitfalls
 

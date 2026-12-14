@@ -531,6 +531,7 @@ PROTOCOL_LABELS = {
     "vless": "VLESS", "vmess": "VMess", "wireguard_legacy": "WireGuard (legacy)", "xray": "Xray",
     "soar": "Soar", "awg": "AmneziaWG", "masque-client": "MASQUE client", "masque-server": "MASQUE server",
     "openconnect": "OpenConnect", "openvpn-client": "OpenVPN", "openvpn-server": "OpenVPN server",
+    "ikev2-client": "IKEv2", "ikev2-server": "IKEv2 server",
     "tailscale": "Tailscale", "tunnel_client": "Tunnel client", "tunnel_server": "Tunnel server",
     "warp": "WARP", "wireguard": "WireGuard",
 }
@@ -563,6 +564,8 @@ PROTOCOL_DESCRIPTIONS = {
     "openconnect": "Connects to an OpenConnect or Cisco AnyConnect VPN server.",
     "openvpn-client": "Connects to an OpenVPN server.",
     "openvpn-server": "An OpenVPN server.",
+    "ikev2-client": "Connects to an IKEv2/IPsec VPN server with a pre-shared key, a username and password, or certificates.",
+    "ikev2-server": "An IKEv2/IPsec server.",
     "tailscale": "Joins a Tailscale network.",
     "tunnel_server": "The public server side of a reverse tunnel.",
     "ssh": "Connects through an SSH server, as `ssh -D` does, with a password or a private key.",
