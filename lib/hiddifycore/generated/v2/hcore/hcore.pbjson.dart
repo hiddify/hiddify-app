@@ -1247,6 +1247,7 @@ const FetchUrlRequest$json = {
     {'1': 'user_agent', '3': 2, '4': 1, '5': 9, '10': 'userAgent'},
     {'1': 'timeout_ms', '3': 3, '4': 1, '5': 5, '10': 'timeoutMs'},
     {'1': 'headers', '3': 4, '4': 3, '5': 11, '6': '.hcore.HttpHeader', '10': 'headers'},
+    {'1': 'github_proxy', '3': 5, '4': 1, '5': 9, '10': 'githubProxy'},
   ],
 };
 
@@ -1254,7 +1255,8 @@ const FetchUrlRequest$json = {
 final $typed_data.Uint8List fetchUrlRequestDescriptor =
     $convert.base64Decode('Cg9GZXRjaFVybFJlcXVlc3QSEAoDdXJsGAEgASgJUgN1cmwSHQoKdXNlcl9hZ2VudBgCIAEoCV'
         'IJdXNlckFnZW50Eh0KCnRpbWVvdXRfbXMYAyABKAVSCXRpbWVvdXRNcxIrCgdoZWFkZXJzGAQg'
-        'AygLMhEuaGNvcmUuSHR0cEhlYWRlclIHaGVhZGVycw==');
+        'AygLMhEuaGNvcmUuSHR0cEhlYWRlclIHaGVhZGVycxIhCgxnaXRodWJfcHJveHkYBSABKAlSC2'
+        'dpdGh1YlByb3h5');
 
 @$core.Deprecated('Use httpHeaderDescriptor instead')
 const HttpHeader$json = {
@@ -1278,6 +1280,7 @@ const FetchUrlResponse$json = {
     {'1': 'body', '3': 3, '4': 1, '5': 12, '10': 'body'},
     {'1': 'error', '3': 4, '4': 1, '5': 14, '6': '.hcore.FetchUrlError', '10': 'error'},
     {'1': 'error_detail', '3': 5, '4': 1, '5': 9, '10': 'errorDetail'},
+    {'1': 'via', '3': 6, '4': 1, '5': 9, '10': 'via'},
   ],
 };
 
@@ -1286,7 +1289,7 @@ final $typed_data.Uint8List fetchUrlResponseDescriptor =
     $convert.base64Decode('ChBGZXRjaFVybFJlc3BvbnNlEh8KC3N0YXR1c19jb2RlGAEgASgFUgpzdGF0dXNDb2RlEisKB2'
         'hlYWRlcnMYAiADKAsyES5oY29yZS5IdHRwSGVhZGVyUgdoZWFkZXJzEhIKBGJvZHkYAyABKAxS'
         'BGJvZHkSKgoFZXJyb3IYBCABKA4yFC5oY29yZS5GZXRjaFVybEVycm9yUgVlcnJvchIhCgxlcn'
-        'Jvcl9kZXRhaWwYBSABKAlSC2Vycm9yRGV0YWls');
+        'Jvcl9kZXRhaWwYBSABKAlSC2Vycm9yRGV0YWlsEhAKA3ZpYRgGIAEoCVIDdmlh');
 
 @$core.Deprecated('Use serviceCheckRequestDescriptor instead')
 const ServiceCheckRequest$json = {
@@ -1607,3 +1610,71 @@ final $typed_data.Uint8List routeTestResponseDescriptor =
         '0KCnJ1bGVfaW5kZXgYCCABKAVSCXJ1bGVJbmRleBISCgRydWxlGAkgASgJUgRydWxlEhYKBmFj'
         'dGlvbhgKIAEoCVIGYWN0aW9uEhoKCG91dGJvdW5kGAsgASgJUghvdXRib3VuZBIUCgVjaGFpbh'
         'gMIAMoCVIFY2hhaW4SFAoFZXJyb3IYDSABKAlSBWVycm9y');
+
+@$core.Deprecated('Use appControlRequestDescriptor instead')
+const AppControlRequest$json = {
+  '1': 'AppControlRequest',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'command', '3': 2, '4': 1, '5': 9, '10': 'command'},
+    {'1': 'args', '3': 3, '4': 3, '5': 9, '10': 'args'},
+  ],
+};
+
+/// Descriptor for `AppControlRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List appControlRequestDescriptor =
+    $convert.base64Decode('ChFBcHBDb250cm9sUmVxdWVzdBIOCgJpZBgBIAEoCVICaWQSGAoHY29tbWFuZBgCIAEoCVIHY2'
+        '9tbWFuZBISCgRhcmdzGAMgAygJUgRhcmdz');
+
+@$core.Deprecated('Use appControlResponseDescriptor instead')
+const AppControlResponse$json = {
+  '1': 'AppControlResponse',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'ok', '3': 2, '4': 1, '5': 8, '10': 'ok'},
+    {'1': 'message', '3': 3, '4': 1, '5': 9, '10': 'message'},
+  ],
+};
+
+/// Descriptor for `AppControlResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List appControlResponseDescriptor =
+    $convert.base64Decode('ChJBcHBDb250cm9sUmVzcG9uc2USDgoCaWQYASABKAlSAmlkEg4KAm9rGAIgASgIUgJvaxIYCg'
+        'dtZXNzYWdlGAMgASgJUgdtZXNzYWdl');
+
+@$core.Deprecated('Use downloadFileRequestDescriptor instead')
+const DownloadFileRequest$json = {
+  '1': 'DownloadFileRequest',
+  '2': [
+    {'1': 'url', '3': 1, '4': 1, '5': 9, '10': 'url'},
+    {'1': 'path', '3': 2, '4': 1, '5': 9, '10': 'path'},
+    {'1': 'user_agent', '3': 3, '4': 1, '5': 9, '10': 'userAgent'},
+    {'1': 'github_proxy', '3': 4, '4': 1, '5': 9, '10': 'githubProxy'},
+  ],
+};
+
+/// Descriptor for `DownloadFileRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List downloadFileRequestDescriptor =
+    $convert.base64Decode('ChNEb3dubG9hZEZpbGVSZXF1ZXN0EhAKA3VybBgBIAEoCVIDdXJsEhIKBHBhdGgYAiABKAlSBH'
+        'BhdGgSHQoKdXNlcl9hZ2VudBgDIAEoCVIJdXNlckFnZW50EiEKDGdpdGh1Yl9wcm94eRgEIAEo'
+        'CVILZ2l0aHViUHJveHk=');
+
+@$core.Deprecated('Use downloadFileProgressDescriptor instead')
+const DownloadFileProgress$json = {
+  '1': 'DownloadFileProgress',
+  '2': [
+    {'1': 'received', '3': 1, '4': 1, '5': 3, '10': 'received'},
+    {'1': 'total', '3': 2, '4': 1, '5': 3, '10': 'total'},
+    {'1': 'done', '3': 3, '4': 1, '5': 8, '10': 'done'},
+    {'1': 'error', '3': 4, '4': 1, '5': 14, '6': '.hcore.FetchUrlError', '10': 'error'},
+    {'1': 'error_detail', '3': 5, '4': 1, '5': 9, '10': 'errorDetail'},
+    {'1': 'status_code', '3': 6, '4': 1, '5': 5, '10': 'statusCode'},
+    {'1': 'via', '3': 7, '4': 1, '5': 9, '10': 'via'},
+  ],
+};
+
+/// Descriptor for `DownloadFileProgress`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List downloadFileProgressDescriptor =
+    $convert.base64Decode('ChREb3dubG9hZEZpbGVQcm9ncmVzcxIaCghyZWNlaXZlZBgBIAEoA1IIcmVjZWl2ZWQSFAoFdG'
+        '90YWwYAiABKANSBXRvdGFsEhIKBGRvbmUYAyABKAhSBGRvbmUSKgoFZXJyb3IYBCABKA4yFC5o'
+        'Y29yZS5GZXRjaFVybEVycm9yUgVlcnJvchIhCgxlcnJvcl9kZXRhaWwYBSABKAlSC2Vycm9yRG'
+        'V0YWlsEh8KC3N0YXR1c19jb2RlGAYgASgFUgpzdGF0dXNDb2RlEhAKA3ZpYRgHIAEoCVIDdmlh');
