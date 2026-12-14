@@ -286,6 +286,30 @@
           "footer": "此页面仅在电视上打开“添加配置”时可用，且仅限你的局域网。"
         }
       },
+      "qrImage": {
+        "button": "屏幕上的二维码",
+        "found": {
+          "other": "找到 $n 个二维码"
+        },
+        "add": {
+          "other": "添加 $n 个配置"
+        },
+        "noCode": "未找到二维码",
+        "unreadable": "无法读取图片",
+        "failed": "无法截取屏幕",
+        "permission": {
+          "title": "允许屏幕录制",
+          "message": "请在“系统设置”中开启 Hiddify。",
+          "openSettings": "打开设置"
+        }
+      },
+      "addFrom": {
+        "clipboardTip": "链接、配置或二维码图片 · $shortcut",
+        "fileTip": "配置文件或二维码图片",
+        "screenTip": "在屏幕上选择二维码",
+        "clipboardEmpty": "请先复制链接、配置或二维码图片",
+        "fileEmpty": "此文件中没有配置或二维码"
+      },
       "update": "更新配置文件",
       "viewAllProfiles": "查看所有配置文件",
       "activeProfileName": "当前配置文件：“${name}”",

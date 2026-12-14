@@ -1,5 +1,7 @@
 #include "my_application.h"
 
+#include <cstring>
+
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
@@ -11,6 +13,7 @@ struct _MyApplication
 {
   GtkApplication parent_instance;
   char **dart_entrypoint_arguments;
+  FlMethodChannel *clipboard_channel;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -58,6 +61,49 @@ static gboolean use_software_renderer_without_opengl(GtkWindow *window)
             error != nullptr ? error->message : "unknown error");
   g_setenv("FLUTTER_LINUX_RENDERER", "software", TRUE);
   return TRUE;
+}
+
+static void queue_resize_all(GtkWidget *widget, gpointer data)
+{
+  gtk_widget_queue_resize(widget);
+  if (GTK_IS_CONTAINER(widget))
+    gtk_container_forall(GTK_CONTAINER(widget), queue_resize_all, nullptr);
+}
+
+// On Wayland, Flutter 3.50 draws into a subsurface that it moves to the window's new wl_surface
+// only on realize, map and size-allocate. GTK replaces that surface on every hide and show, and
+// GtkWindow maps the view before it has the new surface, so after a hide and show the window
+// stayed black until it was resized. A resize once the window is on screen moves it.
+static gboolean on_window_map_event(GtkWidget *window, GdkEvent *event, gpointer view)
+{
+  queue_resize_all(GTK_WIDGET(view), nullptr);
+  return FALSE;
+}
+
+// "image" on the hiddify/clipboard channel: the image on the clipboard as PNG, or null. Flutter's
+// Clipboard reads text only.
+static void on_clipboard_call(FlMethodChannel *channel, FlMethodCall *call, gpointer user_data)
+{
+  g_autoptr(FlMethodResponse) response = nullptr;
+  if (strcmp(fl_method_call_get_name(call), "image") == 0)
+  {
+    g_autoptr(FlValue) png = fl_value_new_null();
+    g_autoptr(GdkPixbuf) image = gtk_clipboard_wait_for_image(gtk_clipboard_get(GDK_SELECTION_CLIPBOARD));
+    gchar *buffer = nullptr;
+    gsize size = 0;
+    if (image != nullptr && gdk_pixbuf_save_to_buffer(image, &buffer, &size, "png", nullptr, nullptr))
+    {
+      fl_value_unref(png);
+      png = fl_value_new_uint8_list(reinterpret_cast<const uint8_t *>(buffer), size);
+      g_free(buffer);
+    }
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(png));
+  }
+  else
+  {
+    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  }
+  fl_method_call_respond(call, response, nullptr);
 }
 
 // Implements GApplication::activate.
@@ -122,9 +168,14 @@ static void my_application_activate(GApplication *application)
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  self->clipboard_channel = fl_method_channel_new(fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+                                                  "hiddify/clipboard", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(self->clipboard_channel, on_clipboard_call, nullptr, nullptr);
   // Flutter 3.24 breaks the gtk_widget_realize solution: https://github.com/leanflutter/window_manager/issues/179#issuecomment-2299534856
   gtk_widget_hide(GTK_WIDGET(window));
 
+  g_signal_connect(window, "map-event", G_CALLBACK(on_window_map_event), view);
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 
@@ -174,6 +225,7 @@ static void my_application_dispose(GObject *object)
 {
   MyApplication *self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+  g_clear_object(&self->clipboard_channel);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 
