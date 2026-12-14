@@ -44,6 +44,10 @@ sealed class ProfileEntity with _$ProfileEntity {
 
   String profileOverride() =>
       ProfileParser.profileOverride(populatedHeaders: populatedHeaders, userOverride: userOverride);
+
+  /// Every proxy of the profile is serverless: it connects straight to the sites, with no server between
+  /// (the `serverless` header, set in [ProfileParser.withServerless]).
+  bool get isServerless => ProfileParser.serverlessHeader(populatedHeaders?['serverless']);
 }
 
 @freezed

@@ -257,8 +257,9 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                           )
                           .mapLeft((failure) => _withReceived(failure, received))
                           .flatMap((_) => _keepOvpnUserEdits(file, before))
+                          .flatMap((_) => _markServerless(profEntity, file))
                           .flatMap(
-                            (unit) => TaskEither.tryCatch(() async {
+                            (profEntity) => TaskEither.tryCatch(() async {
                               // the download with the new link succeeded: the profile keeps it
                               if (takesLink) {
                                 await _profileDataSource.edit(id, ProfileEntriesCompanion(url: Value(remote.url)));
@@ -290,8 +291,9 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                           false,
                         )
                         .mapLeft((failure) => _withReceived(failure, received))
+                        .flatMap((_) => _markServerless(profEntity, file))
                         .flatMap(
-                          (unit) => TaskEither.tryCatch(() async {
+                          (profEntity) => TaskEither.tryCatch(() async {
                             await _profileDataSource.insert(profEntity);
                             return unit;
                           }, ProfileFailure.unexpected),
@@ -327,8 +329,9 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                           false,
                         )
                         .mapLeft((failure) => _withReceived(failure, ReceivedSubscription.text(content)))
+                        .flatMap((_) => _markServerless(profEntity, file))
                         .flatMap(
-                          (_) => TaskEither.tryCatch(() async {
+                          (profEntity) => TaskEither.tryCatch(() async {
                             await _profileDataSource.insert(profEntity);
                             return id;
                           }, ProfileFailure.unexpected),
@@ -369,8 +372,9 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                               false,
                             )
                             .mapLeft((failure) => _withReceived(failure, ReceivedSubscription.text(nContent)))
+                            .flatMap((_) => _markServerless(profEntity, file))
                             .flatMap(
-                              (unit) => TaskEither.tryCatch(() async {
+                              (profEntity) => TaskEither.tryCatch(() async {
                                 await _profileDataSource.edit(id, profEntity);
                                 return unit;
                               }, ProfileFailure.unexpected),
@@ -396,6 +400,11 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
       return right(null);
     }
   });
+
+  /// [entry] marked serverless only, or not, from the config the core just stored for it at [file]
+  /// ([ProfileParser.withServerless]); a stored config that can not be read marks nothing.
+  static TaskEither<ProfileFailure, ProfileEntriesCompanion> _markServerless(ProfileEntriesCompanion entry, File file) =>
+      _storedConfig(file).map((stored) => ProfileParser.withServerless(entry, stored ?? ''));
 
   /// The stored profile at [file], just updated, with what the user gave its OpenVPN endpoints in
   /// [before], the profile as it was: their credentials and the server certificates they trusted,

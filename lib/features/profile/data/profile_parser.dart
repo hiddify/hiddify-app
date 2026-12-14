@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dartx/dartx.dart';
 import 'package:dio/dio.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:fpdart/fpdart.dart';
 import 'package:hiddify/core/db/db.dart';
 import 'package:hiddify/core/model/optional_range.dart';
@@ -95,6 +96,7 @@ class ProfileParser with InfraLogger {
     'fragment',
     'keep-top',
     'block-quic',
+    'serverless',
   ];
 
   /// The app's user agent, sent when no settings were given.
@@ -654,6 +656,56 @@ class ProfileParser with InfraLogger {
     final url = Uri.tryParse(value?.trim() ?? '');
     if (url == null || !(url.isScheme('http') || url.isScheme('https')) || url.host.isEmpty) return null;
     return url.toString();
+  }
+
+  /// A `serverless` header: only `true` or `1` marks the profile as serverless only (its proxies connect
+  /// straight to the sites, with no server between). Anything else is no header at all.
+  static bool serverlessHeader(Object? value) => switch (value?.toString().trim().toLowerCase()) {
+    'true' || '1' => true,
+    _ => false,
+  };
+
+  /// Whether [stored], the config the core stored for a profile, is serverless only: it has proxies, every one
+  /// a direct outbound, and at least one hides its traffic from the filter (a finalmask or a TLS fragment).
+  /// A plain direct connection alone is not serverless; a WireGuard or WARP endpoint is a server. Null when
+  /// the config can not be read as sing-box JSON (an encrypted one).
+  @visibleForTesting
+  static bool? isServerlessConfig(String stored) {
+    Object? decoded;
+    try {
+      decoded = jsonDecode(stored);
+    } on FormatException {
+      return null;
+    }
+    if (decoded is! Map<String, dynamic>) return null;
+    final outbounds = decoded['outbounds'];
+    if (outbounds is! List<dynamic>) return null;
+    if (decoded['endpoints'] case final List<dynamic> endpoints when endpoints.isNotEmpty) return false;
+    var masked = false;
+    for (final outbound in outbounds) {
+      if (outbound is! Map<String, dynamic> || outbound['type'] != 'direct') return false;
+      final finalMask = outbound['finalmask'];
+      final fragment = outbound['tls_fragment'];
+      if ((finalMask is Map && finalMask.isNotEmpty) || (fragment is Map && fragment['enabled'] == true)) {
+        masked = true;
+      }
+    }
+    return masked;
+  }
+
+  /// [entry] with its `serverless` header: true when [stored], the config the core stored for it, is
+  /// serverless only, removed when it is not. The subscription's own `serverless` header counts only for a
+  /// config that can not be read (an encrypted one). The profile list shows a small mark for it. An entry
+  /// that does not set its headers is left as it is.
+  static ProfileEntriesCompanion withServerless(ProfileEntriesCompanion entry, String stored) {
+    if (!entry.populatedHeaders.present) return entry;
+    final headers = Map<String, dynamic>.from(decodeProfileHeaders(entry.populatedHeaders.value) ?? {});
+    if (isServerlessConfig(stored) ?? serverlessHeader(headers['serverless'])) {
+      headers['serverless'] = true;
+    } else {
+      headers.remove('serverless');
+    }
+    return entry.copyWith(populatedHeaders: Value(jsonEncode(headers)));
   }
 
   /// Build the `tls-tricks` map from a subscription `fragment` header.

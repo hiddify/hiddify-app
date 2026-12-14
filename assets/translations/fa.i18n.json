@@ -348,6 +348,8 @@
       "viewAllProfiles": "مشاهده همه پروفایل‌ها",
       "activeProfileName": "نام پروفایل فعال: «${name}»",
       "nonActiveProfileName": "انتخاب «${name}» به عنوان پروفایل فعال",
+      "serverless": "سرورلس",
+      "serverlessHint": "فقط سرورلس: پروکسی‌های این پروفایل بدون سرور واسط، مستقیم به سایت‌ها وصل می‌شوند. سایت‌هایی که با IP مسدود شده‌اند در دسترس نیستند.",
       "freeSubNotFound": "اشتراک رایگان یافت نشد",
       "freeSubNotFoundForRegion": "اشتراک رایگان برای منطقه «${region}» یافت نشد",
       "failedToLoad": "بارگذاری ناموفق بود",

@@ -348,6 +348,8 @@
       "viewAllProfiles": "View all profiles",
       "activeProfileName": "Active profile name: “${name}”",
       "nonActiveProfileName": "Select “${name}” as active profile",
+      "serverless": "Serverless",
+      "serverlessHint": "Serverless only: its proxies connect straight to the sites, with no server between. Sites blocked by IP stay out of reach.",
       "freeSubNotFound": "No free subscription found",
       "freeSubNotFoundForRegion": "No free subscription found for “${region}”",
       "failedToLoad": "Failed to load",

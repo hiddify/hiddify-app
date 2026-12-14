@@ -50,7 +50,12 @@ from a phone to a TV. The manual form calls `addManual`.
 4. `validateConfig`: sends the options with this profile's overrides (`changeOptions`), then asks
    the core to `Parse` the temporary file. **The core writes `configs/<id>.json`.** A parse error
    becomes `ProfileFailure.invalidConfig`, shown with what was received.
-5. The database row is inserted (a new profile is made active) or updated (`active` and `pinned`
+5. `ProfileParser.withServerless` reads the stored config: when every outbound is `direct`, at least
+   one is masked (`finalmask` or `tls_fragment`) and there is no endpoint, the profile gets the
+   `serverless: true` header, and the profile tile shows a small "Serverless" mark (`ServerlessMark`);
+   otherwise the header is removed. A subscription's own `serverless` header counts only when the
+   stored config can not be read (an encrypted one). The same runs after a local add and an offline edit.
+6. The database row is inserted (a new profile is made active) or updated (`active` and `pinned`
    are kept). The temporary file is deleted.
 
 ### From files

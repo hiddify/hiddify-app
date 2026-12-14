@@ -231,11 +231,14 @@ class ProfileTile extends HookConsumerWidget {
     // a server the active profile uses needs an upgrade before a compatibility path it takes is
     // removed; nothing shows otherwise
     final Widget? upgrade = profile.active ? const ProfileServerUpgradeIcon() : null;
-    if (trailing == null && upgrade == null) return nameText;
+    // a small mark when every proxy of the profile is serverless
+    final Widget? serverless = profile.isServerless ? ServerlessMark(t: t) : null;
+    if (trailing == null && upgrade == null && serverless == null) return nameText;
 
     final row = Row(
       children: [
         Expanded(child: nameText),
+        if (serverless != null) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: serverless),
         ?upgrade,
         if (trailing != null) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: trailing),
       ],
@@ -757,4 +760,40 @@ String profileUpdatedAgo(TranslationsEn t, DateTime lastUpdate, DateTime now) {
   if (ago.inHours < 1) return info.updatedMinutesAgo(n: ago.inMinutes);
   if (ago.inDays < 1) return info.updatedHoursAgo(n: ago.inHours);
   return info.updatedDaysAgo(n: ago.inDays);
+}
+
+/// The small mark of a profile whose proxies are all serverless: they connect straight to the sites, with no
+/// server between. A long press or hover says what it means.
+class ServerlessMark extends StatelessWidget {
+  const ServerlessMark({super.key, required this.t});
+
+  final TranslationsEn t;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.tertiary;
+    return Tooltip(
+      message: t.pages.profiles.serverlessHint,
+      child: Semantics(
+        label: t.pages.profiles.serverlessHint,
+        excludeSemantics: true,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            border: Border.all(color: color.withValues(alpha: 0.6)),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.bolt_rounded, size: 12, color: color),
+              const Gap(2),
+              Text(t.pages.profiles.serverless, style: theme.textTheme.labelSmall?.copyWith(color: color)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
