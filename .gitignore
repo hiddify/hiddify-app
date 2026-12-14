@@ -81,3 +81,9 @@ windows/sign.cer
 .ci-secrets-export/
 
 .env
+
+# Firebase client configs: the app no longer uses Firebase (removed in f4177da9)
+google-services.json
+GoogleService-Info.plist
+firebase_options.dart
+firebase_app_id_file.json
