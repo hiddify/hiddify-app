@@ -12,6 +12,7 @@ import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/add/model/free_profiles_model.dart';
+import 'package:hiddify/features/profile/data/http_proxy_link.dart';
 import 'package:hiddify/features/profile/data/profile_credentials.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
@@ -142,17 +143,27 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
         );
       } else if (LinkParser.parse(input) case (final rs)?) {
         loggy.debug("adding remote profile");
-        task = _withBasicAuth(
+        final userOverride = rs.name.isNotEmpty ? UserOverride(name: rs.name) : null;
+        final download = _withBasicAuth(
           rs.url,
           (link, replaces) => _profilesRepo.upsertRemote(
             link,
             replaces: replaces,
-            userOverride: rs.name.isNotEmpty ? UserOverride(name: rs.name) : null,
+            userOverride: userOverride,
             cancelToken: _cancelToken = CancelToken(),
             activate: true,
             onRetry: _onRetry,
           ),
         );
+        // an http(s) link the user gave, not the subscription of a deep link, may be an HTTP(S) proxy.
+        // It is given to the core as the user wrote it: rs.url went through Uri, which drops :80 and :443
+        final proxyLink = input.trim();
+        task = LinkParser.simple(input) == null
+            ? download
+            : HttpProxyLink.orAsProxy(proxyLink, download, () {
+                loggy.debug("the link could not be downloaded, adding it as an HTTP proxy");
+                return _profilesRepo.addLocal(proxyLink, userOverride: userOverride).map((_) => unit);
+              });
       } else {
         loggy.debug("adding profile, content");
         final content = await _withOvpnCredentials(safeDecodeBase64(input));
