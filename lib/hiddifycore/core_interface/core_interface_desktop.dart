@@ -141,6 +141,9 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
   ClientChannel? _channel;
   ChannelCredentials _credentials = const ChannelCredentials.insecure();
 
+  // The certificate the core presents, once set up with mTLS ([appControlEndpoint]).
+  String? _serverCertificatePem;
+
   bool _isMtlsMode(int mode) => mode == 1 || mode == 2;
 
   // The core's process (see [CoreProcess]), when this build has its launcher. Without one the core
@@ -388,6 +391,7 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
   ChannelCredentials _processCredentials(CoreProcess process, GrpcClientIdentity identity) {
     final serverPem = process.serverCertificatePem;
     if (!serverPem.contains('BEGIN CERTIFICATE')) throw StateError('empty gRPC server certificate');
+    _serverCertificatePem = serverPem;
     return MTLSChannelCredentials.fromPem(
       serverCertificatePem: Uint8List.fromList(utf8.encode(serverPem)),
       clientCertificatePem: identity.certificatePem,
@@ -563,6 +567,7 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
     if (serverPem.isEmpty || !serverPem.contains('BEGIN CERTIFICATE')) {
       throw StateError('empty gRPC server certificate');
     }
+    _serverCertificatePem = serverPem;
 
     final identity = _clientIdentity!;
     final mtls = MTLSChannelCredentials.fromPem(
@@ -571,7 +576,13 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
       clientPrivateKeyPem: identity.privateKeyPem,
     );
 
-    final clientPtr = mtls.clientCertificatePem.toNativeUtf8();
+    _trustClientCertificate(mtls.clientCertificatePem);
+    return mtls;
+  }
+
+  /// Has the core library trust [certificatePem] as a client certificate.
+  void _trustClientCertificate(String certificatePem) {
+    final clientPtr = certificatePem.toNativeUtf8();
     try {
       final errPtr = _box.AddGrpcClientPublicKey(clientPtr.cast());
       final err = errPtr.cast<Utf8>().toDartString();
@@ -582,7 +593,18 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
     } finally {
       malloc.free(clientPtr);
     }
-    return mtls;
+  }
+
+  @override
+  Future<({String address, String serverCertificatePem})?> appControlEndpoint(Directories directories) async {
+    final serverPem = _serverCertificatePem;
+    if (serverPem == null) return null;
+    // The core's process and the engine trust the identity on disk when they start (hiddify-core
+    // Setup reads grpc/client.crt); the library was given the one of this launch, so it is told
+    // of the one on disk too.
+    final identity = await GrpcClientIdentity.loadOrCreate(Directory(p.join(directories.baseDir.path, 'grpc')));
+    if (_process == null) _trustClientCertificate(identity.certificatePem);
+    return (address: '127.0.0.1:$port', serverCertificatePem: serverPem);
   }
 
   @override

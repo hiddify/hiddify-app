@@ -21,6 +21,10 @@ and name; when a page and the code disagree, the code is right and the page need
   of proxy that can get out.
 - [Platforms](platforms.md): Android, iOS, macOS, Windows and Linux: processes, VPN services,
   native channels.
+- [Desktop control](desktop-control.md): the tray menu, `HiddifyCli app`, the terminal proxy
+  command, and the recovery after sleep.
+- [Global hotkeys](hotkeys.md): keyboard shortcuts to connect or disconnect and to switch the
+  service mode from any app (Windows, macOS, Linux on X11).
 
 ## Other pages
 

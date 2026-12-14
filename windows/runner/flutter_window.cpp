@@ -67,6 +67,59 @@ constexpr UINT_PTR kEndSessionTimer = 0x4844;  // "HD"
 // Dart's exit waits up to 2 s for the connection to stop; the core stops within a few more.
 constexpr UINT kEndSessionTimeoutMs = 5000;
 
+#ifndef MOD_NOREPEAT
+#define MOD_NOREPEAT 0x4000
+#endif
+
+// The virtual key of a hotkey's key: "A".."Z", "0".."9", "F1".."F12" or "Space"; 0 for any other.
+UINT HotkeyVirtualKey(const std::string& key) {
+  if (key.size() == 1) {
+    const char c = key[0];
+    if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) {
+      return static_cast<UINT>(c);  // the virtual keys of letters and digits are their ASCII codes
+    }
+    return 0;
+  }
+  if (key == "Space") {
+    return VK_SPACE;
+  }
+  if (key.size() <= 3 && key[0] == 'F') {
+    int n = 0;
+    for (size_t i = 1; i < key.size(); ++i) {
+      if (key[i] < '0' || key[i] > '9') {
+        return 0;
+      }
+      n = n * 10 + (key[i] - '0');
+    }
+    if (n >= 1 && n <= 12) {
+      return VK_F1 + n - 1;
+    }
+  }
+  return 0;
+}
+
+// The MOD_* flag of a hotkey modifier: "ctrl", "alt", "shift" or "meta" (the Windows key).
+UINT HotkeyModifier(const std::string& name) {
+  if (name == "ctrl") return MOD_CONTROL;
+  if (name == "alt") return MOD_ALT;
+  if (name == "shift") return MOD_SHIFT;
+  if (name == "meta") return MOD_WIN;
+  return 0;
+}
+
+const flutter::EncodableValue* MapValue(const flutter::EncodableMap& map, const char* key) {
+  auto it = map.find(flutter::EncodableValue(key));
+  return it == map.end() ? nullptr : &it->second;
+}
+
+// Dart's int arrives as int32 when it fits, else as int64.
+std::optional<int64_t> EncodableInt(const flutter::EncodableValue* value) {
+  if (!value) return std::nullopt;
+  if (const auto* v = std::get_if<int32_t>(value)) return *v;
+  if (const auto* v = std::get_if<int64_t>(value)) return *v;
+  return std::nullopt;
+}
+
 }  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
@@ -106,6 +159,7 @@ bool FlutterWindow::OnCreate() {
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
           flutter_controller_->engine()->messenger(), "com.hiddify.app/session",
           &flutter::StandardMethodCodec::GetInstance());
+  RegisterHotkeysChannel();
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     // this->Show(); window_manager hidden at launch
@@ -183,6 +237,77 @@ void FlutterWindow::RegisterOpenedFilesChannel() {
       });
 }
 
+void FlutterWindow::RegisterHotkeysChannel() {
+  hotkeys_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "com.hiddify.app/hotkeys",
+          &flutter::StandardMethodCodec::GetInstance());
+  hotkeys_channel_->SetMethodCallHandler(
+      [this](const flutter::MethodCall<flutter::EncodableValue>& call,
+             std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+        if (call.method_name() != "setHotkeys") {
+          result->NotImplemented();
+          return;
+        }
+        static const flutter::EncodableList kNone;
+        const auto* hotkeys = call.arguments()
+                                  ? std::get_if<flutter::EncodableList>(call.arguments())
+                                  : nullptr;
+        result->Success(flutter::EncodableValue(SetHotkeys(hotkeys ? *hotkeys : kNone)));
+      });
+}
+
+flutter::EncodableList FlutterWindow::SetHotkeys(const flutter::EncodableList& hotkeys) {
+  UnregisterHotkeys();
+  flutter::EncodableList failed;
+  HWND hwnd = GetHandle();
+  for (const auto& item : hotkeys) {
+    const auto* map = std::get_if<flutter::EncodableMap>(&item);
+    if (!map) {
+      continue;
+    }
+    const auto id = EncodableInt(MapValue(*map, "id"));
+    if (!id) {
+      continue;
+    }
+    UINT virtual_key = 0;
+    if (const auto* key_value = MapValue(*map, "key")) {
+      if (const auto* key = std::get_if<std::string>(key_value)) {
+        virtual_key = HotkeyVirtualKey(*key);
+      }
+    }
+    UINT modifiers = 0;
+    if (const auto* modifiers_value = MapValue(*map, "modifiers")) {
+      if (const auto* names = std::get_if<flutter::EncodableList>(modifiers_value)) {
+        for (const auto& name : *names) {
+          if (const auto* s = std::get_if<std::string>(&name)) {
+            modifiers |= HotkeyModifier(*s);
+          }
+        }
+      }
+    }
+    // RegisterHotKey fails when another app (or this one) holds the combination. Application
+    // hotkey ids are 0x0000 to 0xBFFF.
+    if (!hwnd || virtual_key == 0 || modifiers == 0 || *id < 0 || *id > 0xBFFF ||
+        !RegisterHotKey(hwnd, static_cast<int>(*id), modifiers | MOD_NOREPEAT, virtual_key)) {
+      failed.push_back(flutter::EncodableValue(*id));
+      continue;
+    }
+    registered_hotkeys_.push_back(static_cast<int>(*id));
+  }
+  return failed;
+}
+
+void FlutterWindow::UnregisterHotkeys() {
+  HWND hwnd = GetHandle();
+  for (int id : registered_hotkeys_) {
+    if (hwnd) {
+      UnregisterHotKey(hwnd, id);
+    }
+  }
+  registered_hotkeys_.clear();
+}
+
 void FlutterWindow::SetTaskbarStatusOverlay(const std::string& status) {
   HWND hwnd = GetHandle();
   if (!hwnd) {
@@ -242,6 +367,8 @@ void FlutterWindow::EndSession(HWND hwnd) {
 
 void FlutterWindow::OnDestroy() {
   SetTaskbarStatusOverlay("none");
+  UnregisterHotkeys();
+  hotkeys_channel_ = nullptr;
   session_channel_ = nullptr;
   opened_files_channel_ = nullptr;
   if (flutter_controller_) {
@@ -283,6 +410,13 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         return 0;
       }
       break;
+    // A global hotkey Dart registered (SetHotkeys) was pressed, whichever window has the focus.
+    case WM_HOTKEY:
+      if (hotkeys_channel_) {
+        hotkeys_channel_->InvokeMethod(
+            "pressed", std::make_unique<flutter::EncodableValue>(static_cast<int32_t>(wparam)));
+      }
+      return 0;
   }
 
   // Give Flutter, including plugins, an opportunity to handle window messages.

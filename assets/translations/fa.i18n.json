@@ -621,6 +621,18 @@
     "settings": {
       "title": "تنظیمات",
       "resetTunnel": "بازنشانی پروفایل VPN",
+      "hotkeys": {
+        "title": "میان‌برهای صفحه‌کلید",
+        "toggleConnection": "اتصال یا قطع",
+        "cycleServiceMode": "رفتن به حالت سرویس بعدی",
+        "off": "خاموش",
+        "failed": "ثبت نشد: برنامهٔ دیگری آن را گرفته یا اینجا پشتیبانی نمی‌شود",
+        "failedLinux": "ثبت نشد: برنامهٔ دیگری آن را گرفته یا اینجا پشتیبانی نمی‌شود (Wayland). به جای آن می‌توانید «HiddifyCli app toggle» را در تنظیمات صفحه‌کلید میزکار خود به یک میان‌بر بدهید.",
+        "recordMsg": "Ctrl، Alt، Shift یا ${meta} را نگه دارید و یک حرف، یک رقم، F1 تا F12 یا Space را بزنید. Esc لغو می‌کند.",
+        "needModifier": "Ctrl، Alt، Shift یا ${meta} را همراه کلید نگه دارید",
+        "unsupportedKey": "از این کلید نمی‌شود استفاده کرد: یک حرف، یک رقم، F1 تا F12 یا Space را انتخاب کنید",
+        "inUse": "این میان‌بر برای کار دیگر گذاشته شده است"
+      },
       "options": {
         "import": {
           "clipboard": "وارد کردن تنظیمات از کلیپ‌بورد",
@@ -979,6 +991,11 @@
         "directPort": "پورت مستقیم",
         "redirectPort": "پورت تغییر مسیر",
         "lanSharing": "اشتراک در شبکهٔ محلی",
+        "lanAllowedIps": "دستگاه‌های مجاز",
+        "lanAllowedIpsAll": "همهٔ دستگاه‌های شبکه. با نشانی IP یا بازه محدود کنید، مثل 192.168.1.20 یا 192.168.1.0/24",
+        "lanTrustedWifi": "اشتراک فقط در این شبکه‌های Wi-Fi",
+        "lanTrustedWifiAll": "همهٔ شبکه‌ها. نام Wi-Fiها را با ; جدا کنید تا در جاهای دیگر، مثل Wi-Fi عمومی، اشتراک قطع شود",
+        "lanTrustWired": "اشتراک در شبکهٔ سیمی هم",
         "connectionSharing": "اشتراک‌گذاری اتصال",
         "qrCode": "کد QR",
         "closedInVpn": "در حالت VPN بسته است، مگر در اشتراک‌گذاری",
@@ -2070,6 +2087,19 @@
       "msg": "کانال رسمی هیدیفای را برای اخبار، نسخه‌های جدید و ترفندهای متصل ماندن دنبال کنید.",
       "join": "عضویت در کانال"
     }
+  },
+  "desktopControl": {
+    "profiles": "پروفایل",
+    "proxies": "پروکسی",
+    "moreProxies": "همهٔ پروکسی‌ها…",
+    "copyProxyCommand": "کپی دستور پروکسی ترمینال",
+    "shellPosix": "Bash / Zsh",
+    "shellPowershell": "PowerShell",
+    "shellCmd": "Command Prompt",
+    "proxyCommandCopied": "دستور پروکسی کپی شد: آن را در ترمینال بچسبانید",
+    "localPortClosed": "پروکسی محلی در حالت VPN بسته است. برای استفاده از آن در ترمینال، «باز ماندن در حالت VPN» را در بخش پروکسی محلی روشن کنید.",
+    "killSwitchKeepsVpn": "کیل سوییچ حالت VPN را نگه می‌دارد",
+    "noOtherMode": "حالت دیگری برای جابه‌جایی نیست"
   },
   "connection": {
     "tapToConnect": "برای اتصال ضربه بزنید",

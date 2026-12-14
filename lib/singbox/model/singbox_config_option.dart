@@ -114,6 +114,16 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     required bool allowConnectionFromLan,
     required String lanSharingPassword,
     required int lanSharingPort,
+    /// Only these addresses (an IP or a CIDR range) of the local network may use the shared ports
+    /// (`lan-sharing-allowed-ips`); every one when empty.
+    @Default(<String>[]) List<String> lanSharingAllowedIps,
+
+    /// The Wi-Fi networks (SSIDs) the VPN is shared on (`lan-sharing-trusted-wifi`); on any other network
+    /// the shared ports refuse every connection. Every network when empty.
+    @Default(<String>[]) List<String> lanSharingTrustedWifi,
+
+    /// With [lanSharingTrustedWifi] set, whether a wired network (no Wi-Fi) is trusted too.
+    @Default(true) bool lanSharingTrustWired,
     required bool localProxyAuth,
     required bool localProxyInVpn,
 

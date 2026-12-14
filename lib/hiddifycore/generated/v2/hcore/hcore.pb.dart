@@ -4250,14 +4250,12 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
     $core.String? userAgent,
     $core.int? timeoutMs,
     $core.Iterable<HttpHeader>? headers,
-    $core.String? githubProxy,
   }) {
     final result = create();
     if (url != null) result.url = url;
     if (userAgent != null) result.userAgent = userAgent;
     if (timeoutMs != null) result.timeoutMs = timeoutMs;
     if (headers != null) result.headers.addAll(headers);
-    if (githubProxy != null) result.githubProxy = githubProxy;
     return result;
   }
 
@@ -4275,7 +4273,6 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
     ..aOS(2, _omitFieldNames ? '' : 'userAgent')
     ..aI(3, _omitFieldNames ? '' : 'timeoutMs')
     ..pPM<HttpHeader>(4, _omitFieldNames ? '' : 'headers', subBuilder: HttpHeader.create)
-    ..aOS(5, _omitFieldNames ? '' : 'githubProxy')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -4330,18 +4327,6 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
   /// Sent with the request as they are, such as the device id (x-hwid) a panel limits devices by.
   @$pb.TagNumber(4)
   $pb.PbList<HttpHeader> get headers => $_getList(3);
-
-  /// A GitHub proxy (a mirror that takes the whole GitHub URL after its own address,
-  /// https://mirror.example/https://raw.githubusercontent.com/...); empty for none. The last way for
-  /// a URL on GitHub, see FetchUrl.
-  @$pb.TagNumber(5)
-  $core.String get githubProxy => $_getSZ(4);
-  @$pb.TagNumber(5)
-  set githubProxy($core.String value) => $_setString(4, value);
-  @$pb.TagNumber(5)
-  $core.bool hasGithubProxy() => $_has(4);
-  @$pb.TagNumber(5)
-  void clearGithubProxy() => $_clearField(5);
 }
 
 class HttpHeader extends $pb.GeneratedMessage {
@@ -4414,7 +4399,6 @@ class FetchUrlResponse extends $pb.GeneratedMessage {
     $core.List<$core.int>? body,
     FetchUrlError? error,
     $core.String? errorDetail,
-    $core.String? via,
   }) {
     final result = create();
     if (statusCode != null) result.statusCode = statusCode;
@@ -4422,7 +4406,6 @@ class FetchUrlResponse extends $pb.GeneratedMessage {
     if (body != null) result.body = body;
     if (error != null) result.error = error;
     if (errorDetail != null) result.errorDetail = errorDetail;
-    if (via != null) result.via = via;
     return result;
   }
 
@@ -4442,7 +4425,6 @@ class FetchUrlResponse extends $pb.GeneratedMessage {
     ..a<$core.List<$core.int>>(3, _omitFieldNames ? '' : 'body', $pb.PbFieldType.OY)
     ..aE<FetchUrlError>(4, _omitFieldNames ? '' : 'error', enumValues: FetchUrlError.values)
     ..aOS(5, _omitFieldNames ? '' : 'errorDetail')
-    ..aOS(6, _omitFieldNames ? '' : 'via')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -4505,18 +4487,6 @@ class FetchUrlResponse extends $pb.GeneratedMessage {
   $core.bool hasErrorDetail() => $_has(4);
   @$pb.TagNumber(5)
   void clearErrorDetail() => $_clearField(5);
-
-  /// How the body came: "direct", "fragment" (directly, with the TLS ClientHello fragmented),
-  /// "jsdelivr" or "github-proxy"; empty on an error. After more than one way, the error is that of
-  /// the direct download and error_detail tells every way tried.
-  @$pb.TagNumber(6)
-  $core.String get via => $_getSZ(5);
-  @$pb.TagNumber(6)
-  set via($core.String value) => $_setString(5, value);
-  @$pb.TagNumber(6)
-  $core.bool hasVia() => $_has(5);
-  @$pb.TagNumber(6)
-  void clearVia() => $_clearField(6);
 }
 
 class ServiceCheckRequest extends $pb.GeneratedMessage {
@@ -6245,225 +6215,154 @@ class RouteTestResponse extends $pb.GeneratedMessage {
   void clearError() => $_clearField(13);
 }
 
-class DownloadFileRequest extends $pb.GeneratedMessage {
-  factory DownloadFileRequest({
-    $core.String? url,
-    $core.String? path,
-    $core.String? userAgent,
-    $core.String? githubProxy,
+/// A command for the running app, from the command line (HiddifyCli app <command> [args]).
+class AppControlRequest extends $pb.GeneratedMessage {
+  factory AppControlRequest({
+    $core.String? id,
+    $core.String? command,
+    $core.Iterable<$core.String>? args,
   }) {
     final result = create();
-    if (url != null) result.url = url;
-    if (path != null) result.path = path;
-    if (userAgent != null) result.userAgent = userAgent;
-    if (githubProxy != null) result.githubProxy = githubProxy;
+    if (id != null) result.id = id;
+    if (command != null) result.command = command;
+    if (args != null) result.args.addAll(args);
     return result;
   }
 
-  DownloadFileRequest._();
+  AppControlRequest._();
 
-  factory DownloadFileRequest.fromBuffer($core.List<$core.int> data,
+  factory AppControlRequest.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory DownloadFileRequest.fromJson($core.String json,
+  factory AppControlRequest.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'DownloadFileRequest',
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'AppControlRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
-    ..aOS(1, _omitFieldNames ? '' : 'url')
-    ..aOS(2, _omitFieldNames ? '' : 'path')
-    ..aOS(3, _omitFieldNames ? '' : 'userAgent')
-    ..aOS(4, _omitFieldNames ? '' : 'githubProxy')
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aOS(2, _omitFieldNames ? '' : 'command')
+    ..pPS(3, _omitFieldNames ? '' : 'args')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  DownloadFileRequest clone() => deepCopy();
+  AppControlRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  DownloadFileRequest copyWith(void Function(DownloadFileRequest) updates) =>
-      super.copyWith((message) => updates(message as DownloadFileRequest)) as DownloadFileRequest;
+  AppControlRequest copyWith(void Function(AppControlRequest) updates) =>
+      super.copyWith((message) => updates(message as AppControlRequest)) as AppControlRequest;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static DownloadFileRequest create() => DownloadFileRequest._();
+  static AppControlRequest create() => AppControlRequest._();
   @$core.override
-  DownloadFileRequest createEmptyInstance() => create();
-  static $pb.PbList<DownloadFileRequest> createRepeated() => $pb.PbList<DownloadFileRequest>();
+  AppControlRequest createEmptyInstance() => create();
+  static $pb.PbList<AppControlRequest> createRepeated() => $pb.PbList<AppControlRequest>();
   @$core.pragma('dart2js:noInline')
-  static DownloadFileRequest getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<DownloadFileRequest>(create);
-  static DownloadFileRequest? _defaultInstance;
+  static AppControlRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<AppControlRequest>(create);
+  static AppControlRequest? _defaultInstance;
 
-  /// http or https
   @$pb.TagNumber(1)
-  $core.String get url => $_getSZ(0);
+  $core.String get id => $_getSZ(0);
   @$pb.TagNumber(1)
-  set url($core.String value) => $_setString(0, value);
+  set id($core.String value) => $_setString(0, value);
   @$pb.TagNumber(1)
-  $core.bool hasUrl() => $_has(0);
+  $core.bool hasId() => $_has(0);
   @$pb.TagNumber(1)
-  void clearUrl() => $_clearField(1);
+  void clearId() => $_clearField(1);
 
-  /// Where the file is written, its folder made if needed; a file there is replaced, and a partial
-  /// one is removed when the download fails.
+  /// status, connect, disconnect, toggle, profiles, profile <name or id>, proxies, proxy <name>,
+  /// mode <proxy|system-proxy|vpn>
   @$pb.TagNumber(2)
-  $core.String get path => $_getSZ(1);
+  $core.String get command => $_getSZ(1);
   @$pb.TagNumber(2)
-  set path($core.String value) => $_setString(1, value);
+  set command($core.String value) => $_setString(1, value);
   @$pb.TagNumber(2)
-  $core.bool hasPath() => $_has(1);
+  $core.bool hasCommand() => $_has(1);
   @$pb.TagNumber(2)
-  void clearPath() => $_clearField(2);
+  void clearCommand() => $_clearField(2);
 
   @$pb.TagNumber(3)
-  $core.String get userAgent => $_getSZ(2);
-  @$pb.TagNumber(3)
-  set userAgent($core.String value) => $_setString(2, value);
-  @$pb.TagNumber(3)
-  $core.bool hasUserAgent() => $_has(2);
-  @$pb.TagNumber(3)
-  void clearUserAgent() => $_clearField(3);
-
-  /// as in FetchUrlRequest
-  @$pb.TagNumber(4)
-  $core.String get githubProxy => $_getSZ(3);
-  @$pb.TagNumber(4)
-  set githubProxy($core.String value) => $_setString(3, value);
-  @$pb.TagNumber(4)
-  $core.bool hasGithubProxy() => $_has(3);
-  @$pb.TagNumber(4)
-  void clearGithubProxy() => $_clearField(4);
+  $pb.PbList<$core.String> get args => $_getList(2);
 }
 
-/// The progress of a download; the last one has done set.
-class DownloadFileProgress extends $pb.GeneratedMessage {
-  factory DownloadFileProgress({
-    $fixnum.Int64? received,
-    $fixnum.Int64? total,
-    $core.bool? done,
-    FetchUrlError? error,
-    $core.String? errorDetail,
-    $core.int? statusCode,
-    $core.String? via,
+/// The app's answer to an AppControlRequest.
+class AppControlResponse extends $pb.GeneratedMessage {
+  factory AppControlResponse({
+    $core.String? id,
+    $core.bool? ok,
+    $core.String? message,
   }) {
     final result = create();
-    if (received != null) result.received = received;
-    if (total != null) result.total = total;
-    if (done != null) result.done = done;
-    if (error != null) result.error = error;
-    if (errorDetail != null) result.errorDetail = errorDetail;
-    if (statusCode != null) result.statusCode = statusCode;
-    if (via != null) result.via = via;
+    if (id != null) result.id = id;
+    if (ok != null) result.ok = ok;
+    if (message != null) result.message = message;
     return result;
   }
 
-  DownloadFileProgress._();
+  AppControlResponse._();
 
-  factory DownloadFileProgress.fromBuffer($core.List<$core.int> data,
+  factory AppControlResponse.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory DownloadFileProgress.fromJson($core.String json,
+  factory AppControlResponse.fromJson($core.String json,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'DownloadFileProgress',
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'AppControlResponse',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
-    ..aInt64(1, _omitFieldNames ? '' : 'received')
-    ..aInt64(2, _omitFieldNames ? '' : 'total')
-    ..aOB(3, _omitFieldNames ? '' : 'done')
-    ..aE<FetchUrlError>(4, _omitFieldNames ? '' : 'error', enumValues: FetchUrlError.values)
-    ..aOS(5, _omitFieldNames ? '' : 'errorDetail')
-    ..aI(6, _omitFieldNames ? '' : 'statusCode')
-    ..aOS(7, _omitFieldNames ? '' : 'via')
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aOB(2, _omitFieldNames ? '' : 'ok')
+    ..aOS(3, _omitFieldNames ? '' : 'message')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  DownloadFileProgress clone() => deepCopy();
+  AppControlResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  DownloadFileProgress copyWith(void Function(DownloadFileProgress) updates) =>
-      super.copyWith((message) => updates(message as DownloadFileProgress)) as DownloadFileProgress;
+  AppControlResponse copyWith(void Function(AppControlResponse) updates) =>
+      super.copyWith((message) => updates(message as AppControlResponse)) as AppControlResponse;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
 
   @$core.pragma('dart2js:noInline')
-  static DownloadFileProgress create() => DownloadFileProgress._();
+  static AppControlResponse create() => AppControlResponse._();
   @$core.override
-  DownloadFileProgress createEmptyInstance() => create();
-  static $pb.PbList<DownloadFileProgress> createRepeated() => $pb.PbList<DownloadFileProgress>();
+  AppControlResponse createEmptyInstance() => create();
+  static $pb.PbList<AppControlResponse> createRepeated() => $pb.PbList<AppControlResponse>();
   @$core.pragma('dart2js:noInline')
-  static DownloadFileProgress getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<DownloadFileProgress>(create);
-  static DownloadFileProgress? _defaultInstance;
+  static AppControlResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<AppControlResponse>(create);
+  static AppControlResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $fixnum.Int64 get received => $_getI64(0);
+  $core.String get id => $_getSZ(0);
   @$pb.TagNumber(1)
-  set received($fixnum.Int64 value) => $_setInt64(0, value);
+  set id($core.String value) => $_setString(0, value);
   @$pb.TagNumber(1)
-  $core.bool hasReceived() => $_has(0);
+  $core.bool hasId() => $_has(0);
   @$pb.TagNumber(1)
-  void clearReceived() => $_clearField(1);
+  void clearId() => $_clearField(1);
 
-  /// the size the server announced; -1 when it gave none
   @$pb.TagNumber(2)
-  $fixnum.Int64 get total => $_getI64(1);
+  $core.bool get ok => $_getBF(1);
   @$pb.TagNumber(2)
-  set total($fixnum.Int64 value) => $_setInt64(1, value);
+  set ok($core.bool value) => $_setBool(1, value);
   @$pb.TagNumber(2)
-  $core.bool hasTotal() => $_has(1);
+  $core.bool hasOk() => $_has(1);
   @$pb.TagNumber(2)
-  void clearTotal() => $_clearField(2);
+  void clearOk() => $_clearField(2);
 
   @$pb.TagNumber(3)
-  $core.bool get done => $_getBF(2);
+  $core.String get message => $_getSZ(2);
   @$pb.TagNumber(3)
-  set done($core.bool value) => $_setBool(2, value);
+  set message($core.String value) => $_setString(2, value);
   @$pb.TagNumber(3)
-  $core.bool hasDone() => $_has(2);
+  $core.bool hasMessage() => $_has(2);
   @$pb.TagNumber(3)
-  void clearDone() => $_clearField(3);
-
-  /// with done: why no way gave the file (see FetchUrlResponse.error and error_detail)
-  @$pb.TagNumber(4)
-  FetchUrlError get error => $_getN(3);
-  @$pb.TagNumber(4)
-  set error(FetchUrlError value) => $_setField(4, value);
-  @$pb.TagNumber(4)
-  $core.bool hasError() => $_has(3);
-  @$pb.TagNumber(4)
-  void clearError() => $_clearField(4);
-
-  @$pb.TagNumber(5)
-  $core.String get errorDetail => $_getSZ(4);
-  @$pb.TagNumber(5)
-  set errorDetail($core.String value) => $_setString(4, value);
-  @$pb.TagNumber(5)
-  $core.bool hasErrorDetail() => $_has(4);
-  @$pb.TagNumber(5)
-  void clearErrorDetail() => $_clearField(5);
-
-  /// with done: the HTTP status of the answer used; the file is written only for a 2xx
-  @$pb.TagNumber(6)
-  $core.int get statusCode => $_getIZ(5);
-  @$pb.TagNumber(6)
-  set statusCode($core.int value) => $_setSignedInt32(5, value);
-  @$pb.TagNumber(6)
-  $core.bool hasStatusCode() => $_has(5);
-  @$pb.TagNumber(6)
-  void clearStatusCode() => $_clearField(6);
-
-  /// with done: how the file came, as FetchUrlResponse.via
-  @$pb.TagNumber(7)
-  $core.String get via => $_getSZ(6);
-  @$pb.TagNumber(7)
-  set via($core.String value) => $_setString(6, value);
-  @$pb.TagNumber(7)
-  $core.bool hasVia() => $_has(6);
-  @$pb.TagNumber(7)
-  void clearVia() => $_clearField(7);
+  void clearMessage() => $_clearField(3);
 }
 
 const $core.bool _omitFieldNames = $core.bool.fromEnvironment('protobuf.omit_field_names');

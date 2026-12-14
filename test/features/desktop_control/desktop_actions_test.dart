@@ -1,0 +1,69 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/features/desktop_control/app_control_notifier.dart';
+import 'package:hiddify/features/desktop_control/desktop_actions.dart';
+import 'package:hiddify/features/connection/model/connection_status.dart';
+import 'package:hiddify/singbox/model/singbox_config_enum.dart';
+
+void main() {
+  group('terminalProxyCommand', () {
+    test('posix sets the lower and upper case variables', () {
+      final command = terminalProxyCommand(TerminalShell.posix, 12334);
+      expect(command, startsWith('export '));
+      expect(command, contains('http_proxy=http://127.0.0.1:12334'));
+      expect(command, contains('HTTPS_PROXY=http://127.0.0.1:12334'));
+      expect(command, contains('all_proxy=socks5://127.0.0.1:12334'));
+      expect(command, contains('no_proxy=localhost,127.0.0.1,::1'));
+    });
+
+    test('PowerShell and cmd', () {
+      expect(
+        terminalProxyCommand(TerminalShell.powershell, 2080),
+        contains(r'$env:HTTPS_PROXY="http://127.0.0.1:2080"'),
+      );
+      expect(terminalProxyCommand(TerminalShell.cmd, 2080), contains('set "HTTP_PROXY=http://127.0.0.1:2080"'));
+    });
+
+    test('the secret is in the address, escaped', () {
+      final command = terminalProxyCommand(TerminalShell.posix, 1, user: 'hiddify', password: 'a@b:c');
+      expect(command, contains('http://hiddify:a%40b%3Ac@127.0.0.1:1'));
+    });
+  });
+
+  group('nextServiceMode', () {
+    const choices = [ServiceMode.proxy, ServiceMode.systemProxy, ServiceMode.tun];
+
+    test('goes round the choices', () {
+      expect(nextServiceMode(ServiceMode.proxy, choices, (_) => true), ServiceMode.systemProxy);
+      expect(nextServiceMode(ServiceMode.tun, choices, (_) => true), ServiceMode.proxy);
+    });
+
+    test('skips what is not allowed; none when no other', () {
+      bool vpnOnly(ServiceMode mode) => mode == ServiceMode.tun;
+      expect(nextServiceMode(ServiceMode.tun, choices, vpnOnly), isNull);
+      // a mode no longer offered moves to the first allowed one
+      expect(nextServiceMode(ServiceMode.router, choices, vpnOnly), ServiceMode.tun);
+    });
+  });
+
+  group('matchByName', () {
+    final items = ['Germany 1', 'Germany 2', 'France', 'france-backup'];
+    ({String? item, String? error}) find(String query) => matchByName(items, query, id: (e) => e, name: (e) => e);
+
+    test('by id, exact name in any case, or the only one containing it', () {
+      expect(find('France').item, 'France');
+      expect(find('FRANCE').item, 'France');
+      expect(find('backup').item, 'france-backup');
+    });
+
+    test('says why none was picked', () {
+      expect(find('Germany').error, contains('Several'));
+      expect(find('Spain').error, contains('Nothing matches'));
+      expect(find('').error, isNotNull);
+    });
+  });
+
+  test('connectionStatusText', () {
+    expect(connectionStatusText(const ConnectionStatus.disconnected()), 'Disconnected');
+    expect(connectionStatusText(const ConnectionStatus.connected()), 'Connected');
+  });
+}

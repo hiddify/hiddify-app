@@ -68,10 +68,10 @@ These are the usual ports; one another program holds is replaced by a free one (
   (`_applyServiceSystemProxy`) and must restore it on stop, service loss and engine crash.
 - The kill switch is a firewall rule held by the service; `killSwitchFirewallReconcilerProvider`
   releases a leftover one.
-- Windows: `windows/runner/` (single instance, the `desktop_status` and `session` channels),
+- Windows: `windows/runner/` (single instance, the `desktop_status`, `session` and `hotkeys` channels),
   `windows/launcher/` (the portable launcher), `windows/packaging/` (Inno, MSIX); see also
   [windows-code-signing.md](windows-code-signing.md) and [microsoft-store.md](microsoft-store.md).
-- Linux: `linux/` (GTK runner, packaging). An AppImage cannot install a service, so
+- Linux: `linux/` (GTK runner, the `hotkeys` channel on X11, packaging). An AppImage cannot install a service, so
   `AppImageService` runs a root `core-service` with pkexec while the app runs.
   `linux/packaging/appimage/repackage.sh` writes the `X-AppImage-*` keys into the image's
   `hiddify.desktop` and the update information

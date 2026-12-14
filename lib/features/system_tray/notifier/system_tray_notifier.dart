@@ -3,6 +3,13 @@ import 'dart:io';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
+import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
+import 'package:hiddify/features/desktop_control/desktop_actions.dart';
+import 'package:hiddify/features/home_widget/home_widget_actions.dart';
+import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
+import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
@@ -12,6 +19,7 @@ import 'package:hiddify/features/window/notifier/window_notifier.dart';
 import 'package:hiddify/gen/assets.gen.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/utils.dart';
+import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -41,6 +49,10 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     );
     ref.listen(translationsProvider, (_, _) => _refreshLogged());
     ref.listen(ConfigOptions.serviceMode, (_, _) => _refreshLogged());
+    // the profiles and the proxies of the submenus; a change the menu does not show (a ping) sets
+    // no new menu, as [_shownMenu] tells
+    ref.listen(profilesNotifierProvider, (_, _) => _refreshLogged());
+    ref.listen(proxiesOverviewNotifierProvider, (_, _) => _refreshLogged());
     await _refresh();
   }
 
@@ -137,7 +149,9 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
         }
       }
     }
-    final menu = _trayMenu(connection, serviceMode, t);
+    final profiles = ref.read(profilesNotifierProvider).value ?? const <ProfileEntity>[];
+    final proxies = connection.isRunning ? ref.read(proxiesOverviewNotifierProvider).value : null;
+    final menu = _trayMenu(connection, serviceMode, t, profiles: profiles, proxies: proxies);
     // what the menu says, which is all that tells two menus apart
     final menuText = _menuText(menu);
     if (menuText != _shownMenu) {
@@ -159,7 +173,13 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
       })
       .join(';');
 
-  Menu _trayMenu(ConnectionStatus connection, ServiceMode serviceMode, Translations t) => Menu(
+  Menu _trayMenu(
+    ConnectionStatus connection,
+    ServiceMode serviceMode,
+    Translations t, {
+    required List<ProfileEntity> profiles,
+    required OutboundGroup? proxies,
+  }) => Menu(
     items: [
       if (PlatformUtils.isLinux) ...[MenuItem(key: 'dashboard', label: t.common.dashboard), MenuItem.separator()],
       MenuItem(
@@ -173,21 +193,90 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
         },
         disabled: connection.isSwitching,
       ),
+      if (profiles.length > 1)
+        MenuItem.submenu(
+          label: t.desktopControl.profiles,
+          submenu: Menu(items: [...trayProfileItems(profiles)]),
+        ),
+      if (proxies != null && trayProxyItems(proxies).isNotEmpty)
+        MenuItem.submenu(
+          label: t.desktopControl.proxies,
+          submenu: Menu(
+            items: [
+              ...trayProxyItems(proxies),
+              if (_visibleProxies(proxies).length > trayProxyLimit) ...[
+                MenuItem.separator(),
+                MenuItem(key: _moreProxiesKey, label: t.desktopControl.moreProxies),
+              ],
+            ],
+          ),
+        ),
       MenuItem.submenu(
         label: t.pages.settings.inbound.serviceMode,
         icon: Assets.images.trayIconIco,
         submenu: Menu(
           items: [
             ...ServiceMode.choices.map(
-              (e) => MenuItem.checkbox(checked: e == serviceMode, key: e.name, label: e.present(t)),
+              (e) => MenuItem.checkbox(checked: e == serviceMode, key: '$_modePrefix${e.name}', label: e.present(t)),
             ),
           ],
         ),
       ),
+      if (terminalShells() case final shells when shells.length == 1)
+        MenuItem(key: '$_copyPrefix${shells.single.name}', label: t.desktopControl.copyProxyCommand)
+      else
+        MenuItem.submenu(
+          label: t.desktopControl.copyProxyCommand,
+          submenu: Menu(
+            items: [
+              for (final shell in terminalShells())
+                MenuItem(key: '$_copyPrefix${shell.name}', label: _shellLabel(shell, t)),
+            ],
+          ),
+        ),
       MenuItem.separator(),
       MenuItem(key: 'quit', label: t.common.quit),
     ],
   );
+
+  // Menu keys: a prefix tells what an item does, so a profile or proxy named like a fixed key
+  // (or a mode) can not be taken for it.
+  static const _profilePrefix = 'profile:';
+  static const _proxyPrefix = 'proxy:';
+  static const _modePrefix = 'mode:';
+  static const _copyPrefix = 'copy:';
+  static const _moreProxiesKey = 'more-proxies';
+
+  /// At most this many proxies are in the tray's submenu; the others are on the proxies page.
+  @visibleForTesting
+  static const trayProxyLimit = 40;
+
+  /// The profiles submenu: each profile, the active one checked.
+  @visibleForTesting
+  static List<MenuItem> trayProfileItems(List<ProfileEntity> profiles) => [
+    for (final profile in profiles)
+      MenuItem.checkbox(key: '$_profilePrefix${profile.id}', label: profile.name, checked: profile.active),
+  ];
+
+  static List<OutboundInfo> _visibleProxies(OutboundGroup group) => group.items.where((e) => e.isVisible).toList();
+
+  /// The proxies submenu: the main group's proxies the proxies page shows, in its order, the
+  /// selected one checked, at most [trayProxyLimit].
+  @visibleForTesting
+  static List<MenuItem> trayProxyItems(OutboundGroup group) => [
+    for (final proxy in _visibleProxies(group).take(trayProxyLimit))
+      MenuItem.checkbox(
+        key: '$_proxyPrefix${proxy.tag}',
+        label: proxy.tagDisplay.isEmpty ? proxy.tag : proxy.tagDisplay,
+        checked: proxy.tag == group.selected,
+      ),
+  ];
+
+  static String _shellLabel(TerminalShell shell, Translations t) => switch (shell) {
+    TerminalShell.posix => t.desktopControl.shellPosix,
+    TerminalShell.powershell => t.desktopControl.shellPowershell,
+    TerminalShell.cmd => t.desktopControl.shellCmd,
+  };
 
   /// Status-bar / system-tray icon for all desktops (macOS, Windows, Linux).
   ///
@@ -243,27 +332,55 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     // if (menuItem.key == 'dashboard') {
     //   await ref.read(windowNotifierProvider.notifier).open();
     // }
-    if (menuItem.key == 'dashboard') {
+    final key = menuItem.key ?? '';
+    if (key == 'dashboard') {
       await ref.read(windowNotifierProvider.notifier).show();
-    } else if (menuItem.key == 'connection') {
+    } else if (key == 'connection') {
       // with the kill switch on, only holding the home button stops the connection
-      final status = ref.read(connectionNotifierProvider).value;
-      if (ref.read(ConfigOptions.killSwitchHoldToStop) && status != null && status is! Disconnected) {
-        await ref.read(windowNotifierProvider.notifier).show();
-        final t = await ref.read(translationsProvider.future);
-        ref.read(inAppNotificationControllerProvider).showInfoToast(t.pages.killSwitch.stopHint);
-        return;
-      }
-      await ref.read(connectionNotifierProvider.notifier).toggleConnection();
-    } else if (menuItem.key == 'quit') {
+      await toggleConnectionFromDesktop(ref);
+    } else if (key == 'quit') {
       await ref.read(windowNotifierProvider.notifier).exit();
-    } else {
-      final newMode = ServiceMode.values.byName(menuItem.key!);
+    } else if (key == _moreProxiesKey) {
+      await ref.read(windowNotifierProvider.notifier).show();
+      ref.read(goRouterNotiferProvider).go('/home/proxies');
+    } else if (key.startsWith(_profilePrefix)) {
+      // a running connection follows the active profile (ConnectionNotifier)
+      await selectProfile(ref.read, key.substring(_profilePrefix.length));
+    } else if (key.startsWith(_proxyPrefix)) {
+      final group = ref.read(proxiesOverviewNotifierProvider).value;
+      if (group == null) return;
+      final refusal = await selectProxyFromDesktop(ref, group.tag, key.substring(_proxyPrefix.length));
+      if (refusal != null) {
+        final t = await ref.read(translationsProvider.future);
+        ref.read(inAppNotificationControllerProvider).showErrorToast(t.pages.proxies.switchFailed);
+      }
+    } else if (key.startsWith(_modePrefix)) {
+      final mode = ServiceMode.values.asNameMap()[key.substring(_modePrefix.length)];
       // the kill switch keeps VPN mode
-      if (ref.read(ConfigOptions.killSwitch) && newMode != ServiceMode.tun && newMode != ServiceMode.router) return;
-      loggy.debug("switching service mode: [$newMode]");
-      await ref.read(ConfigOptions.serviceMode.notifier).update(newMode);
+      if (mode != null) await setServiceModeFromDesktop(ref, mode);
+    } else if (key.startsWith(_copyPrefix)) {
+      final shell = TerminalShell.values.asNameMap()[key.substring(_copyPrefix.length)];
+      if (shell != null) await _copyProxyCommand(shell);
     }
+  }
+
+  /// Copies the command that points a terminal's programs at the local proxy port, or says how to
+  /// open the port when it is closed (VPN mode).
+  Future<void> _copyProxyCommand(TerminalShell shell) async {
+    final t = await ref.read(translationsProvider.future);
+    final notifications = ref.read(inAppNotificationControllerProvider);
+    final endpoint = localProxyEndpoint(ref);
+    if (endpoint == null) {
+      await ref.read(windowNotifierProvider.notifier).show();
+      notifications.showInfoToast(t.desktopControl.localPortClosed);
+      return;
+    }
+    await Clipboard.setData(
+      ClipboardData(
+        text: terminalProxyCommand(shell, endpoint.port, user: endpoint.user, password: endpoint.password),
+      ),
+    );
+    notifications.showSuccessToast(t.desktopControl.proxyCommandCopied);
   }
 
   @override

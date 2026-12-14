@@ -742,6 +742,18 @@
     "settings": {
       "title": "Settings",
       "resetTunnel": "Reset VPN profile",
+      "hotkeys": {
+        "title": "Keyboard shortcuts",
+        "toggleConnection": "Connect or disconnect",
+        "cycleServiceMode": "Switch to the next service mode",
+        "off": "Off",
+        "failed": "Could not register: taken by another app or not supported here",
+        "failedLinux": "Could not register: taken by another app or not supported here (Wayland). You can bind “HiddifyCli app toggle” to a shortcut in your desktop's keyboard settings instead.",
+        "recordMsg": "Hold Ctrl, Alt, Shift or ${meta} and press a letter, a digit, F1 to F12 or Space. Esc cancels.",
+        "needModifier": "Hold Ctrl, Alt, Shift or ${meta} with the key",
+        "unsupportedKey": "This key can not be used: pick a letter, a digit, F1 to F12 or Space",
+        "inUse": "This shortcut is already set for the other action"
+      },
       "options": {
         "import": {
           "clipboard": "Import options from clipboard",
@@ -1100,6 +1112,11 @@
         "directPort": "Direct port",
         "redirectPort": "Redirect port",
         "lanSharing": "Share on local network",
+        "lanAllowedIps": "Allowed devices",
+        "lanAllowedIpsAll": "Every device on the network. Limit with IP addresses or ranges, such as 192.168.1.20, 192.168.1.0/24",
+        "lanTrustedWifi": "Share only on these Wi-Fi networks",
+        "lanTrustedWifiAll": "Every network. Give Wi-Fi names, separated by ;, to stop sharing elsewhere, such as on public Wi-Fi",
+        "lanTrustWired": "Also share on a wired network",
         "connectionSharing": "Connection sharing",
         "qrCode": "QR code",
         "closedInVpn": "closed in VPN mode, unless shared",
@@ -2194,6 +2211,19 @@
       "msg": "Follow the official Hiddify channel for news, new releases and tips to stay connected.",
       "join": "Join channel"
     }
+  },
+  "desktopControl": {
+    "profiles": "Profile",
+    "proxies": "Proxy",
+    "moreProxies": "All proxies…",
+    "copyProxyCommand": "Copy terminal proxy command",
+    "shellPosix": "Bash / Zsh",
+    "shellPowershell": "PowerShell",
+    "shellCmd": "Command Prompt",
+    "proxyCommandCopied": "Proxy command copied: paste it in a terminal",
+    "localPortClosed": "The local proxy is closed in VPN mode. To use it from a terminal, turn on \"Keep open in VPN mode\" under Local proxy.",
+    "killSwitchKeepsVpn": "The kill switch keeps VPN mode",
+    "noOtherMode": "There is no other mode to switch to"
   },
   "connection": {
     "tapToConnect": "Tap to connect",

@@ -6,6 +6,7 @@ import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/auto_start/notifier/auto_start_notifier.dart';
 import 'package:hiddify/features/common/general_pref_tiles.dart';
+import 'package:hiddify/features/hotkeys/widget/hotkeys_section.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/widget/preference_tile.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface_mobile.dart';
@@ -149,6 +150,8 @@ class GeneralPage extends HookConsumerWidget {
             icon: Icons.policy_rounded,
             presentChoice: (value) => value.present(t),
           ),
+          // last: it has a header of its own, which the tiles after it would seem to be under
+          if (PlatformUtils.isDesktop) const HotkeysSection(),
         ],
       ),
     );

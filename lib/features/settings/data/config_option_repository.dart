@@ -313,6 +313,28 @@ abstract class ConfigOptions {
 
   static final lanSharingPassword = PreferencesNotifier.create<String, String>("lan_sharing_password", "");
 
+  /// Only these addresses (an IP or a CIDR range) of the local network may use the shared ports;
+  /// every one when empty. Kept as JSON: an entry never holds the separator of a plain list.
+  static final lanSharingAllowedIps = PreferencesNotifier.create<List<String>, String>(
+    "lan-sharing-allowed-ips",
+    const <String>[],
+    mapFrom: decodeStringList,
+    mapTo: jsonEncode,
+    validator: (value) => value.every(isIpOrCidr),
+  );
+
+  /// The Wi-Fi networks (SSIDs) the VPN is shared on; on another network the shared ports refuse
+  /// every connection, so sharing left on at home does not stay open on a public network.
+  static final lanSharingTrustedWifi = PreferencesNotifier.create<List<String>, String>(
+    "lan-sharing-trusted-wifi",
+    const <String>[],
+    mapFrom: decodeStringList,
+    mapTo: jsonEncode,
+  );
+
+  /// With trusted Wi-Fi networks set, whether a wired network is trusted too.
+  static final lanSharingTrustWired = PreferencesNotifier.create<bool, bool>("lan-sharing-trust-wired", true);
+
   /// The port the local network uses while the VPN is shared, apart from this device's own (the
   /// mixed port), always asking for the secret.
   static final lanSharingPort = PreferencesNotifier.create<int, int>(
@@ -671,6 +693,9 @@ abstract class ConfigOptions {
     "allow-connection-from-lan": allowConnectionFromLan,
     "lan-sharing-password": lanSharingPassword,
     "lan-sharing-port": lanSharingPort,
+    "lan-sharing-allowed-ips": lanSharingAllowedIps,
+    "lan-sharing-trusted-wifi": lanSharingTrustedWifi,
+    "lan-sharing-trust-wired": lanSharingTrustWired,
     "local-proxy-auth": localProxyAuth,
     "local-proxy-in-vpn": localProxyInVpn,
     // "enable-dns-routing": enableDnsRouting,
@@ -841,6 +866,9 @@ abstract class ConfigOptions {
       allowConnectionFromLan: ref.watch(allowConnectionFromLan),
       lanSharingPassword: ref.watch(lanSharingPassword),
       lanSharingPort: ref.watch(lanSharingPort),
+      lanSharingAllowedIps: ref.watch(lanSharingAllowedIps),
+      lanSharingTrustedWifi: ref.watch(lanSharingTrustedWifi),
+      lanSharingTrustWired: ref.watch(lanSharingTrustWired),
       localProxyAuth: ref.watch(localProxyAuth),
       localProxyInVpn: ref.watch(localProxyInVpn),
       appProxyPort: appProxy?.port ?? 0,

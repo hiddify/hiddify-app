@@ -73,3 +73,10 @@ only when the new options differ from the previous ones and from what was last s
 - Export is `SingboxConfigOption.toJson()`; import walks the `preferences` map. A key in one and
   not the other does not round-trip.
 - Per-app proxy on Android does not go through the core: `VPNService` reads its preference lists.
+- A list setting kept as JSON (`lan-sharing-allowed-ips`, `lan-sharing-trusted-wifi`, with
+  `mapFrom: decodeStringList, mapTo: jsonEncode`) does not import from an exported options file,
+  whose value is a JSON list, not the stored string: the import skips it. A plain
+  `List<String>` preference is stored joined by `;`, which an SSID may contain.
+- The LAN sharing guard (allowed devices, trusted Wi-Fi networks) is checked by the core for each
+  connection on the shared ports: a change of network needs no reconnect. The Wi-Fi network is
+  known on Windows and Linux only, so the setting shows there only ([desktop control](desktop-control.md)).

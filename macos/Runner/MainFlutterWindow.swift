@@ -5,12 +5,14 @@ import LaunchAtLogin
 
 class MainFlutterWindow: NSWindow {
   private var vpnController: MacOSVPNController?
+  private var globalHotkeys: GlobalHotkeys?
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     let windowFrame = self.frame
     self.contentViewController = flutterViewController
     self.setFrame(windowFrame, display: true)
     vpnController = MacOSVPNController(messenger: flutterViewController.engine.binaryMessenger)
+    globalHotkeys = GlobalHotkeys(messenger: flutterViewController.engine.binaryMessenger)
 
 
  // Add FlutterMethodChannel platform code

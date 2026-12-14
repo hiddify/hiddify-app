@@ -8,6 +8,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "win32_window.h"
 
@@ -40,6 +41,14 @@ class FlutterWindow : public Win32Window {
 
   // Tells Dart ("opened") that another file was opened with the app while it runs.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> opened_files_channel_;
+  // Global hotkeys (channel "com.hiddify.app/hotkeys"): Dart sends them all with "setHotkeys",
+  // replacing the previous ones, and is told "pressed" with the id on WM_HOTKEY.
+  void RegisterHotkeysChannel();
+  // Registers |hotkeys| (a list of {id, key, modifiers}); returns the ids that failed.
+  flutter::EncodableList SetHotkeys(const flutter::EncodableList& hotkeys);
+  void UnregisterHotkeys();
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> hotkeys_channel_;
+  std::vector<int> registered_hotkeys_;
 
   // The project to run.
   flutter::DartProject project_;

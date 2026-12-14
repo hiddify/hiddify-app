@@ -25,6 +25,8 @@ import 'package:hiddify/features/auto_start/notifier/auto_start_notifier.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/chain/notifier/chain_profile_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/desktop_control/app_control_notifier.dart';
+import 'package:hiddify/features/hotkeys/notifier/global_hotkeys_notifier.dart';
 import 'package:hiddify/features/log/data/log_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
@@ -153,6 +155,18 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
           Logger.bootstrap.error("[system tray] error", error, stackTrace);
         }
       }, fireImmediately: true);
+      // control from the command line (HiddifyCli app ...): listens on the core, waits for nothing
+      container.listen(appControlNotifierProvider, (_, next) {
+        if (next case AsyncError(:final error, :final stackTrace)) {
+          Logger.bootstrap.warning("[app control] error", error, stackTrace);
+        }
+      });
+      // the global hotkeys the user set (Settings > General): waits for nothing, failures are logged
+      container.listen(
+        globalHotkeysNotifierProvider,
+        (_, _) {},
+        onError: (error, stackTrace) => Logger.bootstrap.warning("[hotkeys] error", error, stackTrace),
+      );
     }
 
     if (PlatformUtils.isAndroid) {

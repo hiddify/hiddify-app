@@ -129,6 +129,36 @@ class InboundOptionsPage extends HookConsumerWidget with AppLogger {
             validateInput: portApartFrom(mixedPort),
           ),
           const _ProxySecretTile(),
+          // who may use the shared ports, and on which networks (hiddify-core lan_sharing_guard.go)
+          ValuePreferenceWidget(
+            value: ref.watch(ConfigOptions.lanSharingAllowedIps),
+            preferences: ref.watch(ConfigOptions.lanSharingAllowedIps.notifier),
+            title: text.lanAllowedIps,
+            icon: Icons.devices_other_rounded,
+            presentValue: (value) => value.isEmpty ? text.lanAllowedIpsAll : value.join(', '),
+            formatInputValue: (value) => value.join(', '),
+            inputToValue: splitListInput,
+            validateInput: (input) => splitListInput(input).every(isIpOrCidr),
+          ),
+          // the system tells the Wi-Fi network to the core on Windows and Linux
+          if (PlatformUtils.isWindows || PlatformUtils.isLinux) ...[
+            ValuePreferenceWidget(
+              value: ref.watch(ConfigOptions.lanSharingTrustedWifi),
+              preferences: ref.watch(ConfigOptions.lanSharingTrustedWifi.notifier),
+              title: text.lanTrustedWifi,
+              icon: Icons.wifi_lock_rounded,
+              presentValue: (value) => value.isEmpty ? text.lanTrustedWifiAll : value.join('; '),
+              formatInputValue: (value) => value.join('; '),
+              inputToValue: (input) => input.split(';').map((e) => e.trim()).where((e) => e.isNotEmpty).toList(),
+            ),
+            if (ref.watch(ConfigOptions.lanSharingTrustedWifi).isNotEmpty)
+              SwitchListTile.adaptive(
+                title: Text(text.lanTrustWired),
+                secondary: const Icon(Icons.settings_ethernet_rounded),
+                value: ref.watch(ConfigOptions.lanSharingTrustWired),
+                onChanged: ref.read(ConfigOptions.lanSharingTrustWired.notifier).update,
+              ),
+          ],
           if (tproxy || redirect || direct) _GroupHeader(text.otherPorts),
           if (tproxy)
             ValuePreferenceWidget(

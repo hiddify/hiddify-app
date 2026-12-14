@@ -263,26 +263,14 @@ class CoreClient extends $grpc.Client {
   }
 
   /// Downloads a URL directly (not through the core's outbounds), with the TLS handshake of Chrome,
-  /// so a server or a middlebox that drops other TLS clients still answers. Every download of the
-  /// app goes through it. When the direct download gets no answer: for a URL on GitHub (often
-  /// blocked), the same file on jsDelivr (cdn.jsdelivr.net/gh/<user>/<repo>@<ref>/<path>) with the
-  /// TLS ClientHello fragmented, then github_proxy when it is set; for any other https URL, the same
-  /// URL with the ClientHello fragmented. A failed download is a response with its error set, not a
-  /// gRPC error.
+  /// so a server or a middlebox that drops other TLS clients still answers. The app tries it
+  /// before its own download of a subscription. A failed download is a response with its error set,
+  /// not a gRPC error.
   $grpc.ResponseFuture<$0.FetchUrlResponse> fetchUrl(
     $0.FetchUrlRequest request, {
     $grpc.CallOptions? options,
   }) {
     return $createUnaryCall(_$fetchUrl, request, options: options);
-  }
-
-  /// Downloads a URL to a file, the ways FetchUrl tries, with no size limit, for large files such as
-  /// an update of the app. Each way gives up after 30 s without data. Cancelling the call stops it.
-  $grpc.ResponseStream<$0.DownloadFileProgress> downloadFile(
-    $0.DownloadFileRequest request, {
-    $grpc.CallOptions? options,
-  }) {
-    return $createStreamingCall(_$downloadFile, $async.Stream.fromIterable([request]), options: options);
   }
 
   /// Starts a deep search on a proxy whose search for a way through gave up after its time
@@ -387,6 +375,31 @@ class CoreClient extends $grpc.Client {
     return $createUnaryCall(_$testRoute, request, options: options);
   }
 
+  /// Control of the running app from the command line (HiddifyCli app ...). The app listens with
+  /// AppControlListener and answers each request with AppControlReply; the command line calls
+  /// AppControl, which the core hands to the app and answers with the app's reply. The core only
+  /// relays: the app decides, as when its own buttons are used.
+  $grpc.ResponseStream<$0.AppControlRequest> appControlListener(
+    $1.Empty request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createStreamingCall(_$appControlListener, $async.Stream.fromIterable([request]), options: options);
+  }
+
+  $grpc.ResponseFuture<$1.Empty> appControlReply(
+    $0.AppControlResponse request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$appControlReply, request, options: options);
+  }
+
+  $grpc.ResponseFuture<$0.AppControlResponse> appControl(
+    $0.AppControlRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$appControl, request, options: options);
+  }
+
   // method descriptors
 
   static final _$start = $grpc.ClientMethod<$0.StartRequest, $0.CoreInfoResponse>(
@@ -464,10 +477,6 @@ class CoreClient extends $grpc.Client {
       $0.ExportDiagnosticsResponse.fromBuffer);
   static final _$fetchUrl = $grpc.ClientMethod<$0.FetchUrlRequest, $0.FetchUrlResponse>(
       '/hcore.Core/FetchUrl', ($0.FetchUrlRequest value) => value.writeToBuffer(), $0.FetchUrlResponse.fromBuffer);
-  static final _$downloadFile = $grpc.ClientMethod<$0.DownloadFileRequest, $0.DownloadFileProgress>(
-      '/hcore.Core/DownloadFile',
-      ($0.DownloadFileRequest value) => value.writeToBuffer(),
-      $0.DownloadFileProgress.fromBuffer);
   static final _$startDeepSearch = $grpc.ClientMethod<$0.DeepSearchRequest, $1.Response>(
       '/hcore.Core/StartDeepSearch', ($0.DeepSearchRequest value) => value.writeToBuffer(), $1.Response.fromBuffer);
   static final _$checkServices = $grpc.ClientMethod<$0.ServiceCheckRequest, $0.ServiceCheckReport>(
@@ -504,6 +513,12 @@ class CoreClient extends $grpc.Client {
       $1.Response.fromBuffer);
   static final _$testRoute = $grpc.ClientMethod<$0.RouteTestRequest, $0.RouteTestResponse>(
       '/hcore.Core/TestRoute', ($0.RouteTestRequest value) => value.writeToBuffer(), $0.RouteTestResponse.fromBuffer);
+  static final _$appControlListener = $grpc.ClientMethod<$1.Empty, $0.AppControlRequest>(
+      '/hcore.Core/AppControlListener', ($1.Empty value) => value.writeToBuffer(), $0.AppControlRequest.fromBuffer);
+  static final _$appControlReply = $grpc.ClientMethod<$0.AppControlResponse, $1.Empty>(
+      '/hcore.Core/AppControlReply', ($0.AppControlResponse value) => value.writeToBuffer(), $1.Empty.fromBuffer);
+  static final _$appControl = $grpc.ClientMethod<$0.AppControlRequest, $0.AppControlResponse>('/hcore.Core/AppControl',
+      ($0.AppControlRequest value) => value.writeToBuffer(), $0.AppControlResponse.fromBuffer);
 }
 
 @$pb.GrpcServiceName('hcore.Core')
@@ -703,13 +718,6 @@ abstract class CoreServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) => $0.FetchUrlRequest.fromBuffer(value),
         ($0.FetchUrlResponse value) => value.writeToBuffer()));
-    $addMethod($grpc.ServiceMethod<$0.DownloadFileRequest, $0.DownloadFileProgress>(
-        'DownloadFile',
-        downloadFile_Pre,
-        false,
-        true,
-        ($core.List<$core.int> value) => $0.DownloadFileRequest.fromBuffer(value),
-        ($0.DownloadFileProgress value) => value.writeToBuffer()));
     $addMethod($grpc.ServiceMethod<$0.DeepSearchRequest, $1.Response>(
         'StartDeepSearch',
         startDeepSearch_Pre,
@@ -782,6 +790,27 @@ abstract class CoreServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) => $0.RouteTestRequest.fromBuffer(value),
         ($0.RouteTestResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$1.Empty, $0.AppControlRequest>(
+        'AppControlListener',
+        appControlListener_Pre,
+        false,
+        true,
+        ($core.List<$core.int> value) => $1.Empty.fromBuffer(value),
+        ($0.AppControlRequest value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.AppControlResponse, $1.Empty>(
+        'AppControlReply',
+        appControlReply_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.AppControlResponse.fromBuffer(value),
+        ($1.Empty value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.AppControlRequest, $0.AppControlResponse>(
+        'AppControl',
+        appControl_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.AppControlRequest.fromBuffer(value),
+        ($0.AppControlResponse value) => value.writeToBuffer()));
   }
 
   $async.Future<$0.CoreInfoResponse> start_Pre($grpc.ServiceCall $call, $async.Future<$0.StartRequest> $request) async {
@@ -994,13 +1023,6 @@ abstract class CoreServiceBase extends $grpc.Service {
 
   $async.Future<$0.FetchUrlResponse> fetchUrl($grpc.ServiceCall call, $0.FetchUrlRequest request);
 
-  $async.Stream<$0.DownloadFileProgress> downloadFile_Pre(
-      $grpc.ServiceCall $call, $async.Future<$0.DownloadFileRequest> $request) async* {
-    yield* downloadFile($call, await $request);
-  }
-
-  $async.Stream<$0.DownloadFileProgress> downloadFile($grpc.ServiceCall call, $0.DownloadFileRequest request);
-
   $async.Future<$1.Response> startDeepSearch_Pre(
       $grpc.ServiceCall $call, $async.Future<$0.DeepSearchRequest> $request) async {
     return startDeepSearch($call, await $request);
@@ -1076,4 +1098,25 @@ abstract class CoreServiceBase extends $grpc.Service {
   }
 
   $async.Future<$0.RouteTestResponse> testRoute($grpc.ServiceCall call, $0.RouteTestRequest request);
+
+  $async.Stream<$0.AppControlRequest> appControlListener_Pre(
+      $grpc.ServiceCall $call, $async.Future<$1.Empty> $request) async* {
+    yield* appControlListener($call, await $request);
+  }
+
+  $async.Stream<$0.AppControlRequest> appControlListener($grpc.ServiceCall call, $1.Empty request);
+
+  $async.Future<$1.Empty> appControlReply_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.AppControlResponse> $request) async {
+    return appControlReply($call, await $request);
+  }
+
+  $async.Future<$1.Empty> appControlReply($grpc.ServiceCall call, $0.AppControlResponse request);
+
+  $async.Future<$0.AppControlResponse> appControl_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.AppControlRequest> $request) async {
+    return appControl($call, await $request);
+  }
+
+  $async.Future<$0.AppControlResponse> appControl($grpc.ServiceCall call, $0.AppControlRequest request);
 }

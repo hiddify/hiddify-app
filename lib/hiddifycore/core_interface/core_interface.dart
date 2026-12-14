@@ -192,6 +192,12 @@ class CoreInterface {
   /// off lets the traffic out also while the tunnel is down, not only from the next connect.
   Future<void> killSwitchChanged({required bool on, required bool allowLan}) async {}
 
+  /// Where the command line (`HiddifyCli app ...`) reaches [fgClient]: its address and the
+  /// certificate it presents. The command line presents the client identity kept on disk under the
+  /// base folder's `grpc/`, which this makes sure the core trusts. Null where the app can not be
+  /// controlled so (a phone, an insecure core).
+  Future<({String address, String serverCertificatePem})?> appControlEndpoint(Directories directories) async => null;
+
   Future<bool> isActiveFg() async {
     return true;
   }

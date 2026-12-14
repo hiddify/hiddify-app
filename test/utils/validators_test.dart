@@ -95,4 +95,29 @@ void main() {
       }
     });
   });
+
+  // hiddify-app#2856: the LAN sharing allow list, as hiddify-core reads it
+  group('isIpOrCidr', () {
+    test('addresses and ranges', () {
+      for (final value in ['192.168.1.5', '10.0.0.0/8', ' 192.168.1.0/24 ', 'fd00::1', 'fd00::/64', '0.0.0.0/0']) {
+        expect(isIpOrCidr(value), isTrue, reason: value);
+      }
+    });
+    test('not addresses', () {
+      for (final value in ['', '192.168.1.300', '10.0.0.0/33', 'fd00::/129', '10.0.0.0/', '10.0.0.0/8/1', 'host', '10.0.0.0/08']) {
+        expect(isIpOrCidr(value), isFalse, reason: value);
+      }
+    });
+  });
+
+  test('splitListInput', () {
+    expect(splitListInput(' 10.0.0.1, 10.0.0.2;10.0.0.3  10.0.0.4 ,'), ['10.0.0.1', '10.0.0.2', '10.0.0.3', '10.0.0.4']);
+    expect(splitListInput('  '), isEmpty);
+  });
+
+  test('decodeStringList', () {
+    expect(decodeStringList('["a; b","c"]'), ['a; b', 'c']);
+    expect(decodeStringList('not json'), isEmpty);
+    expect(decodeStringList('{"a":1}'), isEmpty);
+  });
 }
