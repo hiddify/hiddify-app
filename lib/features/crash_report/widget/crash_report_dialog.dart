@@ -21,6 +21,7 @@ import 'package:hiddify/features/crash_report/widget/trace_session_view.dart';
 import 'package:hiddify/features/log/overview/logs_modals.dart';
 import 'package:hiddify/features/profile/add/phone_import/phone_import_notifier.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/os_version.dart';
 import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hiddify/utils/uri_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -740,7 +741,7 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
       null => null,
     },
     platform: _githubPlatform,
-    os: Platform.operatingSystemVersion,
+    os: currentOsVersion,
   );
 }
 

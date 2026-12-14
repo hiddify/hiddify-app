@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/model/environment.dart';
+import 'package:hiddify/utils/os_version.dart';
 import 'package:path/path.dart' as p;
 
 /// The longest start parameter Telegram passes to a bot.
@@ -124,7 +125,7 @@ Future<Uri> telegramReportLinkFor({
 
 /// The `os` code and its version: the release a person knows, not the build string.
 Future<(String, String)> reportSystem({required bool tv}) async {
-  final full = Platform.operatingSystemVersion;
+  final full = currentOsVersion;
   String number() => RegExp(r'\d+(\.\d+){0,2}').firstMatch(full)?.group(0) ?? '';
   if (Platform.isAndroid) {
     var release = '';
@@ -137,7 +138,7 @@ Future<(String, String)> reportSystem({required bool tv}) async {
   }
   if (Platform.isIOS) return ('ios', number());
   if (Platform.isMacOS) return ('mac', number());
-  if (Platform.isWindows) return ('win', windowsVersion(full));
+  if (Platform.isWindows) return ('win', windowsMajorVersion(full));
   if (Platform.isLinux) {
     // inside a Flatpak, /etc is the runtime's: the host's own file is under /run/host
     for (final path in const ['/run/host/os-release', '/etc/os-release', '/usr/lib/os-release']) {
@@ -152,15 +153,6 @@ Future<(String, String)> reportSystem({required bool tv}) async {
     return ('linux', number());
   }
   return (Platform.operatingSystem, number());
-}
-
-/// `11` or `10`, from Windows's `"Windows 10 Pro" 10.0 (Build 22631)`: Windows 11 still says 10.0,
-/// only its build tells.
-@visibleForTesting
-String windowsVersion(String operatingSystemVersion) {
-  final build = int.tryParse(RegExp(r'Build (\d+)').firstMatch(operatingSystemVersion)?.group(1) ?? '');
-  if (build == null) return '';
-  return build >= 22000 ? '11' : '10';
 }
 
 /// The bot's code for the distro an os-release file names, with its version; `linux` for one the

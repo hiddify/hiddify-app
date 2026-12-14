@@ -56,3 +56,7 @@ A trace session sets the level to trace for 10 minutes. The core is also given `
 
 - Never log keys, passwords, full configs or profile links at INFO or above: logs are shared.
 - A failure the user sees is logged at warning or error with its cause, so a report explains it.
+- The system a report names (the log header, `metadata.json`, the GitHub issue form, the Telegram
+  link) comes from `currentOsVersion` in `lib/utils/os_version.dart`, never from
+  `Platform.operatingSystemVersion` directly: Windows 11 still calls itself "Windows 10" there, and
+  only its build (22000 and up) tells.

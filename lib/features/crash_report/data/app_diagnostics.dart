@@ -11,6 +11,7 @@ import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
+import 'package:hiddify/utils/os_version.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// Preferences whose value is a secret or names the user's own apps: the report says only whether
@@ -67,7 +68,7 @@ Future<Map<String, Object?>> _app(Ref ref) async {
 
 Map<String, Object?> _system(Ref ref) => {
   'os': Platform.operatingSystem,
-  'osVersion': Platform.operatingSystemVersion,
+  'osVersion': currentOsVersion,
   'dart': Platform.version,
   'processors': Platform.numberOfProcessors,
   'systemLocale': Platform.localeName,

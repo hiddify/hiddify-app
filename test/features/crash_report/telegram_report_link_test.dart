@@ -93,12 +93,6 @@ void main() {
     expect(_fields(link), {'os': 'linux', 'ov': '6.8x1', 'v': '50901', 't': 'b'});
   });
 
-  test("Windows 11 is told from 10 by its build, as both say 10.0", () {
-    expect(windowsVersion('"Windows 10 Pro" 10.0 (Build 22631)'), '11');
-    expect(windowsVersion('"Windows 10 Pro" 10.0 (Build 19045)'), '10');
-    expect(windowsVersion('something else'), '');
-  });
-
   test('names the distro by its code and keeps its version', () {
     expect(linuxDistro('NAME="Ubuntu"\nID=ubuntu\nID_LIKE=debian\nVERSION_ID="24.04"\n'), ('ubu', '24.04'));
     expect(linuxDistro('ID=fedora\nVERSION_ID=41\n'), ('fed', '41'));
