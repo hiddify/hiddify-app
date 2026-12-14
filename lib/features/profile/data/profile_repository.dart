@@ -12,6 +12,7 @@ import 'package:hiddify/features/profile/data/profile_data_mapper.dart';
 import 'package:hiddify/features/profile/data/profile_data_source.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/data/profile_path_resolver.dart';
+import 'package:hiddify/features/profile/model/duplicate_profile_choice.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
@@ -21,6 +22,10 @@ import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hiddify/utils/idna.dart';
 import 'package:uuid/uuid.dart';
+
+/// Asks the user what to do with a link they add that is already the profile [existing]; null when they
+/// cancelled, and nothing is added.
+typedef DuplicateProfileCallback = Future<DuplicateProfileChoice?> Function(ProfileEntity existing);
 
 abstract interface class ProfileRepository {
   TaskEither<ProfileFailure, Unit> init();
@@ -42,18 +47,22 @@ abstract interface class ProfileRepository {
     SortMode sortMode = SortMode.ascending,
   });
 
-  /// Adds the profile at [url], or updates it when one with that URL exists. With [activate] (the user adding a
-  /// profile, not an update), an existing one becomes the active profile, as a new one does. [onRetry] is told when
-  /// a failed download is tried again. [replaces] is the link [url] stands for now, such as the same one
-  /// without the credentials its server asks for: a profile with that link is updated from [url], in
-  /// place of a second profile being added, and takes [url] when that update succeeds; it keeps its own
-  /// link when it fails.
+  /// Adds the profile at [url], or updates it when one with that URL exists, or the one with id [profileId] when
+  /// given: two profiles may share a link, and an update must reach the one it is for. With [activate] (the user
+  /// adding a profile, not an update), an existing one becomes the active profile, as a new one does; when
+  /// [onDuplicate] is given, the user is asked first whether to use it or to add a copy of it, a new profile.
+  /// [onRetry] is told when a failed download is tried again. [replaces] is the link [url] stands for now, such as
+  /// the same one without the credentials its server asks for: a profile with that link is updated from [url], in
+  /// place of a second profile being added, and takes [url] when that update succeeds; it keeps its own link when
+  /// it fails. A profile updated by [profileId] takes [url] the same way.
   TaskEither<ProfileFailure, Unit> upsertRemote(
     String url, {
     String? replaces,
     UserOverride? userOverride,
     CancelToken? cancelToken,
     bool activate = false,
+    String? profileId,
+    DuplicateProfileCallback? onDuplicate,
     DownloadRetryCallback? onRetry,
   });
 
@@ -199,23 +208,51 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
     UserOverride? userOverride,
     CancelToken? cancelToken,
     bool activate = false,
+    String? profileId,
+    DuplicateProfileCallback? onDuplicate,
     DownloadRetryCallback? onRetry,
   }) =>
       TaskEither.tryCatch(() async {
         // every way in (typed, pasted, a deep link) stores and fetches the host in ASCII (#2720)
         final link = normalizeUrlHost(url);
-        var profEntity = await _profileDataSource.getByUrl(link).then((profEntry) => profEntry?.toEntity());
+        ProfileEntity? profEntity;
         var takesLink = false;
-        if (profEntity == null && replaces != null) {
-          // the profile is there under the link this one replaces: it is updated from the new link, not a
-          // second profile added. It is saved with the new link once that download succeeds, not before:
-          // credentials that turn out wrong must not take the place of what its link had
-          final replaced = normalizeUrlHost(replaces);
-          final previous = await _profileDataSource.getByUrl(replaced).then((profEntry) => profEntry?.toEntity());
-          // getByUrl also finds a link that only contains the one asked for: that is another profile's
-          if (previous is RemoteProfileEntity && previous.url.toLowerCase() == replaced.toLowerCase()) {
-            profEntity = previous.copyWith(url: link);
+        if (profileId != null) {
+          // an update of a known profile: by its id, as two profiles may share a link
+          profEntity = await _profileDataSource.getById(profileId).then((profEntry) => profEntry?.toEntity());
+          // a local profile has no link to update from: it would be added again under its own id
+          if (profEntity is! RemoteProfileEntity) throw const ProfileFailure.notFound();
+          // a link with the credentials its server asked for: the profile keeps it once the update succeeds
+          if (normalizeUrlHost(profEntity.url) != link) {
+            profEntity = profEntity.copyWith(url: link);
             takesLink = true;
+          }
+        } else {
+          profEntity = await _profileDataSource.getByUrl(link).then((profEntry) => profEntry?.toEntity());
+          if (profEntity == null && replaces != null) {
+            // the profile is there under the link this one replaces: it is updated from the new link, not a
+            // second profile added. It is saved with the new link once that download succeeds, not before:
+            // credentials that turn out wrong must not take the place of what its link had
+            final previous = await _profileDataSource
+                .getByUrl(normalizeUrlHost(replaces))
+                .then((profEntry) => profEntry?.toEntity());
+            if (previous is RemoteProfileEntity) {
+              profEntity = previous.copyWith(url: link);
+              takesLink = true;
+            }
+          }
+          // the user adds a link that is already a profile: they choose between that profile and a copy
+          if (activate && onDuplicate != null && profEntity != null) {
+            switch (await onDuplicate(profEntity)) {
+              case null:
+                throw const ProfileFailure.cancelByUser();
+              case DuplicateProfileChoice.addCopy:
+                // a new profile, with a new id, added below; its name gets a " (2)" when taken
+                profEntity = null;
+                takesLink = false;
+              case DuplicateProfileChoice.useExisting:
+                break;
+            }
           }
         }
         // adding a profile that is already there selects it, before the update, which may fail on a server that
@@ -224,7 +261,10 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
           await _profileDataSource.edit(profEntity.id, const ProfileEntriesCompanion(active: Value(true)));
         }
         return (profEntity, takesLink);
-      }, ProfileFailure.unexpected).flatMap((found) {
+        // a cancelled duplicate stays a cancelByUser, not an unexpected failure
+      }, (error, stackTrace) => error is ProfileFailure ? error : ProfileFailure.unexpected(error, stackTrace)).flatMap((
+        found,
+      ) {
         final (profEntity, takesLink) = found;
         // if profile is null, generate id
         final id = profEntity?.id ?? const Uuid().v4();

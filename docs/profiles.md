@@ -55,7 +55,12 @@ not send. Any browser on the network can also open the address and send through 
 
 `ProfileRepositoryImpl.upsertRemote`:
 
-1. Finds an existing profile with `ProfileDao.getByUrl`; the id is that profile's, or a new UUID.
+1. Finds the existing profile: by id when an update gives `profileId` (two profiles may share a link),
+   otherwise with `ProfileDao.getByUrl`, the same link in any letter case. When the user adds a link that is
+   already a profile (`onDuplicate`), `DuplicateProfileDialog` asks: **Use existing** (the default; that
+   profile is selected and updated) or **Add a copy** (a new profile with a new id). The answer is asked once
+   per add (`AddProfileNotifier._askDuplicate`) and holds for the download again with the credentials the
+   server asks for (`replaces`), so a copy stays a copy. The id is that profile's, or a new UUID.
 2. `ProfileParser.addRemote` or `updateRemote` downloads into `configs/<id>.tmp.json`:
    the core's `FetchUrl` first (a Chrome TLS fingerprint), then one try with Dio; at most
    `downloadAttempts` (2) rounds. Lines that are themselves subscription links are fetched too.
@@ -71,7 +76,8 @@ not send. Any browser on the network can also open the address and send through 
    `serverless: true` header, and the profile tile shows a small "Serverless" mark (`ServerlessMark`);
    otherwise the header is removed. A subscription's own `serverless` header counts only when the
    stored config can not be read (an encrypted one). The same runs after a local add and an offline edit.
-6. The database row is inserted (a new profile is made active) or updated (`active` and `pinned`
+6. The database row is inserted (a new profile is made active; a name that is taken gets a number,
+   `Name (2)`, `Name (3)`, …) or updated (`active` and `pinned`
    are kept). The temporary file is deleted.
 
 ### From files
@@ -112,7 +118,7 @@ in Explorer) take the same way, after a confirmation that lists their names
 
 ## Updating
 
-- **By hand:** `UpdateProfileNotifier.updateProfile` → `upsertRemote(profile.url)`; when the
+- **By hand:** `UpdateProfileNotifier.updateProfile` → `upsertRemote(profile.url, profileId: profile.id)`; when the
   profile is active, the connection is reloaded.
 - **Automatically:** `ForegroundProfilesUpdateNotifier` looks every 15 minutes, only while the app is
   in the foreground. A remote profile is due when its update interval has passed since its last
@@ -144,7 +150,8 @@ in Explorer) take the same way, after a confirmation that lists their names
   (`Parse`), unless the download itself failed.
 - `validateConfig` changes the running core's options to the validated profile's. A later reconnect
   puts the active profile's options back; two parses must not run at once.
-- `getByUrl` is a `LIKE '%url%'` match: a URL that is part of another profile's URL can match it.
+- `getByUrl` matches the whole link, in any letter case: a link that is part of another profile's link is
+  another profile. An update of a known profile goes by its id, never by its link.
 - The update interval is in hours in `UserOverride`, and in seconds in the database column.
 - A profile override is allowed only for the keys in `ProfileParser.allowedOverrideConfigs`;
   it is merged into the settings by `ConfigOptionRepository.fullOptionsOverrided`

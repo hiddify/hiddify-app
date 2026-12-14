@@ -409,6 +409,12 @@
         "clipboardEmpty": "Copy a link, a config or a QR code image first",
         "fileEmpty": "No profile or QR code in this file"
       },
+      "duplicate": {
+        "title": "Profile already added",
+        "message": "“${name}” is already in your profiles. Use that profile, or add a copy of it as a new profile?",
+        "useExisting": "Use existing",
+        "addCopy": "Add a copy"
+      },
       "update": "Update profile",
       "viewAllProfiles": "View all profiles",
       "activeProfileName": "Active profile name: “${name}”",

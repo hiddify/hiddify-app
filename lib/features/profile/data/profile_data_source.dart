@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart';
-import 'package:fpdart/fpdart.dart';
 import 'package:hiddify/core/db/db.dart';
 import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
 import 'package:hiddify/utils/utils.dart';
@@ -34,8 +33,12 @@ class ProfileDao extends DatabaseAccessor<Db> with _$ProfileDaoMixin, InfraLogge
 
   @override
   Future<ProfileEntry?> getByUrl(String url) async {
+    // the link itself, not one that only contains it, such as the same with more after it, which is another
+    // profile's; ASCII letters in any case, as the LIKE before was. NOCASE folds both sides the same way:
+    // SQLite's lower() folds only ASCII while Dart's toLowerCase folds every letter, and a link with another
+    // capital letter would not find its own profile
     return await (select(profileEntries)
-          ..where((tbl) => tbl.url.like('%$url%'))
+          ..where((tbl) => tbl.url.collate(Collate.noCase).equals(url))
           ..limit(1))
         .getSingleOrNull();
   }
@@ -104,13 +107,23 @@ class ProfileDao extends DatabaseAccessor<Db> with _$ProfileDaoMixin, InfraLogge
       if (entry.active.present && entry.active.value) {
         await update(profileEntries).write(const ProfileEntriesCompanion(active: Value(false)));
       }
-      final name = StringBuffer(entry.name.value);
-      while (await getByName(name.toString()) != null) {
-        name.write('${randomInt(0, 9).run()}');
+      // a name that is taken gets a number: "Name (2)", "Name (3)", ...; a copy of "Name (2)" is "Name (3)",
+      // not "Name (2) (2)"
+      var name = entry.name.value;
+      if (await getByName(name) != null) {
+        final stripped = name.replaceFirst(_numbered, '');
+        final base = stripped.isEmpty ? name : stripped;
+        name = base;
+        for (var n = 2; await getByName(name) != null; n++) {
+          name = '$base ($n)';
+        }
       }
-      await into(profileEntries).insert(entry.copyWith(name: Value(name.toString())));
+      await into(profileEntries).insert(entry.copyWith(name: Value(name)));
     });
   }
+
+  /// The number a taken name gets, " (2)".
+  static final _numbered = RegExp(r' \(\d+\)$');
 
   @override
   Future<void> edit(String id, ProfileEntriesCompanion entry) async {
@@ -123,7 +136,20 @@ class ProfileDao extends DatabaseAccessor<Db> with _$ProfileDaoMixin, InfraLogge
       if (entry.active.present && entry.active.value) {
         await update(profileEntries).write(const ProfileEntriesCompanion(active: Value(false)));
       }
-      await (update(profileEntries)..where((tbl) => tbl.id.equals(id))).write(entry);
+      // a numbered copy ("Name (2)") keeps its number when its update brings back the name another profile
+      // has: the parser names it from the server again, and the two would read the same
+      var write = entry;
+      if (entry.name.present) {
+        final name = entry.name.value;
+        if (name != profile.name && profile.name.replaceFirst(_numbered, '') == name) {
+          final other = await (select(profileEntries)
+                ..where((tbl) => tbl.name.equals(name) & tbl.id.equals(id).not())
+                ..limit(1))
+              .getSingleOrNull();
+          if (other != null) write = entry.copyWith(name: Value(profile.name));
+        }
+      }
+      await (update(profileEntries)..where((tbl) => tbl.id.equals(id))).write(write);
     });
   }
 

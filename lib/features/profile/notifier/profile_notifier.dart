@@ -19,12 +19,14 @@ import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
 import 'package:hiddify/features/profile/data/subscription_identity.dart';
 import 'package:hiddify/features/profile/model/download_problem.dart';
+import 'package:hiddify/features/profile/model/duplicate_profile_choice.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/model/profile_protection.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/protection/password_dialog.dart';
 import 'package:hiddify/features/profile/widget/credentials_dialog.dart';
+import 'package:hiddify/features/profile/widget/duplicate_profile_dialog.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
@@ -124,6 +126,15 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
   void _onRetry(ProfileDownloadFailure failure, int next, int of) =>
       ref.read(addProfileRetryProvider.notifier).set((failure: failure, next: next, of: of));
 
+  /// Asks, once for one add, what to do when the link is already a profile: the answer holds for the
+  /// downloads after it too, such as the one with the credentials its server asks for.
+  DuplicateProfileCallback _askDuplicate() {
+    Future<DuplicateProfileChoice?>? answer;
+    return (existing) => answer ??= ref
+        .read(dialogNotifierProvider.notifier)
+        .show<DuplicateProfileChoice>(DuplicateProfileDialog(name: existing.name));
+  }
+
   Future<void> addClipboard(String rawInput) async {
     if (state.isLoading) return;
     state = const AsyncLoading();
@@ -179,11 +190,13 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
         input.trim(),
         cancelToken: _cancelToken = CancelToken(),
         activate: true,
+        onDuplicate: _askDuplicate(),
         onRetry: _onRetry,
       );
     } else if (LinkParser.parse(input) case (final rs)?) {
       loggy.debug("adding remote profile");
       final userOverride = rs.name.isNotEmpty ? UserOverride(name: rs.name) : null;
+      final onDuplicate = _askDuplicate();
       final download = _withBasicAuth(
         rs.url,
         (link, replaces) => _profilesRepo.upsertRemote(
@@ -192,6 +205,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           userOverride: userOverride,
           cancelToken: _cancelToken = CancelToken(),
           activate: true,
+          onDuplicate: onDuplicate,
           onRetry: _onRetry,
         ),
       );
@@ -349,6 +363,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     if (state.isLoading) return;
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
+      final onDuplicate = _askDuplicate();
       final task = _withBasicAuth(
         url,
         (link, replaces) => _profilesRepo.upsertRemote(
@@ -356,6 +371,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           replaces: replaces,
           userOverride: userOverride,
           activate: true,
+          onDuplicate: onDuplicate,
           onRetry: _onRetry,
         ),
       );
@@ -393,16 +409,14 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
   /// they are refused. A bulk update runs unattended and does not ask.
   TaskEither<ProfileFailure, Unit> _update(RemoteProfileEntity profile, {required bool isBulk}) => TaskEither(() async {
     var url = profile.url;
-    String? replaces;
     while (true) {
-      final result = await _profilesRepo.upsertRemote(url, replaces: replaces).run();
+      final result = await _profilesRepo.upsertRemote(url, profileId: profile.id).run();
       final failure = result.getLeft().toNullable();
       // a link encrypted with the app key is the core's alone to open: credentials can not be put in it
       if (isBulk || isEncryptedLink(url)) return result;
       if (failure is! ProfileDownloadFailure || failure.problem != DownloadProblem.authRequired) return result;
       final credentials = await askSubscriptionCredentials(ref, url);
       if (credentials == null) return result;
-      replaces ??= url;
       url = ProfileCredentials.withBasicAuth(url, credentials);
     }
   });
