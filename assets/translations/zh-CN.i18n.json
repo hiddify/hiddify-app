@@ -652,7 +652,7 @@
           "other": "其他"
         },
         "githubProxy": "GitHub 代理",
-        "githubProxyNone": "无：规则列表直接从 GitHub 获取",
+        "githubProxyNone": "无：若 GitHub 被封锁，应用的列表和更新从 jsDelivr 获取",
         "resolveDestination": "解析目的地",
         "resolveDestinationHint": "先解析域名，使 IP 规则（地区、局域网）也作用于它们；稍慢一些",
         "ipv6Route": "IPv6",
@@ -1358,6 +1358,8 @@
     }
   },
   "errors": {
+    "githubUnreachable": "无法从 GitHub 下载，此网络可能屏蔽了它。请连接代理后重试，或在 设置 › 路由 中设置 GitHub 代理。",
+    "tryAgain": "重试",
     "unexpected": "意外错误",
     "connection": {
       "unexpected": "意外连接错误",

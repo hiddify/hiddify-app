@@ -414,6 +414,11 @@ class _AutoSelection extends ConsumerWidget {
         text: autoSelection.loadFailed,
         color: theme.colorScheme.error,
       ),
+      AutoSelectionResult.unreachable => _AutoSelectionIssue(
+        icon: Icons.error_outline_rounded,
+        text: t.errors.githubUnreachable,
+        color: theme.colorScheme.error,
+      ),
       _ when isOn && lastUpdate != null => Text(
         // in hours, since the day a clock change falls in has 23 or 25 of them
         autoSelection.updated(
@@ -513,7 +518,8 @@ class _PinnedOptions extends ConsumerWidget {
           onChanged: ref.read(ConfigOptions.resolveDestination.notifier).update,
         ),
         divider,
-        // the region's rule sets come from GitHub: where it is blocked, they come through a mirror
+        // the app's own files on GitHub (free profiles, app lists, updates) come through it when neither
+        // GitHub nor jsDelivr answers; rule sets download through the selected proxy and never use it
         ValuePreferenceWidget(
           title: routing.githubProxy,
           value: ref.watch(ConfigOptions.githubProxy),

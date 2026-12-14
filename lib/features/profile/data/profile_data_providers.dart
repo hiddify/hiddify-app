@@ -40,7 +40,7 @@ ProfilePathResolver profilePathResolver(Ref ref) {
 ProfileParser profileParser(Ref ref) {
   final core = ref.watch(hiddifyCoreServiceProvider);
   return ProfileParser(
-    httpClient: ref.watch(httpClientProvider),
+    userAgent: ref.watch(httpClientProvider).userAgent,
     coreFetch: (url, identity, {required cancel}) => core.fetchUrl(
       url,
       userAgent: identity.userAgent,

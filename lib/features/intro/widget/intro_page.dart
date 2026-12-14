@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
@@ -6,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/analytics/analytics_controller.dart';
-import 'package:hiddify/core/http_client/dio_http_client.dart';
 import 'package:hiddify/core/localization/locale_preferences.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
@@ -16,6 +16,8 @@ import 'package:hiddify/features/common/general_pref_tiles.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/widget/preference_tile.dart';
 import 'package:hiddify/gen/assets.gen.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
+import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -265,15 +267,17 @@ class IntroPage extends HookConsumerWidget with PresLogger {
     }
 
     try {
-      final DioHttpClient client = DioHttpClient(
-        timeout: const Duration(seconds: 2),
-        userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:123.0) Gecko/20100101 Firefox/123.0",
-        debug: true,
-      );
-      final response = await client.get<Map<String, dynamic>>('https://api.ip.sb/geoip/');
+      // in the core, as every download of the app
+      final response = await ref
+          .read(hiddifyCoreServiceProvider)
+          .fetchUrl(
+            'https://api.ip.sb/geoip/',
+            userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:123.0) Gecko/20100101 Firefox/123.0",
+            timeout: const Duration(seconds: 4),
+          );
 
-      if (response.statusCode == 200) {
-        final jsonData = response.data!;
+      if (response.error == FetchUrlError.FETCH_URL_ERROR_NONE && response.statusCode == 200) {
+        final jsonData = jsonDecode(utf8.decode(response.body)) as Map<String, dynamic>;
         final regionLocale = _getRegionLocale(jsonData['country_code']?.toString() ?? "");
 
         loggy.debug('Region: ${regionLocale.region} Locale: ${regionLocale.locale}');

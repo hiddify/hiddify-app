@@ -1023,7 +1023,7 @@
           "other": "Other"
         },
         "githubProxy": "GitHub proxy",
-        "githubProxyNone": "None: rule lists come straight from GitHub",
+        "githubProxyNone": "None: if GitHub is blocked, the app’s lists and updates come from jsDelivr",
         "resolveDestination": "Resolve destination",
         "resolveDestinationHint": "Looks up domains first so the IP rules (region, LAN) apply to them too; a little slower",
         "ipv6Route": "IPv6",
@@ -2228,6 +2228,8 @@
     }
   },
   "errors": {
+    "githubUnreachable": "Couldn’t download from GitHub, which may be blocked on this network. Connect to a proxy and try again, or set a GitHub proxy in Settings › Routing.",
+    "tryAgain": "Try again",
     "unexpected": "Unexpected error",
     "connection": {
       "unexpected": "Unexpected connection error",

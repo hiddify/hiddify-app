@@ -1,3 +1,4 @@
+import 'package:hiddify/core/http_client/github_download.dart';
 import 'package:hiddify/core/localization/locale_preferences.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
@@ -29,10 +30,10 @@ class FreeBtns extends ConsumerWidget {
               child: GridView.builder(
                 controller: scrollController,
                 padding: const EdgeInsets.all(16).copyWith(bottom: 0),
-                itemCount: freeProfiles.value!.length,
+                itemCount: data.length,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount:
-                      MediaQuery.of(context).size.width <= BottomSheetConst.maxWidth || freeProfiles.value!.length < 2
+                      MediaQuery.of(context).size.width <= BottomSheetConst.maxWidth || data.length < 2
                       ? 1
                       : 2,
                   mainAxisSpacing: 8,
@@ -40,7 +41,7 @@ class FreeBtns extends ConsumerWidget {
                   mainAxisExtent: 72,
                 ),
                 itemBuilder: (context, index) {
-                  final profile = freeProfiles.value![index];
+                  final profile = data[index];
                   return FreeBtn(
                     freeProfile: profile,
                     onTap: () async {
@@ -80,9 +81,24 @@ class FreeBtns extends ConsumerWidget {
               ),
             ),
       error: (error, stackTrace) => Center(
-        child: Text(
-          t.pages.profiles.failedToLoad,
-          style: theme.textTheme.bodyMedium!.copyWith(color: theme.colorScheme.onSurface),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                // GitHub blocked and no mirror reached: a proxy is the way left
+                error is GithubUnreachable ? t.errors.githubUnreachable : t.pages.profiles.failedToLoad,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium!.copyWith(color: theme.colorScheme.onSurface),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => ref.invalidate(freeProfilesNotifierProvider),
+                child: Text(t.errors.tryAgain),
+              ),
+            ],
+          ),
         ),
       ),
       loading: () => const Center(child: CircularProgressIndicator()),

@@ -5,7 +5,6 @@ import 'package:dartx/dartx.dart';
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:hiddify/core/db/db.dart';
-import 'package:hiddify/core/http_client/dio_http_client.dart';
 import 'package:hiddify/core/model/optional_range.dart';
 import 'package:hiddify/features/profile/data/profile_data_mapper.dart';
 import 'package:hiddify/features/profile/data/subscription_identity.dart';
@@ -98,18 +97,21 @@ class ProfileParser with InfraLogger {
     'block-quic',
   ];
 
-  final DioHttpClient _httpClient;
-  final CoreFetch? _coreFetch;
+  /// The app's user agent, sent when no settings were given.
+  final String _userAgent;
+
+  /// Every download is made in the core.
+  final CoreFetch _coreFetch;
   final SubscriptionIdentityReader? _identity;
 
-  ProfileParser({required DioHttpClient httpClient, CoreFetch? coreFetch, SubscriptionIdentityReader? identity})
-    : _httpClient = httpClient,
+  ProfileParser({required String userAgent, required CoreFetch coreFetch, SubscriptionIdentityReader? identity})
+    : _userAgent = userAgent,
       _coreFetch = coreFetch,
       _identity = identity;
 
   /// The app's user agent and no headers when no settings were given.
   Future<SubscriptionIdentity> _readIdentity() async =>
-      await _identity?.call() ?? SubscriptionIdentity(userAgent: _httpClient.userAgent);
+      await _identity?.call() ?? SubscriptionIdentity(userAgent: _userAgent);
   TaskEither<ProfileFailure, ProfileEntriesCompanion> addLocal({
     required String id,
     required String content,
@@ -235,67 +237,38 @@ class ProfileParser with InfraLogger {
 
   static const _cancelled = ProfileFailure.cancelByUser('HTTP request for getting profile content canceled by user.');
 
-  /// One attempt: downloads the subscription in the core first, with the TLS handshake of Chrome, which some
-  /// networks let through when they drop Dart's; when that fails, downloads it here, once, without
-  /// retries, so a dead link fails in seconds. When both fail, the failure says why in the words of
-  /// the one that tells the most (an answer from the server before a network problem), with what
-  /// each one met as its detail.
+  /// One attempt: downloads the subscription in the core, with the TLS handshake of Chrome, which
+  /// some networks let through when they drop other clients, and again with the ClientHello
+  /// fragmented, or from a mirror for a file on GitHub, when the direct download gets no answer.
+  /// A failure says why, with what the core met as its detail.
   Future<Map<String, dynamic>> _downloadOnce(String url, String tempFilePath, CancelToken token) async {
     final link = url.trim();
-    final problems = <(DownloadProblem, int?)>[];
-    final details = <String>[];
     final identity = await _readIdentity();
-
-    if (_coreFetch case final coreFetch?) {
-      try {
-        final rs = await coreFetch(link, identity, cancel: token.whenCancel.then((_) {}));
-        if (DownloadProblem.ofCore(rs) case final problem?) {
-          final hasStatus = rs.error == FetchUrlError.FETCH_URL_ERROR_NONE;
-          problems.add((problem, hasStatus ? rs.statusCode : null));
-          details.add('core: ${hasStatus ? 'HTTP ${rs.statusCode}' : rs.errorDetail}');
-        } else {
-          await File(tempFilePath).writeAsBytes(rs.body, flush: true);
-          return _flattenHeaders({
-            for (final header in rs.headers)
-              header.name: [
-                for (final h in rs.headers)
-                  if (h.name == header.name) h.value,
-              ],
-          });
-        }
-      } catch (err) {
-        if (token.isCancelled) throw _cancelled;
-        // the core could not be asked: this says nothing about the server
-        details.add('core: unavailable');
-        loggy.debug('core download of the profile failed: $err');
-      }
-      loggy.debug('core download of the profile failed, downloading it here: ${details.last}');
-    }
-
-    // a link encrypted with the app key is opened by the core alone, never here
-    if (isEncryptedLink(link)) {
-      final problem = DownloadProblem.mostTelling(problems.map((p) => p.$1));
-      throw ProfileFailure.download(problem, statusCode: problems.firstOrNull?.$2, detail: details.join('\n'));
-    }
+    final FetchUrlResponse rs;
     try {
-      final rs = await _httpClient.download(
-        link,
-        tempFilePath,
-        cancelToken: token,
-        userAgent: identity.userAgent,
-        headers: identity.headersFor(link),
-        retry: false,
-      );
-      return _flattenHeaders(rs.headers.map);
-    } on DioException catch (err) {
-      if (CancelToken.isCancel(err)) throw _cancelled;
-      problems.add((DownloadProblem.ofDio(err), err.response?.statusCode));
-      details.add('app: ${DownloadProblem.detailOfDio(err)}');
+      rs = await _coreFetch(link, identity, cancel: token.whenCancel.then((_) {}));
+    } catch (err) {
+      if (token.isCancelled) throw _cancelled;
+      // the core could not be asked: this says nothing about the server
+      loggy.warning('core download of the profile failed: $err');
+      throw const ProfileFailure.download(DownloadProblem.unknown, detail: 'core: unavailable');
     }
-    final problem = DownloadProblem.mostTelling(problems.map((p) => p.$1));
-    final statusCode = problems.firstWhere((p) => p.$1 == problem).$2;
-    loggy.warning('profile download failed: ${problem.name}; ${details.join('; ')}');
-    throw ProfileFailure.download(problem, statusCode: statusCode, detail: details.join('\n'));
+    if (token.isCancelled) throw _cancelled;
+    if (DownloadProblem.ofCore(rs) case final problem?) {
+      final hasStatus = rs.error == FetchUrlError.FETCH_URL_ERROR_NONE;
+      final detail = 'core: ${hasStatus ? 'HTTP ${rs.statusCode}' : rs.errorDetail}';
+      loggy.warning('profile download failed: ${problem.name}; $detail');
+      throw ProfileFailure.download(problem, statusCode: hasStatus ? rs.statusCode : null, detail: detail);
+    }
+    if (rs.via.isNotEmpty && rs.via != 'direct') loggy.info('profile downloaded ${rs.via}');
+    await File(tempFilePath).writeAsBytes(rs.body, flush: true);
+    return _flattenHeaders({
+      for (final header in rs.headers)
+        header.name: [
+          for (final h in rs.headers)
+            if (h.name == header.name) h.value,
+        ],
+    });
   }
 
   /// A header with one value as a string, with more as a list.
@@ -328,16 +301,13 @@ class ProfileParser with InfraLogger {
         }
 
         try {
-          final response = await _httpClient.get<String>(
-            line.trimRight(),
-            cancelToken: cancelToken,
-            userAgent: identity.userAgent,
-            headers: identity.headersFor(line),
-            responseType: ResponseType.plain,
-          );
-          results[currentIndex] = (response.data ?? '').trim();
+          final link = line.trimRight();
+          final response = await _coreFetch(link, identity, cancel: cancelToken.whenCancel.then((_) {}));
+          if (cancelToken.isCancelled) return;
+          if (DownloadProblem.ofCore(response) case final problem?) throw StateError(problem.name);
+          results[currentIndex] = utf8.decode(response.body, allowMalformed: true).trim();
         } catch (err) {
-          if (err is DioException && CancelToken.isCancel(err)) return;
+          if (cancelToken.isCancelled) return;
           // the full url carries the user's token, so only the host is logged
           loggy.warning(
             'dropped an inner subscription link that failed to download: ${Uri.tryParse(line.trimRight())?.host}',

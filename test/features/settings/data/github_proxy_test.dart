@@ -6,7 +6,8 @@ import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// hiddify-core#108: the user's GitHub proxy goes to the core as `github-proxy`.
+// The GitHub proxy is for the app's own downloads from GitHub (FetchUrlRequest.github_proxy); the
+// rule sets download through the selected proxy, so it is no longer sent with the core's options.
 void main() {
   Future<ProviderContainer> containerWith(Map<String, Object> stored) async {
     SharedPreferences.setMockInitialValues(stored);
@@ -16,21 +17,16 @@ void main() {
     return container;
   }
 
-  Object? sent(ProviderContainer container) =>
-      container.read(ConfigOptions.singboxConfigOptions).toJson()['github-proxy'];
-
-  test('none by default; a set proxy is sent trimmed', () async {
+  test('a set proxy is kept, and not sent with the core options', () async {
     final container = await containerWith({});
-    expect(sent(container), '');
-
     await container.read(ConfigOptions.githubProxy.notifier).update(' https://mirror.example/ ');
-    expect(sent(container), 'https://mirror.example/');
+    expect(container.read(ConfigOptions.githubProxy).trim(), 'https://mirror.example/');
+    expect(container.read(ConfigOptions.singboxConfigOptions).toJson().containsKey('github-proxy'), isFalse);
   });
 
   test('a stored address that is not a proxy is ignored', () async {
     final container = await containerWith({'github-proxy': 'mirror.example'});
     expect(container.read(ConfigOptions.githubProxy), '');
-    expect(sent(container), '');
   });
 }
 

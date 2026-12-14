@@ -16,9 +16,6 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
   const factory SingboxConfigOption({
     required String region,
-
-    /// The GitHub proxy the core downloads its GitHub rule sets through (`github-proxy`); empty: none.
-    @Default('') String githubProxy,
     @Default(DefaultProxy.lowest) DefaultProxy defaultProxy,
     // required bool blockAds,
     @Default(true) bool useSystemTlsEngine,

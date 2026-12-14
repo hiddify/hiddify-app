@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:hiddify/core/haptic/haptic_service.dart';
-import 'package:hiddify/core/http_client/http_client_provider.dart';
+import 'package:hiddify/core/http_client/github_download.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/failures.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
@@ -445,31 +445,16 @@ class FreeProfilesNotifier extends _$FreeProfilesNotifier with AppLogger {
 
   @override
   Future<List<FreeProfile>> build() async {
-    final httpClient = ref.watch(httpClientProvider);
-    final core = ref.watch(hiddifyCoreServiceProvider);
-
-    // The core first, as for a subscription: it trusts the roots it ships, which an old Android
-    // (7.0 has no ISRG Root X1) lacks, and it does not take a filter's reset of Dart's handshake.
-    try {
-      final rs = await core.fetchUrl(_url, userAgent: httpClient.userAgent, timeout: const Duration(seconds: 30));
-      if (rs.error == FetchUrlError.FETCH_URL_ERROR_NONE && rs.statusCode == 200) {
-        return _parse(utf8.decode(rs.body));
-      }
-      loggy.warning(
-        'core download of the free profiles failed: ${rs.error == FetchUrlError.FETCH_URL_ERROR_NONE ? 'HTTP ${rs.statusCode}' : '${rs.error.name} ${rs.errorDetail}'}',
-      );
-    } catch (e, st) {
-      loggy.warning('core download of the free profiles failed', e, st);
-    }
-
-    try {
-      final res = await httpClient.get(_url);
-      if (res.statusCode == 200) return _parse(res.data.toString());
-      loggy.error('download of the free profiles failed: HTTP ${res.statusCode}');
-    } catch (e, st) {
-      loggy.error('download of the free profiles failed', e, st);
-      rethrow;
-    }
+    // In the core: it trusts the roots it ships, which an old Android (7.0 has no ISRG Root X1)
+    // lacks, it does not take a filter's reset of Dart's handshake, and where GitHub is blocked it
+    // tries jsDelivr and the user's GitHub proxy. When none answers, the page asks the user to
+    // connect to a proxy and try again.
+    // a GitHub proxy set (or a core restarted) after a failure loads the list again
+    ref.watch(ConfigOptions.githubProxy);
+    ref.watch(hiddifyCoreServiceProvider);
+    final rs = await fetchFromGithub(ref, _url);
+    if (rs.statusCode == 200) return _parse(utf8.decode(rs.body));
+    loggy.error('download of the free profiles failed: HTTP ${rs.statusCode}');
     return <FreeProfile>[];
   }
 

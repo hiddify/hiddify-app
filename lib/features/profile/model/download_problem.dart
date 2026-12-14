@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:dio/dio.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/features/profile/data/profile_credentials.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
@@ -94,57 +91,6 @@ enum DownloadProblem {
     FetchUrlError.FETCH_URL_ERROR_TOO_LARGE => tooLarge,
     _ => unknown,
   };
-
-  static DownloadProblem ofDio(DioException err) {
-    if (err.response?.statusCode case final code? when code < 200 || code > 299) {
-      return ofStatus(code, wwwAuthenticate: err.response?.headers[HttpHeaders.wwwAuthenticateHeader] ?? const []);
-    }
-    switch (err.type) {
-      case DioExceptionType.connectionTimeout || DioExceptionType.sendTimeout || DioExceptionType.receiveTimeout:
-        return timeout;
-      case DioExceptionType.badCertificate:
-        return certificate;
-      default:
-    }
-    final cause = err.error;
-    if (cause is CertificateException) return certificate;
-    final text = '${cause ?? ''} ${err.message ?? ''}'.toLowerCase();
-    if (text.contains('certificate')) return certificate;
-    if (text.contains('failed host lookup') || text.contains('nodename nor servname') || text.contains('no address')) {
-      return dns;
-    }
-    if (text.contains('network is unreachable') || text.contains('no route to host')) return noInternet;
-    if (text.contains('refused')) return refused;
-    if (text.contains('reset by peer') ||
-        text.contains('connection reset') ||
-        text.contains('forcibly closed') ||
-        text.contains('terminated during handshake') ||
-        text.contains('broken pipe')) {
-      return reset;
-    }
-    if (text.contains('timed out')) return timeout;
-    if (cause is HandshakeException || cause is TlsException) return tls;
-    return unknown;
-  }
-
-  /// The technical words for a failed download here, without its URL, which carries the user's token.
-  static String detailOfDio(DioException err) {
-    if (err.response?.statusCode case final code?) return 'HTTP $code';
-    return switch (err.error) {
-      final OSError e => '${e.message} (errno ${e.errorCode})',
-      final SocketException e => [
-        e.message,
-        if (e.osError case final os?) '${os.message} (errno ${os.errorCode})',
-      ].join(': '),
-      final TlsException e => [e.type, e.message, if (e.osError case final os?) os.message].join(': '),
-      final Object e => e.toString(),
-      null => err.type.name,
-    };
-  }
-
-  /// One problem for both downloads that failed: the one that tells the most.
-  static DownloadProblem mostTelling(Iterable<DownloadProblem> problems) =>
-      problems.fold(unknown, (a, b) => b.index < a.index ? b : a);
 
   /// The error number shown with every failure as "ERROR 403", for the user to quote to support:
   /// the HTTP status when the server answered, a short name otherwise.

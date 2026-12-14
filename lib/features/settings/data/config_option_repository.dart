@@ -48,8 +48,9 @@ abstract class ConfigOptions {
     mapFrom: Region.values.byName,
     mapTo: (value) => value.name,
   );
-  /// A GitHub proxy for where GitHub is blocked (hiddify-core#108): the core downloads the rule sets
-  /// it gets from GitHub (the region's, the block lists', the routing rules') through it. Empty: directly.
+  /// A GitHub proxy for where GitHub is blocked: the core fetches the app's own files on GitHub (free
+  /// profiles, app lists, releases) through it when neither GitHub nor jsDelivr answers. Rule sets
+  /// download through the selected proxy and never use it. Empty: none.
   static final githubProxy = PreferencesNotifier.create<String, String>(
     "github-proxy",
     "",
@@ -790,7 +791,6 @@ abstract class ConfigOptions {
     // final reg = ref.watch(Preferences.region.notifier).raw();
     return SingboxConfigOption(
       region: ref.watch(region).name,
-      githubProxy: ref.watch(githubProxy).trim(),
       defaultProxy: ref.watch(defaultProxy),
       // blockAds: ref.watch(blockAds),
       useSystemTlsEngine: ref.watch(useSystemTlsEngine),

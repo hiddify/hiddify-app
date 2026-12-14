@@ -263,14 +263,26 @@ class CoreClient extends $grpc.Client {
   }
 
   /// Downloads a URL directly (not through the core's outbounds), with the TLS handshake of Chrome,
-  /// so a server or a middlebox that drops other TLS clients still answers. The app tries it
-  /// before its own download of a subscription. A failed download is a response with its error set,
-  /// not a gRPC error.
+  /// so a server or a middlebox that drops other TLS clients still answers. Every download of the
+  /// app goes through it. When the direct download gets no answer: for a URL on GitHub (often
+  /// blocked), the same file on jsDelivr (cdn.jsdelivr.net/gh/<user>/<repo>@<ref>/<path>) with the
+  /// TLS ClientHello fragmented, then github_proxy when it is set; for any other https URL, the same
+  /// URL with the ClientHello fragmented. A failed download is a response with its error set, not a
+  /// gRPC error.
   $grpc.ResponseFuture<$0.FetchUrlResponse> fetchUrl(
     $0.FetchUrlRequest request, {
     $grpc.CallOptions? options,
   }) {
     return $createUnaryCall(_$fetchUrl, request, options: options);
+  }
+
+  /// Downloads a URL to a file, the ways FetchUrl tries, with no size limit, for large files such as
+  /// an update of the app. Each way gives up after 30 s without data. Cancelling the call stops it.
+  $grpc.ResponseStream<$0.DownloadFileProgress> downloadFile(
+    $0.DownloadFileRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createStreamingCall(_$downloadFile, $async.Stream.fromIterable([request]), options: options);
   }
 
   /// Starts a deep search on a proxy whose search for a way through gave up after its time
@@ -452,6 +464,10 @@ class CoreClient extends $grpc.Client {
       $0.ExportDiagnosticsResponse.fromBuffer);
   static final _$fetchUrl = $grpc.ClientMethod<$0.FetchUrlRequest, $0.FetchUrlResponse>(
       '/hcore.Core/FetchUrl', ($0.FetchUrlRequest value) => value.writeToBuffer(), $0.FetchUrlResponse.fromBuffer);
+  static final _$downloadFile = $grpc.ClientMethod<$0.DownloadFileRequest, $0.DownloadFileProgress>(
+      '/hcore.Core/DownloadFile',
+      ($0.DownloadFileRequest value) => value.writeToBuffer(),
+      $0.DownloadFileProgress.fromBuffer);
   static final _$startDeepSearch = $grpc.ClientMethod<$0.DeepSearchRequest, $1.Response>(
       '/hcore.Core/StartDeepSearch', ($0.DeepSearchRequest value) => value.writeToBuffer(), $1.Response.fromBuffer);
   static final _$checkServices = $grpc.ClientMethod<$0.ServiceCheckRequest, $0.ServiceCheckReport>(
@@ -687,6 +703,13 @@ abstract class CoreServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) => $0.FetchUrlRequest.fromBuffer(value),
         ($0.FetchUrlResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.DownloadFileRequest, $0.DownloadFileProgress>(
+        'DownloadFile',
+        downloadFile_Pre,
+        false,
+        true,
+        ($core.List<$core.int> value) => $0.DownloadFileRequest.fromBuffer(value),
+        ($0.DownloadFileProgress value) => value.writeToBuffer()));
     $addMethod($grpc.ServiceMethod<$0.DeepSearchRequest, $1.Response>(
         'StartDeepSearch',
         startDeepSearch_Pre,
@@ -970,6 +993,13 @@ abstract class CoreServiceBase extends $grpc.Service {
   }
 
   $async.Future<$0.FetchUrlResponse> fetchUrl($grpc.ServiceCall call, $0.FetchUrlRequest request);
+
+  $async.Stream<$0.DownloadFileProgress> downloadFile_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.DownloadFileRequest> $request) async* {
+    yield* downloadFile($call, await $request);
+  }
+
+  $async.Stream<$0.DownloadFileProgress> downloadFile($grpc.ServiceCall call, $0.DownloadFileRequest request);
 
   $async.Future<$1.Response> startDeepSearch_Pre(
       $grpc.ServiceCall $call, $async.Future<$0.DeepSearchRequest> $request) async {

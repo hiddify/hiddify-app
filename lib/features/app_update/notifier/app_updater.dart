@@ -6,10 +6,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
+import 'package:hiddify/core/http_client/github_download.dart';
 import 'package:hiddify/core/http_client/http_client_provider.dart';
 import 'package:hiddify/features/app_update/model/install_kind.dart';
 import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
 import 'package:hiddify/features/window/notifier/window_notifier.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
+import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -150,18 +153,39 @@ class AppUpdater extends _$AppUpdater with AppLogger {
       if (await _matches(file, asset.size, digest)) return file;
       await file.delete();
     }
-    _cancel = CancelToken();
-    await ref
-        .read(httpClientProvider)
-        .download(
-          asset.url,
-          file.path,
-          cancelToken: _cancel,
-          onReceiveProgress: (received, total) {
-            final size = total > 0 ? total : asset.size;
-            state = AppUpdaterDownloading(size > 0 ? (received / size).clamp(0, 1) : null);
-          },
-        );
+    final cancel = _cancel = CancelToken();
+    // in the core, which tries a mirror (the user's GitHub proxy) where GitHub is blocked
+    final DownloadFileProgress result;
+    try {
+      result = await ref
+          .read(hiddifyCoreServiceProvider)
+          .downloadFile(
+            asset.url,
+            file.path,
+            userAgent: ref.read(httpClientProvider).userAgent,
+            cancel: cancel.whenCancel.then((_) {}),
+            onProgress: (received, total) {
+              final size = total > 0 ? total : asset.size;
+              state = AppUpdaterDownloading(size > 0 ? (received / size).clamp(0, 1) : null);
+            },
+          );
+    } catch (_) {
+      // the call ends with a gRPC cancel; the user's cancel is told as before
+      if (cancel.cancelError case final cancellation?) throw cancellation;
+      rethrow;
+    }
+    if (cancel.cancelError case final cancellation?) throw cancellation;
+    if (result.error != FetchUrlError.FETCH_URL_ERROR_NONE || result.statusCode < 200 || result.statusCode > 299) {
+      final detail = result.error == FetchUrlError.FETCH_URL_ERROR_NONE
+          ? 'HTTP ${result.statusCode}'
+          : '${result.error.name}: ${result.errorDetail}';
+      // no answer at all, or a refusal or server error after the mirrors: GitHub is blocked here
+      final code = result.statusCode;
+      if (result.error != FetchUrlError.FETCH_URL_ERROR_NONE || code == 403 || code == 429 || code == 451 || code >= 500) {
+        throw GithubUnreachable(detail);
+      }
+      throw Exception('${asset.name}: $detail');
+    }
     final length = await file.length();
     if (asset.size > 0 && length != asset.size) {
       throw Exception("${asset.name}: got $length of ${asset.size} bytes");

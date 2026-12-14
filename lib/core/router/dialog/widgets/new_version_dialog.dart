@@ -1,6 +1,7 @@
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hiddify/core/http_client/github_download.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/model/failures.dart';
@@ -102,7 +103,8 @@ class NewVersionDialog extends HookConsumerWidget with PresLogger {
                 AppUpdaterFailed(:final error) => [
                   const Gap(16),
                   Text(
-                    '${text.failed}\n${t.presentShortError(error)}',
+                    // GitHub blocked and no mirror reached: a proxy is the way left
+                    '${text.failed}\n${error is GithubUnreachable ? t.errors.githubUnreachable : t.presentShortError(error)}',
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
                   ),
                 ],

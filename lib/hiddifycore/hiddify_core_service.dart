@@ -81,6 +81,26 @@ class HiddifyCoreService with InfraLogger {
   /// the background has closed it.
   bool _frontUp = false;
 
+  /// The downloads running in the app's own core (fetchUrl, downloadFile). Going to the background
+  /// does not close the core while one runs: the close would cancel it, and a download of the
+  /// update or of a subscription the user just added should go on when they switch to another app.
+  int _transfers = 0;
+
+  /// Going to the background left the core open for a running download: it is closed when the
+  /// last one ends, or kept, on its channel, when the app comes back first.
+  bool _closeDeferred = false;
+
+  /// Runs [transfer], a download in the app's own core, keeping the core open until it ends.
+  Future<T> _whileTransferring<T>(Future<T> Function() transfer) async {
+    _transfers++;
+    try {
+      return await transfer();
+    } finally {
+      _transfers--;
+      if (_transfers == 0 && _closeDeferred) unawaited(_inFrontOrder(_closeIfDeferred));
+    }
+  }
+
   /// The client of the app's own core, for one call made now. It is taken once the setups and
   /// closes asked for before have ended: going to the background (the file picker is another
   /// screen) closes the core and coming back sets it up on a new channel, and a call made on the
@@ -155,14 +175,17 @@ class HiddifyCoreService with InfraLogger {
       response.message.isEmpty ? '${response.responseCode}' : response.message;
 
   /// Downloads [url] in the core, with the TLS handshake of Chrome; [cancel] completing stops it.
-  /// A status other than 2xx is a response, not an error.
+  /// A status other than 2xx is a response, not an error. Every download of the app goes through
+  /// here: when the direct download gets no answer, the core tries a file on GitHub on jsDelivr
+  /// and then through the user's GitHub proxy, and any other https URL again with its TLS
+  /// ClientHello fragmented (`FetchUrlResponse.via` tells which way it came).
   Future<FetchUrlResponse> fetchUrl(
     String url, {
     required String userAgent,
     required Duration timeout,
     Map<String, String> headers = const {},
     Future<void>? cancel,
-  }) async {
+  }) => _whileTransferring(() async {
     final front = _front();
     // a cancel that comes while waiting for the core ends the wait: the core is not asked at all
     final client = cancel == null
@@ -175,11 +198,43 @@ class HiddifyCoreService with InfraLogger {
         userAgent: userAgent,
         timeoutMs: timeout.inMilliseconds,
         headers: [for (final MapEntry(:key, :value) in headers.entries) HttpHeader(name: key, value: value)],
+        githubProxy: ref.read(ConfigOptions.githubProxy).trim(),
       ),
     );
     if (cancel != null) unawaited(cancel.then((_) => call.cancel()));
-    return call;
-  }
+    return await call;
+  });
+
+  /// Downloads [url] to the file at [path] in the core, the ways [fetchUrl] tries, with no size
+  /// limit; [onProgress] is told the bytes received and the size the server announced (-1: none).
+  /// [cancel] completing stops it. Returns the last progress, which tells whether the file came.
+  Future<DownloadFileProgress> downloadFile(
+    String url,
+    String path, {
+    required String userAgent,
+    void Function(int received, int total)? onProgress,
+    Future<void>? cancel,
+  }) => _whileTransferring(() async {
+    final front = _front();
+    final client = cancel == null
+        ? await front
+        : await Future.any<CoreClient?>([front, cancel.then<CoreClient?>((_) => null)]);
+    if (client == null) throw const GrpcError.cancelled('cancelled while waiting for the core');
+    final call = client.downloadFile(
+      DownloadFileRequest(
+        url: url,
+        path: path,
+        userAgent: userAgent,
+        githubProxy: ref.read(ConfigOptions.githubProxy).trim(),
+      ),
+    );
+    if (cancel != null) unawaited(cancel.then((_) => call.cancel()));
+    await for (final progress in call) {
+      if (progress.done) return progress;
+      onProgress?.call(progress.received.toInt(), progress.total.toInt());
+    }
+    throw const GrpcError.unknown('the download ended without a result');
+  });
 
   TaskEither<String, String> generateFullConfigByPath(String path) {
     return TaskEither(() async {
@@ -211,7 +266,18 @@ class HiddifyCoreService with InfraLogger {
   }
 
   TaskEither<String, Unit> setup() {
-    return TaskEither(() => _inFrontOrder(_setup));
+    return TaskEither(
+      () => _inFrontOrder(() async {
+        // back from the background before a running download ended: the core was never closed,
+        // and a new channel would cancel the download on the old one
+        if (_closeDeferred && _frontUp && !core.frontNeedsSetup) {
+          _closeDeferred = false;
+          return right(unit);
+        }
+        _closeDeferred = false;
+        return _setup();
+      }),
+    );
   }
 
   Future<Either<String, Unit>> _setup() async {
@@ -1068,10 +1134,21 @@ class HiddifyCoreService with InfraLogger {
 
   Future<void> closeFront() => _inFrontOrder(_closeFront);
 
+  /// The close that going to the background left for the last download, unless the app came back
+  /// (the setup on resume cleared it) or another download began since.
+  Future<void> _closeIfDeferred() async {
+    if (_closeDeferred && _transfers == 0) await _closeFront();
+  }
+
   Future<void> _closeFront() async {
     if (!core.isInitialized()) {
       return;
     }
+    if (_transfers > 0) {
+      _closeDeferred = true;
+      return;
+    }
+    _closeDeferred = false;
     if (!core.isSingleChannel()) {
       _frontUp = false;
       await stopListenSingle("fg");

@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:hiddify/core/http_client/github_download.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/failures.dart';
 
@@ -15,6 +16,8 @@ sealed class AppUpdateFailure with _$AppUpdateFailure, Failure {
   @override
   ({String type, String? message}) present(TranslationsEn t) {
     return switch (this) {
+      // GitHub blocked and no mirror reached: a proxy is the way left
+      AppUpdateUnexpectedFailure(error: GithubUnreachable()) => (type: t.errors.githubUnreachable, message: null),
       AppUpdateUnexpectedFailure() => (type: t.errors.unexpected, message: null),
     };
   }
