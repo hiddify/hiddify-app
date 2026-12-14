@@ -103,7 +103,8 @@
   "pages": {
     "home": {
       "title": "Home",
-      "quickSettings": "Quick settings"
+      "quickSettings": "Quick settings",
+      "tapProfileToSwitch": "Tap the profile to switch profiles"
     },
     "proxies": {
       "title": "Proxies",

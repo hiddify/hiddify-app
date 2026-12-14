@@ -103,7 +103,8 @@
   "pages": {
     "home": {
       "title": "خانه",
-      "quickSettings": "تنظیمات سریع"
+      "quickSettings": "تنظیمات سریع",
+      "tapProfileToSwitch": "برای جابه‌جایی پروفایل، روی پروفایل بزنید"
     },
     "proxies": {
       "title": "پروکسی‌ها",
