@@ -155,6 +155,10 @@ class ProfileTile extends HookConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _title(t, theme),
+              if (profile.announcement case final message?) ...[
+                const Gap(4),
+                Text(message, maxLines: 3, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall),
+              ],
               if (subInfo != null) ...[
                 const Gap(4),
                 RemainingTrafficIndicator(subInfo.ratio),
