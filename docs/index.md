@@ -15,6 +15,8 @@ and name; when a page and the code disagree, the code is right and the page need
   traffic stats.
 - [Logs and diagnostics](logs-and-diagnostics.md): app and core logs, crash reports, the
   diagnostics file.
+- [Network check](network-check.md): what the network lets through without the VPN, and the kind
+  of proxy that can get out.
 - [Platforms](platforms.md): Android, iOS, macOS, Windows and Linux: processes, VPN services,
   native channels.
 

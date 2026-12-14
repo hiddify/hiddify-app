@@ -252,7 +252,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
         configContent: snapshot.$1,
         configName: name,
         settingsJson: jsonEncode(options.toJson()),
-        resources: resources,
+        resources: resources.entries,
         disableMemoryLimit: disableMemoryLimit,
         ownerPid: pid,
         cliPath: _cliPath,

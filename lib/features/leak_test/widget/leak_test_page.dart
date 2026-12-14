@@ -106,6 +106,20 @@ class LeakTestPage extends HookConsumerWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 32),
             children: [
               _Hero(state: state, verdict: verdict, found: found, status: status, animate: animate),
+              // with the VPN off, what the network itself lets through: why a connection may fail
+              if (status?.isDisconnected ?? true) ...[
+                const Gap(16),
+                Card.filled(
+                  margin: EdgeInsets.zero,
+                  child: ListTile(
+                    leading: const Icon(Icons.network_check_rounded),
+                    title: Text(t.pages.networkCheck.entry),
+                    subtitle: Text(t.pages.networkCheck.intro, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.goNamed('networkCheck'),
+                  ),
+                ),
+              ],
               if (report != null) ...[
                 const Gap(16),
                 ..._staggered([

@@ -15,6 +15,7 @@ import 'package:hiddify/features/intro/widget/intro_page.dart';
 import 'package:hiddify/features/kill_switch/widget/kill_switch_page.dart';
 import 'package:hiddify/features/leak_test/widget/leak_test_page.dart';
 import 'package:hiddify/features/log/overview/logs_page.dart';
+import 'package:hiddify/features/network_check/widget/network_check_page.dart';
 import 'package:hiddify/features/profile/details/profile_details_page.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_page.dart';
@@ -147,6 +148,12 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                       path: 'leak-test',
                       pageBuilder: (_, state) =>
                           customTransition(TransitionType.slide, state.pageKey, const LeakTestPage()),
+                    ),
+                    GoRoute(
+                      name: 'networkCheck',
+                      path: 'network-check',
+                      pageBuilder: (_, state) =>
+                          customTransition(TransitionType.slide, state.pageKey, const NetworkCheckPage()),
                     ),
                     if (isMobileBreakpoint)
                       GoRoute(

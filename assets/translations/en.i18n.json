@@ -1308,6 +1308,79 @@
         }
       }
     },
+    "networkCheck": {
+      "title": "Network check",
+      "entry": "Check the network",
+      "intro": "Tests from this device, without the VPN, what your network lets through, and suggests the kind of proxy that can get out. It takes a few seconds and makes about a dozen connections.",
+      "disconnectFirst": "Disconnect first: while the VPN is on, the checks go through it and say nothing about your network.",
+      "start": "Check",
+      "again": "Check again",
+      "failed": "The check did not run: ${error}",
+      "answered": "${ok} of ${total} answered",
+      "time": "${ms} ms",
+      "checks": {
+        "http": {
+          "title": "Plain HTTP",
+          "about": "A request to a connectivity check server. A login page or a filter may answer instead."
+        },
+        "systemDns": {
+          "title": "Your DNS",
+          "about": "Names looked up with the device's own DNS servers, the way DNS tunnels reach their server."
+        },
+        "udpDns": {
+          "title": "Public DNS over UDP",
+          "about": "A name looked up at public resolvers. An answer in 10.10.34.x was injected by a filter."
+        },
+        "tls": {
+          "title": "TLS (HTTPS)",
+          "about": "A handshake, as Chrome makes it, with well known sites. Most proxies need it."
+        },
+        "quic": {
+          "title": "QUIC (UDP)",
+          "about": "A QUIC handshake with well known sites. Protocols over UDP need it."
+        },
+        "ipv6": {
+          "title": "IPv6",
+          "about": "A connection to public IPv6 addresses."
+        }
+      },
+      "status": {
+        "checking": "Checking",
+        "ok": "Works",
+        "partial": "Partly",
+        "failed": "Blocked"
+      },
+      "suggestion": {
+        "open": {
+          "title": "The network looks open",
+          "text": "TLS reaches every site tested. Any protocol should work."
+        },
+        "tls": {
+          "title": "Use proxies over TLS",
+          "text": "TLS reaches only some sites. Proxies with REALITY, behind a CDN, or with TLS fragment should work."
+        },
+        "udp": {
+          "title": "Try protocols over UDP",
+          "text": "TLS is blocked but QUIC passes. Hysteria2, TUIC, WireGuard or WARP may work."
+        },
+        "plain": {
+          "title": "Try proxies without TLS",
+          "text": "Only plain HTTP gets out. VMess or VLESS over WebSocket or HTTP on port 80, maybe behind a CDN, may work."
+        },
+        "dnsTunnel": {
+          "title": "Use a DNS tunnel",
+          "text": "Only DNS gets out. A DNS tunnel (DNSTT, MasterDNS, Soar) is what is left: slow, but it may work."
+        },
+        "captive": {
+          "title": "Sign in to the network",
+          "text": "A page of the network answers instead of the sites. Open a browser, sign in, then check again."
+        },
+        "offline": {
+          "title": "Nothing gets out",
+          "text": "No check got an answer. Make sure the device is online: the network may block everything right now."
+        }
+      }
+    },
     "leakTest": {
       "title": "Leak test",
       "entry": "Check for leaks",

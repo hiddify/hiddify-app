@@ -699,6 +699,15 @@ class HiddifyCoreService with InfraLogger {
     return core.bgClient.checkServices(ServiceCheckRequest(tag: tag)).cancelOnUnsubscribe;
   }
 
+  /// Checks, on the front core and without any proxy, what the network lets through (HTTP, DNS,
+  /// TLS, QUIC, IPv6) and which kind of protocol can get out. The whole report comes again as each
+  /// check answers, the last one done; cancelling the subscription stops the checks.
+  Stream<NetworkCheckReport> networkCheck() async* {
+    loggy.debug("checking the network");
+    final client = await _front();
+    yield* client.networkCheck(Empty()).cancelOnUnsubscribe;
+  }
+
   /// Forgets every speed test result, of this run and the earlier ones the core kept.
   TaskEither<String, Unit> clearSpeedTests() {
     return TaskEither(() async {

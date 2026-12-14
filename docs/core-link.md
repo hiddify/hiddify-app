@@ -10,7 +10,7 @@ status, logs, server list and stats as gRPC streams. The RPCs are listed in
 
 | Client | What it talks to | Used for |
 |---|---|---|
-| `fgClient` (front) | the app's own core, in the app process or a helper process | `Parse`, `ChangeHiddifySettings`, `FetchUrl`, encodify and config encryption, `GetLANIP` |
+| `fgClient` (front) | the app's own core, in the app process or a helper process | `Parse`, `ChangeHiddifySettings`, `FetchUrl`, encodify and config encryption, `GetLANIP`, `NetworkCheck` (a stream) |
 | `bgClient` (background) | the core that holds the connection | `Start`, `Stop`, `HotReload`, `Restart`, status, logs, outbounds, stats, URL and speed tests; `ChangeHiddifySettings` too |
 
 `bgClient` may be the same channel as `fgClient` (desktop proxy mode without an engine process),

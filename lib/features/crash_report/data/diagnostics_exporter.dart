@@ -106,7 +106,7 @@ class DiagnosticsExporter {
     }
 
     final response = await core.fgClient.exportDiagnostics(
-      ExportDiagnosticsRequest(extraFiles: extraFiles, genericFiles: genericFiles, unencrypted: unencrypted),
+      ExportDiagnosticsRequest(extraFiles: extraFiles.entries, genericFiles: genericFiles.entries, unencrypted: unencrypted),
     );
     _log.info('diagnostics written to ${response.path}, encrypted: ${response.encrypted}');
     return (file: File(response.path), encrypted: response.encrypted);
