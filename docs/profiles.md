@@ -65,7 +65,19 @@ them one after another in one loading state (`addProfileFiles`), since an add ma
 OpenVPN credentials and the core parses one profile at a time. A text file goes the `addClipboard` way;
 a `.zip` becomes one profile of all its files (`readZipText`), named after the zip. A failed file does
 not stop the others: when some were added, a toast names the failed ones; when none was, the first
-failure is shown.
+failure is shown. A picked image (`qrImageExtensions`: png, jpg, bmp, gif, webp) is not a file
+profile: `QrImageNotifier.image` reads the QR codes in it, and each code is added as a text in the
+same `addFiles` as the other picked files (the sheet closes on the first success, so a separate add
+would leave the rest unadded).
+
+### From QR codes on desktop
+
+A desktop has no camera, so its QR button reads the codes on the screen (`QrImageNotifier.screen`,
+`lib/features/qr_image/data/*_screen_capture.dart`; macOS asks for screen recording once,
+`Preferences.screenRecordingAsked`). The clipboard button, and Ctrl+V / ⌘V in the add sheet
+(`addFromClipboard`), take the clipboard's text, or else the QR image on it (`QrImageNotifier.clipboard`;
+on Linux through the `hiddify/clipboard` channel in `linux/my_application.cc`). An image with several
+codes shows `QrCodesDialog` to pick which to add.
 
 Files opened with the app from outside ("Open with", a tap in a file manager or a chat, a double click
 in Explorer) take the same way, after a confirmation that lists their names

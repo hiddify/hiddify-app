@@ -1,12 +1,18 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/features/profile/add/profile_files.dart';
 import 'package:hiddify/features/profile/add/widgets/widgets.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
+import 'package:hiddify/features/qr_image/notifier/qr_image_notifier.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +20,11 @@ import 'package:material_ui/material_ui.dart';
 /// The file types a profile can be imported from.
 const profileFileExtensions = ['txt', 'json', 'yaml', 'yml', 'conf', 'ovpn', 'zip'];
 
-/// Opens the file picker for profile files; the user may pick several at once. Empty when cancelled.
+/// Images whose QR codes are read as profiles.
+const qrImageExtensions = ['png', 'jpg', 'jpeg', 'bmp', 'gif', 'webp'];
+
+/// Opens the file picker for profile files and QR images; the user may pick several at once.
+/// Empty when cancelled.
 ///
 /// On Android and iOS file_picker turns each extension into a system file type (a MIME type,
 /// a UTI) and drops the ones the system has none for, such as conf and ovpn, which grays out
@@ -27,9 +37,27 @@ Future<List<PlatformFile>> pickProfileFiles({TargetPlatform? platform}) {
   };
   return FilePicker.pickFiles(
     type: filterByExtension ? FileType.custom : FileType.any,
-    allowedExtensions: filterByExtension ? profileFileExtensions : null,
+    allowedExtensions: filterByExtension ? [...profileFileExtensions, ...qrImageExtensions] : null,
   );
 }
+
+/// What the clipboard holds: a link or a config, or on desktop the image of a QR code.
+Future<void> addFromClipboard(WidgetRef ref) async {
+  final add = ref.read(addProfileNotifierProvider.notifier);
+  final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+  if (text.trim().isNotEmpty || !PlatformUtils.isDesktop) return add.addClipboard(text);
+  final codes = await ref.read(qrImageNotifierProvider.notifier).clipboard();
+  if (codes == null) {
+    final t = ref.read(translationsProvider).requireValue;
+    return ref.read(inAppNotificationControllerProvider).showInfoToast(t.pages.profiles.addFrom.clipboardEmpty);
+  }
+  for (final code in codes) {
+    await add.addClipboard(code);
+  }
+}
+
+/// The desktop's paste shortcut, as the tooltip names it.
+String get pasteShortcut => Platform.isMacOS ? '⌘V' : 'Ctrl+V';
 
 class FixBtns extends ConsumerWidget {
   const FixBtns({super.key, required this.height, this.canScan = true});
@@ -54,10 +82,8 @@ class FixBtns extends ConsumerWidget {
             height: height,
             title: t.common.clipboard,
             icon: Icons.content_paste,
-            onTap: () async {
-              final cr = await Clipboard.getData(Clipboard.kTextPlain).then((value) => value?.text ?? '');
-              ref.read(addProfileNotifierProvider.notifier).addClipboard(cr);
-            },
+            tooltip: isDesktop ? t.pages.profiles.addFrom.clipboardTip(shortcut: pasteShortcut) : null,
+            onTap: () => addFromClipboard(ref),
           ),
           const Gap(AddProfileModalConst.fixBtnsGap),
           FixBtn(
@@ -65,24 +91,48 @@ class FixBtns extends ConsumerWidget {
             height: height,
             title: t.common.file,
             icon: Icons.insert_drive_file,
+            tooltip: isDesktop ? t.pages.profiles.addFrom.fileTip : null,
             onTap: () async {
               final picked = await pickProfileFiles();
               if (picked.isEmpty) return;
-              final files = [for (final file in picked) (name: file.name, bytes: await file.readAsBytes())];
-              await ref.read(addProfileNotifierProvider.notifier).addFiles(files);
+              final notifier = ref.read(addProfileNotifierProvider.notifier);
+              final qrImage = ref.read(qrImageNotifierProvider.notifier);
+              // every code of a QR image is added as a text file, in one addFiles with the other
+              // files: the sheet closes on the first success, so a separate add would leave the rest
+              final files = <ProfileFile>[];
+              for (final file in picked) {
+                final bytes = await file.readAsBytes();
+                if (qrImageExtensions.contains(file.extension?.toLowerCase())) {
+                  for (final code in await qrImage.image(bytes)) {
+                    files.add((name: file.name, bytes: utf8.encode(code)));
+                  }
+                } else {
+                  files.add((name: file.name, bytes: bytes));
+                }
+              }
+              await notifier.addFiles(files);
             },
           ),
-          if (!isDesktop && canScan) ...[
+          if (canScan) ...[
             const Gap(AddProfileModalConst.fixBtnsGap),
             FixBtn(
               key: const ValueKey('add_by_qr_code_button'),
               height: height,
-              title: t.common.qrCode,
+              // a desktop has no camera: it reads a code on its screen
+              title: isDesktop ? t.pages.profiles.qrImage.button : t.common.qrCode,
               icon: Icons.qr_code_scanner,
+              tooltip: isDesktop ? t.pages.profiles.addFrom.screenTip : null,
               onTap: () async {
+                final add = ref.read(addProfileNotifierProvider.notifier);
+                if (isDesktop) {
+                  for (final code in await ref.read(qrImageNotifierProvider.notifier).screen()) {
+                    await add.addClipboard(code);
+                  }
+                  return;
+                }
                 final cr = await ref.read(dialogNotifierProvider.notifier).showQrScanner();
                 if (cr == null) return;
-                ref.read(addProfileNotifierProvider.notifier).addClipboard(cr);
+                add.addClipboard(cr);
               },
             ),
           ],

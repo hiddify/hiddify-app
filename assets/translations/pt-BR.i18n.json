@@ -267,6 +267,32 @@
           "footer": "Esta página só funciona enquanto “Adicionar perfil” está aberto na TV, e só na sua rede local."
         }
       },
+      "qrImage": {
+        "button": "QR na tela",
+        "found": {
+          "one": "$n código QR encontrado",
+          "other": "$n códigos QR encontrados"
+        },
+        "add": {
+          "one": "Adicionar $n perfil",
+          "other": "Adicionar $n perfis"
+        },
+        "noCode": "Nenhum código QR encontrado",
+        "unreadable": "Não foi possível ler a imagem",
+        "failed": "Não foi possível capturar a tela",
+        "permission": {
+          "title": "Permitir gravação de tela",
+          "message": "Ative o Hiddify em Ajustes do Sistema.",
+          "openSettings": "Abrir Ajustes"
+        }
+      },
+      "addFrom": {
+        "clipboardTip": "Um link, uma configuração ou uma imagem de código QR · $shortcut",
+        "fileTip": "Um arquivo de perfil ou uma imagem de código QR",
+        "screenTip": "Escolha um código QR na tela",
+        "clipboardEmpty": "Primeiro copie um link, uma configuração ou uma imagem de código QR",
+        "fileEmpty": "Nenhum perfil ou código QR neste arquivo"
+      },
       "update": "Atualizar perfil",
       "viewAllProfiles": "Ver todos os perfis",
       "activeProfileName": "Nome do perfil ativo: “${name}”",

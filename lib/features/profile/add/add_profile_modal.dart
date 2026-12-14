@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -109,8 +110,8 @@ class AddProfileOptions extends HookConsumerWidget {
     // final isLoadingProfile = ref.watch(addProfileNotifierProvider).isLoading;
     final freeSwitch = ref.watch(freeSwitchNotifierProvider);
     final isTv = ref.watch(isAndroidTvProvider).value ?? false;
-    // a TV has no camera to scan with, so it has the desktop's three buttons
-    final threeButtons = PlatformUtils.isDesktop || isTv;
+    // a TV has no camera to scan with, so it has three buttons; a desktop scans its screen
+    final threeButtons = isTv;
     // A TV screen in landscape has room for the buttons and one panel below them: with the phone
     // panel too, the free list got no height at all. So the free list takes the phone panel's
     // place while it is on; the sheet keeps serving the phone page meanwhile.
@@ -144,14 +145,27 @@ class AddProfileOptions extends HookConsumerWidget {
           minChildSize: sizes.min,
           maxChildSize: sizes.max,
           expand: false,
-          builder: (context, scrollController) => Column(
-            children: [
-              const Gap(AddProfileModalConst.fixBtnsGap),
-              FixBtns(height: fixBtnsHeight, canScan: !isTv),
-              if (showPhonePanel) ...[const Gap(AddProfileModalConst.fixBtnsGap), const PhoneImportPanel()],
-              if (freeSwitch) Expanded(child: FreeBtns(scrollController: scrollController)) else const Spacer(),
-              const NavBar(),
-            ],
+          // the desktop's paste shortcut does what the clipboard button does
+          builder: (context, scrollController) => CallbackShortcuts(
+            bindings: {
+              if (isDesktop)
+                SingleActivator(LogicalKeyboardKey.keyV, control: !Platform.isMacOS, meta: Platform.isMacOS): () =>
+                    addFromClipboard(ref),
+            },
+            // takes the keys only: a screen reader reads the buttons as before
+            child: Focus(
+              autofocus: true,
+              includeSemantics: false,
+              child: Column(
+                children: [
+                  const Gap(AddProfileModalConst.fixBtnsGap),
+                  FixBtns(height: fixBtnsHeight, canScan: !isTv),
+                  if (showPhonePanel) ...[const Gap(AddProfileModalConst.fixBtnsGap), const PhoneImportPanel()],
+                  if (freeSwitch) Expanded(child: FreeBtns(scrollController: scrollController)) else const Spacer(),
+                  const NavBar(),
+                ],
+              ),
+            ),
           ),
         );
       },

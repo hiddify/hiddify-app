@@ -38,6 +38,7 @@ import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
 import 'package:hiddify/features/proxy/widget/upload_test_dialog.dart';
+import 'package:hiddify/features/qr_image/widget/qr_codes_dialog.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
@@ -71,6 +72,9 @@ class DialogNotifier extends _$DialogNotifier {
   Future<String?> showQrScanner({String? hint}) async {
     return await _show<String?>(QrCodeScannerDialog(hint: hint));
   }
+
+  /// Several QR codes read from one image: the ones the user picks to add, or null.
+  Future<List<String>?> showQrCodes(List<String> codes) => _show<List<String>>(QrCodesDialog(codes: codes));
 
   Future<void> showCrashReport() async {
     return await _show<void>(const CrashReportDialog());

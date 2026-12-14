@@ -46,6 +46,10 @@ abstract class Preferences {
   // core keeps the main group's last pick over the mode, also across a restart (#2522).
   static final autoModeSelectPending = PreferencesNotifier.create<bool, bool>("auto_mode_select_pending", false);
 
+  // Set once the system's own screen recording prompt was shown: it shows only once, so after that
+  // the app explains where to turn the permission on.
+  static final screenRecordingAsked = PreferencesNotifier.create<bool, bool>("screen_recording_asked", false);
+
   static final includeApps = PreferencesNotifier.create<List<String>, List<String>>(
     "per_app_proxy_include_list",
     <String>[],

@@ -344,6 +344,32 @@
           "footer": "This page works only while “Add profile” is open on the TV, and only on your local network."
         }
       },
+      "qrImage": {
+        "button": "QR on screen",
+        "found": {
+          "one": "$n QR code found",
+          "other": "$n QR codes found"
+        },
+        "add": {
+          "one": "Add $n profile",
+          "other": "Add $n profiles"
+        },
+        "noCode": "No QR code found",
+        "unreadable": "Couldn’t read the image",
+        "failed": "Couldn’t capture the screen",
+        "permission": {
+          "title": "Allow screen recording",
+          "message": "Turn on Hiddify in System Settings.",
+          "openSettings": "Open Settings"
+        }
+      },
+      "addFrom": {
+        "clipboardTip": "A link, a config or a QR code image · $shortcut",
+        "fileTip": "A profile file or a QR code image",
+        "screenTip": "Pick a QR code on the screen",
+        "clipboardEmpty": "Copy a link, a config or a QR code image first",
+        "fileEmpty": "No profile or QR code in this file"
+      },
       "update": "Update profile",
       "viewAllProfiles": "View all profiles",
       "activeProfileName": "Active profile name: “${name}”",
