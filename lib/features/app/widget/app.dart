@@ -202,21 +202,23 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
                   // once those packages move to material_ui.
                   // ignore: deprecated_member_use
                   final page = MaterialUiCompatibilityBridge(delegates: const [], child: child ?? const SizedBox());
-                  final content = Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      SnackBarHost(
-                        child: upgrader == null
-                            ? page
-                            : UpgradeAlert(
-                                upgrader: upgrader,
-                                navigatorKey: router.routerDelegate.navigatorKey,
-                                child: page,
-                              ),
-                      ),
-                      // a manual "update all" sent to the background, above every page
-                      const ProfilesUpdatePill(),
-                    ],
+                  final content = SnackBarHost(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (upgrader == null)
+                          page
+                        else
+                          UpgradeAlert(
+                            upgrader: upgrader,
+                            navigatorKey: router.routerDelegate.navigatorKey,
+                            child: page,
+                          ),
+                        // a manual "update all" sent to the background, above every page and
+                        // under the SnackBars, which show where it sits
+                        const ProfilesUpdatePill(),
+                      ],
+                    ),
                   );
                   if (kDebugMode && _debugAccessibility) {
                     return AccessibilityTools(checkFontOverflows: true, child: content);

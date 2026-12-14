@@ -20,17 +20,24 @@ class ConfigPublicKeyTile extends ConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     final p = t.pages.profiles.protection;
     final key = ref.watch(configPublicKeyProvider).value ?? '';
+    Future<void> copy() async {
+      await Clipboard.setData(ClipboardData(text: key));
+      ref.read(inAppNotificationControllerProvider).showSuccessToast(t.dialogs.qrCode.copied);
+    }
+
     return ListTile(
       leading: const Icon(Icons.key_rounded),
       title: Text(p.publicKey),
       subtitle: Text(key.isEmpty ? p.publicKeyMsg : '$key\n${p.publicKeyMsg}'),
-      trailing: key.isEmpty ? null : const Icon(Icons.copy_rounded, size: 18),
-      onTap: key.isEmpty
+      // the same button as the device id row above, so both copy icons line up
+      trailing: key.isEmpty
           ? null
-          : () async {
-              await Clipboard.setData(ClipboardData(text: key));
-              ref.read(inAppNotificationControllerProvider).showSuccessToast(t.dialogs.qrCode.copied);
-            },
+          : IconButton(
+              icon: const Icon(Icons.copy_rounded, size: 18),
+              tooltip: t.pages.profiles.share.copy,
+              onPressed: copy,
+            ),
+      onTap: key.isEmpty ? null : copy,
     );
   }
 }

@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/model/failures.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/profile/notifier/profiles_update_notifier.dart';
 import 'package:hiddify/features/profile/notifier/profiles_update_run.dart';
@@ -527,7 +529,8 @@ class _Note extends StatelessWidget {
   }
 }
 
-/// The run while its dialog is closed: a small pill at the top of every page, with its progress.
+/// The run while its dialog is closed: a small pill at the bottom of every page, with its progress.
+/// It sits where the app's SnackBars show, not on a page's title for the minutes a run can take.
 /// Tapping it opens the dialog again. A run that ended with nothing to look at goes on its own.
 class ProfilesUpdatePill extends HookConsumerWidget {
   const ProfilesUpdatePill({super.key});
@@ -549,9 +552,12 @@ class ProfilesUpdatePill extends HookConsumerWidget {
     final shown = useRef<ProfilesUpdateRun?>(null);
     if (run != null) shown.value = run;
 
-    final top = MediaQuery.paddingOf(context).top + 8;
+    // where the app's SnackBars show, above the keyboard too (SnackBarHost lifts them over it).
+    // A SnackBar covers it for its few seconds; then it shows again.
+    final inset = math.max(MediaQuery.viewPaddingOf(context).bottom, MediaQuery.viewInsetsOf(context).bottom);
+    final bottom = inset + snackBarBottomGap(context);
     return Positioned(
-      top: top,
+      bottom: bottom,
       left: 0,
       right: 0,
       child: IgnorePointer(
@@ -559,7 +565,7 @@ class ProfilesUpdatePill extends HookConsumerWidget {
         child: AnimatedSlide(
           duration: _motion,
           curve: visible ? Curves.easeOutBack : Curves.easeInCubic,
-          offset: visible ? Offset.zero : const Offset(0, -2),
+          offset: visible ? Offset.zero : const Offset(0, 2),
           child: AnimatedOpacity(
             duration: _motion,
             opacity: visible ? 1 : 0,

@@ -163,29 +163,37 @@ class ProxyInfoDialog extends ConsumerWidget with PresLogger {
           ),
         ),
       ),
+      // the proxy's own actions as icons at the start and Close at the end, in one row: four
+      // labelled buttons don't fit a phone, and a dialog then stacks them in a column
+      actionsAlignment: MainAxisAlignment.spaceBetween,
       actions: [
-        if (!const {'direct', 'block', 'dns'}.contains(proxy.type.toLowerCase()))
-          TextButton.icon(
-            onPressed: () => ServiceCheckDialog.show(
-              context,
-              tag: proxy.tag,
-              name: proxy.isGroup ? groupDisplayName(proxy.tagDisplay, t) : proxy.tagDisplay,
-            ),
-            icon: const Icon(Icons.fact_check_outlined, size: 18),
-            label: Text(t.dialogs.proxyInfo.services),
-          ),
-        if (canShare) ...[
-          TextButton.icon(
-            onPressed: () => _edit(context, ref, proxy),
-            icon: const Icon(Icons.edit_rounded, size: 18),
-            label: Text(t.pages.proxies.single.edit),
-          ),
-          TextButton.icon(
-            onPressed: () => _share(ref, proxy),
-            icon: const Icon(Icons.ios_share_rounded, size: 18),
-            label: Text(t.pages.proxies.single.share),
-          ),
-        ],
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!const {'direct', 'block', 'dns'}.contains(proxy.type.toLowerCase()))
+              IconButton(
+                onPressed: () => ServiceCheckDialog.show(
+                  context,
+                  tag: proxy.tag,
+                  name: proxy.isGroup ? groupDisplayName(proxy.tagDisplay, t) : proxy.tagDisplay,
+                ),
+                icon: const Icon(Icons.fact_check_outlined),
+                tooltip: t.dialogs.proxyInfo.services,
+              ),
+            if (canShare) ...[
+              IconButton(
+                onPressed: () => _edit(context, ref, proxy),
+                icon: const Icon(Icons.edit_rounded),
+                tooltip: t.pages.proxies.single.edit,
+              ),
+              IconButton(
+                onPressed: () => _share(ref, proxy),
+                icon: const Icon(Icons.ios_share_rounded),
+                tooltip: t.pages.proxies.single.share,
+              ),
+            ],
+          ],
+        ),
         TextButton(onPressed: context.pop, child: Text(t.common.close)),
       ],
     );
@@ -304,9 +312,10 @@ class _Header extends ConsumerWidget {
                 spacing: 6,
                 runSpacing: 4,
                 children: [
+                  // how it stands first, then what it is
+                  _Chip(text: status, color: color, dot: true),
                   if (proxy.typeWithoutStatus.isNotEmpty)
                     _Chip(text: proxy.typeWithoutStatus, color: s.onSurfaceVariant),
-                  _Chip(text: status, color: color, dot: true),
                 ],
               ),
             ],
