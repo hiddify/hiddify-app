@@ -285,16 +285,7 @@
         "copy": "Göçür",
         "shareFile": "Paýlaş",
         "saveFile": "Sakla",
-        "tooLargeToCopy": "Bufere sygmaýar: ony faýl hökmünde paýlaşyň ýa-da saklaň",
-        "toTv": {
-          "button": "Telewizora ibermek",
-          "scanHint": "Telewizorda Hiddify-ny açyň we profil goşmak üçin + düwmesine basyň, soňra görkezilen kody skanerläň. Iki enjam hem bir Wi-Fi ulgamynda bolmaly.",
-          "sent": "Iberildi. Goşmak üçin telewizorda Import etmek düwmesine basyň.",
-          "notTvCode": "Bu Hiddify telewizor kody däl. Ony görkezmek üçin telewizorda profil goşmak üçin + düwmesine basyň.",
-          "expired": "Telewizor bu kod bilen indi baglanyşyk kabul etmeýär. Telewizorda profil goşmak ekranyny gaýtadan açyň we täze kody skanerläň.",
-          "busy": "Telewizorda garaşýan baglanyşyk gaty köp. Telewizorda olary import ediň ýa-da taşlaň, soňra gaýtadan synanyşyň.",
-          "unreachable": "Telewizora ýetip bolmady. Telefonyň we telewizoryň bir Wi-Fi ulgamynda bolandygyna göz ýetiriň."
-        }
+        "tooLargeToCopy": "Bufere sygmaýar: ony faýl hökmünde paýlaşyň ýa-da saklaň"
       },
       "msg": {
         "save": {

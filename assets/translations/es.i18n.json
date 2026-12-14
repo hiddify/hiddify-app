@@ -311,16 +311,7 @@
         "copy": "Copiar",
         "shareFile": "Compartir",
         "saveFile": "Guardar",
-        "tooLargeToCopy": "Demasiado grande para el portapapeles: compártelo o guárdalo como archivo",
-        "toTv": {
-          "button": "Enviar al televisor",
-          "scanHint": "En el televisor, abre Hiddify y toca + para añadir un perfil, y escanea el código que aparece. Los dos dispositivos deben estar en la misma red Wi-Fi.",
-          "sent": "Enviado. Pulsa Importar en el televisor para añadirlo.",
-          "notTvCode": "Ese no es un código de Hiddify para televisor. En el televisor, toca + para añadir un perfil y mostrarlo.",
-          "expired": "El televisor ya no acepta enlaces con este código. Abre de nuevo la pantalla de añadir perfil en el televisor y escanea el código nuevo.",
-          "busy": "El televisor tiene demasiados enlaces en espera. Impórtalos o descártalos en el televisor y vuelve a intentarlo.",
-          "unreachable": "No se pudo conectar con el televisor. Comprueba que el teléfono y el televisor estén en la misma red Wi-Fi."
-        }
+        "tooLargeToCopy": "Demasiado grande para el portapapeles: compártelo o guárdalo como archivo"
       },
       "msg": {
         "save": {

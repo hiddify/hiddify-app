@@ -344,6 +344,45 @@
           "footer": "This page works only while “Add profile” is open on the TV, and only on your local network."
         }
       },
+      "fromDevice": {
+        "button": "Other device",
+        "title": "Add from another device",
+        "scan": "On a phone with Hiddify, scan this code from Share › Send to another device. Or scan it with any phone's camera, or type the address below in Hiddify or a browser on the other device.",
+        "sameNetwork": "Both devices must be on the same local network. If the firewall asks, allow Hiddify on private networks.",
+        "noNetwork": "This computer is not on a local network. Connect it to Wi-Fi or a cable to add a link from another device.",
+        "locked": "Too many wrong codes were tried, so this is locked. Close this and open it again for a new code.",
+        "received": "Received from another device",
+        "from": "From $address",
+        "page": {
+          "title": "Send to Hiddify on your computer",
+          "intro": "Add a subscription to your computer in four quick steps.",
+          "steps": {
+            "network": {
+              "title": "Join the same network",
+              "body": "This device and the computer must be on the same local network, or this page can't reach the computer."
+            },
+            "copy": {
+              "title": "Copy your link",
+              "body": "Copy the subscription link from your provider, or any proxy link or config."
+            },
+            "paste": {
+              "title": "Paste it here",
+              "body": "Tap the box below, paste the link, then tap “Send”."
+            },
+            "confirm": {
+              "title": "Confirm on the computer",
+              "body": "The link shows up in Hiddify on the computer. Click Import there. Nothing is added until you do."
+            }
+          },
+          "label": "Subscription link",
+          "hint": "Paste a subscription link or config",
+          "send": "Send",
+          "sentTitle": "Sent to your computer",
+          "sent": "Now click Import on the computer to add it. You can send another link below.",
+          "empty": "Paste a link first.",
+          "footer": "This page works only while “Other device” is open in Hiddify on the computer, and only on your local network."
+        }
+      },
       "qrImage": {
         "button": "QR on screen",
         "found": {
@@ -425,14 +464,17 @@
         "configFailed": "Couldn't build the configuration",
         "copy": "Copy",
         "tooLargeToCopy": "Too large for the clipboard: share or save it as a file",
-        "toTv": {
-          "button": "Send to TV",
-          "scanHint": "On the TV, open Hiddify and tap + to add a profile, then scan the code it shows. Both devices must be on the same Wi-Fi.",
-          "sent": "Sent. Press Import on the TV to add it.",
-          "notTvCode": "That is not a Hiddify TV code. On the TV, tap + to add a profile to show it.",
-          "expired": "The TV no longer takes links at this code. Open the add profile screen on the TV again and scan the new code.",
-          "busy": "The TV has too many links waiting. Import or discard them on the TV, then try again.",
-          "unreachable": "Couldn't reach the TV. Make sure the phone and TV are on the same Wi-Fi network."
+        "toDevice": {
+          "button": "Send to another device",
+          "scanHint": "On the other device, open Hiddify and tap + to add a profile: a TV shows its code there, a computer shows it under “Other device”. Then scan it. Both devices must be on the same network.",
+          "typeHint": "On the other device, open Hiddify, tap + to add a profile and choose “Other device” (a TV shows it by itself). Type the address it shows. Both devices must be on the same network.",
+          "typeLabel": "Address",
+          "send": "Send",
+          "sent": "Sent. Press Import on the other device to add it.",
+          "notCode": "That is not an address Hiddify shows for this. On the other device, tap + to add a profile to show it.",
+          "expired": "The other device takes no links at this address. Check the address, or open it again there and use the new one.",
+          "busy": "The other device has too many links waiting. Import or discard them there, then try again.",
+          "unreachable": "Couldn't reach the other device. Make sure both are on the same network and that its firewall allows Hiddify."
         },
         "mode": {
           "lockStep": "Lock",

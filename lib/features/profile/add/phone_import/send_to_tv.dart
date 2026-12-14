@@ -20,11 +20,14 @@ enum SendToTvResult {
   unreachable,
 }
 
-/// The page address in a code scanned from a TV's add profile sheet ([PhoneImportServer.url]), or
-/// null for any other code. Only such an address is ever sent to: any other request counts as a
-/// wrong try against the TV's lock.
+/// The page address in a code scanned from a receiving device ([PhoneImportServer.url]: a TV's add
+/// profile sheet, or a computer's "Other device"), or null for any other code. It may also be typed
+/// as the receiver shows it, without "http://". Only such an address is ever sent to: any other
+/// request counts as a wrong try against the receiver's lock.
 Uri? parseTvImportCode(String scanned) {
-  final uri = Uri.tryParse(scanned.trim());
+  final text = scanned.trim();
+  // typed as shown, "192.168.1.20:41234/123456" has no scheme; any other scheme stays, and is refused
+  final uri = Uri.tryParse(text.contains('://') ? text : 'http://$text');
   if (uri == null || uri.scheme != 'http' || !uri.hasPort || uri.hasQuery || uri.hasFragment) return null;
   if (uri.userInfo.isNotEmpty) return null;
   final address = InternetAddress.tryParse(uri.host);
@@ -33,7 +36,7 @@ Uri? parseTvImportCode(String scanned) {
   return uri;
 }
 
-/// Sends [link] to the TV page that [scanned] points to, as its form would.
+/// Sends [link] to the receiver's page that [scanned] points to, as its form would.
 Future<SendToTvResult> sendLinkToTv(String scanned, String link) async {
   final url = parseTvImportCode(scanned);
   if (url == null) return SendToTvResult.notTvCode;

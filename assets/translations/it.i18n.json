@@ -285,16 +285,7 @@
         "copy": "Copia",
         "shareFile": "Condividi",
         "saveFile": "Salva",
-        "tooLargeToCopy": "Troppo grande per gli appunti: condividilo o salvalo come file",
-        "toTv": {
-          "button": "Invia alla TV",
-          "scanHint": "Sulla TV apri Hiddify e tocca + per aggiungere un profilo, poi inquadra il codice mostrato. Entrambi i dispositivi devono essere sullo stesso Wi-Fi.",
-          "sent": "Inviato. Premi Importa sulla TV per aggiungerlo.",
-          "notTvCode": "Questo non è un codice TV di Hiddify. Sulla TV tocca + per aggiungere un profilo e mostrarlo.",
-          "expired": "La TV non accetta più link con questo codice. Riapri la schermata per aggiungere un profilo sulla TV e inquadra il nuovo codice.",
-          "busy": "Sulla TV ci sono troppi link in attesa. Importali o scartali sulla TV, poi riprova.",
-          "unreachable": "Impossibile raggiungere la TV. Controlla che telefono e TV siano sulla stessa rete Wi-Fi."
-        }
+        "tooLargeToCopy": "Troppo grande per gli appunti: condividilo o salvalo come file"
       },
       "msg": {
         "save": {

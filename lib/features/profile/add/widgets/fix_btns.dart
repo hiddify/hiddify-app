@@ -9,6 +9,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/features/profile/add/phone_import/phone_import_panel.dart';
 import 'package:hiddify/features/profile/add/profile_files.dart';
 import 'package:hiddify/features/profile/add/widgets/widgets.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
@@ -133,6 +134,21 @@ class FixBtns extends ConsumerWidget {
                 final cr = await ref.read(dialogNotifierProvider.notifier).showQrScanner();
                 if (cr == null) return;
                 add.addClipboard(cr);
+              },
+            ),
+          ],
+          if (isDesktop) ...[
+            const Gap(AddProfileModalConst.fixBtnsGap),
+            FixBtn(
+              key: const ValueKey('add_from_other_device_button'),
+              height: height,
+              title: t.pages.profiles.fromDevice.button,
+              icon: Icons.devices_rounded,
+              onTap: () async {
+                // the computer listens on the local network only while this dialog is open
+                final text = await showDialog<String>(context: context, builder: (_) => const ReceiveLinkDialog());
+                if (text == null || !context.mounted) return;
+                await ref.read(addProfileNotifierProvider.notifier).addClipboard(text);
               },
             ),
           ],

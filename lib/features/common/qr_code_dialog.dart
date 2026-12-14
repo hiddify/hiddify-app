@@ -21,6 +21,7 @@ import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/gen/assets.gen.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hiddify/utils/uri_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -200,9 +201,9 @@ class ShareProfileDialog extends HookConsumerWidget {
                       lockNote: link == null ? configHint : share.mode.linkOnly,
                     ),
                     if (link != null) ...[
-                      if (_canSendToTv && ref.watch(isAndroidTvProvider).value == false) ...[
+                      if (_canSendToDevice && ref.watch(isAndroidTvProvider).value == false) ...[
                         const Gap(8),
-                        _SendToTv(link),
+                        _SendToDevice(link),
                       ],
                     ],
                     if (link == null && json != null && json.length > maxClipboardChars) ...[
@@ -230,8 +231,9 @@ class ShareProfileDialog extends HookConsumerWidget {
     );
   }
 
-  /// Phones only: they have the camera to scan the TV's code.
-  static bool get _canSendToTv => Platform.isAndroid || Platform.isIOS;
+  /// Phones scan the receiver's code; a computer, without a camera, types the address it shows. A
+  /// TV sends nothing: typing an address with a remote is no easier than typing the link.
+  static bool get _canSendToDevice => Platform.isAndroid || Platform.isIOS || PlatformUtils.isDesktop;
 }
 
 /// Shares an encrypted profile as the encrypted text it came as, or disguised as ordinary text.
@@ -754,25 +756,28 @@ class _ErrorLine extends StatelessWidget {
   }
 }
 
-/// Sends [link] to Hiddify on a TV on the same network: scans the code the TV shows in its add
-/// profile sheet, then sends the link to it, where the TV user imports it.
-class _SendToTv extends HookConsumerWidget {
-  const _SendToTv(this.link);
+/// Sends [link] to Hiddify on another device on the same network: a TV's add profile sheet, or a
+/// computer's "Other device". A phone scans the code the receiver shows; a computer, which has no
+/// camera, types the address shown under it. The user there then imports the link.
+class _SendToDevice extends HookConsumerWidget {
+  const _SendToDevice(this.link);
 
   final String link;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
-    final text = t.pages.profiles.share.toTv;
+    final text = t.pages.profiles.share.toDevice;
     final sending = useState(false);
 
     Future<void> send() async {
       if (sending.value) return;
-      final scanned = await ref.read(dialogNotifierProvider.notifier).showQrScanner(hint: text.scanHint);
-      if (scanned == null || !context.mounted) return;
+      final address = PlatformUtils.isDesktop
+          ? await showDialog<String>(context: context, builder: (_) => const _ReceiverAddressDialog())
+          : await ref.read(dialogNotifierProvider.notifier).showQrScanner(hint: text.scanHint);
+      if (address == null || !context.mounted) return;
       sending.value = true;
-      final result = await sendLinkToTv(scanned, link);
+      final result = await sendLinkToTv(address, link);
       if (!context.mounted) return;
       sending.value = false;
       final notifications = ref.read(inAppNotificationControllerProvider);
@@ -780,7 +785,7 @@ class _SendToTv extends HookConsumerWidget {
         case SendToTvResult.sent:
           notifications.showSuccessToast(text.sent);
         case SendToTvResult.notTvCode:
-          notifications.showErrorToast(text.notTvCode);
+          notifications.showErrorToast(text.notCode);
         case SendToTvResult.expired:
           notifications.showErrorToast(text.expired);
         case SendToTvResult.busy:
@@ -798,8 +803,57 @@ class _SendToTv extends HookConsumerWidget {
       onPressed: sending.value ? null : send,
       icon: sending.value
           ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-          : const Icon(Icons.tv_rounded),
+          : const Icon(Icons.devices_rounded),
       label: Text(text.button),
+    );
+  }
+}
+
+/// Asks for the address another device shows to receive a link, as it shows it
+/// ("192.168.1.20:41234/123456"). Pops it, or null.
+class _ReceiverAddressDialog extends HookConsumerWidget {
+  const _ReceiverAddressDialog();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final text = t.pages.profiles.share.toDevice;
+    final controller = useTextEditingController();
+    void submit() {
+      if (controller.text.trim().isNotEmpty) Navigator.of(context).pop(controller.text.trim());
+    }
+
+    return AlertDialog(
+      icon: const Icon(Icons.devices_rounded),
+      title: Text(text.button),
+      content: ConstrainedBox(
+        constraints: AlertDialogConst.boxConstraints,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(text.typeHint),
+            const Gap(16),
+            TextField(
+              controller: controller,
+              autofocus: true,
+              textDirection: TextDirection.ltr,
+              keyboardType: TextInputType.url,
+              style: const TextStyle(fontFamily: 'monospace'),
+              decoration: InputDecoration(
+                labelText: text.typeLabel,
+                hintText: '192.168.1.20:41234/123456',
+                border: const OutlineInputBorder(),
+              ),
+              onSubmitted: (_) => submit(),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t.common.cancel)),
+        FilledButton(onPressed: submit, child: Text(text.send)),
+      ],
     );
   }
 }

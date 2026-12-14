@@ -311,16 +311,7 @@
         "copy": "Copier",
         "shareFile": "Partager",
         "saveFile": "Enregistrer",
-        "tooLargeToCopy": "Trop volumineux pour le presse-papiers : partagez-le ou enregistrez-le dans un fichier",
-        "toTv": {
-          "button": "Envoyer au téléviseur",
-          "scanHint": "Sur le téléviseur, ouvrez Hiddify et touchez + pour ajouter un profil, puis scannez le code affiché. Les deux appareils doivent être sur le même Wi-Fi.",
-          "sent": "Envoyé. Appuyez sur Importer sur le téléviseur pour l'ajouter.",
-          "notTvCode": "Ce n'est pas un code Hiddify pour téléviseur. Sur le téléviseur, touchez + pour ajouter un profil et l'afficher.",
-          "expired": "Le téléviseur n'accepte plus de liens avec ce code. Rouvrez l'écran d'ajout de profil sur le téléviseur et scannez le nouveau code.",
-          "busy": "Le téléviseur a trop de liens en attente. Importez-les ou ignorez-les sur le téléviseur, puis réessayez.",
-          "unreachable": "Impossible de joindre le téléviseur. Vérifiez que le téléphone et le téléviseur sont sur le même réseau Wi-Fi."
-        }
+        "tooLargeToCopy": "Trop volumineux pour le presse-papiers : partagez-le ou enregistrez-le dans un fichier"
       },
       "msg": {
         "save": {

@@ -309,16 +309,7 @@
         "copy": "Salin",
         "shareFile": "Bagikan",
         "saveFile": "Simpan",
-        "tooLargeToCopy": "Terlalu besar untuk papan klip: bagikan atau simpan sebagai berkas",
-        "toTv": {
-          "button": "Kirim ke TV",
-          "scanHint": "Di TV, buka Hiddify dan ketuk + untuk menambah profil, lalu pindai kode yang muncul. Kedua perangkat harus terhubung ke Wi-Fi yang sama.",
-          "sent": "Terkirim. Tekan Impor di TV untuk menambahkannya.",
-          "notTvCode": "Itu bukan kode TV Hiddify. Di TV, ketuk + untuk menambah profil agar kodenya muncul.",
-          "expired": "TV tidak lagi menerima tautan dengan kode ini. Buka lagi layar tambah profil di TV dan pindai kode yang baru.",
-          "busy": "Terlalu banyak tautan yang menunggu di TV. Impor atau buang tautan itu di TV, lalu coba lagi.",
-          "unreachable": "Tidak dapat menjangkau TV. Pastikan ponsel dan TV berada di jaringan Wi-Fi yang sama."
-        }
+        "tooLargeToCopy": "Terlalu besar untuk papan klip: bagikan atau simpan sebagai berkas"
       },
       "msg": {
         "save": {

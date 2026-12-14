@@ -285,16 +285,7 @@
         "copy": "Kopiëren",
         "shareFile": "Delen",
         "saveFile": "Opslaan",
-        "tooLargeToCopy": "Te groot voor het klembord: deel of bewaar het als bestand",
-        "toTv": {
-          "button": "Naar tv sturen",
-          "scanHint": "Open Hiddify op de tv en tik op + om een profiel toe te voegen. Scan dan de code die verschijnt. Beide apparaten moeten op hetzelfde wifi zitten.",
-          "sent": "Verstuurd. Druk op de tv op Importeren om het toe te voegen.",
-          "notTvCode": "Dat is geen Hiddify tv-code. Tik op de tv op + om een profiel toe te voegen en de code te tonen.",
-          "expired": "De tv accepteert geen links meer met deze code. Open het scherm voor het toevoegen van een profiel op de tv opnieuw en scan de nieuwe code.",
-          "busy": "Er staan te veel links te wachten op de tv. Importeer of verwerp ze op de tv en probeer het opnieuw.",
-          "unreachable": "De tv kon niet worden bereikt. Controleer of de telefoon en de tv op hetzelfde wifi-netwerk zitten."
-        }
+        "tooLargeToCopy": "Te groot voor het klembord: deel of bewaar het als bestand"
       },
       "msg": {
         "save": {

@@ -285,16 +285,7 @@
         "copy": "Kopieren",
         "shareFile": "Teilen",
         "saveFile": "Speichern",
-        "tooLargeToCopy": "Zu groß für die Zwischenablage: Teilen Sie es oder speichern Sie es als Datei",
-        "toTv": {
-          "button": "An Fernseher senden",
-          "scanHint": "Öffnen Sie am Fernseher Hiddify und tippen Sie auf +, um ein Profil hinzuzufügen. Scannen Sie dann den angezeigten Code. Beide Geräte müssen im selben WLAN sein.",
-          "sent": "Gesendet. Drücken Sie am Fernseher auf „Importieren“, um es hinzuzufügen.",
-          "notTvCode": "Das ist kein Hiddify-Fernsehcode. Tippen Sie am Fernseher auf +, um ein Profil hinzuzufügen und den Code anzuzeigen.",
-          "expired": "Der Fernseher nimmt mit diesem Code keine Links mehr an. Öffnen Sie den Bildschirm „Profil hinzufügen“ am Fernseher erneut und scannen Sie den neuen Code.",
-          "busy": "Auf dem Fernseher warten zu viele Links. Importieren oder verwerfen Sie sie am Fernseher und versuchen Sie es dann erneut.",
-          "unreachable": "Der Fernseher ist nicht erreichbar. Stellen Sie sicher, dass Smartphone und Fernseher im selben WLAN sind."
-        }
+        "tooLargeToCopy": "Zu groß für die Zwischenablage: Teilen Sie es oder speichern Sie es als Datei"
       },
       "msg": {
         "save": {

@@ -285,16 +285,7 @@
         "copy": "Köçür",
         "shareFile": "Paylaş",
         "saveFile": "Yadda saxla",
-        "tooLargeToCopy": "Buferə sığmayacaq qədər böyükdür: fayl kimi paylaşın və ya yadda saxlayın",
-        "toTv": {
-          "button": "Televizora göndər",
-          "scanHint": "Televizorda Hiddify-ı açın, profil əlavə etmək üçün + düyməsinə toxunun, sonra göstərilən kodu skan edin. Hər iki cihaz eyni Wi-Fi şəbəkəsində olmalıdır.",
-          "sent": "Göndərildi. Əlavə etmək üçün televizorda İdxal et düyməsini basın.",
-          "notTvCode": "Bu Hiddify televizor kodu deyil. Kodu göstərmək üçün televizorda profil əlavə etmək üçün + düyməsinə toxunun.",
-          "expired": "Televizor bu kod ilə artıq keçid qəbul etmir. Televizorda profil əlavə etmə ekranını yenidən açın və yeni kodu skan edin.",
-          "busy": "Televizorda çox keçid gözləyir. Onları televizorda idxal edin və ya atın, sonra yenidən cəhd edin.",
-          "unreachable": "Televizora çatmaq alınmadı. Telefonun və televizorun eyni Wi-Fi şəbəkəsində olduğuna əmin olun."
-        }
+        "tooLargeToCopy": "Buferə sığmayacaq qədər böyükdür: fayl kimi paylaşın və ya yadda saxlayın"
       },
       "msg": {
         "save": {

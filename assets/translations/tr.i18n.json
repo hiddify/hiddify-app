@@ -311,16 +311,7 @@
         "copy": "Kopyala",
         "shareFile": "Paylaş",
         "saveFile": "Kaydet",
-        "tooLargeToCopy": "Pano için çok büyük: dosya olarak paylaşın veya kaydedin",
-        "toTv": {
-          "button": "TV'ye gönder",
-          "scanHint": "TV'de Hiddify'ı açın, profil eklemek için + düğmesine dokunun, sonra görünen kodu tarayın. İki cihaz da aynı Wi-Fi ağında olmalı.",
-          "sent": "Gönderildi. Eklemek için TV'de İçe aktar'a basın.",
-          "notTvCode": "Bu bir Hiddify TV kodu değil. Kodu göstermek için TV'de + düğmesine dokunarak profil ekleyin.",
-          "expired": "TV artık bu kodla bağlantı almıyor. TV'de profil ekleme ekranını yeniden açın ve yeni kodu tarayın.",
-          "busy": "TV'de çok fazla bağlantı bekliyor. Bunları TV'de içe aktarın veya silin, sonra tekrar deneyin.",
-          "unreachable": "TV'ye ulaşılamadı. Telefonun ve TV'nin aynı Wi-Fi ağında olduğundan emin olun."
-        }
+        "tooLargeToCopy": "Pano için çok büyük: dosya olarak paylaşın veya kaydedin"
       },
       "msg": {
         "save": {

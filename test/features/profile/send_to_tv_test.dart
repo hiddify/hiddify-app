@@ -31,6 +31,12 @@ void main() {
       expect(parseTvImportCode('http://[fd00::1]:8080/123456'), isNotNull);
     });
 
+    test('takes the address as a receiver shows it to type, without http://', () {
+      expect(parseTvImportCode('192.168.1.20:41234/123456'), Uri.parse('http://192.168.1.20:41234/123456'));
+      expect(parseTvImportCode(' 10.0.0.5:8080/000000 '), isNotNull);
+      expect(parseTvImportCode('[fd00::1]:8080/123456'), isNotNull);
+    });
+
     test('refuses any other code', () {
       for (final code in [
         'vless://uuid@1.2.3.4:443',
@@ -44,6 +50,10 @@ void main() {
         'http://192.168.1.20:8080/123456?x=1',
         'http://u:p@192.168.1.20:8080/123456',
         'https://192.168.1.20:8080/123456',
+        'ftp://192.168.1.20:8080/123456',
+        '192.168.1.20:8080/12345', // typed, a digit short
+        '8.8.8.8:80/123456', // typed, not a local network
+        '192.168.1.20/123456', // typed, no port
       ]) {
         expect(parseTvImportCode(code), isNull, reason: code);
       }
@@ -60,6 +70,13 @@ void main() {
       const link = 'https://sub.example.com/abc?name=My Sub#Mine';
       expect(await sendLinkToTv(server.url.toString(), link), SendToTvResult.sent);
       expect((await received).text, link);
+    });
+
+    test('a typed address reaches the receiver', () async {
+      final received = server.entries.first;
+      final typed = '${server.url.authority}${server.url.path}';
+      expect(await sendLinkToTv(typed, 'vless://x'), SendToTvResult.sent);
+      expect((await received).text, 'vless://x');
     });
 
     test('a wrong code is never sent', () async {

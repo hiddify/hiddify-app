@@ -285,16 +285,7 @@
         "copy": "Nusxalash",
         "shareFile": "Ulashish",
         "saveFile": "Saqlash",
-        "tooLargeToCopy": "Vaqtinchalik xotira uchun juda katta: uni fayl sifatida ulashing yoki saqlang",
-        "toTv": {
-          "button": "Televizorga yuborish",
-          "scanHint": "Televizorda Hiddify’ni oching va profil qo‘shish uchun + tugmasini bosing, so‘ng ko‘rsatilgan kodni skanerlang. Ikkala qurilma bir xil Wi-Fi’da bo‘lishi kerak.",
-          "sent": "Yuborildi. Qo‘shish uchun televizorda “Import qilish” tugmasini bosing.",
-          "notTvCode": "Bu Hiddify televizor kodi emas. Uni ko‘rsatish uchun televizorda profil qo‘shish uchun + tugmasini bosing.",
-          "expired": "Televizor bu kod bilan endi havola qabul qilmaydi. Televizorda profil qo‘shish oynasini qayta oching va yangi kodni skanerlang.",
-          "busy": "Televizorda juda ko‘p havola kutmoqda. Ularni televizorda import qiling yoki bekor qiling, so‘ng qayta urinib ko‘ring.",
-          "unreachable": "Televizorga yetib bo‘lmadi. Telefon va televizor bir xil Wi-Fi tarmog‘ida ekanini tekshiring."
-        }
+        "tooLargeToCopy": "Vaqtinchalik xotira uchun juda katta: uni fayl sifatida ulashing yoki saqlang"
       },
       "msg": {
         "save": {

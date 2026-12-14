@@ -27,7 +27,23 @@ connected.
 
 Every way in ends in `AddProfileNotifier.addClipboard(raw)`: the paste button, a file, a QR code,
 a deep link (`hiddify://import/…`, after a confirmation dialog that names the host), and the import
-from a phone to a TV. The manual form calls `addManual`.
+from another device on the local network (below). The manual form calls `addManual`.
+
+### From another device on the local network
+
+A TV or a computer can receive a link from another device on the same network.
+`PhoneImport` (`phone_import_notifier.dart`) runs a `PhoneImportServer` while something watches
+it: the add profile sheet on Android TV, or `ReceiveLinkDialog` on desktop, opened from the
+sheet's "Other device" button (so a computer listens, and its firewall may ask, only on request).
+The server listens on the LAN address at a random port and a 6-digit secret path, locks after 10
+wrong tries, checks `Host`, and serves a page without script. `PhoneImportPanel` shows its QR code
+and the address to type; `receiverText` picks the TV texts (`fromPhone`) or the computer's
+(`fromDevice`). What arrives is only offered (`PhoneEntryDialog`), never imported by itself.
+
+The sender is the share dialog's "Send to another device" (`_SendToDevice` in
+`qr_code_dialog.dart`, `sendLinkToTv` in `send_to_tv.dart`): a phone scans the receiver's code, a
+computer types the address it shows (`parseTvImportCode` takes it without `http://`). A TV does
+not send. Any browser on the network can also open the address and send through the page.
 
 1. `_unwrapEncoded`: a text that is not a link is tried with the core's `EncodifyDecode`; a locked
    one asks for its password.
