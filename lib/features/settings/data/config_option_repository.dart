@@ -9,6 +9,7 @@ import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/utils/exception_handler.dart';
 import 'package:hiddify/core/utils/json_converters.dart';
 import 'package:hiddify/core/utils/preferences_utils.dart';
+import 'package:hiddify/features/app_based_routing/data/desktop_app_data_providers.dart';
 import 'package:hiddify/features/crash_report/notifier/trace_session_notifier.dart';
 import 'package:hiddify/features/log/model/log_level.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
@@ -765,7 +766,15 @@ abstract class ConfigOptions {
         ),
         profile: SingboxUnblockerProfileOption(id: ref.watch(unblockerProfileId)),
       ),
-      routeRule: RouteRule(rules: ref.watch(rulesNotifierProvider)).toProto3Json()! as Map<String, dynamic>,
+      // desktop App-based routing goes first, below every rule, as it is on Android
+      routeRule:
+          RouteRule(
+                rules: [
+                  ...ref.watch(desktopAppRouteRulesProvider).value ?? const [],
+                  ...ref.watch(rulesNotifierProvider),
+                ],
+              ).toProto3Json()!
+              as Map<String, dynamic>,
     );
   }
 }

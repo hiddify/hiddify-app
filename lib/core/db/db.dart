@@ -5,6 +5,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:hiddify/core/db/converters/duration_converter.dart';
 import 'package:hiddify/core/db/db.steps.dart';
 import 'package:hiddify/core/directories/directories_provider.dart';
+import 'package:hiddify/features/app_based_routing/model/desktop_app_program.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
@@ -23,7 +24,7 @@ class DbNewerThanAppException implements Exception {
   String toString() => "DbNewerThanAppException(db schema v$dbVersion, app schema v$appVersion)";
 }
 
-@DriftDatabase(tables: [ProfileEntries, AppProxyEntries])
+@DriftDatabase(tables: [ProfileEntries, AppProxyEntries, CustomAppEntries, AppEditEntries, AppPickEntries])
 class Db extends _$Db with InfraLogger {
   Db([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
@@ -31,7 +32,7 @@ class Db extends _$Db with InfraLogger {
   // below, and regenerate — full checklist in `README.md` next to this file.
   // Migrations run on every user's device on update; a wrong one can lose data.
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   static const _name = "db";
 
@@ -145,6 +146,13 @@ class Db extends _$Db with InfraLogger {
         await m.addColumn(schema.profileEntries, schema.profileEntries.pinned);
       }
     },
+    // desktop App-based routing; createTable is CREATE TABLE IF NOT EXISTS, so a lowered database that already
+    // has these tables is left as it is
+    from7To8: (m, schema) async {
+      await m.createTable(schema.customAppEntries);
+      await m.createTable(schema.appEditEntries);
+      await m.createTable(schema.appPickEntries);
+    },
   );
 
   Future<bool> _columnExists(String table, String column) async {
@@ -184,4 +192,54 @@ class AppProxyEntries extends Table {
 
   @override
   Set<Column> get primaryKey => {mode, pkgName};
+}
+
+// Desktop App-based routing (Windows, macOS, Linux). Android keeps AppProxyEntries. An app is named by an id:
+// an app of Hiddify's app list by its list id, a custom app by its UUID, an installed app the list lacks by the
+// scanner's key. The rule is built at connect from these tables, the list and the scan; nothing built is stored.
+
+/// An app the user made: its programs, picked with Browse (paths) or typed (names), on the platform it was made on.
+@DataClassName('CustomAppEntry')
+class CustomAppEntries extends Table {
+  /// A UUID.
+  TextColumn get id => text()();
+  TextColumn get name => text().withLength(min: 1)();
+  TextColumn get platform => textEnum<DesktopPlatform>()();
+  TextColumn get programs => text().map(const DesktopAppProgramsConverter())();
+  TextColumn get tags => text().map(const StringListConverter())();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The user's changes to an app that isn't theirs (Hiddify's list, or installed and missing from the list): the
+/// same in both modes, and kept when the app is unticked. A row with nothing left is deleted.
+@DataClassName('AppEditEntry')
+class AppEditEntries extends Table {
+  TextColumn get appId => text()();
+
+  /// Programs the user added.
+  TextColumn get added => text().map(const DesktopAppProgramsConverter())();
+
+  /// Values of the app's own programs the user unticked.
+  TextColumn get removed => text().map(const StringListConverter())();
+
+  /// Tags the user gave an app that has none of its own (an installed app the list lacks); null keeps the app's.
+  TextColumn get tags => text().nullable().map(const StringListConverter())();
+  DateTimeColumn get editedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {appId};
+}
+
+/// A picked app, per mode: Exclude and Include each keep their own list, as on Android.
+@DataClassName('AppPickEntry')
+class AppPickEntries extends Table {
+  TextColumn get mode => textEnum<AppProxyMode>()();
+  TextColumn get appId => text()();
+  DateTimeColumn get pickedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {mode, appId};
 }

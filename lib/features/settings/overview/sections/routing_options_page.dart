@@ -7,18 +7,21 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/region.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/widget/shimmer_skeleton.dart';
+import 'package:hiddify/core/widget/sliding_text.dart';
 import 'package:hiddify/features/app_based_routing/data/auto_selection_repository.dart';
+import 'package:hiddify/features/app_based_routing/data/desktop_app_data_providers.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/app_based_routing/model/pkg_flag.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_based_routing_notifier.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_notifier.dart';
 import 'package:hiddify/features/app_based_routing/overview/auto_selection_notifier.dart';
+import 'package:hiddify/features/app_based_routing/overview/desktop_app_list_notifier.dart';
+import 'package:hiddify/features/app_based_routing/overview/desktop_app_tile.dart';
 import 'package:hiddify/features/proxy/active/ip_widget.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/route_rules/widget/rule_tile.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
-import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -71,8 +74,8 @@ class RoutingOptionsPage extends HookConsumerWidget {
         header: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // native, so it applies before every rule
-            if (PlatformUtils.isAndroid) const _AppBasedRoutingSection(),
+            // native on Android; on desktop its rules go before every other rule
+            const _AppBasedRoutingSection(),
             const _PinnedOptions(),
           ],
         ),
@@ -178,17 +181,39 @@ class _RegionFlag extends StatelessWidget {
   }
 }
 
-/// App-based routing works through the Android VPN app list, so it sits above the rules and can't be moved.
-class _AppBasedRoutingSection extends ConsumerWidget {
+/// App-based routing works through the Android VPN app list, or on desktop through rules placed before every other
+/// rule, so it sits above the rules and can't be moved.
+class _AppBasedRoutingSection extends HookConsumerWidget {
   const _AppBasedRoutingSection();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
+    final theme = Theme.of(context);
     final appBasedRouting = t.pages.settings.routing.appBasedRouting;
     final mode = ref.watch(Preferences.perAppProxyModeInUse);
     final region = ref.watch(ConfigOptions.region);
-    final service = ref.read(appBasedRoutingProvider.notifier);
+    final desktop = currentDesktopPlatform != null;
+    // Android's notifier also runs auto selection over the phone's packages; desktop only keeps the two settings
+    Future<void> setEnabled(bool enabled) => desktop
+        ? ref.read(Preferences.perAppProxyEnabled.notifier).update(enabled)
+        : ref.read(appBasedRoutingProvider.notifier).setEnabled(enabled);
+    Future<void> changeMode(AppProxyMode next) => desktop
+        ? ref.read(Preferences.perAppProxyMode.notifier).update(next)
+        : ref.read(appBasedRoutingProvider.notifier).changeMode(next);
+    // outside VPN mode the picks cover only apps that use the proxy (desktop) or nothing (Android): a warning takes
+    // turns with the name every few seconds, so the section keeps its height
+    final serviceMode = ref.watch(ConfigOptions.serviceMode);
+    final warn = mode != null && serviceMode != ServiceMode.tun && serviceMode != ServiceMode.router;
+    final turn = useState(0);
+    useEffect(() {
+      if (!warn) return null;
+      // long enough to read, slow enough not to pull the eye
+      final timer = Timer.periodic(const Duration(seconds: 6), (_) => turn.value++);
+      return timer.cancel;
+    }, [warn]);
+    final showWarning = warn && turn.value.isOdd;
+    final error = theme.colorScheme.error;
     return AnimatedSize(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
@@ -198,7 +223,12 @@ class _AppBasedRoutingSection extends ConsumerWidget {
         children: [
           // both modes sit under the name, the other one a tap away; only the switch turns it off
           ListTile(
-            title: Text(appBasedRouting.title),
+            title: SlidingText(
+              showWarning ? (desktop ? appBasedRouting.proxyOnly : appBasedRouting.vpnOnly) : appBasedRouting.title,
+              style: showWarning ? TextStyle(color: error) : null,
+              // slower than the toggles' hints: a warning that moves fast reads as an alarm
+              duration: const Duration(milliseconds: 1600),
+            ),
             subtitle: mode == null
                 ? null
                 // the pills start where the title starts, a little below it
@@ -211,17 +241,18 @@ class _AppBasedRoutingSection extends ConsumerWidget {
                           _ModeOption(
                             label: option.present(t),
                             selected: option == mode,
-                            onTap: () => service.changeMode(option),
+                            onTap: () => changeMode(option),
                           ),
                       ],
                     ),
                   ),
-            onTap: mode == null ? () => service.setEnabled(true) : null,
-            trailing: Switch(value: mode != null, onChanged: service.setEnabled),
+            onTap: mode == null ? () => setEnabled(true) : null,
+            trailing: Switch(value: mode != null, onChanged: setEnabled),
           ),
           if (mode != null) ...[
-            _AppListRow(mode: mode),
-            if (region != Region.other) ...[
+            if (desktop) _DesktopAppListRow(mode: mode) else _AppListRow(mode: mode),
+            // auto selection picks Android apps only
+            if (!desktop && region != Region.other) ...[
               const Divider(height: 1, indent: 16, endIndent: 16),
               _AutoSelection(region: region),
             ],
@@ -254,8 +285,10 @@ class _ModeOption extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: selected ? BoxDecoration(color: colorScheme.secondaryContainer, borderRadius: radius) : null,
+          // the line's extra height split above and below, so the label sits in the pill's middle
           child: Text(
             label,
+            textHeightBehavior: const TextHeightBehavior(leadingDistribution: TextLeadingDistribution.even),
             style: TextStyle(color: selected ? colorScheme.onSecondaryContainer : colorScheme.onSurfaceVariant),
           ),
         ),
@@ -346,6 +379,82 @@ class _AppListRow extends ConsumerWidget {
         apps.length > logoApps.length
             ? appBasedRouting.moreApps(n: apps.length - logoApps.length)
             : appBasedRouting.apps(n: apps.length),
+      ),
+    );
+  }
+}
+
+/// Desktop: the picked apps' logos, then how many more, in the list's order (the user's own apps first).
+class _DesktopAppListRow extends ConsumerWidget {
+  const _DesktopAppListRow({required this.mode});
+
+  final AppProxyMode mode;
+
+  static const _maxLogos = 10;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final theme = Theme.of(context);
+    final appBasedRouting = t.pages.settings.routing.appBasedRouting;
+    final picked = ref.watch(desktopAppListProvider(mode)).value?.where((a) => a.picked).toList();
+    ListTile row({required Widget leading, required Widget title}) => ListTile(
+      minTileHeight: 48,
+      horizontalTitleGap: 8,
+      titleTextStyle: theme.textTheme.bodyMedium,
+      leading: leading,
+      title: title,
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () => context.goNamed('appList'),
+    );
+    if (picked == null) {
+      return row(
+        leading: _LogoStack(children: List.filled(3, _AppListRow._loadingLogo)),
+        title: const Align(alignment: AlignmentDirectional.centerStart, child: ShimmerSkeleton(width: 56, height: 14)),
+      );
+    }
+    if (picked.isEmpty) {
+      final color = theme.colorScheme.primary;
+      return row(
+        leading: _LogoStack(
+          children: [
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: color, width: 1.5),
+              ),
+              child: Icon(Icons.add_rounded, size: 16, color: color),
+            ),
+          ],
+        ),
+        title: Text(appBasedRouting.chooseApps, style: TextStyle(color: color)),
+      );
+    }
+    final logos = picked.take(_maxLogos).toList();
+    return row(
+      // each logo on a small round tile, as the design has it: square icons sit inside it whole, uncut
+      leading: _LogoStack(
+        children: [
+          for (final app in logos)
+            Container(
+              width: 24,
+              height: 24,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHighest, shape: BoxShape.circle),
+              child: DesktopAppAvatar(app, size: 20, badges: false),
+            ),
+        ],
+      ),
+      // one app is named; more show as a count
+      title: Text(
+        picked.length == 1
+            ? picked.single.name
+            : picked.length > logos.length
+            ? appBasedRouting.moreApps(n: picked.length - logos.length)
+            : appBasedRouting.apps(n: picked.length),
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }
