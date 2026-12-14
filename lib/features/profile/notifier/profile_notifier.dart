@@ -101,6 +101,16 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
   void _onRetry(ProfileDownloadFailure failure, int next, int of) =>
       ref.read(addProfileRetryProvider.notifier).set((failure: failure, next: next, of: of));
 
+  /// The URL being added is already a profile: ask whether to add a separate copy (#2865).
+  Future<bool> _confirmDuplicate(ProfileEntity existing) {
+    final t = ref.read(translationsProvider).requireValue;
+    return ref.read(dialogNotifierProvider.notifier).showConfirmation(
+      title: t.pages.profiles.duplicate.title,
+      message: t.pages.profiles.duplicate.message(name: existing.name),
+      positiveBtnTxt: t.pages.profiles.duplicate.action,
+    );
+  }
+
   Future<void> addClipboard(String rawInput) async {
     if (state.isLoading) return;
     state = const AsyncLoading();
@@ -117,6 +127,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           input.trim(),
           cancelToken: _cancelToken = CancelToken(),
           activate: true,
+          onDuplicate: _confirmDuplicate,
           onRetry: _onRetry,
         );
       } else if (LinkParser.parse(input) case (final rs)?) {
@@ -126,6 +137,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           userOverride: rs.name.isNotEmpty ? UserOverride(name: rs.name) : null,
           cancelToken: _cancelToken = CancelToken(),
           activate: true,
+          onDuplicate: _confirmDuplicate,
           onRetry: _onRetry,
         );
       } else {
@@ -240,7 +252,13 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     if (state.isLoading) return;
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      final task = _profilesRepo.upsertRemote(url, userOverride: userOverride, activate: true, onRetry: _onRetry);
+      final task = _profilesRepo.upsertRemote(
+        url,
+        userOverride: userOverride,
+        activate: true,
+        onDuplicate: _confirmDuplicate,
+        onRetry: _onRetry,
+      );
       return await task
           .match(
             (err) {
@@ -277,7 +295,7 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
     if (!isBulk) await ref.read(hapticServiceProvider.notifier).lightImpact();
     state = await AsyncValue.guard(() async {
       return await _profilesRepo
-          .upsertRemote(profile.url)
+          .upsertRemote(profile.url, profileId: profile.id)
           .match(
             (err) {
               loggy.warning("failed to update profile", err);

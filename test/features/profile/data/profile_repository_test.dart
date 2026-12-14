@@ -88,8 +88,11 @@ class _FakeDataSource implements ProfileDataSource {
   @override
   Future<ProfileEntry?> getByUrl(String url) async => entry;
 
+  /// The profiles a new add inserted, in order.
+  final inserts = <ProfileEntriesCompanion>[];
+
   @override
-  Future<void> insert(ProfileEntriesCompanion entry) async {}
+  Future<void> insert(ProfileEntriesCompanion entry) async => inserts.add(entry);
 
   /// The edits made, in order.
   final edits = <(String, ProfileEntriesCompanion)>[];
@@ -222,6 +225,72 @@ void main() {
       final source = _FakeDataSource(remoteEntry.copyWith(active: true));
       await _Repo(source, paths).upsertRemote(remoteEntry.url!, activate: true).run();
       expect(activated(source, remoteEntry.id), false);
+    });
+
+    test("adds a separate copy when the user confirms the duplicate (#2865)", () async {
+      final source = _FakeDataSource(remoteEntry);
+      ProfileEntity? asked;
+      final result = await _Repo(source, paths)
+          .upsertRemote(
+            remoteEntry.url!,
+            activate: true,
+            onDuplicate: (existing) async {
+              asked = existing;
+              return true;
+            },
+          )
+          .run();
+      expect(result.isRight(), true);
+      expect(asked?.id, remoteEntry.id);
+      expect(source.inserts, hasLength(1));
+      expect(source.edits, isEmpty);
+    });
+
+    test("keeps the existing profile when the user declines the duplicate", () async {
+      final source = _FakeDataSource(remoteEntry.copyWith(active: false));
+      final result = await _Repo(source, paths)
+          .upsertRemote(remoteEntry.url!, activate: true, onDuplicate: (_) async => false)
+          .run();
+      expect(result.getLeft().toNullable(), isA<ProfileCancelByUserFailure>());
+      expect(source.inserts, isEmpty);
+      expect(source.edits, isEmpty);
+    });
+
+    test("an update by id does not ask about a duplicate", () async {
+      final source = _FakeDataSource(remoteEntry);
+      var asked = false;
+      final result = await _Repo(source, paths)
+          .upsertRemote(
+            remoteEntry.url!,
+            profileId: remoteEntry.id,
+            onDuplicate: (_) async {
+              asked = true;
+              return true;
+            },
+          )
+          .run();
+      expect(result.isRight(), true);
+      expect(asked, false);
+      expect(source.inserts, isEmpty);
+      expect(source.edits.map((edit) => edit.$1), [remoteEntry.id]);
+    });
+
+    test("a new profile does not ask about a duplicate", () async {
+      final source = _FakeDataSource();
+      var asked = false;
+      final result = await _Repo(source, paths)
+          .upsertRemote(
+            'https://example.com/sub',
+            activate: true,
+            onDuplicate: (_) async {
+              asked = true;
+              return true;
+            },
+          )
+          .run();
+      expect(result.isRight(), true);
+      expect(asked, false);
+      expect(source.inserts, hasLength(1));
     });
   });
 

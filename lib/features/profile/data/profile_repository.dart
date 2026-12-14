@@ -19,6 +19,10 @@ import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hiddify/utils/idna.dart';
 import 'package:uuid/uuid.dart';
 
+/// Asked, when the user adds a profile whose URL is already there, whether to add it again as a
+/// separate profile anyway (`true`) or keep the existing one (`false`).
+typedef DuplicateProfileCallback = Future<bool> Function(ProfileEntity existing);
+
 abstract interface class ProfileRepository {
   TaskEither<ProfileFailure, Unit> init();
   TaskEither<ProfileFailure, ProfileEntity?> getById(String id);
@@ -35,14 +39,18 @@ abstract interface class ProfileRepository {
     SortMode sortMode = SortMode.ascending,
   });
 
-  /// Adds the profile at [url], or updates it when one with that URL exists. With [activate] (the user adding a
-  /// profile, not an update), an existing one becomes the active profile, as a new one does. [onRetry] is told when
-  /// a failed download is tried again.
+  /// Adds the profile at [url], or updates it when one with that URL exists — or the one with id
+  /// [profileId], when given, so updating one of two profiles sharing a URL reaches the right one.
+  /// With [activate] (the user adding a profile, not an update), an existing one becomes the active
+  /// profile, as a new one does; [onDuplicate] is asked first and may add a separate copy instead.
+  /// [onRetry] is told when a failed download is tried again.
   TaskEither<ProfileFailure, Unit> upsertRemote(
     String url, {
     UserOverride? userOverride,
     CancelToken? cancelToken,
     bool activate = false,
+    String? profileId,
+    DuplicateProfileCallback? onDuplicate,
     DownloadRetryCallback? onRetry,
   });
 
@@ -179,18 +187,30 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
     UserOverride? userOverride,
     CancelToken? cancelToken,
     bool activate = false,
+    String? profileId,
+    DuplicateProfileCallback? onDuplicate,
     DownloadRetryCallback? onRetry,
   }) =>
+      // a declined duplicate stays a cancelByUser, not an unexpected failure
       TaskEither.tryCatch(() async {
         // every way in (typed, pasted, a deep link) stores and fetches the host in ASCII (#2720)
-        final profEntity = await _profileDataSource.getByUrl(normalizeUrlHost(url)).then((profEntry) => profEntry?.toEntity());
+        var profEntity = await (profileId != null
+                ? _profileDataSource.getById(profileId)
+                : _profileDataSource.getByUrl(normalizeUrlHost(url)))
+            .then((profEntry) => profEntry?.toEntity());
+        // adding a profile that is already there: add a separate copy when asked to, instead of
+        // updating the existing one (the new profile gets a fresh id below, and becomes active)
+        if (activate && profileId == null && onDuplicate != null && profEntity != null) {
+          if (!await onDuplicate(profEntity)) throw const ProfileFailure.cancelByUser();
+          profEntity = null;
+        }
         // adding a profile that is already there selects it, before the update, which may fail on a server that
         // is down: the profile is there either way
         if (activate && profEntity != null && !profEntity.active) {
           await _profileDataSource.edit(profEntity.id, const ProfileEntriesCompanion(active: Value(true)));
         }
         return profEntity;
-      }, ProfileFailure.unexpected).flatMap((profEntity) {
+      }, (error, stackTrace) => error is ProfileFailure ? error : ProfileFailure.unexpected(error, stackTrace)).flatMap((profEntity) {
         // if profile is null, generate id
         final id = profEntity?.id ?? const Uuid().v4();
         final file = _profilePathResolver.file(id);

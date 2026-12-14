@@ -388,7 +388,7 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
     if (await file.exists()) return right(unit);
     loggy.warning("the config of profile [${profile.id}] is missing");
     if (profile is RemoteProfileEntity) {
-      final updated = await (await profiles).upsertRemote(profile.url).run();
+      final updated = await (await profiles).upsertRemote(profile.url, profileId: profile.id).run();
       if (updated.isRight() && await file.exists()) return right(unit);
       loggy.warning("could not download the missing config again", updated.getLeft().toNullable());
     }
