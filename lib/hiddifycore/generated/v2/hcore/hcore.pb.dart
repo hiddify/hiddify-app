@@ -5404,5 +5404,816 @@ class NetworkCheckReport extends $pb.GeneratedMessage {
   void clearSuggestion() => $_clearField(3);
 }
 
+/// A connection the core carries, as the route sees it. Sizes are in bytes.
+class Connection extends $pb.GeneratedMessage {
+  factory Connection({
+    $core.String? id,
+    $core.String? network,
+    $core.String? inbound,
+    $core.String? inboundType,
+    $core.String? source,
+    $core.String? destination,
+    $core.String? host,
+    $core.String? protocol,
+    $core.String? process,
+    $core.String? rule,
+    $core.Iterable<$core.String>? chain,
+    $fixnum.Int64? upload,
+    $fixnum.Int64? download,
+    $fixnum.Int64? uploadSpeed,
+    $fixnum.Int64? downloadSpeed,
+    $fixnum.Int64? startedAt,
+  }) {
+    final result = create();
+    if (id != null) result.id = id;
+    if (network != null) result.network = network;
+    if (inbound != null) result.inbound = inbound;
+    if (inboundType != null) result.inboundType = inboundType;
+    if (source != null) result.source = source;
+    if (destination != null) result.destination = destination;
+    if (host != null) result.host = host;
+    if (protocol != null) result.protocol = protocol;
+    if (process != null) result.process = process;
+    if (rule != null) result.rule = rule;
+    if (chain != null) result.chain.addAll(chain);
+    if (upload != null) result.upload = upload;
+    if (download != null) result.download = download;
+    if (uploadSpeed != null) result.uploadSpeed = uploadSpeed;
+    if (downloadSpeed != null) result.downloadSpeed = downloadSpeed;
+    if (startedAt != null) result.startedAt = startedAt;
+    return result;
+  }
+
+  Connection._();
+
+  factory Connection.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory Connection.fromJson($core.String json, [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'Connection',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aOS(2, _omitFieldNames ? '' : 'network')
+    ..aOS(3, _omitFieldNames ? '' : 'inbound')
+    ..aOS(4, _omitFieldNames ? '' : 'inboundType')
+    ..aOS(5, _omitFieldNames ? '' : 'source')
+    ..aOS(6, _omitFieldNames ? '' : 'destination')
+    ..aOS(7, _omitFieldNames ? '' : 'host')
+    ..aOS(8, _omitFieldNames ? '' : 'protocol')
+    ..aOS(9, _omitFieldNames ? '' : 'process')
+    ..aOS(10, _omitFieldNames ? '' : 'rule')
+    ..pPS(11, _omitFieldNames ? '' : 'chain')
+    ..aInt64(12, _omitFieldNames ? '' : 'upload')
+    ..aInt64(13, _omitFieldNames ? '' : 'download')
+    ..aInt64(14, _omitFieldNames ? '' : 'uploadSpeed')
+    ..aInt64(15, _omitFieldNames ? '' : 'downloadSpeed')
+    ..aInt64(16, _omitFieldNames ? '' : 'startedAt')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Connection clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Connection copyWith(void Function(Connection) updates) =>
+      super.copyWith((message) => updates(message as Connection)) as Connection;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static Connection create() => Connection._();
+  @$core.override
+  Connection createEmptyInstance() => create();
+  static $pb.PbList<Connection> createRepeated() => $pb.PbList<Connection>();
+  @$core.pragma('dart2js:noInline')
+  static Connection getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Connection>(create);
+  static Connection? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get network => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set network($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasNetwork() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearNetwork() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get inbound => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set inbound($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasInbound() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearInbound() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get inboundType => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set inboundType($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasInboundType() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearInboundType() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get source => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set source($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasSource() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearSource() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get destination => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set destination($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasDestination() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearDestination() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.String get host => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set host($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasHost() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearHost() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.String get protocol => $_getSZ(7);
+  @$pb.TagNumber(8)
+  set protocol($core.String value) => $_setString(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasProtocol() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearProtocol() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $core.String get process => $_getSZ(8);
+  @$pb.TagNumber(9)
+  set process($core.String value) => $_setString(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasProcess() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearProcess() => $_clearField(9);
+
+  @$pb.TagNumber(10)
+  $core.String get rule => $_getSZ(9);
+  @$pb.TagNumber(10)
+  set rule($core.String value) => $_setString(9, value);
+  @$pb.TagNumber(10)
+  $core.bool hasRule() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearRule() => $_clearField(10);
+
+  @$pb.TagNumber(11)
+  $pb.PbList<$core.String> get chain => $_getList(10);
+
+  @$pb.TagNumber(12)
+  $fixnum.Int64 get upload => $_getI64(11);
+  @$pb.TagNumber(12)
+  set upload($fixnum.Int64 value) => $_setInt64(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasUpload() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearUpload() => $_clearField(12);
+
+  @$pb.TagNumber(13)
+  $fixnum.Int64 get download => $_getI64(12);
+  @$pb.TagNumber(13)
+  set download($fixnum.Int64 value) => $_setInt64(12, value);
+  @$pb.TagNumber(13)
+  $core.bool hasDownload() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearDownload() => $_clearField(13);
+
+  @$pb.TagNumber(14)
+  $fixnum.Int64 get uploadSpeed => $_getI64(13);
+  @$pb.TagNumber(14)
+  set uploadSpeed($fixnum.Int64 value) => $_setInt64(13, value);
+  @$pb.TagNumber(14)
+  $core.bool hasUploadSpeed() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearUploadSpeed() => $_clearField(14);
+
+  @$pb.TagNumber(15)
+  $fixnum.Int64 get downloadSpeed => $_getI64(14);
+  @$pb.TagNumber(15)
+  set downloadSpeed($fixnum.Int64 value) => $_setInt64(14, value);
+  @$pb.TagNumber(15)
+  $core.bool hasDownloadSpeed() => $_has(14);
+  @$pb.TagNumber(15)
+  void clearDownloadSpeed() => $_clearField(15);
+
+  @$pb.TagNumber(16)
+  $fixnum.Int64 get startedAt => $_getI64(15);
+  @$pb.TagNumber(16)
+  set startedAt($fixnum.Int64 value) => $_setInt64(15, value);
+  @$pb.TagNumber(16)
+  $core.bool hasStartedAt() => $_has(15);
+  @$pb.TagNumber(16)
+  void clearStartedAt() => $_clearField(16);
+}
+
+class ConnectionsRequest extends $pb.GeneratedMessage {
+  factory ConnectionsRequest({
+    $core.int? intervalMs,
+  }) {
+    final result = create();
+    if (intervalMs != null) result.intervalMs = intervalMs;
+    return result;
+  }
+
+  ConnectionsRequest._();
+
+  factory ConnectionsRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory ConnectionsRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ConnectionsRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aI(1, _omitFieldNames ? '' : 'intervalMs')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ConnectionsRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ConnectionsRequest copyWith(void Function(ConnectionsRequest) updates) =>
+      super.copyWith((message) => updates(message as ConnectionsRequest)) as ConnectionsRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ConnectionsRequest create() => ConnectionsRequest._();
+  @$core.override
+  ConnectionsRequest createEmptyInstance() => create();
+  static $pb.PbList<ConnectionsRequest> createRepeated() => $pb.PbList<ConnectionsRequest>();
+  @$core.pragma('dart2js:noInline')
+  static ConnectionsRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ConnectionsRequest>(create);
+  static ConnectionsRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get intervalMs => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set intervalMs($core.int value) => $_setSignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasIntervalMs() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearIntervalMs() => $_clearField(1);
+}
+
+/// Every connection the core carries now, sent again at each interval.
+class ConnectionList extends $pb.GeneratedMessage {
+  factory ConnectionList({
+    $core.Iterable<Connection>? connections,
+    $fixnum.Int64? uploadTotal,
+    $fixnum.Int64? downloadTotal,
+    $core.bool? findProcess,
+  }) {
+    final result = create();
+    if (connections != null) result.connections.addAll(connections);
+    if (uploadTotal != null) result.uploadTotal = uploadTotal;
+    if (downloadTotal != null) result.downloadTotal = downloadTotal;
+    if (findProcess != null) result.findProcess = findProcess;
+    return result;
+  }
+
+  ConnectionList._();
+
+  factory ConnectionList.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory ConnectionList.fromJson($core.String json, [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ConnectionList',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..pPM<Connection>(1, _omitFieldNames ? '' : 'connections', subBuilder: Connection.create)
+    ..aInt64(2, _omitFieldNames ? '' : 'uploadTotal')
+    ..aInt64(3, _omitFieldNames ? '' : 'downloadTotal')
+    ..aOB(4, _omitFieldNames ? '' : 'findProcess')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ConnectionList clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ConnectionList copyWith(void Function(ConnectionList) updates) =>
+      super.copyWith((message) => updates(message as ConnectionList)) as ConnectionList;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ConnectionList create() => ConnectionList._();
+  @$core.override
+  ConnectionList createEmptyInstance() => create();
+  static $pb.PbList<ConnectionList> createRepeated() => $pb.PbList<ConnectionList>();
+  @$core.pragma('dart2js:noInline')
+  static ConnectionList getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ConnectionList>(create);
+  static ConnectionList? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<Connection> get connections => $_getList(0);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get uploadTotal => $_getI64(1);
+  @$pb.TagNumber(2)
+  set uploadTotal($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasUploadTotal() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearUploadTotal() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get downloadTotal => $_getI64(2);
+  @$pb.TagNumber(3)
+  set downloadTotal($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasDownloadTotal() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearDownloadTotal() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.bool get findProcess => $_getBF(3);
+  @$pb.TagNumber(4)
+  set findProcess($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasFindProcess() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearFindProcess() => $_clearField(4);
+}
+
+class CloseConnectionRequest extends $pb.GeneratedMessage {
+  factory CloseConnectionRequest({
+    $core.String? id,
+    $core.bool? all,
+  }) {
+    final result = create();
+    if (id != null) result.id = id;
+    if (all != null) result.all = all;
+    return result;
+  }
+
+  CloseConnectionRequest._();
+
+  factory CloseConnectionRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory CloseConnectionRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'CloseConnectionRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aOB(2, _omitFieldNames ? '' : 'all')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CloseConnectionRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CloseConnectionRequest copyWith(void Function(CloseConnectionRequest) updates) =>
+      super.copyWith((message) => updates(message as CloseConnectionRequest)) as CloseConnectionRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static CloseConnectionRequest create() => CloseConnectionRequest._();
+  @$core.override
+  CloseConnectionRequest createEmptyInstance() => create();
+  static $pb.PbList<CloseConnectionRequest> createRepeated() => $pb.PbList<CloseConnectionRequest>();
+  @$core.pragma('dart2js:noInline')
+  static CloseConnectionRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<CloseConnectionRequest>(create);
+  static CloseConnectionRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.bool get all => $_getBF(1);
+  @$pb.TagNumber(2)
+  set all($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasAll() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearAll() => $_clearField(2);
+}
+
+/// Where a connection to a domain or an address would go, without opening it.
+class RouteTestRequest extends $pb.GeneratedMessage {
+  factory RouteTestRequest({
+    $core.String? target,
+    $core.int? port,
+    $core.String? network,
+  }) {
+    final result = create();
+    if (target != null) result.target = target;
+    if (port != null) result.port = port;
+    if (network != null) result.network = network;
+    return result;
+  }
+
+  RouteTestRequest._();
+
+  factory RouteTestRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory RouteTestRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'RouteTestRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'target')
+    ..aI(2, _omitFieldNames ? '' : 'port', fieldType: $pb.PbFieldType.OU3)
+    ..aOS(3, _omitFieldNames ? '' : 'network')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RouteTestRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RouteTestRequest copyWith(void Function(RouteTestRequest) updates) =>
+      super.copyWith((message) => updates(message as RouteTestRequest)) as RouteTestRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static RouteTestRequest create() => RouteTestRequest._();
+  @$core.override
+  RouteTestRequest createEmptyInstance() => create();
+  static $pb.PbList<RouteTestRequest> createRepeated() => $pb.PbList<RouteTestRequest>();
+  @$core.pragma('dart2js:noInline')
+  static RouteTestRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<RouteTestRequest>(create);
+  static RouteTestRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get target => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set target($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasTarget() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearTarget() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get port => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set port($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasPort() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearPort() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get network => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set network($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasNetwork() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearNetwork() => $_clearField(3);
+}
+
+class RouteTestDnsRule extends $pb.GeneratedMessage {
+  factory RouteTestDnsRule({
+    $core.int? index,
+    $core.String? rule,
+    $core.String? action,
+  }) {
+    final result = create();
+    if (index != null) result.index = index;
+    if (rule != null) result.rule = rule;
+    if (action != null) result.action = action;
+    return result;
+  }
+
+  RouteTestDnsRule._();
+
+  factory RouteTestDnsRule.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory RouteTestDnsRule.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'RouteTestDnsRule',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aI(1, _omitFieldNames ? '' : 'index')
+    ..aOS(2, _omitFieldNames ? '' : 'rule')
+    ..aOS(3, _omitFieldNames ? '' : 'action')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RouteTestDnsRule clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RouteTestDnsRule copyWith(void Function(RouteTestDnsRule) updates) =>
+      super.copyWith((message) => updates(message as RouteTestDnsRule)) as RouteTestDnsRule;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static RouteTestDnsRule create() => RouteTestDnsRule._();
+  @$core.override
+  RouteTestDnsRule createEmptyInstance() => create();
+  static $pb.PbList<RouteTestDnsRule> createRepeated() => $pb.PbList<RouteTestDnsRule>();
+  @$core.pragma('dart2js:noInline')
+  static RouteTestDnsRule getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<RouteTestDnsRule>(create);
+  static RouteTestDnsRule? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get index => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set index($core.int value) => $_setSignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasIndex() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearIndex() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get rule => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set rule($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasRule() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearRule() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get action => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set action($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasAction() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearAction() => $_clearField(3);
+}
+
+class RouteTestDnsServer extends $pb.GeneratedMessage {
+  factory RouteTestDnsServer({
+    $core.String? tag,
+    $core.String? type,
+  }) {
+    final result = create();
+    if (tag != null) result.tag = tag;
+    if (type != null) result.type = type;
+    return result;
+  }
+
+  RouteTestDnsServer._();
+
+  factory RouteTestDnsServer.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory RouteTestDnsServer.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'RouteTestDnsServer',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'tag')
+    ..aOS(2, _omitFieldNames ? '' : 'type')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RouteTestDnsServer clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RouteTestDnsServer copyWith(void Function(RouteTestDnsServer) updates) =>
+      super.copyWith((message) => updates(message as RouteTestDnsServer)) as RouteTestDnsServer;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static RouteTestDnsServer create() => RouteTestDnsServer._();
+  @$core.override
+  RouteTestDnsServer createEmptyInstance() => create();
+  static $pb.PbList<RouteTestDnsServer> createRepeated() => $pb.PbList<RouteTestDnsServer>();
+  @$core.pragma('dart2js:noInline')
+  static RouteTestDnsServer getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<RouteTestDnsServer>(create);
+  static RouteTestDnsServer? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get tag => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set tag($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasTag() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearTag() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get type => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set type($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasType() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearType() => $_clearField(2);
+}
+
+class RouteTestResponse extends $pb.GeneratedMessage {
+  factory RouteTestResponse({
+    $core.String? domain,
+    $core.String? destination,
+    $core.String? inbound,
+    $core.Iterable<$core.String>? addresses,
+    $core.String? dnsError,
+    $core.Iterable<RouteTestDnsRule>? dnsRules,
+    $core.Iterable<RouteTestDnsServer>? dnsServers,
+    $core.int? ruleIndex,
+    $core.String? rule,
+    $core.String? action,
+    $core.String? outbound,
+    $core.Iterable<$core.String>? chain,
+    $core.String? error,
+  }) {
+    final result = create();
+    if (domain != null) result.domain = domain;
+    if (destination != null) result.destination = destination;
+    if (inbound != null) result.inbound = inbound;
+    if (addresses != null) result.addresses.addAll(addresses);
+    if (dnsError != null) result.dnsError = dnsError;
+    if (dnsRules != null) result.dnsRules.addAll(dnsRules);
+    if (dnsServers != null) result.dnsServers.addAll(dnsServers);
+    if (ruleIndex != null) result.ruleIndex = ruleIndex;
+    if (rule != null) result.rule = rule;
+    if (action != null) result.action = action;
+    if (outbound != null) result.outbound = outbound;
+    if (chain != null) result.chain.addAll(chain);
+    if (error != null) result.error = error;
+    return result;
+  }
+
+  RouteTestResponse._();
+
+  factory RouteTestResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory RouteTestResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'RouteTestResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'domain')
+    ..aOS(2, _omitFieldNames ? '' : 'destination')
+    ..aOS(3, _omitFieldNames ? '' : 'inbound')
+    ..pPS(4, _omitFieldNames ? '' : 'addresses')
+    ..aOS(5, _omitFieldNames ? '' : 'dnsError')
+    ..pPM<RouteTestDnsRule>(6, _omitFieldNames ? '' : 'dnsRules', subBuilder: RouteTestDnsRule.create)
+    ..pPM<RouteTestDnsServer>(7, _omitFieldNames ? '' : 'dnsServers', subBuilder: RouteTestDnsServer.create)
+    ..aI(8, _omitFieldNames ? '' : 'ruleIndex')
+    ..aOS(9, _omitFieldNames ? '' : 'rule')
+    ..aOS(10, _omitFieldNames ? '' : 'action')
+    ..aOS(11, _omitFieldNames ? '' : 'outbound')
+    ..pPS(12, _omitFieldNames ? '' : 'chain')
+    ..aOS(13, _omitFieldNames ? '' : 'error')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RouteTestResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RouteTestResponse copyWith(void Function(RouteTestResponse) updates) =>
+      super.copyWith((message) => updates(message as RouteTestResponse)) as RouteTestResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static RouteTestResponse create() => RouteTestResponse._();
+  @$core.override
+  RouteTestResponse createEmptyInstance() => create();
+  static $pb.PbList<RouteTestResponse> createRepeated() => $pb.PbList<RouteTestResponse>();
+  @$core.pragma('dart2js:noInline')
+  static RouteTestResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<RouteTestResponse>(create);
+  static RouteTestResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get domain => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set domain($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasDomain() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearDomain() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get destination => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set destination($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDestination() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDestination() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get inbound => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set inbound($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasInbound() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearInbound() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $pb.PbList<$core.String> get addresses => $_getList(3);
+
+  @$pb.TagNumber(5)
+  $core.String get dnsError => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set dnsError($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasDnsError() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearDnsError() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $pb.PbList<RouteTestDnsRule> get dnsRules => $_getList(5);
+
+  @$pb.TagNumber(7)
+  $pb.PbList<RouteTestDnsServer> get dnsServers => $_getList(6);
+
+  @$pb.TagNumber(8)
+  $core.int get ruleIndex => $_getIZ(7);
+  @$pb.TagNumber(8)
+  set ruleIndex($core.int value) => $_setSignedInt32(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasRuleIndex() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearRuleIndex() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $core.String get rule => $_getSZ(8);
+  @$pb.TagNumber(9)
+  set rule($core.String value) => $_setString(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasRule() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearRule() => $_clearField(9);
+
+  @$pb.TagNumber(10)
+  $core.String get action => $_getSZ(9);
+  @$pb.TagNumber(10)
+  set action($core.String value) => $_setString(9, value);
+  @$pb.TagNumber(10)
+  $core.bool hasAction() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearAction() => $_clearField(10);
+
+  @$pb.TagNumber(11)
+  $core.String get outbound => $_getSZ(10);
+  @$pb.TagNumber(11)
+  set outbound($core.String value) => $_setString(10, value);
+  @$pb.TagNumber(11)
+  $core.bool hasOutbound() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearOutbound() => $_clearField(11);
+
+  @$pb.TagNumber(12)
+  $pb.PbList<$core.String> get chain => $_getList(11);
+
+  @$pb.TagNumber(13)
+  $core.String get error => $_getSZ(12);
+  @$pb.TagNumber(13)
+  set error($core.String value) => $_setString(12, value);
+  @$pb.TagNumber(13)
+  $core.bool hasError() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearError() => $_clearField(13);
+}
+
 const $core.bool _omitFieldNames = $core.bool.fromEnvironment('protobuf.omit_field_names');
 const $core.bool _omitMessageNames = $core.bool.fromEnvironment('protobuf.omit_message_names');

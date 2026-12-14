@@ -1453,3 +1453,157 @@ final $typed_data.Uint8List networkCheckReportDescriptor =
     $convert.base64Decode('ChJOZXR3b3JrQ2hlY2tSZXBvcnQSMwoHcmVzdWx0cxgBIAMoCzIZLmhjb3JlLk5ldHdvcmtDaG'
         'Vja1Jlc3VsdFIHcmVzdWx0cxISCgRkb25lGAIgASgIUgRkb25lEjgKCnN1Z2dlc3Rpb24YAyAB'
         'KA4yGC5oY29yZS5OZXR3b3JrU3VnZ2VzdGlvblIKc3VnZ2VzdGlvbg==');
+
+@$core.Deprecated('Use connectionDescriptor instead')
+const Connection$json = {
+  '1': 'Connection',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'network', '3': 2, '4': 1, '5': 9, '10': 'network'},
+    {'1': 'inbound', '3': 3, '4': 1, '5': 9, '10': 'inbound'},
+    {'1': 'inbound_type', '3': 4, '4': 1, '5': 9, '10': 'inboundType'},
+    {'1': 'source', '3': 5, '4': 1, '5': 9, '10': 'source'},
+    {'1': 'destination', '3': 6, '4': 1, '5': 9, '10': 'destination'},
+    {'1': 'host', '3': 7, '4': 1, '5': 9, '10': 'host'},
+    {'1': 'protocol', '3': 8, '4': 1, '5': 9, '10': 'protocol'},
+    {'1': 'process', '3': 9, '4': 1, '5': 9, '10': 'process'},
+    {'1': 'rule', '3': 10, '4': 1, '5': 9, '10': 'rule'},
+    {'1': 'chain', '3': 11, '4': 3, '5': 9, '10': 'chain'},
+    {'1': 'upload', '3': 12, '4': 1, '5': 3, '10': 'upload'},
+    {'1': 'download', '3': 13, '4': 1, '5': 3, '10': 'download'},
+    {'1': 'upload_speed', '3': 14, '4': 1, '5': 3, '10': 'uploadSpeed'},
+    {'1': 'download_speed', '3': 15, '4': 1, '5': 3, '10': 'downloadSpeed'},
+    {'1': 'started_at', '3': 16, '4': 1, '5': 3, '10': 'startedAt'},
+  ],
+};
+
+/// Descriptor for `Connection`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List connectionDescriptor =
+    $convert.base64Decode('CgpDb25uZWN0aW9uEg4KAmlkGAEgASgJUgJpZBIYCgduZXR3b3JrGAIgASgJUgduZXR3b3JrEh'
+        'gKB2luYm91bmQYAyABKAlSB2luYm91bmQSIQoMaW5ib3VuZF90eXBlGAQgASgJUgtpbmJvdW5k'
+        'VHlwZRIWCgZzb3VyY2UYBSABKAlSBnNvdXJjZRIgCgtkZXN0aW5hdGlvbhgGIAEoCVILZGVzdG'
+        'luYXRpb24SEgoEaG9zdBgHIAEoCVIEaG9zdBIaCghwcm90b2NvbBgIIAEoCVIIcHJvdG9jb2wS'
+        'GAoHcHJvY2VzcxgJIAEoCVIHcHJvY2VzcxISCgRydWxlGAogASgJUgRydWxlEhQKBWNoYWluGA'
+        'sgAygJUgVjaGFpbhIWCgZ1cGxvYWQYDCABKANSBnVwbG9hZBIaCghkb3dubG9hZBgNIAEoA1II'
+        'ZG93bmxvYWQSIQoMdXBsb2FkX3NwZWVkGA4gASgDUgt1cGxvYWRTcGVlZBIlCg5kb3dubG9hZF'
+        '9zcGVlZBgPIAEoA1INZG93bmxvYWRTcGVlZBIdCgpzdGFydGVkX2F0GBAgASgDUglzdGFydGVk'
+        'QXQ=');
+
+@$core.Deprecated('Use connectionsRequestDescriptor instead')
+const ConnectionsRequest$json = {
+  '1': 'ConnectionsRequest',
+  '2': [
+    {'1': 'interval_ms', '3': 1, '4': 1, '5': 5, '10': 'intervalMs'},
+  ],
+};
+
+/// Descriptor for `ConnectionsRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List connectionsRequestDescriptor =
+    $convert.base64Decode('ChJDb25uZWN0aW9uc1JlcXVlc3QSHwoLaW50ZXJ2YWxfbXMYASABKAVSCmludGVydmFsTXM=');
+
+@$core.Deprecated('Use connectionListDescriptor instead')
+const ConnectionList$json = {
+  '1': 'ConnectionList',
+  '2': [
+    {'1': 'connections', '3': 1, '4': 3, '5': 11, '6': '.hcore.Connection', '10': 'connections'},
+    {'1': 'upload_total', '3': 2, '4': 1, '5': 3, '10': 'uploadTotal'},
+    {'1': 'download_total', '3': 3, '4': 1, '5': 3, '10': 'downloadTotal'},
+    {'1': 'find_process', '3': 4, '4': 1, '5': 8, '10': 'findProcess'},
+  ],
+};
+
+/// Descriptor for `ConnectionList`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List connectionListDescriptor =
+    $convert.base64Decode('Cg5Db25uZWN0aW9uTGlzdBIzCgtjb25uZWN0aW9ucxgBIAMoCzIRLmhjb3JlLkNvbm5lY3Rpb2'
+        '5SC2Nvbm5lY3Rpb25zEiEKDHVwbG9hZF90b3RhbBgCIAEoA1ILdXBsb2FkVG90YWwSJQoOZG93'
+        'bmxvYWRfdG90YWwYAyABKANSDWRvd25sb2FkVG90YWwSIQoMZmluZF9wcm9jZXNzGAQgASgIUg'
+        'tmaW5kUHJvY2Vzcw==');
+
+@$core.Deprecated('Use closeConnectionRequestDescriptor instead')
+const CloseConnectionRequest$json = {
+  '1': 'CloseConnectionRequest',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'all', '3': 2, '4': 1, '5': 8, '10': 'all'},
+  ],
+};
+
+/// Descriptor for `CloseConnectionRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List closeConnectionRequestDescriptor =
+    $convert.base64Decode('ChZDbG9zZUNvbm5lY3Rpb25SZXF1ZXN0Eg4KAmlkGAEgASgJUgJpZBIQCgNhbGwYAiABKAhSA2'
+        'FsbA==');
+
+@$core.Deprecated('Use routeTestRequestDescriptor instead')
+const RouteTestRequest$json = {
+  '1': 'RouteTestRequest',
+  '2': [
+    {'1': 'target', '3': 1, '4': 1, '5': 9, '10': 'target'},
+    {'1': 'port', '3': 2, '4': 1, '5': 13, '10': 'port'},
+    {'1': 'network', '3': 3, '4': 1, '5': 9, '10': 'network'},
+  ],
+};
+
+/// Descriptor for `RouteTestRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List routeTestRequestDescriptor =
+    $convert.base64Decode('ChBSb3V0ZVRlc3RSZXF1ZXN0EhYKBnRhcmdldBgBIAEoCVIGdGFyZ2V0EhIKBHBvcnQYAiABKA'
+        '1SBHBvcnQSGAoHbmV0d29yaxgDIAEoCVIHbmV0d29yaw==');
+
+@$core.Deprecated('Use routeTestDnsRuleDescriptor instead')
+const RouteTestDnsRule$json = {
+  '1': 'RouteTestDnsRule',
+  '2': [
+    {'1': 'index', '3': 1, '4': 1, '5': 5, '10': 'index'},
+    {'1': 'rule', '3': 2, '4': 1, '5': 9, '10': 'rule'},
+    {'1': 'action', '3': 3, '4': 1, '5': 9, '10': 'action'},
+  ],
+};
+
+/// Descriptor for `RouteTestDnsRule`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List routeTestDnsRuleDescriptor =
+    $convert.base64Decode('ChBSb3V0ZVRlc3REbnNSdWxlEhQKBWluZGV4GAEgASgFUgVpbmRleBISCgRydWxlGAIgASgJUg'
+        'RydWxlEhYKBmFjdGlvbhgDIAEoCVIGYWN0aW9u');
+
+@$core.Deprecated('Use routeTestDnsServerDescriptor instead')
+const RouteTestDnsServer$json = {
+  '1': 'RouteTestDnsServer',
+  '2': [
+    {'1': 'tag', '3': 1, '4': 1, '5': 9, '10': 'tag'},
+    {'1': 'type', '3': 2, '4': 1, '5': 9, '10': 'type'},
+  ],
+};
+
+/// Descriptor for `RouteTestDnsServer`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List routeTestDnsServerDescriptor =
+    $convert.base64Decode('ChJSb3V0ZVRlc3REbnNTZXJ2ZXISEAoDdGFnGAEgASgJUgN0YWcSEgoEdHlwZRgCIAEoCVIEdH'
+        'lwZQ==');
+
+@$core.Deprecated('Use routeTestResponseDescriptor instead')
+const RouteTestResponse$json = {
+  '1': 'RouteTestResponse',
+  '2': [
+    {'1': 'domain', '3': 1, '4': 1, '5': 9, '10': 'domain'},
+    {'1': 'destination', '3': 2, '4': 1, '5': 9, '10': 'destination'},
+    {'1': 'inbound', '3': 3, '4': 1, '5': 9, '10': 'inbound'},
+    {'1': 'addresses', '3': 4, '4': 3, '5': 9, '10': 'addresses'},
+    {'1': 'dns_error', '3': 5, '4': 1, '5': 9, '10': 'dnsError'},
+    {'1': 'dns_rules', '3': 6, '4': 3, '5': 11, '6': '.hcore.RouteTestDnsRule', '10': 'dnsRules'},
+    {'1': 'dns_servers', '3': 7, '4': 3, '5': 11, '6': '.hcore.RouteTestDnsServer', '10': 'dnsServers'},
+    {'1': 'rule_index', '3': 8, '4': 1, '5': 5, '10': 'ruleIndex'},
+    {'1': 'rule', '3': 9, '4': 1, '5': 9, '10': 'rule'},
+    {'1': 'action', '3': 10, '4': 1, '5': 9, '10': 'action'},
+    {'1': 'outbound', '3': 11, '4': 1, '5': 9, '10': 'outbound'},
+    {'1': 'chain', '3': 12, '4': 3, '5': 9, '10': 'chain'},
+    {'1': 'error', '3': 13, '4': 1, '5': 9, '10': 'error'},
+  ],
+};
+
+/// Descriptor for `RouteTestResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List routeTestResponseDescriptor =
+    $convert.base64Decode('ChFSb3V0ZVRlc3RSZXNwb25zZRIWCgZkb21haW4YASABKAlSBmRvbWFpbhIgCgtkZXN0aW5hdG'
+        'lvbhgCIAEoCVILZGVzdGluYXRpb24SGAoHaW5ib3VuZBgDIAEoCVIHaW5ib3VuZBIcCglhZGRy'
+        'ZXNzZXMYBCADKAlSCWFkZHJlc3NlcxIbCglkbnNfZXJyb3IYBSABKAlSCGRuc0Vycm9yEjQKCW'
+        'Ruc19ydWxlcxgGIAMoCzIXLmhjb3JlLlJvdXRlVGVzdERuc1J1bGVSCGRuc1J1bGVzEjoKC2Ru'
+        'c19zZXJ2ZXJzGAcgAygLMhkuaGNvcmUuUm91dGVUZXN0RG5zU2VydmVyUgpkbnNTZXJ2ZXJzEh'
+        '0KCnJ1bGVfaW5kZXgYCCABKAVSCXJ1bGVJbmRleBISCgRydWxlGAkgASgJUgRydWxlEhYKBmFj'
+        'dGlvbhgKIAEoCVIGYWN0aW9uEhoKCG91dGJvdW5kGAsgASgJUghvdXRib3VuZBIUCgVjaGFpbh'
+        'gMIAMoCVIFY2hhaW4SFAoFZXJyb3IYDSABKAlSBWVycm9y');

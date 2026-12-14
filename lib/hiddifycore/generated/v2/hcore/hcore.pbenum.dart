@@ -224,7 +224,7 @@ class LogType extends $pb.ProtobufEnum {
     SINGBOX,
   ];
 
-  static final $core.List<LogType?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 2);
+  static final $core.List<LogType?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 3);
   static LogType? valueOf($core.int value) => value < 0 || value >= _byValue.length ? null : _byValue[value];
 
   const LogType._(super.value, super.name);

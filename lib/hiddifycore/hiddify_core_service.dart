@@ -727,6 +727,50 @@ class HiddifyCoreService with InfraLogger {
     });
   }
 
+  /// The connections the running core carries, sent again every [interval]: the rule and the
+  /// outbounds each took, its traffic and, with find-process on, its program. The stream ends when
+  /// the core stops or its channel is replaced; the subscriber opens it again.
+  Stream<ConnectionList> watchConnections({Duration interval = const Duration(seconds: 1)}) {
+    loggy.debug("watching connections");
+    return core.bgClient
+        .connectionsListener(ConnectionsRequest(intervalMs: interval.inMilliseconds))
+        .cancelOnUnsubscribe;
+  }
+
+  /// Closes the connection [id], or every connection when [id] is null.
+  TaskEither<String, Unit> closeConnection(String? id) {
+    return TaskEither(() async {
+      try {
+        final res = await core.bgClient.closeConnection(
+          id == null ? CloseConnectionRequest(all: true) : CloseConnectionRequest(id: id),
+          options: CallOptions(timeout: const Duration(seconds: 3)),
+        );
+        if (res.code != ResponseCode.OK) return left("${res.code} ${res.message}");
+        return right(unit);
+      } on GrpcError catch (e) {
+        loggy.warning("closing a connection failed: $e");
+        return left(e.message ?? e.codeName);
+      }
+    });
+  }
+
+  /// Where a connection to [target] (a domain, an address, host:port or a URL) would go, without
+  /// opening it. A test that could not run has its error set in the response.
+  TaskEither<String, RouteTestResponse> testRoute(String target, {String network = "tcp"}) {
+    return TaskEither(() async {
+      try {
+        final res = await core.bgClient.testRoute(
+          RouteTestRequest(target: target, network: network),
+          options: CallOptions(timeout: const Duration(seconds: 20)),
+        );
+        return right(res);
+      } on GrpcError catch (e) {
+        loggy.warning("route test failed: $e");
+        return left(e.message ?? e.codeName);
+      }
+    });
+  }
+
   /// Measures the upload ([download] false) or download speed of [tag], a proxy or each proxy of a
   /// group, moving [bytes] through each; the speeds come with the proxies (upload_speed,
   /// download_speed). No tag: the proxy the selection uses.

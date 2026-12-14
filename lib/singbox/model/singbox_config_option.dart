@@ -96,6 +96,10 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     @Default(SingboxTransferCheckOption()) SingboxTransferCheckOption transferCheck,
     required bool enableClashApi,
     required int clashApiPort,
+
+    /// Whether the core looks for the program of each connection (`find-process`), which the
+    /// connections page shows.
+    @Default(false) bool findProcess,
     required bool enableTun,
 
     /// Router mode (`router-mode`): the TUN, for the whole network this Linux device routes.

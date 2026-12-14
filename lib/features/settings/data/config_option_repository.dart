@@ -296,6 +296,10 @@ abstract class ConfigOptions {
 
   static final enableClashApi = PreferencesNotifier.create<bool, bool>("enable-clash-api", true);
 
+  /// Whether the core looks for the program of each connection (`find-process`), for the
+  /// connections page. Off by default: it costs a lookup per connection. iOS cannot tell.
+  static final findProcess = PreferencesNotifier.create<bool, bool>("find-process", false);
+
   static final clashApiPort = PreferencesNotifier.create<int, int>(
     "clash-api-port",
     16756,
@@ -661,6 +665,7 @@ abstract class ConfigOptions {
     "upload-test-limit": uploadTestLimit,
     "speed-test-direction": speedTestDirection,
     "clash-api-port": clashApiPort,
+    "find-process": findProcess,
     // "bypass-lan": bypassLan,
     "allow-connection-from-lan": allowConnectionFromLan,
     "lan-sharing-password": lanSharingPassword,
@@ -824,6 +829,7 @@ abstract class ConfigOptions {
       ),
       enableClashApi: ref.watch(enableClashApi),
       clashApiPort: ref.watch(clashApiPort),
+      findProcess: !PlatformUtils.isIOS && ref.watch(findProcess),
       enableTun: mode == ServiceMode.tun || mode == ServiceMode.router,
       routerMode: mode == ServiceMode.router,
       killSwitch: ref.watch(killSwitch),

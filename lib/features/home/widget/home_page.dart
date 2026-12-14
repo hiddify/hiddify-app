@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
+import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/home/widget/connection_button.dart';
 import 'package:hiddify/features/home/widget/local_proxy_hint.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
@@ -48,6 +49,12 @@ class HomePage extends HookConsumerWidget {
           //     material: (context, platform) => MaterialIconButtonData(
           //           tooltip: t.profile.add.buttonText,
           //         )),
+          if (ref.watch(serviceRunningProvider))
+            IconButton(
+              tooltip: t.pages.connections.title,
+              icon: const Icon(Icons.swap_vert_rounded),
+              onPressed: () => context.goNamed('connections'),
+            ),
           IconButton(
             tooltip: t.pages.leakTest.title,
             icon: const Icon(Icons.policy_outlined),

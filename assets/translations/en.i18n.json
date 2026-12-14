@@ -1565,6 +1565,37 @@
       "copied": "Copied",
       "privacy": "The test asks ipleak.net, bash.ws, ip.sb and the STUN servers of Google and Cloudflare. Nothing goes to Hiddify."
     },
+    "connections": {
+      "title": "Connections",
+      "notRunning": "Connect to see what goes through the VPN.",
+      "empty": "No connections right now.",
+      "error": "Could not read the connections: ${message}",
+      "filter": "Filter by site, program, rule or proxy",
+      "count": "${n} connections",
+      "close": "Close connection",
+      "closeAll": "Close all connections",
+      "closeFailed": "Could not close: ${message}",
+      "finalRule": "No rule: final outbound",
+      "showPrograms": "Show program names",
+      "showProgramsMsg": "Asks the system which program opened each connection. Uses a little more CPU, and reconnects.",
+      "routeTest": {
+        "title": "Test a route",
+        "subtitle": "Where would a site go? Nothing is opened.",
+        "hint": "Domain, IP address or link",
+        "test": "Test",
+        "dnsAnswer": "DNS answer",
+        "dnsServers": "DNS servers",
+        "dnsRules": "DNS rules",
+        "noDnsRule": "No DNS rule matched: the default server",
+        "rule": "Route rule",
+        "noRule": "No rule matched: the final outbound",
+        "outbound": "Goes through",
+        "blocked": "Blocked",
+        "dnsHijack": "Answered by the app's own DNS",
+        "error": "Could not test: ${message}",
+        "note": "Assumes the site's name is seen in the request. A real connection may differ, for example one the app cannot read."
+      }
+    },
     "killSwitch": {
       "title": "Kill switch",
       "subtitle": "No leaks, even if the VPN drops",

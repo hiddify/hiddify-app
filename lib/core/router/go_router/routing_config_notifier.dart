@@ -9,6 +9,7 @@ import 'package:hiddify/core/router/go_router/helper/custom_transition.dart';
 import 'package:hiddify/core/router/go_router/refresh_listenable.dart';
 import 'package:hiddify/features/about/widget/about_page.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_page.dart';
+import 'package:hiddify/features/connections/widget/connections_page.dart';
 import 'package:hiddify/features/home/widget/home_page.dart';
 import 'package:hiddify/features/home_widget/home_widget_links.dart';
 import 'package:hiddify/features/intro/widget/intro_page.dart';
@@ -154,6 +155,12 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                       path: 'network-check',
                       pageBuilder: (_, state) =>
                           customTransition(TransitionType.slide, state.pageKey, const NetworkCheckPage()),
+                    ),
+                    GoRoute(
+                      name: 'connections',
+                      path: 'connections',
+                      pageBuilder: (_, state) =>
+                          customTransition(TransitionType.slide, state.pageKey, const ConnectionsPage()),
                     ),
                     if (isMobileBreakpoint)
                       GoRoute(

@@ -346,6 +346,35 @@ class CoreClient extends $grpc.Client {
     return $createStreamingCall(_$networkCheck, $async.Stream.fromIterable([request]), options: options);
   }
 
+  /// The connections the core carries, with the rule and outbounds each took and its traffic, sent
+  /// again every interval while the core runs. Needs the Clash API (enable-clash-api), which keeps
+  /// the list; the program of each connection needs find-process.
+  $grpc.ResponseStream<$0.ConnectionList> connectionsListener(
+    $0.ConnectionsRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createStreamingCall(_$connectionsListener, $async.Stream.fromIterable([request]), options: options);
+  }
+
+  /// Closes one connection, or all of them.
+  $grpc.ResponseFuture<$1.Response> closeConnection(
+    $0.CloseConnectionRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$closeConnection, request, options: options);
+  }
+
+  /// Tells where a connection to a domain or an address would go, without opening it: what DNS
+  /// answers and through which DNS rules and servers, then the route rule, the outbound and what
+  /// each group selects now. The sniffer is assumed to find the domain. A failed test is a response
+  /// with its error set, not a gRPC error.
+  $grpc.ResponseFuture<$0.RouteTestResponse> testRoute(
+    $0.RouteTestRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$testRoute, request, options: options);
+  }
+
   // method descriptors
 
   static final _$start = $grpc.ClientMethod<$0.StartRequest, $0.CoreInfoResponse>(
@@ -449,6 +478,16 @@ class CoreClient extends $grpc.Client {
       '/hcore.Core/ClearUsedMarks', ($1.Empty value) => value.writeToBuffer(), $1.Response.fromBuffer);
   static final _$networkCheck = $grpc.ClientMethod<$1.Empty, $0.NetworkCheckReport>(
       '/hcore.Core/NetworkCheck', ($1.Empty value) => value.writeToBuffer(), $0.NetworkCheckReport.fromBuffer);
+  static final _$connectionsListener = $grpc.ClientMethod<$0.ConnectionsRequest, $0.ConnectionList>(
+      '/hcore.Core/ConnectionsListener',
+      ($0.ConnectionsRequest value) => value.writeToBuffer(),
+      $0.ConnectionList.fromBuffer);
+  static final _$closeConnection = $grpc.ClientMethod<$0.CloseConnectionRequest, $1.Response>(
+      '/hcore.Core/CloseConnection',
+      ($0.CloseConnectionRequest value) => value.writeToBuffer(),
+      $1.Response.fromBuffer);
+  static final _$testRoute = $grpc.ClientMethod<$0.RouteTestRequest, $0.RouteTestResponse>(
+      '/hcore.Core/TestRoute', ($0.RouteTestRequest value) => value.writeToBuffer(), $0.RouteTestResponse.fromBuffer);
 }
 
 @$pb.GrpcServiceName('hcore.Core')
@@ -699,6 +738,27 @@ abstract class CoreServiceBase extends $grpc.Service {
         true,
         ($core.List<$core.int> value) => $1.Empty.fromBuffer(value),
         ($0.NetworkCheckReport value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.ConnectionsRequest, $0.ConnectionList>(
+        'ConnectionsListener',
+        connectionsListener_Pre,
+        false,
+        true,
+        ($core.List<$core.int> value) => $0.ConnectionsRequest.fromBuffer(value),
+        ($0.ConnectionList value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.CloseConnectionRequest, $1.Response>(
+        'CloseConnection',
+        closeConnection_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.CloseConnectionRequest.fromBuffer(value),
+        ($1.Response value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.RouteTestRequest, $0.RouteTestResponse>(
+        'TestRoute',
+        testRoute_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.RouteTestRequest.fromBuffer(value),
+        ($0.RouteTestResponse value) => value.writeToBuffer()));
   }
 
   $async.Future<$0.CoreInfoResponse> start_Pre($grpc.ServiceCall $call, $async.Future<$0.StartRequest> $request) async {
@@ -965,4 +1025,25 @@ abstract class CoreServiceBase extends $grpc.Service {
   }
 
   $async.Stream<$0.NetworkCheckReport> networkCheck($grpc.ServiceCall call, $1.Empty request);
+
+  $async.Stream<$0.ConnectionList> connectionsListener_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.ConnectionsRequest> $request) async* {
+    yield* connectionsListener($call, await $request);
+  }
+
+  $async.Stream<$0.ConnectionList> connectionsListener($grpc.ServiceCall call, $0.ConnectionsRequest request);
+
+  $async.Future<$1.Response> closeConnection_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.CloseConnectionRequest> $request) async {
+    return closeConnection($call, await $request);
+  }
+
+  $async.Future<$1.Response> closeConnection($grpc.ServiceCall call, $0.CloseConnectionRequest request);
+
+  $async.Future<$0.RouteTestResponse> testRoute_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.RouteTestRequest> $request) async {
+    return testRoute($call, await $request);
+  }
+
+  $async.Future<$0.RouteTestResponse> testRoute($grpc.ServiceCall call, $0.RouteTestRequest request);
 }
