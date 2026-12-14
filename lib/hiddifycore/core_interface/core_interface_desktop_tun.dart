@@ -306,7 +306,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     final snapshot = await snapshotVpnConfiguration(path, workingDirectory);
     final channel = ClientChannel(
       '127.0.0.1',
-      port: AppImageService.port,
+      port: service.port,
       options: const ChannelOptions(credentials: ChannelCredentials.insecure()),
     );
     try {
@@ -324,7 +324,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     } finally {
       unawaited(channel.shutdown());
     }
-    await _attachService(AppImageService.port, service.secret, options);
+    await _attachService(service.port, service.secret, options);
   }
 
   /// Points the background client at a running VPN service, and hands its system proxy to this
@@ -702,7 +702,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     if (_isAppImage) {
       final service = _appImageService;
       if (service == null || !service.running) throw StateError('the VPN service does not run');
-      port = AppImageService.port;
+      port = service.port;
       secret = service.secret;
     } else {
       secret = (await File(_secretPath).readAsString()).trim();

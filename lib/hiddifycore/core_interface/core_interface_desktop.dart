@@ -11,6 +11,7 @@ import 'package:grpc/grpc.dart';
 import 'package:hiddify/core/model/directories.dart';
 import 'package:hiddify/gen/hiddify_core_generated_bindings.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
+import 'package:hiddify/hiddifycore/core_interface/core_ports.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_process.dart';
 import 'package:hiddify/hiddifycore/core_interface/grpc_client_identity.dart';
 import 'package:hiddify/hiddifycore/core_interface/mtls_channel_cred.dart';
@@ -28,7 +29,7 @@ typedef StopFunc = Pointer<Utf8> Function();
 typedef StopFuncDart = Pointer<Utf8> Function();
 
 class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
-  CoreInterfaceDesktop({this.port = 17078});
+  CoreInterfaceDesktop({int port = 17078}) : preferredPort = port;
   static final HiddifyCoreNativeLibrary _box = _gen();
 
   // Exposed for macOS/desktop mTLS smoke tests.
@@ -114,7 +115,15 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
     }
   }
 
-  final int port;
+  /// The usual port of the app's core; the engine's is the next one. Another program that holds
+  /// one moves that core to a free port (see [CorePorts]).
+  final int preferredPort;
+
+  // Where the app's core of this process listens, once it is started: a process sets one up.
+  static int? _frontPort;
+
+  /// The port of the app's core.
+  int get port => _frontPort ?? preferredPort;
   static String generateRandomPassword(int length) {
     const characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     final random = Random();
@@ -161,8 +170,8 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
   static Future<CoreProcess> Function()? _startEngineProcess;
   static GrpcClientIdentity? _engineIdentity;
 
-  /// The port the engine's process listens on, beside the library's.
-  int get enginePort => port + 1;
+  /// The port the engine's process listens on: the one after the app's core's while it is free.
+  int get enginePort => _engine?.port ?? port + 1;
 
   @override
   Future<String> setup(Directories directories, bool debug, int mode) async {
@@ -191,7 +200,7 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
       baseDir: directories.baseDir.path,
       workingDir: directories.workingDir.path,
       tempDir: directories.tempDir.path,
-      listen: '127.0.0.1:$enginePort',
+      preferredPort: port + 1,
       mode: useMtls ? SetupMode.GRPC_NORMAL.value : SetupMode.GRPC_NORMAL_INSECURE.value,
       secret: secret,
       debug: debug,
@@ -238,7 +247,7 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
     final identity = _engineIdentity;
     final channel = ClientChannel(
       '127.0.0.1',
-      port: enginePort,
+      port: process.port,
       options: ChannelOptions(
         credentials: identity == null ? const ChannelCredentials.insecure() : _processCredentials(process, identity),
       ),
@@ -311,7 +320,8 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
       baseDir: directories.baseDir.path,
       workingDir: directories.workingDir.path,
       tempDir: directories.tempDir.path,
-      listen: '127.0.0.1:$port',
+      // a restart after a crash takes the port again, so the open channel reaches the new core
+      preferredPort: port,
       mode: setupMode,
       secret: secret,
       debug: debug,
@@ -336,33 +346,34 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
     return _connect();
   }
 
-  /// Starts the core, waiting a little when its port is still taken: a core that was just asked to
-  /// stop (the previous run of a hot restart) can still hold it.
+  /// Starts the core on [preferredPort], or on a free port when something holds that one: another
+  /// program, or a core of this app that was just asked to stop (the previous run of a hot
+  /// restart). A port taken between the check and the core's own bind is chosen again.
   static Future<CoreProcess> _startProcessRetrying({
     required String executable,
     required String baseDir,
     required String workingDir,
     required String tempDir,
-    required String listen,
+    required int preferredPort,
     required int mode,
     required String secret,
     required bool debug,
   }) async {
     for (var attempt = 1; ; attempt++) {
+      final port = await CorePorts.pick(preferredPort);
       try {
         return await CoreProcess.start(
           executable: executable,
           baseDir: baseDir,
           workingDir: workingDir,
           tempDir: tempDir,
-          listen: listen,
+          listen: '127.0.0.1:$port',
           mode: mode,
           secret: secret,
           debug: debug,
         );
       } on CoreProcessException catch (e) {
         if (attempt >= 5 || !portTaken(e.message)) rethrow;
-        await Future<void>.delayed(const Duration(seconds: 1));
       }
     }
   }
@@ -386,6 +397,7 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
 
   void _adoptProcess(CoreProcess process) {
     _process = process;
+    _frontPort = process.port;
     _processGivenUp = false;
     unawaited(
       process.exitCode.then((code) async {
@@ -405,7 +417,8 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
   }
 
   /// Starts the core again after a crash. It listens on the same port with the same certificate (the
-  /// core keeps its key), so the open channel reconnects to it on its own.
+  /// core keeps its key), so the open channel reconnects to it on its own. Moved to another port
+  /// (a program took its port meanwhile), it is reached after the next setup.
   Future<void> _restartProcess(CoreProcess crashed) async {
     final start = _startProcess;
     if (start == null) return;
@@ -423,6 +436,10 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
       _adoptProcess(process);
       if (process.serverCertificatePem != crashed.serverCertificatePem) {
         loggy.warning('the restarted core has another certificate; it is reached after the next setup');
+      }
+      if (process.port != crashed.port) {
+        loggy.warning('the restarted core listens on port ${process.port}; it is reached after the next setup');
+        _frontMoved = true;
       }
       loggy.info('core process restarted');
       onCoreProcessRestarted();
@@ -442,7 +459,10 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
   bool get coreProcessGivenUp => _processGivenUp;
 
   @override
-  bool get frontNeedsSetup => _processGivenUp;
+  bool get frontNeedsSetup => _processGivenUp || _frontMoved;
+
+  // The app's core was restarted on another port than the channel's.
+  bool _frontMoved = false;
 
   /// Called when the core's process ends without being asked to. The app's core is started again;
   /// the proxy engine is not, its connection has ended.
@@ -472,6 +492,8 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
       if (!_coreStarted) throw StateError('core is not started yet');
       // Probe with current credentials once we have a channel path below.
     } catch (_) {
+      // the library's server lives as long as this process: its port is chosen once
+      _frontPort = await CorePorts.pick(preferredPort);
       final err = await _setupNative(
         _path,
         directories.baseDir.path,
@@ -516,6 +538,7 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
       unawaited(helloChannel.shutdown());
     }
 
+    _frontMoved = false;
     final previousChannel = _channel;
     _channel = ClientChannel(
       '127.0.0.1',

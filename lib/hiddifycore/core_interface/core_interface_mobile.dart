@@ -6,6 +6,7 @@ import 'package:grpc/grpc.dart';
 import 'package:hiddify/core/model/directories.dart';
 import 'package:hiddify/core/utils/laststeam.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
+import 'package:hiddify/hiddifycore/core_interface/core_ports.dart';
 import 'package:hiddify/hiddifycore/core_interface/grpc_client_identity.dart';
 import 'package:hiddify/hiddifycore/core_interface/mtls_channel_cred.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore_service.pbgrpc.dart';
@@ -66,8 +67,11 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
   /// platform service (see GrpcClientIdentity).
   late GrpcClientIdentity _identity;
 
-  static const portBack = 17079;
-  static const portFront = 17078;
+  /// Where the two cores listen: their usual ports, or free ones when another program holds those
+  /// (see [CorePorts]). Loaded by [setup].
+  MobileCorePorts? _ports;
+  int get portFront => _ports?.front ?? MobileCorePorts.defaultFront;
+  int get portBack => _ports?.back ?? MobileCorePorts.defaultBack;
 
   bool _isBgClientAvailable = false;
   bool _debug = false;
@@ -116,8 +120,18 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
       _nativeStatusSubscription = merged.listen(_managedStatus.add);
     }
 
+    final ports = _ports ??= await MobileCorePorts.load(directories.baseDir);
+    // An open port is this app's core only when this process set it up there: the core outlives
+    // the Flutter engine (resume, an Android activity made again), but not the process. Open in a
+    // new process, another program holds it, and its core would be taken for this app's.
+    var frontUp = await isPortOpen('127.0.0.1', ports.front);
+    if (frontUp && !ports.frontIsOurs) {
+      ports.front = await CorePorts.pick(MobileCorePorts.defaultFront);
+      frontUp = false;
+    }
+
     // Start the core first — the server certificate only exists after setup.
-    if (!await isPortOpen('127.0.0.1', portFront)) {
+    if (!frontUp) {
       final dynamic setupResult;
       try {
         setupResult = await methodChannel.invokeMethod<dynamic>('setup', {
@@ -136,6 +150,8 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
       if (!await waitUntilPort(portFront, true, null)) {
         return 'failed to start foreground gRPC';
       }
+      ports.frontPid = pid;
+      await ports.save();
     } else if (Platform.isIOS) {
       // Fg core already up (e.g. resume); still reload NE status so a live tunnel is mirrored.
       final syncResult = await methodChannel.invokeMethod<dynamic>('setup_vpn');
@@ -230,6 +246,7 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
     if (!await stop()) {
       loggy.warning('previous background core still closing; starting anyway');
     }
+    await _freeBackgroundPort();
     _status.clean();
     await methodChannel.invokeMethod('start', {
       'path': path,
@@ -271,6 +288,46 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
     return const CoreStarted();
   }
 
+  /// Moves the VPN's core to a free port when another program holds its port. This app's own core,
+  /// still closing after the stop just before, answers with this app's certificate and keeps the
+  /// port: on Android it runs in this process and is set up again where it listens. The new port is
+  /// saved before the start, so the platform service, a start by the system (Android's tile, iOS
+  /// On-Demand) and the next launch find it.
+  Future<void> _freeBackgroundPort() async {
+    final ports = _ports;
+    if (ports == null || !await isPortOpen('127.0.0.1', ports.back)) return;
+    if (await _answersAsOwnCore(ports.back)) return;
+    ports.back = await CorePorts.pick(MobileCorePorts.defaultBack);
+    await ports.save();
+    final previous = _bgChannel;
+    _bgChannel = ClientChannel(
+      '127.0.0.1',
+      port: ports.back,
+      options: ChannelOptions(credentials: _credentials),
+    );
+    bgClient = CoreClient(_bgChannel!);
+    unawaited(previous?.shutdown());
+  }
+
+  /// Whether the server on [port] accepts this app's credentials: with mTLS, only a core of this
+  /// app does. Without mTLS any hiddify-core answers, so no server counts as this app's.
+  Future<bool> _answersAsOwnCore(int port) async {
+    if (!_useMtls) return false;
+    final channel = ClientChannel(
+      '127.0.0.1',
+      port: port,
+      options: ChannelOptions(credentials: _credentials),
+    );
+    try {
+      await HelloClient(channel).sayHello(HelloRequest(name: 'test')).timeout(const Duration(seconds: 3));
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      unawaited(channel.shutdown());
+    }
+  }
+
   @override
   Future<bool> stop() async {
     // Always ask the platform to stop: on iOS the tunnel can be up while the
@@ -285,6 +342,12 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
     try {
       await stopMethodChannel();
       if (!await isPortOpen('127.0.0.1', portBack)) {
+        _isBgClientAvailable = false;
+        return true;
+      }
+      // another program holds the port (with mTLS only this app's core answers): nothing to wait
+      // for, the start moves the core off it
+      if (_useMtls && !await _answersAsOwnCore(portBack)) {
         _isBgClientAvailable = false;
         return true;
       }

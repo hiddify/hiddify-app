@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:hiddify/hiddifycore/core_interface/admin_permission_refused.dart';
+import 'package:hiddify/hiddifycore/core_interface/core_ports.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 
 final _logger = infraLogger('AppImageService');
@@ -18,9 +19,10 @@ final _logger = infraLogger('AppImageService');
 /// stays open: it closes when the app exits, even when it is killed, and the service stops its
 /// engine (TUN, routes) and exits.
 class AppImageService {
-  AppImageService._(this._process, this.secret);
+  AppImageService._(this._process, this.secret, this.port);
 
-  static const port = 18021;
+  /// The usual port of the service; a free one when another program holds it.
+  static const preferredPort = 18021;
   static const _readyLine = 'HIDDIFY_SERVICE_READY';
   static const _errorPrefix = 'HIDDIFY_CORE_ERROR ';
   // pkexec waits while the user types the password
@@ -29,6 +31,9 @@ class AppImageService {
 
   final Process _process;
   final String secret;
+
+  /// Where the service listens.
+  final int port;
   bool _exited = false;
 
   bool get running => !_exited;
@@ -42,6 +47,8 @@ class AppImageService {
   /// Asks for administrator rights (pkexec, or sudo with a password dialog where pkexec is missing) and
   /// starts the service; returns once it serves.
   static Future<AppImageService> start(String appImage, int ownerPid) async {
+    // chosen here: the service runs as root and cannot tell this app which port it took
+    final port = await CorePorts.pick(preferredPort);
     final args = [appImage, 'HiddifyCli', 'core-service', '--listen', '127.0.0.1:$port', '--owner-pid', '$ownerPid'];
     final Process process;
     var viaSudo = false;
@@ -60,7 +67,7 @@ class AppImageService {
         process = await Process.start('sudo', ['-A', ...args], environment: {'SUDO_ASKPASS': askpass.path});
       }
     }
-    final service = AppImageService._(process, _newSecret());
+    final service = AppImageService._(process, _newSecret(), port);
     process.stdin.writeln(service.secret);
     await process.stdin.flush();
 

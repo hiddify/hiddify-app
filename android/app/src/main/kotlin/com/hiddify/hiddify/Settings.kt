@@ -177,8 +177,10 @@ object Settings {
 
 
 
+    // the VPN core's port the app chose last (17079, or a free one: lib/hiddifycore/core_interface/core_ports.dart);
+    // before any start, the usual one: 17078 is the app's own core, in this same process
     var grpcServiceModePort: Int
-        get() = preferences.getInt(SettingsKey.GRPC_PORT, 17078)!!
+        get() = preferences.getInt(SettingsKey.GRPC_PORT, 17079)!!
         set(value) = preferences.edit().putInt(SettingsKey.GRPC_PORT, value).apply()
 
 

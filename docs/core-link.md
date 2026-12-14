@@ -25,6 +25,27 @@ an engine process, the Android or iOS VPN service, or a privileged service reach
 | 18020 | the privileged desktop service `HiddifyAdminBG` (Windows, Linux, unsigned macOS) |
 | 18021 | the Linux AppImage root service |
 
+These are the usual ports. When another program already listens on one (another copy of Hiddify,
+an app built on hiddify-core, anything), the app moves that core to a free port the system chooses,
+instead of failing or talking to a core that is not its own (`CorePorts.pick` in `core_ports.dart`):
+
+- Windows, Linux, macOS: the app's core (library or process), the engine process and the AppImage
+  service each take their port when they start. A core process reports where it listens with a
+  `HIDDIFY_CORE_LISTEN <address>` line before `HIDDIFY_CORE_READY`.
+- Android, iOS: the two ports are kept in `<baseDir>/grpc_ports.json` (`MobileCorePorts`), because
+  both cores outlive the Flutter engine. An open front port is the app's core only when this process
+  set it up (`frontPid`). The VPN core moves when its port is still open after the stop before a
+  start and the server there does not accept the app's credentials. The native side gets the port
+  with every `setup` and `start`; Android keeps the last one for the tile and always-on
+  (`Settings.grpcServiceModePort`), and the iOS extension reads `back` from the file when the
+  system starts it (On-Demand).
+- The core moves its gRPC server when `Setup` asks for another address than it listens on (a core
+  that outlived the app's Dart side). `hcore.GrpcListenAddress` tells the address; port 0 takes a
+  free one.
+
+The privileged service (18020) is one per machine and is not moved. The CLI takes
+`HiddifyCli run --listen 127.0.0.1:0 --web-port <port>` to run several cores side by side.
+
 The channels use mTLS: the app makes a client identity in `<baseDir>/grpc/`, the core trusts it, and
 the app trusts the core's public key (`grpc_client_identity.dart`, `mtls_channel_cred.dart`). On
 Android and iOS the existence of that folder is also how the native code knows which mode to use.
@@ -37,6 +58,7 @@ Android and iOS the existence of that folder is also how the native code knows w
 | `lib/hiddifycore/core_interface/core_interface.dart` | `CoreInterface`: the platform contract and its capability getters (`managesLifecycle`, `managedStatus`, `clientChanges`, `coreSharesProcess`, …); `startOnceStopped`, `startAndConfirm` |
 | `core_interface_wrapper.dart` | `getCoreInterface()`: Android and iOS → `CoreInterfaceMobile`, macOS → `CoreInterfaceMacOS`, Windows and Linux → `CoreInterfaceDesktopTun` |
 | `core_interface_mobile.dart` | method and event channels, the two mobile ports |
+| `core_ports.dart` | `CorePorts` (a usual port or a free one), `MobileCorePorts` (`grpc_ports.json`) |
 | `core_interface_desktop.dart`, `core_process.dart` | the FFI library or core process, the engine process, crash restarts |
 | `core_interface_desktop_tun.dart`, `appimage_service.dart` | the privileged service on Windows and Linux, the AppImage service, the service watchdog |
 | `core_interface_macos.dart` | the macOS Network Extension or tunnel service |

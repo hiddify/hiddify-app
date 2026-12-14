@@ -70,7 +70,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         writeMessage("(packet-tunnel) starting, \(options == nil ? "by the system" : "by the app")")
         applyStartOptions(options)
 
-        let grpcServiceModePort = (options?["GrpcServiceModePort"] as? NSNumber)?.intValue ?? 17079
+        let grpcServiceModePort = (options?["GrpcServiceModePort"] as? NSNumber)?.intValue ?? Self.savedGrpcServiceModePort()
 
         do {
             try createRequiredDirectories()
@@ -174,6 +174,20 @@ open class ExtensionProvider: NEPacketTunnelProvider {
 
     private static func timestamp(_ date: Date) -> String {
         timestampFormatter.string(from: date)
+    }
+
+    /// The port the app chose for this core when it last started it (17079, or a free one when
+    /// another program holds that: lib/hiddifycore/core_interface/core_ports.dart). A start by the
+    /// system (On-Demand, Settings) has no options, and the app looks for the core there.
+    private static func savedGrpcServiceModePort() -> Int {
+        let file = FilePath.sharedDirectory.appendingPathComponent("grpc_ports.json")
+        guard
+            let data = try? Data(contentsOf: file),
+            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let port = json["back"] as? Int,
+            port > 0, port < 65536
+        else { return 17079 }
+        return port
     }
 
     private static func trimErrorFile() {

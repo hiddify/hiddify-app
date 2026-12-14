@@ -11,6 +11,8 @@ runs, how it is started, and who reports its status. Each platform has its own `
 | macOS | a helper process (`Hiddify Core.app`) or the dylib, port 17080 | a system extension (Developer ID), an app extension (App Store) or a root tunnel service (unsigned builds) |
 | Windows, Linux | the FFI library in the app, port 17078 | proxy modes: an engine process on 17079; VPN: the privileged `HiddifyAdminBG` service on 18020; AppImage VPN: a root service on 18021 |
 
+These are the usual ports; one another program holds is replaced by a free one ([core-link.md](core-link.md)).
+
 ## Android
 
 - Native code: `android/app/src/main/kotlin/com/hiddify/hiddify/`.
