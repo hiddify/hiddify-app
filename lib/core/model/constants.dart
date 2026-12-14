@@ -64,11 +64,9 @@ abstract class BottomSheetConst {
 }
 
 abstract class ProfileTileConst {
-  /// Temporarily hides the provider link chips (`profile-web-page-url` /
-  /// `support-url`) below the main profile card, pending a decision from the
-  /// project manager. Set back to `true` to restore them — the chip, its
-  /// carousel and the trusted-link warning are all still in place.
-  static const showProviderLinks = false;
+  /// Shows the provider link chips (`profile-web-page-url` / `support-url`)
+  /// below the main profile card.
+  static const showProviderLinks = true;
 
   static const radius = Radius.circular(16);
   static const cardBorderRadius = BorderRadius.all(radius);
