@@ -415,6 +415,8 @@ object HomeWidget {
         // a ring turns round the button until the service is up or down: the tap was taken
         v.setViewVisibility(R.id.widget_hi_busy, if (s.busy) View.VISIBLE else View.GONE)
         v.setTextViewText(R.id.widget_status, s.statusText)
+        // the host may reapply onto the views of the last update: undo a hide the ping made then
+        v.setViewVisibility(R.id.widget_status, View.VISIBLE)
         val actionText = s.label(context, if (s.running || s.busy) "disconnect" else "connect")
         v.setContentDescription(R.id.widget_hi_tap, "$actionText · ${s.statusText}")
 
@@ -497,8 +499,11 @@ object HomeWidget {
             v.setTextViewText(R.id.widget_ping, if (timeout) s.label(context, "timeout") else pingText(ping))
             v.setInt(R.id.widget_ping_icon, "setColorFilter", color)
             v.setContentDescription(R.id.widget_ping_chip, "${s.label(context, "ping")} ${if (timeout) s.label(context, "timeout") else "$ping ms"}")
-            // the 2x2 has no room for both: its green mark already says connected
-            if (size == WidgetSize.Small) v.setViewVisibility(R.id.widget_status, View.GONE)
+            // the 2x2 and the bar have no room for both: the green mark already says connected. An
+            // error or a wait keeps its words: the mark's color alone does not say which
+            if (s.status == "on" && (size == WidgetSize.Small || size == WidgetSize.Tiny)) {
+                v.setViewVisibility(R.id.widget_status, View.GONE)
+            }
         }
 
         // profile
@@ -531,10 +536,7 @@ object HomeWidget {
         val proxyName = s.proxy ?: "—"
         if (size == WidgetSize.Tiny || size == WidgetSize.Small) {
             // one line under the state: the proxy, else the profile on the bar
-            v.setTextViewText(
-                R.id.widget_proxy_name,
-                listOfNotNull(s.flag, s.proxy ?: if (size == WidgetSize.Tiny) s.profile else null).joinToString(" ")
-            )
+            v.setTextViewText(R.id.widget_proxy_name, compactProxyLine(s, size))
         } else {
             v.setTextViewText(R.id.widget_proxy_name, proxyName)
             // the medium card names what it is; the large one shows the type there, as the app
@@ -548,13 +550,15 @@ object HomeWidget {
             }
         }
         // the last connection's proxy, faded while the core does not run
-        if (s.proxyStale || s.proxy == null) v.setFloat(R.id.widget_proxy_name, "setAlpha", 0.55f)
+        v.setFloat(R.id.widget_proxy_name, "setAlpha", if (s.proxyStale || s.proxy == null) 0.55f else 1f)
         v.setViewVisibility(R.id.widget_proxy_flag, if (s.flag != null) View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.widget_proxy_globe, if (s.flag != null) View.GONE else View.VISIBLE)
         v.setTextViewText(R.id.widget_proxy_flag, s.flag ?: "")
         v.setViewVisibility(R.id.widget_insecure, if (s.insecure && (size == WidgetSize.Large || size == WidgetSize.LargeTall)) View.VISIBLE else View.GONE)
         v.setTextViewText(R.id.widget_insecure, s.label(context, "insecure"))
-        v.setContentDescription(R.id.widget_proxy_card, "${s.label(context, "proxy")}: $proxyName")
+        // the bar and the 2x2 say what their line shows: the group, with the server when it is sure
+        val proxySpoken = if (s.proxy != null && (size == WidgetSize.Tiny || size == WidgetSize.Small)) compactProxyLine(s, size) else proxyName
+        v.setContentDescription(R.id.widget_proxy_card, "${s.label(context, "proxy")}: $proxySpoken")
 
         // taps: the Hi button connects or disconnects; the profile opens the widget's own profile
         // picker over the home screen, and its update button updates the subscription; the proxy
@@ -576,6 +580,18 @@ object HomeWidget {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
+
+    /**
+     * The proxy line of the bar and the 2x2, which have room for one line. When an auto group
+     * (lowest, balance) picked the server, the group comes first, as on the app's card: the server
+     * alone reads as a manual pick (#2833). The server of the last connection is left out while the
+     * core does not run: the next connection lets the group pick again, so only the group is sure.
+     */
+    internal fun compactProxyLine(s: WidgetState, size: WidgetSize): String {
+        val server = listOfNotNull(s.flag, s.proxy ?: if (size == WidgetSize.Tiny) s.profile else null).joinToString(" ")
+        val group = s.group?.takeIf { s.proxy != null } ?: return server
+        return if (s.proxyStale) group else "$group · $server"
+    }
 
     private fun hopBackground(kind: String, top: Boolean) = when (kind) {
         "extra" -> if (top) R.drawable.widget_hop_extra_top else R.drawable.widget_hop_extra_bottom

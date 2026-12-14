@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 4x1: the Hi button, the state and the proxy, and the ping -->
+<!-- 4x1: the Hi button, and the state (the ping while connected) over the proxy -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
@@ -79,11 +79,13 @@
                 android:textColor="@color/widget_text"
                 android:textSize="15sp" />
 
+        <!-- in the state's place while connected: beside the column it took all the room at the
+             bar's smallest width and left the proxy's name none -->
+        <include layout="@layout/widget_ping_chip" />
+
         <TextView
             android:id="@+id/widget_proxy_name"
             style="@style/WidgetText.Secondary"
             android:layout_marginTop="2dp" />
     </LinearLayout>
-
-    <include layout="@layout/widget_ping_chip" />
 </LinearLayout>
