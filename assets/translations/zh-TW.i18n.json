@@ -286,7 +286,7 @@
           "footer": "此頁面只在電視上開啟「新增設定檔」時可用，且僅限你的區域網路。"
         }
       },
-      "fromScreen": {
+      "qrImage": {
         "button": "螢幕上的 QR Code",
         "found": {
           "other": "找到 $n 個 QR Code"
@@ -295,12 +295,20 @@
           "other": "新增 $n 個設定檔"
         },
         "noCode": "找不到 QR Code",
+        "unreadable": "無法讀取圖片",
         "failed": "無法擷取螢幕",
         "permission": {
           "title": "允許螢幕錄製",
           "message": "請在「系統設定」中開啟 Hiddify。",
           "openSettings": "打開設定"
         }
+      },
+      "addFrom": {
+        "clipboardTip": "連結、設定或 QR Code 圖片 · $shortcut",
+        "fileTip": "設定檔或 QR Code 圖片",
+        "screenTip": "在螢幕上選取 QR Code",
+        "clipboardEmpty": "請先複製連結、設定或 QR Code 圖片",
+        "fileEmpty": "此檔案中沒有設定檔或 QR Code"
       },
       "update": "更新設定檔",
       "viewAllProfiles": "檢視所有設定檔",
