@@ -10,6 +10,16 @@
         "fa": "وارپ کلادفلر یک ارائه‌دهنده‌ی رایگان وی‌پی‌ان مبتنی بر وایرگارد است. با فعال کردن این گزینه، با [شرایط خدمات](https://www.cloudflare.com/application/terms/) و [خط‌مشی رازداری](https://www.cloudflare.com/application/privacypolicy/) کلادفلر موافقت می‌کنید."
     }
   },
+  {
+    "region": ["ir", "cn", "other"],
+    "title": {"en": "Aether", "fa": "اتر"},
+    "sublink": "https://raw.githubusercontent.com/hiddify/hiddify-app/refs/heads/main/test.configs/aether",
+    "tags": { "en": ["WARP", "Psiphon"], "fa": ["وارپ", "سایفون"] },
+    "consent": {
+        "en": "These configurations follow the modes of [Aether](https://github.com/CluvexStudio/Aether), thanks to the great work of its developers: WARP over MASQUE, WARP inside MASQUE with an exit in another country through a public NAT64, and a MASQUE handshake made through Psiphon in Germany so that the exit stays abroad while the traffic goes direct.\nThey use Cloudflare WARP and Psiphon. By enabling this option, you agree to the Cloudflare WARP [Terms of Service](https://www.cloudflare.com/application/terms/) and [Privacy Policy](https://www.cloudflare.com/application/privacypolicy/), and to Psiphon's [License](https://psiphon.ca/en/license.html) and [Privacy Policy](https://psiphon.ca/en/privacy.html).\nThe public NAT64 gateways are run by third parties: they cannot read your traffic, but they can see its timing and volume.",
+        "fa": "این کانفیگ‌ها بر پایه‌ی حالت‌های [Aether](https://github.com/CluvexStudio/Aether) ساخته شده‌اند؛ از کار ارزشمند توسعه‌دهندگان آن سپاسگزاریم: وارپ روی MASQUE، وارپ درون MASQUE با خروجی در کشوری دیگر از راه NAT64 عمومی، و هندشیک MASQUE از راه سایفونِ آلمان که خروجی را در خارج نگه می‌دارد و ترافیک مستقیم رد می‌شود.\nاین کانفیگ‌ها از وارپ کلادفلر و سایفون استفاده می‌کنند. با فعال کردن این گزینه، با [شرایط خدمات](https://www.cloudflare.com/application/terms/) و [خط‌مشی رازداری](https://www.cloudflare.com/application/privacypolicy/) کلادفلر و با [مجوز](https://psiphon.ca/en/license.html) و [خط‌مشی رازداری](https://psiphon.ca/en/privacy.html) سایفون موافقت می‌کنید.\nدروازه‌های عمومی NAT64 را دیگران اداره می‌کنند: ترافیک شما را نمی‌توانند بخوانند، اما زمان‌بندی و حجم آن را می‌بینند."
+    }
+  },
 
   {
     "region": ["ir"],

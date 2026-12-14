@@ -1,0 +1,15 @@
+//profile-title: base64:8J+fokFldGhlcg==
+//profile-update-interval: 24
+//subscription-userinfo: upload=0; download=0; total=10737418240000000; expire=2546249531
+//support-url: https://t.me/hiddify
+//profile-web-page-url: https://github.com/CluvexStudio/Aether
+
+aether://?protocol=masque&handshake_via=DE#Aether🇩🇪HandshakeDE
+aether://?protocol=wg-over-masque&nat64=NL#Aether🇳🇱Gool_NL
+aether://?protocol=wg-over-masque&nat64=GB#Aether🇬🇧Gool_GB
+aether://?protocol=wg-over-masque&nat64=FI#Aether🇫🇮Gool_FI
+aether://?protocol=wg-over-masque&nat64=US#Aether🇺🇸Gool_US
+aether://?protocol=wg-over-masque#AetherGool_Auto
+aether://?protocol=mim&nat64=GB#Aether🇬🇧MiM_GB
+aether://?protocol=masque#AetherMASQUE
+aether://?protocol=masque&transport=h2#AetherMASQUE_H2
