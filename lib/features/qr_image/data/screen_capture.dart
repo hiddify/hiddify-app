@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:hiddify/features/screen_qr/data/linux_screen_capture.dart';
-import 'package:hiddify/features/screen_qr/data/macos_screen_capture.dart';
-import 'package:hiddify/features/screen_qr/data/windows_screen_capture.dart';
+import 'package:hiddify/features/qr_image/data/linux_screen_capture.dart';
+import 'package:hiddify/features/qr_image/data/macos_screen_capture.dart';
+import 'package:hiddify/features/qr_image/data/windows_screen_capture.dart';
 
 /// What the system's screenshot tool gave back.
 sealed class ScreenCaptureResult {
@@ -26,7 +26,7 @@ final class ScreenCaptureFailed extends ScreenCaptureResult {
   final String reason;
 }
 
-/// Opens the system's own tool for picking part of the screen, and waits for the user to pick one.
+/// The system's own ways to get an image: its tool for picking part of the screen, and its clipboard.
 ///
 /// A new platform is one more subclass in [ScreenCapture.forPlatform].
 abstract class ScreenCapture {
@@ -50,5 +50,9 @@ abstract class ScreenCapture {
   /// Opens the system settings page that holds the permission.
   Future<void> openPermissionSettings() async {}
 
+  /// Opens the screenshot tool and waits for the user to pick an area.
   Future<ScreenCaptureResult> capture();
+
+  /// The image on the clipboard, encoded (PNG, BMP…), or null when it holds none.
+  Future<Uint8List?> clipboardImage();
 }

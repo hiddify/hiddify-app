@@ -267,7 +267,7 @@
           "footer": "Esta página solo funciona mientras «Añadir perfil» está abierto en el televisor y solo en tu red local."
         }
       },
-      "fromScreen": {
+      "qrImage": {
         "button": "QR en pantalla",
         "found": {
           "one": "$n código QR encontrado",
@@ -278,12 +278,20 @@
           "other": "Añadir $n perfiles"
         },
         "noCode": "No se encontró ningún código QR",
+        "unreadable": "No se pudo leer la imagen",
         "failed": "No se pudo capturar la pantalla",
         "permission": {
           "title": "Permitir grabación de pantalla",
           "message": "Activa Hiddify en Ajustes del Sistema.",
           "openSettings": "Abrir Ajustes"
         }
+      },
+      "addFrom": {
+        "clipboardTip": "Un enlace, una configuración o una imagen de código QR · $shortcut",
+        "fileTip": "Un archivo de perfil o una imagen de código QR",
+        "screenTip": "Elige un código QR en la pantalla",
+        "clipboardEmpty": "Primero copia un enlace, una configuración o una imagen de código QR",
+        "fileEmpty": "Este archivo no tiene ningún perfil ni código QR"
       },
       "update": "Actualizar perfil",
       "viewAllProfiles": "Ver todos los perfiles",
