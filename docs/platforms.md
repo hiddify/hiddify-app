@@ -77,6 +77,19 @@ runs, how it is started, and who reports its status. Each platform has its own `
   `build-linux.yml` makes that `.zsync` after renaming the image, and the release attaches it.
   `latest` is the newest full (not pre-) release, so AppImageUpdate offers stable versions only.
 
+## Desktop window: tray, Dock and taskbar
+
+- Hiding the window (close to tray, silent start) goes through `WindowNotifier.hide`, and every way
+  back through `WindowNotifier.show`. On macOS `hide` normally removes the Dock icon
+  (`setSkipTaskbar(true)`), so the app lives in the menu bar.
+- The setting "Keep in the Dock / taskbar" (`Preferences.keepInDock`, key `keep_in_dock`, off by
+  default) keeps the icon: macOS only orders the window out and keeps the Dock icon, and a click on
+  it reopens the window (`AppDelegate.applicationShouldHandleReopen`). Windows and Linux minimize
+  instead of hiding, since a hidden window has no taskbar button; `show` restores a minimized
+  window and `showOrHide` treats a minimized window as hidden.
+- The app does not pin itself. Windows forbids it, and macOS and most Linux desktops have no
+  supported way; the user pins with the system's own menu.
+
 ## Rules
 
 - A behaviour that differs by platform goes in that platform's `CoreInterface` or native code, not

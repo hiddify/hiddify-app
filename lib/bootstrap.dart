@@ -104,7 +104,7 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
     if (!silentStart) {
       await container.read(windowNotifierProvider.notifier).show(focus: false);
     } else {
-      Logger.bootstrap.debug("silent start, remain hidden accessible via tray");
+      Logger.bootstrap.debug("silent start, the window controller left the window hidden or minimized");
     }
     await _init("auto start service", () => _awaitListened(container, autoStartNotifierProvider.future));
   }

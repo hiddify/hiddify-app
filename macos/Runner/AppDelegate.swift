@@ -64,17 +64,13 @@ class AppDelegate: FlutterAppDelegate {
       }
     }
   }
-  // // window manager restore from dock: https://leanflutter.dev/blog/click-dock-icon-to-restore-after-closing-the-window
-  // override func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-  //     if !flag {
-  //         for window in NSApp.windows {
-  //             if !window.isVisible {
-  //                 window.setIsVisible(true)
-  //             }
-  //             window.makeKeyAndOrderFront(self)
-  //             NSApp.activate(ignoringOtherApps: true)
-  //         }
-  //     }
-  //     return true
-  // }
+  // A click on the Dock icon brings a hidden window back: the icon stays while the window is
+  // hidden with "Keep in the Dock", or after a silent start.
+  override func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+    if !flag, let window = mainFlutterWindow {
+      window.makeKeyAndOrderFront(self)
+      NSApp.activate(ignoringOtherApps: true)
+    }
+    return true
+  }
 }

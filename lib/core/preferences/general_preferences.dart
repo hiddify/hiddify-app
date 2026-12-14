@@ -98,6 +98,9 @@ abstract class Preferences {
 
   static final silentStart = PreferencesNotifier.create<bool, bool>("silent_start", false);
 
+  /// Desktop: a hidden window keeps its Dock icon (macOS) or its taskbar button (Windows, Linux).
+  static final keepInDock = PreferencesNotifier.create<bool, bool>("keep_in_dock", false);
+
   static final disableMemoryLimit = PreferencesNotifier.create<bool, bool>(
     "disable_memory_limit",
     // only iOS needs the limit (the Network Extension is killed above its memory cap); elsewhere

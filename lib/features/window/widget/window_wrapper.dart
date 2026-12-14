@@ -97,6 +97,7 @@ class _WindowWrapperState extends ConsumerState<WindowWrapper> with WindowListen
     // a window with the focus is shown, however it came back
     seeWindow(hidden: false);
     windowFocused.value = true;
+    unawaited(ref.read(windowNotifierProvider.notifier).cameBack());
     setState(() {});
   }
 
@@ -107,5 +108,8 @@ class _WindowWrapperState extends ConsumerState<WindowWrapper> with WindowListen
   void onWindowMinimize() => seeWindow(hidden: true);
 
   @override
-  void onWindowRestore() => seeWindow(hidden: false);
+  void onWindowRestore() {
+    seeWindow(hidden: false);
+    unawaited(ref.read(windowNotifierProvider.notifier).cameBack());
+  }
 }

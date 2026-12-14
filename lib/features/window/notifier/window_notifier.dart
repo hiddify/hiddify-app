@@ -21,6 +21,10 @@ class WindowNotifier extends _$WindowNotifier with AppLogger {
   /// A silent start leaves the window hidden, so the saved maximized state waits for [show].
   bool _maximizeOnShow = false;
 
+  /// Windows and Linux: [hide] minimized the window to keep its taskbar button, and [show] has
+  /// not brought it back yet.
+  bool _keptInTaskbar = false;
+
   @override
   Future<void> build() async {
     if (!PlatformUtils.isDesktop) return;
@@ -90,6 +94,9 @@ class WindowNotifier extends _$WindowNotifier with AppLogger {
       // this notifier itself: Riverpod 3 does not let a provider read its own provider
       await show(focus: false);
       loggy.debug("showing app window on start");
+    } else if (ref.read(Preferences.keepInDock)) {
+      await hide();
+      loggy.debug("silent start, kept in the dock or taskbar");
     } else {
       seeWindow(hidden: true);
       loggy.debug("silent start, remain hidden accessible via tray");
@@ -116,9 +123,28 @@ class WindowNotifier extends _$WindowNotifier with AppLogger {
     return false;
   }
 
+  /// The window came back some other way than [show] (a click on the Dock icon or the taskbar
+  /// button): it is no longer kept in the taskbar, and gets the maximized state a silent start
+  /// deferred.
+  Future<void> cameBack() async {
+    if (await windowManager.isMinimized()) return;
+    _keptInTaskbar = false;
+    if (!_maximizeOnShow) return;
+    _maximizeOnShow = false;
+    await windowManager.maximize();
+  }
+
   Future<void> show({bool focus = true}) async {
     seeWindow(hidden: false);
+    final keptInTaskbar = _keptInTaskbar;
+    _keptInTaskbar = false;
     await windowManager.show();
+    // a window kept in the taskbar is minimized, and showing it alone leaves it minimized. GTK on
+    // Wayland never reports a window minimized, so Linux restores whenever it was kept there.
+    // Restore before maximizing: Windows posts both, and a restore after the maximize undoes it.
+    if (!Platform.isMacOS && ((Platform.isLinux && keptInTaskbar) || await windowManager.isMinimized())) {
+      await windowManager.restore();
+    }
     if (_maximizeOnShow) {
       _maximizeOnShow = false;
       await windowManager.maximize();
@@ -132,14 +158,27 @@ class WindowNotifier extends _$WindowNotifier with AppLogger {
   Future<void> hide() async {
     // nothing moves from now on, without waiting for the engine to report the window hidden
     seeWindow(hidden: true);
+    final keepInDock = ref.read(Preferences.keepInDock);
+    if (keepInDock && !Platform.isMacOS) {
+      // A hidden window has no taskbar button on Windows and Linux; a minimized one keeps it.
+      // A window never shown yet (silent start) is minimized first, so it appears minimized.
+      final visible = await windowManager.isVisible();
+      _keptInTaskbar = true;
+      await windowManager.minimize();
+      if (!visible) await windowManager.show();
+      return;
+    }
     await windowManager.hide();
-    if (Platform.isMacOS) {
+    // macOS: skipping the taskbar removes the Dock icon; the app stays in the menu bar
+    if (Platform.isMacOS && !keepInDock) {
       await windowManager.setSkipTaskbar(true);
     }
   }
 
   Future<void> showOrHide() async {
-    if (await windowManager.isVisible()) {
+    // a window kept in the taskbar is visible but minimized: a tray click brings it back. The flag
+    // covers GTK on Wayland, which never reports a window minimized.
+    if (await windowManager.isVisible() && !_keptInTaskbar && !await windowManager.isMinimized()) {
       await hide();
     } else {
       await show();
