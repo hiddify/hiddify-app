@@ -3,7 +3,8 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:dbus/dbus.dart';
-import 'package:hiddify/features/screen_qr/data/screen_capture.dart';
+import 'package:flutter/services.dart';
+import 'package:hiddify/features/qr_image/data/screen_capture.dart';
 
 /// Linux: the Screenshot portal (org.freedesktop.portal.Screenshot) with `interactive`, which works
 /// on Wayland and X11 where a portal backend runs. The desktop shows its own picker; the portal
@@ -13,6 +14,12 @@ class LinuxScreenCapture extends ScreenCapture {
 
   static const _bus = 'org.freedesktop.portal.Desktop';
   static const _screenshot = 'org.freedesktop.portal.Screenshot';
+
+  /// GTK's clipboard, in linux/my_application.cc: Flutter's Clipboard reads text only.
+  static const _clipboard = MethodChannel('hiddify/clipboard');
+
+  @override
+  Future<Uint8List?> clipboardImage() => _clipboard.invokeMethod<Uint8List>('image');
 
   @override
   Future<ScreenCaptureResult> capture() async {

@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hiddify/features/screen_qr/data/qr_image_decoder.dart';
+import 'package:hiddify/features/qr_image/data/qr_image_decoder.dart';
 import 'package:zxing2/qrcode.dart';
 
 /// A PNG of [texts] as QR codes side by side, [scale] pixels a module, on white. Empty: a blank image.

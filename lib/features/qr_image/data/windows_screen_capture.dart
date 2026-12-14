@@ -2,7 +2,7 @@ import 'dart:ffi';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
-import 'package:hiddify/features/screen_qr/data/screen_capture.dart';
+import 'package:hiddify/features/qr_image/data/screen_capture.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:win32/win32.dart' as win32;
 
@@ -52,6 +52,10 @@ class WindowsScreenCapture extends ScreenCapture {
     }
     return const ScreenCaptureCancelled();
   }
+
+  @override
+  Future<Uint8List?> clipboardImage() async =>
+      win32.IsClipboardFormatAvailable(win32.CF_DIB).value ? _readClipboardBmp() : null;
 
   int? _foregroundPid() => using((arena) {
     final pid = arena<Uint32>();

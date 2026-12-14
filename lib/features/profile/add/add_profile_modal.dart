@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -137,14 +138,27 @@ class AddProfileOptions extends HookConsumerWidget {
           minChildSize: sizes.min,
           maxChildSize: sizes.max,
           expand: false,
-          builder: (context, scrollController) => Column(
-            children: [
-              const Gap(AddProfileModalConst.fixBtnsGap),
-              FixBtns(height: fixBtnsHeight, canScan: !isTv),
-              if (showPhonePanel) ...[const Gap(AddProfileModalConst.fixBtnsGap), const PhoneImportPanel()],
-              if (freeSwitch) Expanded(child: FreeBtns(scrollController: scrollController)) else const Spacer(),
-              const NavBar(),
-            ],
+          // the desktop's paste shortcut does what the clipboard button does
+          builder: (context, scrollController) => CallbackShortcuts(
+            bindings: {
+              if (isDesktop)
+                SingleActivator(LogicalKeyboardKey.keyV, control: !Platform.isMacOS, meta: Platform.isMacOS): () =>
+                    addFromClipboard(ref),
+            },
+            // takes the keys only: a screen reader reads the buttons as before
+            child: Focus(
+              autofocus: true,
+              includeSemantics: false,
+              child: Column(
+                children: [
+                  const Gap(AddProfileModalConst.fixBtnsGap),
+                  FixBtns(height: fixBtnsHeight, canScan: !isTv),
+                  if (showPhonePanel) ...[const Gap(AddProfileModalConst.fixBtnsGap), const PhoneImportPanel()],
+                  if (freeSwitch) Expanded(child: FreeBtns(scrollController: scrollController)) else const Spacer(),
+                  const NavBar(),
+                ],
+              ),
+            ),
           ),
         );
       },

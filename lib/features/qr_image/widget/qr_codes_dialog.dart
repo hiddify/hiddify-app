@@ -5,16 +5,15 @@ import 'package:hiddify/core/model/constants.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The QR codes read from one picked area of the screen, when there is more than one: the user picks
-/// which to add. Pops the picked codes, or null on cancel.
-class ScreenQrCodesDialog extends HookConsumerWidget {
-  const ScreenQrCodesDialog({super.key, required this.codes});
+/// The QR codes read from one image, when there is more than one: the user picks which to add. Pops the picked codes, or null on cancel.
+class QrCodesDialog extends HookConsumerWidget {
+  const QrCodesDialog({super.key, required this.codes});
   final List<String> codes;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
-    final texts = t.pages.profiles.fromScreen;
+    final texts = t.pages.profiles.qrImage;
     final theme = Theme.of(context);
     final picked = useState(<int>{for (var i = 0; i < codes.length; i++) i});
     return AlertDialog(

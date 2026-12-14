@@ -1,7 +1,8 @@
 import 'dart:ffi';
 import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:hiddify/features/screen_qr/data/screen_capture.dart';
+import 'package:hiddify/features/qr_image/data/screen_capture.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// macOS: `screencapture -i`, the same picker as Cmd+Shift+4. It returns when the user is done, and
@@ -27,6 +28,21 @@ class MacosScreenCapture extends ScreenCapture {
   @override
   Future<void> openPermissionSettings() async {
     await launchUrl(Uri.parse('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture'));
+  }
+
+  /// AppleScript gives the clipboard's PNG as `«data PNGf89504E47…»`, and an error when it holds none.
+  @override
+  Future<Uint8List?> clipboardImage() async {
+    const prefix = '«data PNGf';
+    final run = await Process.run('/usr/bin/osascript', ['-e', 'the clipboard as «class PNGf»']);
+    final out = '${run.stdout}'.trim();
+    if (run.exitCode != 0 || !out.startsWith(prefix) || !out.endsWith('»')) return null;
+    final hex = out.substring(prefix.length, out.length - 1);
+    final png = Uint8List(hex.length ~/ 2);
+    for (var i = 0; i < png.length; i++) {
+      png[i] = int.parse(hex.substring(i * 2, i * 2 + 2), radix: 16);
+    }
+    return png;
   }
 
   @override
