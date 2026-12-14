@@ -669,6 +669,8 @@ class OutboundInfo extends $pb.GeneratedMessage {
     $core.Iterable<ServerUpgrade>? needsUpgrade,
     $fixnum.Int64? lastUse,
     IpInfo? serverIpinfo,
+    $core.bool? uploadQueued,
+    $core.bool? downloadQueued,
   }) {
     final $result = create();
     if (tag != null) {
@@ -767,6 +769,12 @@ class OutboundInfo extends $pb.GeneratedMessage {
     if (serverIpinfo != null) {
       $result.serverIpinfo = serverIpinfo;
     }
+    if (uploadQueued != null) {
+      $result.uploadQueued = uploadQueued;
+    }
+    if (downloadQueued != null) {
+      $result.downloadQueued = downloadQueued;
+    }
     return $result;
   }
   OutboundInfo._() : super();
@@ -806,6 +814,8 @@ class OutboundInfo extends $pb.GeneratedMessage {
     ..pc<ServerUpgrade>(30, _omitFieldNames ? '' : 'needsUpgrade', $pb.PbFieldType.PM, subBuilder: ServerUpgrade.create)
     ..aInt64(31, _omitFieldNames ? '' : 'lastUse')
     ..aOM<IpInfo>(32, _omitFieldNames ? '' : 'serverIpinfo', subBuilder: IpInfo.create)
+    ..aOB(33, _omitFieldNames ? '' : 'uploadQueued')
+    ..aOB(34, _omitFieldNames ? '' : 'downloadQueued')
     ..hasRequiredFields = false
   ;
 
@@ -1117,6 +1127,24 @@ class OutboundInfo extends $pb.GeneratedMessage {
   void clearServerIpinfo() => clearField(32);
   @$pb.TagNumber(32)
   IpInfo ensureServerIpinfo() => $_ensure(31);
+
+  @$pb.TagNumber(33)
+  $core.bool get uploadQueued => $_getBF(32);
+  @$pb.TagNumber(33)
+  set uploadQueued($core.bool v) { $_setBool(32, v); }
+  @$pb.TagNumber(33)
+  $core.bool hasUploadQueued() => $_has(32);
+  @$pb.TagNumber(33)
+  void clearUploadQueued() => clearField(33);
+
+  @$pb.TagNumber(34)
+  $core.bool get downloadQueued => $_getBF(33);
+  @$pb.TagNumber(34)
+  set downloadQueued($core.bool v) { $_setBool(33, v); }
+  @$pb.TagNumber(34)
+  $core.bool hasDownloadQueued() => $_has(33);
+  @$pb.TagNumber(34)
+  void clearDownloadQueued() => clearField(34);
 }
 
 /// ServerUpgrade is a compatibility path (hiddify-sing-box hiddify/sunset) that a proxy takes because

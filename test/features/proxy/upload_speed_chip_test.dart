@@ -38,4 +38,45 @@ void main() {
   testWidgets('with the upload alone, a tap tests the upload', (tester) async {
     expect(await tap(tester, upload: 6625000, download: 0), ['upload']);
   });
+
+  // hiddify-app #2544: of the tests asked for, the one measured spins, the ones waiting show an
+  // hourglass, and a tap does not ask again for one that waits
+  Future<List<String>> show(WidgetTester tester, {required bool testing, required bool queued}) async {
+    final tested = <String>[];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [translationsProvider.overrideWith((ref) => AppLocale.en.buildSync())],
+        child: MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: UploadSpeedChip(
+                speed: 0,
+                testing: testing,
+                queued: queued,
+                onTest: () => tested.add('upload'),
+                onDownloadTest: () => tested.add('download'),
+                dense: true,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(UploadSpeedChip));
+    await tester.pump();
+    return tested;
+  }
+
+  testWidgets('a test measured now spins', (tester) async {
+    expect(await show(tester, testing: true, queued: false), isEmpty);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(SpeedTestQueuedIcon), findsNothing);
+  });
+
+  testWidgets('a queued test shows an hourglass, and a tap does not test again', (tester) async {
+    expect(await show(tester, testing: false, queued: true), isEmpty);
+    expect(find.byType(SpeedTestQueuedIcon), findsOneWidget);
+    expect(find.byIcon(Icons.hourglass_empty_rounded), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
 }

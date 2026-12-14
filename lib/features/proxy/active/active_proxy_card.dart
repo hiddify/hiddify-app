@@ -287,7 +287,7 @@ class _SpeedChip extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final busy = server.uploadTesting || server.downloadTesting;
+    final busy = server.uploadTesting || server.uploadQueued || server.downloadTesting || server.downloadQueued;
     // a result shows only once this card saw its test run
     final shown = useState(false);
     final wasBusy = useRef(false);
@@ -306,9 +306,11 @@ class _SpeedChip extends HookConsumerWidget {
     return UploadSpeedChip(
       speed: fresh(server.uploadSpeed.toInt(), server.uploadSpeedCached),
       testing: server.uploadTesting,
+      queued: server.uploadQueued,
       onTest: notifier.uploadTest,
       downloadSpeed: fresh(server.downloadSpeed.toInt(), server.downloadSpeedCached),
       downloadTesting: server.downloadTesting,
+      downloadQueued: server.downloadQueued,
       onDownloadTest: notifier.downloadTest,
     );
   }

@@ -76,10 +76,17 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
         proxy.uploadSpeed < 0 &&
         proxy.downloadSpeed < 0 &&
         !proxy.uploadTesting &&
-        !proxy.downloadTesting;
+        !proxy.uploadQueued &&
+        !proxy.downloadTesting &&
+        !proxy.downloadQueued;
     final uploaded =
         !allFailed &&
-        (proxy.uploadTesting || proxy.uploadSpeed != 0 || proxy.downloadTesting || proxy.downloadSpeed != 0);
+        (proxy.uploadTesting ||
+            proxy.uploadQueued ||
+            proxy.uploadSpeed != 0 ||
+            proxy.downloadTesting ||
+            proxy.downloadQueued ||
+            proxy.downloadSpeed != 0);
     // the user asked to keep this proxy loaded whatever its ping: the flag wears a pin
     final pinned = ref.watch(
       activeProfileProvider.select((profile) {
@@ -169,7 +176,8 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
                 borderRadius: BorderRadius.circular(8),
                 // a tap tests this proxy's ping, a long press its upload speed
                 onTap: testable ? () => ref.read(proxiesOverviewNotifierProvider.notifier).urlTest(proxy.tag) : null,
-                onLongPress: testable
+                // one queued or measured now is not asked for again
+                onLongPress: testable && !proxy.uploadTesting && !proxy.uploadQueued
                     ? () => ref.read(proxiesOverviewNotifierProvider.notifier).uploadTest(proxy.tag)
                     : null,
                 child: Padding(
@@ -188,10 +196,12 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
                   child: UploadSpeedChip(
                     speed: proxy.uploadSpeed.toInt(),
                     testing: proxy.uploadTesting,
+                    queued: proxy.uploadQueued,
                     cached: proxy.uploadSpeedCached,
                     onTest: () => ref.read(proxiesOverviewNotifierProvider.notifier).uploadTest(proxy.tag),
                     downloadSpeed: proxy.downloadSpeed.toInt(),
                     downloadTesting: proxy.downloadTesting,
+                    downloadQueued: proxy.downloadQueued,
                     downloadCached: proxy.downloadSpeedCached,
                     onDownloadTest: () => ref.read(proxiesOverviewNotifierProvider.notifier).downloadTest(proxy.tag),
                     dense: true,

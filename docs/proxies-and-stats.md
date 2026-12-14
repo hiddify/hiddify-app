@@ -36,7 +36,12 @@ hiddify-sing-box.
   `chooseAutoMode` also selects the `lowest` or `balance` group on the next list
   (`_applyPendingAutoMode`), because the core keeps the last manual selection across restarts.
 - **URL test:** `ActiveProxyNotifier.urlTest` (once a second at most) → `UrlTest(tag)`.
-- **Speed test:** upload and download with an empty tag; the core picks the server.
+- **Speed test:** upload and download with an empty tag; the core picks the server. Of a group,
+  the core measures a few proxies at once and one proxy's two tests in turn: each row's
+  `OutboundInfo` says `upload_queued` / `download_queued` while its test waits (an hourglass,
+  `SpeedTestQueuedIcon` in `upload_speed.dart`) and `upload_testing` / `download_testing` once it is
+  measured (a spinner). A queued test counts as busy: a tap does not ask for it again, and the
+  keep-tags dialog waits for it to end.
 - **Keep top:** `KeepTopNotifier.choose` shows `KeepTopDialog` and saves the choice in the
   profile's `UserOverride`; `ProfileParser.profileOverride` sends it as `keep-top`,
   `keep-top-quick` (on unless turned off), `keep-top-first-found` (off unless turned on: the pick

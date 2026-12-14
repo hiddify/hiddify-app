@@ -567,6 +567,8 @@ class _Speeds extends ConsumerWidget {
         failed: value < 0,
         cached: download ? proxy.downloadSpeedCached : proxy.uploadSpeedCached,
         testing: download ? proxy.downloadTesting : proxy.uploadTesting,
+        queued: download ? proxy.downloadQueued : proxy.uploadQueued,
+        queuedLabel: t.pages.proxies.upload.queued,
         hint: proxy.isGroup ? null : info.tapToTest,
         onTap: proxy.isGroup
             ? null
@@ -599,9 +601,10 @@ class _Speeds extends ConsumerWidget {
   }
 }
 
-/// One measure: its icon and name, then the value in its color, a spinner while it is tested, or
-/// what a tap does before the first test. A value from an earlier run ([cached]) is faded, as in the
-/// proxy list, until a test of this run replaces it.
+/// One measure: its icon and name, then the value in its color, a spinner while it is tested, an
+/// hourglass while its test waits for its turn ([queued]), or what a tap does before the first test.
+/// A value from an earlier run ([cached]) is faded, as in the proxy list, until a test of this run
+/// replaces it.
 class _SpeedTile extends StatelessWidget {
   const _SpeedTile({
     required this.icon,
@@ -612,6 +615,8 @@ class _SpeedTile extends StatelessWidget {
     required this.failed,
     this.cached = false,
     this.testing = false,
+    this.queued = false,
+    this.queuedLabel,
     this.hint,
     this.onTap,
     this.onLongPress,
@@ -625,6 +630,10 @@ class _SpeedTile extends StatelessWidget {
   final bool failed;
   final bool cached;
   final bool testing;
+
+  /// the test waits for its turn: the core measures a few proxies at once
+  final bool queued;
+  final String? queuedLabel;
   final String? hint;
 
   static const _cachedOpacity = .45;
@@ -642,6 +651,11 @@ class _SpeedTile extends StatelessWidget {
         key: const ValueKey('testing'),
         dimension: 22,
         child: CircularProgressIndicator(strokeWidth: 2.4, color: s.primary),
+      ),
+      _ when queued => Semantics(
+        key: const ValueKey('queued'),
+        label: queuedLabel,
+        child: SpeedTestQueuedIcon(size: 22, color: s.primary),
       ),
       // a long reading shrinks to fit the tile
       (_, final value?, _) => Opacity(
@@ -686,7 +700,7 @@ class _SpeedTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: testing ? null : onTap,
+        onTap: testing || queued ? null : onTap,
         onLongPress: onLongPress,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),

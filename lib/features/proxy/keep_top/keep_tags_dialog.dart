@@ -310,7 +310,9 @@ class KeepTagsDialog extends HookConsumerWidget {
       bool stopped() => speedRun.value != run;
       bool testing(String tag) {
         final proxy = liveNow.value[tag];
-        return proxy != null && (proxy.uploadTesting || proxy.downloadTesting);
+        // a test waiting for its turn has not ended either
+        return proxy != null &&
+            (proxy.uploadTesting || proxy.uploadQueued || proxy.downloadTesting || proxy.downloadQueued);
       }
 
       final left = [...targets];
