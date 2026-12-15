@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/region.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
+import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/widget/shimmer_skeleton.dart';
 import 'package:hiddify/features/app_based_routing/data/auto_selection_repository.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
@@ -17,7 +18,6 @@ import 'package:hiddify/features/proxy/active/ip_widget.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/route_rules/widget/rule_tile.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
-import 'package:hiddify/features/settings/widget/preference_tile.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -51,7 +51,24 @@ class RoutingOptionsPage extends HookConsumerWidget {
             itemBuilder: (_) {
               final notifier = ref.read(rulesNotifierProvider.notifier);
               final options = t.pages.settings.routing.routeRule.options;
+              final githubProxy = ref.read(ConfigOptions.githubProxy).trim();
               return <PopupMenuEntry>[
+                // only where GitHub and jsDelivr are blocked: the app's own files on GitHub (free
+                // profiles, app lists, updates) come through it; rule sets go through the proxy
+                PopupMenuItem(
+                  onTap: () => _editGithubProxy(ref),
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.cloud_sync_rounded),
+                    title: Text(t.pages.settings.routing.githubProxy),
+                    subtitle: Text(
+                      githubProxy.isEmpty ? t.pages.settings.routing.githubProxyNone : githubProxy,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                const PopupMenuDivider(),
                 PopupMenuItem(onTap: notifier.importRulesFromClipboard, child: Text(options.import.clipboard)),
                 PopupMenuItem(onTap: notifier.importRulesFromJsonFile, child: Text(options.import.file)),
                 const PopupMenuDivider(),
@@ -518,17 +535,6 @@ class _PinnedOptions extends ConsumerWidget {
           onChanged: ref.read(ConfigOptions.resolveDestination.notifier).update,
         ),
         divider,
-        // the app's own files on GitHub (free profiles, app lists, updates) come through it when neither
-        // GitHub nor jsDelivr answers; rule sets download through the selected proxy and never use it
-        ValuePreferenceWidget(
-          title: routing.githubProxy,
-          value: ref.watch(ConfigOptions.githubProxy),
-          preferences: ref.watch(ConfigOptions.githubProxy.notifier),
-          presentValue: (value) => value.trim().isEmpty ? routing.githubProxyNone : value,
-          validateInput: isGithubProxy,
-          inputToValue: (input) => input.trim(),
-        ),
-        divider,
         _MenuOption(
           title: routing.ipv6Route,
           helpTitle: routing.ipv6RouteHelpTitle,
@@ -559,15 +565,17 @@ class _PinnedOptions extends ConsumerWidget {
           },
         ),
         divider,
-        _MenuOption(
-          title: routing.blockQuic,
-          helpTitle: routing.blockQuic,
-          help: routing.blockQuicHelp,
-          selected: ref.watch(ConfigOptions.blockQuic),
-          choices: BlockQuicMode.values,
-          present: (value) => value.present(t),
-          onSelected: ref.read(ConfigOptions.blockQuic.notifier).update,
-          describe: (value) => value.describe(t),
+        SwitchListTile.adaptive(
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(routing.blockQuic)),
+              _HelpButton(title: routing.blockQuic, help: routing.blockQuicHelp),
+            ],
+          ),
+          subtitle: Text(routing.blockQuicHint),
+          value: ref.watch(ConfigOptions.blockQuic),
+          onChanged: ref.read(ConfigOptions.blockQuic.notifier).update,
         ),
         const Divider(height: 3, thickness: 3),
       ],
@@ -685,6 +693,55 @@ class _MenuOption<T> extends HookWidget {
               Icon(Icons.arrow_drop_down_rounded, color: color),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The GitHub proxy, from the page's menu: it matters only where GitHub is blocked.
+Future<void> _editGithubProxy(WidgetRef ref) async {
+  final t = ref.read(translationsProvider).requireValue;
+  final preference = ref.read(ConfigOptions.githubProxy.notifier);
+  final value = await ref
+      .read(dialogNotifierProvider.notifier)
+      .showSettingInput(
+        title: t.pages.settings.routing.githubProxy,
+        initialValue: ref.read(ConfigOptions.githubProxy),
+        validator: isGithubProxy,
+        mapTo: (input) => input.trim(),
+        onReset: preference.reset,
+        icon: Icons.cloud_sync_rounded,
+      );
+  if (value != null) await preference.update(value);
+}
+
+/// A small info button next to a title, with the longer story in a dialog.
+class _HelpButton extends StatelessWidget {
+  const _HelpButton({required this.title, required this.help});
+
+  final String title;
+  final String help;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: Icon(Icons.info_outline_rounded, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
+      visualDensity: VisualDensity.compact,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      tooltip: title,
+      onPressed: () => showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(title),
+          content: SingleChildScrollView(child: Text(help)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(MaterialLocalizations.of(context).okButtonLabel),
+            ),
+          ],
         ),
       ),
     );

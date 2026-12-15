@@ -257,8 +257,7 @@ class DialogNotifier extends _$DialogNotifier {
   /// Whether the user wants a deep search on [name], whose search for a way through gave up, or,
   /// with [region] (the Psiphon country chosen), any country instead.
   Future<DeepSearchChoice> showDeepSearch({required String name, String? region}) async {
-    return await _show<DeepSearchChoice?>(DeepSearchDialog(name: name, region: region)) ??
-        DeepSearchChoice.notNow;
+    return await _show<DeepSearchChoice?>(DeepSearchDialog(name: name, region: region)) ?? DeepSearchChoice.notNow;
   }
 
   Future<void> showProxyInfo({required OutboundInfo outboundInfo}) async {
@@ -387,8 +386,14 @@ class DialogNotifier extends _$DialogNotifier {
   }
 
   /// Mode B: VPN needs elevated admin_bgservice.
-  Future<VpnAdminBgDialogResult> showVpnAdminBgService({bool waiting = false}) async {
-    return await _show<VpnAdminBgDialogResult?>(VpnAdminBgServiceDialog(waiting: waiting)) ??
+  Future<VpnAdminBgDialogResult> showVpnAdminBgService({
+    bool waiting = false,
+    bool systemProxy = true,
+    bool router = false,
+  }) async {
+    return await _show<VpnAdminBgDialogResult?>(
+          VpnAdminBgServiceDialog(waiting: waiting, systemProxy: systemProxy, router: router),
+        ) ??
         VpnAdminBgDialogResult.cancel;
   }
 

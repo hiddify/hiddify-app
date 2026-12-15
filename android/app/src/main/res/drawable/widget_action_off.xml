@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- a widget button whose setting is off, or one that only does something (update, connect) -->
+<!-- a widget button whose setting is off, or one that only does something (update, profile):
+     solid as the cards above it; only the widget's background is glass -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/widget_pill" />
+    <solid android:color="@color/widget_card" />
+    <stroke android:width="1dp" android:color="@color/widget_card_stroke" />
     <corners android:radius="@dimen/widget_inner_radius" />
 </shape>

@@ -25,7 +25,7 @@ String insecureReasonText(Translations t, String reason) {
 
 Color _warningColor(BuildContext context) => Theme.of(context).colorScheme.error;
 
-/// The "Not secure" mark of a proxy row; a tap on it says why.
+/// The "Insecure" mark of a proxy row; a tap on it says why.
 class InsecureProxyBadge extends ConsumerWidget {
   const InsecureProxyBadge(this.proxy, {super.key, this.faded = false});
 

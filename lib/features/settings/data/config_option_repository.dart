@@ -73,12 +73,14 @@ abstract class ConfigOptions {
 
   static final resolveDestination = PreferencesNotifier.create<bool, bool>("resolve-destination", true);
 
-  /// Whether QUIC bound for the proxy is rejected; left to the profile unless chosen (#2735).
-  static final blockQuic = PreferencesNotifier.create<BlockQuicMode, String>(
+  /// Whether QUIC bound for the proxy is rejected: on unless the user turns it off; a subscription
+  /// can only turn it off for its own servers (#2735). Saved as "on" or "off"; the old "profile"
+  /// (left to the subscription) reads as on.
+  static final blockQuic = PreferencesNotifier.create<bool, String>(
     "block-quic",
-    BlockQuicMode.profile,
-    mapFrom: BlockQuicMode.fromKey,
-    mapTo: (value) => value.key,
+    true,
+    mapFrom: (value) => value != "off",
+    mapTo: (value) => value ? "on" : "off",
   );
 
   static final ipv6Mode = PreferencesNotifier.create<IPv6Mode, String>(
@@ -400,6 +402,14 @@ abstract class ConfigOptions {
     "",
     // typed or imported: the core puts the text in the fake ClientHello as it is
     validator: isSpoofSni,
+    // offered in the input's list, as the DNS servers are; any other allowed domain can be typed
+    possibleValues: const [
+      "www.google.com",
+      "www.microsoft.com",
+      "www.apple.com",
+      "www.speedtest.net",
+      "www.cloudflare.com",
+    ],
   );
 
   /// Whether [value] can be the SNI spoof: empty (off) or a domain name, not a URL, a host with a
@@ -825,7 +835,7 @@ abstract class ConfigOptions {
       logLevelUntil: traceEnds ? traceUntil.toUtc() : null,
       logLevelAfter: traceEnds ? traceAfter : null,
       resolveDestination: ref.watch(resolveDestination),
-      blockQuic: ref.watch(blockQuic).blockQuic,
+      blockQuic: ref.watch(blockQuic),
       ipv6Mode: ref.watch(ipv6Mode),
       remoteDnsAddress: ref.watch(remoteDnsAddress),
       remoteDnsDomainStrategy: ref.watch(remoteDnsDomainStrategy),
@@ -983,11 +993,13 @@ class ConfigOptionRepository with ExceptionHandler, InfraLogger {
     for (final key in const ['kill-switch', 'kill-switch-allow-lan', 'kill-switch-firewall']) key: own[key],
   };
 
-  /// Block QUIC is the user's when chosen, on or off; left to the profile (null), a subscription's
-  /// `block-quic` header may turn it on.
+  /// Block QUIC is the user's switch; a subscription's `block-quic: false` header turns it off for its
+  /// servers, and nothing a subscription sends turns it on against the user.
   @visibleForTesting
-  static Map<String, dynamic> keepOwnBlockQuic(Map<String, dynamic> own, Map<String, dynamic> merged) =>
-      own['block-quic'] == null ? merged : {...merged, 'block-quic': own['block-quic']};
+  static Map<String, dynamic> keepOwnBlockQuic(Map<String, dynamic> own, Map<String, dynamic> merged) => {
+    ...merged,
+    'block-quic': own['block-quic'] != false && merged['block-quic'] != false,
+  };
 
   /// The kill switch on [options]: VPN mode (router mode stays, it is a VPN for the network), routes
   /// that no app goes around, and, without [customRouting], no region bypass, by the core's region

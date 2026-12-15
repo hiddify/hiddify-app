@@ -23,5 +23,6 @@
     <style name="WidgetDialogTheme" parent="@android:style/Theme.Material.Dialog">
         <item name="android:windowMinWidthMajor">90%</item>
         <item name="android:windowMinWidthMinor">90%</item>
+        <item name="android:colorAccent">@color/widget_primary</item>
     </style>
 </resources>

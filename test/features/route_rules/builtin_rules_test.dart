@@ -312,6 +312,17 @@ void main() {
       expect(current(await open()), expected);
     });
 
+    test('duplicates a built-in rule as an editable rule named as the list shows it', () async {
+      final container = await open();
+      final t = await container.read(translationsProvider.future);
+      final name = BuiltinRule.blockAds.present(t, Region.ir);
+      final order = await container.read(rulesNotifierProvider.notifier).duplicateRule(2, builtinName: name);
+      expect(order, 3);
+      final copy = container.read(rulesNotifierProvider)[3];
+      expect(copy.name, name);
+      expect(BuiltinRule.of(copy), isNull);
+    });
+
     test('resets to the default list', () async {
       save([
         custom('a'),

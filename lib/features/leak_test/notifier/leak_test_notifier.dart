@@ -59,7 +59,7 @@ class LeakTestState {
   };
 }
 
-final leakTestServiceProvider = Provider.autoDispose((ref) => LeakTestService(ref.watch(httpClientProvider)));
+final leakTestServiceProvider = Provider.autoDispose<LeakTestService>((ref) => LeakTestService(ref.watch(httpClientProvider)));
 
 /// The leak test's requests on Android in VPN mode, which leaves the app outside the VPN: through
 /// the app's own port of the connection (appProxyProvider), with its secret; null elsewhere.
@@ -121,7 +121,8 @@ class LeakTestNotifier extends Notifier<LeakTestState> with AppLogger {
     // Android leaves the app's own traffic out of the VPN: what it sends directly is the user's own
     // network, and only the app's own port takes it through the core
     final outsideVpn = Platform.isAndroid && !proxyMode;
-    final service = (outsideVpn ? ref.read(appPortLeakTestServiceProvider) : null) ?? ref.read(leakTestServiceProvider);
+    final LeakTestService service =
+        (outsideVpn ? ref.read(appPortLeakTestServiceProvider) : null) ?? ref.read(leakTestServiceProvider);
     final socks = outsideVpn ? await _testPort(service, cancel) : null;
     if (cancel.isCancelled) return;
     if (outsideVpn && socks == null) {

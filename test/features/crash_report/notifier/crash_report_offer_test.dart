@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/features/crash_report/notifier/crash_report_notifier.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
+import 'package:protobuf/protobuf.dart';
 
 CrashReport _exit(String time) => CrashReport(
   name: time.replaceAll(':', '-').replaceAll('Z', ''),

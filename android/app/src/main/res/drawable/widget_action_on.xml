@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- a widget button whose setting is on -->
+<!-- a widget button whose setting is on: solid, as the off one -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/widget_track" />
+    <solid android:color="@color/widget_action_on" />
     <corners android:radius="@dimen/widget_inner_radius" />
 </shape>

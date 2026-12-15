@@ -1,25 +1,26 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
+import 'package:hiddify/features/connection/model/connection_status.dart';
+import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/desktop_control/desktop_actions.dart';
 import 'package:hiddify/features/home_widget/home_widget_actions.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
-import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
-import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
-import 'package:hiddify/features/connection/model/connection_status.dart';
-import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
+import 'package:hiddify/features/proxy/model/proxy_entity.dart';
+import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/system_tray/desktop_status_badge.dart';
 import 'package:hiddify/features/window/notifier/window_notifier.dart';
 import 'package:hiddify/gen/assets.gen.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/utils.dart';
-import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -198,12 +199,12 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
           label: t.desktopControl.profiles,
           submenu: Menu(items: [...trayProfileItems(profiles)]),
         ),
-      if (proxies != null && trayProxyItems(proxies).isNotEmpty)
+      if (proxies != null && trayProxyItems(proxies, t).isNotEmpty)
         MenuItem.submenu(
           label: t.desktopControl.proxies,
           submenu: Menu(
             items: [
-              ...trayProxyItems(proxies),
+              ...trayProxyItems(proxies, t),
               if (_visibleProxies(proxies).length > trayProxyLimit) ...[
                 MenuItem.separator(),
                 MenuItem(key: _moreProxiesKey, label: t.desktopControl.moreProxies),
@@ -263,11 +264,12 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
   /// The proxies submenu: the main group's proxies the proxies page shows, in its order, the
   /// selected one checked, at most [trayProxyLimit].
   @visibleForTesting
-  static List<MenuItem> trayProxyItems(OutboundGroup group) => [
+  static List<MenuItem> trayProxyItems(OutboundGroup group, TranslationsEn t) => [
     for (final proxy in _visibleProxies(group).take(trayProxyLimit))
       MenuItem.checkbox(
         key: '$_proxyPrefix${proxy.tag}',
-        label: proxy.tagDisplay.isEmpty ? proxy.tag : proxy.tagDisplay,
+        // as the proxies page names it: the core's own groups (lowest, balance) by their names
+        label: proxy.displayName(t),
         checked: proxy.tag == group.selected,
       ),
   ];

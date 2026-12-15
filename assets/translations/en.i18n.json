@@ -44,6 +44,7 @@
     "hide": "Hide",
     "exit": "Exit",
     "reset": "Reset",
+    "invalidValue": "Not a valid value",
     "done": "Done",
     "decline": "Decline",
     "agree": "Agree",
@@ -104,10 +105,13 @@
     "home": {
       "title": "Home",
       "quickSettings": "Quick settings",
-      "quickSettingsEdit": "Choose what quick settings show",
+      "quickSettingsEdit": "Choose the settings this sheet shows",
+      "quickSettingsCustomize": "Customize",
       "quickSettingsEditDone": "Done"
     },
     "homeWidget": {
+      "openApp": "Open Hiddify",
+      "tapAgainToStop": "Tap again to stop",
       "actions": {
         "connect": "Connect",
         "update": "Update subscription",
@@ -285,7 +289,7 @@
         "failed": "Couldn't read this proxy's configuration"
       },
       "insecure": {
-        "badge": "Not secure",
+        "badge": "Insecure",
         "title": "This proxy is not secure",
         "plaintext": "Nothing encrypts the traffic between this device and the proxy server: it uses no TLS and has no encryption of its own. Your network, your ISP or anyone filtering it can read and change what you send and receive.",
         "noCipher": "The encryption of this proxy is turned off (method \"none\") and no TLS takes its place. Your network, your ISP or anyone filtering it can read and change what you send and receive.",
@@ -965,7 +969,23 @@
             "validDomainSuffixEx": ".com or .ir",
             "validDomainSuffix": "Valid “Domain suffix” like\n@:pages.settings.routing.routeRule.rule.validDomainSuffixEx",
             "builtinReadOnly": "A built-in rule cannot be changed. Duplicate it and edit the copy.",
-            "proxyFilterHint": "All proxies. Or only those whose name matches, e.g. 🇩🇪|germany: they get a group of their own on the proxies page, or, when only one matches, the rule uses it directly",
+            "proxyFilterTitle": "Which proxies",
+            "proxyFilterModes": {
+              "all": "All proxies",
+              "contains": "Name contains",
+              "exact": "Name is",
+              "regex": "Regex"
+            },
+            "proxyFilterExample": {
+              "contains": "germany",
+              "exact": "Germany 1",
+              "regex": "🇩🇪|germany"
+            },
+            "proxyFilterAll": "Traffic of this rule can use every proxy of the profile.",
+            "proxyFilterContains": "Traffic of this rule goes only through the proxies whose name contains “$text”.",
+            "proxyFilterExact": "Traffic of this rule goes only through the proxy named “$text”.",
+            "proxyFilterRegex": "Traffic of this rule goes only through the proxies whose name matches $text.",
+            "proxyFilterGroup": "Upper and lower case are the same. Several matches get a group of their own on the proxies page, one is used directly; if none matches, the main proxy is used.",
             "validProxyFilter": "A valid regular expression, like 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Name",
@@ -1129,15 +1149,8 @@
           "preferIpv6Description": "IPv6 first, only through a proxy verified to carry it."
         },
         "blockQuic": "Block QUIC",
-        "blockQuicHelp": "QUIC (HTTP/3) runs over UDP. When the connection to your server runs over TCP (XHTTP, WebSocket or gRPC, for example), QUIC inside it is slow, and apps wait before they fall back to TCP.\n\nBlocking QUIC refuses it at once, so apps use TCP right away. Traffic that goes direct keeps its QUIC.\n\nBy default your subscription decides.",
-        "blockQuicModes": {
-          "profile": "By subscription",
-          "on": "On",
-          "off": "Off",
-          "profileDescription": "Blocked only when your subscription asks for it.",
-          "onDescription": "QUIC through the proxy is refused, apps use TCP.",
-          "offDescription": "QUIC goes through the proxy, whatever the subscription says."
-        }
+        "blockQuicHelp": "QUIC (HTTP/3) runs over UDP. When the connection to your server runs over TCP (XHTTP, WebSocket or gRPC, for example), QUIC inside it is slow, and apps wait before they fall back to TCP.\n\nBlocking QUIC refuses it at once, so apps use TCP right away. Traffic that goes direct keeps its QUIC.\n\nOn by default. A subscription that needs QUIC can turn it off for its own servers with a \"block-quic: false\" header.",
+        "blockQuicHint": "Apps use TCP at once; a subscription can turn it off for its servers"
       },
       "dns": {
         "title": "DNS",
@@ -1664,7 +1677,10 @@
       "notRunning": "Connect to see what goes through the VPN.",
       "empty": "No connections right now.",
       "error": "Could not read the connections: ${message}",
-      "filter": "Filter by site, program, rule or proxy",
+      "filter": "Search connections, or type a site to test its route",
+      "noMatch": "No connection to ${query} right now. Test where one would go:",
+      "testRoute": "Test route",
+      "routeOf": "Route of ${query}",
       "count": "${n} connections",
       "close": "Close connection",
       "closeAll": "Close all connections",
@@ -1919,6 +1935,20 @@
           "cons": [
             "Apps that ignore the system proxy, such as Telegram, many games and some update tools, are not protected.",
             "If they stop working, choose VPN mode instead."
+          ]
+        },
+        "routerMode": "Router mode",
+        "routerCovers": "This computer and the devices that use it as their gateway",
+        "useRouter": "Use router mode",
+        "helpRouter": {
+          "what": "VPN mode for a whole network: Hiddify also carries the traffic of the phones, TVs and computers whose gateway is this computer, with nothing to set up on them.",
+          "pros": [
+            "Every device behind this computer goes through Hiddify.",
+            "Uses nftables, so it is fast and keeps working for apps that ignore proxies."
+          ],
+          "cons": [
+            "Needs administrator permission, as VPN mode does.",
+            "The other devices must use this computer as their gateway."
           ]
         }
       },

@@ -174,18 +174,19 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
         useAdminBg = true;
       case hcore.AdminBgServiceDecision.ADMIN_BG_SERVICE_NEEDS_ADMIN:
         // Router mode turns the TUN on too, but its choice was made in settings: it has no system
-        // proxy to fall back to, so the VPN-or-system-proxy choice is not offered, only the prompt.
-        // Nor where the desktop has no system proxy to set (ServiceMode.choices).
-        if (options.enableTun &&
-            !options.routerMode &&
-            ServiceMode.choices.contains(ServiceMode.systemProxy) &&
-            pref == UserAdminPreference.unset) {
-          final choice = await dialogs.showVpnAdminBgService();
+        // proxy to fall back to, so the choice is not offered, only the prompt. VPN mode is offered
+        // next to the system proxy where the desktop can set it, and next to router mode on Linux
+        // where the kernel has nftables (ServiceMode.choices); with neither, only the prompt.
+        final systemProxy = ServiceMode.choices.contains(ServiceMode.systemProxy);
+        final router = Platform.isLinux && ServiceMode.choices.contains(ServiceMode.router);
+        if (options.enableTun && !options.routerMode && (systemProxy || router) && pref == UserAdminPreference.unset) {
+          final choice = await dialogs.showVpnAdminBgService(systemProxy: systemProxy, router: router);
           _vpnChoiceShown = true;
           // the kill switch keeps VPN mode: no system proxy instead
           if (choice == VpnAdminBgDialogResult.switchToSystemProxy && !ref.read(ConfigOptions.killSwitch)) {
             return _switchToSystemProxy(profile);
           }
+          if (choice == VpnAdminBgDialogResult.switchToRouter) return _switchToRouter(profile);
           if (choice != VpnAdminBgDialogResult.connectWithAdmin) {
             throw const ConnectionFailure.missingPrivilege();
           }
@@ -297,6 +298,15 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
     (await applyConfigOption(profile).run()).match((failure) => throw failure, (_) {});
     final t = ref.read(translationsProvider).requireValue;
     ref.read(inAppNotificationControllerProvider).showInfoToast(t.dialogs.adminBgService.vpnNeedsAdmin.switched);
+    await _prepareAdminBgService(profile);
+  }
+
+  /// The user chose router mode in the VPN question: it becomes the service mode, and this connect
+  /// goes on in it, through the administrator prompt router mode needs as VPN mode does.
+  Future<void> _switchToRouter(ProfileEntity profile) async {
+    loggy.info("switching to router mode from the VPN question");
+    await ref.read(ConfigOptions.serviceMode.notifier).update(ServiceMode.router);
+    (await applyConfigOption(profile).run()).match((failure) => throw failure, (_) {});
     await _prepareAdminBgService(profile);
   }
 

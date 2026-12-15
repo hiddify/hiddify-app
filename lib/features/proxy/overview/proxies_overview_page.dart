@@ -46,80 +46,8 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
             },
           ),
           // "Signal style" (off by default) shows pings as the signal instead of numbers; "Flag
-          // shows" picks whose country the flag is: the server's and the exit's (the default), or one
-          PopupMenuButton<Object>(
-            onSelected: (value) async {
-              switch (value) {
-                case _ProxiesMenuItem.signalStyle:
-                  await ref.read(proxyPingStyleNotifierProvider.notifier).toggle();
-                case _ProxiesMenuItem.clearUsedMarks:
-                  await ref.read(proxiesOverviewNotifierProvider.notifier).clearUsedMarks();
-                case final ProxyFlag flag:
-                  await ref.read(proxyFlagNotifierProvider.notifier).update(flag);
-              }
-            },
-            icon: Icon(AdaptiveIcon(context).more),
-            tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-            itemBuilder: (context) => [
-              // a null value would close the menu as cancelled
-              PopupMenuItem<Object>(
-                value: _ProxiesMenuItem.signalStyle,
-                child: Row(
-                  children: [
-                    Checkbox(
-                      value: ref.read(proxyPingStyleNotifierProvider) == ProxyPingStyle.signal,
-                      // a tap on the box itself does what a tap on the item does
-                      onChanged: (_) => Navigator.pop(context, _ProxiesMenuItem.signalStyle),
-                    ),
-                    const Gap(8),
-                    Text(t.pages.proxies.signalStyle),
-                  ],
-                ),
-              ),
-              // the marks of the proxies picked before (the history icon) go, of every profile.
-              // Only while connected: the core that runs the proxies keeps the marks, and with
-              // none running the call reached no core (mobile) or one that keeps other marks
-              // (the VPN service of a desktop), so the marks were back at the next connect
-              PopupMenuItem<Object>(
-                value: _ProxiesMenuItem.clearUsedMarks,
-                enabled: ref.read(serviceRunningProvider),
-                child: Row(
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Icon(Icons.history_toggle_off_rounded),
-                    ),
-                    const Gap(8),
-                    Text(t.pages.proxies.clearUsedMarks),
-                  ],
-                ),
-              ),
-              const PopupMenuDivider(),
-              PopupMenuItem<Object>(
-                enabled: false,
-                child: Text(t.pages.proxies.flag.title, style: Theme.of(context).textTheme.labelMedium),
-              ),
-              for (final flag in ProxyFlag.values)
-                PopupMenuItem<Object>(
-                  value: flag,
-                  child: Semantics(
-                    selected: ref.read(proxyFlagNotifierProvider) == flag,
-                    child: Row(
-                      children: [
-                        SizedBox.square(
-                          dimension: 40,
-                          child: ref.read(proxyFlagNotifierProvider) == flag
-                              ? const Icon(Icons.check_rounded, size: 20)
-                              : null,
-                        ),
-                        const Gap(8),
-                        Text(flag.present(t)),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          // shows" opens its own short menu: the server's and the exit's country (the default), or one
+          const _ProxiesMenu(),
           const Gap(8),
         ],
       ),
@@ -262,7 +190,6 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
 }
 
 /// The items of the proxies page menu.
-enum _ProxiesMenuItem { signalStyle, clearUsedMarks }
 
 /// The groups the proxies page shows, one at a time: the main one, and the group of each routing
 /// rule's proxy filter, with a word on what such a group is while it is shown.
@@ -308,6 +235,63 @@ class _GroupSwitcher extends ConsumerWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// The proxies page's menu: the ping's look, forgetting the used marks, and whose country the
+/// flag is, in a menu of its own.
+class _ProxiesMenu extends ConsumerWidget {
+  const _ProxiesMenu();
+
+  static IconData _flagIcon(ProxyFlag flag) => switch (flag) {
+    ProxyFlag.both => Icons.flaky_rounded,
+    ProxyFlag.server => Icons.dns_rounded,
+    ProxyFlag.exit => Icons.public_rounded,
+  };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final selectedFlag = ref.watch(proxyFlagNotifierProvider);
+    return MenuAnchor(
+      menuChildren: [
+        CheckboxMenuButton(
+          value: ref.watch(proxyPingStyleNotifierProvider) == ProxyPingStyle.signal,
+          onChanged: (_) => ref.read(proxyPingStyleNotifierProvider.notifier).toggle(),
+          child: Text(t.pages.proxies.signalStyle),
+        ),
+        // the marks of the proxies picked before (the history icon) go, of every profile.
+        // Only while connected: the core that runs the proxies keeps the marks, and with
+        // none running the call reached no core (mobile) or one that keeps other marks
+        // (the VPN service of a desktop), so the marks were back at the next connect
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.history_toggle_off_rounded),
+          onPressed: ref.watch(serviceRunningProvider)
+              ? () => ref.read(proxiesOverviewNotifierProvider.notifier).clearUsedMarks()
+              : null,
+          child: Text(t.pages.proxies.clearUsedMarks),
+        ),
+        const Divider(height: 1),
+        SubmenuButton(
+          leadingIcon: Icon(_flagIcon(selectedFlag)),
+          menuChildren: [
+            for (final flag in ProxyFlag.values)
+              MenuItemButton(
+                leadingIcon: Icon(_flagIcon(flag)),
+                trailingIcon: flag == selectedFlag ? const Icon(Icons.check_rounded, size: 20) : null,
+                onPressed: () => ref.read(proxyFlagNotifierProvider.notifier).update(flag),
+                child: Semantics(selected: flag == selectedFlag, child: Text(flag.present(t))),
+              ),
+          ],
+          child: Text(t.pages.proxies.flag.title),
+        ),
+      ],
+      builder: (context, controller, _) => IconButton(
+        icon: Icon(AdaptiveIcon(context).more),
+        tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+        onPressed: () => controller.isOpen ? controller.close() : controller.open(),
       ),
     );
   }

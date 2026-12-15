@@ -290,6 +290,9 @@ void main() {
   testWidgets('by last use: groups, then the proxy picked last, then the ones never picked', (tester) async {
     await open(tester);
     await tester.runAsync(() => container.read(proxiesSortNotifierProvider.notifier).update(ProxiesSort.lastUse));
+    // the list rebuilds for the new order on its next read: it subscribes again before the core
+    // streams, as the page's listener makes it do in the app
+    container.read(proxiesOverviewNotifierProvider);
     await tester.pump();
     final items = [
       proxy('never', 100),

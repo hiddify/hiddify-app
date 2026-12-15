@@ -218,14 +218,15 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
 
   /// A copy of a rule, placed right after the original and open to any change: the way to tailor a
   /// built-in rule, which itself cannot be edited. Returns the copy's list order.
-  Future<int> duplicateRule(int listOrder) async {
+  /// A copy of a built-in rule is named [builtinName], the name the list shows for the original.
+  Future<int> duplicateRule(int listOrder, {String? builtinName}) async {
     final current = state;
     final index = current.indexWhere((element) => element.listOrder == listOrder);
     if (index == -1) return listOrder;
     final source = current[index];
     final builtin = BuiltinRule.of(source);
     final copy = source.deepCopy()
-      ..name = builtin == null ? '${source.name} (2)' : builtin.name
+      ..name = builtin == null ? '${source.name} (2)' : builtinName ?? builtin.name
       ..enabled = false;
     state = _updateListOrder([...current.sublist(0, index + 1), copy, ...current.sublist(index + 1)]);
     await _updateFile();

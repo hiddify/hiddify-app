@@ -124,20 +124,21 @@ void main() {
       return ConfigOptionRepository.keepOwnBlockQuic(options, merged);
     }
 
-    test('left to the profile, the subscription turns it on', () {
-      expect(resolve(null, {'block-quic': 'true'})['block-quic'], true);
+    test("on by the user, a subscription turns it off", () {
+      expect(resolve(true, {'block-quic': 'false'})['block-quic'], false);
     });
 
-    test('left to the profile and no header, it stays unset', () {
-      expect(resolve(null, {})['block-quic'], isNull);
+    test("on by the user and no header, it stays on", () {
+      expect(resolve(true, {})['block-quic'], true);
     });
 
-    test("the user's off wins over the subscription", () {
+    test("off by the user, a subscription cannot turn it on", () {
       expect(resolve(false, {'block-quic': 'true'})['block-quic'], false);
     });
 
-    test("the user's on stays on without a header", () {
-      expect(resolve(true, {})['block-quic'], true);
+    test("an old profile saved with block-quic true keeps the user's choice", () {
+      final options = {'block-quic': false};
+      expect(ConfigOptionRepository.keepOwnBlockQuic(options, {'block-quic': true})['block-quic'], false);
     });
   });
 

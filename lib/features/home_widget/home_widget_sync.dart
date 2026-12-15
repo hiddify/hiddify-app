@@ -169,6 +169,8 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
       // the core's own groups, by the names the widget gives them (android ServiceNotification)
       'g_$lowestGroupTag': groupName(lowestGroupTag),
       'g_$balanceGroupTag': groupName(balanceGroupTag),
+      'openApp': t.pages.homeWidget.openApp,
+      'tapAgain': t.pages.homeWidget.tapAgainToStop,
       // the widget's buttons and its settings screen (android WidgetConfigActivity)
       'a_connect': t.pages.homeWidget.actions.connect,
       'a_update': t.pages.homeWidget.actions.update,

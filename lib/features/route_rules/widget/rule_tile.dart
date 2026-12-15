@@ -59,7 +59,9 @@ class RuleTile extends HookConsumerWidget {
       if (scrollController.offset > 0) scrollController.jumpTo(0);
     });
     Future<void> handleDuplicate() async {
-      final order = await ref.read(rulesNotifierProvider.notifier).duplicateRule(rule.listOrder);
+      final order = await ref
+          .read(rulesNotifierProvider.notifier)
+          .duplicateRule(rule.listOrder, builtinName: builtin?.present(t, region));
       if (context.mounted) context.goNamed('rule', pathParameters: {'orderId': order.toString()});
     }
 
