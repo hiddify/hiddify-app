@@ -68,6 +68,9 @@ abstract class SubscriptionInfo with _$SubscriptionInfo {
 
   bool get isExpired => expire <= DateTime.now();
 
+  // The parser stores "no expiry" as the [ProfileParser.infiniteTimeThreshold] sentinel, not a date to show.
+  bool get hasNoExpiry => expire.millisecondsSinceEpoch >= ProfileParser.infiniteTimeThreshold * 1000;
+
   int get consumption => upload + download;
   int get remainingBW => total - consumption;
   double get remainingBWratio => (remainingBW / total).clamp(0, 1);

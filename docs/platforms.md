@@ -78,6 +78,12 @@ These are the usual ports; one another program holds is replaced by a free one (
   `gh-releases-zsync|hiddify|hiddify-app|latest|Hiddify-Linux-<x64|arm64>.AppImage.zsync`;
   `build-linux.yml` makes that `.zsync` after renaming the image, and the release attaches it.
   `latest` is the newest full (not pre-) release, so AppImageUpdate offers stable versions only.
+- Linux needs a running `xdg-desktop-portal` with a FileChooser backend (`-gtk`, `-gnome`, `-kde`…) for
+  the file picker (Add profile > File opens nothing without one) and a Screenshot backend for the
+  screen QR. fastforge's .deb and .rpm configs have no Recommends, so the packages do not pull it in;
+  without a Screenshot backend the screen QR falls back to `gnome-screenshot`, `spectacle`,
+  `xfce4-screenshooter`, `scrot` or ImageMagick's `import`, whichever is on PATH
+  (`LinuxScreenCapture`).
 
 ## Desktop window: tray, Dock and taskbar
 
