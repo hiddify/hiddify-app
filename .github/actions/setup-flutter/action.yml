@@ -31,6 +31,11 @@ runs:
     - name: Install Flutter
       if: inputs.platform != 'linux-arm64'
       uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      # The build workflows set CHANNEL (the Makefile's dev/prod) for the whole job, and since
+      # v2.23.0 the action's setup.sh takes an inherited CHANNEL over its channel input, which
+      # then looks for this version in a Flutter "dev" channel and fails.
+      env:
+        CHANNEL: stable
       with:
         flutter-version: ${{ inputs.flutter-version }}
         channel: stable
