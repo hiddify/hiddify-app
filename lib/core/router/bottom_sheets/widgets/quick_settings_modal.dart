@@ -165,7 +165,7 @@ IconData _icon(String key) => switch (key) {
   'unblocker' => Icons.vpn_lock_rounded,
   'ipv6' => Icons.language_rounded,
   'apps' => Icons.apps_rounded,
-  'killswitch' => Icons.gpp_good_rounded,
+  'killswitch' => Icons.public_off_rounded,
   _ => Icons.tune_rounded,
 };
 

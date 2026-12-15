@@ -58,13 +58,14 @@ class RouteTestNotifier extends _$RouteTestNotifier with AppLogger {
   @override
   AsyncValue<RouteTestResponse>? build() => null;
 
-  Future<void> test(String target) async {
+  /// Where a connection to [target] would go, from the program [process] when one is given.
+  Future<void> test(String target, {String process = ''}) async {
     final trimmed = target.trim();
     if (trimmed.isEmpty) return;
     state = const AsyncLoading();
     final Either<String, RouteTestResponse> result;
     try {
-      result = await ref.read(hiddifyCoreServiceProvider).testRoute(trimmed).run();
+      result = await ref.read(hiddifyCoreServiceProvider).testRoute(trimmed, process: process.trim()).run();
     } catch (e, stackTrace) {
       // testRoute turns only gRPC errors into a Left: anything else would leave the test loading
       loggy.warning("route test failed", e, stackTrace);

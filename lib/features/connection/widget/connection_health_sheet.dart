@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/theme/theme_extensions.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
+import 'package:hiddify/features/chain/notifier/chain_switch.dart';
 import 'package:hiddify/features/chain/overview/chain_mode_icon.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/model/connection_health.dart';
@@ -90,9 +91,14 @@ class ConnectionHealthSheet extends ConsumerWidget {
     // The chain row stays while the chain is off, greyed, so its switch can turn it back on; with the
     // chain off it offers extra security.
     final rowType = chain ?? ChainType.extraSecurity;
-    Future<void> setChain(bool on) => ref
-        .read(ConfigOptions.chainStatus.notifier)
-        .update(on ? ChainStatus.values.byName(rowType.name) : ChainStatus.off);
+    // turning it on asks for the terms of its mode's provider first
+    Future<void> setChain(bool on) async {
+      if (on) {
+        await turnOnChain(ref, rowType);
+      } else {
+        await ref.read(ConfigOptions.chainStatus.notifier).update(ChainStatus.off);
+      }
+    }
     final rowState = chain == null ? HealthState.blocked : hopState;
     final hopStep = _Step(
       state: rowState,
@@ -210,7 +216,7 @@ class ConnectionHealthSheet extends ConsumerWidget {
                       Navigator.of(context).pop();
                       context.goNamed('leakTest');
                     },
-                    icon: const Icon(Icons.policy_outlined, size: 18),
+                    icon: const Icon(Icons.water_drop_outlined, size: 18),
                     label: Text(t.pages.leakTest.entry),
                   )
                 else

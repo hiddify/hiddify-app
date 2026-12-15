@@ -22,12 +22,16 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AddProfileModal extends HookConsumerWidget {
-  const AddProfileModal({super.key, this.url, this.files});
+  const AddProfileModal({super.key, this.url, this.files, this.paste = false});
   // static const warpConsentGiven = "warp_consent_given";
   final String? url;
 
   /// Files the system opened with the app, which the user agreed to add.
   final List<ProfileFile>? files;
+
+  /// Whether to add what the clipboard holds as the sheet opens, as its clipboard button does: a link,
+  /// a config, or on desktop the image of a QR code (the app's paste shortcut).
+  final bool paste;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,7 +58,10 @@ class AddProfileModal extends HookConsumerWidget {
 
     useMemoized(() async {
       await Future.delayed(const Duration(milliseconds: 200));
-      if (url != null && context.mounted) {
+      if (paste && context.mounted) {
+        if (isLoading) return;
+        await addFromClipboard(ref);
+      } else if (url != null && context.mounted) {
         if (isLoading) return;
         ref.read(addProfileNotifierProvider.notifier).addClipboard(url!);
       } else if (files != null && context.mounted) {

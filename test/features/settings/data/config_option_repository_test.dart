@@ -146,10 +146,7 @@ void main() {
     expect(ConfigOptions.preferences['auto-redirect'], same(ConfigOptions.autoRedirect));
   });
 
-  test('an options file carries the Tailscale bypass (#2791)', () {
-    expect(
-      ConfigOptions.preferences['tun-exclude-virtual-networks'],
-      same(ConfigOptions.tunExcludeVirtualNetworks),
-    );
+  test('an options file carries the excluded ranges, the Tailscale ones among them (#2791)', () {
+    expect(ConfigOptions.preferences['route-exclude-address'], same(ConfigOptions.tunExcludeRanges));
   });
 }

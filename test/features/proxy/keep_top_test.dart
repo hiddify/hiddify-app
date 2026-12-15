@@ -467,4 +467,21 @@ void main() {
     // the timer that gives up on the results
     await tester.pump(const Duration(minutes: 3));
   });
+
+  // L20: keep top is offered for a subscription of more than 50 proxies, not 20
+  test('a profile is big above 50 proxies', () {
+    expect(_profile().offersKeepTop(50), isFalse);
+    expect(_profile().offersKeepTop(51), isTrue);
+    // one whose keep top was chosen keeps the offer, to change it back
+    expect(_profile(keepTop: 3).offersKeepTop(10), isTrue);
+  });
+
+  // L20: "stop at the first working" waits for more than it keeps, as the core asks sing-box
+  test('the first working are max(2 × keep, min(20, 4 × keep))', () {
+    expect(firstFoundCount(1), 4);
+    expect(firstFoundCount(5), 20);
+    expect(firstFoundCount(10), 20);
+    expect(firstFoundCount(30), 60);
+    expect(firstFoundCount(keepTopAnswering), 0);
+  });
 }

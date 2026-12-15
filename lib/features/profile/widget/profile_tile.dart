@@ -193,15 +193,6 @@ class ProfileTile extends HookConsumerWidget {
                 ProfileSubscriptionInfo(subInfo),
                 const Gap(4),
               ],
-              // when a subscription last updated, so one that keeps failing stands out in the list
-              if (profile case RemoteProfileEntity(:final lastUpdate) when !isMain) ...[
-                if (subInfo == null) const Gap(2),
-                Text(
-                  profileUpdatedAgo(t, lastUpdate, DateTime.now()),
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-                const Gap(4),
-              ],
             ],
           ),
         ),
@@ -233,11 +224,18 @@ class ProfileTile extends HookConsumerWidget {
     final Widget? upgrade = profile.active ? const ProfileServerUpgradeIcon() : null;
     // a small mark when every proxy of the profile is serverless
     final Widget? serverless = profile.isServerless ? ServerlessMark(t: t) : null;
-    if (trailing == null && upgrade == null && serverless == null) return nameText;
+    // when a subscription last updated, short, so one that keeps failing stands out in the list;
+    // not on the home card
+    final Widget? updated = switch (profile) {
+      RemoteProfileEntity(:final lastUpdate) when !isMain => ProfileUpdatedAgo(lastUpdate, t: t),
+      _ => null,
+    };
+    if (trailing == null && upgrade == null && serverless == null && updated == null) return nameText;
 
     final row = Row(
       children: [
         Expanded(child: nameText),
+        if (updated != null) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: updated),
         if (serverless != null) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: serverless),
         ?upgrade,
         if (trailing != null) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: trailing),
@@ -760,6 +758,48 @@ String profileUpdatedAgo(TranslationsEn t, DateTime lastUpdate, DateTime now) {
   if (ago.inHours < 1) return info.updatedMinutesAgo(n: ago.inMinutes);
   if (ago.inDays < 1) return info.updatedHoursAgo(n: ago.inHours);
   return info.updatedDaysAgo(n: ago.inDays);
+}
+
+/// [profileUpdatedAgo] in a few letters, for beside the profile's name: "now", then "2m", "3h", "5d".
+String profileUpdatedAgoShort(TranslationsEn t, DateTime lastUpdate, DateTime now) {
+  final ago = now.difference(lastUpdate);
+  final short = t.components.subscriptionInfo.updatedShort;
+  if (ago.inMinutes < 1) return short.now;
+  if (ago.inHours < 1) return short.minutes(n: ago.inMinutes);
+  if (ago.inDays < 1) return short.hours(n: ago.inHours);
+  return short.days(n: ago.inDays);
+}
+
+/// When a subscription last updated, as a small icon and [profileUpdatedAgoShort]; a long press or
+/// hover, and a screen reader, give the whole sentence.
+class ProfileUpdatedAgo extends StatelessWidget {
+  const ProfileUpdatedAgo(this.lastUpdate, {super.key, required this.t});
+
+  final DateTime lastUpdate;
+  final TranslationsEn t;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+    final now = DateTime.now();
+    final long = profileUpdatedAgo(t, lastUpdate, now);
+    return Tooltip(
+      message: long,
+      child: Semantics(
+        label: long,
+        excludeSemantics: true,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.update_rounded, size: 14, color: color),
+            const Gap(2),
+            Text(profileUpdatedAgoShort(t, lastUpdate, now), style: theme.textTheme.labelSmall?.copyWith(color: color)),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// The small mark of a profile whose proxies are all serverless: they connect straight to the sites, with no

@@ -15,6 +15,7 @@ import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/settings/data/app_proxy.dart';
 import 'package:hiddify/features/settings/model/config_option_failure.dart';
+import 'package:hiddify/features/settings/model/tun_excluded_range.dart';
 import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
@@ -185,12 +186,18 @@ abstract class ConfigOptions {
   /// machine where another VPN's routes have to win (hiddify-app #2489).
   static final autoRedirect = PreferencesNotifier.create<bool, bool>("auto-redirect", true);
 
-  /// Desktop: the TUN leaves Tailscale's ranges out of its routes, so a mesh VPN beside it keeps
-  /// working (hiddify-app #2791). Off by default: a proxy, site or DNS server in the carrier-grade
-  /// NAT range 100.64.0.0/10 (an ISP's resolver, say) would then leave the tunnel, unhijacked.
-  static final tunExcludeVirtualNetworks = PreferencesNotifier.create<bool, bool>(
-    "tun-exclude-virtual-networks",
-    false,
+  /// The ranges the TUN leaves out of its routes, so the system sends them as if the VPN were off:
+  /// another VPN's server, a mesh VPN beside this one (Tailscale's ranges are offered, off,
+  /// hiddify-app #2791), a network of the user's. Each is an IP or a CIDR range, stored with
+  /// [TunExcludedRange.offMark] before it while turned off; the turned on ones are the core's
+  /// `route-exclude-address`, which it ignores behind the kill switch. Off by default: a proxy,
+  /// site or DNS server in such a range (an ISP's resolver in 100.64.0.0/10, say) leaves the tunnel.
+  static final tunExcludeRanges = PreferencesNotifier.create<List<String>, String>(
+    "tun-exclude-ranges",
+    [for (final range in TunExcludedRange.tailscale) TunExcludedRange(range, enabled: false).stored],
+    mapFrom: decodeStringList,
+    mapTo: jsonEncode,
+    validator: (value) => value.every((stored) => TunExcludedRange.parse(stored) != null),
   );
 
   /// Kill switch and no leak: VPN mode with strict routes and no region bypass (unless the user
@@ -688,7 +695,7 @@ abstract class ConfigOptions {
     "mtu": mtu,
     "strict-route": strictRoute,
     "auto-redirect": autoRedirect,
-    "tun-exclude-virtual-networks": tunExcludeVirtualNetworks,
+    "route-exclude-address": tunExcludeRanges,
     "connection-test-url": connectionTestUrl,
     "url-test-interval": urlTestInterval,
     "transfer-check.enable": realSpeedTest,
@@ -853,8 +860,7 @@ abstract class ConfigOptions {
       mtu: ref.watch(mtu),
       strictRoute: ref.watch(strictRoute),
       autoRedirect: ref.watch(autoRedirect),
-      // a mobile VPN cannot run beside another one, so only a computer leaves their ranges out
-      tunExcludeVirtualNetworks: PlatformUtils.isDesktop && ref.watch(tunExcludeVirtualNetworks),
+      routeExcludeAddress: TunExcludedRange.enabledOf(ref.watch(tunExcludeRanges)),
       connectionTestUrl: ref.watch(connectionTestUrl),
       urlTestInterval: ref.watch(checkInterval),
       transferCheck: SingboxTransferCheckOption(

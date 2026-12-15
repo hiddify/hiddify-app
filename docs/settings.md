@@ -35,6 +35,16 @@ the sing-box config from it. App-only preferences (window, language, intro, …)
    and Linux it also sends them to a running proxy engine. The privileged service and the macOS
    extension get the options only when they are started.
 
+## Inbound page
+
+`InboundOptionsPage` shows the TUN's own settings (strict route, auto redirect on Linux, excluded
+ranges, TUN implementation, the local port in VPN mode) only in VPN and router mode. The excluded
+ranges (`ConfigOptions.tunExcludeRanges`, key `tun-exclude-ranges`, `TunExcludedRangesTile`) are the
+user's IPs and CIDR ranges the TUN leaves out of its routes, each turned on or off; a turned off one
+is stored with `!` before it (`TunExcludedRange`). Tailscale's ranges are offered, off. The turned
+on ones go to the core as `route-exclude-address`, which ignores them behind the kill switch and on
+a Linux TUN without auto redirect.
+
 ## A change while connected
 
 `ConfigOptionNotifier` listens to `singboxConfigOptions`. It acts only while the service runs, and

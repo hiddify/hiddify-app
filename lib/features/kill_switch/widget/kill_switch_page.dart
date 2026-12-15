@@ -137,7 +137,7 @@ class KillSwitchPage extends ConsumerWidget {
             ),
           const Divider(indent: 16, endIndent: 16),
           ListTile(
-            leading: Icon(Icons.travel_explore_rounded, color: theme.colorScheme.primary),
+            leading: Icon(Icons.water_drop_outlined, color: theme.colorScheme.primary),
             title: Text(k.leakTest),
             subtitle: Text(k.leakTestSubtitle),
             trailing: const Icon(Icons.chevron_right_rounded),

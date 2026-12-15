@@ -5862,11 +5862,13 @@ class RouteTestRequest extends $pb.GeneratedMessage {
     $core.String? target,
     $core.int? port,
     $core.String? network,
+    $core.String? process,
   }) {
     final result = create();
     if (target != null) result.target = target;
     if (port != null) result.port = port;
     if (network != null) result.network = network;
+    if (process != null) result.process = process;
     return result;
   }
 
@@ -5884,6 +5886,7 @@ class RouteTestRequest extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'target')
     ..aI(2, _omitFieldNames ? '' : 'port', fieldType: $pb.PbFieldType.OU3)
     ..aOS(3, _omitFieldNames ? '' : 'network')
+    ..aOS(4, _omitFieldNames ? '' : 'process')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -5931,6 +5934,17 @@ class RouteTestRequest extends $pb.GeneratedMessage {
   $core.bool hasNetwork() => $_has(2);
   @$pb.TagNumber(3)
   void clearNetwork() => $_clearField(3);
+
+  /// the program the connection comes from, for the rules by app: a process name or path (chrome,
+  /// chrome.exe, /usr/bin/firefox) or an Android package name (com.android.chrome); none when empty
+  @$pb.TagNumber(4)
+  $core.String get process => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set process($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasProcess() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearProcess() => $_clearField(4);
 }
 
 class RouteTestDnsRule extends $pb.GeneratedMessage {

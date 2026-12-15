@@ -43,8 +43,11 @@ connected restarts the core ([settings.md](settings.md)).
 
 ## Route test
 
-`RouteTestNotifier.test(target)` → `TestRoute`. The target is a domain, an IP address, host:port or
-a link; the port is 443 unless the target names one (80 for `http://`). The core:
+`RouteTestNotifier.test(target, process:)` → `TestRoute`. The target is a domain, an IP address, host:port or
+a link; the port is 443 unless the target names one (80 for `http://`). The optional app field
+(`RouteTestRequest.process`) names the program the connection comes from: a process name or path
+(`chrome`, `chrome.exe`) or an Android package (`com.android.chrome`); the core sets it as the
+connection's program, so the rules by app (`process_name`, `process_path`, `package_name`) match. The core:
 
 1. picks the inbound a program's connection comes in on: the TUN, else the local proxy;
 2. for a domain on the TUN, asks DNS for A and AAAA as a hijacked query would (fake IP allowed),

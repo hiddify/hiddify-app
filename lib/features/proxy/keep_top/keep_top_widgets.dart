@@ -263,9 +263,9 @@ class KeepTopDialog extends HookConsumerWidget {
                               _PickSwitch(
                                 icon: Icons.bolt_rounded,
                                 title: text.firstFound,
-                                hint: text.firstFoundHint(keep: n),
+                                hint: text.firstFoundHint(keep: n, found: min(count, firstFoundCount(n))),
                                 points: [
-                                  (Icons.check_circle_rounded, text.firstFoundStop(keep: n)),
+                                  (Icons.check_circle_rounded, text.firstFoundStop(keep: n, found: min(count, firstFoundCount(n)))),
                                   (Icons.savings_rounded, text.firstFoundSaves),
                                   (Icons.update_rounded, text.firstFoundLater),
                                 ],

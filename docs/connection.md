@@ -34,7 +34,8 @@ start the service natively, without Dart ([platforms.md](platforms.md)).
    `_connectOnce` again when the user refused the admin prompt after choosing VPN mode:
    1. `applyConfigOption(profile)`: merges the settings with the profile's overrides
       (`ConfigOptionRepository.fullOptionsOverrided`), asks for the WARP or Psiphon license when
-      the chain uses them, keeps the result as `configOptionsSnapshot`, and sends it with
+      the hop the chain status turns on uses them (`SingboxConfigOption.chainModeInUse`: the other
+      chain's mode is sent too but does not run; `DialogNotifier.askChainConsent`), keeps the result as `configOptionsSnapshot`, and sends it with
       `HiddifyCoreService.changeOptions`.
    2. `_prepareAdminBgService` on Windows and Linux: asks the core `NeedAdminBgService` and, when
       VPN mode needs the privileged service, shows the admin prompt or offers system proxy instead.

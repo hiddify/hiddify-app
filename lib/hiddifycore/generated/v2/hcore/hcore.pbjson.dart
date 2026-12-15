@@ -1543,13 +1543,15 @@ const RouteTestRequest$json = {
     {'1': 'target', '3': 1, '4': 1, '5': 9, '10': 'target'},
     {'1': 'port', '3': 2, '4': 1, '5': 13, '10': 'port'},
     {'1': 'network', '3': 3, '4': 1, '5': 9, '10': 'network'},
+    {'1': 'process', '3': 4, '4': 1, '5': 9, '10': 'process'},
   ],
 };
 
 /// Descriptor for `RouteTestRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List routeTestRequestDescriptor =
     $convert.base64Decode('ChBSb3V0ZVRlc3RSZXF1ZXN0EhYKBnRhcmdldBgBIAEoCVIGdGFyZ2V0EhIKBHBvcnQYAiABKA'
-        '1SBHBvcnQSGAoHbmV0d29yaxgDIAEoCVIHbmV0d29yaw==');
+        '1SBHBvcnQSGAoHbmV0d29yaxgDIAEoCVIHbmV0d29yaxIYCgdwcm9jZXNzGAQgASgJUgdwcm9j'
+        'ZXNz');
 
 @$core.Deprecated('Use routeTestDnsRuleDescriptor instead')
 const RouteTestDnsRule$json = {

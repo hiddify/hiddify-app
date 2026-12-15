@@ -45,9 +45,12 @@ hiddify-sing-box.
 - **Keep top:** `KeepTopNotifier.choose` shows `KeepTopDialog` and saves the choice in the
   profile's `UserOverride`; `ProfileParser.profileOverride` sends it as `keep-top`,
   `keep-top-quick` (on unless turned off), `keep-top-first-found` (off unless turned on: the pick
-  ends once that many proxies answer, for a big subscription of which few work) and
+  ends once `firstFoundCount(keep)` = max(2 × keep, min(20, 4 × keep)) proxies answer and keeps the
+  fastest of them, for a big subscription of which few work; the core sends sing-box that count) and
   `keep-top-countries`. A subscription can set only `keep-top`. The core keeps the fastest in use
   and remembers the pings across restarts (hiddify-sing-box `keep_top`).
+  The keep top button and footer show for a profile of more than `bigProfileProxies` (50) proxies, or
+  one whose keep top was chosen.
 - **Deep search, service check, clear speed tests:** `StartDeepSearch`, `CheckServices` (a stream),
   `ClearSpeedTests`.
 

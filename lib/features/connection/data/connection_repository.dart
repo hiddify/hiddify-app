@@ -6,7 +6,6 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/directories.dart';
 import 'package:hiddify/core/model/environment.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
-import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/router/dialog/widgets/admin_bg_service_dialogs.dart';
 import 'package:hiddify/core/utils/exception_handler.dart';
@@ -361,35 +360,11 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
           .mapLeft((l) => ConnectionFailure.invalidConfigOption(null, l))
           .flatMap(
             (overridedOptions) => TaskEither.tryCatch(() async {
-              if (!overridedOptions.chainStatus.isOff()) {
-                final isWarpLicenseAgreed = ref.read(Preferences.warpConsentGiven) == true;
-                final isWarpEnabled = [
-                  overridedOptions.unblocker.mode,
-                  overridedOptions.extraSecurity.mode,
-                ].any((key) => ChainMode.fromKey(key)?.isWarp() ?? false);
-                if (!isWarpLicenseAgreed && isWarpEnabled) {
-                  final isAgreed = await ref.read(dialogNotifierProvider.notifier).showWarpLicense();
-                  if (isAgreed == true) {
-                    await ref.read(Preferences.warpConsentGiven.notifier).update(true);
-                    // return (await applyConfigOption(prof).run()).match((l) => throw l, (_) => unit);
-                  } else {
-                    throw const MissingWarpLicense();
-                  }
-                }
-
-                final isPsiphonLicenseAgreed = ref.read(Preferences.psiphonConsentGiven) == true;
-                final isPsiphonEnabled = [
-                  overridedOptions.unblocker.mode,
-                  overridedOptions.extraSecurity.mode,
-                ].any((key) => ChainMode.fromKey(key)?.isPsiphon() ?? false);
-                if (!isPsiphonLicenseAgreed && isPsiphonEnabled) {
-                  final isAgreed = await ref.read(dialogNotifierProvider.notifier).showPsiphonLicense();
-                  if (isAgreed == true) {
-                    await ref.read(Preferences.psiphonConsentGiven.notifier).update(true);
-                  } else {
-                    throw const MissingPsiphonLicense();
-                  }
-                }
+              // only the hop the chain status turns on runs: the other chain's mode is sent too,
+              // and asking for its consent showed the WARP terms for a Psiphon unblocker
+              final hop = overridedOptions.chainModeInUse;
+              if (hop != null && !await ref.read(dialogNotifierProvider.notifier).askChainConsent(hop)) {
+                throw hop.isWarp() ? const MissingWarpLicense() : const MissingPsiphonLicense();
               }
 
               _configOptionsSnapshot = overridedOptions;

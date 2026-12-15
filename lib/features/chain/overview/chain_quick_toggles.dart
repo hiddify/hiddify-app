@@ -6,6 +6,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/widget/ambient_motion.dart';
 import 'package:hiddify/core/widget/sliding_text.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
+import 'package:hiddify/features/chain/notifier/chain_switch.dart';
 import 'package:hiddify/features/chain/overview/chain_mode_icon.dart';
 import 'package:hiddify/features/chain/overview/chain_mode_menu.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
@@ -88,9 +89,14 @@ class _ChainRow extends HookConsumerWidget {
       return timer.cancel;
     }, [on, mode]);
 
-    Future<void> setOn(bool value) => ref
-        .read(ConfigOptions.chainStatus.notifier)
-        .update(value ? ChainStatus.values.byName(type.name) : ChainStatus.off);
+    // turning it on asks for the terms of its mode's provider first
+    Future<void> setOn(bool value) async {
+      if (value) {
+        await turnOnChain(ref, type);
+      } else {
+        await ref.read(ConfigOptions.chainStatus.notifier).update(ChainStatus.off);
+      }
+    }
 
     final muted = scheme.onSurfaceVariant;
     return ListTile(

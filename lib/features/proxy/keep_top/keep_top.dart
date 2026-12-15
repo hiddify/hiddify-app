@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math';
 
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
@@ -25,13 +26,18 @@ part 'keep_top.g.dart';
 // else [keepTopDefault]; -1 runs them all. The user changes it from the end of the proxy list.
 
 /// A profile with more proxies than this is big: the keep top card shows even when all run.
-const bigProfileProxies = 20;
+const bigProfileProxies = 50;
 
 /// How many proxies keep top keeps when neither the user nor the subscription says.
 const keepTopDefault = ProfileParser.keepTopDefault;
 
 /// The countries offered first to keep proxies of.
 const preferredCountries = ['DE', 'GB', 'FR', 'US', 'CA', 'NL', 'TR'];
+
+/// How many proxies must answer before "stop at the first working" ends a pick that keeps [keep]: the
+/// core sends sing-box this many (hiddify-core config.keepTopFirstFoundCount), so the [keep] fastest of
+/// them stay, not the first ones that answered. 5 waits for 20, 1 for 4, 30 for 60.
+int firstFoundCount(int keep) => keep <= 0 ? 0 : max(2 * keep, min(20, 4 * keep));
 
 /// The keep-top that keeps every proxy answering its first ping and pauses the others
 /// (hiddify-core config.KeepTopAnswering).

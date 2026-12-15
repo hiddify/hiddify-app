@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -61,9 +62,10 @@ class ShortcutWrapper extends HookConsumerWidget {
           ),
           PasteIntent: CallbackAction(
             onInvoke: (_) async {
+              // the sheet reads the clipboard as its clipboard button does: the text, else on desktop the
+              // image of a QR code
               if (rootNavKey.currentContext != null) {
-                final captureResult = await Clipboard.getData(Clipboard.kTextPlain).then((value) => value?.text ?? '');
-                ref.read(bottomSheetsNotifierProvider.notifier).showAddProfile(url: captureResult);
+                unawaited(ref.read(bottomSheetsNotifierProvider.notifier).showAddProfile(paste: true));
               }
               return null;
             },

@@ -96,8 +96,11 @@ would leave the rest unadded).
 
 A desktop has no camera, so its QR button reads the codes on the screen (`QrImageNotifier.screen`,
 `lib/features/qr_image/data/*_screen_capture.dart`; macOS asks for screen recording once,
-`Preferences.screenRecordingAsked`). The clipboard button, and Ctrl+V / ⌘V in the add sheet
-(`addFromClipboard`), take the clipboard's text, or else the QR image on it (`QrImageNotifier.clipboard`;
+`Preferences.screenRecordingAsked`). Linux uses the Screenshot portal; where there is none (Xfce, MATE,
+a bare window manager) it reads the whole X11 screen through the `screen` method of the
+`hiddify/clipboard` channel, and on Wayland without the portal it says the desktop cannot
+(`ScreenCaptureUnsupported`). The clipboard button, and Ctrl+V / ⌘V anywhere in the app (`ShortcutWrapper` opens the add sheet with
+`paste`) or in the add sheet (`addFromClipboard`), take the clipboard's text, or else the QR image on it (`QrImageNotifier.clipboard`;
 on Linux through the `hiddify/clipboard` channel in `linux/my_application.cc`). An image with several
 codes shows `QrCodesDialog` to pick which to add.
 
@@ -126,7 +129,8 @@ in Explorer) take the same way, after a confirmation that lists their names
   because the core does not parse two profiles at once. A profile that has failed for 3 days is
   skipped until it is updated by hand ("update all" ignores that).
 - **In the list:** each remote profile in the profiles list (`ProfileTile`, not the home card) shows
-  how long ago it last updated (`profileUpdatedAgo`), so one that keeps failing stands out.
+  how long ago it last updated, short beside its name (`ProfileUpdatedAgo`: an icon and `2m`, `3h`,
+  `5d`; the whole sentence of `profileUpdatedAgo` on hover), so one that keeps failing stands out.
 - **Editing the config:** the details page saves with `offlineUpdate`, which validates the new
   text the same way.
 - **Adding proxies to a profile:** "Add proxy" in the config editor (`ConfigEditor`) takes proxy

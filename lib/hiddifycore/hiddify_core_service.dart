@@ -821,12 +821,13 @@ class HiddifyCoreService with InfraLogger {
   }
 
   /// Where a connection to [target] (a domain, an address, host:port or a URL) would go, without
-  /// opening it. A test that could not run has its error set in the response.
-  TaskEither<String, RouteTestResponse> testRoute(String target, {String network = "tcp"}) {
+  /// opening it, from the program [process] (a process name or path, or an Android package; none when
+  /// empty) for the rules by app. A test that could not run has its error set in the response.
+  TaskEither<String, RouteTestResponse> testRoute(String target, {String network = "tcp", String process = ""}) {
     return TaskEither(() async {
       try {
         final res = await core.bgClient.testRoute(
-          RouteTestRequest(target: target, network: network),
+          RouteTestRequest(target: target, network: network, process: process),
           options: CallOptions(timeout: const Duration(seconds: 20)),
         );
         return right(res);

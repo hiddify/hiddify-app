@@ -4,6 +4,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/connections/notifier/connections_notifier.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
+import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,13 +19,15 @@ class RouteTestCard extends HookConsumerWidget {
     final r = t.pages.connections.routeTest;
     final theme = Theme.of(context);
     final controller = useTextEditingController();
+    // the program the connection comes from, for the rules by app; none when empty
+    final app = useTextEditingController();
     final running = ref.watch(serviceRunningProvider);
     final result = ref.watch(routeTestNotifierProvider);
     final busy = result?.isLoading ?? false;
 
     void test() {
       if (!running || busy) return;
-      ref.read(routeTestNotifierProvider.notifier).test(controller.text);
+      ref.read(routeTestNotifierProvider.notifier).test(controller.text, process: app.text);
     }
 
     return Card(
@@ -62,6 +65,20 @@ class RouteTestCard extends HookConsumerWidget {
                       : Text(r.test),
                 ),
               ],
+            ),
+            const Gap(8),
+            TextField(
+              controller: app,
+              enabled: running,
+              autocorrect: false,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                hintText: PlatformUtils.isAndroid ? r.appHintAndroid : r.appHint,
+                prefixIcon: const Icon(Icons.apps_rounded),
+                isDense: true,
+                border: const OutlineInputBorder(),
+              ),
+              onSubmitted: (_) => test(),
             ),
             if (running)
               switch (result) {

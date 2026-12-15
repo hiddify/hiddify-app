@@ -54,11 +54,11 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     /// uses it (the core decides).
     @Default(true) bool autoRedirect,
 
-    /// Desktop: the TUN leaves the mesh VPNs' ranges (Tailscale's 100.64.0.0/10 and its IPv6) out
-    /// of its routes, so they reach their own interface (`tun-exclude-virtual-networks`). The core
-    /// ignores it behind the kill switch, and on a Linux TUN without auto redirect, where a mesh
-    /// VPN's own routing rules already come first.
-    @Default(false) bool tunExcludeVirtualNetworks,
+    /// The IPs and CIDR ranges the TUN leaves out of its routes, the user's turned on ones
+    /// (`ConfigOptions.tunExcludeRanges`): the system sends them as if the VPN were off. The core
+    /// ignores them behind the kill switch, and on a Linux TUN without auto redirect, where the
+    /// system's own routes already come first.
+    @Default(<String>[]) List<String> routeExcludeAddress,
     required String connectionTestUrl,
 
     /// Subscription `ipinfo-url` override — custom ipapi-compatible geolocation endpoint.
@@ -141,6 +141,15 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     required SingboxExtraSecurityOption extraSecurity,
     required SingboxUnblockerOption unblocker,
   }) = _SingboxConfigOption;
+
+  /// The mode of the chain hop the core runs: the unblocker's or the extra security's, by
+  /// [chainStatus]; null while the chain is off. Both modes are always sent, but the core builds
+  /// only the hop [chainStatus] names, so only its consent is needed.
+  ChainMode? get chainModeInUse => switch (chainStatus) {
+    ChainStatus.off => null,
+    ChainStatus.extraSecurity => ChainMode.fromKey(extraSecurity.mode),
+    ChainStatus.unblocker => ChainMode.fromKey(unblocker.mode),
+  };
 
   String format() {
     const encoder = JsonEncoder.withIndent('  ');

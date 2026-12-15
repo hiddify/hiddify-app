@@ -994,8 +994,6 @@
         "strictRoute": "เส้นทางแบบเข้มงวด",
         "autoRedirect": "เปลี่ยนเส้นทางอัตโนมัติ (nftables)",
         "autoRedirectHint": "กำหนดเส้นทางได้เร็วขึ้นบน Linux ปิดตัวเลือกนี้หาก VPN อื่นบนอุปกรณ์นี้ (OpenVPN, WireGuard) เข้าถึงเครือข่ายของตัวเองไม่ได้",
-        "tunExcludeVirtualNetworks": "ข้าม Tailscale",
-        "tunExcludeVirtualNetworksHint": "แยกที่อยู่ของ Tailscale (100.64.0.0/10) ออกจาก VPN เพื่อให้ยังเข้าถึงอุปกรณ์ของ Tailscale ได้ พร็อกซี เว็บไซต์ หรือเซิร์ฟเวอร์ DNS ในช่วงนี้จะออกนอก VPN ปิดอยู่ขณะที่สวิตช์ตัดการเชื่อมต่อ (kill switch) เปิด",
         "tunImplementation": "การทำงานของ TUN",
         "tunImplementations": {
           "sing15": "Sing 15",

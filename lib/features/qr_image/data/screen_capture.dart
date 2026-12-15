@@ -26,6 +26,13 @@ final class ScreenCaptureFailed extends ScreenCaptureResult {
   final String reason;
 }
 
+/// The system has no way to give the app the screen (a Linux desktop with no Screenshot portal, on
+/// Wayland); [reason] is for the log. The user is told to save the code as an image instead.
+final class ScreenCaptureUnsupported extends ScreenCaptureResult {
+  const ScreenCaptureUnsupported(this.reason);
+  final String reason;
+}
+
 /// The system's own ways to get an image: its tool for picking part of the screen, and its clipboard.
 ///
 /// A new platform is one more subclass in [ScreenCapture.forPlatform].

@@ -400,6 +400,7 @@
         "noCode": "No QR code found",
         "unreadable": "Couldn’t read the image",
         "failed": "Couldn’t capture the screen",
+        "unsupported": "This desktop doesn’t let apps capture the screen. Save the QR code as an image and add it with File.",
         "permission": {
           "title": "Allow screen recording",
           "message": "Turn on Hiddify in System Settings.",
@@ -1186,8 +1187,15 @@
         "strictRoute": "Strict route",
         "autoRedirect": "Auto redirect (nftables)",
         "autoRedirectHint": "Faster routing on Linux. Turn it off if another VPN on this device (OpenVPN, WireGuard) cannot reach its networks.",
-        "tunExcludeVirtualNetworks": "Bypass Tailscale",
-        "tunExcludeVirtualNetworksHint": "Keeps Tailscale's addresses (100.64.0.0/10) out of the VPN, so its devices stay reachable. A proxy, site or DNS server in that range then goes outside the VPN. Off while the kill switch is on.",
+        "excludedRanges": {
+          "title": "Excluded ranges",
+          "none": "None: everything goes through the VPN",
+          "offByKillSwitch": "Off while the kill switch is on",
+          "hint": "These addresses stay out of the VPN, as if it were off: another VPN's server, Tailscale's devices, a network of yours. A proxy, site or DNS server in them goes outside the VPN too.",
+          "tailscale": "Tailscale",
+          "addHint": "IP or range, such as 10.8.0.0/24",
+          "invalid": "Not an IP address or range"
+        },
         "tunImplementation": "TUN implementation",
         "tunImplementations": {
           "sing15": "Sing 15",
@@ -1690,6 +1698,8 @@
         "title": "Test a route",
         "subtitle": "Where would a site go? Nothing is opened.",
         "hint": "Domain, IP address or link",
+        "appHint": "From an app (optional): chrome, chrome.exe, firefox",
+        "appHintAndroid": "From an app (optional): com.android.chrome",
         "test": "Test",
         "dnsAnswer": "DNS answer",
         "dnsServers": "DNS servers",
@@ -1805,6 +1815,12 @@
       "updatedDaysAgo(plural, param=n)": {
         "one": "Updated $n day ago",
         "other": "Updated $n days ago"
+      },
+      "updatedShort": {
+        "now": "now",
+        "minutes": "${n}m",
+        "hours": "${n}h",
+        "days": "${n}d"
       },
       "remainingTrafficSemanticLabel": "${consumed} of ${total} traffic consumed",
       "remainingTraffic": "Remaining traffic",
@@ -2232,8 +2248,8 @@
       "quickStop": "Testing stops once the rest were slower before",
       "quickNew": "New proxies, and ones not tested for a day, are always tested",
       "firstFound": "Stop at the first working",
-      "firstFoundHint": "Stops once $keep proxies work",
-      "firstFoundStop": "Testing stops as soon as $keep proxies answer, the rest are not tested",
+      "firstFoundHint": "Stops once $found proxies work, keeps the $keep fastest",
+      "firstFoundStop": "Testing stops as soon as $found proxies answer; the $keep fastest of them stay, the rest are not tested",
       "firstFoundSaves": "Saves data, battery and memory on a big subscription where few proxies work",
       "firstFoundLater": "Every hour the others are tested again, and a faster one takes a place"
     },

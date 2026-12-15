@@ -83,23 +83,53 @@ static gboolean on_window_map_event(GtkWidget *window, GdkEvent *event, gpointer
   return FALSE;
 }
 
-// "image" on the hiddify/clipboard channel: the image on the clipboard as PNG, or null. Flutter's
-// Clipboard reads text only.
+// image as PNG for the channel, or null when there is no image or it does not encode.
+static FlValue *png_value(GdkPixbuf *image)
+{
+  gchar *buffer = nullptr;
+  gsize size = 0;
+  if (image == nullptr || !gdk_pixbuf_save_to_buffer(image, &buffer, &size, "png", nullptr, nullptr))
+    return fl_value_new_null();
+  FlValue *png = fl_value_new_uint8_list(reinterpret_cast<const uint8_t *>(buffer), size);
+  g_free(buffer);
+  return png;
+}
+
+// The whole screen, read from the X11 root window; null elsewhere. Where the desktop has no
+// Screenshot portal (Xfce, MATE, a bare window manager) this is how the app reads a QR code on
+// the screen. Wayland gives an app the screen only through the portal.
+static GdkPixbuf *x11_screenshot()
+{
+#ifdef GDK_WINDOWING_X11
+  GdkDisplay *display = gdk_display_get_default();
+  if (display == nullptr || !GDK_IS_X11_DISPLAY(display))
+    return nullptr;
+  GdkWindow *root = gdk_get_default_root_window();
+  if (root == nullptr)
+    return nullptr;
+  return gdk_pixbuf_get_from_window(root, 0, 0, gdk_window_get_width(root), gdk_window_get_height(root));
+#else
+  return nullptr;
+#endif
+}
+
+// On the hiddify/clipboard channel:
+//  - "image": the image on the clipboard as PNG, or null. Flutter's Clipboard reads text only.
+//  - "screen": the whole screen as PNG on X11, or null where the app cannot read it.
 static void on_clipboard_call(FlMethodChannel *channel, FlMethodCall *call, gpointer user_data)
 {
   g_autoptr(FlMethodResponse) response = nullptr;
-  if (strcmp(fl_method_call_get_name(call), "image") == 0)
+  const gchar *method = fl_method_call_get_name(call);
+  if (strcmp(method, "image") == 0)
   {
-    g_autoptr(FlValue) png = fl_value_new_null();
     g_autoptr(GdkPixbuf) image = gtk_clipboard_wait_for_image(gtk_clipboard_get(GDK_SELECTION_CLIPBOARD));
-    gchar *buffer = nullptr;
-    gsize size = 0;
-    if (image != nullptr && gdk_pixbuf_save_to_buffer(image, &buffer, &size, "png", nullptr, nullptr))
-    {
-      fl_value_unref(png);
-      png = fl_value_new_uint8_list(reinterpret_cast<const uint8_t *>(buffer), size);
-      g_free(buffer);
-    }
+    g_autoptr(FlValue) png = png_value(image);
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(png));
+  }
+  else if (strcmp(method, "screen") == 0)
+  {
+    g_autoptr(GdkPixbuf) image = x11_screenshot();
+    g_autoptr(FlValue) png = png_value(image);
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(png));
   }
   else

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/widget/adaptive_menu.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
+import 'package:hiddify/features/chain/notifier/chain_switch.dart';
 import 'package:hiddify/features/chain/overview/chain_mode_icon.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
@@ -43,16 +44,8 @@ class ChainModeMenu extends HookConsumerWidget {
           title: e.present(t),
           trailingIcon: on && current == e ? check : null,
           divider: e == ChainMode.selectable.last && showConfiguration,
-          onTap: () async {
-            switch (type) {
-              case ChainType.extraSecurity:
-                await ref.read(ConfigOptions.chainStatus.notifier).update(ChainStatus.extraSecurity);
-                await ref.read(ConfigOptions.extraSecurityMode.notifier).update(e);
-              case ChainType.unblocker:
-                await ref.read(ConfigOptions.chainStatus.notifier).update(ChainStatus.unblocker);
-                await ref.read(ConfigOptions.unblockerMode.notifier).update(e);
-            }
-          },
+          // the provider's terms are asked for as the mode is chosen, not later at connect
+          onTap: () => turnOnChain(ref, type, e),
         );
       }),
       if (showConfiguration)

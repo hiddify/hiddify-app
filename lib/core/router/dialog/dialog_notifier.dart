@@ -1,4 +1,5 @@
 import 'package:hiddify/core/preferences/actions_at_closing.dart';
+import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/router/dialog/widgets/action_at_closing_dialog.dart';
 import 'package:hiddify/core/router/dialog/widgets/admin_bg_service_dialogs.dart';
 import 'package:hiddify/core/router/dialog/widgets/chain_license_dialog.dart';
@@ -93,12 +94,19 @@ class DialogNotifier extends _$DialogNotifier {
     return await _show<List<String>?>(RemoveInactiveProfilesDialog(inactive));
   }
 
-  Future<bool> showWarpLicense() async {
-    return await _show<bool?>(const ChainLicenseDialog(mode: ChainMode.warp)) ?? false;
-  }
-
-  Future<bool> showPsiphonLicense() async {
-    return await _show<bool?>(const ChainLicenseDialog(mode: ChainMode.psiphon)) ?? false;
+  /// Whether the user agreed to the terms of [mode]'s provider (WARP, Psiphon): asked here, with
+  /// that provider's own dialog, the first time; remembered once agreed. True for a mode with no
+  /// terms. A decline is not remembered, so the next choice of the mode asks again.
+  Future<bool> askChainConsent(ChainMode mode) async {
+    final consent = switch (mode) {
+      ChainMode.warp => Preferences.warpConsentGiven,
+      ChainMode.psiphon => Preferences.psiphonConsentGiven,
+      ChainMode.profile => null,
+    };
+    if (consent == null || ref.read(consent)) return true;
+    final agreed = await _show<bool?>(ChainLicenseDialog(mode: mode)) ?? false;
+    if (agreed) await ref.read(consent.notifier).update(true);
+    return agreed;
   }
 
   /// One proxy's configuration, [loadConfig], to copy, share, save or scan.

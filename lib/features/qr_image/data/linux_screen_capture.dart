@@ -8,7 +8,9 @@ import 'package:hiddify/features/qr_image/data/screen_capture.dart';
 
 /// Linux: the Screenshot portal (org.freedesktop.portal.Screenshot) with `interactive`, which works
 /// on Wayland and X11 where a portal backend runs. The desktop shows its own picker; the portal
-/// answers with the file, or with a cancel.
+/// answers with the file, or with a cancel. Where it cannot (Xfce, MATE and window managers with no
+/// portal backend for screenshots), the whole screen, which X11 gives the app itself; on Wayland
+/// without the portal nothing can, and the result says so.
 class LinuxScreenCapture extends ScreenCapture {
   const LinuxScreenCapture();
 
@@ -23,6 +25,24 @@ class LinuxScreenCapture extends ScreenCapture {
 
   @override
   Future<ScreenCaptureResult> capture() async {
+    final ScreenCaptureResult portal;
+    try {
+      portal = await _portal();
+    } catch (e) {
+      return _wholeScreen('no Screenshot portal: $e');
+    }
+    if (portal case ScreenCaptureFailed(:final reason)) return _wholeScreen(reason);
+    return portal;
+  }
+
+  /// The whole screen, from linux/my_application.cc, after the portal failed for [reason].
+  Future<ScreenCaptureResult> _wholeScreen(String reason) async {
+    final image = await _clipboard.invokeMethod<Uint8List>('screen');
+    if (image == null) return ScreenCaptureUnsupported('$reason; and not X11, where the app reads the screen itself');
+    return ScreenCaptured(image);
+  }
+
+  Future<ScreenCaptureResult> _portal() async {
     final client = DBusClient.session();
     try {
       final portal = DBusRemoteObject(client, name: _bus, path: DBusObjectPath('/org/freedesktop/portal/desktop'));

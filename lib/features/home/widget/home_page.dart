@@ -57,7 +57,7 @@ class HomePage extends HookConsumerWidget {
             ),
           IconButton(
             tooltip: t.pages.leakTest.title,
-            icon: const Icon(Icons.policy_outlined),
+            icon: const Icon(Icons.water_drop_outlined),
             onPressed: () => context.goNamed('leakTest'),
           ),
           Semantics(

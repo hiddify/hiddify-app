@@ -96,6 +96,10 @@ class QrImageNotifier extends _$QrImageNotifier with AppLogger {
         loggy.warning("screen capture failed: $reason");
         _toasts.showErrorToast(_t.pages.profiles.qrImage.failed);
         return null;
+      case ScreenCaptureUnsupported(:final reason):
+        loggy.warning("this desktop cannot capture the screen: $reason");
+        _toasts.showErrorToast(_t.pages.profiles.qrImage.unsupported);
+        return null;
     }
   }
 

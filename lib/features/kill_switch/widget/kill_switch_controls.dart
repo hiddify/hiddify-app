@@ -173,7 +173,8 @@ class KillSwitchIcon extends StatelessWidget {
           child: FadeTransition(opacity: animation, child: child),
         ),
         child: Icon(
-          on ? Icons.gpp_good_rounded : Icons.shield_outlined,
+          // a globe cut off, not a shield: the shield is extra security's; the power button is connect
+          Icons.public_off_rounded,
           key: ValueKey(on),
           size: size,
           color: on ? killSwitchColor : muted,

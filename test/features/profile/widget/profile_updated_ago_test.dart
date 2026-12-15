@@ -21,4 +21,14 @@ void main() {
   test('a time ahead of now, after the clock moved back, is just now', () {
     expect(profileUpdatedAgo(t, now.add(const Duration(hours: 2)), now), 'Updated just now');
   });
+
+  // beside the name, in a few letters
+  test('the short form names the largest whole unit in one letter', () {
+    String short(Duration d) => profileUpdatedAgoShort(t, now.subtract(d), now);
+    expect(short(const Duration(seconds: 30)), 'now');
+    expect(short(const Duration(minutes: 2)), '2m');
+    expect(short(const Duration(hours: 3, minutes: 40)), '3h');
+    expect(short(const Duration(days: 5)), '5d');
+    expect(profileUpdatedAgoShort(t, now.add(const Duration(hours: 2)), now), 'now');
+  });
 }
