@@ -7,6 +7,11 @@
 // an 'sbix' strike of the same size, so the same font draws the same flags on every platform.
 // CBDT stays: FreeType reads it before 'sbix'.
 //
+// It also gives every bitmap glyph a 'glyf' outline of two one-point contours, at the corners of
+// its image, as Apple Color Emoji does: Core Text measures a glyph by its outline, and Skia
+// (Flutter on iOS and macOS) skips a glyph whose bounds are empty, so with the subset's empty
+// 'glyf' the flags took their width and drew nothing. One-point contours fill no pixel.
+//
 // Usage (run it again after the font is rebuilt with pyftsubset):
 //
 //	go -C tool/emoji_sbix run . ../../assets/fonts/Emoji.ttf
@@ -88,7 +93,7 @@ func find(tables []table, tag string) []byte {
 // glyphPNG is a CBDT bitmap: the PNG and where its top-left corner sits, in pixels of its strike.
 type glyphPNG struct {
 	bearingX, bearingY int // left and top of the image, from the glyph origin (y up)
-	height             int
+	width, height      int
 	png                []byte
 }
 
@@ -165,14 +170,14 @@ func readStrikes(cblc, cbdt []byte) (strikes []strike, err error) {
 				var g glyphPNG
 				switch imageFormat {
 				case 17: // smallGlyphMetrics: height, width, bearingX, bearingY, advance
-					g = glyphPNG{bearingX: i8(d, 2), bearingY: i8(d, 3), height: u8(d, 0), png: d[9 : 9+u32(d, 5)]}
+					g = glyphPNG{bearingX: i8(d, 2), bearingY: i8(d, 3), width: u8(d, 1), height: u8(d, 0), png: d[9 : 9+u32(d, 5)]}
 				case 18: // bigGlyphMetrics: height, width, horiBearingX, horiBearingY, ...
-					g = glyphPNG{bearingX: i8(d, 2), bearingY: i8(d, 3), height: u8(d, 0), png: d[12 : 12+u32(d, 8)]}
+					g = glyphPNG{bearingX: i8(d, 2), bearingY: i8(d, 3), width: u8(d, 1), height: u8(d, 0), png: d[12 : 12+u32(d, 8)]}
 				case 19:
 					if shared == nil {
 						return nil, fmt.Errorf("image format 19 needs metrics in the index")
 					}
-					g = glyphPNG{bearingX: i8(shared, 2), bearingY: i8(shared, 3), height: u8(shared, 0), png: d[4 : 4+u32(d, 0)]}
+					g = glyphPNG{bearingX: i8(shared, 2), bearingY: i8(shared, 3), width: u8(shared, 1), height: u8(shared, 0), png: d[4 : 4+u32(d, 0)]}
 				default:
 					return nil, fmt.Errorf("CBDT image format %d is not a PNG", imageFormat)
 				}
@@ -248,14 +253,100 @@ func addSbix(f []byte) ([]byte, int, error) {
 	for _, st := range strikes {
 		pngs += len(st.glyphs)
 	}
+	head := find(tables, "head")
+	if len(head) < 54 {
+		return nil, 0, fmt.Errorf("no head")
+	}
+	head = append([]byte(nil), head...)
+	glyf, loca := buildGlyf(strikes, numGlyphs, head)
 	kept := tables[:0:0]
 	for _, t := range tables {
-		if t.tag != "sbix" {
+		switch t.tag {
+		case "sbix":
+		case "glyf":
+			kept = append(kept, table{"glyf", glyf})
+		case "loca":
+			kept = append(kept, table{"loca", loca})
+		case "head":
+			kept = append(kept, table{"head", head})
+		default:
 			kept = append(kept, t)
 		}
 	}
 	kept = append(kept, table{"sbix", buildSbix(strikes, numGlyphs)})
 	return writeFont(binary.BigEndian.Uint32(f), kept), pngs, nil
+}
+
+// buildGlyf makes a 'glyf' (and its long 'loca') where each bitmap glyph is two one-point contours
+// at the bottom-left and top-right corners of its image in the largest strike, in font units; the
+// rest stay empty.
+// head gets the long loca format and the union of those boxes.
+func buildGlyf(strikes []strike, numGlyphs int, head []byte) (glyf, loca []byte) {
+	upem := int(binary.BigEndian.Uint16(head[18:]))
+	var big *strike
+	for i := range strikes {
+		if big == nil || strikes[i].ppem > big.ppem {
+			big = &strikes[i]
+		}
+	}
+	var g, l bytes.Buffer
+	w16 := func(b *bytes.Buffer, v int) { binary.Write(b, binary.BigEndian, int16(v)) }
+	units := func(px int) int {
+		v := px * upem
+		if v < 0 {
+			return -((-v + big.ppem/2) / big.ppem)
+		}
+		return (v + big.ppem/2) / big.ppem
+	}
+	first := true
+	var xMin, yMin, xMax, yMax int
+	for gid := 0; gid < numGlyphs; gid++ {
+		binary.Write(&l, binary.BigEndian, uint32(g.Len()))
+		if big == nil {
+			continue
+		}
+		p, ok := big.glyphs[gid]
+		if !ok || p.width == 0 || p.height == 0 {
+			continue
+		}
+		x0, x1 := units(p.bearingX), units(p.bearingX+p.width)
+		y0, y1 := units(p.bearingY-p.height), units(p.bearingY)
+		w16(&g, 2) // numberOfContours
+		w16(&g, x0)
+		w16(&g, y0)
+		w16(&g, x1)
+		w16(&g, y1)
+		w16(&g, 0) // endPtsOfContours: one point each
+		w16(&g, 1)
+		w16(&g, 0)            // instructionLength
+		g.Write([]byte{1, 1}) // flags: on curve, 16-bit coordinates
+		w16(&g, x0)           // x: first point, then the delta to the second
+		w16(&g, x1-x0)
+		w16(&g, y0)
+		w16(&g, y1-y0)
+		if first || x0 < xMin {
+			xMin = x0
+		}
+		if first || y0 < yMin {
+			yMin = y0
+		}
+		if first || x1 > xMax {
+			xMax = x1
+		}
+		if first || y1 > yMax {
+			yMax = y1
+		}
+		first = false
+	}
+	binary.Write(&l, binary.BigEndian, uint32(g.Len()))
+	if !first {
+		binary.BigEndian.PutUint16(head[36:], uint16(int16(xMin)))
+		binary.BigEndian.PutUint16(head[38:], uint16(int16(yMin)))
+		binary.BigEndian.PutUint16(head[40:], uint16(int16(xMax)))
+		binary.BigEndian.PutUint16(head[42:], uint16(int16(yMax)))
+	}
+	binary.BigEndian.PutUint16(head[50:], 1) // indexToLocFormat: long
+	return g.Bytes(), l.Bytes()
 }
 
 func checksum(b []byte) uint32 {

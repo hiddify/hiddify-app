@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 class AppTheme {
   AppTheme(this.mode, this.fontFamily);
   final AppThemeMode mode;
-  final String fontFamily;
+  final String? fontFamily;
 
   /// Fonts tried, before the system's, for what [fontFamily] has no glyph for: the app's flag font, so
   /// a flag emoji (in a proxy's or a profile's name, or a country picker) is the same on every

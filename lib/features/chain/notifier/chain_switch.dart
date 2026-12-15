@@ -11,7 +11,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 /// on a decline the chain stays as it was and a toast says the hop needs them. False then.
 Future<bool> turnOnChain(WidgetRef ref, ChainType type, [ChainMode? mode]) async {
   final modePreference = type.isUnblocker() ? ConfigOptions.unblockerMode : ConfigOptions.extraSecurityMode;
-  final chosen = mode ?? ref.read(modePreference);
+  final ChainMode chosen = mode ?? ref.read(modePreference);
   if (!await ref.read(dialogNotifierProvider.notifier).askChainConsent(chosen)) {
     final TranslationsEn t = ref.read(translationsProvider).requireValue;
     final String needed;

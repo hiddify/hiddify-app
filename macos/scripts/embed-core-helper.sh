@@ -38,7 +38,7 @@ for task_arch in ${ARCHS:-$(uname -m)}; do
   task_arch_flags+=(-arch "$task_arch")
 done
 xcrun clang -O2 -Wall "${task_arch_flags[@]}" \
-  -mmacosx-version-min="${MACOSX_DEPLOYMENT_TARGET:-12.0}" \
+  -mmacosx-version-min="${MACOSX_DEPLOYMENT_TARGET:-13.0}" \
   -DHIDDIFY_LAUNCHER_LIBRARY='"../../../../Frameworks/hiddify-core.dylib"' -DHIDDIFY_LAUNCHER_MACOS_APP \
   -framework AppKit -framework Foundation \
   -o "$task_helper/Contents/MacOS/Hiddify" "$task_root/hiddify-core/cmd/launcher/main.c"
@@ -46,7 +46,7 @@ xcrun clang -O2 -Wall "${task_arch_flags[@]}" \
 # The core icon: the app's icon with its colors swapped (macos/CoreHelper/CoreIcon.icon).
 mkdir -p "$DERIVED_FILE_DIR"
 xcrun actool "$task_root/macos/CoreHelper/CoreIcon.icon" --compile "$task_helper/Contents/Resources" \
-  --app-icon CoreIcon --platform macosx --minimum-deployment-target "${MACOSX_DEPLOYMENT_TARGET:-12.0}" \
+  --app-icon CoreIcon --platform macosx --minimum-deployment-target "${MACOSX_DEPLOYMENT_TARGET:-13.0}" \
   --output-partial-info-plist "$DERIVED_FILE_DIR/HiddifyCoreIcon.plist" > /dev/null
 cat > "$task_helper/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -62,7 +62,7 @@ cat > "$task_helper/Contents/Info.plist" <<EOF
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${MARKETING_VERSION:-1.0}</string>
   <key>CFBundleVersion</key><string>${CURRENT_PROJECT_VERSION:-1}</string>
-  <key>LSMinimumSystemVersion</key><string>${MACOSX_DEPLOYMENT_TARGET:-12.0}</string>
+  <key>LSMinimumSystemVersion</key><string>${MACOSX_DEPLOYMENT_TARGET:-13.0}</string>
   <key>LSBackgroundOnly</key><true/>
   <key>LSUIElement</key><true/>
 </dict>
