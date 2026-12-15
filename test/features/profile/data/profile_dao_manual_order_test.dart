@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/db/db.dart';
 import 'package:hiddify/features/profile/data/profile_data_source.dart';
+import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
 
 void main() {
@@ -17,7 +18,7 @@ void main() {
   Future<void> add(String id, {required DateTime updated, bool active = false}) => db
       .into(db.profileEntries)
       .insert(
-        ProfileEntriesCompanion.insert(id: id, type: 'remote', active: active, name: id, lastUpdate: updated),
+        ProfileEntriesCompanion.insert(id: id, type: ProfileType.remote, active: active, name: id, lastUpdate: updated),
       );
 
   Future<List<String>> manualOrder() async =>

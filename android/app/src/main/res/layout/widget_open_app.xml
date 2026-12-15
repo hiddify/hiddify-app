@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The last button of the widget's row: opens the app. Alone in the row it takes the row's
+     width with its name; after other buttons it is a small square with the icon alone
+     (HomeWidget.openAppView). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_open_app"
+    android:layout_width="wrap_content"
+    android:layout_height="match_parent"
+    android:layout_margin="2dp"
+    android:background="@drawable/widget_action_open"
+    android:foreground="@drawable/widget_card_ripple_16"
+    android:gravity="center"
+    android:minWidth="40dp"
+    android:orientation="horizontal"
+    android:paddingStart="10dp"
+    android:paddingEnd="10dp">
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/widget_act_open" />
+
+    <TextView
+        android:id="@+id/widget_open_app_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:fontFamily="sans-serif-medium"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:textColor="@color/widget_primary"
+        android:textSize="12sp"
+        android:visibility="gone" />
+</LinearLayout>

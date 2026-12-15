@@ -93,15 +93,17 @@ class HomePage extends HookConsumerWidget {
                         ],
                         stops: const [0, .45, 1],
                       )
+                    // one smooth fall from the centre: the dark band that followed the light one drew a
+                    // visible ring round the button, sharpest where the renderer does not dither
                     : RadialGradient(
                         center: const Alignment(0, -.15),
                         radius: 1.1,
                         colors: [
-                          Colors.white.withValues(alpha: .55),
+                          Colors.white.withValues(alpha: .4),
+                          Colors.white.withValues(alpha: .12),
                           Colors.white.withValues(alpha: 0),
-                          Colors.black.withValues(alpha: .045),
                         ],
-                        stops: const [0, .5, 1],
+                        stops: const [0, .45, 1],
                       ),
                 image: DecorationImage(
                   image: const AssetImage('assets/images/world_map.png'), // Replace with your image path

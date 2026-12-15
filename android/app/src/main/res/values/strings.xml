@@ -24,7 +24,9 @@
     <string name="widget_connect">Connect</string>
     <string name="widget_disconnect">Disconnect</string>
     <string name="widget_timeout">Timeout</string>
-    <string name="widget_insecure">Not secure</string>
+    <string name="widget_insecure">Insecure</string>
+    <string name="widget_open_app">Open Hiddify</string>
+    <string name="widget_tap_again">Tap again to stop</string>
     <string name="widget_add_profile">Add profile</string>
     <string name="widget_ping">Ping</string>
     <!-- the widget's buttons and its settings screen (WidgetConfigActivity); the app sends these

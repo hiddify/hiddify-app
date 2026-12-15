@@ -48,6 +48,14 @@ class HiddifyWidgetProvider : AppWidgetProvider() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) HomeWidget.update(context, manager, intArrayOf(id))
     }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == HomeWidget.ACTION_ARM_STOP) {
+            HomeWidget.armStop(context, goAsync())
+            return
+        }
+        super.onReceive(context, intent)
+    }
+
     override fun onDeleted(context: Context, ids: IntArray) {
         WidgetConfig.delete(context, ids)
     }
@@ -150,6 +158,13 @@ object HomeWidget {
     private const val KEY_SERVICE = "service"
     private const val KEY_SERVICE_AT = "service_at"
     private const val KEY_LINK_TOKEN = "link_token"
+    private const val KEY_STOP_ARMED_AT = "stop_armed_at"
+
+    /** How long a first tap keeps the stop armed ([armStop]). */
+    private const val STOP_WINDOW_MS = 5000L
+
+    /** The widget's own broadcast: the first of the two taps that stop under hold-to-stop. */
+    internal const val ACTION_ARM_STOP = "com.hiddify.app.widget.ARM_STOP"
 
     /** The height of the row of buttons, with its gap (widget_dimens.xml widget_actions_*). */
     private const val ACTIONS_DP = 48f
@@ -220,6 +235,25 @@ object HomeWidget {
         refresh(context)
     }
 
+    /**
+     * With the kill switch's hold-to-stop, the first tap on a running widget's Hi button arms the
+     * stop: a widget has no long press, so a second tap within [STOP_WINDOW_MS] is its hold. The
+     * widget says "Tap again to stop" until the window ends, then goes back by itself.
+     */
+    internal fun armStop(context: Context, pending: android.content.BroadcastReceiver.PendingResult) {
+        prefs(context).edit().putLong(KEY_STOP_ARMED_AT, SystemClock.elapsedRealtime()).commit()
+        refresh(context)
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            refresh(context)
+            pending.finish()
+        }, STOP_WINDOW_MS + 200)
+    }
+
+    private fun stopArmed(context: Context): Boolean {
+        val since = SystemClock.elapsedRealtime() - prefs(context).getLong(KEY_STOP_ARMED_AT, Long.MIN_VALUE / 2)
+        return since in 0..STOP_WINDOW_MS
+    }
+
     /** Redraws the widgets on the home screen; nothing when there are none. */
     fun refresh(context: Context) {
         val manager = AppWidgetManager.getInstance(context) ?: return
@@ -242,11 +276,12 @@ object HomeWidget {
      */
     private fun viewsFor(context: Context, manager: AppWidgetManager, id: Int, state: WidgetState): RemoteViews {
         val config = WidgetConfig.load(context, id)
-        val actions = config.actions.filter(state::offers)
+        // the Hi button connects and disconnects in every size: a Connect button in the row only
+        // said it twice, so one saved by an older version is left out
+        val actions = config.actions.filter { it != WidgetAction.Connect && state.offers(it) }
         val fixed = config.size
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (fixed != null) {
-                if (actions.isEmpty()) return build(context, state, fixed)
                 // the picked size at every size; the row joins it once the widget is taller than the bar
                 return RemoteViews(
                     mapOf(
@@ -256,31 +291,22 @@ object HomeWidget {
                 )
             }
             // the launcher shows the largest of these that fits, and switches on resize by itself
-            val sizes = if (actions.isEmpty()) {
-                mapOf(
-                    SizeF(110f, 40f) to build(context, state, WidgetSize.Tiny),
-                    SizeF(110f, 110f) to build(context, state, WidgetSize.Small),
-                    SizeF(250f, 110f) to build(context, state, WidgetSize.Medium),
-                    SizeF(250f, 250f) to build(context, state, WidgetSize.Large),
-                    SizeF(250f, 330f) to build(context, state, WidgetSize.LargeTall),
-                )
-            } else {
-                // each size with the row of buttons under it; the 2x1 bar alone has no room for it
-                mapOf(
-                    SizeF(110f, 40f) to build(context, state, WidgetSize.Tiny),
-                    SizeF(110f, 40f + ACTIONS_DP) to compose(context, state, WidgetSize.Tiny, actions),
-                    SizeF(110f, 110f + ACTIONS_DP) to compose(context, state, WidgetSize.Small, actions),
-                    SizeF(250f, 110f + ACTIONS_DP) to compose(context, state, WidgetSize.Medium, actions),
-                    SizeF(250f, 250f + ACTIONS_DP) to compose(context, state, WidgetSize.Large, actions),
-                    SizeF(250f, 330f + ACTIONS_DP) to compose(context, state, WidgetSize.LargeTall, actions),
-                )
-            }
+            // each size with the row under it (the user's buttons and the one that opens the app);
+            // the 2x1 bar alone has no room for it, and a tap on it opens the app
+            val sizes = mapOf(
+                SizeF(110f, 40f) to build(context, state, WidgetSize.Tiny),
+                SizeF(110f, 40f + ACTIONS_DP) to compose(context, state, WidgetSize.Tiny, actions),
+                SizeF(110f, 110f + ACTIONS_DP) to compose(context, state, WidgetSize.Small, actions),
+                SizeF(250f, 110f + ACTIONS_DP) to compose(context, state, WidgetSize.Medium, actions),
+                SizeF(250f, 250f + ACTIONS_DP) to compose(context, state, WidgetSize.Large, actions),
+                SizeF(250f, 330f + ACTIONS_DP) to compose(context, state, WidgetSize.LargeTall, actions),
+            )
             return RemoteViews(sizes)
         }
         val options = manager.getAppWidgetOptions(id)
         val width = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
         val height = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
-        val room = actions.isNotEmpty() && (height == 0 || height - ACTIONS_DP >= 40)
+        val room = height == 0 || height - ACTIONS_DP >= 40
         if (fixed != null) return if (room) compose(context, state, fixed, actions) else build(context, state, fixed)
         if (room) {
             val rest = if (height == 0) 0 else height - ACTIONS_DP.toInt()
@@ -298,10 +324,17 @@ object HomeWidget {
         else -> WidgetSize.LargeTall
     }
 
-    /** The layout of [size], with the row of [actions] under it when there are any (widget_frame.xml). */
+    /**
+     * The layout of [size] with the row under it on one glass card (widget_frame.xml): the user's
+     * [actions], then the button that opens the app.
+     */
     private fun compose(context: Context, s: WidgetState, size: WidgetSize, actions: List<WidgetAction>): RemoteViews {
         val body = build(context, s, size)
-        if (actions.isEmpty()) return body
+        // the frame draws the glass for both: the body's own would be a second card in the first
+        body.setInt(android.R.id.background, "setBackgroundResource", 0)
+        // the row takes its height from the body: the 4x2's profile card, half of what is left, has
+        // room for the name alone, and its use line was cut through the middle
+        if (size == WidgetSize.Medium) body.setViewVisibility(R.id.widget_sub, View.GONE)
         val frame = RemoteViews(context.packageName, R.layout.widget_frame)
         // the frame's root (widget_frame.xml): the first view with this id, before the body's own
         if (s.rtl) frame.setInt(android.R.id.background, "setLayoutDirection", View.LAYOUT_DIRECTION_RTL)
@@ -309,7 +342,21 @@ object HomeWidget {
         frame.addView(R.id.widget_body, body)
         frame.removeAllViews(R.id.widget_actions)
         for (action in actions) frame.addView(R.id.widget_actions, actionView(context, s, action))
+        frame.addView(R.id.widget_actions, openAppView(context, s, alone = actions.isEmpty()))
         return frame
+    }
+
+    /** The row's last button: opens the app. Alone it fills the row with its name, else an icon. */
+    private fun openAppView(context: Context, s: WidgetState, alone: Boolean): RemoteViews {
+        val v = RemoteViews(context.packageName, R.layout.widget_open_app)
+        val label = s.label(context, "openApp", R.string.widget_open_app)
+        if (alone) {
+            v.setViewVisibility(R.id.widget_open_app_text, View.VISIBLE)
+            v.setTextViewText(R.id.widget_open_app_text, label)
+        }
+        v.setContentDescription(R.id.widget_open_app, label)
+        v.setOnClickPendingIntent(R.id.widget_open_app, link(context, "home", 5))
+        return v
     }
 
     /**
@@ -414,11 +461,15 @@ object HomeWidget {
         )
         // a ring turns round the button until the service is up or down: the tap was taken
         v.setViewVisibility(R.id.widget_hi_busy, if (s.busy) View.VISIBLE else View.GONE)
-        v.setTextViewText(R.id.widget_status, s.statusText)
+        // hold-to-stop armed by a first tap: the state says what the second does, the mark turns red
+        val armed = s.running && KillSwitch.holdToStop && stopArmed(context)
+        val statusText = if (armed) s.label(context, "tapAgain", R.string.widget_tap_again) else s.statusText
+        if (armed) v.setInt(R.id.widget_hi, "setColorFilter", COLOR_HI_ERROR)
+        v.setTextViewText(R.id.widget_status, statusText)
         // the host may reapply onto the views of the last update: undo a hide the ping made then
         v.setViewVisibility(R.id.widget_status, View.VISIBLE)
         val actionText = s.label(context, if (s.running || s.busy) "disconnect" else "connect")
-        v.setContentDescription(R.id.widget_hi_tap, "$actionText · ${s.statusText}")
+        v.setContentDescription(R.id.widget_hi_tap, "$actionText · $statusText")
 
         // the chain hop, as the badge on the app's button: extra security a shield in green, the
         // unblocker a door in orange; red when it failed, grey while it waits
@@ -549,8 +600,17 @@ object HomeWidget {
                 )
             }
         }
-        // the last connection's proxy, faded while the core does not run
-        v.setFloat(R.id.widget_proxy_name, "setAlpha", if (s.proxyStale || s.proxy == null) 0.55f else 1f)
+        // the last connection's proxy, faded while the core does not run: by the text's color, because
+        // View.setAlpha can be called through RemoteViews only from Android 12 (before, the whole widget
+        // showed "Problem loading widget"); the layout's own color: the bar and the 2x2 show the proxy as
+        // secondary text
+        val proxyColor = context.getColor(
+            if (size == WidgetSize.Tiny || size == WidgetSize.Small) R.color.widget_text_secondary else R.color.widget_text
+        )
+        v.setTextColor(
+            R.id.widget_proxy_name,
+            if (s.proxyStale || s.proxy == null) (proxyColor and 0x00FFFFFF) or (0x8C shl 24) else proxyColor,
+        )
         v.setViewVisibility(R.id.widget_proxy_flag, if (s.flag != null) View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.widget_proxy_globe, if (s.flag != null) View.GONE else View.VISIBLE)
         v.setTextViewText(R.id.widget_proxy_flag, s.flag ?: "")
@@ -642,9 +702,11 @@ object HomeWidget {
      */
     private fun toggleIntent(context: Context, s: WidgetState): PendingIntent {
         if (s.running || s.busy) {
-            if (KillSwitch.holdToStop) {
-                return PendingIntent.getActivity(
-                    context, 11, KillSwitch.openAppIntent(context),
+            // hold-to-stop: the first tap arms, a second one within the window stops ([armStop])
+            if (KillSwitch.holdToStop && !stopArmed(context)) {
+                return PendingIntent.getBroadcast(
+                    context, 11,
+                    Intent(context, HiddifyWidgetProvider::class.java).setAction(ACTION_ARM_STOP),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
             }

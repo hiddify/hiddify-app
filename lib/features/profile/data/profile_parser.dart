@@ -642,11 +642,12 @@ class ProfileParser with InfraLogger {
     return keepTop;
   }
 
-  /// A `block-quic` header: only `true` or `1` turns it on. Anything else is no header at all, as
-  /// a subscription may only ask for it; whether it is off is the user's choice.
+  /// A `block-quic` header: `false`, `0` or `off` turns blocking off for the subscription's servers
+  /// (some need QUIC through the proxy). Anything else is no header at all: whether it is on is the
+  /// user's choice.
   @visibleForTesting
-  static bool blockQuicHeader(String? value) => switch (value?.trim().toLowerCase()) {
-    'true' || '1' => true,
+  static bool blockQuicOffHeader(String? value) => switch (value?.trim().toLowerCase()) {
+    'false' || '0' || 'off' => true,
     _ => false,
   };
 
@@ -765,10 +766,9 @@ class ProfileParser with InfraLogger {
       headers['tls-tricks'] = tricks;
     }
 
-    // block-quic: the subscription can turn it on; the user's own choice in the routing settings
-    // wins over it (ConfigOptionRepository.keepOwnBlockQuic)
-    if (blockQuicHeader(blockQuicInput)) {
-      headers['block-quic'] = true;
+    // block-quic: the subscription can only turn it off (ConfigOptionRepository.keepOwnBlockQuic)
+    if (blockQuicOffHeader(blockQuicInput)) {
+      headers['block-quic'] = false;
     }
 
     // connection-test-url: the subscription can name the URL its proxies are tested with, e.g. a

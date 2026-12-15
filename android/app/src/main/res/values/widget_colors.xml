@@ -4,6 +4,12 @@
      ping's colors are set from code and read well on both. -->
 <resources>
     <color name="widget_surface">#FBF8FF</color>
+    <!-- the glass (widget_bg): the surface, see-through, lighter at the top, a bright edge -->
+    <color name="widget_glass_top">#E6FFFFFF</color>
+    <color name="widget_glass_bottom">#C7F2F0F8</color>
+    <color name="widget_glass_stroke">#99FFFFFF</color>
+    <!-- a button in the row that is on: solid, the track color without its see-through -->
+    <color name="widget_action_on">#DDE1FF</color>
     <color name="widget_card">#FFFFFF</color>
     <color name="widget_card_stroke">#E3E1EC</color>
     <color name="widget_outline">#767680</color>

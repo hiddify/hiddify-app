@@ -38,9 +38,10 @@ startup_notify: true
 #   entry has no StartupWMClass. The window's app id is app.hiddify.com (linux/CMakeLists.txt),
 #   which does not match hiddify.desktop, so GNOME showed the generic icon for the window and in
 #   the dock. The line is added unless the entry has one.
-# - As in the .deb: the per-user launchers the AppImage wrote (marked X-AppImage-Name) have the
-#   same desktop id and would hide this one, and start the AppImage instead. They are dropped;
-#   every other user file is left alone.
+# - As in the .deb: the per-user launchers an AppImage wrote (marked X-AppImage-Name, or, from
+#   older ones, with no mark but an Exec that runs an .AppImage) have the same desktop id and
+#   hide this one: GNOME then matched the window to none and showed a generic icon in the dock.
+#   They are dropped; every other user file is left alone.
 postinstall_scripts:
   - |
     desktop=/usr/share/applications/hiddify.desktop
@@ -48,7 +49,7 @@ postinstall_scripts:
       sed -i '/^StartupNotify=/a StartupWMClass=app.hiddify.com' "$desktop"
     fi
     for user_desktop in /home/*/.local/share/applications/hiddify.desktop /root/.local/share/applications/hiddify.desktop; do
-      if [ -f "$user_desktop" ] && grep -q '^X-AppImage-Name=' "$user_desktop"; then
+      if [ -f "$user_desktop" ] && grep -qE '^X-AppImage-Name=|^Exec=.*\.AppImage' "$user_desktop"; then
         rm -f "$user_desktop"
       fi
     done

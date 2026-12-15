@@ -42,6 +42,13 @@ class SettingInputDialog<T> extends HookConsumerWidget with PresLogger {
     final textController = useTextEditingController(
       text: valueFormatter?.call(initialValue) ?? initialValue.toString(),
     );
+    // a refused value keeps the dialog open and says so, until the text changes
+    final invalid = useState(false);
+    useEffect(() {
+      void clear() => invalid.value = false;
+      textController.addListener(clear);
+      return () => textController.removeListener(clear);
+    }, [textController]);
     // focus management
     final okBtnFocusNode = useFocusNode();
     KeyEventResult handleKeyEvent(FocusNode node, KeyEvent event) {
@@ -117,6 +124,14 @@ class SettingInputDialog<T> extends HookConsumerWidget with PresLogger {
               autoCorrect: true,
               hint: title,
             ),
+          if (invalid.value)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                t.common.invalidValue,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
         ],
       ),
       actions: [
@@ -146,7 +161,7 @@ class SettingInputDialog<T> extends HookConsumerWidget with PresLogger {
           focusNode: okBtnFocusNode,
           onPressed: () {
             if (validator?.call(textController.value.text) == false) {
-              context.pop();
+              invalid.value = true;
             } else if (mapTo != null) {
               context.pop(mapTo!.call(textController.value.text));
             } else {

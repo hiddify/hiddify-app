@@ -98,7 +98,7 @@ class WidgetConfigActivity : Activity() {
         // the buttons, in the order the row shows them
         heading(state.label(this, "c_buttons", R.string.widget_c_buttons), 20)
         hint(state.label(this, "c_buttonsHint", R.string.widget_c_buttons_hint))
-        val boxes = WidgetAction.values().filter(state::offers).map { action ->
+        val boxes = WidgetAction.values().filter { it != WidgetAction.Connect && state.offers(it) }.map { action ->
             action to CheckBox(this).apply {
                 text = state.label(this@WidgetConfigActivity, "a_${action.key}", action.label)
                 isChecked = action in config.actions

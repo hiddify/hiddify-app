@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A widget with buttons (WidgetConfigActivity): the size's own layout on top, added from code
-     into widget_body, and the row of buttons under it, each a widget_action.
+<!-- A widget with its row of buttons (HomeWidget.compose): the size's own layout on top, added
+     from code into widget_body without its own background, and the row under it, on one glass
+     card, so the buttons are a part of the widget, not a second one under it. The row ends with
+     the button that opens the app.
      The root is the widget's background for the launcher: from Android 12 it clips the widget to
-     the view with this id, and the body's alone would cut the row of buttons off. -->
+     the view with this id. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
     android:orientation="vertical">
 
     <FrameLayout
@@ -20,8 +23,9 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/widget_actions_height"
         android:layout_marginTop="@dimen/widget_actions_gap"
-        android:background="@drawable/widget_bg"
-        android:gravity="center"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="4dp" />
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="8dp" />
 </LinearLayout>

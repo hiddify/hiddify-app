@@ -8,7 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Result of the VPN (Mode B) admin_bgservice consent dialog.
-enum VpnAdminBgDialogResult { connectWithAdmin, switchToSystemProxy, cancel }
+enum VpnAdminBgDialogResult { connectWithAdmin, switchToSystemProxy, switchToRouter, cancel }
 
 /// Result of the proxy (Mode C) optional-admin dialog.
 enum ProxyAdminBgDialogResult { runAsAdmin, continueWithout, cancel }
@@ -21,10 +21,16 @@ bool get _isAppImage => Platform.isLinux && (Platform.environment['APPIMAGE'] ??
 /// permission prompt is up, with the step to take there: Back, or refusing that prompt, comes back
 /// to this choice.
 class VpnAdminBgServiceDialog extends ConsumerWidget {
-  const VpnAdminBgServiceDialog({super.key, this.waiting = false});
+  const VpnAdminBgServiceDialog({super.key, this.waiting = false, this.systemProxy = true, this.router = false});
 
   /// When true, show a waiting state (elevation / service starting) with Stop.
   final bool waiting;
+
+  /// Whether the system proxy and router mode are offered next to VPN mode: the system proxy
+  /// where the desktop can set it, router mode on Linux where the kernel has nftables
+  /// (ServiceMode.choices).
+  final bool systemProxy;
+  final bool router;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,14 +77,19 @@ class VpnAdminBgServiceDialog extends ConsumerWidget {
       );
     }
 
+    // three modes side by side need more room than a dialog's usual width
+    final wide = router && systemProxy;
     return AlertDialog(
+      constraints: wide ? const BoxConstraints(minWidth: AlertDialogConst.minWidth, maxWidth: 860) : null,
       icon: const Icon(Icons.shield_outlined),
       title: Text(d.title),
       content: ConstrainedBox(
-        constraints: AlertDialogConst.boxConstraints,
+        constraints: wide
+            ? const BoxConstraints(minWidth: AlertDialogConst.minWidth, maxWidth: 812)
+            : AlertDialogConst.boxConstraints,
         child: SingleChildScrollView(
-          child: _ModeChoices(
-            vpn: _ModeCard(
+          child: _ModeChoices([
+            _ModeCard(
               icon: Icons.apps_rounded,
               title: d.vpnMode,
               covers: d.allApps,
@@ -97,26 +108,46 @@ class VpnAdminBgServiceDialog extends ConsumerWidget {
               ),
               onTap: () => close(VpnAdminBgDialogResult.connectWithAdmin),
             ),
-            systemProxy: _ModeCard(
-              icon: Icons.web_rounded,
-              title: d.systemProxyMode,
-              covers: d.someApps,
-              footnote: d.someAppsExcept,
-              requirement: d.noAdmin,
-              requirementIcon: Icons.check_circle_outline,
-              action: d.useSystemProxy,
-              help: _ModeHelp(
-                what: d.helpSystemProxy.what,
-                pros: d.helpSystemProxy.pros,
-                cons: d.helpSystemProxy.cons,
-                prosTitle: d.helpProsTitle,
-                consTitle: d.helpConsTitle,
-                whatTitle: d.helpWhatTitle,
-                tooltip: d.helpTooltip,
+            if (router)
+              _ModeCard(
+                icon: Icons.router_rounded,
+                title: d.routerMode,
+                covers: d.routerCovers,
+                requirement: _isAppImage ? d.needsAdminAppImage : d.needsAdmin,
+                requirementIcon: Icons.admin_panel_settings_outlined,
+                action: d.useRouter,
+                help: _ModeHelp(
+                  what: d.helpRouter.what,
+                  pros: d.helpRouter.pros,
+                  cons: d.helpRouter.cons,
+                  prosTitle: d.helpProsTitle,
+                  consTitle: d.helpConsTitle,
+                  whatTitle: d.helpWhatTitle,
+                  tooltip: d.helpTooltip,
+                ),
+                onTap: () => close(VpnAdminBgDialogResult.switchToRouter),
               ),
-              onTap: () => close(VpnAdminBgDialogResult.switchToSystemProxy),
-            ),
-          ),
+            if (systemProxy)
+              _ModeCard(
+                icon: Icons.web_rounded,
+                title: d.systemProxyMode,
+                covers: d.someApps,
+                footnote: d.someAppsExcept,
+                requirement: d.noAdmin,
+                requirementIcon: Icons.check_circle_outline,
+                action: d.useSystemProxy,
+                help: _ModeHelp(
+                  what: d.helpSystemProxy.what,
+                  pros: d.helpSystemProxy.pros,
+                  cons: d.helpSystemProxy.cons,
+                  prosTitle: d.helpProsTitle,
+                  consTitle: d.helpConsTitle,
+                  whatTitle: d.helpWhatTitle,
+                  tooltip: d.helpTooltip,
+                ),
+                onTap: () => close(VpnAdminBgDialogResult.switchToSystemProxy),
+              ),
+          ]),
         ),
       ),
       actions: [
@@ -129,31 +160,30 @@ class VpnAdminBgServiceDialog extends ConsumerWidget {
   }
 }
 
-/// The two modes side by side, of equal height, with their requirements lined up at the bottom;
-/// one above the other in a narrow window. Decided by the window, as an alert dialog measures its
-/// content first, which a LayoutBuilder can not take part in.
+/// The modes side by side, of equal height, with their requirements lined up at the bottom; one
+/// above the other in a narrow window (two need 600 logical pixels, three 860). Decided by the
+/// window, as an alert dialog measures its content first, which a LayoutBuilder can not take part in.
 class _ModeChoices extends StatelessWidget {
-  const _ModeChoices({required this.vpn, required this.systemProxy});
+  const _ModeChoices(this.cards);
 
-  final _ModeCard vpn;
-  final _ModeCard systemProxy;
+  final List<_ModeCard> cards;
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.sizeOf(context).width < 600) {
+    if (MediaQuery.sizeOf(context).width < (cards.length > 2 ? 860 : 600)) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [vpn, const Gap(12), systemProxy],
+        children: [
+          for (final (i, card) in cards.indexed) ...[if (i > 0) const Gap(12), card],
+        ],
       );
     }
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(child: vpn.sideBySide()),
-          const Gap(12),
-          Expanded(child: systemProxy.sideBySide()),
+          for (final (i, card) in cards.indexed) ...[if (i > 0) const Gap(12), Expanded(child: card.sideBySide())],
         ],
       ),
     );

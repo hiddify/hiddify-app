@@ -773,14 +773,14 @@ void main() {
   });
 
   group("profileOverride - block-quic header (#2735)", () {
-    test("true or 1 turns it on, as a bool", () {
-      expect(decodeOverride(headers: {"block-quic": "true"})["block-quic"], isTrue);
-      expect(decodeOverride(headers: {"block-quic": " 1 "})["block-quic"], isTrue);
-      expect(decodeOverride(headers: {"block-quic": "TRUE"})["block-quic"], isTrue);
+    test("false, 0 or off turns it off, as a bool", () {
+      expect(decodeOverride(headers: {"block-quic": "false"})["block-quic"], isFalse);
+      expect(decodeOverride(headers: {"block-quic": " 0 "})["block-quic"], isFalse);
+      expect(decodeOverride(headers: {"block-quic": "OFF"})["block-quic"], isFalse);
     });
 
-    test("anything else is no header: a subscription cannot turn it off", () {
-      for (final value in ["false", "0", "yes", "", "quic"]) {
+    test("anything else is no header: a subscription cannot turn it on against the user", () {
+      for (final value in ["true", "1", "yes", "", "quic"]) {
         expect(decodeOverride(headers: {"block-quic": value}).containsKey("block-quic"), isFalse, reason: value);
       }
     });

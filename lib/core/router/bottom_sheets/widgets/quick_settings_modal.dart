@@ -66,12 +66,18 @@ class QuickSettingsModal extends HookConsumerWidget {
       child: SingleChildScrollView(
         child: Column(
           children: [
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: IconButton(
-                tooltip: t.pages.home.quickSettingsEdit,
-                icon: const Icon(Icons.tune_rounded),
-                onPressed: () => showDialog<void>(context: context, builder: (_) => const _QuickSettingsEditor()),
+            // the sheet's title, and the way to choose its rows at the title's end
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 8, 8),
+              child: Row(
+                children: [
+                  Expanded(child: Text(t.pages.home.quickSettings, style: Theme.of(context).textTheme.titleMedium)),
+                  TextButton.icon(
+                    icon: const Icon(Icons.edit_rounded, size: 18),
+                    label: Text(t.pages.home.quickSettingsCustomize),
+                    onPressed: () => showDialog<void>(context: context, builder: (_) => const _QuickSettingsEditor()),
+                  ),
+                ],
               ),
             ),
             // the rows the user keeps here (the editor above), one divider between each
@@ -152,6 +158,17 @@ String _label(Translations t, String key) {
   };
 }
 
+IconData _icon(String key) => switch (key) {
+  'mode' => Icons.alt_route_rounded,
+  'lan' => Icons.share_rounded,
+  'extra' => Icons.security_rounded,
+  'unblocker' => Icons.vpn_lock_rounded,
+  'ipv6' => Icons.language_rounded,
+  'apps' => Icons.apps_rounded,
+  'killswitch' => Icons.gpp_good_rounded,
+  _ => Icons.tune_rounded,
+};
+
 /// Picks the rows the quick settings show.
 class _QuickSettingsEditor extends ConsumerWidget {
   const _QuickSettingsEditor();
@@ -180,25 +197,40 @@ class _QuickSettingsEditor extends ConsumerWidget {
       await ref.read(Preferences.quickSettingsItems.notifier).update(_rowKeys.where(next.contains).toList());
     }
 
+    final theme = Theme.of(context);
     return AlertDialog(
-      title: Text(t.pages.home.quickSettingsEdit),
-      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+      icon: const Icon(Icons.dashboard_customize_rounded),
+      title: Text(t.pages.home.quickSettings),
+      contentPadding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                t.pages.home.quickSettingsEdit,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ),
             for (final key in _rowKeys)
               if (key != 'apps' || QuickToggle.bypassApps.available)
-                CheckboxListTile(
+                SwitchListTile.adaptive(
+                  contentPadding: const EdgeInsetsDirectional.only(start: 24, end: 16),
+                  secondary: Icon(_icon(key), color: shown(key) ? theme.colorScheme.primary : null),
                   value: shown(key),
                   title: Text(_label(t, key)),
-                  onChanged: (value) => set(key, value ?? false),
+                  onChanged: (value) => set(key, value),
                 ),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t.pages.home.quickSettingsEditDone)),
+        FilledButton.tonal(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(t.pages.home.quickSettingsEditDone),
+        ),
       ],
     );
   }

@@ -33,14 +33,15 @@ startup_wm_class: app.hiddify.com
 
 # fastforge puts its own /usr/bin/hiddify symlink lines before these, outside any case.
 # dpkg runs postinst on every configure (install, upgrade, dpkg-reconfigure), so this only does
-# what is safe to repeat: it drops the per-user launchers the AppImage wrote (marked
-# X-AppImage-Name), which would hide the system one, and leaves every other user file alone.
+# what is safe to repeat: it drops the per-user launchers an AppImage wrote (marked
+# X-AppImage-Name, or an older one's unmarked launcher whose Exec runs an .AppImage), which would
+# hide the system one, and leaves every other user file alone.
 postinstall_scripts:
   - |
     case "$1" in
       configure)
         for desktop in /home/*/.local/share/applications/hiddify.desktop /root/.local/share/applications/hiddify.desktop; do
-          if [ -f "$desktop" ] && grep -q '^X-AppImage-Name=' "$desktop"; then
+          if [ -f "$desktop" ] && grep -qE '^X-AppImage-Name=|^Exec=.*\.AppImage' "$desktop"; then
             rm -f "$desktop"
           fi
         done

@@ -559,15 +559,17 @@ class _PinnedOptions extends ConsumerWidget {
           },
         ),
         divider,
-        _MenuOption(
-          title: routing.blockQuic,
-          helpTitle: routing.blockQuic,
-          help: routing.blockQuicHelp,
-          selected: ref.watch(ConfigOptions.blockQuic),
-          choices: BlockQuicMode.values,
-          present: (value) => value.present(t),
-          onSelected: ref.read(ConfigOptions.blockQuic.notifier).update,
-          describe: (value) => value.describe(t),
+        SwitchListTile.adaptive(
+          title: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(routing.blockQuic)),
+              _HelpButton(title: routing.blockQuic, help: routing.blockQuicHelp),
+            ],
+          ),
+          subtitle: Text(routing.blockQuicHint),
+          value: ref.watch(ConfigOptions.blockQuic),
+          onChanged: ref.read(ConfigOptions.blockQuic.notifier).update,
         ),
         const Divider(height: 3, thickness: 3),
       ],
@@ -685,6 +687,38 @@ class _MenuOption<T> extends HookWidget {
               Icon(Icons.arrow_drop_down_rounded, color: color),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small info button next to a title, with the longer story in a dialog.
+class _HelpButton extends StatelessWidget {
+  const _HelpButton({required this.title, required this.help});
+
+  final String title;
+  final String help;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: Icon(Icons.info_outline_rounded, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
+      visualDensity: VisualDensity.compact,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      tooltip: title,
+      onPressed: () => showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(title),
+          content: SingleChildScrollView(child: Text(help)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(MaterialLocalizations.of(context).okButtonLabel),
+            ),
+          ],
         ),
       ),
     );

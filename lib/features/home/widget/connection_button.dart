@@ -291,6 +291,10 @@ class _ConnectionButton extends HookWidget {
 
   static const _size = 148.0;
 
+  /// The button is drawn a little smaller than its full design, so it leads the page without
+  /// filling it.
+  static const _compact = .85;
+
   /// Room round the button for its light.
   static const _glow = 110.0;
 
@@ -326,7 +330,7 @@ class _ConnectionButton extends HookWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final reduced = MediaQuery.disableAnimationsOf(context);
-    final scale = _scaleFor(MediaQuery.sizeOf(context).height);
+    final scale = _compact * _scaleFor(MediaQuery.sizeOf(context).height);
     final clock = useMemoized(() => Stopwatch()..start());
     double now() => clock.elapsedMicroseconds / 1e6;
     // keyboard / TV remote focus: a ring round the button, so the face and its logo stay visible

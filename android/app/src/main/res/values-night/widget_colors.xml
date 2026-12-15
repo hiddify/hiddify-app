@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="widget_surface">#121318</color>
+    <color name="widget_glass_top">#D92A2B33</color>
+    <color name="widget_glass_bottom">#C7121318</color>
+    <color name="widget_glass_stroke">#33FFFFFF</color>
+    <color name="widget_action_on">#343F86</color>
     <color name="widget_card">#1F1F25</color>
     <color name="widget_card_stroke">#2A2A31</color>
     <color name="widget_outline">#90909A</color>
