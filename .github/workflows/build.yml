@@ -40,8 +40,9 @@ on:
         default: dev
       platforms:
         description: >-
-          all, ipa-apk to build only the iOS IPA and the Android APKs, apk for the APKs alone or
-          aab for the Google Play bundle alone (to fix those quickly). These publish nothing: no release, draft, store upload or cache pruning.
+          all, ipa-apk to build only the iOS IPA and the Android APKs, apk for the APKs alone,
+          aab for the Google Play bundle alone, or windows for the Windows build alone (to fix those
+          quickly). These publish nothing: no release, draft, store upload or cache pruning.
         type: string
         default: all
 
@@ -116,6 +117,7 @@ jobs:
   # ---- Builds ----
 
   android:
+    if: inputs.platforms != 'windows'
     needs: codegen
     uses: ./.github/workflows/build-android.yml
     secrets: inherit
@@ -146,7 +148,7 @@ jobs:
       build-number: ${{ needs.codegen.outputs.build-number }}
 
   windows:
-    if: inputs.platforms == 'all'
+    if: inputs.platforms == 'all' || inputs.platforms == 'windows'
     needs: codegen
     uses: ./.github/workflows/build-windows.yml
     secrets: inherit
