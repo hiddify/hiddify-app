@@ -395,6 +395,7 @@ private final class ScreenStateObserver {
     private let onScreenOn: () -> Void
     private let lock = NSLock()
     private var token: Int32 = NOTIFY_TOKEN_INVALID
+    private var generation: UInt64 = 0
 
     init(onScreenOn: @escaping () -> Void) {
         self.onScreenOn = onScreenOn
@@ -408,11 +409,21 @@ private final class ScreenStateObserver {
         lock.lock()
         defer { lock.unlock() }
         guard token == NOTIFY_TOKEN_INVALID else { return }
+        generation &+= 1
+        let registration = generation
         var newToken: Int32 = NOTIFY_TOKEN_INVALID
         let status = notify_register_dispatch(ScreenStateObserver.displayStatus, &newToken, DispatchQueue.global(qos: .utility)) { [weak self] token in
+            guard let self else { return }
+            // Cancellation does not wait for a handler already in flight. Keep the
+            // registration valid through the wake so stop cannot return before it ends,
+            // and an old callback cannot wake a replacement core after a restart.
+            self.lock.lock()
+            defer { self.lock.unlock() }
+            guard self.token != NOTIFY_TOKEN_INVALID, self.token == token,
+                  self.generation == registration else { return }
             var state: UInt64 = 0
             guard notify_get_state(token, &state) == NOTIFY_STATUS_OK, state != 0 else { return }
-            self?.onScreenOn()
+            self.onScreenOn()
         }
         if status == NOTIFY_STATUS_OK {
             token = newToken
