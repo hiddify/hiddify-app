@@ -11,6 +11,7 @@ import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore_service.pbgrpc.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
+import 'test_grpc_server.dart';
 import 'package:hiddify/singbox/model/core_status.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,7 +31,7 @@ void main() {
     events.clear();
     answer = Completer<void>();
     server = Server.create(services: [_Downloads(events, () => answer.future)]);
-    await server.serve(address: '127.0.0.1', port: 0);
+    await serveTestCore(server);
     core = _Core(events, server.port!);
     dir = Directory.systemTemp.createTempSync('front-transfer');
     SharedPreferences.setMockInitialValues({});

@@ -28,6 +28,18 @@ runs:
   steps:
     # Flutter publishes no Linux arm64 SDK archive, so arm64 uses the SDK git checkout that
     # `make linux-arm64-install-deps` makes in ~/develop/flutter.
+    # Git Bash has no unzip, and the Windows Flutter SDK is a zip. A cache miss then fails
+    # setup.sh with "unzip: command not found" before the cache can be saved.
+    - name: Provide unzip to Git Bash
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        dir="$RUNNER_TEMP/unzip-shim"
+        mkdir -p "$dir"
+        cp "${{ github.action_path }}/unzip-shim" "$dir/unzip"
+        chmod +x "$dir/unzip"
+        echo "$dir" >> "$GITHUB_PATH"
+
     - name: Install Flutter
       if: inputs.platform != 'linux-arm64'
       uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0

@@ -1,6 +1,8 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+// ignore: depend_on_referenced_packages
+import 'package:material_color_utilities/material_color_utilities.dart';
 import 'package:hiddify/core/theme/app_theme.dart';
 import 'package:hiddify/core/theme/app_theme_mode.dart';
 import 'package:hiddify/core/theme/system_color_schemes.dart';
@@ -23,7 +25,7 @@ void main() {
 
   test('the schemes come from the Android core palette', () async {
     answer((call) => call.method == DynamicColorPlugin.methodName ? _palette : null);
-    final palette = (await DynamicColorPlugin.getCorePalette())!;
+    final palette = CorePalette.fromList(_palette);
     final schemes = await readSystemColorSchemes();
     expect(schemes!.light, palette.toColorScheme());
     expect(schemes.dark, palette.toColorScheme(brightness: Brightness.dark));
@@ -56,7 +58,7 @@ void main() {
 
     final systemColors = container.read(systemColorSchemesProvider).value;
     final theme = AppTheme(AppThemeMode.light, 'Roboto').lightTheme(systemColors?.light);
-    final palette = (await DynamicColorPlugin.getCorePalette())!;
+    final palette = CorePalette.fromList(_palette);
     expect(theme.colorScheme.primary, palette.toColorScheme().primary);
     final blue = AppTheme(AppThemeMode.light, 'Roboto').lightTheme(null).colorScheme.primary;
     expect(theme.colorScheme.primary, isNot(blue));

@@ -333,7 +333,7 @@ void main() {
 
   testWidgets('the pick can end at the first ones that answer', (tester) async {
     final result = await answer(tester, () async {
-      expect(find.text('Stops once 10 proxies work'), findsOneWidget);
+      expect(find.text('Stops once 20 proxies work, keeps the 10 fastest'), findsOneWidget);
       await tester.ensureVisible(find.text('Stop at the first working'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Stop at the first working'));
