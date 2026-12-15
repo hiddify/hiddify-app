@@ -30,6 +30,8 @@ runs:
     # `make linux-arm64-install-deps` makes in ~/develop/flutter.
     # Git Bash has no unzip, and the Windows Flutter SDK is a zip. A cache miss then fails
     # setup.sh with "unzip: command not found" before the cache can be saved.
+    # The shim extracts with Windows tar.exe. Git's GNU tar reads the D: temp path as a
+    # remote host and fails with "tar: Cannot connect to D: resolve failed".
     - name: Provide unzip to Git Bash
       if: runner.os == 'Windows'
       shell: bash
