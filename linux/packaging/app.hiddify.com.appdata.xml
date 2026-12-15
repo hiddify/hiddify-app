@@ -6,7 +6,7 @@
 <component type="desktop-application">
   <id>app.hiddify.com</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>GPL-3.0-or-later</project_license>
+  <project_license>GPL-3.0-only</project_license>
 
   <name>Hiddify</name>
   <summary>Modern Proxy and VPN Manager for Linux</summary>
