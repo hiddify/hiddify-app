@@ -69,7 +69,7 @@ class MainActivity : FlutterFragmentActivity(), ServiceConnection.Callback {
         flutterEngine.plugins.add(PlatformSettingsHandler())
         flutterEngine.plugins.add(EventHandler())
         flutterEngine.plugins.add(LogHandler())
-        flutterEngine.plugins.add(HomeWidgetHandler())
+        flutterEngine.plugins.add(HomeWidgetHandler(this))
         flutterEngine.plugins.add(OpenedFilesHandler())
 //        flutterEngine.plugins.add(GroupsChannel(lifecycleScope))
 //        flutterEngine.plugins.add(ActiveGroupsChannel(lifecycleScope))

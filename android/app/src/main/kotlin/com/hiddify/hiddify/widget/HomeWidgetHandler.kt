@@ -9,7 +9,7 @@ import io.flutter.plugin.common.MethodChannel
  * Takes the app's snapshots for the home screen widget (lib/features/home_widget/home_widget_sync.dart),
  * and tells it which acting links the widget itself sent (home_widget_links.dart).
  */
-class HomeWidgetHandler : FlutterPlugin, MethodChannel.MethodCallHandler {
+class HomeWidgetHandler(private val activity: android.app.Activity) : FlutterPlugin, MethodChannel.MethodCallHandler {
     private var channel: MethodChannel? = null
     private var context: Context? = null
 
@@ -38,6 +38,8 @@ class HomeWidgetHandler : FlutterPlugin, MethodChannel.MethodCallHandler {
             }
             // whether the widget itself sent this acting link (HomeWidget.guardLink); once per tap
             "takeLink" -> result.success((call.arguments as? String)?.let { HomeWidget.takeLink(it) } ?: false)
+            // the widget's profile pick needs no screen: back to the home screen the tap came from
+            "toBack" -> { activity.moveTaskToBack(true); result.success(null) }
             else -> result.notImplemented()
         }
     }
