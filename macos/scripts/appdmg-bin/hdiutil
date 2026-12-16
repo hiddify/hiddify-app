@@ -1,0 +1,37 @@
+#!/bin/bash
+# `make macos-release` puts this in front of /usr/bin/hdiutil for appdmg (run by fastforge).
+#
+# appdmg repeats `hdiutil detach /Volumes/Hiddify` when the volume is busy (exit 16). The first
+# call can still get the volume unmounted after it has reported busy; the repeat then fails with
+# "detach failed - No such file or directory" and the whole dmg is lost. So detach by device
+# here, and finish only when the image is really detached. Everything else passes through.
+set -u
+real=/usr/bin/hdiutil
+
+if [[ "${1:-}" != detach || $# -ne 2 ]]; then
+  exec "$real" "$@"
+fi
+
+# "/dev/disk4s1 on /Volumes/Hiddify (hfs, ...)" -> /dev/disk4
+disk="$(/sbin/mount | while IFS= read -r line; do
+  if [[ "$line" == /dev/disk*" on $2 ("* ]]; then
+    printf '%s' "${line%% on *}"
+    break
+  fi
+done)"
+disk="${disk%s[0-9]*}"
+[[ -n "$disk" ]] || exec "$real" "$@"
+
+attached() { "$real" info | grep -q "^$disk[[:space:]]"; }
+
+status=0
+for delay in 1 2 4 8 16 32 0; do
+  "$real" detach "$disk" && exit 0
+  status=$?
+  attached || exit 0
+  sleep "$delay"
+  attached || exit 0
+done
+# Not 16: appdmg would start the whole wait again.
+echo "hdiutil detach $disk ($2) still fails with exit code $status" >&2
+exit 1
