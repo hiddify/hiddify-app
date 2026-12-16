@@ -32,16 +32,11 @@ These are the usual ports; one another program holds is replaced by a free one (
 
 ## iOS
 
-- Device sleep calls `MobilePause`, which closes idle connections before pausing. The
-  packet tunnel's `wake()` may be a background push and does not resume the core.
-  `ScreenStateObserver` resumes it with `MobileWakeNow` on display-on. Its registration
-  lock also covers callback delivery: a notification queued before `stop()` cannot
-  wake a later tunnel. Sleep checks the display again after pausing to cover a
-  display-on notification received during idle connection cleanup.
-
 - `ios/Runner/` (app, `Handlers/`, `VPN/VPNManager.swift`), `ios/HiddifyPacketTunnel/` (the
   extension), `ios/Shared/`, `ios/HiddifyWidget/`. Channel names come from `SERVICE_IDENTIFIER` in
   `ios/Base.xcconfig`.
+- `ScreenStateObserver` runs its display-on callback under the observer lock and does nothing after
+  `stop()`.
 - The extension starts its own core when iOS starts it (On-Demand, Settings, the widget); otherwise
   it waits for the app's `Start`.
 - The widget extension (`ios/HiddifyWidget/HiddifyWidget.swift`) starts and stops the saved VPN
