@@ -27,6 +27,15 @@ hiddify-sing-box.
 - The active server is the chain hop under extra security, otherwise the first item of the first
   group (`_activeOf`).
 - A delay is valid when `0 < d < 65000`: 0 means not tested, 65000 or more means a timeout.
+- A proxy's flag: `ipinfo` is where it exits, `serverIpinfo` where its server is. The "Flag shows"
+  menu (`ProxyFlagNotifier`, preference `proxies_flag`) picks one of these looks:
+  - `bubble`, the default: the exit's flag, with the server's flag in a speech bubble on its corner
+    when the countries differ (`BubbleCountryFlag`);
+  - `both`: the two flags split along the diagonal (`SplitCountryFlag`);
+  - `server` or `exit`: one country only.
+
+  `OutboundInfoFlag.flagCountries` chooses the countries and `proxyCountryFlag` draws them, on the
+  proxies page, the home card and the proxy dialog.
 
 ## Actions
 

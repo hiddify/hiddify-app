@@ -203,7 +203,8 @@
       "clearUsedMarksFailed": "Couldn’t clear the used marks. Try again.",
       "flag": {
         "title": "Flag shows",
-        "both": "Server and exit",
+        "bubble": "Exit, server in a bubble",
+        "both": "Server and exit, split",
         "server": "Server country",
         "exit": "Exit country"
       },

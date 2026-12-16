@@ -261,21 +261,30 @@ enum ProxyRowState { ready, untested, pingFailed, connecting, registering, searc
 /// exits (the address the internet sees), or both. A relay or a tunnel through a CDN has two
 /// countries, and its name usually names the server's (#2837).
 enum ProxyFlag {
+  /// The exit's country, the flag the internet sees, with the server's in a bubble over it when
+  /// they differ: "out in Germany, in through Iran". The default.
+  bubble,
+
   /// The server's country and the exit's, the flag split along its diagonal when they differ.
   both,
   server,
   exit;
 
   String present(TranslationsEn t) => switch (this) {
+    ProxyFlag.bubble => t.pages.proxies.flag.bubble,
     ProxyFlag.both => t.pages.proxies.flag.both,
     ProxyFlag.server => t.pages.proxies.flag.server,
     ProxyFlag.exit => t.pages.proxies.flag.exit,
   };
 }
 
-/// The countries a proxy's flag shows: [main] alone, or, split along the diagonal, [server] in
-/// the top corner and [main], the exit, in the bottom one.
-typedef ProxyFlagCountries = ({IpInfo main, IpInfo? server});
+/// How a flag with two countries draws the server's: in a bubble over the exit's flag, or as the
+/// top half of a flag split along its diagonal.
+enum ProxyFlagLook { bubble, split }
+
+/// The countries a proxy's flag shows: [main] alone, or [main], the exit, with [server] drawn as
+/// [look] says: in a bubble over it, or in the top corner of a flag split along the diagonal.
+typedef ProxyFlagCountries = ({IpInfo main, IpInfo? server, ProxyFlagLook look});
 
 extension OutboundInfoFlag on OutboundInfo {
   /// Where its server is, once the core has looked it up; [ipinfo] is where it exits. A group
@@ -286,16 +295,21 @@ extension OutboundInfoFlag on OutboundInfo {
   /// both sides is one flag. When the server is not known yet the exit stands for both.
   ProxyFlagCountries flagCountries(ProxyFlag mode) {
     final server = serverInfo;
+    final look = mode == ProxyFlag.both ? ProxyFlagLook.split : ProxyFlagLook.bubble;
     return switch (mode) {
-      ProxyFlag.exit => (main: ipinfo, server: null),
-      ProxyFlag.server when server != null => (main: server, server: null),
-      ProxyFlag.server => (main: ipinfo, server: null),
-      ProxyFlag.both
+      ProxyFlag.exit => (main: ipinfo, server: null, look: look),
+      ProxyFlag.server when server != null => (main: server, server: null, look: look),
+      ProxyFlag.server => (main: ipinfo, server: null, look: look),
+      ProxyFlag.both || ProxyFlag.bubble
           when server != null &&
               ipinfo.countryCode.isNotEmpty &&
               server.countryCode.toUpperCase() != ipinfo.countryCode.toUpperCase() =>
-        (main: ipinfo, server: server),
-      ProxyFlag.both => (main: ipinfo.countryCode.isEmpty && server != null ? server : ipinfo, server: null),
+        (main: ipinfo, server: server, look: look),
+      ProxyFlag.both || ProxyFlag.bubble => (
+        main: ipinfo.countryCode.isEmpty && server != null ? server : ipinfo,
+        server: null,
+        look: look,
+      ),
     };
   }
 }

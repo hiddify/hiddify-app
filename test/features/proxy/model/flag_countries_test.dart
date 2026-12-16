@@ -15,6 +15,24 @@ void main() {
     expect(flag.server?.countryCode, 'SE');
   });
 
+  test('both splits, bubble puts the server in a bubble over the exit', () {
+    final proxy = OutboundInfo(tag: 'a', ipinfo: exitNl, serverIpinfo: serverSe);
+    expect(proxy.flagCountries(ProxyFlag.both).look, ProxyFlagLook.split);
+    final bubble = proxy.flagCountries(ProxyFlag.bubble);
+    expect(bubble.look, ProxyFlagLook.bubble);
+    expect(bubble.main.countryCode, 'NL');
+    expect(bubble.server?.countryCode, 'SE');
+  });
+
+  test('bubble: one country, or no server yet, is one flag; no exit yet shows the server', () {
+    final same = OutboundInfo(tag: 'a', ipinfo: exitNl, serverIpinfo: IpInfo(ip: '203.0.113.9', countryCode: 'nl'));
+    expect(same.flagCountries(ProxyFlag.bubble).server, isNull);
+    expect(OutboundInfo(tag: 'a', ipinfo: exitNl).flagCountries(ProxyFlag.bubble).server, isNull);
+    final noExit = OutboundInfo(tag: 'a', serverIpinfo: serverSe).flagCountries(ProxyFlag.bubble);
+    expect(noExit.main.countryCode, 'SE');
+    expect(noExit.server, isNull);
+  });
+
   test('both: the same country on both sides is one flag', () {
     final proxy = OutboundInfo(tag: 'a', ipinfo: exitNl, serverIpinfo: IpInfo(ip: '203.0.113.9', countryCode: 'nl'));
     final flag = proxy.flagCountries(ProxyFlag.both);
