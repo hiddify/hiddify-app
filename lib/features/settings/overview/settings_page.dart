@@ -185,6 +185,12 @@ class SettingsPage extends HookConsumerWidget {
             icon: Icons.content_cut_rounded,
             namedLocation: context.namedLocation('tlsTricks'),
           ),
+          SettingsSection(
+            title: t.pages.settings.advanced.title,
+            icon: Icons.construction_rounded,
+            subtitle: Text(t.pages.settings.advanced.subtitle),
+            namedLocation: context.namedLocation('advanced'),
+          ),
           if ((PlatformUtils.isIOS || PlatformUtils.isMacOS) &&
               ref.watch(hiddifyCoreServiceProvider).core.hasVpnProfile)
             Material(

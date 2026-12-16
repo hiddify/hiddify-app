@@ -19,6 +19,8 @@ and name; when a page and the code disagree, the code is right and the page need
   diagnostics file.
 - [Network check](network-check.md): what the network lets through without the VPN, and the kind
   of proxy that can get out.
+- [FilterNet report](filternet.md): Settings → Advanced → "Analyse filternet", a full report on the
+  network and its filtering, made by FilterNet.
 - [Platforms](platforms.md): Android, iOS, macOS, Windows and Linux: processes, VPN services,
   native channels.
 - [Desktop control](desktop-control.md): the tray menu, `HiddifyCli app`, the terminal proxy

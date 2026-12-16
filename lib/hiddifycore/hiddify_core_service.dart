@@ -774,6 +774,14 @@ class HiddifyCoreService with InfraLogger {
     yield* client.networkCheck(Empty()).cancelOnUnsubscribe;
   }
 
+  /// Runs FilterNet on the front core, without any proxy: its progress, then the last event with
+  /// `done` and the HTML report. Cancelling the subscription stops the run.
+  Stream<FilternetReportEvent> filternetReport(FilternetReportRequest request) async* {
+    loggy.debug("running the filternet report, region ${request.region}");
+    final client = await _front();
+    yield* client.filternetReport(request).cancelOnUnsubscribe;
+  }
+
   /// Forgets every speed test result, of this run and the earlier ones the core kept.
   TaskEither<String, Unit> clearSpeedTests() {
     return TaskEither(() async {

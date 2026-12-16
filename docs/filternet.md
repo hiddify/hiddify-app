@@ -1,0 +1,59 @@
+# FilterNet report ("Analyse filternet")
+
+A page that runs [FilterNet](https://github.com/v7lthronyx1/filternet), by Aiden Azad (V7lthronyx,
+MIT license), from the device and without the VPN, and gives its report: one offline HTML page in
+Persian and English that the user opens in a browser, saves as a PDF, or sends with a complaint.
+It is reached from Settings → Advanced (`AdvancedPage`, route `advanced`,
+`/settings/advanced`), route `filternet` (`/settings/advanced/filternet`). The page credits the
+project and links to it.
+
+What FilterNet measures: DNS on UDP and TCP 53, 5353 and HTTPS records (and whether answers are
+injected), DNS over HTTPS and TLS, QUIC and DoQ and some alternative ports, TLS blocks by SNI and
+HTTP 302 injection, Fastly stalls and cloud provider blackholes, and a speed test of domestic
+against international servers (one and four streams, and upload). From these it gives a health
+score and a verdict that tells a weak modem, antenna or Wi-Fi from filtering by the operator, and
+suggests protocols that can get through.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `lib/features/settings/overview/sections/advanced_page.dart` | `AdvancedPage`: the advanced menu, with the FilterNet entry |
+| `lib/features/filternet/widget/filternet_report_page.dart` | `FilternetReportPage`: what it does, the start and stop buttons, the progress, open and save, the credit |
+| `lib/features/filternet/notifier/filternet_report_notifier.dart` | `FilternetReportNotifier` (one run, its state), `filternetReportRequestProvider` (region and language), `filternetReportSourceProvider`, `filternetReportDirProvider` |
+| `lib/hiddifycore/hiddify_core_service.dart` | `HiddifyCoreService.filternetReport`: the `FilternetReport` RPC on the front core |
+| `hiddify-core/v2/hcore/filternet_report.go` | the RPC: runs `filternet.Run` and sends the progress, then the HTML |
+| `assets/translations/*.i18n.json` | `pages.filternet`, `pages.settings.advanced` |
+
+## How it works
+
+1. The user taps "Analyse". It runs only while the connection is `Disconnected`: with the VPN on,
+   the tests could go through it and would say nothing about the user's internet. Connecting in
+   the middle, or leaving the page, cancels the stream, and the core stops the run.
+2. The request has the region of the routing settings (`ConfigOptions.region`: ir, cn and ru have
+   their own servers, the others use global) and the app's language (fa, else en).
+3. `HiddifyCoreService.filternetReport` calls `FilternetReport` on `fgClient`, wrapped with
+   `cancelOnUnsubscribe`. The core runs FilterNet with no proxy, the device's IP hidden
+   (`RedactIP`) and a limit of 5 minutes. The region config is the current one from FilterNet's
+   repository (GitHub, then jsDelivr, 5 s each, no proxy), kept a day in the core's
+   `data/filternet`; a fresh cached one is used without asking, a stale one when the fetch fails,
+   and FilterNet's built-in global servers when there is neither.
+4. Each stage (`region`, `probes`, `speedtest`, `analyze`) comes as an event with its percent. The
+   last event has `done` and the HTML: it comes over gRPC, not as a file path, because the front
+   core is another process on desktop and macOS.
+5. The app writes it to its temporary folder as `filternet-report-<time>.html`. "Open the report"
+   opens it in the browser on Windows and Linux and offers the share sheet elsewhere; "Save" is the
+   save dialog on desktop, the share sheet on a phone and a QR code on a TV (`saveFileAs`).
+
+## Rules and pitfalls
+
+- It runs only when the user asks. A run is a few dozen connections and several megabytes of speed
+  test downloads, and takes one or two minutes.
+- The region configs come from FilterNet's repository, so its author can change the servers every
+  device tests without a new Hiddify release. A filtered network often blocks GitHub and jsDelivr:
+  then a cached copy is used, and with none, FilterNet's built-in global servers, which have no
+  domestic server to compare with. The core embeds no region config.
+- A run cut short (cancelled, or the 5 minute limit) sends no report: it would blame the network
+  for the timeout.
+- The report and its verdict are FilterNet's own, in Persian and English; the app shows only the
+  progress. Stage names the app does not know show only the percent.

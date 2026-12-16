@@ -358,6 +358,20 @@ class CoreClient extends $grpc.Client {
     return $createStreamingCall(_$networkCheck, $async.Stream.fromIterable([request]), options: options);
   }
 
+  /// Runs FilterNet (github.com/v7lthronyx1/filternet, by Aiden Azad) and returns its report: DNS,
+  /// QUIC and DoQ, TLS (SNI) and HTTP filtering, Fastly and cloud provider blocks, and a speed test
+  /// of domestic against international servers, with a verdict that tells a bad modem or antenna
+  /// from the operator's filtering. The device's IP is hidden in the report. Up to a few minutes,
+  /// a few dozen connections plus the speed test downloads; runs only when asked. Like NetworkCheck
+  /// it uses no proxy and is meant for when the VPN is off. The progress comes as it runs, the last
+  /// one with done and the HTML report.
+  $grpc.ResponseStream<$0.FilternetReportEvent> filternetReport(
+    $0.FilternetReportRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createStreamingCall(_$filternetReport, $async.Stream.fromIterable([request]), options: options);
+  }
+
   /// The connections the core carries, with the rule and outbounds each took and its traffic, sent
   /// again every interval while the core runs. Needs the Clash API (enable-clash-api), which keeps
   /// the list; the program of each connection needs find-process.
@@ -519,6 +533,10 @@ class CoreClient extends $grpc.Client {
       '/hcore.Core/ClearUsedMarks', ($1.Empty value) => value.writeToBuffer(), $1.Response.fromBuffer);
   static final _$networkCheck = $grpc.ClientMethod<$1.Empty, $0.NetworkCheckReport>(
       '/hcore.Core/NetworkCheck', ($1.Empty value) => value.writeToBuffer(), $0.NetworkCheckReport.fromBuffer);
+  static final _$filternetReport = $grpc.ClientMethod<$0.FilternetReportRequest, $0.FilternetReportEvent>(
+      '/hcore.Core/FilternetReport',
+      ($0.FilternetReportRequest value) => value.writeToBuffer(),
+      $0.FilternetReportEvent.fromBuffer);
   static final _$connectionsListener = $grpc.ClientMethod<$0.ConnectionsRequest, $0.ConnectionList>(
       '/hcore.Core/ConnectionsListener',
       ($0.ConnectionsRequest value) => value.writeToBuffer(),
@@ -792,6 +810,13 @@ abstract class CoreServiceBase extends $grpc.Service {
         true,
         ($core.List<$core.int> value) => $1.Empty.fromBuffer(value),
         ($0.NetworkCheckReport value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.FilternetReportRequest, $0.FilternetReportEvent>(
+        'FilternetReport',
+        filternetReport_Pre,
+        false,
+        true,
+        ($core.List<$core.int> value) => $0.FilternetReportRequest.fromBuffer(value),
+        ($0.FilternetReportEvent value) => value.writeToBuffer()));
     $addMethod($grpc.ServiceMethod<$0.ConnectionsRequest, $0.ConnectionList>(
         'ConnectionsListener',
         connectionsListener_Pre,
@@ -1107,6 +1132,13 @@ abstract class CoreServiceBase extends $grpc.Service {
   }
 
   $async.Stream<$0.NetworkCheckReport> networkCheck($grpc.ServiceCall call, $1.Empty request);
+
+  $async.Stream<$0.FilternetReportEvent> filternetReport_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.FilternetReportRequest> $request) async* {
+    yield* filternetReport($call, await $request);
+  }
+
+  $async.Stream<$0.FilternetReportEvent> filternetReport($grpc.ServiceCall call, $0.FilternetReportRequest request);
 
   $async.Stream<$0.ConnectionList> connectionsListener_Pre(
       $grpc.ServiceCall $call, $async.Future<$0.ConnectionsRequest> $request) async* {
