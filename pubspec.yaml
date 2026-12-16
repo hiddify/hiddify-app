@@ -194,12 +194,17 @@ flutter:
     - assets/config_editor/config_field_docs.json
 
   fonts:
-    - family: Shabnam
+    # The app's font, for every language: Roboto for Latin and Shabnam for Persian, with
+    # Shabnam's line height; Latin digits become Persian ones in Persian text. Built by
+    # tool/fonts/build_app_font.sh; assets/fonts/Shabnam.ttf stays for the home screen widgets.
+    - family: Hiddify
       fonts:
-        - asset: assets/fonts/Shabnam.ttf
-    # - family: Roboto
-    #   fonts:
-    #     - asset: assets/fonts/Roboto.ttf
+        - asset: assets/fonts/Hiddify-Regular.ttf
+        - asset: assets/fonts/Hiddify-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Hiddify-Bold.ttf
+          weight: 700
+    # the flags (Iran's as the lion and sun), the theme's fallback font (assets/fonts/emoji_source.txt)
     - family: Emoji
       fonts:
         - asset: assets/fonts/Emoji.ttf

@@ -7,7 +7,6 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/utils/ip_utils.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart' show ProxyFlagCountries, ProxyFlagLook;
 import 'package:hiddify/gen/assets.gen.dart';
-import 'package:hiddify/gen/fonts.gen.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:world_flags/world_flags.dart';
@@ -24,9 +23,7 @@ class IPText extends HookConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     final isVisible = useState(false);
     final textTheme = Theme.of(context).textTheme;
-    final ipStyle = (constrained ? textTheme.labelMedium : textTheme.labelLarge)?.copyWith(
-      fontFamily: FontFamily.emoji,
-    );
+    final ipStyle = constrained ? textTheme.labelMedium : textTheme.labelLarge;
 
     return Semantics(
       label: t.pages.proxies.ipInfo.address,
@@ -42,13 +39,21 @@ class IPText extends HookConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: AnimatedCrossFade(
-            firstChild: Text(ip, style: ipStyle, textDirection: TextDirection.ltr, overflow: TextOverflow.ellipsis),
+            // an address keeps Latin digits in Persian too (the app's font turns them Persian there)
+            firstChild: Text(
+              ip,
+              style: ipStyle,
+              locale: const Locale('en'),
+              textDirection: TextDirection.ltr,
+              overflow: TextOverflow.ellipsis,
+            ),
             secondChild: Padding(
               padding: constrained ? EdgeInsets.zero : const EdgeInsetsDirectional.only(end: 48),
               child: Text(
                 obscureIp(ip),
                 semanticsLabel: t.common.hidden,
                 style: ipStyle,
+                locale: const Locale('en'),
                 textDirection: TextDirection.ltr,
                 overflow: TextOverflow.ellipsis,
               ),
