@@ -35,6 +35,8 @@ These are the usual ports; one another program holds is replaced by a free one (
 - `ios/Runner/` (app, `Handlers/`, `VPN/VPNManager.swift`), `ios/HiddifyPacketTunnel/` (the
   extension), `ios/Shared/`, `ios/HiddifyWidget/`. Channel names come from `SERVICE_IDENTIFIER` in
   `ios/Base.xcconfig`.
+- `ScreenStateObserver` runs its display-on callback under the observer lock and does nothing after
+  `stop()`.
 - The extension starts its own core when iOS starts it (On-Demand, Settings, the widget); otherwise
   it waits for the app's `Start`.
 - The widget extension (`ios/HiddifyWidget/HiddifyWidget.swift`) starts and stops the saved VPN
