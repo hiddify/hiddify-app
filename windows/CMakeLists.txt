@@ -110,6 +110,14 @@ COMPONENT Runtime RENAME HiddifyAdmin.exe)
 install(FILES "../hiddify-core/bin/HiddifyCoreEngine.exe" DESTINATION "${CMAKE_INSTALL_PREFIX}"
 COMPONENT Runtime OPTIONAL)
 
+# The Visual C++ runtime (msvcp140.dll, vcruntime140*.dll) of the compiler that built the app, next to
+# Hiddify.exe, so it runs where the redistributable is missing or older. It must come from this
+# toolset: code built with MSVC 14.40 or later needs msvcp140.dll 14.40 or later (an older one crashes
+# on the first std::mutex lock), and a DLL beside the exe is loaded before the system's.
+set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION "${INSTALL_BUNDLE_LIB_DIR}")
+set(CMAKE_INSTALL_SYSTEM_RUNTIME_COMPONENT Runtime)
+set(CMAKE_INSTALL_UCRT_LIBRARIES FALSE)
+include(InstallRequiredSystemLibraries)
 
 if(PLUGIN_BUNDLED_LIBRARIES)
   install(FILES "${PLUGIN_BUNDLED_LIBRARIES}"

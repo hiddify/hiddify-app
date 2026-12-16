@@ -56,7 +56,6 @@ dependencies:
   package_info_plus: ^10.2.2
 
   url_launcher: ^6.2.5
-  vclibs: ^0.1.2
   launch_at_startup: ^0.5.1
   sentry: ^10.3.0
   sentry_dart_plugin: ^2.4.1
