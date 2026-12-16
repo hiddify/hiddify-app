@@ -10,7 +10,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   tray_manager
   url_launcher_windows
   share_plus
-  vclibs
   window_manager
 )
 

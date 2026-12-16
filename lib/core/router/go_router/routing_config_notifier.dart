@@ -10,6 +10,7 @@ import 'package:hiddify/core/router/go_router/refresh_listenable.dart';
 import 'package:hiddify/features/about/widget/about_page.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_page.dart';
 import 'package:hiddify/features/connections/widget/connections_page.dart';
+import 'package:hiddify/features/filternet/widget/filternet_report_page.dart';
 import 'package:hiddify/features/home/widget/home_page.dart';
 import 'package:hiddify/features/home_widget/home_widget_links.dart';
 import 'package:hiddify/features/intro/widget/intro_page.dart';
@@ -25,6 +26,7 @@ import 'package:hiddify/features/route_rules/notifier/rule_notifier.dart';
 import 'package:hiddify/features/route_rules/overview/generic_list_page.dart';
 import 'package:hiddify/features/route_rules/overview/package_names_page.dart';
 import 'package:hiddify/features/route_rules/overview/rule_page.dart';
+import 'package:hiddify/features/settings/overview/sections/advanced_page.dart';
 import 'package:hiddify/features/settings/overview/sections/chain_options_page.dart';
 import 'package:hiddify/features/settings/overview/sections/dns_options_page.dart';
 import 'package:hiddify/features/settings/overview/sections/general_page.dart';
@@ -298,6 +300,20 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                       path: 'tls-tricks',
                       pageBuilder: (_, state) =>
                           customTransition(TransitionType.slide, state.pageKey, const TlsTricksPage()),
+                    ),
+                    GoRoute(
+                      name: 'advanced',
+                      path: 'advanced',
+                      pageBuilder: (_, state) =>
+                          customTransition(TransitionType.slide, state.pageKey, const AdvancedPage()),
+                      routes: <GoRoute>[
+                        GoRoute(
+                          name: 'filternet',
+                          path: 'filternet',
+                          pageBuilder: (_, state) =>
+                              customTransition(TransitionType.slide, state.pageKey, const FilternetReportPage()),
+                        ),
+                      ],
                     ),
                     GoRoute(
                       name: 'subscriptionOptions',

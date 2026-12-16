@@ -121,6 +121,7 @@ class LeakTestNotifier extends Notifier<LeakTestState> with AppLogger {
     // Android leaves the app's own traffic out of the VPN: what it sends directly is the user's own
     // network, and only the app's own port takes it through the core
     final outsideVpn = Platform.isAndroid && !proxyMode;
+    // typed: `??` would infer the second read as nullable from the first
     final LeakTestService service =
         (outsideVpn ? ref.read(appPortLeakTestServiceProvider) : null) ?? ref.read(leakTestServiceProvider);
     final socks = outsideVpn ? await _testPort(service, cancel) : null;

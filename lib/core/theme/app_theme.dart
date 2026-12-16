@@ -9,10 +9,11 @@ class AppTheme {
   final AppThemeMode mode;
   final String? fontFamily;
 
-  /// Fonts tried, before the system's, for what [fontFamily] has no glyph for: the app's flag font, so
-  /// a flag emoji (in a proxy's or a profile's name, or a country picker) is the same on every
-  /// platform, and Iran's is the lion and sun (assets/fonts/emoji_source.txt).
-  static const fontFamilyFallback = [FontFamily.emoji];
+  /// Fonts tried, before the system's, for what a style's own font has no glyph for: the app's font,
+  /// so Persian in a text with another font (monospace) is still Shabnam, then the flag font, so a
+  /// flag emoji is the same on every platform and Iran's is the lion and sun. Its line box fits in
+  /// the app font's: a flag does not make a line taller.
+  static const fontFamilyFallback = [FontFamily.hiddify, FontFamily.emoji];
 
   ThemeData lightTheme(ColorScheme? lightColorScheme) {
     final ColorScheme scheme = lightColorScheme ?? ColorScheme.fromSeed(seedColor: const Color(0xFF293CA0));

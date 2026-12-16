@@ -5434,6 +5434,185 @@ class NetworkCheckReport extends $pb.GeneratedMessage {
   void clearSuggestion() => $_clearField(3);
 }
 
+/// What FilternetReport measures and how it writes the report.
+class FilternetReportRequest extends $pb.GeneratedMessage {
+  factory FilternetReportRequest({
+    $core.String? lang,
+    $core.String? region,
+    $core.bool? quick,
+  }) {
+    final result = create();
+    if (lang != null) result.lang = lang;
+    if (region != null) result.region = region;
+    if (quick != null) result.quick = quick;
+    return result;
+  }
+
+  FilternetReportRequest._();
+
+  factory FilternetReportRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory FilternetReportRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'FilternetReportRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'lang')
+    ..aOS(2, _omitFieldNames ? '' : 'region')
+    ..aOB(3, _omitFieldNames ? '' : 'quick')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FilternetReportRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FilternetReportRequest copyWith(void Function(FilternetReportRequest) updates) =>
+      super.copyWith((message) => updates(message as FilternetReportRequest)) as FilternetReportRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static FilternetReportRequest create() => FilternetReportRequest._();
+  @$core.override
+  FilternetReportRequest createEmptyInstance() => create();
+  static $pb.PbList<FilternetReportRequest> createRepeated() => $pb.PbList<FilternetReportRequest>();
+  @$core.pragma('dart2js:noInline')
+  static FilternetReportRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<FilternetReportRequest>(create);
+  static FilternetReportRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get lang => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set lang($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasLang() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearLang() => $_clearField(1);
+
+  /// the probes and speed test servers of a region: ir, cn, ru or global; another is global
+  @$pb.TagNumber(2)
+  $core.String get region => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set region($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasRegion() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearRegion() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.bool get quick => $_getBF(2);
+  @$pb.TagNumber(3)
+  set quick($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasQuick() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearQuick() => $_clearField(3);
+}
+
+/// The progress of FilternetReport; the last one has done and the report.
+class FilternetReportEvent extends $pb.GeneratedMessage {
+  factory FilternetReportEvent({
+    $core.String? stage,
+    $core.int? percent,
+    $core.String? detail,
+    $core.bool? done,
+    $core.List<$core.int>? html,
+  }) {
+    final result = create();
+    if (stage != null) result.stage = stage;
+    if (percent != null) result.percent = percent;
+    if (detail != null) result.detail = detail;
+    if (done != null) result.done = done;
+    if (html != null) result.html = html;
+    return result;
+  }
+
+  FilternetReportEvent._();
+
+  factory FilternetReportEvent.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory FilternetReportEvent.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'FilternetReportEvent',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'stage')
+    ..aI(2, _omitFieldNames ? '' : 'percent')
+    ..aOS(3, _omitFieldNames ? '' : 'detail')
+    ..aOB(4, _omitFieldNames ? '' : 'done')
+    ..a<$core.List<$core.int>>(5, _omitFieldNames ? '' : 'html', $pb.PbFieldType.OY)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FilternetReportEvent clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FilternetReportEvent copyWith(void Function(FilternetReportEvent) updates) =>
+      super.copyWith((message) => updates(message as FilternetReportEvent)) as FilternetReportEvent;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static FilternetReportEvent create() => FilternetReportEvent._();
+  @$core.override
+  FilternetReportEvent createEmptyInstance() => create();
+  static $pb.PbList<FilternetReportEvent> createRepeated() => $pb.PbList<FilternetReportEvent>();
+  @$core.pragma('dart2js:noInline')
+  static FilternetReportEvent getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<FilternetReportEvent>(create);
+  static FilternetReportEvent? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get stage => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set stage($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasStage() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearStage() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get percent => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set percent($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasPercent() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearPercent() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get detail => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set detail($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasDetail() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearDetail() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.bool get done => $_getBF(3);
+  @$pb.TagNumber(4)
+  set done($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasDone() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearDone() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.List<$core.int> get html => $_getN(4);
+  @$pb.TagNumber(5)
+  set html($core.List<$core.int> value) => $_setBytes(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasHtml() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearHtml() => $_clearField(5);
+}
+
 /// A connection the core carries, as the route sees it. Sizes are in bytes.
 class Connection extends $pb.GeneratedMessage {
   factory Connection({

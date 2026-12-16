@@ -203,7 +203,8 @@
       "clearUsedMarksFailed": "Couldn’t clear the used marks. Try again.",
       "flag": {
         "title": "Flag shows",
-        "both": "Server and exit",
+        "bubble": "Exit, server in a bubble",
+        "both": "Server and exit, split",
         "server": "Server country",
         "exit": "Exit country"
       },
@@ -1232,6 +1233,10 @@
         "otherPorts": "Other ports",
         "closedInVpnLocal": "closed in VPN mode"
       },
+      "advanced": {
+        "title": "Advanced",
+        "subtitle": "Tools to analyse your network"
+      },
       "tlsTricks": {
         "title": "TLS tricks",
         "enable": "Turn on fragment",
@@ -1423,6 +1428,31 @@
           "conduitPairingId": "Conduit pairing ID"
         }
       }
+    },
+    "filternet": {
+      "title": "Analyse filternet",
+      "entrySubtitle": "A full report on your internet and its filtering, to keep or file a complaint",
+      "intro": "Tests your internet from this device, without the VPN, and writes a report you can open in a browser, keep as a PDF or send with a complaint. It takes a minute or two and downloads some test files for the speed test.",
+      "checks": "It checks DNS (and whether answers are faked), DNS over HTTPS, TLS, QUIC and DoQ, which sites are blocked by name (SNI), Fastly and cloud providers, and compares the speed to servers inside your country with servers abroad. From that it tells a weak antenna, modem or Wi-Fi from filtering by your operator, and suggests what can get through.",
+      "privacy": "Your IP address is hidden in the report. Nothing is sent anywhere: the report stays on this device until you share it.",
+      "credit": "Made with FilterNet",
+      "creditSubtitle": "By Aiden Azad (V7lthronyx), open source under the MIT license. Tap to see the project.",
+      "disconnectFirst": "Disconnect first: while the VPN is on, the tests go through it and say nothing about your internet.",
+      "start": "Analyse",
+      "again": "Analyse again",
+      "stop": "Stop",
+      "running": "Analysing: ${percent}%",
+      "stages": {
+        "region": "Getting ready",
+        "probes": "Testing DNS, TLS, QUIC and blocked sites",
+        "speedtest": "Comparing domestic and international speed",
+        "analyze": "Writing the report"
+      },
+      "done": "The report is ready.",
+      "open": "Open the report",
+      "save": "Save",
+      "failed": "The analysis did not finish: ${error}",
+      "noReport": "the core ended without a report"
     },
     "networkCheck": {
       "title": "Network check",

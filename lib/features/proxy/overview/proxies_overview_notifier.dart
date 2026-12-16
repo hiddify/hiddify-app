@@ -91,14 +91,14 @@ class ProxyPingStyleNotifier extends _$ProxyPingStyleNotifier {
   Future<void> toggle() => update(state == ProxyPingStyle.number ? ProxyPingStyle.signal : ProxyPingStyle.number);
 }
 
-/// What the flag of a proxy shows (the "Flag shows" menu): its server's country and its exit's by
-/// default, split along the diagonal when they differ.
+/// What the flag of a proxy shows (the "Flag shows" menu): by default its exit's country, with its
+/// server's in a bubble over it when they differ.
 @Riverpod(keepAlive: true)
 class ProxyFlagNotifier extends _$ProxyFlagNotifier {
   late final _pref = PreferencesEntry(
     preferences: ref.watch(sharedPreferencesProvider).requireValue,
     key: "proxies_flag",
-    defaultValue: ProxyFlag.both,
+    defaultValue: ProxyFlag.bubble,
     mapFrom: ProxyFlag.values.byName,
     mapTo: (value) => value.name,
   );

@@ -29,6 +29,7 @@ import com.hiddify.hiddify.constant.Action
 import com.hiddify.hiddify.constant.ServiceMode
 import com.hiddify.hiddify.constant.Status
 import org.json.JSONObject
+import java.io.File
 import java.security.MessageDigest
 import java.security.SecureRandom
 
@@ -226,6 +227,17 @@ object HomeWidget {
         prefs(context).getString(KEY_SNAPSHOT, null)
             ?.let { runCatching { JSONObject(it).optJSONObject("l")?.text(key) }.getOrNull() }
             ?: context.getString(res)
+
+    /**
+     * A new process runs no VPN service yet, whatever the stored status says: after a reboot, or
+     * when Android ended the process, the last snapshot and service status still said connecting
+     * or connected, and the widget showed it (and its Hi button tried to stop what was not there)
+     * until the app opened. A service that starts in this process reports its own status after.
+     */
+    internal fun onProcessStart(context: Context) {
+        prefs(context).edit().putString(KEY_SERVICE, Status.Stopped.name).putLong(KEY_SERVICE_AT, System.currentTimeMillis()).commit()
+        refresh(context)
+    }
 
     /** The VPN service's status, which the widget follows also while no app UI runs. */
     fun onServiceStatus(context: Context, status: Status) {
@@ -715,8 +727,15 @@ object HomeWidget {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
         }
-        if (Settings.serviceMode == ServiceMode.VPN && VpnService.prepare(context) != null) {
-            // the app asks for the permission, then connects
+        // The service alone starts again what the core last ran (BoxService: Mobile.start with no
+        // config). So the app connects when it never has (the service then fails: nothing to start),
+        // or when the active profile is no longer the one last started (picked in the widget while
+        // disconnected: it would connect the old one); and it asks for the VPN permission.
+        val started = Settings.activeConfigPath.takeIf { it.isNotBlank() }?.let { File(it).nameWithoutExtension }
+        val profileChanged = s.profileId != null && s.profileId != started
+        if (started == null || profileChanged ||
+            (Settings.serviceMode == ServiceMode.VPN && VpnService.prepare(context) != null)
+        ) {
             return link(context, "connect", 13)
         }
         // no app UI starts the core over gRPC here, so the service starts it itself

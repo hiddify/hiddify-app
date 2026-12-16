@@ -56,7 +56,10 @@ String homeWidgetLinkLocation(Ref ref, Uri uri) {
         await updateActiveSubscription(ref.read);
       case 'profile':
         final id = uri.pathSegments.elementAtOrNull(1);
-        if (id != null && id.isNotEmpty) await selectProfile(ref.read, id);
+        if (id == null || id.isEmpty) return;
+        await selectProfile(ref.read, id);
+        // the pick needs no screen: the app goes back behind the home screen
+        await _toBack();
       case 'connect' || 'disconnect':
         final status = await ref.read(connectionNotifierProvider.future);
         final wanted = action == 'connect' ? status is Disconnected : status.isRunning || status is Connecting;
@@ -88,4 +91,11 @@ Future<bool> _sentByWidget(Uri uri) async {
 Future<void> _killSwitchHint(Ref ref) async {
   final t = await ref.read(translationsProvider.future);
   ref.read(inAppNotificationControllerProvider).showInfoToast(t.pages.killSwitch.stopHint);
+}
+
+/// Sends the app back behind the screen the widget tap came from (android HomeWidgetHandler).
+Future<void> _toBack() async {
+  try {
+    await const MethodChannel('com.hiddify.app/widget').invokeMethod<void>('toBack');
+  } catch (_) {}
 }

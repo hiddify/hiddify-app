@@ -1457,6 +1457,39 @@ final $typed_data.Uint8List networkCheckReportDescriptor =
         'Vja1Jlc3VsdFIHcmVzdWx0cxISCgRkb25lGAIgASgIUgRkb25lEjgKCnN1Z2dlc3Rpb24YAyAB'
         'KA4yGC5oY29yZS5OZXR3b3JrU3VnZ2VzdGlvblIKc3VnZ2VzdGlvbg==');
 
+@$core.Deprecated('Use filternetReportRequestDescriptor instead')
+const FilternetReportRequest$json = {
+  '1': 'FilternetReportRequest',
+  '2': [
+    {'1': 'lang', '3': 1, '4': 1, '5': 9, '10': 'lang'},
+    {'1': 'region', '3': 2, '4': 1, '5': 9, '10': 'region'},
+    {'1': 'quick', '3': 3, '4': 1, '5': 8, '10': 'quick'},
+  ],
+};
+
+/// Descriptor for `FilternetReportRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List filternetReportRequestDescriptor =
+    $convert.base64Decode('ChZGaWx0ZXJuZXRSZXBvcnRSZXF1ZXN0EhIKBGxhbmcYASABKAlSBGxhbmcSFgoGcmVnaW9uGA'
+        'IgASgJUgZyZWdpb24SFAoFcXVpY2sYAyABKAhSBXF1aWNr');
+
+@$core.Deprecated('Use filternetReportEventDescriptor instead')
+const FilternetReportEvent$json = {
+  '1': 'FilternetReportEvent',
+  '2': [
+    {'1': 'stage', '3': 1, '4': 1, '5': 9, '10': 'stage'},
+    {'1': 'percent', '3': 2, '4': 1, '5': 5, '10': 'percent'},
+    {'1': 'detail', '3': 3, '4': 1, '5': 9, '10': 'detail'},
+    {'1': 'done', '3': 4, '4': 1, '5': 8, '10': 'done'},
+    {'1': 'html', '3': 5, '4': 1, '5': 12, '10': 'html'},
+  ],
+};
+
+/// Descriptor for `FilternetReportEvent`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List filternetReportEventDescriptor =
+    $convert.base64Decode('ChRGaWx0ZXJuZXRSZXBvcnRFdmVudBIUCgVzdGFnZRgBIAEoCVIFc3RhZ2USGAoHcGVyY2VudB'
+        'gCIAEoBVIHcGVyY2VudBIWCgZkZXRhaWwYAyABKAlSBmRldGFpbBISCgRkb25lGAQgASgIUgRk'
+        'b25lEhIKBGh0bWwYBSABKAxSBGh0bWw=');
+
 @$core.Deprecated('Use connectionDescriptor instead')
 const Connection$json = {
   '1': 'Connection',

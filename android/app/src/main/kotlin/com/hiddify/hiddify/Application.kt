@@ -49,6 +49,7 @@ class Application : Application() {
             })
             // a widget's connect button is built for these settings: rebuild it when they change
             widgetTapWatch = Settings.watchWidgetTap { HomeWidget.refresh(app) }
+            HomeWidget.onProcessStart(app)
             initialized = true
         }
 

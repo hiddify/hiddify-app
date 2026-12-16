@@ -246,6 +246,7 @@ class _ProxiesMenu extends ConsumerWidget {
   const _ProxiesMenu();
 
   static IconData _flagIcon(ProxyFlag flag) => switch (flag) {
+    ProxyFlag.bubble => Icons.mode_comment_rounded,
     ProxyFlag.both => Icons.flaky_rounded,
     ProxyFlag.server => Icons.dns_rounded,
     ProxyFlag.exit => Icons.public_rounded,

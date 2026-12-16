@@ -1,11 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hiddify/core/haptic/haptic_service.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/utils/ip_utils.dart';
-import 'package:hiddify/features/proxy/model/proxy_entity.dart' show ProxyFlagCountries;
+import 'package:hiddify/features/proxy/model/proxy_entity.dart' show ProxyFlagCountries, ProxyFlagLook;
 import 'package:hiddify/gen/assets.gen.dart';
-import 'package:hiddify/gen/fonts.gen.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:world_flags/world_flags.dart';
@@ -22,9 +23,7 @@ class IPText extends HookConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     final isVisible = useState(false);
     final textTheme = Theme.of(context).textTheme;
-    final ipStyle = (constrained ? textTheme.labelMedium : textTheme.labelLarge)?.copyWith(
-      fontFamily: FontFamily.emoji,
-    );
+    final ipStyle = constrained ? textTheme.labelMedium : textTheme.labelLarge;
 
     return Semantics(
       label: t.pages.proxies.ipInfo.address,
@@ -40,13 +39,21 @@ class IPText extends HookConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: AnimatedCrossFade(
-            firstChild: Text(ip, style: ipStyle, textDirection: TextDirection.ltr, overflow: TextOverflow.ellipsis),
+            // an address keeps Latin digits in Persian too (the app's font turns them Persian there)
+            firstChild: Text(
+              ip,
+              style: ipStyle,
+              locale: const Locale('en'),
+              textDirection: TextDirection.ltr,
+              overflow: TextOverflow.ellipsis,
+            ),
             secondChild: Padding(
               padding: constrained ? EdgeInsets.zero : const EdgeInsetsDirectional.only(end: 48),
               child: Text(
                 obscureIp(ip),
                 semanticsLabel: t.common.hidden,
                 style: ipStyle,
+                locale: const Locale('en'),
                 textDirection: TextDirection.ltr,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -144,10 +151,20 @@ class IPCountryFlag extends HookConsumerWidget {
   }
 }
 
-/// The flag of a proxy as its `flagCountries` chose it: one country, with its
-/// network's logo, or the server's and the exit's split along the diagonal ([SplitCountryFlag]).
+/// The flag of a proxy as its `flagCountries` chose it: one country, with its network's logo, or
+/// the exit's with the server's in a bubble over it ([BubbleCountryFlag]), or the two split along
+/// the diagonal ([SplitCountryFlag]).
 Widget proxyCountryFlag(ProxyFlagCountries shown, {required double size, double radius = 8}) {
   final server = shown.server;
+  if (server != null && shown.look == ProxyFlagLook.bubble) {
+    return BubbleCountryFlag(
+      serverCountryCode: server.countryCode,
+      exitCountryCode: shown.main.countryCode,
+      exitOrganization: shown.main.org,
+      size: size,
+      radius: radius,
+    );
+  }
   if (server != null) {
     return SplitCountryFlag(
       serverCountryCode: server.countryCode,
@@ -159,6 +176,165 @@ Widget proxyCountryFlag(ProxyFlagCountries shown, {required double size, double 
     );
   }
   return IPCountryFlag(countryCode: shown.main.countryCode, organization: shown.main.org, size: size, radius: radius);
+}
+
+/// The exit's flag, as [IPCountryFlag] draws it, with the server's flag in a speech bubble on its
+/// top-start corner, its tail pointing into the exit's: "out in [exitCountryCode], in through
+/// [serverCountryCode]". The bubble wears a gradient rim of the theme's colors, a halo of the
+/// surface that parts it from the flag beneath, and a soft shadow.
+class BubbleCountryFlag extends HookConsumerWidget {
+  const BubbleCountryFlag({
+    required this.serverCountryCode,
+    required this.exitCountryCode,
+    this.exitOrganization,
+    this.size = 16,
+    this.radius = 8,
+    super.key,
+  });
+
+  final String serverCountryCode;
+  final String exitCountryCode;
+  final String? exitOrganization;
+  final double size;
+
+  /// The exit flag's corner radius.
+  final double radius;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final direction = Directionality.of(context);
+    final s = Theme.of(context).colorScheme;
+    final inner = size - 8; // as IPCountryFlag: the flag 8 px smaller than its box
+    final bubbleRadius = size * .24;
+    final rim = math.max(1.5, size * .04);
+    final serverSize = 2 * (bubbleRadius - rim);
+    return Semantics(
+      label:
+          '${t.pages.proxies.ipInfo.exitCountry}: ${exitCountryCode.toUpperCase()}, ${t.pages.proxies.ipInfo.serverCountry}: ${serverCountryCode.toUpperCase()}',
+      excludeSemantics: true,
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Stack(
+          textDirection: direction,
+          children: [
+            Center(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(radius),
+                child: countryFlag(exitCountryCode, size: inner, shape: null),
+              ),
+            ),
+            if (exitOrganization != null)
+              PositionedDirectional(
+                bottom: 0,
+                end: 0,
+                child: OrganisationFlag(organization: exitOrganization!, size: size / 2.5),
+              ),
+            PositionedDirectional(
+              top: 0,
+              start: 0,
+              child: CustomPaint(
+                painter: _SpeechBubble(
+                  radius: bubbleRadius,
+                  direction: direction,
+                  halo: s.surface,
+                  rim: [s.primary, s.tertiary],
+                  shadow: s.shadow,
+                ),
+                child: SizedBox.square(
+                  dimension: _SpeechBubble.extent(bubbleRadius),
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: Padding(
+                      padding: EdgeInsets.all(rim),
+                      child: ClipOval(child: countryFlag(serverCountryCode, size: serverSize, shape: null)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A round speech bubble of [radius] at the top-start of its box, its tail pointing to the
+/// bottom-end corner. Drawn as: a soft shadow, a halo of [halo], then a fill of the [rim] gradient
+/// that the flag on it leaves as a ring.
+class _SpeechBubble extends CustomPainter {
+  const _SpeechBubble({
+    required this.radius,
+    required this.direction,
+    required this.halo,
+    required this.rim,
+    required this.shadow,
+  });
+
+  final double radius;
+  final TextDirection direction;
+  final Color halo;
+  final List<Color> rim;
+  final Color shadow;
+
+  /// How far the tail's tip reaches from the bubble's center, in radii, along the diagonal.
+  static const _tail = 1.5;
+
+  /// The side of the square box the bubble and its tail fill.
+  static double extent(double radius) => radius * (1 + _tail * math.sqrt1_2) + 1;
+
+  Path _shape(Size size) {
+    final ltr = direction == TextDirection.ltr;
+    // laid out left to right, then mirrored for a right-to-left text
+    double x(double v) => ltr ? v : size.width - v;
+    final center = Offset(radius, radius);
+    Offset onCircle(double degrees, double distance) {
+      final a = degrees * math.pi / 180;
+      final p = center + Offset(math.cos(a), math.sin(a)) * distance;
+      return Offset(x(p.dx), p.dy);
+    }
+
+    final circle = Path()..addOval(Rect.fromCircle(center: Offset(x(radius), radius), radius: radius));
+    final tail = Path()
+      ..addPolygon([onCircle(18, radius * .9), onCircle(45, radius * _tail), onCircle(72, radius * .9)], true);
+    return Path.combine(PathOperation.union, circle, tail);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = _shape(size);
+    canvas.drawShadow(path, shadow.withValues(alpha: .6), 2, false);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = halo
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round
+        ..isAntiAlias = true,
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = LinearGradient(
+          begin: AlignmentDirectional.topStart.resolve(direction),
+          end: AlignmentDirectional.bottomEnd.resolve(direction),
+          colors: rim,
+        ).createShader(Offset.zero & size)
+        ..isAntiAlias = true,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SpeechBubble old) =>
+      old.radius != radius ||
+      old.direction != direction ||
+      old.halo != halo ||
+      old.shadow != shadow ||
+      old.rim.length != rim.length ||
+      [for (var i = 0; i < rim.length; i++) old.rim[i] != rim[i]].any((changed) => changed);
 }
 
 /// Two countries in one flag, as [IPCountryFlag] draws one: [serverCountryCode], where the proxy's

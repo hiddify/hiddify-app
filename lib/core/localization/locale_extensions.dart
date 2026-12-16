@@ -2,9 +2,10 @@ import 'package:hiddify/gen/fonts.gen.dart';
 import 'package:hiddify/gen/translations.g.dart';
 
 extension AppLocaleX on AppLocale {
-  /// Persian uses the bundled Shabnam; every other language keeps the platform's own font (null), so
-  /// the theme's flag-font fallback stays a fallback and never becomes the first family matched.
-  String? get preferredFontFamily => this == AppLocale.fa ? FontFamily.shabnam : null;
+  /// The same font for every language (Roboto's Latin and Shabnam's Persian in one font, see
+  /// pubspec.yaml), so a line is as tall in English as in Persian. The flag font stays the theme's
+  /// fallback and is never the first family matched.
+  String? get preferredFontFamily => FontFamily.hiddify;
 
   String get localeName => switch (flutterLocale.toString()) {
     "ar" => "العربية",

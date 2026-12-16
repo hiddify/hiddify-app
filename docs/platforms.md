@@ -71,6 +71,11 @@ These are the usual ports; one another program holds is replaced by a free one (
 - Windows: `windows/runner/` (single instance, the `desktop_status`, `session` and `hotkeys` channels),
   `windows/launcher/` (the portable launcher), `windows/packaging/` (Inno, MSIX); see also
   [windows-code-signing.md](windows-code-signing.md) and [microsoft-store.md](microsoft-store.md).
+  The Visual C++ runtime (`msvcp140.dll`, `vcruntime140*.dll`) ships next to `Hiddify.exe`, copied
+  by `include(InstallRequiredSystemLibraries)` in `windows/CMakeLists.txt` from the compiler that
+  built the app. Never bundle a fixed copy (a plugin such as `vclibs`): code built with MSVC 14.40 or
+  later crashes on its first `std::mutex` lock with an older `msvcp140.dll`, which Windows loads from
+  the app's folder before the system's.
 - Linux: `linux/` (GTK runner, the `hotkeys` channel on X11, packaging). An AppImage cannot install a service, so
   `AppImageService` runs a root `core-service` with pkexec while the app runs.
   `linux/packaging/appimage/repackage.sh` writes the `X-AppImage-*` keys into the image's
