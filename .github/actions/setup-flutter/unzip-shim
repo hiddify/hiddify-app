@@ -1,0 +1,26 @@
+#!/bin/bash
+# Git Bash has no unzip. flutter-action calls: unzip -q -o ARCHIVE -d DEST
+set -eu
+dest="."
+archive=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -d)
+      dest="$2"
+      shift 2
+      ;;
+    -*)
+      shift
+      ;;
+    *)
+      archive="$1"
+      shift
+      ;;
+  esac
+done
+if [[ -z "$archive" ]]; then
+  echo "unzip: archive required" >&2
+  exit 1
+fi
+mkdir -p "$dest"
+tar -xf "$archive" -C "$dest"

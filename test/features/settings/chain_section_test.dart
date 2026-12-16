@@ -11,7 +11,8 @@ class _FakeBottomSheets extends BottomSheetsNotifier {
   int addProfileCalls = 0;
 
   @override
-  Future<void> showAddProfile({String? url, bool triggeredByDeepLink = false, bool paste = false}) async => addProfileCalls++;
+  Future<void> showAddProfile({String? url, bool triggeredByDeepLink = false, bool paste = false}) async =>
+      addProfileCalls++;
 }
 
 /// The Chain entry in Settings: a new install has no profile, and the entry must still be there

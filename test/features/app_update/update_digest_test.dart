@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/http_client/dio_http_client.dart';
@@ -10,6 +11,10 @@ import 'package:hiddify/features/app_update/data/github_release_parser.dart';
 import 'package:hiddify/features/app_update/model/install_kind.dart';
 import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
 import 'package:hiddify/features/app_update/notifier/app_updater.dart';
+import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
+import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
+import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -73,7 +78,12 @@ void main() {
 
   AppUpdater updater(InstallKind kind) {
     container = ProviderContainer(
-      overrides: [installKindProvider.overrideWithValue(kind), httpClientProvider.overrideWithValue(client)],
+      overrides: [
+        installKindProvider.overrideWithValue(kind),
+        httpClientProvider.overrideWithValue(client),
+        // the update is downloaded by the core, not by this HTTP client
+        hiddifyCoreServiceProvider.overrideWith((ref) => _Core(ref, client)),
+      ],
     );
     container!.listen(appUpdaterProvider, (_, next) => states.add(next));
     return container!.read(appUpdaterProvider.notifier);
@@ -134,6 +144,32 @@ void main() {
     expect(original, isNot(changed));
     expect(original, _release(InstallKind.androidApk, 'sha256:$_sha256').assets.single);
   });
+}
+
+/// The app asks the core to download the update. This one writes [client]'s payload and reports success.
+class _Core extends HiddifyCoreService {
+  _Core(Ref ref, this.client) : super(ref, core: CoreInterface());
+
+  final _DownloadClient client;
+
+  @override
+  Future<DownloadFileProgress> downloadFile(
+    String url,
+    String path, {
+    required String userAgent,
+    void Function(int received, int total)? onProgress,
+    Future<void>? cancel,
+  }) async {
+    await client.download(url, path, onReceiveProgress: onProgress);
+    final length = await File(path).length();
+    return DownloadFileProgress(
+      received: Int64(length),
+      total: Int64(length),
+      done: true,
+      error: FetchUrlError.FETCH_URL_ERROR_NONE,
+      statusCode: 200,
+    );
+  }
 }
 
 class _Paths extends PathProviderPlatform {

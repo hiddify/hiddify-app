@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 class AppTheme {
   AppTheme(this.mode, this.fontFamily);
   final AppThemeMode mode;
-  final String fontFamily;
+  final String? fontFamily;
 
   /// Fonts tried, before the system's, for what a style's own font has no glyph for: the app's font,
   /// so Persian in a text with another font (monospace) is still Shabnam, then the flag font, so a

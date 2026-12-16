@@ -33,7 +33,8 @@ git tag -d ${TAG} > /dev/null
 git add hiddify-core dependencies.properties ios/Runner.xcodeproj/project.pbxproj pubspec.yaml windows/packaging/msix/make_config.yaml HISTORY.md 
 git commit -m "release: version ${TAG}" 
 echo "creating git tag : v${TAG}" 
-git push 
 git tag v${TAG} 
+git push 
+sleep 1
 git push --tags 
 echo "Github Actions will detect the new tag and release the new version."

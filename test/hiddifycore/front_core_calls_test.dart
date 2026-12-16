@@ -14,6 +14,7 @@ import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/singbox/model/core_status.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'test_grpc_server.dart';
 
 /// Picking a file is another screen: the app goes to the background, which closes its own core, and
 /// comes back, which sets it up on new channels. The file's import called the core on the old
@@ -146,7 +147,7 @@ class _Core extends CoreInterface {
     if (_server == null) {
       _servers++;
       _server = Server.create(services: [_Front('server $_servers')]);
-      await _server!.serve(address: '127.0.0.1', port: 0);
+      await serveTestCore(_server!);
     }
     final previous = List.of(_channels);
     _channels.clear();

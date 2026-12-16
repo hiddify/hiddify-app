@@ -163,15 +163,15 @@ class ProxyInfoDialog extends ConsumerWidget with PresLogger {
           ),
         ),
       ),
-      // the proxy's own actions as icons at the start and Close at the end, in one row: four
-      // labelled buttons don't fit a phone, and a dialog then stacks them in a column
-      actionsAlignment: MainAxisAlignment.spaceBetween,
+      // One row, not an OverflowBar of two children: on a 360-wide phone the bar wraps Close
+      // onto the next line. Four labelled buttons don't fit either (#2855).
+      actionsPadding: const EdgeInsets.fromLTRB(8, 0, 12, 12),
       actions: [
         Row(
-          mainAxisSize: MainAxisSize.min,
           children: [
             if (!const {'direct', 'block', 'dns'}.contains(proxy.type.toLowerCase()))
               IconButton(
+                visualDensity: VisualDensity.compact,
                 onPressed: () => ServiceCheckDialog.show(
                   context,
                   tag: proxy.tag,
@@ -182,19 +182,22 @@ class ProxyInfoDialog extends ConsumerWidget with PresLogger {
               ),
             if (canShare) ...[
               IconButton(
+                visualDensity: VisualDensity.compact,
                 onPressed: () => _edit(context, ref, proxy),
                 icon: const Icon(Icons.edit_rounded),
                 tooltip: t.pages.proxies.single.edit,
               ),
               IconButton(
+                visualDensity: VisualDensity.compact,
                 onPressed: () => _share(ref, proxy),
                 icon: const Icon(Icons.ios_share_rounded),
                 tooltip: t.pages.proxies.single.share,
               ),
             ],
+            const Spacer(),
+            TextButton(onPressed: context.pop, child: Text(t.common.close)),
           ],
         ),
-        TextButton(onPressed: context.pop, child: Text(t.common.close)),
       ],
     );
   }

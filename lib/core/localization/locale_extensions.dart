@@ -3,8 +3,9 @@ import 'package:hiddify/gen/translations.g.dart';
 
 extension AppLocaleX on AppLocale {
   /// The same font for every language (Roboto's Latin and Shabnam's Persian in one font, see
-  /// pubspec.yaml), so a line is as tall in English as in Persian.
-  String get preferredFontFamily => FontFamily.hiddify;
+  /// pubspec.yaml), so a line is as tall in English as in Persian. The flag font stays the theme's
+  /// fallback and is never the first family matched.
+  String? get preferredFontFamily => FontFamily.hiddify;
 
   String get localeName => switch (flutterLocale.toString()) {
     "ar" => "العربية",

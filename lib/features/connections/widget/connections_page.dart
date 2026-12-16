@@ -101,7 +101,7 @@ class ConnectionsPage extends HookConsumerWidget {
                     padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 4),
                     sliver: SliverToBoxAdapter(
                       child: Text(
-                        "${c.count(n: shown!.length)}  ·  ↑ ${list!.uploadTotal.toInt().size()}  ↓ ${list.downloadTotal.toInt().size()}",
+                        "${c.count(n: shown!.length)}  ·  ↑ ${list.uploadTotal.toInt().size()}  ↓ ${list.downloadTotal.toInt().size()}",
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                     ),
