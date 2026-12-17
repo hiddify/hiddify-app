@@ -49,6 +49,14 @@ connection, the profiles (`profilesNotifierProvider`) and the proxies
 does not rebuild it. Menu keys carry a prefix (`profile:`, `proxy:`, `mode:`, `copy:`): a profile
 or a proxy named like a fixed key can not be taken for it.
 
+The icon shows the state: idle when disconnected, red while connecting or with no ping, and once
+connected green with the mode's letter in a badge at the top left: V (VPN), P (proxy), S (system
+proxy), R (router) (`SystemTrayNotifier.connectedIconPath`, icons
+`assets/images/tray_icon_connected_<vpn|proxy|system_proxy|router>.{ico,png}`). The color stays
+green because blue is the idle icon's. The kill switch connects in VPN mode whatever the mode setting
+says, so it shows V (`effectiveServiceMode`). The tooltip (not on Linux) adds the mode's short name
+and the ping. At 16 px (Windows at 100% scale) the letter is hard to read; the tooltip tells it.
+
 ### Command line
 
 1. hiddify-core has three RPCs (`hcore_service.proto`): the app listens with

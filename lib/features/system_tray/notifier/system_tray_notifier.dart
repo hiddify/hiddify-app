@@ -49,6 +49,8 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     );
     ref.listen(translationsProvider, (_, _) => _refreshLogged());
     ref.listen(ConfigOptions.serviceMode, (_, _) => _refreshLogged());
+    // the kill switch connects in VPN mode whatever the mode says, which the icon shows
+    ref.listen(ConfigOptions.killSwitch, (_, _) => _refreshLogged());
     // the profiles and the proxies of the submenus; a change the menu does not show (a ping) sets
     // no new menu, as [_shownMenu] tells
     ref.listen(profilesNotifierProvider, (_, _) => _refreshLogged());
@@ -117,9 +119,10 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
 
     final t = await ref.read(translationsProvider.future);
     final serviceMode = ref.read(ConfigOptions.serviceMode);
+    final shownMode = effectiveServiceMode(serviceMode, killSwitch: ref.read(ConfigOptions.killSwitch));
 
     final icon = (
-      _trayIconPath(connection, badge: badge),
+      _trayIconPath(connection, badge: badge, mode: shownMode),
       // Template mode on macOS forces monochrome menu-bar tint and strips color.
       // Only use it for the idle (disconnected) icon.
       PlatformUtils.isMacOS && badge == DesktopBadgeStatus.none && connection is Disconnected,
@@ -138,7 +141,7 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
         _badgeLabelCleared = true;
         windowManager.setBadgeLabel('');
       }
-      final tooltip = _trayTooltip(connection, urlTestDelay, t, badge: badge);
+      final tooltip = trayTooltip(connection, urlTestDelay, t, badge: badge, mode: shownMode.presentShort(t));
       if (tooltip != _shownTooltip) {
         _shownTooltip = tooltip;
         try {
@@ -278,17 +281,40 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     TerminalShell.cmd => t.desktopControl.shellCmd,
   };
 
+  /// The mode a connection runs in: the kill switch turns the proxy modes into VPN mode
+  /// ([ConfigOptionRepository.withKillSwitch]); router mode stays, it is a VPN for the network.
+  @visibleForTesting
+  static ServiceMode effectiveServiceMode(ServiceMode mode, {required bool killSwitch}) => switch (mode) {
+    ServiceMode.proxy || ServiceMode.systemProxy when killSwitch => ServiceMode.tun,
+    _ => mode,
+  };
+
+  /// The connected icon of [mode] (#2916): the green Hi with the mode's letter in a badge at its
+  /// top left, V (VPN), P (proxy), S (system proxy) or R (router). The color stays green: blue is
+  /// the idle icon's.
+  @visibleForTesting
+  static String connectedIconPath(ServiceMode mode, {required bool isWindows}) {
+    const images = Assets.images;
+    return switch (mode) {
+      ServiceMode.tun => isWindows ? images.trayIconConnectedVpnIco : images.trayIconConnectedVpnPng.path,
+      ServiceMode.proxy => isWindows ? images.trayIconConnectedProxyIco : images.trayIconConnectedProxyPng.path,
+      ServiceMode.systemProxy =>
+        isWindows ? images.trayIconConnectedSystemProxyIco : images.trayIconConnectedSystemProxyPng.path,
+      ServiceMode.router => isWindows ? images.trayIconConnectedRouterIco : images.trayIconConnectedRouterPng.path,
+    };
+  }
+
   /// Status-bar / system-tray icon for all desktops (macOS, Windows, Linux).
   ///
-  /// Green Hi when [badge] is ok; red Hi when error (connected, no ping);
-  /// idle theme icon when disconnected; red transitional while switching.
-  String _trayIconPath(ConnectionStatus status, {required DesktopBadgeStatus badge}) {
+  /// When [badge] is ok, the connected icon of [mode] ([connectedIconPath]); red Hi when error
+  /// (connected, no ping); idle theme icon when disconnected; red transitional while switching.
+  String _trayIconPath(ConnectionStatus status, {required DesktopBadgeStatus badge, required ServiceMode mode}) {
     final isDarkMode = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
     const images = Assets.images;
     final isWindows = PlatformUtils.isWindows;
     switch (badge) {
       case DesktopBadgeStatus.ok:
-        return isWindows ? images.trayIconConnectedIco : images.trayIconConnectedPng.path;
+        return connectedIconPath(mode, isWindows: isWindows);
       case DesktopBadgeStatus.error:
         return isWindows ? images.trayIconDisconnectedIco : images.trayIconDisconnectedPng.path;
       case DesktopBadgeStatus.none:
@@ -314,15 +340,19 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     }
   }
 
-  String _trayTooltip(
+  /// The tooltip: the status, and once connected the [mode] (its short name) and the ping, so the
+  /// mode can be read without telling the icon's colors apart.
+  @visibleForTesting
+  static String trayTooltip(
     ConnectionStatus connection,
     int urlTestDelay,
     Translations t, {
     required DesktopBadgeStatus badge,
+    required String mode,
   }) {
     final r = "${Constants.appName} - ${connection.present(t)}";
     if (badge == DesktopBadgeStatus.ok) {
-      return '$r : ${urlTestDelay}ms';
+      return '$r ($mode) : ${urlTestDelay}ms';
     }
     return r;
   }
