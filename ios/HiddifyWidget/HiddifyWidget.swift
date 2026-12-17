@@ -142,7 +142,7 @@ struct HiddifyControl: ControlWidget {
             ControlWidgetToggle("Hiddify", isOn: isOn, action: SetVPNIntent()) { on in
                 // the app's own words, in its language, once it has sent a snapshot
                 let data = WidgetData(snapshot: WidgetShared.load())
-                Label(data.label(on ? "on" : "off"), systemImage: "network.badge.shield.half.filled")
+                Label(data.label(on ? "on" : "off"), image: "HiddifyMark")
             }
         }
         .displayName("Hiddify")

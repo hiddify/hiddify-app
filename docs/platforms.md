@@ -29,6 +29,14 @@ These are the usual ports; one another program holds is replaced by a free one (
 - Per-app proxy: `VPNService` reads the `per_app_proxy_*` preferences itself.
 - The kill switch is the app's own blocking TUN (`bg/KillSwitch.kt`), not the system's.
 - Android has no `reset`, `set_kill_switch`, `set_always_on` or `setup_vpn`; those are iOS methods.
+- The home screen widget (`widget/HomeWidget.kt`) draws one of its layouts in several forms (`HomeWidget.Fit`):
+  the bar narrow or wide (the ping at its end), with or without the subscription's use, with or without the
+  row of buttons. `HomeWidget.room` sums the dp each form needs from its layout's parts, and the largest form
+  that fits is shown, so the row and then the use give way before anything is cut. The ping counts in every
+  state, so the form does not change when the widget connects; the use gives way to the user's buttons, not
+  to a larger layout. Change `room` with the
+  layouts (`res/layout/widget_*.xml`; their `_fa` copies come from `tool/gen_widget_fa_layouts.py`). A size
+  picked on the widget's settings screen is the largest one shown from Android 12.
 
 ## iOS
 
@@ -44,7 +52,9 @@ These are the usual ports; one another program holds is replaced by a free one (
   and the Control Center toggle `HiddifyControl` (`SetVPNIntent`, iOS 18). Both need the VPN profile
   the app makes at its first connection; until then they do nothing. `WidgetShared.reload` refreshes
   the widget and the toggle whenever the app or the tunnel writes its status. CI checks that both
-  intents are in the extension's App Intents metadata (`verify_ios_widget_intents.py`).
+  intents are in the extension's App Intents metadata (`verify_ios_widget_intents.py`). The toggle's
+  icon is the Hiddify mark, a template image `HiddifyMark` in the widget's `Assets.xcassets` (a
+  control shows only an SF Symbol or an asset image, never a drawn view such as `HiddifyLogo`).
 - `VPNManager` owns the VPN profile: the kill switch is `includeAllNetworks`, always-on is On-Demand.
 - The extension has a tight memory limit. The app closes its front core when it goes to the
   background (`closeFront`) and sets it up again on return; do not open extra channels to the

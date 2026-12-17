@@ -282,9 +282,16 @@ object HomeWidget {
     }
 
     /**
-     * The views of widget [id], as the user set it up ([WidgetConfig]). A size picked there is the
-     * one shown whatever the launcher's size, for launchers that cannot resize widgets; otherwise
-     * the size follows the widget's. Buttons go in a row under it where there is room.
+     * The views of widget [id], as the user set it up ([WidgetConfig]). Each layout comes in the
+     * forms of [Fit], each with the room it needs to show this state whole ([room]), and the
+     * largest that fits is shown: the row of buttons, then the subscription's use, give way
+     * before anything is cut. From Android 12 the launcher picks among them itself, by the
+     * widget's real size, also on resize; before, the size it reports picks one here.
+     *
+     * A size picked on the settings screen is the largest layout shown: one that does not fit
+     * gives way to a smaller one, as in the auto size, for a layout drawn larger than its widget
+     * was cut in half. Before Android 12 the picked size is shown whatever the reported size, for
+     * launchers that report none or a wrong one.
      */
     private fun viewsFor(context: Context, manager: AppWidgetManager, id: Int, state: WidgetState): RemoteViews {
         val config = WidgetConfig.load(context, id)
@@ -293,60 +300,118 @@ object HomeWidget {
         val actions = config.actions.filter { it != WidgetAction.Connect && state.offers(it) }
         val fixed = config.size
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (fixed != null) {
-                // the picked size at every size; the row joins it once the widget is taller than the bar
-                return RemoteViews(
-                    mapOf(
-                        SizeF(110f, 40f) to build(context, state, fixed),
-                        SizeF(110f, 40f + ACTIONS_DP) to compose(context, state, fixed, actions),
-                    )
-                )
+            val fits = fitsUpTo(fixed, buttons = actions.isNotEmpty())
+            val sizes = LinkedHashMap<SizeF, RemoteViews>()
+            for (fit in fits) {
+                val room = room(fit, state).let { SizeF(it.width, it.height) }
+                // a form with nothing more to show than a smaller one (no subscription) needs the same room
+                if (room !in sizes) sizes[room] = views(context, state, fit, actions)
             }
-            // the launcher shows the largest of these that fits, and switches on resize by itself
-            // each size with the row under it (the user's buttons and the one that opens the app);
-            // the 2x1 bar alone has no room for it, and a tap on it opens the app
-            val sizes = mapOf(
-                SizeF(110f, 40f) to build(context, state, WidgetSize.Tiny),
-                SizeF(110f, 40f + ACTIONS_DP) to compose(context, state, WidgetSize.Tiny, actions),
-                SizeF(110f, 110f + ACTIONS_DP) to compose(context, state, WidgetSize.Small, actions),
-                SizeF(250f, 110f + ACTIONS_DP) to compose(context, state, WidgetSize.Medium, actions),
-                SizeF(250f, 250f + ACTIONS_DP) to compose(context, state, WidgetSize.Large, actions),
-                SizeF(250f, 330f + ACTIONS_DP) to compose(context, state, WidgetSize.LargeTall, actions),
-            )
             return RemoteViews(sizes)
         }
         val options = manager.getAppWidgetOptions(id)
         val width = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
         val height = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
-        val room = height == 0 || height - ACTIONS_DP >= 40
-        if (fixed != null) return if (room) compose(context, state, fixed, actions) else build(context, state, fixed)
-        if (room) {
-            val rest = if (height == 0) 0 else height - ACTIONS_DP.toInt()
-            return compose(context, state, sizeOf(width, rest), actions)
+        val fits = fitsUpTo(null, buttons = actions.isNotEmpty()).filter { fixed == null || it.size == fixed }
+        // a launcher that says no size gets the 4x2, the size the widget is added in
+        val fit = if (width == 0 || height == 0) {
+            fits.firstOrNull { it.size == (fixed ?: WidgetSize.Medium) && !it.row } ?: fits.first()
+        } else {
+            pick(fits, width.toFloat(), height.toFloat(), state)
         }
-        return build(context, state, sizeOf(width, height))
-    }
-
-    private fun sizeOf(width: Int, height: Int): WidgetSize = when {
-        width == 0 || height == 0 -> WidgetSize.Medium
-        height < 110 -> WidgetSize.Tiny
-        width < 250 -> WidgetSize.Small
-        height < 250 -> WidgetSize.Medium
-        height < 330 -> WidgetSize.Large
-        else -> WidgetSize.LargeTall
+        return views(context, state, fit, actions)
     }
 
     /**
-     * The layout of [size] with the row under it on one glass card (widget_frame.xml): the user's
+     * One form of the widget: a layout; for the bar, its wide form, with the ping at its end; with
+     * or without the subscription's use; with or without the row of buttons under it.
+     */
+    internal data class Fit(val size: WidgetSize, val wide: Boolean = false, val sub: Boolean = true, val row: Boolean = false)
+
+    /**
+     * Every form, from the least to the most: the launcher shows the largest that fits (at most 16,
+     * the most a RemoteViews takes). The subscription's use gives way on the 4x2 alone, or for the
+     * user's buttons: a larger layout without it showed less, not more.
+     */
+    private val FITS = listOf(
+        Fit(WidgetSize.Tiny), Fit(WidgetSize.Tiny, wide = true),
+        Fit(WidgetSize.Tiny, row = true), Fit(WidgetSize.Tiny, wide = true, row = true),
+        Fit(WidgetSize.Small), Fit(WidgetSize.Small, row = true),
+        Fit(WidgetSize.Medium, sub = false), Fit(WidgetSize.Medium), Fit(WidgetSize.Medium, sub = false, row = true), Fit(WidgetSize.Medium, row = true),
+        Fit(WidgetSize.Large), Fit(WidgetSize.Large, sub = false, row = true), Fit(WidgetSize.Large, row = true),
+        Fit(WidgetSize.LargeTall), Fit(WidgetSize.LargeTall, row = true),
+    )
+
+    /**
+     * The forms shown from Android 12: those of the picked size and the smaller ones, or all. The
+     * row without the subscription's use is for the user's [buttons] alone: they are worth its
+     * line, the button that opens the app alone is not.
+     */
+    internal fun fitsUpTo(fixed: WidgetSize?, buttons: Boolean): List<Fit> =
+        FITS.filter { (fixed == null || it.size.ordinal <= fixed.ordinal) && (buttons || !it.row || it.sub) }
+
+    /** The largest of [fits] that fits [width] x [height] dp, else the least of them. */
+    internal fun pick(fits: List<Fit>, width: Float, height: Float, s: WidgetState): Fit {
+        fun area(f: Fit) = room(f, s).let { it.width * it.height }
+        return fits.filter { room(it, s).let { r -> r.width <= width && r.height <= height } }.maxByOrNull(::area)
+            ?: fits.minBy(::area)
+    }
+
+    /**
+     * The least room, in dp, [fit] needs to show [s] whole: the heights of its layout's parts
+     * (res/layout/widget_*.xml), as they measure on the lab's Android 17 (the 4x2's column of the
+     * Hi button, its state and the ping: 142.5), and a few dp to spare. Change them with the
+     * layouts: a part the sum leaves out is cut on the widgets just its size.
+     *
+     * The ping counts while there is none: the widget keeps its form when it connects, where one
+     * that changed jumped under the finger that tapped it.
+     */
+    internal fun room(fit: Fit, s: WidgetState): Room {
+        val sub = fit.sub && s.profile != null && s.usageText != null
+        val chain = s.chain != null
+        val update = s.profile != null && s.remote
+        val body = when (fit.size) {
+            // the Hi button, 46
+            WidgetSize.Tiny -> 46f
+            // padding, the profile's line (its update button 22), the Hi button, the state or the
+            // ping, the proxy's line
+            WidgetSize.Small -> 24f + (if (update) 22f else 16f) + 4f + 64f + 4f + 21.5f + 3f + 13f
+            WidgetSize.Medium -> {
+                // the Hi button's column: the button, the state, the ping (with the row, the ping is in it)
+                val column = 24f + 70f + 7f + 15.5f + (if (fit.row) 0f else 5f + 21.5f)
+                // the profile and the proxy share the rest in halves: the larger of the two counts twice
+                val profile = 40f + (if (sub) 27f else 0f)
+                // with the row, the hop is named over the server: no row of its own
+                val proxy = if (chain && !fit.row) 61.5f else 45f
+                maxOf(column, 24f + 8f + 2 * maxOf(profile, proxy))
+            }
+            // padding, the profile's card, the row of the state, the Hi button and the ping, the proxy's card
+            WidgetSize.Large -> 28f + 46f + (if (sub) 33f else 0f) + 8f + 96f + 8f + 55.5f
+            // padding, the profile's card, the Hi button, the state, the ping, the proxy's card and the hop's row
+            WidgetSize.LargeTall -> 28f + 46f + (if (sub) 33f else 0f) + 8f + 112f + 8f + 20f +
+                8f + 21.5f + 8f + 55.5f + (if (chain) 34f else 0f)
+        }
+        val width = if (fit.size == WidgetSize.Tiny && !fit.wide || fit.size == WidgetSize.Small) 110f else 250f
+        return Room(width, body + SPARE_DP + if (fit.row) ACTIONS_DP else 0f)
+    }
+
+    /** Width and height in dp (android.util.SizeF has no body in the unit tests). */
+    internal data class Room(val width: Float, val height: Float)
+
+    /** dp each form keeps to spare: text measures a little larger on some phones. */
+    private const val SPARE_DP = 4f
+
+    private fun views(context: Context, s: WidgetState, fit: Fit, actions: List<WidgetAction>): RemoteViews =
+        if (fit.row) compose(context, s, fit, actions) else build(context, s, fit)
+
+    /**
+     * The layout of [fit] with the row under it on one glass card (widget_frame.xml): the user's
      * [actions], then the button that opens the app.
      */
-    private fun compose(context: Context, s: WidgetState, size: WidgetSize, actions: List<WidgetAction>): RemoteViews {
-        val body = build(context, s, size)
+    private fun compose(context: Context, s: WidgetState, fit: Fit, actions: List<WidgetAction>): RemoteViews {
+        val body = build(context, s, fit)
         // the frame draws the glass for both: the body's own would be a second card in the first
         body.setInt(android.R.id.background, "setBackgroundResource", 0)
-        // the row takes its height from the body: the 4x2's profile card, half of what is left, has
-        // room for the name alone, and its use line was cut through the middle
-        if (size == WidgetSize.Medium) body.setViewVisibility(R.id.widget_sub, View.GONE)
         val frame = RemoteViews(context.packageName, R.layout.widget_frame)
         // the frame's root (widget_frame.xml): the first view with this id, before the body's own
         if (s.rtl) frame.setInt(android.R.id.background, "setLayoutDirection", View.LAYOUT_DIRECTION_RTL)
@@ -355,7 +420,32 @@ object HomeWidget {
         frame.removeAllViews(R.id.widget_actions)
         for (action in actions) frame.addView(R.id.widget_actions, actionView(context, s, action))
         frame.addView(R.id.widget_actions, openAppView(context, s, alone = actions.isEmpty()))
+        // the 4x2's ping, at the row's end (build): after the buttons, or a space after the lone one
+        if (fit.size == WidgetSize.Medium && pingOf(s) != null) {
+            if (actions.isEmpty()) frame.addView(R.id.widget_actions, RemoteViews(context.packageName, R.layout.widget_row_space))
+            val chip = RemoteViews(context.packageName, if (s.fa) R.layout.widget_ping_chip_end_fa else R.layout.widget_ping_chip_end)
+            showPing(context, s, chip, R.id.widget_ping_chip_end, R.id.widget_ping_end, R.id.widget_ping_icon_end)
+            frame.addView(R.id.widget_actions, chip)
+        }
         return frame
+    }
+
+    /** The ping, while connected and known. */
+    private fun pingOf(s: WidgetState): Int? = s.ping?.takeIf { s.running && it > 0 }
+
+    /** Shows [s]'s ping in the pill [chip], with its [text] and [icon], in its color. */
+    private fun showPing(context: Context, s: WidgetState, v: RemoteViews, chip: Int, text: Int, icon: Int) {
+        val ping = pingOf(s) ?: return
+        val timeout = ping >= MAX_DELAY
+        val color = when {
+            timeout || ping >= 1500 -> COLOR_BAD
+            ping >= 800 -> COLOR_MID
+            else -> COLOR_GOOD
+        }
+        v.setViewVisibility(chip, View.VISIBLE)
+        v.setTextViewText(text, if (timeout) s.label(context, "timeout") else pingText(ping))
+        v.setInt(icon, "setColorFilter", color)
+        v.setContentDescription(chip, "${s.label(context, "ping")} ${if (timeout) s.label(context, "timeout") else "$ping ms"}")
     }
 
     /** The row's last button: opens the app. Alone it fills the row with its name, else an icon. */
@@ -453,7 +543,8 @@ object HomeWidget {
      * button in the middle (a tap connects or disconnects), the state and the ping under it, and
      * the active proxy at the bottom. Views a layout does not have are skipped by RemoteViews.
      */
-    internal fun build(context: Context, s: WidgetState, size: WidgetSize): RemoteViews {
+    internal fun build(context: Context, s: WidgetState, fit: Fit): RemoteViews {
+        val size = fit.size
         val v = RemoteViews(context.packageName, if (s.fa) size.layoutFa else size.layout)
         val root = android.R.id.background
         if (s.rtl) v.setInt(root, "setLayoutDirection", View.LAYOUT_DIRECTION_RTL)
@@ -508,8 +599,8 @@ object HomeWidget {
 
             // the hop's row on the proxy card, as in the app: the unblocker above the server (the
             // server dials through it), extra security below (it dials through the server). The 4x2
-            // shows it small, without the line over the server's name; the short 4x4 has no room and
-            // names the hop over the server.
+            // shows it small, without the line over the server's name; the short 4x4 and the 4x2 with the
+            // row have no room and name the hop over the server.
             val tint = when (s.chainState) {
                 "failed" -> COLOR_BAD
                 "waiting", "off" -> COLOR_CHAIN_IDLE
@@ -520,7 +611,7 @@ object HomeWidget {
                 "waiting", "off" -> "idle"
                 else -> if (unblocker) "unblocker" else "extra"
             }
-            if (size == WidgetSize.LargeTall || size == WidgetSize.Medium) {
+            if (size == WidgetSize.LargeTall || size == WidgetSize.Medium && !fit.row) {
                 if (size == WidgetSize.Medium) v.setViewVisibility(R.id.widget_proxy_detail, View.GONE)
                 val top = unblocker
                 val row = if (top) R.id.widget_hop_t else R.id.widget_hop_b
@@ -541,30 +632,26 @@ object HomeWidget {
                 v.setTextViewText(name, s.chainName ?: "")
                 v.setTextColor(name, tint)
                 v.setContentDescription(row, listOfNotNull(s.chainName, s.chainIp).joinToString(" "))
-            } else if (size == WidgetSize.Large) {
+            } else if (size == WidgetSize.Large || size == WidgetSize.Medium) {
                 v.setTextViewText(R.id.widget_proxy_detail, s.chainName ?: s.label(context, "proxy"))
                 v.setTextColor(R.id.widget_proxy_detail, tint)
             }
         }
 
-        // ping
-        val ping = s.ping?.takeIf { s.running && it > 0 }
-        if (ping == null) {
-            v.setViewVisibility(R.id.widget_ping_chip, View.GONE)
-        } else {
-            val timeout = ping >= MAX_DELAY
-            val color = when {
-                timeout || ping >= 1500 -> COLOR_BAD
-                ping >= 800 -> COLOR_MID
-                else -> COLOR_GOOD
+        // ping: in its pill under the state; at the end of the wide bar, beside the state and the
+        // proxy, where under the state it pushed the proxy's line down; on the 4x2 with the row, at
+        // the row's end (compose): under the state it left the row no room
+        v.setViewVisibility(R.id.widget_ping_chip, View.GONE)
+        v.setViewVisibility(R.id.widget_ping_chip_end, View.GONE)
+        if (pingOf(s) != null && !(size == WidgetSize.Medium && fit.row)) {
+            if (fit.wide) {
+                showPing(context, s, v, R.id.widget_ping_chip_end, R.id.widget_ping_end, R.id.widget_ping_icon_end)
+            } else {
+                showPing(context, s, v, R.id.widget_ping_chip, R.id.widget_ping, R.id.widget_ping_icon)
             }
-            v.setViewVisibility(R.id.widget_ping_chip, View.VISIBLE)
-            v.setTextViewText(R.id.widget_ping, if (timeout) s.label(context, "timeout") else pingText(ping))
-            v.setInt(R.id.widget_ping_icon, "setColorFilter", color)
-            v.setContentDescription(R.id.widget_ping_chip, "${s.label(context, "ping")} ${if (timeout) s.label(context, "timeout") else "$ping ms"}")
-            // the 2x2 and the bar have no room for both: the green mark already says connected. An
-            // error or a wait keeps its words: the mark's color alone does not say which
-            if (s.status == "on" && (size == WidgetSize.Small || size == WidgetSize.Tiny)) {
+            // the 2x2 and the narrow bar have no room for both: the green mark already says
+            // connected. An error or a wait keeps its words: the mark's color alone does not say which
+            if (s.status == "on" && (size == WidgetSize.Small || size == WidgetSize.Tiny && !fit.wide)) {
                 v.setViewVisibility(R.id.widget_status, View.GONE)
             }
         }
@@ -578,7 +665,8 @@ object HomeWidget {
         v.setViewVisibility(R.id.widget_profile_update, if (canUpdate && !s.updating) View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.widget_profile_updating, if (canUpdate && s.updating) View.VISIBLE else View.GONE)
         v.setContentDescription(R.id.widget_profile_update, s.label(context, "a_update", R.string.widget_a_update))
-        if (s.profile != null && s.usageText != null) {
+        // the subscription's use, in the forms with room for it ([room])
+        if (fit.sub && s.profile != null && s.usageText != null) {
             v.setViewVisibility(R.id.widget_sub, View.VISIBLE)
             val usage = s.usage
             v.setViewVisibility(R.id.widget_usage, if (usage != null && !s.subWarn) View.VISIBLE else View.GONE)

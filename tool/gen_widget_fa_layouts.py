@@ -11,7 +11,7 @@ import pathlib
 import re
 
 LAYOUTS = pathlib.Path(__file__).resolve().parent.parent / "android/app/src/main/res/layout"
-NAMES = ["widget_tiny", "widget_small", "widget_medium", "widget_large", "widget_large_tall", "widget_ping_chip"]
+NAMES = ["widget_tiny", "widget_small", "widget_medium", "widget_large", "widget_large_tall", "widget_ping_chip", "widget_ping_chip_end"]
 
 
 def persian(xml: str) -> str:
