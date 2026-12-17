@@ -62,6 +62,8 @@ class LinuxScreenCapture extends ScreenCapture {
         name: 'Response',
         signature: DBusSignature('ua{sv}'),
       ).first;
+      // when the call below throws nobody awaits it, and closing the client ends its stream: not an uncaught error
+      response.ignore();
       await portal.callMethod(_screenshot, 'Screenshot', [
         const DBusString(''),
         DBusDict.stringVariant({'handle_token': DBusString(token), 'interactive': const DBusBoolean(true)}),

@@ -111,19 +111,21 @@ class ProfileDao extends DatabaseAccessor<Db> with _$ProfileDaoMixin, InfraLogge
       // not "Name (2) (2)"
       var name = entry.name.value;
       if (await getByName(name) != null) {
-        final stripped = name.replaceFirst(_numbered, '');
-        final base = stripped.isEmpty ? name : stripped;
-        name = base;
-        for (var n = 2; await getByName(name) != null; n++) {
+        final match = _numbered.firstMatch(name);
+        final base = match == null || match.start == 0 ? name : name.substring(0, match.start);
+        // the next number after the one the name has, so "Work (2)" never becomes plain "Work"
+        var n = match == null || match.start == 0 ? 2 : int.parse(match.group(1)!) + 1;
+        do {
           name = '$base ($n)';
-        }
+          n++;
+        } while (await getByName(name) != null);
       }
       await into(profileEntries).insert(entry.copyWith(name: Value(name)));
     });
   }
 
   /// The number a taken name gets, " (2)".
-  static final _numbered = RegExp(r' \(\d+\)$');
+  static final _numbered = RegExp(r' \((\d+)\)$');
 
   @override
   Future<void> edit(String id, ProfileEntriesCompanion entry) async {

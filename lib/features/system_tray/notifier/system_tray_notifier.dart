@@ -153,7 +153,8 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
       }
     }
     final profiles = ref.read(profilesNotifierProvider).value ?? const <ProfileEntity>[];
-    final proxies = connection.isRunning ? ref.read(proxiesOverviewNotifierProvider).value : null;
+    // the main group, not the one the proxies page switched to (a routing rule's)
+    final proxies = connection.isRunning ? ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup : null;
     final menu = _trayMenu(connection, serviceMode, t, profiles: profiles, proxies: proxies);
     // what the menu says, which is all that tells two menus apart
     final menuText = _menuText(menu);
@@ -377,7 +378,7 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
       // a running connection follows the active profile (ConnectionNotifier)
       await selectProfile(ref.read, key.substring(_profilePrefix.length));
     } else if (key.startsWith(_proxyPrefix)) {
-      final group = ref.read(proxiesOverviewNotifierProvider).value;
+      final group = ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup;
       if (group == null) return;
       final refusal = await selectProxyFromDesktop(ref, group.tag, key.substring(_proxyPrefix.length));
       if (refusal != null) {

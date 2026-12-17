@@ -116,10 +116,17 @@ enum TerminalShell { posix, powershell, cmd }
   );
 }
 
+/// Percent-encodes [s] for the user-info part of a URL. [Uri.encodeComponent] leaves `! ' ( ) * ~`, which a shell
+/// reads as syntax, so they are encoded too: what is left is safe unquoted in POSIX shells, PowerShell and cmd.
+String _encodeSecret(String s) => Uri.encodeComponent(s).replaceAllMapped(
+  RegExp(r"[!'()*~]"),
+  (m) => '%${m[0]!.codeUnitAt(0).toRadixString(16).toUpperCase()}',
+);
+
 /// The command that sets the proxy in [shell] for the programs started from it, to the local
 /// port [port] (HTTP, which curl, git, npm, pip and most others read from these variables).
 String terminalProxyCommand(TerminalShell shell, int port, {String? user, String? password}) {
-  final credentials = user == null ? '' : '${Uri.encodeComponent(user)}:${Uri.encodeComponent(password ?? '')}@';
+  final credentials = user == null ? '' : '${_encodeSecret(user)}:${_encodeSecret(password ?? '')}@';
   final http = 'http://${credentials}127.0.0.1:$port';
   final socks = 'socks5://${credentials}127.0.0.1:$port';
   const local = 'localhost,127.0.0.1,::1';

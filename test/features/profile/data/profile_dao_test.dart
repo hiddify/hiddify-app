@@ -41,6 +41,13 @@ void main() {
     expect(await nameOf('c'), 'Sub (3)');
   });
 
+  test('a taken numbered name stays numbered when its plain name is free', () async {
+    await dao.insert(entry('a', name: 'Work (2)'));
+    await dao.insert(entry('b', name: 'Work (2)'));
+    expect(await nameOf('a'), 'Work (2)');
+    expect(await nameOf('b'), 'Work (3)');
+  });
+
   test('a numbered copy keeps its number when its update brings back the taken name', () async {
     await dao.insert(entry('a'));
     await dao.insert(entry('b'));

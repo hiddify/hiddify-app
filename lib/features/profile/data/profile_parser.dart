@@ -213,6 +213,9 @@ class ProfileParser with InfraLogger {
 
   /// The attempts at a download whose failure may pass, such as a timeout; one that will not, such as a
   /// 404, is not tried again.
+  /// The detail of a download that failed because the core could not be asked, which says nothing about the link.
+  static const coreUnavailable = 'core: unavailable';
+
   static const downloadAttempts = 2;
   static const _retryDelay = Duration(seconds: 1);
 
@@ -253,7 +256,7 @@ class ProfileParser with InfraLogger {
       if (token.isCancelled) throw _cancelled;
       // the core could not be asked: this says nothing about the server
       loggy.warning('core download of the profile failed: $err');
-      throw const ProfileFailure.download(DownloadProblem.unknown, detail: 'core: unavailable');
+      throw const ProfileFailure.download(DownloadProblem.unknown, detail: ProfileParser.coreUnavailable);
     }
     if (token.isCancelled) throw _cancelled;
     if (DownloadProblem.ofCore(rs) case final problem?) {

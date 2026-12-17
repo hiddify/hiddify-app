@@ -27,6 +27,11 @@ void main() {
       final command = terminalProxyCommand(TerminalShell.posix, 1, user: 'hiddify', password: 'a@b:c');
       expect(command, contains('http://hiddify:a%40b%3Ac@127.0.0.1:1'));
     });
+
+    test('shell characters in the secret are encoded', () {
+      final command = terminalProxyCommand(TerminalShell.posix, 1, user: 'hiddify', password: "pa(ss!'*~)");
+      expect(command, contains('http://hiddify:pa%28ss%21%27%2A%7E%29@127.0.0.1:1'));
+    });
   });
 
   group('nextServiceMode', () {

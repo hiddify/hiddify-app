@@ -1,4 +1,5 @@
 import 'package:fpdart/fpdart.dart';
+import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/model/download_problem.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/model/received_subscription.dart';
@@ -31,6 +32,8 @@ abstract final class HttpProxyLink {
   /// provider's own answer (a web login, 403, 404, 5xx, 429, too large) is a subscription's failure, and so
   /// is a device that is offline or can not resolve the name: the user must see those, not a broken proxy.
   static bool couldNotDownload(ProfileFailure failure) => switch (failure) {
+    // the core could not be asked: the link was not tried, so it is no proof of a proxy
+    ProfileDownloadFailure(:final detail) when detail == ProfileParser.coreUnavailable => false,
     ProfileDownloadFailure(:final problem) => switch (problem) {
       DownloadProblem.badStatus ||
       DownloadProblem.refused ||

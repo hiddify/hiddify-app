@@ -850,8 +850,8 @@ object HomeWidget {
         return token
     }
 
-    /** The widget links that act without asking: a setting, the subscription update, the profile. */
-    private val actingLinks = setOf("toggle", "update", "profile")
+    /** The widget links that act without asking: a setting, the subscription update, the profile, connect and disconnect. */
+    private val actingLinks = setOf("toggle", "update", "profile", "connect", "disconnect")
 
     /** The acting links the widget itself just sent, each with its time, until the app takes it ([takeLink]). */
     private val vouched = ArrayList<Pair<String, Long>>()

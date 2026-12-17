@@ -29,7 +29,8 @@ bool isHomeWidgetLink(Uri uri) => uri.scheme == 'hiddify' && uri.host == 'widget
 String homeWidgetLinkLocation(Ref ref, Uri uri) {
   final action = uri.pathSegments.firstOrNull ?? '';
   // a link that acts without asking comes only from the Android widget; iOS has no such check
-  final acting = _actingLinks.contains(action);
+  // connect and disconnect are guarded on Android only: the iOS widget has no way to vouch for a tap
+  final acting = _actingLinks.contains(action) || (PlatformUtils.isAndroid && _androidActingLinks.contains(action));
   if (acting && !PlatformUtils.isAndroid) return '/home';
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     // any app, or a web page, can send a `hiddify://` link, also one inside another's `url`
@@ -74,6 +75,9 @@ String homeWidgetLinkLocation(Ref ref, Uri uri) {
 
 /// The widget links that act without asking: a setting, the subscription update, the profile.
 const _actingLinks = {'toggle', 'update', 'profile'};
+
+/// The links that act and are checked on Android (the widget's token); iOS widgets send them unchecked.
+const _androidActingLinks = {'connect', 'disconnect'};
 
 /// Whether the Android widget itself sent the acting link [uri]. Its native side keeps each tap
 /// that carried the widget's secret (android HomeWidget.guardLink) and answers once for it, so a
