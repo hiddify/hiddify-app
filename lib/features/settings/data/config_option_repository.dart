@@ -84,6 +84,16 @@ abstract class ConfigOptions {
     mapTo: (value) => value ? "on" : "off",
   );
 
+
+  /// Android: what to do with TUN connections no app owns, e.g. from an app left out of the VPN that
+  /// binds its socket to the VPN network (#2927). Off by default.
+  static final unownedTun = PreferencesNotifier.create<UnownedTun, String>(
+    "unowned-tun",
+    UnownedTun.off,
+    mapFrom: UnownedTun.fromKey,
+    mapTo: (value) => value.key,
+  );
+
   static final ipv6Mode = PreferencesNotifier.create<IPv6Mode, String>(
     "ipv6-mode",
     IPv6Mode.ipv4Only,
@@ -678,6 +688,7 @@ abstract class ConfigOptions {
     "log-level": logLevel,
     "resolve-destination": resolveDestination,
     "block-quic": blockQuic,
+    "unowned-tun": unownedTun,
     "ipv6-mode": ipv6Mode,
     "remote-dns-address": remoteDnsAddress,
     "remote-dns-domain-strategy": remoteDnsDomainStrategy,
@@ -843,6 +854,7 @@ abstract class ConfigOptions {
       logLevelAfter: traceEnds ? traceAfter : null,
       resolveDestination: ref.watch(resolveDestination),
       blockQuic: ref.watch(blockQuic),
+      unownedTun: ref.watch(unownedTun),
       ipv6Mode: ref.watch(ipv6Mode),
       remoteDnsAddress: ref.watch(remoteDnsAddress),
       remoteDnsDomainStrategy: ref.watch(remoteDnsDomainStrategy),

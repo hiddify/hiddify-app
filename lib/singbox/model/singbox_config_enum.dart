@@ -500,3 +500,29 @@ enum PsiphonProtocolMode {
     inproxy => t.pages.settings.chain.psiphon.protocolModes.inproxy,
   };
 }
+
+/// What to do with the connections that reach the TUN with no owning app (`unowned-tun`, Android).
+@JsonEnum(valueField: 'key')
+enum UnownedTun {
+  off(""),
+  block("block"),
+  bypass("bypass");
+
+  const UnownedTun(this.key);
+
+  final String key;
+
+  static UnownedTun fromKey(String? key) => values.firstWhere((v) => v.key == key, orElse: () => off);
+
+  String present(TranslationsEn t) => switch (this) {
+    off => t.pages.settings.routing.unownedTunModes.off,
+    block => t.pages.settings.routing.unownedTunModes.block,
+    bypass => t.pages.settings.routing.unownedTunModes.bypass,
+  };
+
+  String describe(TranslationsEn t) => switch (this) {
+    off => t.pages.settings.routing.unownedTunModes.offDescription,
+    block => t.pages.settings.routing.unownedTunModes.blockDescription,
+    bypass => t.pages.settings.routing.unownedTunModes.bypassDescription,
+  };
+}

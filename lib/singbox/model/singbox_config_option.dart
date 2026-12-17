@@ -32,6 +32,9 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     /// Rejects the QUIC bound for the proxy (`block-quic`), so apps fall back to TCP at once. Null
     /// while the user leaves it to the profile: then a subscription's `block-quic` header decides.
     bool? blockQuic,
+
+    /// What to do with the TUN connections no app owns (`unowned-tun`, Android).
+    @Default(UnownedTun.off) UnownedTun unownedTun,
     required IPv6Mode ipv6Mode,
     required String remoteDnsAddress,
     required DomainStrategy remoteDnsDomainStrategy,

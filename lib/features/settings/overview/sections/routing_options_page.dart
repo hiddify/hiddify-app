@@ -571,6 +571,19 @@ class _PinnedOptions extends ConsumerWidget {
           value: ref.watch(ConfigOptions.blockQuic),
           onChanged: ref.read(ConfigOptions.blockQuic.notifier).update,
         ),
+        if (PlatformUtils.isAndroid) ...[
+          divider,
+          _MenuOption(
+            title: routing.unownedTun,
+            helpTitle: routing.unownedTun,
+            help: routing.unownedTunHelp,
+            selected: ref.watch(ConfigOptions.unownedTun),
+            choices: UnownedTun.values,
+            present: (value) => value.present(t),
+            onSelected: ref.read(ConfigOptions.unownedTun.notifier).update,
+            describe: (value) => value.describe(t),
+          ),
+        ],
         const Divider(height: 3, thickness: 3),
       ],
     );

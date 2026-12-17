@@ -34,6 +34,10 @@ the sing-box config from it. App-only preferences (window, language, intro, …)
    core with `enable-tun` off when the privileged service or the extension owns the TUN. On Windows
    and Linux it also sends them to a running proxy engine. The privileged service and the macOS
    extension get the options only when they are started.
+5. `unowned-tun` (`off`, `block` or `bypass`; Android only, off by default, `ConfigOptions.unownedTun`, routing options
+   page): the core adds a rule after `hijack-dns` (reject, or route to direct) for TCP/UDP that enter `tun-in` with no
+   owning app (an app left out of the VPN that binds its socket to the VPN network, #2927). A
+   profile cannot change it.
 
 ## Inbound page
 

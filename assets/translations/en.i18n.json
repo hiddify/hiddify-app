@@ -1153,7 +1153,17 @@
         },
         "blockQuic": "Block QUIC",
         "blockQuicHelp": "QUIC (HTTP/3) runs over UDP. When the connection to your server runs over TCP (XHTTP, WebSocket or gRPC, for example), QUIC inside it is slow, and apps wait before they fall back to TCP.\n\nBlocking QUIC refuses it at once, so apps use TCP right away. Traffic that goes direct keeps its QUIC.\n\nOn by default. A subscription that needs QUIC can turn it off for its own servers with a \"block-quic: false\" header.",
-        "blockQuicHint": "Apps use TCP at once; a subscription can turn it off for its servers"
+        "blockQuicHint": "Apps use TCP at once; a subscription can turn it off for its servers",
+        "unownedTun": "Connections with no app",
+        "unownedTunHelp": "An app left out of the VPN can still bind its connection to the VPN network on purpose. Android then reports no app for that connection, and it leaves through your server, which shows the server address to that app.\n\nBlock refuses such connections. Bypass sends them direct, outside the proxy. Android 10 or newer only; if some traffic stops working, turn it off.",
+        "unownedTunModes": {
+          "off": "Off",
+          "block": "Block",
+          "bypass": "Bypass",
+          "offDescription": "Follow the usual rules.",
+          "blockDescription": "Refuse connections Android cannot trace to an app.",
+          "bypassDescription": "Send connections Android cannot trace to an app direct, not through the proxy."
+        }
       },
       "dns": {
         "title": "DNS",
