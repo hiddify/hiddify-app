@@ -4251,6 +4251,8 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
     $core.int? timeoutMs,
     $core.Iterable<HttpHeader>? headers,
     $core.String? githubProxy,
+    $core.String? proxy,
+    $core.bool? vpn,
   }) {
     final result = create();
     if (url != null) result.url = url;
@@ -4258,6 +4260,8 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
     if (timeoutMs != null) result.timeoutMs = timeoutMs;
     if (headers != null) result.headers.addAll(headers);
     if (githubProxy != null) result.githubProxy = githubProxy;
+    if (proxy != null) result.proxy = proxy;
+    if (vpn != null) result.vpn = vpn;
     return result;
   }
 
@@ -4276,6 +4280,8 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
     ..aI(3, _omitFieldNames ? '' : 'timeoutMs')
     ..pPM<HttpHeader>(4, _omitFieldNames ? '' : 'headers', subBuilder: HttpHeader.create)
     ..aOS(5, _omitFieldNames ? '' : 'githubProxy')
+    ..aOS(6, _omitFieldNames ? '' : 'proxy')
+    ..aOB(7, _omitFieldNames ? '' : 'vpn')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -4342,6 +4348,33 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
   $core.bool hasGithubProxy() => $_has(4);
   @$pb.TagNumber(5)
   void clearGithubProxy() => $_clearField(5);
+
+  /// The running connection's local SOCKS5 port, socks5://user:password@127.0.0.1:port (the user
+  /// info only when the port asks for it); empty when not connected. The first way when given: the
+  /// download goes where the user's other apps go, and the name is looked up by the connection, not
+  /// by this device. Proxy and system proxy mode; in VPN mode, vpn instead.
+  @$pb.TagNumber(6)
+  $core.String get proxy => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set proxy($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasProxy() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearProxy() => $_clearField(6);
+
+  /// The running connection is a VPN of this device; false when not connected. The first way then
+  /// goes through it without a local port: through its engine when that runs in this process
+  /// (Android, which leaves the app out of its own VPN), else directly, the VPN carrying the
+  /// connection, with the name looked up by a DNS query sent into the VPN (the connection's DNS,
+  /// not the device's).
+  @$pb.TagNumber(7)
+  $core.bool get vpn => $_getBF(6);
+  @$pb.TagNumber(7)
+  set vpn($core.bool value) => $_setBool(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasVpn() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearVpn() => $_clearField(7);
 }
 
 class HttpHeader extends $pb.GeneratedMessage {
@@ -6594,12 +6627,16 @@ class DownloadFileRequest extends $pb.GeneratedMessage {
     $core.String? path,
     $core.String? userAgent,
     $core.String? githubProxy,
+    $core.String? proxy,
+    $core.bool? vpn,
   }) {
     final result = create();
     if (url != null) result.url = url;
     if (path != null) result.path = path;
     if (userAgent != null) result.userAgent = userAgent;
     if (githubProxy != null) result.githubProxy = githubProxy;
+    if (proxy != null) result.proxy = proxy;
+    if (vpn != null) result.vpn = vpn;
     return result;
   }
 
@@ -6618,6 +6655,8 @@ class DownloadFileRequest extends $pb.GeneratedMessage {
     ..aOS(2, _omitFieldNames ? '' : 'path')
     ..aOS(3, _omitFieldNames ? '' : 'userAgent')
     ..aOS(4, _omitFieldNames ? '' : 'githubProxy')
+    ..aOS(5, _omitFieldNames ? '' : 'proxy')
+    ..aOB(6, _omitFieldNames ? '' : 'vpn')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -6678,6 +6717,26 @@ class DownloadFileRequest extends $pb.GeneratedMessage {
   $core.bool hasGithubProxy() => $_has(3);
   @$pb.TagNumber(4)
   void clearGithubProxy() => $_clearField(4);
+
+  /// as in FetchUrlRequest
+  @$pb.TagNumber(5)
+  $core.String get proxy => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set proxy($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasProxy() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearProxy() => $_clearField(5);
+
+  /// as in FetchUrlRequest
+  @$pb.TagNumber(6)
+  $core.bool get vpn => $_getBF(5);
+  @$pb.TagNumber(6)
+  set vpn($core.bool value) => $_setBool(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasVpn() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearVpn() => $_clearField(6);
 }
 
 /// The progress of a download; the last one has done set.

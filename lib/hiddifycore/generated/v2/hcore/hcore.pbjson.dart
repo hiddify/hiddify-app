@@ -1248,6 +1248,8 @@ const FetchUrlRequest$json = {
     {'1': 'timeout_ms', '3': 3, '4': 1, '5': 5, '10': 'timeoutMs'},
     {'1': 'headers', '3': 4, '4': 3, '5': 11, '6': '.hcore.HttpHeader', '10': 'headers'},
     {'1': 'github_proxy', '3': 5, '4': 1, '5': 9, '10': 'githubProxy'},
+    {'1': 'proxy', '3': 6, '4': 1, '5': 9, '10': 'proxy'},
+    {'1': 'vpn', '3': 7, '4': 1, '5': 8, '10': 'vpn'},
   ],
 };
 
@@ -1256,7 +1258,7 @@ final $typed_data.Uint8List fetchUrlRequestDescriptor =
     $convert.base64Decode('Cg9GZXRjaFVybFJlcXVlc3QSEAoDdXJsGAEgASgJUgN1cmwSHQoKdXNlcl9hZ2VudBgCIAEoCV'
         'IJdXNlckFnZW50Eh0KCnRpbWVvdXRfbXMYAyABKAVSCXRpbWVvdXRNcxIrCgdoZWFkZXJzGAQg'
         'AygLMhEuaGNvcmUuSHR0cEhlYWRlclIHaGVhZGVycxIhCgxnaXRodWJfcHJveHkYBSABKAlSC2'
-        'dpdGh1YlByb3h5');
+        'dpdGh1YlByb3h5EhQKBXByb3h5GAYgASgJUgVwcm94eRIQCgN2cG4YByABKAhSA3Zwbg==');
 
 @$core.Deprecated('Use httpHeaderDescriptor instead')
 const HttpHeader$json = {
@@ -1684,6 +1686,8 @@ const DownloadFileRequest$json = {
     {'1': 'path', '3': 2, '4': 1, '5': 9, '10': 'path'},
     {'1': 'user_agent', '3': 3, '4': 1, '5': 9, '10': 'userAgent'},
     {'1': 'github_proxy', '3': 4, '4': 1, '5': 9, '10': 'githubProxy'},
+    {'1': 'proxy', '3': 5, '4': 1, '5': 9, '10': 'proxy'},
+    {'1': 'vpn', '3': 6, '4': 1, '5': 8, '10': 'vpn'},
   ],
 };
 
@@ -1691,7 +1695,7 @@ const DownloadFileRequest$json = {
 final $typed_data.Uint8List downloadFileRequestDescriptor =
     $convert.base64Decode('ChNEb3dubG9hZEZpbGVSZXF1ZXN0EhAKA3VybBgBIAEoCVIDdXJsEhIKBHBhdGgYAiABKAlSBH'
         'BhdGgSHQoKdXNlcl9hZ2VudBgDIAEoCVIJdXNlckFnZW50EiEKDGdpdGh1Yl9wcm94eRgEIAEo'
-        'CVILZ2l0aHViUHJveHk=');
+        'CVILZ2l0aHViUHJveHkSFAoFcHJveHkYBSABKAlSBXByb3h5EhAKA3ZwbhgGIAEoCFIDdnBu');
 
 @$core.Deprecated('Use downloadFileProgressDescriptor instead')
 const DownloadFileProgress$json = {

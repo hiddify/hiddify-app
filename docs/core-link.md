@@ -17,6 +17,19 @@ status, logs, server list and stats as gRPC streams. The RPCs are listed in
 an engine process, the Android or iOS VPN service, or a privileged service reached with an
 `x-hiddify-secret` header. Never assume it is the front core.
 
+Downloads (`FetchUrl`, `DownloadFile`) run in the front core, which does not hold the connection. While
+the connection runs, `HiddifyCoreService.connectionRoute` (`connectionRouteOf` in
+`connection_proxy.dart`) tells the core how to reach it, and the core tries that first, so a download
+goes where the user's other apps go and its name is looked up by the connection, not by the device's
+DNS (#2905):
+
+- proxy and system proxy mode: `proxy`, the local SOCKS5 port, with its secret when it asks for one;
+- VPN mode: `vpn`, no port (none is open there). The core dials through its engine when that runs in
+  the same process (Android, whose VPN leaves the app out), else directly, the TUN carrying the
+  connection, with the name asked of the TUN's DNS (`config.TunDNSAddress`).
+
+When that way gets no answer, the direct ways and their fallbacks follow.
+
 | Port | Who listens |
 |---|---|
 | 17078 | front core (Android, iOS, Windows, Linux) |

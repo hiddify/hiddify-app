@@ -62,8 +62,9 @@ not send. Any browser on the network can also open the address and send through 
    per add (`AddProfileNotifier._askDuplicate`) and holds for the download again with the credentials the
    server asks for (`replaces`), so a copy stays a copy. The id is that profile's, or a new UUID.
 2. `ProfileParser.addRemote` or `updateRemote` downloads into `configs/<id>.tmp.json`:
-   the core's `FetchUrl` first (a Chrome TLS fingerprint), then one try with Dio; at most
-   `downloadAttempts` (2) rounds. Lines that are themselves subscription links are fetched too.
+   the core's `FetchUrl` (a Chrome TLS fingerprint), which tries its ways in turn: while connected the
+   connection first (`HiddifyCoreService.connectionRoute`, see [core-link.md](core-link.md)),
+   then directly, then the fallbacks; at most `downloadAttempts` (2) rounds. Lines that are themselves subscription links are fetched too.
 3. Headers are read from the HTTP response and from `#key: value` lines at the top of the body
    (`populateHeaders`, only `allowedProfileHeaders`). They give the name (`profile-title`, …),
    `subscription-userinfo` (traffic and expiry), `profile-update-interval` (hours, 1–8760) and
