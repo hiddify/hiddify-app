@@ -349,7 +349,12 @@ abstract class SingboxUnblockerPsiphonOption with _$SingboxUnblockerPsiphonOptio
 @freezed
 abstract class SingboxExtraSecurityProfileOption with _$SingboxExtraSecurityProfileOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
-  const factory SingboxExtraSecurityProfileOption({required String? id}) = _SingboxExtraSecurityProfileOption;
+  const factory SingboxExtraSecurityProfileOption({
+    required String? id,
+    // the profile's config, put in only as the options are sent to the core: a privileged engine
+    // (desktop service, macOS extension) cannot read the app's configs folder
+    @JsonKey(includeIfNull: false) String? content,
+  }) = _SingboxExtraSecurityProfileOption;
 
   factory SingboxExtraSecurityProfileOption.fromJson(Map<String, dynamic> json) =>
       _$SingboxExtraSecurityProfileOptionFromJson(json);
@@ -358,7 +363,11 @@ abstract class SingboxExtraSecurityProfileOption with _$SingboxExtraSecurityProf
 @freezed
 abstract class SingboxUnblockerProfileOption with _$SingboxUnblockerProfileOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
-  const factory SingboxUnblockerProfileOption({required String? id}) = _SingboxUnblockerProfileOption;
+  const factory SingboxUnblockerProfileOption({
+    required String? id,
+    // see [SingboxExtraSecurityProfileOption.content]
+    @JsonKey(includeIfNull: false) String? content,
+  }) = _SingboxUnblockerProfileOption;
 
   factory SingboxUnblockerProfileOption.fromJson(Map<String, dynamic> json) =>
       _$SingboxUnblockerProfileOptionFromJson(json);

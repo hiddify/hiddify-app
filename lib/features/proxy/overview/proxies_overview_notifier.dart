@@ -187,7 +187,10 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
   OutboundGroup? _shown(OutboundGroupList list) {
     _last = list;
     final main = list.items.firstOrNull;
-    groups = [if (main != null) main, ...list.items.skip(1).where((g) => g.selectable && isRuleGroupTag(g.tag))];
+    groups = [
+      if (main != null) main,
+      ...list.items.skip(1).where((g) => g.selectable && (isRuleGroupTag(g.tag) || isChainProfileGroupTag(g.tag))),
+    ];
     final shown = groups.where((g) => g.tag == _shownTag).firstOrNull;
     if (shown == null) _shownTag = null; // the rule, or its group, is gone: back to the main one
     return shown ?? main;

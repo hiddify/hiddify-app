@@ -368,9 +368,30 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
               }
 
               _configOptionsSnapshot = overridedOptions;
-              final optionsResult = await singbox.changeOptions(overridedOptions).run();
+              final optionsResult = await singbox.changeOptions(await withChainProfileContent(overridedOptions)).run();
               optionsResult.match((error) => throw ConnectionFailure.unexpected(error), (_) {});
               return unit;
             }, (err, st) => err is ConnectionFailure ? err : ConnectionFailure.unexpected(err, st)),
           );
+
+  /// [options] with the config of the profile a "profile" chain hop takes its proxies from, read from
+  /// the app's configs folder: the engine that runs the hop may not reach that folder (the desktop
+  /// service, the macOS extension). A missing file is left to the core, which refuses the start.
+  @visibleForTesting
+  Future<SingboxConfigOption> withChainProfileContent(SingboxConfigOption options) async {
+    if (options.chainModeInUse != ChainMode.profile) return options;
+    Future<String?> read(String? id) async {
+      if (id == null || id.isEmpty) return null;
+      final file = profilePathResolver.file(id);
+      return await file.exists() ? file.readAsString() : null;
+    }
+
+    return switch (options.chainStatus) {
+      ChainStatus.extraSecurity => options.copyWith.extraSecurity.profile(
+        content: await read(options.extraSecurity.profile.id),
+      ),
+      ChainStatus.unblocker => options.copyWith.unblocker.profile(content: await read(options.unblocker.profile.id)),
+      ChainStatus.off => options,
+    };
+  }
 }

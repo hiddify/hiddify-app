@@ -217,8 +217,16 @@ class _GroupSwitcher extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 8),
                     child: ChoiceChip(
-                      avatar: isRuleGroupTag(group.tag) ? const Icon(Icons.alt_route_rounded, size: 18) : null,
-                      label: Text(isRuleGroupTag(group.tag) ? groupTagName(group.tag) : t.pages.proxies.mainGroup),
+                      avatar: isRuleGroupTag(group.tag)
+                          ? const Icon(Icons.alt_route_rounded, size: 18)
+                          : isChainProfileGroupTag(group.tag)
+                          ? const Icon(Icons.link_rounded, size: 18)
+                          : null,
+                      label: Text(
+                        isRuleGroupTag(group.tag) || isChainProfileGroupTag(group.tag)
+                            ? groupTagName(group.tag)
+                            : t.pages.proxies.mainGroup,
+                      ),
                       selected: group.tag == shown,
                       onSelected: (_) => onShow(group.tag),
                     ),

@@ -90,3 +90,23 @@ only when the new options differ from the previous ones and from what was last s
 - The LAN sharing guard (allowed devices, trusted Wi-Fi networks) is checked by the core for each
   connection on the shared ports: a change of network needs no reconnect. The Wi-Fi network is
   known on Windows and Linux only, so the setting shows there only ([desktop control](desktop-control.md)).
+
+## Chain hop from another subscription
+
+Extra Security and Unblocker offer a third mode, `ChainMode.profile` (chain options page), that takes the
+hop's proxies from another subscription. The setting keeps only the profile's id
+(`extra-security.profile.id`, `unblocker.profile.id`). As the options are sent to the core,
+`ConnectionRepositoryImpl.withChainProfileContent` adds that profile's stored config
+(`configs/<id>.json`, the output of the core's `Parse`) as `profile.content`: the desktop service and
+the macOS extension cannot read the app's folders. The kept snapshot (`configOptionsSnapshot`) has no
+content, so settings comparisons are not affected.
+
+The core (`chain_profile.go`) reads that config as it reads the main profile and patches its proxies
+with the same settings. It builds a group from them: a lowest-delay "auto" balancer and a selector over
+it and every proxy, as in the selectable mode. The proxies dial through the main selector (extra
+security) or directly (unblocker). The proxies page shows this group in its group switcher, next to
+the main group and the routing rules' groups (`isChainProfileGroupTag`). An encrypted hop profile
+protects the run as an encrypted main profile does. A missing or empty profile fails the start; the
+core never connects without the requested hop. A subscription's own `extra-security` header cannot
+choose this mode (`ProfileParser.extraSecurityMode`). Updating the hop's subscription takes effect at
+the next connect or settings change.

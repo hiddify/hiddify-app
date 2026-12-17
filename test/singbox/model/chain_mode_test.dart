@@ -2,13 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 
 void main() {
-  test('only warp and psiphon are selectable for now', () {
-    expect(ChainMode.selectable, unorderedEquals([ChainMode.psiphon, ChainMode.warp]));
+  test('warp, psiphon and another profile are selectable', () {
+    expect(ChainMode.selectable, unorderedEquals([ChainMode.psiphon, ChainMode.warp, ChainMode.profile]));
   });
 
-  test('a stored profile mode falls back to the default', () {
-    expect(ChainMode.fromStored('profile', ChainMode.warp), ChainMode.warp);
-    expect(ChainMode.fromStored('profile', ChainMode.psiphon), ChainMode.psiphon);
+  test('a stored profile mode is kept, an unknown one falls back to the default', () {
+    expect(ChainMode.fromStored('profile', ChainMode.warp), ChainMode.profile);
+    expect(ChainMode.fromKey('profile'), ChainMode.profile);
     expect(ChainMode.fromStored('unknown', ChainMode.psiphon), ChainMode.psiphon);
   });
 

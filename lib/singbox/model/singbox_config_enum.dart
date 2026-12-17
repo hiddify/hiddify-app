@@ -291,9 +291,8 @@ enum ChainMode {
 
   final String key;
 
-  // Modes offered in the UI. Using another profile as a chain hop is not supported by the core
-  // yet (it refuses "profile"), so it is hidden until then.
-  static const selectable = [psiphon, warp];
+  // Modes offered in the UI.
+  static const selectable = [psiphon, warp, profile];
 
   // A stored mode that is no longer selectable falls back to [fallback].
   static ChainMode fromStored(String name, ChainMode fallback) {
