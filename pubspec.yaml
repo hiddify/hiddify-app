@@ -203,7 +203,7 @@ flutter:
   fonts:
     # The app's font, for every language: Roboto for Latin and Shabnam for Persian, with
     # Shabnam's line height; Latin digits become Persian ones in Persian text. Built by
-    # tool/fonts/build_app_font.sh; assets/fonts/Shabnam.ttf stays for the home screen widgets.
+    # tool/fonts/build_app_font.sh; assets/fonts/Shabnam.ttf (Shabnam-WOL: Persian letters, Latin digits) stays for the home screen widgets.
     - family: Hiddify
       fonts:
         - asset: assets/fonts/Hiddify-Regular.ttf
