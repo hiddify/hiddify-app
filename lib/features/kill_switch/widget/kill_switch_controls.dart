@@ -123,7 +123,15 @@ class KillSwitchQuickRow extends HookConsumerWidget {
       children: [
         if (divider) const Divider(height: 2, thickness: 2),
         ListTile(
-          leading: KillSwitchIcon(on: on),
+          // the same 22 px slot as the chain rows above, so the titles line up; the disc may spill out of it
+          leading: SizedBox.square(
+            dimension: 22,
+            child: OverflowBox(
+              maxWidth: 36,
+              maxHeight: 36,
+              child: KillSwitchIcon(on: on, size: 20),
+            ),
+          ),
           title: Text(k.title),
           subtitle: SlidingText(
             on ? tips[tip.value % tips.length] : k.subtitle,
