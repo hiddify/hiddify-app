@@ -143,6 +143,14 @@
     "proxies": {
       "title": "Proxies",
       "sort": "Sort proxies",
+      "filter": {
+        "title": "Filter proxies",
+        "maxPing": "Highest ping (ms)",
+        "protocol": "Protocol",
+        "any": "Any",
+        "clear": "Clear",
+        "noMatch": "No proxy matches the filter"
+      },
       "testDelay": "Test delay",
       "empty": "No proxies available",
       "connectToSeeProxies": "Connect to see proxies",

@@ -24,6 +24,7 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
 
     final proxies = ref.watch(proxiesOverviewNotifierProvider);
     final sortBy = ref.watch(proxiesSortNotifierProvider);
+    final filter = ref.watch(proxiesFilterNotifierProvider);
     // the proxies keep top left at rest, under the list: shown at first, then folded or not as the user left them
     final showResting = ref.watch(Preferences.showSleepingProxies);
 
@@ -36,6 +37,14 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
         title: Text(t.pages.proxies.title),
         actions: [
           const KeepTopAction(),
+          IconButton(
+            icon: Icon(filter.active ? Icons.filter_alt_rounded : Icons.filter_alt_outlined),
+            tooltip: t.pages.proxies.filter.title,
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => _FilterDialog(protocols: proxyProtocols(proxies.value?.items ?? const [])),
+            ),
+          ),
           PopupMenuButton<ProxiesSort>(
             initialValue: sortBy,
             onSelected: ref.read(proxiesSortNotifierProvider.notifier).update,
@@ -87,8 +96,8 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
                   // columns wide enough for a proxy's name: two on a usual window, more only when wider
                   final crossAxisCount = PlatformUtils.isMobile && width < 600 ? 1 : max(1, (width / 420).floor());
                   // the proxies in use, then, folded, the ones keep top left at rest
-                  final inUse = group.items.where((e) => !e.resting).toList();
-                  final resting = group.items.where((e) => e.resting).toList();
+                  final inUse = filter.apply(group.items.where((e) => !e.resting).toList(), selectedTag: group.selected);
+                  final resting = filter.apply(group.items.where((e) => e.resting).toList(), selectedTag: group.selected);
                   // a routing rule's group has its own auto groups, "lowest §rule-1§": by their shown name
                   final listed = inUse
                       .where((e) => !(e.isGroup && (e.tagDisplay == lowestGroupTag || e.tagDisplay == balanceGroupTag)))
@@ -130,6 +139,13 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
                             groups: groups,
                             shown: group.tag,
                             onShow: ref.read(proxiesOverviewNotifierProvider.notifier).showGroup,
+                          ),
+                        ),
+                      if (filter.active && inUse.isEmpty && resting.isEmpty)
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(t.pages.proxies.filter.noMatch, textAlign: TextAlign.center),
                           ),
                         ),
                       // under the proxies that run; over the ones still being tested, none of which
@@ -302,6 +318,81 @@ class _ProxiesMenu extends ConsumerWidget {
         tooltip: MaterialLocalizations.of(context).showMenuTooltip,
         onPressed: () => controller.isOpen ? controller.close() : controller.open(),
       ),
+    );
+  }
+}
+
+/// The proxies page's filter: the highest ping shown, one protocol, and REALITY only. Each change
+/// applies at once and is kept.
+class _FilterDialog extends ConsumerWidget {
+  const _FilterDialog({required this.protocols});
+
+  /// The protocols of the proxies the page lists, to pick one from.
+  final List<String> protocols;
+
+  static const _pings = [100, 200, 300, 500, 1000];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final filter = ref.watch(proxiesFilterNotifierProvider);
+    final notifier = ref.read(proxiesFilterNotifierProvider.notifier);
+    // the one chosen stays offered even when no proxy of it is listed now
+    final shownProtocols = [...protocols, if (filter.protocol.isNotEmpty && !protocols.contains(filter.protocol)) filter.protocol];
+    final title = Theme.of(context).textTheme.titleSmall;
+    return AlertDialog(
+      title: Text(t.pages.proxies.filter.title),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(t.pages.proxies.filter.maxPing, style: title),
+            const Gap(8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                ChoiceChip(
+                  label: Text(t.pages.proxies.filter.any),
+                  selected: filter.maxPing == 0,
+                  onSelected: (_) => notifier.update(filter.copyWith(maxPing: 0)),
+                ),
+                for (final ping in _pings)
+                  ChoiceChip(
+                    label: Text('≤ $ping'),
+                    selected: filter.maxPing == ping,
+                    onSelected: (_) => notifier.update(filter.copyWith(maxPing: ping)),
+                  ),
+              ],
+            ),
+            const Gap(16),
+            Text(t.pages.proxies.filter.protocol, style: title),
+            const Gap(8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                ChoiceChip(
+                  label: Text(t.pages.proxies.filter.any),
+                  selected: filter.protocol.isEmpty,
+                  onSelected: (_) => notifier.update(filter.copyWith(protocol: '')),
+                ),
+                for (final protocol in shownProtocols)
+                  ChoiceChip(
+                    label: Text(protocol),
+                    selected: filter.protocol == protocol,
+                    onSelected: (_) => notifier.update(filter.copyWith(protocol: protocol)),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: filter.active ? notifier.clear : null, child: Text(t.pages.proxies.filter.clear)),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(MaterialLocalizations.of(context).okButtonLabel)),
+      ],
     );
   }
 }
