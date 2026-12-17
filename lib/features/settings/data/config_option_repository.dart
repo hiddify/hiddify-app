@@ -412,8 +412,9 @@ abstract class ConfigOptions {
     mapTo: const OptionalRangeJsonConverter().toJson,
   );
 
-  /// An allowed SNI the core sends in a fake ClientHello before the real one; empty is off. The
-  /// core sends it only with administrator/root rights (raw packets), never on Android or iOS.
+  /// An allowed SNI the core sends in a fake ClientHello before the real one; empty is off. With
+  /// the raw-packet methods the core sends it only with administrator/root rights; with fake-ttl it
+  /// needs none, but only on Linux and Android. Never on iOS.
   static final tlsSpoofSni = PreferencesNotifier.create<String, String>(
     "tls-spoof-sni",
     "",
@@ -436,7 +437,17 @@ abstract class ConfigOptions {
     return name.isEmpty || (isDomain(name) && !RegExp(r'\.\d+$').hasMatch(name));
   }
 
-  static const tlsSpoofMethods = ["wrong-sequence", "wrong-checksum", "wrong-ack", "wrong-md5", "wrong-timestamp"];
+  /// The methods that send the fake with raw packets: they need administrator/root rights.
+  static const tlsSpoofRawMethods = ["wrong-sequence", "wrong-checksum", "wrong-ack", "wrong-md5", "wrong-timestamp"];
+
+  /// Sends the fake with a TTL too small to reach the server: no rights needed, Linux and Android only
+  /// (hiddify-core#257).
+  static const tlsSpoofFakeTtl = "fake-ttl";
+
+  static const tlsSpoofMethods = [...tlsSpoofRawMethods, tlsSpoofFakeTtl];
+
+  /// Whether the core needs administrator/root rights to send the SNI spoof with [method].
+  static bool tlsSpoofNeedsAdmin(String method) => method != tlsSpoofFakeTtl;
 
   static final tlsSpoofMethod = PreferencesNotifier.create<String, String>(
     "tls-spoof-method",
@@ -444,6 +455,14 @@ abstract class ConfigOptions {
     // an imported settings file may hold any text: the core's TLS client refuses an unknown method
     validator: (value) => tlsSpoofMethods.contains(value),
     possibleValues: tlsSpoofMethods,
+  );
+
+  /// The TTL of the fake with fake-ttl: it must not reach the server, so it is smaller than the hops to
+  /// it. 0 is the core's default (8).
+  static final tlsSpoofTtl = PreferencesNotifier.create<int, int>(
+    "tls-spoof-ttl",
+    0,
+    validator: (value) => value >= 0 && value <= 255,
   );
 
   static final enableMux = PreferencesNotifier.create<bool, bool>("enable-mux", false);
@@ -744,6 +763,7 @@ abstract class ConfigOptions {
     "tls-tricks.padding-size": tlsPaddingSize,
     "tls-tricks.spoof-sni": tlsSpoofSni,
     "tls-tricks.spoof-method": tlsSpoofMethod,
+    "tls-tricks.spoof-ttl": tlsSpoofTtl,
 
     // EXTRA-SECURITY
     // warp
@@ -919,6 +939,7 @@ abstract class ConfigOptions {
         paddingSize: ref.watch(tlsPaddingSize),
         spoofSni: ref.watch(tlsSpoofSni).trim(),
         spoofMethod: ref.watch(tlsSpoofMethod),
+        spoofTtl: ref.watch(tlsSpoofTtl),
       ),
       chainStatus: ref.watch(chainStatus),
       extraSecurity: SingboxExtraSecurityOption(

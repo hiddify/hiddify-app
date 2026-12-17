@@ -1272,7 +1272,11 @@
           "method": "SNI spoof method",
           "needsAdmin": "Needs administrator (root) permission. Hiddify asks for it when you connect, unless you chose to connect without it; without it the SNI spoof stays off.",
           "needsRoot": "Needs root permission, which Hiddify does not have on this device: the SNI spoof stays off.",
-          "needsVpnMode": "Needs root permission, which Hiddify has only in VPN mode: in proxy mode the SNI spoof stays off."
+          "needsVpnMode": "Needs root permission, which Hiddify has only in VPN mode: in proxy mode the SNI spoof stays off.",
+          "ttl": "SNI spoof TTL",
+          "ttlDefault": "Default (8)",
+          "fakeTtlInfo": "fake-ttl needs no root permission. The fake is sent with a small TTL so it never reaches the server: set the TTL lower than the number of hops to the server. If connections fail, lower it.",
+          "useFakeTtl": "Choose the fake-ttl method: it works here without root permission. The other methods need root, so with them the SNI spoof stays off."
         }
       },
       "chain": {
