@@ -26,7 +26,7 @@ sealed class OvpnNeed {
     if (ProfileCredentials.ovpnUntrustedFingerprint(proxy.error) case final fingerprint?) {
       return OvpnTrustNeed(proxy, fingerprint, changed: proxy.error.contains('peer fingerprint mismatch'));
     }
-    if (proxy.type.toLowerCase().contains('openvpn') && ProfileCredentials.ovpnAuthFailed(proxy.error)) {
+    if ((proxy.type.toLowerCase().contains('openvpn') || proxy.type.toLowerCase().contains('sstp')) && ProfileCredentials.ovpnAuthFailed(proxy.error)) {
       return OvpnCredentialsNeed(proxy);
     }
     return null;
@@ -136,7 +136,7 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
         final username = ProfileCredentials.ovpnUsername(stored, proxy.tag);
         final credentials = await dialogs.show<Credentials>(
           CredentialsDialog(
-            title: c.openvpnTitle,
+            title: proxy.type.toLowerCase().contains('sstp') ? c.sstpTitle : c.openvpnTitle,
             message: c.openvpnMsg(name: name),
             username: username,
             error: username == null ? null : c.wrong,

@@ -147,6 +147,10 @@ in Explorer) take the same way, after a confirmation that lists their names
   endpoints). The picker groups types by `protocolCatalog`, and the wizard asks for the fields in
   `essentialFields`. A type only works if the core is built with its tag in hiddify-core's
   `Makefile` (e.g. `with_ikev2` for `ikev2-client`).
+- **SSTP:** `sstp-client` (Microsoft SSTP VPN over TLS, `with_sstp`) is a core endpoint like `ikev2-client`: the
+  core imports an `sstp://user:pass@host:port?sni=&insecure=1&auth=mschapv2&mppe=1#name` link, and the app only
+  lists it (`protocolCatalog` leaves it in "other", `essentialFields` asks for username, password, host and TLS,
+  `sstp-server` is hidden). The picker shows it once `assets/config_editor/config_schema.json` is regenerated.
 
 ## Rules and pitfalls
 

@@ -275,6 +275,7 @@ const hiddenProtocols = {
   'masque-server',
   'openvpn-server',
   'ikev2-server',
+  'sstp-server',
   'tunnel_server',
 };
 
@@ -313,6 +314,7 @@ const essentialFields = <String, List<String>>{
   'masterdns': ['domains', 'resolvers', 'encryption', 'key'],
   'soar': ['domain', 'public_key', 'resolvers'],
   'ikev2-client': ['pre_shared_key', 'username', 'password', 'remote_id', 'local_id', 'transport'],
+  'sstp-client': ['username', 'password', 'host', 'tls'],
 };
 
 /// Fields the editor tucks under "Connection options": how the core dials, the same for every protocol.

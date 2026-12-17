@@ -436,6 +436,7 @@
         "subscriptionMsg": "The server of this link asks for a user name and password. They are kept in the link of the profile.",
         "openvpnTitle": "Sign in to the OpenVPN server",
         "openvpnMsg": "“${name}” asks for a user name and password. They are kept in the profile.",
+        "sstpTitle": "Sign in to the SSTP server",
         "wrong": "The user name or password is wrong. Try again.",
         "username": "User name",
         "trustTitle": "Trust this server?",
