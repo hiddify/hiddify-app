@@ -89,7 +89,7 @@ runs:
         python3 .github/scripts/prepare_release_notes.py "$RUNNER_TEMP/release.md" out "$TAG"
 
     - name: Publish the release
-      uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+      uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
       with:
         token: ${{ inputs.token }}
         tag_name: ${{ inputs.tag }}
