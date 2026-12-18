@@ -534,11 +534,11 @@ abstract class ConfigOptions {
     "",
   );
 
-  // beast mode: the unblocker's Psiphon searches deeply from the start (aggressive, more workers)
   // every Psiphon (the chain hop or the profile's own) waits longer for the server of its last
   // tunnel, so the exit IP stays the same after a reconnect (core `psiphon-keep-server`)
   static final psiphonKeepServer = PreferencesNotifier.create<bool, bool>("psiphon-keep-server", false);
 
+  // beast mode: the unblocker's Psiphon searches deeply from the start (aggressive, more workers)
   static final unblockerPsiphonBeastMode = PreferencesNotifier.create<bool, bool>(
     "unblocker-psiphon-beast-mode",
     false,

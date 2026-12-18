@@ -49,6 +49,9 @@ class FlutterWindow : public Win32Window {
   void UnregisterHotkeys();
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> hotkeys_channel_;
   std::vector<int> registered_hotkeys_;
+  // The hotkeys Dart last sent: registered again when the keyboard layout changes, since a
+  // letter or digit maps to the virtual key the layout gives its physical key.
+  flutter::EncodableList hotkeys_;
 
   // The project to run.
   flutter::DartProject project_;

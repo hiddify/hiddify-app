@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:dbus/dbus.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:hiddify/features/qr_image/data/screen_capture.dart';
 
@@ -44,44 +45,69 @@ class LinuxScreenCapture extends ScreenCapture {
 
   Future<ScreenCaptureResult> _portal() async {
     final client = DBusClient.session();
+    StreamSubscription<DBusSignal>? listening;
     try {
       final portal = DBusRemoteObject(client, name: _bus, path: DBusObjectPath('/org/freedesktop/portal/desktop'));
       // also connects, which gives the client the name the request path is made of
       final version = (await portal.getProperty(_screenshot, 'version', signature: DBusSignature('u'))).asUint32();
       final token = 'hiddify${Random().nextInt(1 << 31)}';
       final sender = client.uniqueName.substring(1).replaceAll('.', '_');
-      final request = DBusRemoteObject(
+      // The request is where the answer comes from. Portals since 0.9 put it at this path, made
+      // from the token; older ones choose their own and only the call's reply names it.
+      DBusObjectPath? request = DBusObjectPath('/org/freedesktop/portal/desktop/request/$sender/$token');
+      final early = <DBusObjectPath, DBusSignal>{};
+      final answer = Completer<DBusSignal>();
+      // listen before calling, or a fast answer is missed: every request of this client, kept by
+      // path until the reply says which one is ours
+      listening = DBusSignalStream(
         client,
-        name: _bus,
-        path: DBusObjectPath('/org/freedesktop/portal/desktop/request/$sender/$token'),
-      );
-      // listen before calling, or a fast answer is missed
-      final response = DBusRemoteObjectSignalStream(
-        object: request,
+        sender: _bus,
         interface: 'org.freedesktop.portal.Request',
         name: 'Response',
+        pathNamespace: DBusObjectPath('/org/freedesktop/portal/desktop/request/$sender'),
         signature: DBusSignature('ua{sv}'),
-      ).first;
-      // when the call below throws nobody awaits it, and closing the client ends its stream: not an uncaught error
-      response.ignore();
-      await portal.callMethod(_screenshot, 'Screenshot', [
+      ).listen((signal) {
+        early[signal.path] = signal;
+        if (signal.path == request && !answer.isCompleted) answer.complete(signal);
+      }, onError: (Object _) {});
+      final reply = await portal.callMethod(_screenshot, 'Screenshot', [
         const DBusString(''),
         DBusDict.stringVariant({'handle_token': DBusString(token), 'interactive': const DBusBoolean(true)}),
       ], replySignature: DBusSignature('o'));
-      final signal = await response.timeout(const Duration(minutes: 5));
+      request = reply.values[0].asObjectPath();
+      final known = early[request];
+      if (known != null && !answer.isCompleted) answer.complete(known);
+      final signal = await answer.future.timeout(const Duration(minutes: 5));
       final code = signal.values[0].asUint32();
       if (code == 1) return const ScreenCaptureCancelled();
       if (code != 0) return ScreenCaptureFailed('the Screenshot portal (version $version) answered $code');
       final results = signal.values[1].asStringVariantDict();
       final uri = results['uri']?.asString();
       if (uri == null) return const ScreenCaptureFailed('the Screenshot portal answered without a file');
-      return ScreenCaptured(await File(Uri.parse(uri).toFilePath()).readAsBytes());
+      return ScreenCaptured(await takeScreenshotFile(File(Uri.parse(uri).toFilePath())));
     } on TimeoutException {
       return const ScreenCaptureCancelled();
     } on DBusMethodResponseException catch (e) {
       return ScreenCaptureFailed('the Screenshot portal: ${e.errorName} ${e.response.values}');
     } finally {
+      await listening?.cancel();
       await client.close();
+    }
+  }
+}
+
+/// The bytes of the screenshot [file] the portal saved for this capture, and the file is removed:
+/// the portal saves it among the user's pictures (GNOME: ~/Pictures/Screenshot from ….png), and a
+/// picture of the screen that may show a subscription link must not stay there, one per scan.
+@visibleForTesting
+Future<Uint8List> takeScreenshotFile(File file) async {
+  try {
+    return await file.readAsBytes();
+  } finally {
+    try {
+      await file.delete();
+    } on FileSystemException {
+      // a file the app may not remove (a sandbox's document portal): it is the portal's, not ours
     }
   }
 }

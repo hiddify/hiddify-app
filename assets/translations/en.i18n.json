@@ -2422,6 +2422,8 @@
     "errorDetails": "Error details",
     "reconnect": "Reconnect",
     "reconnectMsg": "Reconnecting to apply changes…",
+    "linkConnectAsk": "A link asks Hiddify to connect. Connect now?",
+    "linkDisconnectAsk": "A link asks Hiddify to disconnect. Disconnect now?",
     "health": {
       "title": "Connection check",
       "allGood": "Your traffic gets through",

@@ -38,7 +38,8 @@ A change to the core's platform API needs the app's native code changed with it,
   then sends `Start` over gRPC.
 - The Quick Settings tile (`bg/TileService.kt`), shortcuts and always-on start the core natively with
   the last start request; Dart is not involved.
-- The service is sticky while it runs (`bg/StartCommand.kt`): when Android ends the process (low
+- The service is sticky while it runs, also after a start that waits for a stop to end
+  (`bg/StartCommand.kt`): when Android ends the process (low
   memory, a TV's memory cleaner), it starts the service again with no intent, and `BoxService`
   starts the core with the last start request, as for always-on. Android TV has no always-on
   setting, so this is what brings its VPN back. A restart after the user stopped (the

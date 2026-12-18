@@ -1,6 +1,7 @@
 package com.hiddify.hiddify.bg
 
 import android.app.Service
+import com.hiddify.hiddify.constant.Status
 
 /**
  * What the VPN or proxy service answers to onStartCommand.
@@ -17,6 +18,16 @@ internal object StartCommand {
 
     /** The answer when the service does not run on: nothing to start again. */
     const val NOT_RUNNING = Service.START_NOT_STICKY
+
+    /**
+     * The answer to a start the service acts on, by the [status] it found. The service runs after
+     * each of them, also after one that came while a stop was closing the core ([Status.Stopping]):
+     * that start runs once the stop ends, and Android keeps only the last answer, so a non-sticky
+     * one there left the reconnected VPN without a restart when Android ended the process.
+     */
+    fun forStart(status: Status): Int = when (status) {
+        Status.Stopped, Status.Starting, Status.Started, Status.Stopping -> RUNNING
+    }
 
     /**
      * Whether a start is Android's restart of a service the user had already stopped: the

@@ -454,7 +454,7 @@ class BoxService(
         // Already up, and in the foreground: ignore duplicate start intents. Still sticky: the
         // last answer is the one Android keeps.
         if (status.value == Status.Started) {
-            return StartCommand.RUNNING
+            return StartCommand.forStart(Status.Started)
         }
         // Every start comes through startForegroundService, and Android kills the app ("did not
         // then call Service.startForeground()") when the service stops, or 10 seconds pass,
@@ -468,10 +468,11 @@ class BoxService(
             Log.e(TAG, "cannot go to the foreground", e)
         }
         if (status.value == Status.Starting) {
-            return StartCommand.RUNNING
+            return StartCommand.forStart(Status.Starting)
         }
         // A stop is still tearing down the core/VPN; wait then start so reconnect
-        // after disconnect does not hit CreateService from a raced core setup.
+        // after disconnect does not hit CreateService from a raced core setup. Sticky like any
+        // start: the VPN this brings up must come back if Android ends the process.
         if (status.value == Status.Stopping) {
             GlobalScope.launch(Dispatchers.IO) {
                 var i = 0
@@ -481,7 +482,7 @@ class BoxService(
                 }
                 if (status.value == Status.Stopped) start(startCore)
             }
-            return StartCommand.NOT_RUNNING
+            return StartCommand.forStart(Status.Stopping)
         }
         status.value = Status.Starting
 
@@ -506,7 +507,7 @@ class BoxService(
             startedCore = startCore
             startService(startCore)?.let { teardown(it) }
         }
-        return StartCommand.RUNNING
+        return StartCommand.forStart(Status.Stopped)
     }
 
     fun onBind(intent: Intent): IBinder {

@@ -78,6 +78,14 @@ constexpr UINT kLetterScanCodes[26] = {
 };
 constexpr UINT kDigitScanCodes[10] = {0x0B, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A};
 
+// The keyboard layout the user types with now: the foreground window's, as a hotkey is pressed in
+// whichever app has the focus; this thread's own when there is none.
+HKL ActiveKeyboardLayout() {
+  HWND foreground = GetForegroundWindow();
+  const DWORD thread = foreground ? GetWindowThreadProcessId(foreground, nullptr) : 0;
+  return GetKeyboardLayout(thread);
+}
+
 // The virtual key of a hotkey's key: "A".."Z", "0".."9", "F1".."F12" or "Space"; 0 for any other.
 // A letter or digit names the key at that place on a US keyboard, as the app records the physical
 // key (Hotkey.keyOf) and macOS registers it: its virtual key is the one the active layout gives
@@ -93,7 +101,7 @@ UINT HotkeyVirtualKey(const std::string& key) {
     } else {
       return 0;
     }
-    return MapVirtualKeyExW(scan_code, MAPVK_VSC_TO_VK, GetKeyboardLayout(0));
+    return MapVirtualKeyExW(scan_code, MAPVK_VSC_TO_VK, ActiveKeyboardLayout());
   }
   if (key == "Space") {
     return VK_SPACE;
@@ -274,9 +282,12 @@ void FlutterWindow::RegisterHotkeysChannel() {
 
 flutter::EncodableList FlutterWindow::SetHotkeys(const flutter::EncodableList& hotkeys) {
   UnregisterHotkeys();
+  if (&hotkeys != &hotkeys_) {
+    hotkeys_ = hotkeys;
+  }
   flutter::EncodableList failed;
   HWND hwnd = GetHandle();
-  for (const auto& item : hotkeys) {
+  for (const auto& item : hotkeys_) {
     const auto* map = std::get_if<flutter::EncodableMap>(&item);
     if (!map) {
       continue;
@@ -383,6 +394,7 @@ void FlutterWindow::EndSession(HWND hwnd) {
 void FlutterWindow::OnDestroy() {
   SetTaskbarStatusOverlay("none");
   UnregisterHotkeys();
+  hotkeys_.clear();
   hotkeys_channel_ = nullptr;
   session_channel_ = nullptr;
   opened_files_channel_ = nullptr;
@@ -423,6 +435,13 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         KillTimer(hwnd, kEndSessionTimer);
         PostQuitMessage(0);
         return 0;
+      }
+      break;
+    // The user switched the keyboard layout: a letter or digit hotkey is registered again for the
+    // virtual key the new layout gives the same physical key.
+    case WM_INPUTLANGCHANGE:
+      if (!hotkeys_.empty()) {
+        SetHotkeys(hotkeys_);
       }
       break;
     // A global hotkey Dart registered (SetHotkeys) was pressed, whichever window has the focus.

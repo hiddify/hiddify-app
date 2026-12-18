@@ -29,8 +29,9 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     LogLevel? logLevelAfter,
     required bool resolveDestination,
 
-    /// Rejects the QUIC bound for the proxy (`block-quic`), so apps fall back to TCP at once. Null
-    /// while the user leaves it to the profile: then a subscription's `block-quic` header decides.
+    /// Rejects the QUIC bound for the proxy (`block-quic`), so apps fall back to TCP at once. The
+    /// user's switch (ConfigOptions.blockQuic); a subscription's `block-quic: false` header only turns
+    /// it off for its servers (ConfigOptionRepository.keepOwnBlockQuic). Null leaves the core's default.
     bool? blockQuic,
 
     /// What to do with the TUN connections no app owns (`unowned-tun`, Android).
