@@ -123,8 +123,6 @@ class AboutPage extends HookConsumerWidget {
           ),
           SliverList(
             delegate: SliverChildListDelegate([
-              // TEMPORARY: flag font check, remove with flag_test_page.dart
-
               ...conditionalTiles,
               if (conditionalTiles.isNotEmpty) const Divider(),
               ListTile(
