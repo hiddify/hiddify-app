@@ -34,7 +34,10 @@ class TlsTricksPage extends HookConsumerWidget {
       if (rawSpoofPossible) ...ConfigOptions.tlsSpoofRawMethods,
       if (fakeTtlPossible) ConfigOptions.tlsSpoofFakeTtl,
     ];
-    final spoofMethod = ref.watch(ConfigOptions.tlsSpoofMethod);
+    final storedMethod = ref.watch(ConfigOptions.tlsSpoofMethod);
+    // the stored method may be one this device cannot send (the default is a raw-packet method, and a
+    // phone has only fake-ttl): show the one that is offered, not a name missing from the list
+    final spoofMethod = spoofMethods.isEmpty || spoofMethods.contains(storedMethod) ? storedMethod : spoofMethods.first;
     final fakeTtl = spoofMethod == ConfigOptions.tlsSpoofFakeTtl;
     // an imported settings file may keep spaces around the name (the core trims them)
     final spoofSni = ref.watch(ConfigOptions.tlsSpoofSni).trim();

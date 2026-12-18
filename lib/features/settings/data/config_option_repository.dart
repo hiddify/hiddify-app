@@ -451,7 +451,8 @@ abstract class ConfigOptions {
 
   static final tlsSpoofMethod = PreferencesNotifier.create<String, String>(
     "tls-spoof-method",
-    "wrong-sequence",
+    // Android cannot send raw packets: fake-ttl is its only method there
+    PlatformUtils.isAndroid ? tlsSpoofFakeTtl : "wrong-sequence",
     // an imported settings file may hold any text: the core's TLS client refuses an unknown method
     validator: (value) => tlsSpoofMethods.contains(value),
     possibleValues: tlsSpoofMethods,
@@ -938,7 +939,8 @@ abstract class ConfigOptions {
         enablePadding: ref.watch(enableTlsPadding),
         paddingSize: ref.watch(tlsPaddingSize),
         spoofSni: ref.watch(tlsSpoofSni).trim(),
-        spoofMethod: ref.watch(tlsSpoofMethod),
+        // the page shows fake-ttl there too, when an older default left a raw method stored
+        spoofMethod: PlatformUtils.isAndroid ? tlsSpoofFakeTtl : ref.watch(tlsSpoofMethod),
         spoofTtl: ref.watch(tlsSpoofTtl),
       ),
       chainStatus: ref.watch(chainStatus),
