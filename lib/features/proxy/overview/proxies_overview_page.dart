@@ -280,12 +280,16 @@ class _ProxiesMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final selectedFlag = ref.watch(proxyFlagNotifierProvider);
+    final signal = ref.watch(proxyPingStyleNotifierProvider) == ProxyPingStyle.signal;
     return MenuAnchor(
       menuChildren: [
-        CheckboxMenuButton(
-          value: ref.watch(proxyPingStyleNotifierProvider) == ProxyPingStyle.signal,
-          onChanged: (_) => ref.read(proxyPingStyleNotifierProvider.notifier).toggle(),
-          child: Text(t.pages.proxies.signalStyle),
+        // an icon in front and a check behind, as in the flag's menu, not a checkbox: a checkbox
+        // is wider than the other items' icons and pushed this item's text out of line with theirs
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.signal_cellular_alt_rounded),
+          trailingIcon: signal ? const Icon(Icons.check_rounded, size: 20) : null,
+          onPressed: () => ref.read(proxyPingStyleNotifierProvider.notifier).toggle(),
+          child: Semantics(toggled: signal, child: Text(t.pages.proxies.signalStyle)),
         ),
         // the marks of the proxies picked before (the history icon) go, of every profile.
         // Only while connected: the core that runs the proxies keeps the marks, and with
