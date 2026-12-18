@@ -105,12 +105,18 @@ enum TerminalShell { posix, powershell, cmd }
   if (!ref.read(ConfigOptions.enableMixedPort)) return null;
   final mode = ref.read(ConfigOptions.killSwitch) ? ServiceMode.tun : ref.read(ConfigOptions.serviceMode);
   final vpn = mode == ServiceMode.tun || mode == ServiceMode.router;
-  if (vpn && !ref.read(ConfigOptions.localProxyInVpn)) return null;
-  // the port asks for the secret only when the user asked for it, and never as the system proxy
+  final port = ref.read(ConfigOptions.mixedPort);
+  // the LAN sharing port on the same number takes the local one, and always asks for the secret
+  // (hiddify-core proxyListeners; the same rule as connectionRouteOf)
+  final lanPort = ref.read(ConfigOptions.lanSharingPort);
+  final shared = ref.read(ConfigOptions.allowConnectionFromLan) && lanPort > 0 && lanPort == port;
+  if (vpn && !shared && !ref.read(ConfigOptions.localProxyInVpn)) return null;
+  // otherwise the port asks for the secret only when the user asked for it, and never as the system proxy
   final secret = ref.read(ConfigOptions.lanSharingPassword);
-  final auth = ref.read(ConfigOptions.localProxyAuth) && mode != ServiceMode.systemProxy && secret.isNotEmpty;
+  final auth =
+      secret.isNotEmpty && (shared || (ref.read(ConfigOptions.localProxyAuth) && mode != ServiceMode.systemProxy));
   return (
-    port: ref.read(ConfigOptions.mixedPort),
+    port: port,
     user: auth ? 'hiddify' : null,
     password: auth ? secret : null,
   );

@@ -84,6 +84,18 @@ void main() {
       expect(service.connectionRoute, noConnectionRoute, reason: '$idle');
     }
   });
+
+  test('the options a profile is only checked with do not move the route', () async {
+    final service = container.read(Provider((ref) => HiddifyCoreService(ref, core: _Core())));
+    final proxy = base.copyWith(enableTun: false);
+    expect((await service.changeOptions(proxy).run()).isRight(), isTrue);
+    service.statusController.add(const CoreStatus.started());
+    expect(service.connectionRoute, (proxy: 'socks5://127.0.0.1:12334', vpn: false));
+    // a profile added while connected is checked with its own overrides, here another port
+    final checked = await service.changeOptions(proxy.copyWith(mixedPort: 2080), forConnection: false).run();
+    expect(checked.isRight(), isTrue);
+    expect(service.connectionRoute, (proxy: 'socks5://127.0.0.1:12334', vpn: false));
+  });
 }
 
 class _NoRules extends RulesNotifier {

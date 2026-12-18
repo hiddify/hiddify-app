@@ -45,9 +45,9 @@ Both are off until the user sets them in Settings > General > Keyboard shortcuts
 
 | Platform | File | How |
 |---|---|---|
-| Windows | `windows/runner/flutter_window.cpp` (`RegisterHotkeysChannel`, `SetHotkeys`, `WM_HOTKEY`) | `RegisterHotKey` on the Flutter window with `MOD_NOREPEAT`; fails when another app holds the combination |
+| Windows | `windows/runner/flutter_window.cpp` (`RegisterHotkeysChannel`, `SetHotkeys`, `WM_HOTKEY`) | `RegisterHotKey` on the Flutter window with `MOD_NOREPEAT`; a letter or digit is the key at its US place: its US scan code, turned into the virtual key the active layout gives it (`MapVirtualKeyExW`), so AZERTY or QWERTZ take the key the user pressed; fails when another app holds the combination |
 | macOS | `macos/Runner/GlobalHotkeys.swift`, created in `MainFlutterWindow.swift` | Carbon `RegisterEventHotKey` with `kEventHotKeyExclusive` and an `InstallEventHandler` for `kEventHotKeyPressed`; no accessibility permission, works in the App Store sandbox |
-| Linux | `linux/global_hotkeys.cc`, created in `my_application.cc` | X11 only: `XGrabKey` on the root window, four times (with and without Caps Lock and Num Lock), and a GDK filter on the root window for `KeyPress`; a grab another client holds is caught with `gdk_x11_display_error_trap_push`/`pop` (BadAccess) |
+| Linux | `linux/global_hotkeys.cc`, created in `my_application.cc` | X11 only: `XGrabKey` on the root window, a letter or digit by its place (its evdev code + 8, not its key symbol, which follows the layout), four times (with and without Caps Lock and Num Lock), and a GDK filter on the root window for `KeyPress`; a grab another client holds is caught with `gdk_x11_display_error_trap_push`/`pop` (BadAccess) |
 
 ## Files
 

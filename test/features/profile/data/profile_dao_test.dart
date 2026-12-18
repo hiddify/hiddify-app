@@ -75,8 +75,16 @@ void main() {
     expect((await dao.getByUrl('https://example.com/sub'))?.id, 'exact');
   });
 
-  test('a link finds its profile in any letter case, as before', () async {
+  test('a link finds its profile with the host in any letter case', () async {
     await dao.insert(entry('a', url: 'https://Example.com/Sub'));
-    expect((await dao.getByUrl('https://example.com/sub'))?.id, 'a');
+    expect((await dao.getByUrl('HTTPS://example.COM/Sub'))?.id, 'a');
+  });
+
+  test('a link whose path differs only in letter case is another subscription', () async {
+    await dao.insert(entry('a', url: 'https://example.com/sub/AbC123'));
+    expect(await dao.getByUrl('https://example.com/sub/abc123'), isNull);
+    await dao.insert(entry('b', name: 'Other', url: 'https://example.com/sub/abc123'));
+    expect((await dao.getByUrl('https://example.com/sub/abc123'))?.id, 'b');
+    expect((await dao.getByUrl('https://example.com/sub/AbC123'))?.id, 'a');
   });
 }

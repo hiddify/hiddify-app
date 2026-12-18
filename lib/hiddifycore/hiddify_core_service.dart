@@ -338,11 +338,11 @@ class HiddifyCoreService with InfraLogger {
     }
   }
 
-  TaskEither<String, Unit> changeOptions(SingboxConfigOption options) {
+  /// Sends [options] to the core. [forConnection] is false for the options a profile is only checked
+  /// with (ProfileRepository.validateConfig): the connection keeps the route of its own options.
+  TaskEither<String, Unit> changeOptions(SingboxConfigOption options, {bool forConnection = true}) {
     return TaskEither(() async {
       loggy.debug("changing options");
-      _sentOptions = options;
-      // latestOptions = options;
       if (core.managesLifecycle) {
         try {
           await core.setOptions(options);
@@ -350,6 +350,7 @@ class HiddifyCoreService with InfraLogger {
           if (e.code != StatusCode.unavailable) rethrow;
           loggy.debug("background core is not started yet! $e");
         }
+        if (forConnection) _sentOptions = options;
         return right(unit);
       }
       // the app's own core checks every profile with these settings: not reaching it is a failure,
@@ -373,7 +374,7 @@ class HiddifyCoreService with InfraLogger {
           rethrow;
         }
       }
-
+      if (forConnection) _sentOptions = options;
       return right(unit);
     });
   }

@@ -71,14 +71,29 @@ constexpr UINT kEndSessionTimeoutMs = 5000;
 #define MOD_NOREPEAT 0x4000
 #endif
 
+// The scan codes (set 1) of the keys at the places of "A".."Z" and "0".."9" on a US keyboard.
+constexpr UINT kLetterScanCodes[26] = {
+    0x1E, 0x30, 0x2E, 0x20, 0x12, 0x21, 0x22, 0x23, 0x17, 0x24, 0x25, 0x26, 0x32,  // A..M
+    0x31, 0x18, 0x19, 0x10, 0x13, 0x1F, 0x14, 0x16, 0x2F, 0x11, 0x2D, 0x15, 0x2C,  // N..Z
+};
+constexpr UINT kDigitScanCodes[10] = {0x0B, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0A};
+
 // The virtual key of a hotkey's key: "A".."Z", "0".."9", "F1".."F12" or "Space"; 0 for any other.
+// A letter or digit names the key at that place on a US keyboard, as the app records the physical
+// key (Hotkey.keyOf) and macOS registers it: its virtual key is the one the active layout gives
+// that key, so on AZERTY "Q" is the key labelled A, the one the user pressed.
 UINT HotkeyVirtualKey(const std::string& key) {
   if (key.size() == 1) {
     const char c = key[0];
-    if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) {
-      return static_cast<UINT>(c);  // the virtual keys of letters and digits are their ASCII codes
+    UINT scan_code = 0;
+    if (c >= 'A' && c <= 'Z') {
+      scan_code = kLetterScanCodes[c - 'A'];
+    } else if (c >= '0' && c <= '9') {
+      scan_code = kDigitScanCodes[c - '0'];
+    } else {
+      return 0;
     }
-    return 0;
+    return MapVirtualKeyExW(scan_code, MAPVK_VSC_TO_VK, GetKeyboardLayout(0));
   }
   if (key == "Space") {
     return VK_SPACE;

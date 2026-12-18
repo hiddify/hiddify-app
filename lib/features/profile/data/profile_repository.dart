@@ -270,6 +270,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
         final id = profEntity?.id ?? const Uuid().v4();
         final file = _profilePathResolver.file(id);
         final tempFile = _profilePathResolver.tempFile(id);
+        final stagedFile = _profilePathResolver.stagedFile(id);
         // what the server sent, for the details of a profile that can not be read
         ReceivedSubscription? received;
         final TaskEither<ProfileFailure, Unit> task;
@@ -286,17 +287,25 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
               )
               .flatMap(
                 // what the user gave its OpenVPN servers is in the profile as stored now, not in what the
-                // server sends: it is read before the new one takes its place
+                // server sends: it is read before the new one takes its place. The core writes the new
+                // config apart, the edits are carried into it, and only then it replaces the stored one,
+                // so a failure leaves the stored config and the profile's row as they were
                 (profEntity) => _storedConfig(file).flatMap(
                   (before) =>
                       validateConfig(
-                            file.path,
+                            stagedFile.path,
                             tempFile.path,
                             ProfileParser.profileOverrideHelper(profile: profEntity),
                             false,
                           )
                           .mapLeft((failure) => _withReceived(failure, received))
-                          .flatMap((_) => _keepOvpnUserEdits(file, before))
+                          .flatMap((_) => _keepOvpnUserEdits(stagedFile, before))
+                          .flatMap(
+                            (_) => TaskEither.tryCatch(() async {
+                              await stagedFile.rename(file.path);
+                              return unit;
+                            }, ProfileFailure.unexpected),
+                          )
                           .flatMap((_) => _markServerless(profEntity, file))
                           .flatMap(
                             (profEntity) => TaskEither.tryCatch(() async {
@@ -346,6 +355,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
             return await task.run();
           } finally {
             if (tempFile.existsSync()) tempFile.deleteSync();
+            if (stagedFile.existsSync()) stagedFile.deleteSync();
           }
         });
       });
@@ -471,7 +481,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
           .mapLeft((configOptionFailure) => ProfileFailure.invalidConfig(null, configOptionFailure))
           .flatMap(
             (overridedOptions) => _singbox
-                .changeOptions(overridedOptions)
+                .changeOptions(overridedOptions, forConnection: false)
                 .mapLeft(ProfileFailure.invalidConfig)
                 .flatMap(
                   (_) => _singbox
