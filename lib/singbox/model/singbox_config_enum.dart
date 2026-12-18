@@ -142,7 +142,11 @@ enum DefaultProxy {
   spread("spread"),
   firstAlive("first-alive"),
   gaming("gaming"),
-  streaming("streaming");
+  streaming("streaming"),
+
+  /// The server that moves a test download fastest, not the one with the lowest ping (#2939): the core
+  /// turns its transfer check on for it and ranks by how long each server took.
+  speed("speed");
 
   const DefaultProxy(this.key);
 
@@ -175,6 +179,7 @@ enum DefaultProxy {
     firstAlive => t.pages.settings.autoSelect.firstAlive,
     gaming => t.pages.settings.autoSelect.gaming,
     streaming => t.pages.settings.autoSelect.streaming,
+    speed => t.pages.settings.autoSelect.speed,
   };
 
   String describe(TranslationsEn t) => switch (this) {
@@ -184,6 +189,7 @@ enum DefaultProxy {
     firstAlive => t.pages.settings.autoSelect.firstAliveDescription,
     gaming => t.pages.settings.autoSelect.gamingDescription,
     streaming => t.pages.settings.autoSelect.streamingDescription,
+    speed => t.pages.settings.autoSelect.speedDescription,
   };
 }
 

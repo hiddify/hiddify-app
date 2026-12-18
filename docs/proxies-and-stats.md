@@ -44,6 +44,10 @@ hiddify-sing-box.
 - **Auto mode:** `DefaultProxy` (`lowest`, `stable`, …) is sent as the `default-proxy` option.
   `chooseAutoMode` also selects the `lowest` or `balance` group on the next list
   (`_applyPendingAutoMode`), because the core keeps the last manual selection across restarts.
+  The `speed` goal ("Highest speed", #2939) makes the core turn its transfer check on (a download
+  of at least 512 KB through the fastest servers by ping, one at a time) and pick the server whose
+  transfers took least; the "Check servers with a real transfer" switch only drops servers that
+  fail it, and its sizes, when larger, are the ones the goal uses.
 - **URL test:** `ActiveProxyNotifier.urlTest` (once a second at most) → `UrlTest(tag)`.
 - **Speed test:** upload and download with an empty tag; the core picks the server. Of a group,
   the core measures a few proxies at once and one proxy's two tests in turn: each row's
