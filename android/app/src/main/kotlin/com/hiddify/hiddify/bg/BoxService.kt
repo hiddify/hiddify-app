@@ -469,10 +469,20 @@ class BoxService(
     @OptIn(DelicateCoroutinesApi::class)
     @Suppress("SameReturnValue")
     internal fun onStartCommand(intent: Intent?): Int {
+        // No intent: Android started the sticky service again after it ended the process (see
+        // StartCommand). The user stopped it meanwhile: run nothing. Not a foreground start,
+        // so it can end without startForeground.
+        if (StartCommand.isUnwantedRestart(intent == null, Settings.startedByUser)) {
+            Log.i(TAG, "restarted by Android after a stop: not starting")
+            service.stopSelf()
+            return StartCommand.NOT_RUNNING
+        }
+        if (intent == null) Log.i(TAG, "restarted by Android after it ended the process")
         val startCore = intent?.getBooleanExtra(EXTRA_START_CORE, true) ?: true
-        // Already up, and in the foreground: ignore duplicate start intents.
+        // Already up, and in the foreground: ignore duplicate start intents. Still sticky: the
+        // last answer is the one Android keeps.
         if (status.value == Status.Started) {
-            return Service.START_NOT_STICKY
+            return StartCommand.RUNNING
         }
         // Every start comes through startForegroundService, and Android kills the app ("did not
         // then call Service.startForeground()") when the service stops, or 10 seconds pass,
@@ -486,7 +496,7 @@ class BoxService(
             Log.e(TAG, "cannot go to the foreground", e)
         }
         if (status.value == Status.Starting) {
-            return Service.START_NOT_STICKY
+            return StartCommand.RUNNING
         }
         // A stop is still tearing down Mobile/VPN; wait then start so reconnect
         // after disconnect does not hit CreateService from a raced Mobile.setup.
@@ -499,7 +509,7 @@ class BoxService(
                 }
                 if (status.value == Status.Stopped) start(startCore)
             }
-            return Service.START_NOT_STICKY
+            return StartCommand.NOT_RUNNING
         }
         status.value = Status.Starting
 
@@ -524,7 +534,7 @@ class BoxService(
             startedCore = startCore
             startService(startCore)?.let { teardown(it) }
         }
-        return Service.START_NOT_STICKY
+        return StartCommand.RUNNING
     }
 
     fun onBind(intent: Intent): IBinder {

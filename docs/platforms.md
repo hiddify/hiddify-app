@@ -24,6 +24,11 @@ These are the usual ports; one another program holds is replaced by a free one (
   then sends `Start` over gRPC.
 - The Quick Settings tile (`bg/TileService.kt`), shortcuts and always-on start the core natively with
   the last start request; Dart is not involved.
+- The service is sticky while it runs (`bg/StartCommand.kt`): when Android ends the process (low
+  memory, a TV's memory cleaner), it starts the service again with no intent, and `BoxService`
+  starts the core with the last start request, as for always-on. Android TV has no always-on
+  setting, so this is what brings its VPN back. A restart after the user stopped (the
+  `started_by_user` preference is false) runs nothing.
 - The status goes from `BoxService` through AIDL (`IServiceCallback`) to `MainActivity` and the event
   channels. Alerts cross AIDL as enum ordinals: never reorder `constant/Alert.kt`.
 - Per-app proxy: `VPNService` reads the `per_app_proxy_*` preferences itself.
