@@ -827,7 +827,9 @@
       "termsAndConditions": "Terms and conditions",
       "privacyPolicy": "Privacy policy",
       "reportProblem": "Report a problem",
-      "reportProblemMsg": "Send the logs and app state to the developers"
+      "reportProblemMsg": "Send the logs and app state to the developers",
+      "appCommit": "App commit",
+      "coreVersion": "Core"
     },
     "settings": {
       "title": "Settings",

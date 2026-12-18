@@ -1128,6 +1128,20 @@ const IsAdminResponse$json = {
 final $typed_data.Uint8List isAdminResponseDescriptor =
     $convert.base64Decode('Cg9Jc0FkbWluUmVzcG9uc2USGQoIaXNfYWRtaW4YASABKAhSB2lzQWRtaW4=');
 
+@$core.Deprecated('Use coreVersionResponseDescriptor instead')
+const CoreVersionResponse$json = {
+  '1': 'CoreVersionResponse',
+  '2': [
+    {'1': 'version', '3': 1, '4': 1, '5': 9, '10': 'version'},
+    {'1': 'commit', '3': 2, '4': 1, '5': 9, '10': 'commit'},
+  ],
+};
+
+/// Descriptor for `CoreVersionResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List coreVersionResponseDescriptor =
+    $convert.base64Decode('ChNDb3JlVmVyc2lvblJlc3BvbnNlEhgKB3ZlcnNpb24YASABKAlSB3ZlcnNpb24SFgoGY29tbW'
+        'l0GAIgASgJUgZjb21taXQ=');
+
 @$core.Deprecated('Use adminNeededProxyDescriptor instead')
 const AdminNeededProxy$json = {
   '1': 'AdminNeededProxy',

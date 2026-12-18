@@ -1208,6 +1208,18 @@ class HiddifyCoreService with InfraLogger {
       }
     });
   }
+
+  /// The version and the commit of the app's own core (the same build runs the connection).
+  TaskEither<String, CoreVersionResponse> getCoreVersion() {
+    return TaskEither(() async {
+      try {
+        return right(await (await _front()).getCoreVersion(Empty()));
+      } catch (e) {
+        loggy.warning("failed to get the core version: $e");
+        return left(e.toString());
+      }
+    });
+  }
 }
 
 /// The app's own core could not be set up; [message] is the setup's reason.

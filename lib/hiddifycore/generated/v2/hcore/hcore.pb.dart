@@ -3795,6 +3795,72 @@ class IsAdminResponse extends $pb.GeneratedMessage {
   void clearIsAdmin() => $_clearField(1);
 }
 
+class CoreVersionResponse extends $pb.GeneratedMessage {
+  factory CoreVersionResponse({
+    $core.String? version,
+    $core.String? commit,
+  }) {
+    final result = create();
+    if (version != null) result.version = version;
+    if (commit != null) result.commit = commit;
+    return result;
+  }
+
+  CoreVersionResponse._();
+
+  factory CoreVersionResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory CoreVersionResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'CoreVersionResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'version')
+    ..aOS(2, _omitFieldNames ? '' : 'commit')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CoreVersionResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CoreVersionResponse copyWith(void Function(CoreVersionResponse) updates) =>
+      super.copyWith((message) => updates(message as CoreVersionResponse)) as CoreVersionResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static CoreVersionResponse create() => CoreVersionResponse._();
+  @$core.override
+  CoreVersionResponse createEmptyInstance() => create();
+  static $pb.PbList<CoreVersionResponse> createRepeated() => $pb.PbList<CoreVersionResponse>();
+  @$core.pragma('dart2js:noInline')
+  static CoreVersionResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<CoreVersionResponse>(create);
+  static CoreVersionResponse? _defaultInstance;
+
+  /// The release version set at build time (CODE_VERSION), "unknown" when not set.
+  @$pb.TagNumber(1)
+  $core.String get version => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set version($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasVersion() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearVersion() => $_clearField(1);
+
+  /// The hiddify-core commit, 7 characters; "-dirty" when the tree had uncommitted changes.
+  @$pb.TagNumber(2)
+  $core.String get commit => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set commit($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasCommit() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearCommit() => $_clearField(2);
+}
+
 class AdminNeededProxy extends $pb.GeneratedMessage {
   factory AdminNeededProxy({
     $core.String? tag,

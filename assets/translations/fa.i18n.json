@@ -705,7 +705,9 @@
       "termsAndConditions": "شرایط و ضوابط",
       "privacyPolicy": "سیاست حفظ حریم خصوصی",
       "reportProblem": "گزارش مشکل",
-      "reportProblemMsg": "لاگ‌ها و وضعیت برنامه را برای توسعه‌دهندگان بفرستید"
+      "reportProblemMsg": "لاگ‌ها و وضعیت برنامه را برای توسعه‌دهندگان بفرستید",
+      "appCommit": "کامیت برنامه",
+      "coreVersion": "هسته"
     },
     "settings": {
       "title": "تنظیمات",
