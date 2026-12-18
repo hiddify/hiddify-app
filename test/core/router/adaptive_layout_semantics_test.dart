@@ -45,6 +45,8 @@ void main() {
               MyAdaptiveLayout(navigationShell: shell, isMobileBreakpoint: mobile, showProfilesAction: false),
           branches: [
             branch('/home'),
+            // the side menu has Connections between Home and Settings; a phone has it under Home
+            if (!mobile) branch('/connections'),
             branch('/settings'),
             if (!mobile) ...[branch('/logs'), branch('/about')],
           ],
@@ -77,7 +79,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await pumpShell(tester, size: const Size(700, 800), mobile: false);
 
-    for (final title in ['Home', 'Settings', 'Logs', 'About']) {
+    for (final title in ['Home', 'Connections', 'Settings', 'Logs', 'About']) {
       expect(destination(title), findsOne, reason: '$title is missing from the semantics tree');
     }
     final selected = destination('Home').evaluate().single;

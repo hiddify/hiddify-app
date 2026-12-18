@@ -12,12 +12,14 @@ route test tells where a connection to a site would go, without opening it. All 
 | File | What it holds |
 |---|---|
 | `lib/features/connections/notifier/connections_notifier.dart` | `ConnectionsNotifier` (the list), `RouteTestNotifier` (the last test), the filter and name helpers |
-| `lib/features/connections/widget/connections_page.dart` | `ConnectionsPage`: the route test, the "show program names" switch, the filter, the list |
-| `lib/features/connections/widget/route_test_card.dart` | `RouteTestCard`: the input and the result |
+| `lib/features/connections/widget/connections_page.dart` | `ConnectionsPage`: one box that searches the list and names a site to test, the "show program names" switch, the list |
+| `lib/features/connections/widget/route_test_card.dart` | `RouteTestCard`: the result of the test, its app field and its close button |
 | `lib/hiddifycore/hiddify_core_service.dart` | `watchConnections`, `closeConnection`, `testRoute` |
 | `lib/features/settings/data/config_option_repository.dart` | `ConfigOptions.findProcess` (`find-process`) |
 
-The page is the route `connections` under `/home`; the home page shows its button while connected.
+On a phone the page is the route `connections` under `/home`, and the home page shows its button
+while connected. Wider (desktop, TV) it is a branch of the side menu, `/connections`, between
+Profiles and Settings, and the home page has no button for it.
 
 ## The list
 
@@ -42,6 +44,11 @@ a lookup per connection. It is a route option the core cannot hot reload, so cha
 connected restarts the core ([settings.md](settings.md)).
 
 ## Route test
+
+The page's search box also names the site to test: the route button in the box, or Enter, tests what
+it holds. A search that matches no connection offers the test ("No connection to X right now").
+The result is a card above the list (`RouteTestCard`), with a close button; its app field tests the
+same site again as that program's connection.
 
 `RouteTestNotifier.test(target, process:)` → `TestRoute`. The target is a domain, an IP address, host:port or
 a link; the port is 443 unless the target names one (80 for `http://`). The optional app field

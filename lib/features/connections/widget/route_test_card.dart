@@ -1,75 +1,56 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
-import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/connections/notifier/connections_notifier.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A box to type a site in, and where a connection to it would go: what DNS answers and through
-/// which DNS rules and servers, the route rule, and the proxies it goes through.
+/// Where a connection to [query] would go: what DNS answers and through which DNS rules and
+/// servers, the route rule, and the proxies it goes through. The connections page's search box
+/// asks for it ([ConnectionsPage]); nothing here opens the site. The app box tests it again as
+/// that program's connection, for the rules by app.
 class RouteTestCard extends HookConsumerWidget {
-  const RouteTestCard({super.key});
+  const RouteTestCard({super.key, required this.query});
+
+  final String query;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
-    final r = t.pages.connections.routeTest;
+    final c = t.pages.connections;
+    final r = c.routeTest;
     final theme = Theme.of(context);
-    final controller = useTextEditingController();
     // the program the connection comes from, for the rules by app; none when empty
     final app = useTextEditingController();
-    final running = ref.watch(serviceRunningProvider);
     final result = ref.watch(routeTestNotifierProvider);
-    final busy = result?.isLoading ?? false;
+    if (result == null) return const SizedBox.shrink();
 
-    void test() {
-      if (!running || busy) return;
-      ref.read(routeTestNotifierProvider.notifier).test(controller.text, process: app.text);
+    void retest() {
+      if (result.isLoading) return;
+      ref.read(routeTestNotifierProvider.notifier).test(query, process: app.text);
     }
 
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(r.title, style: theme.textTheme.titleMedium),
-            Text(r.subtitle, style: theme.textTheme.bodySmall),
-            const Gap(12),
             Row(
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: controller,
-                    enabled: running,
-                    keyboardType: TextInputType.url,
-                    textInputAction: TextInputAction.search,
-                    autocorrect: false,
-                    decoration: InputDecoration(
-                      hintText: r.hint,
-                      isDense: true,
-                      border: const OutlineInputBorder(),
-                    ),
-                    onSubmitted: (_) => test(),
-                  ),
-                ),
-                const Gap(8),
-                FilledButton(
-                  onPressed: running && !busy ? test : null,
-                  child: busy
-                      ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : Text(r.test),
+                Expanded(child: Text(c.routeOf(query: query), style: theme.textTheme.titleMedium)),
+                IconButton(
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  icon: const Icon(Icons.close_rounded),
+                  onPressed: ref.read(routeTestNotifierProvider.notifier).clear,
                 ),
               ],
             ),
-            const Gap(8),
             TextField(
               controller: app,
-              enabled: running,
               autocorrect: false,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
@@ -78,17 +59,17 @@ class RouteTestCard extends HookConsumerWidget {
                 isDense: true,
                 border: const OutlineInputBorder(),
               ),
-              onSubmitted: (_) => test(),
+              onSubmitted: (_) => retest(),
             ),
-            if (running)
-              switch (result) {
-                null || AsyncLoading() => const SizedBox.shrink(),
-                AsyncError(:final error) => Padding(
-                  padding: const EdgeInsets.only(top: 12),
-                  child: Text(r.error(message: error), style: TextStyle(color: theme.colorScheme.error)),
-                ),
-                AsyncData(:final value) => _RouteTestResult(response: value),
-              },
+            const Gap(8),
+            switch (result) {
+              AsyncLoading() => const Padding(
+                padding: EdgeInsets.all(12),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              AsyncError(:final error) => Text(r.error(message: error), style: TextStyle(color: theme.colorScheme.error)),
+              AsyncData(:final value) => _RouteTestResult(response: value),
+            },
           ],
         ),
       ),

@@ -59,7 +59,7 @@ class LeakTestState {
   };
 }
 
-final leakTestServiceProvider = Provider.autoDispose((ref) => LeakTestService(ref.watch(httpClientProvider)));
+final leakTestServiceProvider = Provider.autoDispose<LeakTestService>((ref) => LeakTestService(ref.watch(httpClientProvider)));
 
 /// The leak test's requests on Android in VPN mode, which leaves the app outside the VPN: through
 /// the app's own port of the connection (appProxyProvider), with its secret; null elsewhere.

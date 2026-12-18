@@ -277,7 +277,9 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                             children: [
                                               _buildSubProp(
                                                 Icons.timer_off_outlined,
-                                                subInfo.expire.format(),
+                                                subInfo.hasNoExpiry
+                                                    ? t.components.subscriptionInfo.remainingUnlimited
+                                                    : subInfo.expire.format(),
                                                 t.components.subscriptionInfo.expireDate,
                                               ),
                                             ],
