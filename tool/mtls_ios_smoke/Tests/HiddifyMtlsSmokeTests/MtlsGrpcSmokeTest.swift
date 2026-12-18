@@ -16,22 +16,25 @@ final class MtlsGrpcSmokeTest: XCTestCase {
     defer { try? FileManager.default.removeItem(at: dir) }
 
     let port: UInt16 = 17078
-    let opts = MobileSetupOptions()
-    opts.basePath = dir.path
-    opts.workingDir = dir.path
-    opts.tempDir = dir.path
-    opts.listen = "127.0.0.1:\(port)"
-    opts.secret = ""
-    opts.debug = true
-    opts.mode = 1
-    opts.fixAndroidStack = false
+    let opts = SetupOptions(
+      basePath: dir.path,
+      workingDir: dir.path,
+      tempDir: dir.path,
+      listen: "127.0.0.1:\(port)",
+      secret: "",
+      debug: true,
+      mode: 1,
+      fixAndroidStack: false,
+      memoryLimit: 0,
+      lowMemory: false,
+      appVersion: "",
+      appMarketingVersion: ""
+    )
+    try HiddifyCore.setup(opts)
+    defer { HiddifyCore.close(1) }
 
-    var setupError: NSError?
-    MobileSetup(opts, nil, &setupError)
-    XCTAssertNil(setupError, "MobileSetup failed: \(setupError?.localizedDescription ?? "")")
-    defer { MobileClose(1) }
-
-    let serverPem = try XCTUnwrap(MobileGetServerPublicKey(), "empty server public key")
+    let serverPem = HiddifyCore.getServerPublicKey()
+    XCTAssertFalse(serverPem.isEmpty, "empty server public key")
     let serverPemString = String(data: serverPem, encoding: .utf8) ?? ""
     XCTAssertTrue(
       serverPemString.contains("BEGIN CERTIFICATE"),
@@ -59,9 +62,7 @@ final class MtlsGrpcSmokeTest: XCTestCase {
     let clientCertPem = try Data(contentsOf: clientCertURL)
     let clientP12 = try Data(contentsOf: clientP12URL)
 
-    var addError: NSError?
-    MobileAddGrpcClientPublicKey(clientCertPem, &addError)
-    XCTAssertNil(addError, "AddGrpcClientPublicKey failed: \(addError?.localizedDescription ?? "")")
+    try HiddifyCore.addGrpcClientPublicKey(clientCertPem)
 
     let identity = try loadIdentity(from: clientP12, password: "test")
     let serverCert = try loadCertificate(fromPEM: serverPem)
@@ -78,7 +79,7 @@ final class MtlsGrpcSmokeTest: XCTestCase {
     }
     sec_protocol_options_set_local_identity(tlsOptions.securityProtocolOptions, secIdentity)
 
-    // Pin by comparing leaf to the PEM from MobileGetServerPublicKey; accept on match.
+    // Pin by comparing leaf to the PEM from getServerPublicKey; accept on match.
     sec_protocol_options_set_verify_block(
       tlsOptions.securityProtocolOptions,
       { _, trust, complete in

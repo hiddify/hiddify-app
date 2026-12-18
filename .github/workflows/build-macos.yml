@@ -1,7 +1,7 @@
 # macOS: the direct download (dmg and pkg, Developer ID signed and notarized) and, for a
 # release, the Mac App Store build that goes to TestFlight.
 #
-# The tunnel xcframework comes from hiddify-lib-macos.tar.gz via `make macos-libs` (built in
+# The tunnel's Swift package comes from hiddify-lib-macos.tar.gz via `make macos-libs` (built in
 # hiddify-core CI); no submodule / Go bind on the app runner.
 name: Build macOS
 

@@ -43,8 +43,8 @@ open class ExtensionProvider: NEPacketTunnelProvider {
     public var overridePreferences: OverridePreferences?
 
     override public init() {
-        LibboxPrepareCrashSignalHandlers()
-        LibboxReinstallCrashSignalHandlers()
+        HiddifyCore.prepareCrashSignalHandlers()
+        HiddifyCore.reinstallCrashSignalHandlers()
         super.init()
     }
 
@@ -90,32 +90,35 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         let useMtls = FileManager.default.fileExists(
             atPath: FilePath.sharedDirectory.appendingPathComponent("grpc/client.crt").path
         )
-        let setupOptions = MobileSetupOptions()
-        setupOptions.basePath = FilePath.sharedDirectory.relativePath
-        setupOptions.workingDir = FilePath.workingDirectory.relativePath
-        setupOptions.tempDir = FilePath.cacheDirectory.relativePath
-        setupOptions.listen = "127.0.0.1:\(grpcServiceModePort)"
-        setupOptions.secret = ""
-        setupOptions.debug = false
-        setupOptions.mode = useMtls ? 2 : 4 // GRPC_BACKGROUND or GRPC_BACKGROUND_INSECURE
-        setupOptions.fixAndroidStack = false
-        // names the build in the core's OOM reports, as sing-box for Apple does
-        setupOptions.appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
-        setupOptions.appMarketingVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-        var setupError: NSError?
-        MobileSetup(setupOptions, platformInterface, &setupError)
-        if let setupError {
-            throw startupError("(packet-tunnel) error: setup service: \(setupError.localizedDescription)")
+        let setupOptions = SetupOptions(
+            basePath: FilePath.sharedDirectory.relativePath,
+            workingDir: FilePath.workingDirectory.relativePath,
+            tempDir: FilePath.cacheDirectory.relativePath,
+            listen: "127.0.0.1:\(grpcServiceModePort)",
+            secret: "",
+            debug: false,
+            mode: useMtls ? 2 : 4, // GRPC_BACKGROUND or GRPC_BACKGROUND_INSECURE
+            fixAndroidStack: false,
+            memoryLimit: 0,
+            lowMemory: false,
+            // names the build in the core's OOM reports, as sing-box for Apple does
+            appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "",
+            appMarketingVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        )
+        do {
+            try HiddifyCore.setupWithPlatform(setupOptions, platformInterface)
+        } catch {
+            throw startupError("(packet-tunnel) error: setup service: \(error.localizedDescription)")
         }
         // The core tells the tunnel when it stops by itself (a start, stop or reload that failed):
         // only the app saw that before, and with the app closed (an on-demand start, the Settings
         // switch) the tunnel stayed up, taking the device's traffic with no core behind it.
-        MobileSetCoreStoppedListener(CoreStoppedListener(self))
+        HiddifyCore.setCoreStoppedListener(TunnelCoreStoppedListener(self))
         // iOS ends a packet tunnel that outgrows its memory budget, so the limit is always on here,
         // whatever the app's setting; the core turns it on at every start as well (hcore start.go).
         // Setup runs the OOM killer here, as sing-box for Apple does, and the limit is the one it
         // derives from the extension's 50 MB (hcore oom.go).
-        LibboxSetMemoryLimit(true)
+        HiddifyCore.setMemoryLimit(true)
         // the screen turning on ends the core's sleep pause (see wake())
         screenObserver.start()
 
@@ -123,10 +126,10 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         // An empty request makes the core start from the last one the app made, as on Android.
         if options == nil {
             writeMessage("(packet-tunnel) started by the system, starting the core from the last request")
-            var startError: NSError?
-            MobileStart("", "", &startError)
-            if let startError {
-                throw startupError("(packet-tunnel) error: start core: \(startError.localizedDescription)")
+            do {
+                try HiddifyCore.start("", "")
+            } catch {
+                throw startupError("(packet-tunnel) error: start core: \(error.localizedDescription)")
             }
             return
         }
@@ -315,19 +318,10 @@ open class ExtensionProvider: NEPacketTunnelProvider {
 
     func stopService() {
         screenObserver.stop()
-        MobileSetCoreStoppedListener(nil) // the tunnel's own close is not a stop to report
-        MobileClose(2) // GRPC_BACKGROUND (mTLS)
-        MobileClose(4) // GRPC_BACKGROUND_INSECURE
+        HiddifyCore.clearCoreStoppedListener() // the tunnel's own close is not a stop to report
+        HiddifyCore.close(2) // GRPC_BACKGROUND (mTLS)
+        HiddifyCore.close(4) // GRPC_BACKGROUND_INSECURE
         platformInterface?.reset()
-    }
-
-    // called by the core (platform interface serviceReload); the app restarts the core through gRPC
-    func reloadService() async throws {
-        writeMessage("(packet-tunnel) reloading service")
-        reasserting = true
-        defer {
-            reasserting = false
-        }
     }
 
     override open func stopTunnel(with reason: NEProviderStopReason) async {
@@ -365,10 +359,10 @@ open class ExtensionProvider: NEPacketTunnelProvider {
             return
         }
         writeMessage("(packet-tunnel) sleep: pausing the core")
-        MobilePause()
+        HiddifyCore.pause()
         // a screen that turned on while the core was pausing sent its notification before the pause
         if screenObserver.isScreenOn == true {
-            MobileWakeNow()
+            HiddifyCore.wakeNow()
         }
     }
 
@@ -385,7 +379,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
     // every screen-on ends the pause, a no-op when the core is not paused: logged, not in the error file
     private lazy var screenObserver = ScreenStateObserver { [weak self] in
         self?.logger.debug("(packet-tunnel) screen on: ending the core's sleep pause, if any")
-        MobileWakeNow()
+        HiddifyCore.wakeNow()
     }
 }
 
@@ -457,15 +451,15 @@ private final class ScreenStateObserver {
 }
 
 /// Ends the tunnel when its core stops by itself, with the core's reason (see startTunnel).
-private final class CoreStoppedListener: NSObject, MobileCoreStoppedListenerProtocol {
+private final class TunnelCoreStoppedListener: CoreStoppedListener, @unchecked Sendable {
     private weak var provider: ExtensionProvider?
 
     init(_ provider: ExtensionProvider) {
         self.provider = provider
     }
 
-    func onCoreStopped(_ messageType: Int32, message: String?) {
-        let reason = message.flatMap { $0.isEmpty ? nil : $0 } ?? "the core stopped (\(messageType))"
+    func onCoreStopped(_ messageType: Int32, _ message: String) {
+        let reason = message.isEmpty ? "the core stopped (\(messageType))" : message
         provider?.writeFatalError("the core stopped by itself: \(reason)")
     }
 }

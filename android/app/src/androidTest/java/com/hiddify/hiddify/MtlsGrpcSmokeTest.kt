@@ -2,8 +2,11 @@ package com.hiddify.hiddify
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.hiddify.core.mobile.Mobile
-import com.hiddify.core.mobile.SetupOptions
+import com.hiddify.core.SetupOptions
+import com.hiddify.core.addGrpcClientPublicKey
+import com.hiddify.core.close as coreClose
+import com.hiddify.core.getServerPublicKey
+import com.hiddify.core.setup as coreSetup
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,29 +37,32 @@ class MtlsGrpcSmokeTest {
         val dir = ctx.filesDir.resolve("mtls-smoke").apply { mkdirs() }.absolutePath
         val port = 17078
 
-        Mobile.setup(
-            SetupOptions().also {
-                it.basePath = dir
-                it.workingDir = dir
-                it.tempDir = dir
-                it.listen = "127.0.0.1:$port"
-                it.mode = 1L
-                it.secret = ""
-                it.debug = true
-                it.fixAndroidStack = false
-            },
-            null,
+        coreSetup(
+            SetupOptions(
+                basePath = dir,
+                workingDir = dir,
+                tempDir = dir,
+                listen = "127.0.0.1:$port",
+                secret = "",
+                debug = true,
+                mode = 1,
+                fixAndroidStack = false,
+                memoryLimit = 0,
+                lowMemory = false,
+                appVersion = "",
+                appMarketingVersion = "",
+            ),
         )
 
         try {
-            val serverPem = Mobile.getServerPublicKey()
+            val serverPem = getServerPublicKey()
             assertTrue(
                 "server cert must be PEM, got ${serverPem.size} bytes",
                 String(serverPem).contains("BEGIN CERTIFICATE"),
             )
 
             val clientCertPem = assets.open("mtls_client.crt").readBytes()
-            Mobile.addGrpcClientPublicKey(clientCertPem)
+            addGrpcClientPublicKey(clientCertPem)
 
             val password = "test".toCharArray()
             val clientStore = KeyStore.getInstance("PKCS12").apply {
@@ -74,7 +80,7 @@ class MtlsGrpcSmokeTest {
                 socket.close()
             }
         } finally {
-            Mobile.close(1)
+            coreClose(1)
         }
     }
 

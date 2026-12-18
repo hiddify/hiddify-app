@@ -4,16 +4,16 @@ import android.util.Log
 import com.hiddify.hiddify.bg.BoxService
 //import com.hiddify.hiddify.bg.BoxService.Companion.workingDir
 import com.hiddify.hiddify.constant.Status
-import com.hiddify.hiddify.utils.DeviceMemory
 import com.hiddify.hiddify.utils.answer
+import com.hiddify.hiddify.utils.coreSetupOptions
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-import com.hiddify.core.libbox.Libbox
-import com.hiddify.core.mobile.Mobile
-import com.hiddify.core.mobile.SetupOptions
-import com.hiddify.hiddify.bg.Bugs
+import com.hiddify.core.getServerPublicKey
+import com.hiddify.core.redirectStderr
+import com.hiddify.core.setup as coreSetup
+import com.hiddify.core.setupWithPlatform
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -55,7 +55,7 @@ class MethodHandler(private val scope: CoroutineScope) : FlutterPlugin,
         when (call.method) {
             Trigger.GetGrpcServerPublicKey.method -> {
                 GlobalScope.launch {
-                    result.answer(call.method) { Mobile.getServerPublicKey() }
+                    result.answer(call.method) { getServerPublicKey() }
                 }
             }
 
@@ -70,21 +70,14 @@ class MethodHandler(private val scope: CoroutineScope) : FlutterPlugin,
                         val mode = args["mode"] as Int
                         val grpcPort = args["grpcPort"] as Int
                         Log.d("debugmode","${Settings.debugMode}")
-                        Mobile.setup(
-                            SetupOptions().also {
-                                it.basePath = Settings.baseDir
-                                it.workingDir = Settings.workingDir
-                                it.tempDir = Settings.tempDir
-                                it.fixAndroidStack = Bugs.fixAndroidStack
-                                it.mode=mode.toLong()
-                                it.listen= "127.0.0.1:" + grpcPort
-                                it.secret=""
-                                it.debug = Settings.debugMode
-                                DeviceMemory.applyTo(it)
-                            }, BoxService.activePlatformInterface)
-
-//                            Libbox.setup(Settings.baseDir, Settings.workingDir, Settings.tempDir, false)
-                        Libbox.redirectStderr(File(Settings.workingDir, "stderr2.log").path)
+                        val options = coreSetupOptions(mode, "127.0.0.1:$grpcPort")
+                        val platform = BoxService.activePlatformInterface
+                        if (platform != null) {
+                            setupWithPlatform(options, platform)
+                        } else {
+                            coreSetup(options)
+                        }
+                        redirectStderr(File(Settings.workingDir, "stderr2.log").path)
                         ""
                     }
                 }
