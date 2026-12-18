@@ -2,7 +2,7 @@ package com.hiddify.hiddify.utils
 
 import android.util.Base64
 import android.util.Log
-import com.hiddify.core.mobile.Mobile
+import com.hiddify.core.getServerPublicKey
 import com.hiddify.hiddify.Settings
 import com.squareup.wire.GrpcClient
 import okhttp3.OkHttpClient
@@ -78,7 +78,7 @@ object GrpcClientProvider {
         val clientKey = readPrivateKey(File(directory, PRIVATE_KEY_FILE).readText())
         // null until the core has set up its server certificate
         val serverCertificate = readCertificate(
-            Mobile.getServerPublicKey() ?: throw IllegalStateException("the core has no server certificate yet"),
+            getServerPublicKey().takeIf { it.isNotEmpty() } ?: throw IllegalStateException("the core has no server certificate yet"),
         )
 
         val password = CharArray(0)

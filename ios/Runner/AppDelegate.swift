@@ -1,6 +1,5 @@
 import UIKit
 import Flutter
-import HiddifyCore
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
     

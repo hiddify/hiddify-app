@@ -49,6 +49,9 @@ _unused_translations*.json
 **/*.dll
 **/*.dylib
 **/*.xcframework
+# the core's Swift packages (make ios-libs / macos-libs)
+/ios/Frameworks/HiddifyCore/
+/macos/Frameworks/HiddifyTunnelCore/
 /dist/
 /dist_docker/
 

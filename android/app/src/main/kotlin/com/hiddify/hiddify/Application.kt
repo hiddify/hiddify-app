@@ -11,7 +11,6 @@ import android.os.PowerManager
 import androidx.core.content.getSystemService
 import com.hiddify.hiddify.bg.AppChangeReceiver
 import com.hiddify.hiddify.widget.HomeWidget
-import go.Seq
 
 class Application : Application() {
 
@@ -42,7 +41,6 @@ class Application : Application() {
             val app = context.applicationContext as android.app.Application
             application = app
             AppCrashRecorder.install(app)
-            Seq.setContext(app)
             app.registerReceiver(AppChangeReceiver(), IntentFilter().apply {
                 addAction(Intent.ACTION_PACKAGE_ADDED)
                 addDataScheme("package")

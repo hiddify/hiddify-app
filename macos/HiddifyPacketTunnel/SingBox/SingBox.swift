@@ -4,7 +4,7 @@
 //
 
 import Foundation
-import HiddifyTunnelCore
+import HiddifyCore
 
 /// Prepares saved configuration and local resources for the tunnel core.
 final class SingBox {
@@ -77,17 +77,18 @@ final class SingBox {
         }
         // The app rewrites local file references as resources/<name>, relative
         // to the core's working directory.
-        let options = TunnelOptions()
-        options.basePath = root.path
-        options.workingPath = work.path
-        options.tempPath = temp.path
-        options.configContent = configuration.configContent
-        options.configName = configuration.configName
-        options.settingsJSON = configuration.settingsJSON
-        options.secret = configuration.secret
-        options.port = configuration.port
-        options.disableMemoryLimit = configuration.disableMemoryLimit
-        options.proxyOnly = configuration.proxyOnly
-        return options
+        return TunnelOptions(
+            basePath: root.path,
+            workingPath: work.path,
+            tempPath: temp.path,
+            configContent: configuration.configContent,
+            configName: configuration.configName,
+            settingsJSON: configuration.settingsJSON,
+            secret: configuration.secret,
+            port: configuration.port,
+            disableMemoryLimit: configuration.disableMemoryLimit,
+            proxyOnly: configuration.proxyOnly,
+            nativeTun: false
+        )
     }
 }

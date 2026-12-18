@@ -13,6 +13,20 @@ runs, how it is started, and who reports its status. Each platform has its own `
 
 These are the usual ports; one another program holds is replaced by a free one ([core-link.md](core-link.md)).
 
+The native code calls the core through bindings that hiddify-core generates with sing-ffi from its
+`platform/ffi` package:
+
+| Platform | Library | `make` target | API |
+|---|---|---|---|
+| Android | `android/app/libs/hiddify-core.aar` | `android-libs` | Kotlin package `com.hiddify.core`: top-level functions (`setup`, `start`, `close`, …), data classes, `PlatformInterface` |
+| iOS | Swift package `ios/Frameworks/HiddifyCore` | `ios-libs` | module `HiddifyCore`: the same functions, value structs and protocols |
+| macOS tunnel | Swift package `macos/Frameworks/HiddifyTunnelCore` | `macos-libs` | module `HiddifyCore`: `tunnelStart`, `tunnelStop`, `tunnelPause`, `tunnelWake`, `PlatformInterface` |
+
+The Xcode projects link the packages as local Swift packages. Call the functions as
+`HiddifyCore.close(…)`, `HiddifyCore.pause()`: unqualified, Swift picks Darwin's `close` and `pause`.
+A change to the core's platform API needs the app's native code changed with it, since
+`CORE_URL` takes the core of the draft or the pinned release.
+
 ## Android
 
 - Native code: `android/app/src/main/kotlin/com/hiddify/hiddify/`.
