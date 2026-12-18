@@ -114,3 +114,15 @@ protects the run as an encrypted main profile does. A missing or empty profile f
 core never connects without the requested hop. A subscription's own `extra-security` header cannot
 choose this mode (`ProfileParser.extraSecurityMode`). Updating the hop's subscription takes effect at
 the next connect or settings change.
+
+## Keep the same Psiphon exit IP
+
+`ConfigOptions.psiphonKeepServer` (`psiphon-keep-server`, off by default) is one switch for every
+Psiphon: the Extra Security or Unblocker hop, and the profile's own Psiphon. The chain options page
+shows it (`PsiphonKeepServerTile`) in the Psiphon hop's options, or under the main profile while no
+hop is Psiphon. The Psiphon tunnel core already remembers the server of its last tunnel and tries it
+first, but with a 1 s head start; behind the main proxy another server usually wins, and the exit IP
+changes. With the switch on, the core (`psiphon_keep_server.go`) gives each Psiphon outbound a 10 s
+head start (hiddify-sing-box `server_affinity_grace_period`), unless the subscription set its own.
+The exit IP then stays while that server answers; when it does not, a reconnect is up to 10 s slower.
+Changing the Psiphon region drops the remembered server (the tunnel core's rule).

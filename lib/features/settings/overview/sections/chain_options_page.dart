@@ -7,6 +7,7 @@ import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/widget/preference_tile.dart';
+import 'package:hiddify/features/settings/widget/psiphon_keep_server_tile.dart';
 import 'package:hiddify/features/settings/widget/warp_hop_options.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -20,6 +21,10 @@ class ChainOptionsPage extends HookConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     final theme = Theme.of(context);
     final profiles = ref.watch(profilesNotifierProvider).value ?? [];
+    final chainStatus = ref.watch(ConfigOptions.chainStatus);
+    final psiphonHop =
+        (chainStatus.isExtraSecurity() && ref.watch(ConfigOptions.extraSecurityMode) == ChainMode.psiphon) ||
+        (chainStatus.isUnblocker() && ref.watch(ConfigOptions.unblockerMode) == ChainMode.psiphon);
     return Scaffold(
       appBar: AppBar(title: Text(t.pages.settings.chain.title)),
       body: ListView(
@@ -57,6 +62,7 @@ class ChainOptionsPage extends HookConsumerWidget {
                         icon: Icons.dns_rounded,
                         presentValue: (value) => value.isEmpty ? t.common.auto : value,
                       ),
+                      const PsiphonKeepServerTile(),
                     ],
                     ChainMode.warp => [WarpHopOptions(ConfigOptions.extraSecurityWarp)],
                     ChainMode.profile => [
@@ -90,6 +96,9 @@ class ChainOptionsPage extends HookConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              // for a Psiphon of the profile: shown here while no chain hop is Psiphon, which
+              // shows it in its own options
+              if (!psiphonHop) const PsiphonKeepServerTile(),
             ],
           ),
           ChainTimeline(
@@ -140,6 +149,7 @@ class ChainOptionsPage extends HookConsumerWidget {
                         value: ref.watch(ConfigOptions.unblockerPsiphonBeastMode),
                         onChanged: ref.read(ConfigOptions.unblockerPsiphonBeastMode.notifier).update,
                       ),
+                      const PsiphonKeepServerTile(),
                     ],
                     ChainMode.warp => [WarpHopOptions(ConfigOptions.unblockerWarp)],
                     ChainMode.profile => [

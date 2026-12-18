@@ -1411,6 +1411,8 @@
           "oslRootUrl": "Obfuscated server list (OSL) URL",
           "beastMode": "Beast mode",
           "beastModeMsg": "Search hard from the start: every protocol and more servers at once. Uses more battery and data.",
+          "keepServer": "Keep the same Psiphon exit IP",
+          "keepServerMsg": "After a reconnect, wait longer for the last Psiphon server so the exit IP stays the same. Also for Psiphon in your subscription. Reconnecting is slower when that server no longer works.",
           "regions": {
             "auto": "@:common.auto",
             "at": "Austria (at)",

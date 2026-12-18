@@ -535,6 +535,10 @@ abstract class ConfigOptions {
   );
 
   // beast mode: the unblocker's Psiphon searches deeply from the start (aggressive, more workers)
+  // every Psiphon (the chain hop or the profile's own) waits longer for the server of its last
+  // tunnel, so the exit IP stays the same after a reconnect (core `psiphon-keep-server`)
+  static final psiphonKeepServer = PreferencesNotifier.create<bool, bool>("psiphon-keep-server", false);
+
   static final unblockerPsiphonBeastMode = PreferencesNotifier.create<bool, bool>(
     "unblocker-psiphon-beast-mode",
     false,
@@ -737,6 +741,7 @@ abstract class ConfigOptions {
     "speed-test-direction": speedTestDirection,
     "clash-api-port": clashApiPort,
     "find-process": findProcess,
+    "psiphon-keep-server": psiphonKeepServer,
     // "bypass-lan": bypassLan,
     "allow-connection-from-lan": allowConnectionFromLan,
     "lan-sharing-password": lanSharingPassword,
@@ -904,6 +909,7 @@ abstract class ConfigOptions {
       enableClashApi: ref.watch(enableClashApi),
       clashApiPort: ref.watch(clashApiPort),
       findProcess: !PlatformUtils.isIOS && ref.watch(findProcess),
+      psiphonKeepServer: ref.watch(psiphonKeepServer),
       enableTun: mode == ServiceMode.tun || mode == ServiceMode.router,
       routerMode: mode == ServiceMode.router,
       killSwitch: ref.watch(killSwitch),

@@ -100,6 +100,11 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     /// Whether the core looks for the program of each connection (`find-process`), which the
     /// connections page shows.
     @Default(false) bool findProcess,
+
+    /// Whether every Psiphon outbound, the chain hop or the profile's own, waits longer for the
+    /// server of its last tunnel (`psiphon-keep-server`), so the exit IP stays the same after a
+    /// reconnect while that server answers; a reconnect is slower when it does not.
+    @Default(false) bool psiphonKeepServer,
     required bool enableTun,
 
     /// Router mode (`router-mode`): the TUN, for the whole network this Linux device routes.
