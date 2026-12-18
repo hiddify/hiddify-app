@@ -8,6 +8,7 @@ import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/home/widget/connection_button.dart';
 import 'package:hiddify/features/home/widget/local_proxy_hint.dart';
+import 'package:hiddify/features/home/widget/switch_profile_hint.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/widget/profile_tile.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_card.dart';
@@ -156,6 +157,7 @@ class HomePage extends HookConsumerWidget {
                                 ),
                                 _ => const Text(""),
                               },
+                              const SliverToBoxAdapter(child: SwitchProfileHint()),
                               const SliverFillRemaining(
                                 hasScrollBody: false,
                                 child: Column(

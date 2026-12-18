@@ -107,7 +107,8 @@
       "quickSettings": "تنظیمات سریع",
       "quickSettingsEdit": "تنظیم‌هایی را که اینجا دیده می‌شوند انتخاب کنید",
       "quickSettingsCustomize": "سفارشی‌سازی",
-      "quickSettingsEditDone": "تمام"
+      "quickSettingsEditDone": "تمام",
+      "tapProfileToSwitch": "برای جابه‌جایی پروفایل، روی پروفایل بزنید"
     },
     "homeWidget": {
       "openApp": "باز کردن هیدیفای",

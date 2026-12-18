@@ -107,7 +107,8 @@
       "quickSettings": "Quick settings",
       "quickSettingsEdit": "Choose the settings this sheet shows",
       "quickSettingsCustomize": "Customize",
-      "quickSettingsEditDone": "Done"
+      "quickSettingsEditDone": "Done",
+      "tapProfileToSwitch": "Tap the profile to switch profiles"
     },
     "homeWidget": {
       "openApp": "Open Hiddify",
