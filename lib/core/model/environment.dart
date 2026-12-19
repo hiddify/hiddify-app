@@ -13,6 +13,9 @@ enum Environment {
   // made without it, such as `flutter run`
   static const commit = String.fromEnvironment("commit");
 
+  // When that commit was made, "YYYY/MM/DD HH:MM" (the Makefile sets it); empty without it
+  static const commitDate = String.fromEnvironment("commit_date");
+
   // This environment variable is set in the 'windows-release-zip' command
   static const isPortable = bool.fromEnvironment("portable");
 }
