@@ -1,6 +1,207 @@
 # Changelog
 
 
+## 6.1.0 (2026-12-19)
+
+#### New
+
+* Link the commits to GitHub and show the app commit's date.
+* Show the app's commit and the core's version and commit.
+* Show tap-to-switch tip with 2+ profiles.
+* Add the "Highest speed" goal that ranks servers by real transfer speed.
+* Option to keep the same Psiphon exit IP after a reconnect.
+* Filter the proxies list by ping and protocol.
+* Upgrade hiddify-sing-box to sing-box 4047513ce96b and add the SSTP client.
+* Add fake-ttl SNI spoof that needs no root.
+* Show the service mode on the connected tray icon.
+* Block or bypass TUN connections with no owning app.
+* Use another subscription as the Extra Security / Unblocker hop.
+* Add an Advanced menu with the FilterNet report.
+* Show the exit flag with the server's in a bubble by default.
+* Update macOS deployment target to 13.0 and improve emoji font handling.
+* Ask what to do when an added profile already exists.
+* Send a link to a computer on the local network, not only to a TV.
+* Ping a green proxy at once when its connections fail.
+* Richer tray menu, global hotkeys, command line control and LAN sharing guard.
+* Mark serverless-only profiles with a small label.
+* Add several files at once, and open .ovpn/.conf/.zip with Hiddify.
+* Build with Tailscale again and route the tailnet to its endpoint.
+* Offer the IKEv2 client in the config editor.
+* Live connections page and a route test.
+* Add an http(s) link that can not be downloaded as an HTTP proxy.
+* Move the app's gRPC ports off a port another program holds.
+* Check what the network lets through without the VPN.
+* Add Aether's modes to the free profiles.
+* Show an hourglass on speed tests that wait for their turn.
+* Keep Hiddify in the Dock or taskbar while hidden.
+* Translate the texts for reading QR codes from the clipboard and image files.
+* Read profile QR codes from the clipboard and image files.
+* Read the image on the clipboard through GTK.
+* English texts for reading QR codes from the clipboard and image files.
+* Translate the texts for reading QR codes from the screen.
+* Read profile QR codes from the screen on desktop.
+* English texts for reading QR codes from the screen.
+* A sing-box category, its lines at their own level.
+* Option to stop keep top's test at the first working proxies.
+* Add a connect toggle to Control Center.
+* Show when each profile last updated; let the daily update check be turned off.
+* Leak test without a setup step, profile picker on the widget's profile.
+* Warn when forwarding on the egress adapter breaks the VPN.
+* Add AppImage update information and .zsync.
+* Add proxies to a profile from a QR code or the clipboard.
+* Describe each auto select goal in the card's goal menu.
+* Protocol mode, Conduit, OSL URL and beast mode in chain settings.
+* Reorder profiles by hand.
+* More services, TikTok without a region, reports name their service.
+* Implement UnderAppStore for sing-box v1.15.0-beta.1.
+* Add connect and disconnect app shortcuts.
+* Select by real speed test, an upload/download check.
+* A proxy rule can pick its proxies by name (proxy_filter).
+* Add experimental SNI spoof to TLS tricks.
+* Widget settings with a fixed size, buttons and a profile picker.
+* Route Flatpak apps and AppImages on Linux.
+* Download GitHub rule sets through a user GitHub proxy.
+* Show the server's country beside the exit's in the proxy flag.
+* Add Thai (th).
+* Read the ECH parameters from a warp URI.
+* Keep chosen addresses out of the TUN (route-exclude-address).
+* Remember when each proxy was last picked, and sort by it.
+* Opt-in custom routing that keeps the region bypass.
+* Warn when the region rule or own direct rules bypass the proxy.
+* Ask for subscription and OpenVPN credentials, trust OpenVPN servers once.
+* Bypass Tailscale in desktop VPN mode, DoH for China's direct DNS.
+
+#### Fix
+
+* Align the auto select rows and the proxies buttons.
+* Always remove the firewall when the kill switch is turned off.
+* Finish the move to the core's sing-ffi bindings.
+* Align the proxies menu items and size the kill switch icon like the others.
+* The issues found in the third v6.0.0..main release review.
+* Use the core's sing-ffi bindings on Android, iOS and macOS.
+* Start the VPN again when Android ends the app's process.
+* Offer the SSTP client in the config editor.
+* Fix phone spoof method, move GitHub proxy to menu, redesign proxy filter.
+* The issues found in the second v6.0.0..main release review.
+* Bugs found in the v6.0.0..main release review.
+* Download through the running connection first, also in VPN mode.
+* A group takes a NODATA answer instead of asking every other server.
+* Keep Latin digits in the Persian home screen widgets.
+* No cut layouts on Android; Hiddify mark in iOS Control Center.
+* Report connecting until the tunnel is configured.
+* Publish the session only after the connect deadline is stopped.
+* Append pre-services to their own list.
+* Align the kill switch quick row with the chain rows.
+* Log why the control channel closed and accept lowercase cipher names.
+* Preserve wakes during idle connection cleanup.
+* Discard screen callbacks after tunnel stop.
+* Detach the dmg's volume reliably.
+* Extract the Windows Flutter SDK with tar.exe.
+* Ship the C++ runtime of the compiler that built the app.
+* Use one font for English and Persian so lines are spaced alike.
+* Extract the Windows Flutter SDK with tar.exe.
+* Failures in the main CI run.
+* Install Flutter from the stable channel when the job sets CHANNEL.
+* Issues found testing on the lab (consent, excluded ranges, keep top, QR, route test).
+* Issues found testing the changes since 6.0.0 on the lab.
+* Unlimited subscriptions on the details page; screen QR on X11.
+* Issues found testing the changes since 6.0.0 on the lab.
+* Pin hiddify-core again at the commit that restored dropped changes.
+* Bring back submodule commits that later pins dropped.
+* Match lowercased Windows WFP app IDs too.
+* Keep half-close and TCP Fast Open's early write under TCP masks.
+* Download everything in the core, with fallbacks; no GitHub proxy for rule sets.
+* Look a node's exit IP up apart from its test.
+* Name Windows 11 as 11 in reports and the issue form.
+* Show the auto group and the proxy on the smallest widget.
+* Tidy the proxy details dialog, device info and update pill.
+* Keep direct outbounds off the unblocker hop.
+* Redraw the window after it hides and shows.
+* Name the auto groups in the notification as the app does.
+* Never route the remote DNS servers direct.
+* Start in the system's dynamic colors, without a blue flash.
+* Leave the connection's slow start out of the download speed.
+* Read the desktop core's setup error before it is freed.
+* Draw flag emoji with the app's flag font on every platform.
+* Keep the client usable after Close on a network change.
+* Pause the core while the device sleeps.
+* Update the tray while the window is hidden.
+* Keep the options still when "Hold to stop" is toggled.
+* Say why a missing profile config could not be downloaded again.
+* The notification's Stop stops the VPN without opening an activity.
+* Don't navigate from the error page while routes are loading.
+* Offer each crash once and record why Android ended the VPN.
+* Build vaydns with its kcp-go fork so small MTUs work.
+* Record in the app log how the packet tunnel's runs end.
+* Set the system DNS for a macOS TUN made without a Network Extension.
+* Show a modded server list as ModPsiphon and keep its files apart.
+* Allow StartDeepSearch on the tunnel control service.
+* Read WFP results as 32-bit codes on Windows.
+* Treat a subscription expire below 2001 as unknown.
+* Accept only 2xx answers in URL tests.
+* Keep the phone layout on a foldable.
+* Restore Linux VPN service access after AppImage migration.
+* Match an unclean exit to the end Android recorded before the next start.
+* Stop WARP endpoints from nesting each other's registration errors.
+* Don't turn on Android services direct from the old Apple rule.
+* Adapt to name limits and make the smart pool carry held polls.
+* Name Xray subscription proxies by their remarks.
+* Refuse IPv6 before the sniff unless the proxy is verified to carry it.
+* Install.sh says why it needs the administrator password.
+* Install.sh installs what the app needs from the system.
+* Match process names case-insensitively on Windows.
+* Read <connection> blocks and drop a certificate without its key.
+* The battery check does not throw without UPower.
+* Router mode is offered only where the kernel has nftables.
+* System proxy is offered only where the desktop can set it.
+* Router mode connects without the VPN or system proxy question.
+* The tray's deprecation warning is not printed.
+* The software renderer runs without Impeller.
+* The window icon comes from the icon theme.
+* The .deb depends on the libraries the app loads.
+* Let the widget's Hi button run its intent instead of opening the app.
+* Show a toast when a ping test fails instead of rethrowing.
+* Draw the protocols tried first by their success, CDN routes included.
+* Decode the logo before the first frame so it does not pop in.
+* Make one-shot core calls wait for the setup after coming back.
+* Record why Android ended a run that never stopped the VPN.
+* Align the kill switch icon and text with the other rows.
+
+#### Other
+
+* Record hiddify-core release 6.1.0.
+* Bump hiddify-core for the clean-clone android build.
+* Record hiddify-core release 6.1.2.
+* Record hiddify-core at 1d769f951.
+* Bump the actions group across 3 directories.
+* Move to Flutter 3.50.3.
+* Update Russian translation.
+* Add a macOS and Windows only build.
+* Fix home widget start/stale-state bugs, remove glance_widget.
+* Update the Russian translation.
+* Update hiddify-core.
+* Bump hiddify-core to the GPL-3.0-only license.
+* License the app under GPL-3.0 only.
+* Update core version to 6.1.0.
+* Bump hiddify-core for the macOS find level and sing-box log labels.
+* Bump hiddify-core to keep every submodule commit main pinned.
+* Merge remote-tracking branch 'origin/main'.
+* Update hiddify-core.
+* Bump hiddify-core for handshake_via=nat64 in links.
+* Ignore Firebase config files.
+* Update hiddify-core.
+* Update hiddify-core.
+* Bump hiddify-sing-box for the tailscale build fix.
+* Add an agent guide and one page per feature.
+* Bump hiddify-core for Aether's handshake_via and MiM NAT64.
+* Bump hiddify-core for Aether's MASQUE, WARP and Psiphon ideas.
+* Update hiddify-core.
+* Update hiddify-core.
+* Bump the actions group across 4 directories with 9 updates.
+* Update hiddify-core.
+* Sync the Russian translation with English.
+* Ios-full makes HiddifyCore.xcframework like ios.
+
 ## 6.0.0 (2026-12-06)
 
 #### Fix
