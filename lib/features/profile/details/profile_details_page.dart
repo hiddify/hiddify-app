@@ -17,9 +17,12 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
-  const ProfileDetailsPage({super.key, required this.id});
+  const ProfileDetailsPage({super.key, required this.id, this.cleanUp = false});
 
   final String id;
+
+  /// Opened from "Clean up proxies" in the profile's menu: the editor asks what to remove at once.
+  final bool cleanUp;
 
   String _genSliderText(Translations t, int sliderValue) {
     if (sliderValue == 0) {
@@ -317,6 +320,7 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                               // the proxies as a list, each edited in a form built from the core's schema
                               ? ConfigEditor(
                                   json: config.text,
+                                  openCleanUp: cleanUp,
                                   onChanged: (json) => ref.read(provider.notifier).setContent(json),
                                 )
                               : TextFormField(

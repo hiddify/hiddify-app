@@ -150,8 +150,12 @@
         "protocol": "Protocol",
         "any": "Any",
         "clear": "Clear",
-        "noMatch": "No proxy matches the filter"
+        "noMatch": "No proxy matches the filter",
+        "hide": "Hide",
+        "insecure": "Insecure",
+        "invalid": "Invalid"
       },
+      "invalidConfig": "This config has an error, so it can’t connect",
       "testDelay": "Test delay",
       "empty": "No proxies available",
       "connectToSeeProxies": "Connect to see proxies",
@@ -732,6 +736,25 @@
       "imported(plural, param=count)": {
         "one": "$count proxy added",
         "other": "$count proxies added"
+      },
+      "cleanUp": {
+        "title": "Clean up proxies",
+        "duplicates": "Duplicates",
+        "duplicatesHint": "Same settings as an earlier proxy, under another name. The first one stays.",
+        "duplicateOf": "Same as “$name”",
+        "insecure": "Insecure",
+        "insecureHint": "Anyone on the way can read or change their traffic",
+        "unreadable": "Unreadable",
+        "unreadableHint": "No protocol, or one this app doesn’t know",
+        "nothing": "No duplicate, insecure or unreadable proxies",
+        "remove(plural, param=count)": {
+          "one": "Remove $count proxy",
+          "other": "Remove $count proxies"
+        },
+        "removed(plural, param=count)": {
+          "one": "$count proxy removed",
+          "other": "$count proxies removed"
+        }
       },
       "category": {
         "popular": "Popular",

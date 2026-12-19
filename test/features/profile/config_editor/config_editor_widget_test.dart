@@ -239,4 +239,41 @@ void main() {
     expect((draft?['tls'] as Map)['reality'], {'enabled': true});
     expect(((draft?['tls'] as Map)['utls'] as Map)['fingerprint'], 'chrome');
   });
+
+  testWidgets('"Clean up" removes the duplicates it picks first, and undo brings them back', (tester) async {
+    final copy = {...(config['outbounds']! as List<dynamic>)[0] as Map<String, dynamic>, 'tag': 'my-vless copy'};
+    final json = jsonEncode({
+      ...config,
+      'outbounds': [...config['outbounds']! as List<dynamic>, copy],
+    });
+    String? changed;
+    await pump(tester, Scaffold(body: ConfigEditor(json: json, onChanged: (v) => changed = v)));
+    expect(find.text('my-vless copy'), findsOneWidget);
+    expect(find.byTooltip('Same as “my-vless”'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Clean up proxies'));
+    await tester.pumpAndSettle();
+    expect(find.text('Duplicates (1)'), findsOneWidget);
+    expect(find.text('Insecure (1)'), findsOneWidget);
+    expect(find.text('Unreadable (0)'), findsOneWidget);
+    await tester.tap(find.text('Remove 1 proxy'));
+    await tester.pumpAndSettle();
+    expect(find.text('my-vless copy'), findsNothing);
+    expect(find.text('plain'), findsOneWidget);
+    expect(((jsonDecode(changed!) as Map<String, dynamic>)['outbounds'] as List).length, 2);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('my-vless copy'), findsOneWidget);
+    expect(((jsonDecode(changed!) as Map<String, dynamic>)['outbounds'] as List).length, 3);
+  });
+
+  testWidgets('opened from the profile menu, it asks what to clean up at once', (tester) async {
+    await pump(tester, Scaffold(body: ConfigEditor(json: jsonEncode(config), onChanged: (_) {}, openCleanUp: true)));
+    expect(find.text('Insecure (1)'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Insecure (1)'), findsNothing);
+    expect(find.text('plain'), findsOneWidget);
+  });
 }

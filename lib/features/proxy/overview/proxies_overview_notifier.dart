@@ -66,11 +66,12 @@ class ProxiesSortNotifier extends _$ProxiesSortNotifier with AppLogger {
   }
 }
 
-/// What the proxies page leaves out of its list: the proxies slower than [maxPing] ms, and the
-/// ones not of [protocol]. REALITY is one of the protocols ([realityProtocol]), beside VLESS and
-/// the rest. A big profile has thousands of proxies, and this is how the user narrows it down.
+/// What the proxies page leaves out of its list: the proxies slower than [maxPing] ms, the ones not
+/// of [protocol], and, when asked, the insecure and the invalid ones. REALITY is one of the
+/// protocols ([realityProtocol]), beside VLESS and the rest. A big profile has thousands of
+/// proxies, and this is how the user narrows it down.
 class ProxiesFilter {
-  const ProxiesFilter({this.maxPing = 0, this.protocol = ''});
+  const ProxiesFilter({this.maxPing = 0, this.protocol = '', this.hideInsecure = false, this.hideInvalid = false});
 
   /// The protocol choice that stands for every REALITY proxy, whatever its protocol.
   static const realityProtocol = 'REALITY';
@@ -81,16 +82,28 @@ class ProxiesFilter {
   /// A protocol as the list shows it ("VLESS"), or [realityProtocol]; empty is any.
   final String protocol;
 
-  bool get active => maxPing > 0 || protocol.isNotEmpty;
+  /// Leaves out the proxies the core marks insecure (their insecure_reason).
+  final bool hideInsecure;
 
-  ProxiesFilter copyWith({int? maxPing, String? protocol}) =>
-      ProxiesFilter(maxPing: maxPing ?? this.maxPing, protocol: protocol ?? this.protocol);
+  /// Leaves out the configs the core could not read ([OutboundInfoCard.isInvalid]).
+  final bool hideInvalid;
+
+  bool get active => maxPing > 0 || protocol.isNotEmpty || hideInsecure || hideInvalid;
+
+  ProxiesFilter copyWith({int? maxPing, String? protocol, bool? hideInsecure, bool? hideInvalid}) => ProxiesFilter(
+    maxPing: maxPing ?? this.maxPing,
+    protocol: protocol ?? this.protocol,
+    hideInsecure: hideInsecure ?? this.hideInsecure,
+    hideInvalid: hideInvalid ?? this.hideInvalid,
+  );
 
   /// Whether [proxy] stays in the list. A group never goes, and neither does [selectedTag], the
   /// proxy in use: it would be gone from the list that says which one runs. A proxy not tested yet
   /// (ping 0) stays too, since its ping is not known to be high; one that timed out is over any limit.
   bool allows(OutboundInfo proxy, {String? selectedTag}) {
     if (proxy.isGroup || proxy.tag == selectedTag) return true;
+    if (hideInsecure && proxy.insecureReason.isNotEmpty) return false;
+    if (hideInvalid && proxy.isInvalid) return false;
     if (maxPing > 0 && proxy.urlTestDelay > maxPing) return false;
     if (protocol.isEmpty) return true;
     return protocol == realityProtocol ? proxyIsReality(proxy.type) : proxyProtocolOf(proxy.type) == protocol;
@@ -130,13 +143,33 @@ class ProxiesFilterNotifier extends _$ProxiesFilterNotifier {
     key: "proxies_filter_protocol",
     defaultValue: '',
   );
+  late final _hideInsecure = PreferencesEntry(
+    preferences: ref.watch(sharedPreferencesProvider).requireValue,
+    key: "proxies_filter_hide_insecure",
+    defaultValue: false,
+  );
+  late final _hideInvalid = PreferencesEntry(
+    preferences: ref.watch(sharedPreferencesProvider).requireValue,
+    key: "proxies_filter_hide_invalid",
+    defaultValue: false,
+  );
 
   @override
-  ProxiesFilter build() => ProxiesFilter(maxPing: _maxPing.read(), protocol: _protocol.read());
+  ProxiesFilter build() => ProxiesFilter(
+    maxPing: _maxPing.read(),
+    protocol: _protocol.read(),
+    hideInsecure: _hideInsecure.read(),
+    hideInvalid: _hideInvalid.read(),
+  );
 
   Future<void> update(ProxiesFilter value) async {
     state = value;
-    await Future.wait([_maxPing.write(value.maxPing), _protocol.write(value.protocol)]);
+    await Future.wait([
+      _maxPing.write(value.maxPing),
+      _protocol.write(value.protocol),
+      _hideInsecure.write(value.hideInsecure),
+      _hideInvalid.write(value.hideInvalid),
+    ]);
   }
 
   Future<void> clear() => update(const ProxiesFilter());
