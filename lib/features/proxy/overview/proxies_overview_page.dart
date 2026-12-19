@@ -76,7 +76,7 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
                 }
               },
               tooltip: t.pages.proxies.speedTest.title,
-              child: const Icon(Icons.speed_rounded, size: 26),
+              child: const Icon(Icons.speed_rounded),
             ),
           const Gap(12),
           FloatingActionButton(
