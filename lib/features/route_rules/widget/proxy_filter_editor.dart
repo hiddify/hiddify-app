@@ -102,7 +102,7 @@ class ProxyFilterEditor extends HookConsumerWidget {
                     child: ChoiceChip(
                       showCheckmark: false,
                       avatar: Icon(iconOf(option), size: 18),
-                      label: SizedBox(width: double.infinity, child: Text(label(option), overflow: TextOverflow.ellipsis)),
+                      label: SizedBox(width: double.infinity, child: Text(label(option), maxLines: 2, textAlign: TextAlign.center)),
                       selected: mode.value == option,
                       onSelected: (_) => pick(option),
                     ),
