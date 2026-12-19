@@ -53,6 +53,14 @@ def dartDefines = (project.findProperty('dart-defines') ?: '').toString().split(
 // Google Play updates the app itself, so its build does not ask to install packages.
 def isGooglePlay = dartDefines.contains('release=google-play')
 
+// The lint that runs in a release build (AGP 9.3) calls Java 21 APIs (List.removeLast) and
+// crashes on an older JDK with "Unexpected failure during lint analysis". Say so up front.
+if (gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') } &&
+        !JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_21)) {
+    throw new GradleException("A release build of the Android app needs JDK 21 or newer to run Gradle " +
+            "(found ${JavaVersion.current()}): set JAVA_HOME, or `flutter config --jdk-dir <jdk 21>`.")
+}
+
 def flutterVersionCode = localProperties.getProperty('flutter.versionCode')?: '1'
 
 def flutterVersionName = localProperties.getProperty('flutter.versionName') ?: '1.0'
@@ -156,6 +164,40 @@ kotlin {
 flutter {
     source '../..'
 }
+
+// The Kotlin code uses the core's sing-ffi bindings (package com.hiddify.core). An AAR made by
+// gomobile (com.hiddify.core.libbox, cores before 6.1.2) fails with hundreds of "Unresolved
+// reference" errors instead; check libs/ first and say what to do.
+def checkHiddifyCore = tasks.register('checkHiddifyCore') {
+    def libs = file('libs')
+    inputs.dir(libs).optional()
+    doLast {
+        def aars = libs.exists() ? libs.listFiles().findAll { it.name.endsWith('.aar') } : []
+        def classesOf = { File aar ->
+            def names = []
+            new java.util.zip.ZipFile(aar).withCloseable { zip ->
+                def jar = zip.getEntry('classes.jar')
+                if (jar == null) return
+                new java.util.zip.ZipInputStream(zip.getInputStream(jar)).withCloseable { inner ->
+                    for (def e = inner.nextEntry; e != null; e = inner.nextEntry) names << e.name
+                }
+            }
+            names
+        }
+        def old = aars.findAll { aar -> classesOf(aar).any { it.startsWith('com/hiddify/core/libbox/') } }
+        def ffi = aars.findAll { aar -> classesOf(aar).contains('com/hiddify/core/HiddifyCoreKt.class') }
+        def fix = "Run `make android-libs` (the released core) or `make build-android-libs` (the submodule)."
+        if (!old.isEmpty()) {
+            throw new GradleException("android/app/libs/${old*.name.join(', ')} is a gomobile core " +
+                    "(com.hiddify.core.libbox); this app needs the sing-ffi core (6.1.2 or newer). " +
+                    "Delete it. ${fix}")
+        }
+        if (ffi.isEmpty()) {
+            throw new GradleException("No hiddify-core AAR with the sing-ffi bindings in android/app/libs. ${fix}")
+        }
+    }
+}
+tasks.named('preBuild') { dependsOn checkHiddifyCore }
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])

@@ -95,7 +95,7 @@ class MethodHandler(private val scope: CoroutineScope) : FlutterPlugin,
 
                         val mainActivity = MainActivity.instance
                         // Quick disconnect→connect used to call start while status was still
-                        // Stopping; onStartCommand then no-ops and Mobile.setup races close.
+                        // Stopping; onStartCommand then no-ops and the core's setup races close.
                         suspend fun awaitStatus(target: Status, maxTries: Int = 50): Boolean {
                             var i = 0
                             while (mainActivity.serviceStatus.value != target && i < maxTries) {
@@ -151,33 +151,6 @@ class MethodHandler(private val scope: CoroutineScope) : FlutterPlugin,
                     }
                 }
             }
-
-//            Trigger.Restart.method -> {
-//                scope.launch(Dispatchers.IO) {
-//                    result.runCatching {
-//                        val args = call.arguments as Map<*, *>
-//                        Settings.activeConfigPath = args["path"] as String? ?: ""
-//                        Settings.activeProfileName = args["name"] as String? ?: ""
-//                        val mainActivity = MainActivity.instance
-//                        val started = mainActivity.serviceStatus.value == Status.Started
-//                        if (!started) return@launch success(true)
-//                        val restart = Settings.rebuildServiceMode()
-//                        if (restart) {
-//                            mainActivity.reconnect()
-//                            BoxService.stop()
-//                            delay(1000L)
-//                            mainActivity.startService()
-//                            return@launch success(true)
-//                        }
-//                        runCatching {
-//                            Libbox.newStandaloneCommandClient().serviceReload()
-//                            success(true)
-//                        }.onFailure {
-//                            error(it)
-//                        }
-//                    }
-//                }
-//            }
 
             else -> result.notImplemented()
         }

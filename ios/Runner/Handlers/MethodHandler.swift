@@ -38,23 +38,6 @@ public class MethodHandler: NSObject, FlutterPlugin {
                 let key = HiddifyCore.getServerPublicKey()
                 DispatchQueue.main.async { result(FlutterStandardTypedData(bytes: key)) }
             }
-        case "parse_config":
-            guard
-                let args = call.arguments as? [String:Any?],
-                let path = args["path"] as? String,
-                let tempPath = args["tempPath"] as? String,
-                let debug = (args["debug"] as? NSNumber)?.boolValue
-            else {
-                result(FlutterError(code: "INVALID_ARGS", message: nil, details: nil))
-                return
-            }
-            var error: NSError?
-            //MobileParse(path, tempPath, debug, &error)
-            if let error {
-                result(FlutterError(code: String(error.code), message: error.description, details: nil))
-                return
-            }
-            result("")
         case "change_hiddify_options":
             guard let options = call.arguments as? String else {
                 result(FlutterError(code: "INVALID_ARGS", message: nil, details: nil))
@@ -131,12 +114,6 @@ public class MethodHandler: NSObject, FlutterPlugin {
                 VPNConfig.shared.activeProfileName = name
                 VPNConfig.shared.grpcServiceModePort=grpcPort
                 
-                var error: NSError?
-                //let configstr=MobileBuildConfig(path,&error) as String
-                if let error {
-                    await mainResult(FlutterError(code: String(error.code), message: error.description, details: nil))
-                    return
-                }
                 do {
                     try await VPNManager.shared.setup()
                     try await VPNManager.shared.connect(
@@ -202,31 +179,6 @@ public class MethodHandler: NSObject, FlutterPlugin {
         case "reset":
             VPNManager.shared.reset()
             result(true)
-        case "generate_config":
-            guard
-                let args = call.arguments as? [String:Any?],
-                let path = args["path"] as? String
-            else {
-                result(FlutterError(code: "INVALID_ARGS", message: nil, details: nil))
-                return
-            }
-            var error: NSError?
-//            let config = MobileBuildConfig(path, VPNConfig.shared.configOptions, &error)
-//            if let error {
-//                result(FlutterError(code: "BUILD_CONFIG", message: error.localizedDescription, details: nil))
-//                return
-//            }
-//            result(config)
-        case "generate_warp_config":
-            guard let args = call.arguments as? [String: Any],
-                  let licenseKey = args["license-key"] as? String,
-                  let accountId = args["previous-account-id"] as? String,
-                  let accessToken = args["previous-access-token"] as? String else {
-                result(FlutterError(code: "INVALID_ARGS", message: nil, details: nil))
-                return
-            }
-//            let warpConfig = MobileGenerateWarpConfig(licenseKey, accountId, accessToken, nil)
-//            result(warpConfig)
         default:
             result(FlutterMethodNotImplemented)
         }

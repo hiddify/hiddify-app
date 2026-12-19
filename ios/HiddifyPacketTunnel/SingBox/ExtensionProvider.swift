@@ -7,7 +7,7 @@ import os.log
 
 // Packet tunnel provider, following sing-box-for-apple's Library/Network/ExtensionProvider.swift,
 // adapted to Hiddify's model: the extension only sets up hiddify-core with its gRPC server
-// (MobileSetup); the app then starts the core through gRPC. Only when the system starts the
+// (HiddifyCore.setupWithPlatform); the app then starts the core through gRPC. Only when the system starts the
 // tunnel (Always-on, or the switch in the iOS Settings) does the extension start the core itself.
 open class ExtensionProvider: NEPacketTunnelProvider {
     public static let errorFile = FilePath.workingDirectory.appendingPathComponent("network_extension_error.log")

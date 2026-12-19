@@ -561,8 +561,15 @@ get-geo-assets:
 build-headers:
 	make -C hiddify-core -f Makefile headers && mv $(BINDIR)/$(CORE_NAME)-headers.h $(BINDIR)/hiddify-core.h
 
+# sing-ffi finds the NDK only through ANDROID_NDK_HOME or ANDROID_HOME/ANDROID_SDK_ROOT (the newest
+# ndk/ there). Flutter keeps the SDK's path in android/local.properties (sdk.dir, escaped on
+# Windows) instead, so hand that on when neither is set.
+ANDROID_LOCAL_SDK=$(subst \\,\,$(subst \:,:,$(shell sed -n 's/^sdk\.dir=//p' android/local.properties 2>/dev/null)))
+ifeq ($(ANDROID_NDK_HOME)$(ANDROID_HOME)$(ANDROID_SDK_ROOT),)
+build-android-libs: export ANDROID_HOME=$(ANDROID_LOCAL_SDK)
+endif
 build-android-libs:
-	make -C hiddify-core -f Makefile android 
+	make -C hiddify-core -f Makefile android
 	mv $(BINDIR)/$(LIB_NAME).aar $(ANDROID_OUT)/
 
 build-windows-libs:

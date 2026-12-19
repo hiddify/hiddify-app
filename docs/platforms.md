@@ -27,6 +27,15 @@ The Xcode projects link the packages as local Swift packages. Call the functions
 A change to the core's platform API needs the app's native code changed with it, since
 `CORE_URL` takes the core of the draft or the pinned release.
 
+Android's `preBuild` runs `checkHiddifyCore` (`android/app/build.gradle`). It stops the build when
+`android/app/libs` holds a gomobile core (`com.hiddify.core.libbox`, cores before 6.1.2) or no
+sing-ffi core, and says to run `make android-libs`. A release build also needs Gradle to run on
+JDK 21 or newer, because the lint of AGP 9.3 calls Java 21 APIs. The app still compiles for Java 17.
+
+`make build-android-libs` builds the AAR from the submodule with sing-ffi, which finds the NDK
+only through `ANDROID_NDK_HOME`, `ANDROID_HOME` or `ANDROID_SDK_ROOT`. When none is set, the
+Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.dir`).
+
 ## Android
 
 - Native code: `android/app/src/main/kotlin/com/hiddify/hiddify/`.
