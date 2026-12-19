@@ -62,8 +62,9 @@ not send. Any browser on the network can also open the address and send through 
    per add (`AddProfileNotifier._askDuplicate`) and holds for the download again with the credentials the
    server asks for (`replaces`), so a copy stays a copy. The id is that profile's, or a new UUID.
 2. `ProfileParser.addRemote` or `updateRemote` downloads into `configs/<id>.tmp.json`:
-   the core's `FetchUrl` first (a Chrome TLS fingerprint), then one try with Dio; at most
-   `downloadAttempts` (2) rounds. Lines that are themselves subscription links are fetched too.
+   the core's `FetchUrl` (a Chrome TLS fingerprint), which tries its ways in turn: while connected the
+   connection first (`HiddifyCoreService.connectionRoute`, see [core-link.md](core-link.md)),
+   then directly, then the fallbacks; at most `downloadAttempts` (2) rounds. Lines that are themselves subscription links are fetched too.
 3. Headers are read from the HTTP response and from `#key: value` lines at the top of the body
    (`populateHeaders`, only `allowedProfileHeaders`). They give the name (`profile-title`, …),
    `subscription-userinfo` (traffic and expiry), `profile-update-interval` (hours, 1–8760) and
@@ -147,6 +148,10 @@ in Explorer) take the same way, after a confirmation that lists their names
   endpoints). The picker groups types by `protocolCatalog`, and the wizard asks for the fields in
   `essentialFields`. A type only works if the core is built with its tag in hiddify-core's
   `Makefile` (e.g. `with_ikev2` for `ikev2-client`).
+- **SSTP:** `sstp-client` (Microsoft SSTP VPN over TLS, `with_sstp`) is a core endpoint like `ikev2-client`: the
+  core imports an `sstp://user:pass@host:port?sni=&insecure=1&auth=mschapv2&mppe=1#name` link, and the app only
+  lists it (`protocolCatalog` leaves it in "other", `essentialFields` asks for username, password, host and TLS,
+  `sstp-server` is hidden). The picker shows it once `assets/config_editor/config_schema.json` is regenerated.
 
 ## Rules and pitfalls
 

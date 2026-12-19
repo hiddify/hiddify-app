@@ -189,5 +189,6 @@ extension DefaultProxyIcon on DefaultProxy {
     DefaultProxy.firstAlive => Icons.looks_one_rounded,
     DefaultProxy.gaming => Icons.sports_esports_rounded,
     DefaultProxy.streaming => Icons.live_tv_rounded,
+    DefaultProxy.speed => Icons.speed_rounded,
   };
 }

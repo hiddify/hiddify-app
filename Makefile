@@ -489,8 +489,9 @@ linux-docker-release:
 
 	@$(GREEN)Successful. Output is in 'dist_docker' folder.$(DONE)
 
+# appdmg-bin: an hdiutil that detaches the dmg's volume reliably.
 macos-release:
-	fastforge package --platform macos --targets dmg,pkg $(DISTRIBUTOR_ARGS)
+	PATH="$(CURDIR)/macos/scripts/appdmg-bin:$$PATH" fastforge package --platform macos --targets dmg,pkg $(DISTRIBUTOR_ARGS)
 
 ios-release: #not tested
 	fastforge package --platform ios --targets ipa --build-export-options-plist  ios/exportOptions.plist $(DISTRIBUTOR_ARGS)
@@ -534,11 +535,11 @@ linux-arm64-musl-libs:
 macos-libs:
 	mkdir -p $(DESKTOP_OUT) macos/Frameworks
 	curl -fL --retry 5 --retry-delay 5 --retry-all-errors $(CORE_URL)/$(CORE_NAME)-macos.tar.gz | tar xz -C $(DESKTOP_OUT)
-	# Tunnel bind ships in the same tarball (built by hiddify-core `make macos`).
-	test -d $(DESKTOP_OUT)/HiddifyTunnelCore.xcframework
-	rm -rf macos/Frameworks/HiddifyTunnelCore.xcframework
-	mv $(DESKTOP_OUT)/HiddifyTunnelCore.xcframework macos/Frameworks/
-	touch macos/Frameworks/HiddifyTunnelCore.xcframework/.downloaded
+	# The tunnel library ships in the same tarball as a Swift package (built by hiddify-core `make macos`).
+	test -f $(DESKTOP_OUT)/HiddifyTunnelCore/Package.swift
+	rm -rf macos/Frameworks/HiddifyTunnelCore macos/Frameworks/HiddifyTunnelCore.xcframework
+	mv $(DESKTOP_OUT)/HiddifyTunnelCore macos/Frameworks/
+	touch macos/Frameworks/HiddifyTunnelCore/.downloaded
 	# The core helper (macos/scripts/embed-core-helper.sh) is built from the shared C launcher. CI
 	# does not check out the submodule, so take that file from the commit the app pins.
 	test -f hiddify-core/cmd/launcher/main.c || { \
@@ -546,10 +547,11 @@ macos-libs:
 		curl -fL --retry 5 --retry-delay 5 --retry-all-errors -o hiddify-core/cmd/launcher/main.c \
 			https://raw.githubusercontent.com/hiddify/hiddify-core/$$(git rev-parse HEAD:hiddify-core)/cmd/launcher/main.c; }
 
-ios-libs: #not tested
+ios-libs:
 	mkdir -p $(IOS_OUT)
-	rm -rf $(IOS_OUT)/HiddifyCore.xcframework
+	rm -rf $(IOS_OUT)/HiddifyCore $(IOS_OUT)/HiddifyCore.xcframework
 	curl -fL --retry 5 --retry-delay 5 --retry-all-errors $(CORE_URL)/$(CORE_NAME)-ios.tar.gz | tar xz -C "$(IOS_OUT)"
+	test -f $(IOS_OUT)/HiddifyCore/Package.swift
 
 get-geo-assets:
 	echo ""
@@ -559,8 +561,15 @@ get-geo-assets:
 build-headers:
 	make -C hiddify-core -f Makefile headers && mv $(BINDIR)/$(CORE_NAME)-headers.h $(BINDIR)/hiddify-core.h
 
+# sing-ffi finds the NDK only through ANDROID_NDK_HOME or ANDROID_HOME/ANDROID_SDK_ROOT (the newest
+# ndk/ there). Flutter keeps the SDK's path in android/local.properties (sdk.dir, escaped on
+# Windows) instead, so hand that on when neither is set.
+ANDROID_LOCAL_SDK=$(subst \\,\,$(subst \:,:,$(shell sed -n 's/^sdk\.dir=//p' android/local.properties 2>/dev/null)))
+ifeq ($(ANDROID_NDK_HOME)$(ANDROID_HOME)$(ANDROID_SDK_ROOT),)
+build-android-libs: export ANDROID_HOME=$(ANDROID_LOCAL_SDK)
+endif
 build-android-libs:
-	make -C hiddify-core -f Makefile android 
+	make -C hiddify-core -f Makefile android
 	mv $(BINDIR)/$(LIB_NAME).aar $(ANDROID_OUT)/
 
 build-windows-libs:
@@ -571,12 +580,12 @@ build-linux-libs:
 
 build-macos-libs:
 	make -C hiddify-core -f Makefile macos
-	test -d hiddify-core/bin/HiddifyTunnelCore.xcframework
+	test -f hiddify-core/bin/HiddifyTunnelCore/Package.swift
 	mkdir -p macos/Frameworks
-	rm -rf macos/Frameworks/HiddifyTunnelCore.xcframework
-	cp -R hiddify-core/bin/HiddifyTunnelCore.xcframework macos/Frameworks/
+	rm -rf macos/Frameworks/HiddifyTunnelCore macos/Frameworks/HiddifyTunnelCore.xcframework
+	cp -R hiddify-core/bin/HiddifyTunnelCore macos/Frameworks/
 
-# Native arch only (no lipo, no HiddifyTunnelCore.xcframework).
+# Native arch only (no lipo, no HiddifyTunnelCore package).
 build-lite-macos-libs:
 	make -C hiddify-core -f Makefile macos-lite
 
@@ -603,10 +612,10 @@ macos-appstore-prepare: macos-prepare
 macos-appstore-release:
 	bash macos/scripts/dist.sh app-store $(MACOS_APPSTORE_ARGS)
 
-build-ios-libs: 
-	rm -rf $(IOS_OUT)/HiddifyCore.xcframework 
-	make -C hiddify-core -f Makefile ios  
-	mv $(BINDIR)/HiddifyCore.xcframework $(IOS_OUT)/HiddifyCore.xcframework
+build-ios-libs:
+	rm -rf $(IOS_OUT)/HiddifyCore $(IOS_OUT)/HiddifyCore.xcframework
+	make -C hiddify-core -f Makefile ios
+	mv $(BINDIR)/HiddifyCore $(IOS_OUT)/HiddifyCore
 
 release: # Create a new tag for release.
 	@CORE_VERSION=$(core.version) bash -c ".github/change_version.sh "

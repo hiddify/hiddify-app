@@ -41,6 +41,13 @@ void main() {
     expect(await nameOf('c'), 'Sub (3)');
   });
 
+  test('a taken numbered name stays numbered when its plain name is free', () async {
+    await dao.insert(entry('a', name: 'Work (2)'));
+    await dao.insert(entry('b', name: 'Work (2)'));
+    expect(await nameOf('a'), 'Work (2)');
+    expect(await nameOf('b'), 'Work (3)');
+  });
+
   test('a numbered copy keeps its number when its update brings back the taken name', () async {
     await dao.insert(entry('a'));
     await dao.insert(entry('b'));
@@ -68,8 +75,16 @@ void main() {
     expect((await dao.getByUrl('https://example.com/sub'))?.id, 'exact');
   });
 
-  test('a link finds its profile in any letter case, as before', () async {
+  test('a link finds its profile with the host in any letter case', () async {
     await dao.insert(entry('a', url: 'https://Example.com/Sub'));
-    expect((await dao.getByUrl('https://example.com/sub'))?.id, 'a');
+    expect((await dao.getByUrl('HTTPS://example.COM/Sub'))?.id, 'a');
+  });
+
+  test('a link whose path differs only in letter case is another subscription', () async {
+    await dao.insert(entry('a', url: 'https://example.com/sub/AbC123'));
+    expect(await dao.getByUrl('https://example.com/sub/abc123'), isNull);
+    await dao.insert(entry('b', name: 'Other', url: 'https://example.com/sub/abc123'));
+    expect((await dao.getByUrl('https://example.com/sub/abc123'))?.id, 'b');
+    expect((await dao.getByUrl('https://example.com/sub/AbC123'))?.id, 'a');
   });
 }

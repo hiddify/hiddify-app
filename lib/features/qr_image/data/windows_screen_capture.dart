@@ -90,8 +90,9 @@ class WindowsScreenCapture extends ScreenCapture {
       final memory = win32.HGLOBAL(handle);
       final size = win32.GlobalSize(memory).value;
       final data = win32.GlobalLock(memory).value;
-      if (data.address == 0 || size < 40) return null;
+      if (data.address == 0) return null;
       try {
+        if (size < 40) return null;
         final dib = Uint8List.fromList(data.cast<Uint8>().asTypedList(size));
         final header = ByteData.sublistView(dib);
         final headerSize = header.getUint32(0, Endian.little);
@@ -99,7 +100,8 @@ class WindowsScreenCapture extends ScreenCapture {
         final compression = header.getUint32(16, Endian.little);
         final colorsUsed = header.getUint32(32, Endian.little);
         const biBitfields = 3;
-        final masks = compression == biBitfields && headerSize == 40 ? 12 : 0;
+        const biAlphaBitfields = 6;
+        final masks = headerSize == 40 ? (compression == biBitfields ? 12 : (compression == biAlphaBitfields ? 16 : 0)) : 0;
         final colors = colorsUsed != 0 ? colorsUsed : (bitCount <= 8 ? 1 << bitCount : 0);
         final pixelOffset = 14 + headerSize + masks + colors * 4;
         final file = ByteData(14)

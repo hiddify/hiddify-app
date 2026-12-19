@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
+import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/home_widget/home_widget_actions.dart';
@@ -18,7 +19,7 @@ bool isHomeWidgetLink(Uri uri) => uri.scheme == 'hiddify' && uri.host == 'widget
 /// - `add`: the add profile sheet, when there is no profile yet
 /// - `proxies`: the proxies page, to pick another proxy
 /// - `connect` / `disconnect`: the connection, as the widget showed it; a tap on a widget that
-///   was out of date does not turn it the other way
+///   was out of date does not turn it the other way; checked as [connectionLinkCheck] says
 /// - `killswitch`: a stop from the quick settings tile, the notification or the widget while the
 ///   kill switch is on (android bg/KillSwitch.kt): says how to stop
 /// - `toggle/<key>/<on|off>`: a setting the widget's button turns on or off ([QuickToggle]), with
@@ -28,8 +29,13 @@ bool isHomeWidgetLink(Uri uri) => uri.scheme == 'hiddify' && uri.host == 'widget
 /// - anything else: home
 String homeWidgetLinkLocation(Ref ref, Uri uri) {
   final action = uri.pathSegments.firstOrNull ?? '';
-  // a link that acts without asking comes only from the Android widget; iOS has no such check
-  final acting = _actingLinks.contains(action);
+  final connection = _connectionLinks.contains(action)
+      ? connectionLinkCheck(android: PlatformUtils.isAndroid, ios: PlatformUtils.isIOS)
+      : null;
+  // no widget sends it here: a page or another app could drop the VPN with it
+  if (connection == ConnectionLinkCheck.ignore) return '/home';
+  // a link that acts without asking comes only from the Android widget, which vouches for its taps
+  final acting = _actingLinks.contains(action) || connection == ConnectionLinkCheck.widgetToken;
   if (acting && !PlatformUtils.isAndroid) return '/home';
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     // any app, or a web page, can send a `hiddify://` link, also one inside another's `url`
@@ -66,6 +72,7 @@ String homeWidgetLinkLocation(Ref ref, Uri uri) {
         if (!wanted) return;
         // the kill switch stops only by holding the button
         if (action == 'disconnect' && ref.read(ConfigOptions.killSwitchHoldToStop)) return _killSwitchHint(ref);
+        if (connection == ConnectionLinkCheck.askUser && !await _confirmConnectionLink(ref, action)) return;
         await ref.read(connectionNotifierProvider.notifier).toggleConnection();
     }
   });
@@ -74,6 +81,42 @@ String homeWidgetLinkLocation(Ref ref, Uri uri) {
 
 /// The widget links that act without asking: a setting, the subscription update, the profile.
 const _actingLinks = {'toggle', 'update', 'profile'};
+
+/// The links that connect or disconnect: see [connectionLinkCheck].
+const _connectionLinks = {'connect', 'disconnect'};
+
+/// How a `connect` or `disconnect` link is let through. Any web page or app can send a
+/// `hiddify://` link, and one that turns the VPN off unasked lets the traffic out.
+enum ConnectionLinkCheck {
+  /// Android: the widget's taps carry its secret (android HomeWidget.guardLink); others do nothing.
+  widgetToken,
+
+  /// iOS: the widget before iOS 17 sends these links, and nothing tells its tap from another
+  /// app's link (from 17 it toggles through ToggleVPNIntent, without a link). The user confirms.
+  askUser,
+
+  /// Desktop: no widget sends them, so a link only opens the app.
+  ignore,
+}
+
+@visibleForTesting
+ConnectionLinkCheck connectionLinkCheck({required bool android, required bool ios}) {
+  if (android) return ConnectionLinkCheck.widgetToken;
+  if (ios) return ConnectionLinkCheck.askUser;
+  return ConnectionLinkCheck.ignore;
+}
+
+Future<bool> _confirmConnectionLink(Ref ref, String action) async {
+  final t = await ref.read(translationsProvider.future);
+  final connect = action == 'connect';
+  return ref
+      .read(dialogNotifierProvider.notifier)
+      .showConfirmation(
+        title: connect ? t.connection.connect : t.connection.disconnect,
+        message: connect ? t.connection.linkConnectAsk : t.connection.linkDisconnectAsk,
+        positiveBtnTxt: connect ? t.connection.connect : t.connection.disconnect,
+      );
+}
 
 /// Whether the Android widget itself sent the acting link [uri]. Its native side keeps each tap
 /// that carried the widget's secret (android HomeWidget.guardLink) and answers once for it, so a

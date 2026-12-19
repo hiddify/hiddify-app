@@ -22,6 +22,38 @@ void main() {
   Map<String, dynamic> endpoint(String json) =>
       ((jsonDecode(json) as Map<String, dynamic>)['endpoints'] as List).first as Map<String, dynamic>;
 
+  group('SSTP', () {
+    String sstp({String username = '', List<String>? pinned}) => jsonEncode({
+      'endpoints': [
+        {
+          'type': 'sstp-client',
+          'tag': 'vpn',
+          if (username.isNotEmpty) 'username': username,
+          if (username.isNotEmpty) 'password': 'old',
+          'tls': {'enabled': true, if (pinned != null) 'certificate_sha256': pinned},
+        },
+      ],
+    });
+
+    test('keeps the credentials and the trusted certificate like OpenVPN, pinned by certificate_sha256', () {
+      expect(ProfileCredentials.hasOvpnEndpoint(sstp()), isTrue);
+      final saved = ProfileCredentials.ovpnJsonWithCredentials(sstp(), 'vpn', (username: 'u', password: 'p'))!;
+      expect(endpoint(saved)['username'], 'u');
+      expect(ProfileCredentials.ovpnUsername(saved, 'vpn'), 'u');
+      final trusted = endpoint(ProfileCredentials.ovpnJsonTrusting(sstp(), 'vpn', fingerprint)!)['tls'] as Map;
+      expect(trusted['certificate_sha256'], [fingerprint]);
+      expect(trusted.containsKey('peer_fingerprint'), isFalse);
+    });
+
+    test('an update keeps what the user gave', () {
+      final old = sstp(username: 'u', pinned: [fingerprint]);
+      final carried = endpoint(ProfileCredentials.carryOvpnUserEdits(old, sstp()));
+      expect(carried['username'], 'u');
+      expect(carried['password'], 'old');
+      expect((carried['tls'] as Map)['certificate_sha256'], [fingerprint]);
+    });
+  });
+
   group('basic auth', () {
     test('puts the credentials in the link, encoded, and reads them back', () {
       final url = ProfileCredentials.withBasicAuth('https://sub.example.com/x?a=1#n', (username: 'a@b', password: 'p:w d'));

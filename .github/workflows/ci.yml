@@ -11,9 +11,9 @@ on:
         type: boolean
         default: true
       platforms:
-        description: What to build. ipa-apk builds only the iOS IPA and the Android APKs, apk only the APKs, aab only the Google Play bundle, windows only the Windows build; these publish nothing.
+        description: What to build. ipa-apk builds only the iOS IPA and the Android APKs, apk only the APKs, aab only the Google Play bundle, windows only the Windows build, macos-windows only the macOS and Windows builds; these publish nothing.
         type: choice
-        options: [all, ipa-apk, apk, aab, windows]
+        options: [all, ipa-apk, apk, aab, windows, macos-windows]
         default: all
 
 concurrency:

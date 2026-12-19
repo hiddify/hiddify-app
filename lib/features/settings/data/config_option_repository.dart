@@ -84,6 +84,16 @@ abstract class ConfigOptions {
     mapTo: (value) => value ? "on" : "off",
   );
 
+
+  /// Android: what to do with TUN connections no app owns, e.g. from an app left out of the VPN that
+  /// binds its socket to the VPN network (#2927). Off by default.
+  static final unownedTun = PreferencesNotifier.create<UnownedTun, String>(
+    "unowned-tun",
+    UnownedTun.off,
+    mapFrom: UnownedTun.fromKey,
+    mapTo: (value) => value.key,
+  );
+
   static final ipv6Mode = PreferencesNotifier.create<IPv6Mode, String>(
     "ipv6-mode",
     IPv6Mode.ipv4Only,
@@ -402,8 +412,9 @@ abstract class ConfigOptions {
     mapTo: const OptionalRangeJsonConverter().toJson,
   );
 
-  /// An allowed SNI the core sends in a fake ClientHello before the real one; empty is off. The
-  /// core sends it only with administrator/root rights (raw packets), never on Android or iOS.
+  /// An allowed SNI the core sends in a fake ClientHello before the real one; empty is off. With
+  /// the raw-packet methods the core sends it only with administrator/root rights; with fake-ttl it
+  /// needs none, but only on Linux and Android. Never on iOS.
   static final tlsSpoofSni = PreferencesNotifier.create<String, String>(
     "tls-spoof-sni",
     "",
@@ -426,14 +437,33 @@ abstract class ConfigOptions {
     return name.isEmpty || (isDomain(name) && !RegExp(r'\.\d+$').hasMatch(name));
   }
 
-  static const tlsSpoofMethods = ["wrong-sequence", "wrong-checksum", "wrong-ack", "wrong-md5", "wrong-timestamp"];
+  /// The methods that send the fake with raw packets: they need administrator/root rights.
+  static const tlsSpoofRawMethods = ["wrong-sequence", "wrong-checksum", "wrong-ack", "wrong-md5", "wrong-timestamp"];
+
+  /// Sends the fake with a TTL too small to reach the server: no rights needed, Linux and Android only
+  /// (hiddify-core#257).
+  static const tlsSpoofFakeTtl = "fake-ttl";
+
+  static const tlsSpoofMethods = [...tlsSpoofRawMethods, tlsSpoofFakeTtl];
+
+  /// Whether the core needs administrator/root rights to send the SNI spoof with [method].
+  static bool tlsSpoofNeedsAdmin(String method) => method != tlsSpoofFakeTtl;
 
   static final tlsSpoofMethod = PreferencesNotifier.create<String, String>(
     "tls-spoof-method",
-    "wrong-sequence",
+    // Android cannot send raw packets: fake-ttl is its only method there
+    PlatformUtils.isAndroid ? tlsSpoofFakeTtl : "wrong-sequence",
     // an imported settings file may hold any text: the core's TLS client refuses an unknown method
     validator: (value) => tlsSpoofMethods.contains(value),
     possibleValues: tlsSpoofMethods,
+  );
+
+  /// The TTL of the fake with fake-ttl: it must not reach the server, so it is smaller than the hops to
+  /// it. 0 is the core's default (8).
+  static final tlsSpoofTtl = PreferencesNotifier.create<int, int>(
+    "tls-spoof-ttl",
+    0,
+    validator: (value) => value >= 0 && value <= 255,
   );
 
   static final enableMux = PreferencesNotifier.create<bool, bool>("enable-mux", false);
@@ -503,6 +533,10 @@ abstract class ConfigOptions {
     "unblocker-psiphon-osl-root-url",
     "",
   );
+
+  // every Psiphon (the chain hop or the profile's own) waits longer for the server of its last
+  // tunnel, so the exit IP stays the same after a reconnect (core `psiphon-keep-server`)
+  static final psiphonKeepServer = PreferencesNotifier.create<bool, bool>("psiphon-keep-server", false);
 
   // beast mode: the unblocker's Psiphon searches deeply from the start (aggressive, more workers)
   static final unblockerPsiphonBeastMode = PreferencesNotifier.create<bool, bool>(
@@ -678,6 +712,7 @@ abstract class ConfigOptions {
     "log-level": logLevel,
     "resolve-destination": resolveDestination,
     "block-quic": blockQuic,
+    "unowned-tun": unownedTun,
     "ipv6-mode": ipv6Mode,
     "remote-dns-address": remoteDnsAddress,
     "remote-dns-domain-strategy": remoteDnsDomainStrategy,
@@ -706,6 +741,7 @@ abstract class ConfigOptions {
     "speed-test-direction": speedTestDirection,
     "clash-api-port": clashApiPort,
     "find-process": findProcess,
+    "psiphon-keep-server": psiphonKeepServer,
     // "bypass-lan": bypassLan,
     "allow-connection-from-lan": allowConnectionFromLan,
     "lan-sharing-password": lanSharingPassword,
@@ -733,6 +769,7 @@ abstract class ConfigOptions {
     "tls-tricks.padding-size": tlsPaddingSize,
     "tls-tricks.spoof-sni": tlsSpoofSni,
     "tls-tricks.spoof-method": tlsSpoofMethod,
+    "tls-tricks.spoof-ttl": tlsSpoofTtl,
 
     // EXTRA-SECURITY
     // warp
@@ -843,6 +880,7 @@ abstract class ConfigOptions {
       logLevelAfter: traceEnds ? traceAfter : null,
       resolveDestination: ref.watch(resolveDestination),
       blockQuic: ref.watch(blockQuic),
+      unownedTun: ref.watch(unownedTun),
       ipv6Mode: ref.watch(ipv6Mode),
       remoteDnsAddress: ref.watch(remoteDnsAddress),
       remoteDnsDomainStrategy: ref.watch(remoteDnsDomainStrategy),
@@ -871,6 +909,7 @@ abstract class ConfigOptions {
       enableClashApi: ref.watch(enableClashApi),
       clashApiPort: ref.watch(clashApiPort),
       findProcess: !PlatformUtils.isIOS && ref.watch(findProcess),
+      psiphonKeepServer: ref.watch(psiphonKeepServer),
       enableTun: mode == ServiceMode.tun || mode == ServiceMode.router,
       routerMode: mode == ServiceMode.router,
       killSwitch: ref.watch(killSwitch),
@@ -906,7 +945,9 @@ abstract class ConfigOptions {
         enablePadding: ref.watch(enableTlsPadding),
         paddingSize: ref.watch(tlsPaddingSize),
         spoofSni: ref.watch(tlsSpoofSni).trim(),
-        spoofMethod: ref.watch(tlsSpoofMethod),
+        // the page shows fake-ttl there too, when an older default left a raw method stored
+        spoofMethod: PlatformUtils.isAndroid ? tlsSpoofFakeTtl : ref.watch(tlsSpoofMethod),
+        spoofTtl: ref.watch(tlsSpoofTtl),
       ),
       chainStatus: ref.watch(chainStatus),
       extraSecurity: SingboxExtraSecurityOption(

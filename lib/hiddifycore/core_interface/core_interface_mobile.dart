@@ -242,7 +242,7 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
   @override
   Future<CoreStatus> setupBackground(String path, String name) async {
     // Stop any previous VPN gRPC server. A stuck port is logged but start is
-    // still attempted — Android waits out Stopping before Mobile.setup.
+    // still attempted — Android waits out Stopping before the core's setup.
     if (!await stop()) {
       loggy.warning('previous background core still closing; starting anyway');
     }

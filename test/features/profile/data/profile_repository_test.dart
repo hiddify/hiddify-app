@@ -130,11 +130,17 @@ class _Repo extends ProfileRepositoryImpl {
   final bool valid;
   bool? tempFileSeen;
 
+  /// What the core writes at the config path when the profile is valid.
+  String converted = '{}';
+
   @override
   TaskEither<ProfileFailure, Unit> validateConfig(String path, String tempPath, String? profileOverride, bool debug) =>
       TaskEither(() async {
         tempFileSeen = File(tempPath).existsSync();
-        return valid ? right(unit) : left(const ProfileFailure.invalidConfig());
+        if (!valid) return left(const ProfileFailure.invalidConfig());
+        // as the core does: the converted config at the path it is given
+        await File(path).writeAsString(converted);
+        return right(unit);
       });
 }
 
@@ -186,6 +192,32 @@ void main() {
       final result = await repo.upsertRemote('https://example.com/sub').run();
       expect(result.isRight(), true);
       expect(repo.tempFileSeen, true);
+      expect(leftTempFiles(), isEmpty);
+    });
+
+    test("an update carries the OpenVPN credentials into the new config before it is stored", () async {
+      final stored = paths.file(remoteEntry.id);
+      await stored.writeAsString(
+        '{"endpoints":[{"type":"openvpn-client","tag":"vpn","username":"u","password":"p"}]}',
+      );
+      final repo = _Repo(_FakeDataSource(remoteEntry), paths)
+        ..converted = '{"endpoints":[{"type":"openvpn-client","tag":"vpn"}]}';
+      final result = await repo.upsertRemote('https://example.com/sub').run();
+      expect(result.isRight(), true);
+      final endpoint = ((jsonDecode(await stored.readAsString()) as Map)['endpoints'] as List).single as Map;
+      expect(endpoint['username'], 'u');
+      expect(endpoint['password'], 'p');
+      expect(leftTempFiles(), isEmpty, reason: "the staged config took the stored one's place");
+    });
+
+    test("a failed update leaves the stored config as it was", () async {
+      final stored = paths.file(remoteEntry.id);
+      await stored.writeAsString('{"outbounds":[]}');
+      final result = await _Repo(_FakeDataSource(remoteEntry), paths, valid: false)
+          .upsertRemote('https://example.com/sub')
+          .run();
+      expect(result.isLeft(), true);
+      expect(await stored.readAsString(), '{"outbounds":[]}');
       expect(leftTempFiles(), isEmpty);
     });
 

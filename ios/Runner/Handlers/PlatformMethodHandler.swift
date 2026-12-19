@@ -7,7 +7,6 @@
 
 import Flutter
 import Combine
-import HiddifyCore
 import CoreTelephony
 
 public class PlatformMethodHandler: NSObject, FlutterPlugin {

@@ -4,7 +4,7 @@
 //
 
 import Foundation
-import HiddifyTunnelCore
+import HiddifyCore
 import NetworkExtension
 import os.log
 
@@ -59,10 +59,7 @@ class ExtensionProvider: NEPacketTunnelProvider, @unchecked Sendable {
         let platformInterface = ExtensionPlatformInterface(self)
         // Retain the adapter for the core's Go-to-Swift callbacks.
         self.platformInterface = platformInterface
-        var error: NSError?
-        guard TunnelStart(options, platformInterface, &error) else {
-            throw error ?? tunnelError("The VPN engine failed to start.")
-        }
+        try HiddifyCore.tunnelStart(options, platformInterface)
         started = true
     }
 
@@ -133,10 +130,7 @@ class ExtensionProvider: NEPacketTunnelProvider, @unchecked Sendable {
     private func stopService() throws {
         guard started else { return }
         defer { started = false }
-        var error: NSError?
-        if !TunnelStop(&error), let error = error {
-            throw error
-        }
+        try HiddifyCore.tunnelStop()
     }
 
     // MARK: - Sleep and wake
@@ -145,7 +139,7 @@ class ExtensionProvider: NEPacketTunnelProvider, @unchecked Sendable {
         writeMessage("(packet-tunnel) entering sleep")
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             engineQueue.async {
-                TunnelPause()
+                HiddifyCore.tunnelPause()
                 continuation.resume()
             }
         }
@@ -153,7 +147,7 @@ class ExtensionProvider: NEPacketTunnelProvider, @unchecked Sendable {
 
     override func wake() {
         writeMessage("(packet-tunnel) waking")
-        engineQueue.async { TunnelWake() }
+        engineQueue.async { HiddifyCore.tunnelWake() }
     }
 }
 

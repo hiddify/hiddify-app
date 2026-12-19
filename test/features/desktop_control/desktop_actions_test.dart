@@ -1,10 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/desktop_control/app_control_notifier.dart';
 import 'package:hiddify/features/desktop_control/desktop_actions.dart';
-import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  _localProxyEndpointTests();
   group('terminalProxyCommand', () {
     test('posix sets the lower and upper case variables', () {
       final command = terminalProxyCommand(TerminalShell.posix, 12334);
@@ -26,6 +30,11 @@ void main() {
     test('the secret is in the address, escaped', () {
       final command = terminalProxyCommand(TerminalShell.posix, 1, user: 'hiddify', password: 'a@b:c');
       expect(command, contains('http://hiddify:a%40b%3Ac@127.0.0.1:1'));
+    });
+
+    test('shell characters in the secret are encoded', () {
+      final command = terminalProxyCommand(TerminalShell.posix, 1, user: 'hiddify', password: "pa(ss!'*~)");
+      expect(command, contains('http://hiddify:pa%28ss%21%27%2A%7E%29@127.0.0.1:1'));
     });
   });
 
@@ -65,5 +74,49 @@ void main() {
   test('connectionStatusText', () {
     expect(connectionStatusText(const ConnectionStatus.disconnected()), 'Disconnected');
     expect(connectionStatusText(const ConnectionStatus.connected()), 'Connected');
+  });
+}
+
+/// The local port's address the tray copies: the LAN sharing port on the same number takes it and
+/// always asks for the secret, as hiddify-core's proxyListeners opens it.
+void _localProxyEndpointTests() {
+  Future<({int port, String? user, String? password})?> endpoint(Map<String, Object> prefs) async {
+    SharedPreferences.setMockInitialValues({
+      'mixed-port': 12334,
+      'lan_sharing_password': 's3cret',
+      ...prefs,
+    });
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await container.read(sharedPreferencesProvider.future);
+    return container.read(Provider(localProxyEndpoint));
+  }
+
+  group('localProxyEndpoint', () {
+    test('proxy mode: no secret unless asked for', () async {
+      final open = await endpoint({'service-mode': ServiceMode.proxy.key});
+      expect(open, (port: 12334, user: null, password: null));
+      final auth = await endpoint({'service-mode': ServiceMode.proxy.key, 'local-proxy-auth': true});
+      expect(auth, (port: 12334, user: 'hiddify', password: 's3cret'));
+    });
+
+    test('the LAN sharing port on the same number always asks for the secret', () async {
+      final shared = {'allow-connection-from-lan': true, 'lan-sharing-port': 12334};
+      expect(
+        await endpoint({'service-mode': ServiceMode.proxy.key, ...shared}),
+        (port: 12334, user: 'hiddify', password: 's3cret'),
+      );
+      // open in VPN mode too, where the local port alone is closed
+      expect(
+        await endpoint({'service-mode': ServiceMode.tun.key, ...shared}),
+        (port: 12334, user: 'hiddify', password: 's3cret'),
+      );
+      expect(await endpoint({'service-mode': ServiceMode.tun.key}), isNull);
+      // on another number it does not touch the local port
+      expect(
+        await endpoint({'service-mode': ServiceMode.proxy.key, 'allow-connection-from-lan': true, 'lan-sharing-port': 12338}),
+        (port: 12334, user: null, password: null),
+      );
+    });
   });
 }

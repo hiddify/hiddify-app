@@ -76,6 +76,7 @@ String protocolName(String type) => switch (type) {
   'awg' => 'Awg',
   'dnstt' => 'DNSTT',
   'ikev2-client' => 'IKEv2',
+  'sstp-client' => 'SSTP',
   'xray' => 'xray',
   '' => '?',
   _ => type[0].toUpperCase() + type.substring(1),

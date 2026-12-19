@@ -107,7 +107,8 @@
       "quickSettings": "Quick settings",
       "quickSettingsEdit": "Choose the settings this sheet shows",
       "quickSettingsCustomize": "Customize",
-      "quickSettingsEditDone": "Done"
+      "quickSettingsEditDone": "Done",
+      "tapProfileToSwitch": "Tap the profile to switch profiles"
     },
     "homeWidget": {
       "openApp": "Open Hiddify",
@@ -143,6 +144,14 @@
     "proxies": {
       "title": "Proxies",
       "sort": "Sort proxies",
+      "filter": {
+        "title": "Filter proxies",
+        "maxPing": "Highest ping (ms)",
+        "protocol": "Protocol",
+        "any": "Any",
+        "clear": "Clear",
+        "noMatch": "No proxy matches the filter"
+      },
       "testDelay": "Test delay",
       "empty": "No proxies available",
       "connectToSeeProxies": "Connect to see proxies",
@@ -436,6 +445,7 @@
         "subscriptionMsg": "The server of this link asks for a user name and password. They are kept in the link of the profile.",
         "openvpnTitle": "Sign in to the OpenVPN server",
         "openvpnMsg": "“${name}” asks for a user name and password. They are kept in the profile.",
+        "sstpTitle": "Sign in to the SSTP server",
         "wrong": "The user name or password is wrong. Try again.",
         "username": "User name",
         "trustTitle": "Trust this server?",
@@ -817,7 +827,9 @@
       "termsAndConditions": "Terms and conditions",
       "privacyPolicy": "Privacy policy",
       "reportProblem": "Report a problem",
-      "reportProblemMsg": "Send the logs and app state to the developers"
+      "reportProblemMsg": "Send the logs and app state to the developers",
+      "appCommit": "App commit",
+      "coreVersion": "Core"
     },
     "settings": {
       "title": "Settings",
@@ -917,10 +929,12 @@
         "gamingDescription": "Low and steady ping: servers are also tested for jitter, every minute",
         "streaming": "Streaming",
         "streamingDescription": "Fast and steady, rarely changes server: servers are also tested for jitter",
+        "speed": "Highest speed",
+        "speedDescription": "The server that downloads fastest, not the one with the lowest ping: after each test the fastest servers download 512 KB or more, one by one. Uses more data",
         "checkInterval": "Test servers every",
         "checkIntervalDefault": "$interval, the default for this goal",
         "jitterNote": "Gaming and streaming also measure each server's jitter, how much its ping swings: a few more requests per test.",
-        "realSpeedTest": "Select by real speed test",
+        "realSpeedTest": "Check servers with a real transfer",
         "realSpeedTestDescription": "The fastest servers must also carry an upload and a download; one that fails is used only when nothing else works",
         "realSpeedTestWarning": "This uses a lot of internet bandwidth: after every test of the servers, the sizes below go up and down through several of them. Avoid it on a limited data plan.",
         "realSpeedTestNoSize": "Choose an upload or download size: with both at none nothing is tested.",
@@ -1153,7 +1167,17 @@
         },
         "blockQuic": "Block QUIC",
         "blockQuicHelp": "QUIC (HTTP/3) runs over UDP. When the connection to your server runs over TCP (XHTTP, WebSocket or gRPC, for example), QUIC inside it is slow, and apps wait before they fall back to TCP.\n\nBlocking QUIC refuses it at once, so apps use TCP right away. Traffic that goes direct keeps its QUIC.\n\nOn by default. A subscription that needs QUIC can turn it off for its own servers with a \"block-quic: false\" header.",
-        "blockQuicHint": "Apps use TCP at once; a subscription can turn it off for its servers"
+        "blockQuicHint": "Apps use TCP at once; a subscription can turn it off for its servers",
+        "unownedTun": "Connections with no app",
+        "unownedTunHelp": "An app left out of the VPN can still bind its connection to the VPN network on purpose. Android then reports no app for that connection, and it leaves through your server, which shows the server address to that app.\n\nBlock refuses such connections. Bypass sends them direct, outside the proxy. Android 10 or newer only; if some traffic stops working, turn it off.",
+        "unownedTunModes": {
+          "off": "Off",
+          "block": "Block",
+          "bypass": "Bypass",
+          "offDescription": "Follow the usual rules.",
+          "blockDescription": "Refuse connections Android cannot trace to an app.",
+          "bypassDescription": "Send connections Android cannot trace to an app direct, not through the proxy."
+        }
       },
       "dns": {
         "title": "DNS",
@@ -1262,7 +1286,11 @@
           "method": "SNI spoof method",
           "needsAdmin": "Needs administrator (root) permission. Hiddify asks for it when you connect, unless you chose to connect without it; without it the SNI spoof stays off.",
           "needsRoot": "Needs root permission, which Hiddify does not have on this device: the SNI spoof stays off.",
-          "needsVpnMode": "Needs root permission, which Hiddify has only in VPN mode: in proxy mode the SNI spoof stays off."
+          "needsVpnMode": "Needs root permission, which Hiddify has only in VPN mode: in proxy mode the SNI spoof stays off.",
+          "ttl": "SNI spoof TTL",
+          "ttlDefault": "Default (8)",
+          "fakeTtlInfo": "fake-ttl needs no root permission. The fake is sent with a small TTL so it never reaches the server: set the TTL lower than the number of hops to the server. If connections fail, lower it.",
+          "useFakeTtl": "Choose the fake-ttl method: it works here without root permission. The other methods need root, so with them the SNI spoof stays off."
         }
       },
       "chain": {
@@ -1388,6 +1416,8 @@
           "oslRootUrl": "Obfuscated server list (OSL) URL",
           "beastMode": "Beast mode",
           "beastModeMsg": "Search hard from the start: every protocol and more servers at once. Uses more battery and data.",
+          "keepServer": "Keep the same Psiphon exit IP",
+          "keepServerMsg": "After a reconnect, wait longer for the last Psiphon server so the exit IP stays the same. Also for Psiphon in your subscription. Reconnecting is slower when that server no longer works.",
           "regions": {
             "auto": "@:common.auto",
             "at": "Austria (at)",
@@ -1716,7 +1746,10 @@
       "notRunning": "Connect to see what goes through the VPN.",
       "empty": "No connections right now.",
       "error": "Could not read the connections: ${message}",
-      "filter": "Filter by site, program, rule or proxy",
+      "filter": "Search connections, or type a site to test its route",
+      "noMatch": "No connection to ${query} right now. Test where one would go:",
+      "testRoute": "Test route",
+      "routeOf": "Route of ${query}",
       "count": "${n} connections",
       "close": "Close connection",
       "closeAll": "Close all connections",
@@ -1805,8 +1838,8 @@
       "bySystemSubtitle": "Apple's VPN sends all traffic into the tunnel and blocks it while the tunnel is down. No firewall rule or administrator rights needed.",
       "releaseFailed": {
         "title": "The firewall is still on",
-        "msg": "Hiddify's VPN service didn't answer, so its firewall rule may still block your internet. Hiddify keeps trying as the service starts again. To remove it now, run as administrator: HiddifyCli admin_bgservice killswitch release",
-        "ok": "OK"
+        "msg": "Hiddify couldn't remove the kill switch firewall, so your internet may still be blocked. Hiddify keeps trying in the background. Try again now?",
+        "retry": "Try again"
       }
     }
   },
@@ -2389,6 +2422,8 @@
     "errorDetails": "Error details",
     "reconnect": "Reconnect",
     "reconnectMsg": "Reconnecting to apply changes…",
+    "linkConnectAsk": "A link asks Hiddify to connect. Connect now?",
+    "linkDisconnectAsk": "A link asks Hiddify to disconnect. Disconnect now?",
     "health": {
       "title": "Connection check",
       "allGood": "Your traffic gets through",

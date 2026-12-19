@@ -48,6 +48,14 @@ const balanceGroupTag = 'balance';
 /// Its shown name is the filter, and its auto groups show as lowest and balance.
 bool isRuleGroupTag(String tag) => tag.contains('§rule-');
 
+/// Whether [tag] is the group of a chain hop that takes its proxies from another profile (hiddify-core
+/// chain_profile.go): "🔒 Extra Security · Profile §hide§" or "🔓 Unblocker · Profile §hide§". The
+/// user picks in it as in a rule's group: one of its proxies, or its auto group.
+bool isChainProfileGroupTag(String tag) {
+  final name = groupTagName(tag);
+  return name == '🔒 Extra Security · Profile' || name == '🔓 Unblocker · Profile';
+}
+
 /// The name the app shows for a group: the core's own groups are tags in the config, shown by
 /// their name in the app's language: lowest as the fastest goal of auto select, balance, which
 /// follows the goal chosen there, as auto. A profile's own group keeps its name.

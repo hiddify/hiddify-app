@@ -74,7 +74,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:indeterminate="true"
-            android:indeterminateTint="@color/widget_hi_busy"
+            android:indeterminateDrawable="@drawable/widget_hi_busy_ring"
             android:importantForAccessibility="no"
             android:visibility="gone" />
 

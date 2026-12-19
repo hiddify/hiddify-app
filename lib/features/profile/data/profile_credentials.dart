@@ -43,6 +43,10 @@ abstract final class ProfileCredentials {
   static bool asksBasicAuth(Iterable<String> wwwAuthenticate) =>
       wwwAuthenticate.any((value) => RegExp(r'(^|,)\s*basic\b', caseSensitive: false).hasMatch(value));
 
+  /// The endpoint types that keep a user name, a password and the server certificate the user trusts the
+  /// same way: OpenVPN and SSTP (`certificate_sha256` pins the certificate in place of the authority).
+  static const vpnClientTypes = {'openvpn-client', 'sstp-client'};
+
   static final _ovpnRemote = RegExp(r'^\s*remote\s', multiLine: true);
   static final _ovpnAuthUserPass = RegExp(r'^\s*auth-user-pass\b', multiLine: true);
   static final _ovpnAuthBlock = RegExp(r'<auth-user-pass>.*?</auth-user-pass>\s*', dotAll: true, caseSensitive: false);
@@ -84,7 +88,7 @@ abstract final class ProfileCredentials {
       config,
       [
         for (final endpoint in endpoints)
-          if (endpoint is Map<String, dynamic> && endpoint['type'] == 'openvpn-client') endpoint,
+          if (endpoint is Map<String, dynamic> && vpnClientTypes.contains(endpoint['type'])) endpoint,
       ],
     );
   }
@@ -124,6 +128,9 @@ abstract final class ProfileCredentials {
     return const JsonEncoder.withIndent('  ').convert(config);
   }
 
+  /// The pin of [endpoint]'s type: SSTP's TLS pins by `certificate_sha256`, OpenVPN by `peer_fingerprint`.
+  static String _pinKey(Map<String, dynamic> endpoint) => endpoint['type'] == 'sstp-client' ? 'certificate_sha256' : 'peer_fingerprint';
+
   /// The stored profile [json] with the server certificate of [fingerprint] (canonical: 64
   /// lowercase hex digits) pinned in its OpenVPN endpoint [tag], in place of its certificate
   /// authority and the fingerprints it pinned before; null when it has no such endpoint.
@@ -137,7 +144,9 @@ abstract final class ProfileCredentials {
       final tls = endpoint['tls'] is Map<String, dynamic> ? endpoint['tls'] as Map<String, dynamic> : <String, dynamic>{};
       tls.remove('certificate');
       tls.remove('certificate_path');
-      tls['peer_fingerprint'] = [fingerprint];
+      tls.remove('peer_fingerprint');
+      tls.remove('certificate_sha256');
+      tls[_pinKey(endpoint)] = [fingerprint];
       endpoint['tls'] = tls;
     }
     return const JsonEncoder.withIndent('  ').convert(config);
@@ -183,7 +192,7 @@ abstract final class ProfileCredentials {
       }
       final oldTls = old['tls'];
       // the core stores a list of one as the value alone, so one pinned fingerprint is a string
-      final stored = oldTls is Map ? oldTls['peer_fingerprint'] : null;
+      final stored = oldTls is Map ? oldTls[_pinKey(old)] : null;
       final pinned = switch (stored) {
         final String one when one.isNotEmpty => <Object?>[one],
         final List<dynamic> many => many,
@@ -191,10 +200,10 @@ abstract final class ProfileCredentials {
       };
       final trustedByUser = oldTls is Map && oldTls['certificate'] == null && pinned.isNotEmpty;
       final tls = endpoint['tls'];
-      if (trustedByUser && tls is Map<String, dynamic> && tls['peer_fingerprint'] == null) {
+      if (trustedByUser && tls is Map<String, dynamic> && tls[_pinKey(endpoint)] == null) {
         tls.remove('certificate');
         tls.remove('certificate_path');
-        tls['peer_fingerprint'] = List<Object?>.of(pinned);
+        tls[_pinKey(endpoint)] = List<Object?>.of(pinned);
         changed = true;
       }
     }

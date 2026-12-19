@@ -11,6 +11,7 @@ import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/features/connection/model/connection_failure.dart';
 import 'package:hiddify/features/log/model/log_level.dart' as config_log_level;
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/connection_proxy.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface_wrapper_stub.dart'
     if (dart.library.io) 'package:hiddify/hiddifycore/core_interface/core_interface_wrapper.dart';
@@ -39,6 +40,17 @@ class HiddifyCoreService with InfraLogger {
   final CallOptions? grpcOptions = null; //CallOptions(timeout: const Duration(milliseconds: 10000));
   final Map<String, StreamSubscription?> subscriptions = {};
   OutboundGroupList latest = OutboundGroupList();
+
+  /// The options last sent to the core, which the connection runs with: they tell its mode and port.
+  SingboxConfigOption? _sentOptions;
+
+  /// How the core's downloads reach the connection while it runs, which they try first
+  /// (FetchUrlRequest.proxy and .vpn): where the user's other apps go, the names looked up by the
+  /// connection, not by this device (#2905). [noConnectionRoute] when not connected.
+  ConnectionRoute get connectionRoute => switch (statusController.valueOrNull) {
+    CoreStarted() || CoreWaiting() || CoreNoAvailableProxies() || CoreHotReloading() => connectionRouteOf(_sentOptions),
+    _ => noConnectionRoute,
+  };
 
   // Counts the stops the app sent, so a start knows when a stop came after it.
   final _stopRequests = BehaviorSubject<int>.seeded(0);
@@ -192,6 +204,7 @@ class HiddifyCoreService with InfraLogger {
         ? await front
         : await Future.any<CoreClient?>([front, cancel.then<CoreClient?>((_) => null)]);
     if (client == null) throw const GrpcError.cancelled('cancelled while waiting for the core');
+    final route = connectionRoute;
     final call = client.fetchUrl(
       FetchUrlRequest(
         url: url,
@@ -199,6 +212,8 @@ class HiddifyCoreService with InfraLogger {
         timeoutMs: timeout.inMilliseconds,
         headers: [for (final MapEntry(:key, :value) in headers.entries) HttpHeader(name: key, value: value)],
         githubProxy: ref.read(ConfigOptions.githubProxy).trim(),
+        proxy: route.proxy,
+        vpn: route.vpn,
       ),
     );
     if (cancel != null) unawaited(cancel.then((_) => call.cancel()));
@@ -220,12 +235,15 @@ class HiddifyCoreService with InfraLogger {
         ? await front
         : await Future.any<CoreClient?>([front, cancel.then<CoreClient?>((_) => null)]);
     if (client == null) throw const GrpcError.cancelled('cancelled while waiting for the core');
+    final route = connectionRoute;
     final call = client.downloadFile(
       DownloadFileRequest(
         url: url,
         path: path,
         userAgent: userAgent,
         githubProxy: ref.read(ConfigOptions.githubProxy).trim(),
+        proxy: route.proxy,
+        vpn: route.vpn,
       ),
     );
     if (cancel != null) unawaited(cancel.then((_) => call.cancel()));
@@ -320,10 +338,11 @@ class HiddifyCoreService with InfraLogger {
     }
   }
 
-  TaskEither<String, Unit> changeOptions(SingboxConfigOption options) {
+  /// Sends [options] to the core. [forConnection] is false for the options a profile is only checked
+  /// with (ProfileRepository.validateConfig): the connection keeps the route of its own options.
+  TaskEither<String, Unit> changeOptions(SingboxConfigOption options, {bool forConnection = true}) {
     return TaskEither(() async {
       loggy.debug("changing options");
-      // latestOptions = options;
       if (core.managesLifecycle) {
         try {
           await core.setOptions(options);
@@ -331,6 +350,7 @@ class HiddifyCoreService with InfraLogger {
           if (e.code != StatusCode.unavailable) rethrow;
           loggy.debug("background core is not started yet! $e");
         }
+        if (forConnection) _sentOptions = options;
         return right(unit);
       }
       // the app's own core checks every profile with these settings: not reaching it is a failure,
@@ -354,7 +374,7 @@ class HiddifyCoreService with InfraLogger {
           rethrow;
         }
       }
-
+      if (forConnection) _sentOptions = options;
       return right(unit);
     });
   }
@@ -1184,6 +1204,18 @@ class HiddifyCoreService with InfraLogger {
         return right(response);
       } catch (e) {
         loggy.error("failed to get LAN IP: $e");
+        return left(e.toString());
+      }
+    });
+  }
+
+  /// The version and the commit of the app's own core (the same build runs the connection).
+  TaskEither<String, CoreVersionResponse> getCoreVersion() {
+    return TaskEither(() async {
+      try {
+        return right(await (await _front()).getCoreVersion(Empty()));
+      } catch (e) {
+        loggy.warning("failed to get the core version: $e");
         return left(e.toString());
       }
     });

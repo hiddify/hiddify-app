@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:grpc/grpc.dart' show GrpcError;
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
+import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/connections/notifier/connections_notifier.dart';
 import 'package:hiddify/features/connections/widget/route_test_card.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
@@ -23,8 +24,20 @@ class ConnectionsPage extends HookConsumerWidget {
     final c = t.pages.connections;
     final connections = ref.watch(connectionsNotifierProvider);
     final filter = useState('');
+    // the site the route test shows: what the box held when the test was asked for
+    final tested = useState('');
+    final running = ref.watch(serviceRunningProvider);
+    final routeTest = ref.watch(routeTestNotifierProvider);
     final list = connections.value;
     final shown = list?.connections.where((connection) => connectionMatches(connection, filter.value)).toList();
+    final query = filter.value.trim();
+
+    // one box both searches the connections and names a site to test the route of
+    void testRoute() {
+      if (!running || query.isEmpty || (routeTest?.isLoading ?? false)) return;
+      tested.value = query;
+      ref.read(routeTestNotifierProvider.notifier).test(query);
+    }
 
     Future<void> close(String? id) async {
       final result = await ref.read(connectionsNotifierProvider.notifier).close(id);
@@ -53,10 +66,52 @@ class ConnectionsPage extends HookConsumerWidget {
           constraints: const BoxConstraints(maxWidth: 960),
           child: CustomScrollView(
             slivers: [
-              const SliverPadding(
-                padding: EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
-                sliver: SliverToBoxAdapter(child: RouteTestCard()),
+              SliverPadding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 4),
+                sliver: SliverToBoxAdapter(
+                  child: TextField(
+                    keyboardType: TextInputType.url,
+                    textInputAction: TextInputAction.search,
+                    autocorrect: false,
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      hintText: c.filter,
+                      border: const OutlineInputBorder(),
+                      suffixIcon: running && query.isNotEmpty
+                          ? IconButton(
+                              tooltip: c.testRoute,
+                              icon: const Icon(Icons.alt_route_rounded),
+                              onPressed: testRoute,
+                            )
+                          : null,
+                    ),
+                    onChanged: (value) => filter.value = value,
+                    onSubmitted: (_) => testRoute(),
+                  ),
+                ),
               ),
+              if (running && query.isNotEmpty && list != null && shown!.isEmpty && routeTest == null)
+                SliverPadding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 4),
+                  sliver: SliverToBoxAdapter(
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(c.noMatch(query: query), style: Theme.of(context).textTheme.bodyMedium)),
+                        const Gap(8),
+                        FilledButton.tonalIcon(
+                          icon: const Icon(Icons.alt_route_rounded),
+                          label: Text(c.testRoute),
+                          onPressed: testRoute,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (running && routeTest != null)
+                SliverPadding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
+                  sliver: SliverToBoxAdapter(child: RouteTestCard(query: tested.value)),
+                ),
               // iOS cannot tell which app opened a connection
               if (!PlatformUtils.isIOS)
                 SliverToBoxAdapter(
@@ -68,20 +123,6 @@ class ConnectionsPage extends HookConsumerWidget {
                     onChanged: ref.read(ConfigOptions.findProcess.notifier).update,
                   ),
                 ),
-              SliverPadding(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 4),
-                sliver: SliverToBoxAdapter(
-                  child: TextField(
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.filter_list_rounded),
-                      hintText: c.filter,
-                      isDense: true,
-                      border: const OutlineInputBorder(),
-                    ),
-                    onChanged: (value) => filter.value = value,
-                  ),
-                ),
-              ),
               ...switch (connections) {
                 // also over a list read before: it no longer changes until the stream is back
                 AsyncError(:final error) => [
@@ -106,7 +147,8 @@ class ConnectionsPage extends HookConsumerWidget {
                       ),
                     ),
                   ),
-                  if (shown.isEmpty)
+                  // a search with no match offers its route test above instead
+                  if (shown.isEmpty && query.isEmpty)
                     _message(context, c.empty, Icons.inbox_outlined)
                   else
                     SliverList.builder(

@@ -27,21 +27,24 @@ import com.hiddify.hiddify.constant.Action
 import com.hiddify.hiddify.constant.Alert
 import com.hiddify.hiddify.constant.Status
 import com.hiddify.hiddify.widget.HomeWidget
-import com.hiddify.hiddify.utils.DeviceMemory
+import com.hiddify.hiddify.utils.coreSetupOptions
 import com.hiddify.hiddify.utils.GrpcClientProvider
-import com.hiddify.core.mobile.SetupOptions
 
-import go.Seq
-import com.hiddify.core.libbox.Libbox
-import com.hiddify.core.mobile.Mobile
-import com.hiddify.core.mobile.CoreStoppedListener
+import com.hiddify.core.redirectStderr
+import com.hiddify.core.cancelStart as coreCancelStart
+import com.hiddify.core.clearCoreStoppedListener
+import com.hiddify.core.close as coreClose
+import com.hiddify.core.pause as corePause
+import com.hiddify.core.setCoreStoppedListener
+import com.hiddify.core.setupWithPlatform
+import com.hiddify.core.start as coreStart
+import com.hiddify.core.stop as coreStop
+import com.hiddify.core.wake as coreWake
+import com.hiddify.core.CoreStoppedListener
+import com.hiddify.core.Notification
 
 
-import com.hiddify.core.libbox.CommandServer
-import com.hiddify.core.libbox.CommandServerHandler
-import com.hiddify.core.libbox.Notification
-import com.hiddify.core.libbox.PlatformInterface
-import com.hiddify.core.libbox.SystemProxyStatus
+import com.hiddify.core.PlatformInterface
 import com.hiddify.hiddify.BuildConfig
 import com.hiddify.hiddify.MainActivity
 import com.hiddify.hiddify.constant.Bugs
@@ -90,22 +93,11 @@ class BoxService(
             Log.d(TAG, "working dir: ${workingDir.path}")
             Log.d(TAG, "temp dir: ${tempDir.path}")
 
-//
-            //Mobile.setup(baseDir.path, workingDir.path, tempDir.path,  2L ,"127.0.0.1:{Setting}","",false,this)
-//            Libbox.setup(baseDir.path, workingDir.path, tempDir.path, false)
-
-//            Libbox.setup(SetupOptions().also {
-//                it.basePath = baseDir.path
-//                it.workingPath = workingDir.path
-//                it.tempPath = tempDir.path
-//                it.fixAndroidStack = Bugs.fixAndroidStack
-//
-//            })
             // The app's UI sets these when it starts; a tile or a shortcut can start the service
             // before that, on a fresh install, and the default "./" would make the core open its
             // log on the read-only root of the process.
             val logDir = if (Settings.workingDir == "./") workingDir.path else Settings.workingDir
-            Libbox.redirectStderr(File(logDir, "stderr.log").path)
+            redirectStderr(File(logDir, "stderr.log").path)
             initializeOnce = true
             return
         }
@@ -168,7 +160,6 @@ class BoxService(
         AppCrashRecorder.recordServiceState(service, "$kind $state$blocking since ${AppCrashRecorder.iso(System.currentTimeMillis())}")
     }
 //    private var boxService: BoxService? = null
-    private var commandServer: CommandServer? = null
     private var receiverRegistered = false
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -191,8 +182,8 @@ class BoxService(
 
     private var activeProfileName = ""
 
-    /// Mode last passed to Mobile.setup for the VPN gRPC server (2 mTLS / 4 insecure).
-    private var grpcSetupMode: Long = 4L
+    /// Mode last passed to the core setup for the VPN gRPC server (2 mTLS / 4 insecure).
+    private var grpcSetupMode: Int = 4
 
     /** Why a start failed: the alert the app shows. */
     private class StartFailure(val alert: Alert, val message: String?)
@@ -228,34 +219,24 @@ class BoxService(
 
             DefaultNetworkMonitor.start()
             activePlatformInterface = platformInterface
-            // 2 = GRPC_BACKGROUND (mTLS), 4 = GRPC_BACKGROUND_INSECURE. Must match Mobile.close.
-            grpcSetupMode = if (GrpcClientProvider.usesMutualTls) 2L else 4L
+            // 2 = GRPC_BACKGROUND (mTLS), 4 = GRPC_BACKGROUND_INSECURE. Must match the core close.
+            grpcSetupMode = if (GrpcClientProvider.usesMutualTls) 2 else 4
             try {
-                Mobile.setup(
-                    SetupOptions().also {
-                        it.basePath = Settings.baseDir
-                        it.workingDir = Settings.workingDir
-                        it.tempDir = Settings.tempDir
-                        it.fixAndroidStack = com.hiddify.hiddify.bg.Bugs.fixAndroidStack
-                        it.mode = grpcSetupMode
-                        it.listen = "127.0.0.1:${Settings.grpcServiceModePort}"
-                        it.secret = ""
-                        it.debug = Settings.debugMode
-                        DeviceMemory.applyTo(it)
-                    },
+                setupWithPlatform(
+                    coreSetupOptions(grpcSetupMode, "127.0.0.1:${Settings.grpcServiceModePort}"),
                     platformInterface,
                 )
                 // the core trusts the client certificate stored in the base folder by itself
-                Mobile.setCoreStoppedListener(coreStoppedListener)
+                setCoreStoppedListener(coreStoppedListener)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                Log.e(TAG, "Mobile.setup failed", e)
+                Log.e(TAG, "core setup failed", e)
                 return StartFailure(Alert.CreateService, e.message ?: e.toString())
             }
             coroutineContext.ensureActive()
 
             if (startCore) {
-                Mobile.start("","")
+                coreStart("", "")
                 coroutineContext.ensureActive()
             }
             withContext(Dispatchers.Main) {
@@ -265,11 +246,11 @@ class BoxService(
                 status.value = Status.Started
                 notification.show(activeProfileName, R.string.status_started)
             }
-            notification.start(mutualTls = grpcSetupMode == 2L)
+            notification.start(mutualTls = grpcSetupMode == 2)
             return null
         } catch (e: Exception) {
             if (e is CancellationException) throw e
-            // a stop had the core give this start up (Mobile.cancelStart): the stop tears down
+            // a stop had the core give this start up (cancelStart): the stop tears down
             coroutineContext.ensureActive()
             return StartFailure(Alert.StartService, e.message)
         }
@@ -304,18 +285,9 @@ class BoxService(
 //            }
 //            Seq.destroyRef(refnum)
 //        }
-        Mobile.stop()
+        coreStop()
 //        boxService = null
         startService(startedCore)?.let { teardown(it) }
-    }
-
-    fun getSystemProxyStatus(): SystemProxyStatus {
-        val status = SystemProxyStatus()
-        if (service is VPNService) {
-            status.available = service.systemProxyAvailable
-            status.enabled = service.systemProxyEnabled
-        }
-        return status
     }
 
     fun setSystemProxyEnabled(isEnabled: Boolean) {
@@ -330,9 +302,9 @@ class BoxService(
     private fun serviceUpdateIdleMode() {
         // Doze: the core closes its idle connections and pauses its timers until Doze ends
         if (Application.powerManager.isDeviceIdleMode) {
-            Mobile.pause()
+            corePause()
         } else {
-            Mobile.wake()
+            coreWake()
         }
     }
 
@@ -343,7 +315,7 @@ class BoxService(
      * with its TUN and nothing behind it.
      */
     private val coreStoppedListener = object : CoreStoppedListener {
-        override fun onCoreStopped(messageType: Int, message: String?) {
+        override fun onCoreStopped(messageType: Int, message: String) {
             GlobalScope.launch(Dispatchers.Main) { coreStopped(message) }
         }
     }
@@ -377,7 +349,7 @@ class BoxService(
             if (start != null) {
                 start.cancel()
                 if (!start.isCompleted) {
-                    runCatching { Mobile.cancelStart() }.onFailure { Log.e(TAG, "cancelling the start", it) }
+                    runCatching { coreCancelStart() }.onFailure { Log.e(TAG, "cancelling the start", it) }
                 }
                 start.join()
             }
@@ -411,15 +383,15 @@ class BoxService(
         }
         if (!block && service is VPNService) service.releaseBlock()
         if (activePlatformInterface === platformInterface) activePlatformInterface = null
-        Mobile.setCoreStoppedListener(null) // its own close is not a stop to report
+        clearCoreStoppedListener() // its own close is not a stop to report
         // Close the mode we actually started. Old code always closed 4 (insecure), so
         // mTLS background (mode 2) left :17079 listening and reconnect failed with
         // "background service did not stop".
         // Closing stops the core, which can take seconds: never on the main thread, or the
         // app freezes while it disconnects.
         val closeStart = System.currentTimeMillis()
-        for (mode in linkedSetOf(grpcSetupMode, 2L, 4L)) {
-            runCatching { Mobile.close(mode) }.onFailure { Log.e(TAG, "closing the core ($mode)", it) }
+        for (mode in linkedSetOf(grpcSetupMode, 2, 4)) {
+            runCatching { coreClose(mode) }.onFailure { Log.e(TAG, "closing the core ($mode)", it) }
         }
         Log.i(TAG, "core closed in ${System.currentTimeMillis() - closeStart}ms")
         // after the core: until it is closed it may still ask for the default network
@@ -469,10 +441,20 @@ class BoxService(
     @OptIn(DelicateCoroutinesApi::class)
     @Suppress("SameReturnValue")
     internal fun onStartCommand(intent: Intent?): Int {
+        // No intent: Android started the sticky service again after it ended the process (see
+        // StartCommand). The user stopped it meanwhile: run nothing. Not a foreground start,
+        // so it can end without startForeground.
+        if (StartCommand.isUnwantedRestart(intent == null, Settings.startedByUser)) {
+            Log.i(TAG, "restarted by Android after a stop: not starting")
+            service.stopSelf()
+            return StartCommand.NOT_RUNNING
+        }
+        if (intent == null) Log.i(TAG, "restarted by Android after it ended the process")
         val startCore = intent?.getBooleanExtra(EXTRA_START_CORE, true) ?: true
-        // Already up, and in the foreground: ignore duplicate start intents.
+        // Already up, and in the foreground: ignore duplicate start intents. Still sticky: the
+        // last answer is the one Android keeps.
         if (status.value == Status.Started) {
-            return Service.START_NOT_STICKY
+            return StartCommand.forStart(Status.Started)
         }
         // Every start comes through startForegroundService, and Android kills the app ("did not
         // then call Service.startForeground()") when the service stops, or 10 seconds pass,
@@ -486,10 +468,11 @@ class BoxService(
             Log.e(TAG, "cannot go to the foreground", e)
         }
         if (status.value == Status.Starting) {
-            return Service.START_NOT_STICKY
+            return StartCommand.forStart(Status.Starting)
         }
-        // A stop is still tearing down Mobile/VPN; wait then start so reconnect
-        // after disconnect does not hit CreateService from a raced Mobile.setup.
+        // A stop is still tearing down the core/VPN; wait then start so reconnect
+        // after disconnect does not hit CreateService from a raced core setup. Sticky like any
+        // start: the VPN this brings up must come back if Android ends the process.
         if (status.value == Status.Stopping) {
             GlobalScope.launch(Dispatchers.IO) {
                 var i = 0
@@ -499,7 +482,7 @@ class BoxService(
                 }
                 if (status.value == Status.Stopped) start(startCore)
             }
-            return Service.START_NOT_STICKY
+            return StartCommand.forStart(Status.Stopping)
         }
         status.value = Status.Starting
 
@@ -524,7 +507,7 @@ class BoxService(
             startedCore = startCore
             startService(startCore)?.let { teardown(it) }
         }
-        return Service.START_NOT_STICKY
+        return StartCommand.forStart(Status.Stopped)
     }
 
     fun onBind(intent: Intent): IBinder {

@@ -19,11 +19,26 @@ import 'package:hiddify/singbox/model/core_status.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:meta/meta.dart';
+import 'package:path/path.dart' as p;
 import 'package:rxdart/rxdart.dart';
 
 class CoreInterfaceMacOS extends CoreInterfaceDesktop {
   // Keep the app's parser/proxy service separate from iOS-on-Mac's 17078/17079.
-  CoreInterfaceMacOS() : super(port: 17080);
+  //
+  // Whether the VPN runs in the tunnel service is known from the bundle at once, not only from the
+  // native state that setup reads after the app's own core has started: an app whose core fails
+  // to start must still remove the kill switch's firewall when the user turns the kill switch off.
+  CoreInterfaceMacOS({@visibleForTesting String? executable}) : super(port: 17080) {
+    _tunnelServiceAvailable = bundlesTunnelService(executable ?? Platform.resolvedExecutable);
+  }
+
+  /// Whether the app whose program is [executable] (`…/Hiddify.app/Contents/MacOS/Hiddify`) runs
+  /// its VPN in hiddify-core's tunnel service: it carries the service's install script, which is
+  /// what the native TunnelServiceController reports as `tunnelService`.
+  @visibleForTesting
+  static bool bundlesTunnelService(String executable) => File(
+    p.join(p.dirname(p.dirname(executable)), 'Resources', 'TunnelService', 'install-tunnel-service.sh'),
+  ).existsSync();
 
   @visibleForTesting
   CoreInterfaceMacOS.withForegroundClient(

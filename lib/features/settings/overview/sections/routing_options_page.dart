@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/region.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
+import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/widget/shimmer_skeleton.dart';
 import 'package:hiddify/features/app_based_routing/data/auto_selection_repository.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
@@ -17,7 +18,6 @@ import 'package:hiddify/features/proxy/active/ip_widget.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/route_rules/widget/rule_tile.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
-import 'package:hiddify/features/settings/widget/preference_tile.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -58,6 +58,11 @@ class RoutingOptionsPage extends HookConsumerWidget {
                 PopupMenuItem(onTap: notifier.exportJsonToClipboard, child: Text(options.export.clipboard)),
                 PopupMenuItem(onTap: notifier.saveRulesAsJsonFile, child: Text(options.export.file)),
                 const PopupMenuDivider(),
+                // the app's own files on GitHub (free profiles, app lists, updates) come through it when
+                // neither GitHub nor jsDelivr answers; rule sets never use it. A rare setting: it lives
+                // in this menu, not on the page
+                PopupMenuItem(onTap: () => _editGithubProxy(ref), child: Text(t.pages.settings.routing.githubProxy)),
+                const PopupMenuDivider(),
                 PopupMenuItem(onTap: notifier.resetRules, child: Text(options.reset)),
               ];
             },
@@ -88,6 +93,22 @@ class RoutingOptionsPage extends HookConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _editGithubProxy(WidgetRef ref) async {
+  final t = ref.read(translationsProvider).requireValue;
+  final preferences = ref.read(ConfigOptions.githubProxy.notifier);
+  final input = await ref
+      .read(dialogNotifierProvider.notifier)
+      .showSettingInput(
+        title: t.pages.settings.routing.githubProxy,
+        initialValue: ref.read(ConfigOptions.githubProxy),
+        validator: isGithubProxy,
+        onReset: preferences.reset,
+        mapTo: (input) => input.trim(),
+        possibleValues: preferences.possibleValues,
+      );
+  if (input != null) await preferences.update(input);
 }
 
 /// The region decides the region rule and auto selection, so it stays in sight; the flag shows which one.
@@ -518,17 +539,6 @@ class _PinnedOptions extends ConsumerWidget {
           onChanged: ref.read(ConfigOptions.resolveDestination.notifier).update,
         ),
         divider,
-        // the app's own files on GitHub (free profiles, app lists, updates) come through it when neither
-        // GitHub nor jsDelivr answers; rule sets download through the selected proxy and never use it
-        ValuePreferenceWidget(
-          title: routing.githubProxy,
-          value: ref.watch(ConfigOptions.githubProxy),
-          preferences: ref.watch(ConfigOptions.githubProxy.notifier),
-          presentValue: (value) => value.trim().isEmpty ? routing.githubProxyNone : value,
-          validateInput: isGithubProxy,
-          inputToValue: (input) => input.trim(),
-        ),
-        divider,
         _MenuOption(
           title: routing.ipv6Route,
           helpTitle: routing.ipv6RouteHelpTitle,
@@ -571,6 +581,19 @@ class _PinnedOptions extends ConsumerWidget {
           value: ref.watch(ConfigOptions.blockQuic),
           onChanged: ref.read(ConfigOptions.blockQuic.notifier).update,
         ),
+        if (PlatformUtils.isAndroid) ...[
+          divider,
+          _MenuOption(
+            title: routing.unownedTun,
+            helpTitle: routing.unownedTun,
+            help: routing.unownedTunHelp,
+            selected: ref.watch(ConfigOptions.unownedTun),
+            choices: UnownedTun.values,
+            present: (value) => value.present(t),
+            onSelected: ref.read(ConfigOptions.unownedTun.notifier).update,
+            describe: (value) => value.describe(t),
+          ),
+        ],
         const Divider(height: 3, thickness: 3),
       ],
     );

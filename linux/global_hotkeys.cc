@@ -37,15 +37,32 @@ struct _GlobalHotkeys {
 const unsigned int kLockVariants[] = {0, LockMask, Mod2Mask, LockMask | Mod2Mask};
 const unsigned int kHotkeyModifiers = ControlMask | Mod1Mask | ShiftMask | Mod4Mask;
 
-// The key symbol of a hotkey's key: "A".."Z", "0".."9", "F1".."F12" or "Space"; NoSymbol for any other.
+// The evdev codes (linux/input-event-codes.h) of the keys at the places of "A".."Z" and "0".."9"
+// on a US keyboard. X numbers a key by its evdev code plus 8 (Xorg's evdev and libinput drivers,
+// and XWayland), whatever the layout.
+constexpr unsigned int kLetterEvdevCodes[26] = {
+    30, 48, 46, 32, 18, 33, 34, 35, 23, 36, 37, 38, 50,  // A..M
+    49, 24, 25, 16, 19, 31, 20, 22, 47, 17, 45, 21, 44,  // N..Z
+};
+constexpr unsigned int kDigitEvdevCodes[10] = {11, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+constexpr unsigned int kEvdevToXKeycode = 8;
+
+// The key code of a letter or digit hotkey key, by its place: the app records the physical key
+// (Hotkey.keyOf), as macOS registers it, so on AZERTY "Q" is the key labelled A, the one the user
+// pressed; looking up the letter's key symbol would follow the layout and take another key.
+// 0 for any other key.
+static KeyCode hotkey_place_keycode(const gchar* key) {
+  if (strlen(key) != 1) return 0;
+  const char c = key[0];
+  if (c >= 'A' && c <= 'Z') return kLetterEvdevCodes[c - 'A'] + kEvdevToXKeycode;
+  if (c >= '0' && c <= '9') return kDigitEvdevCodes[c - '0'] + kEvdevToXKeycode;
+  return 0;
+}
+
+// The key symbol of a hotkey's key that is the same under every layout: "F1".."F12" or "Space";
+// NoSymbol for any other.
 static KeySym hotkey_keysym(const gchar* key) {
   const size_t length = strlen(key);
-  if (length == 1) {
-    const char c = key[0];
-    if (c >= 'A' && c <= 'Z') return XK_a + (c - 'A');
-    if (c >= '0' && c <= '9') return XK_0 + (c - '0');
-    return NoSymbol;
-  }
   if (strcmp(key, "Space") == 0) return XK_space;
   if (length <= 3 && key[0] == 'F') {
     int n = 0;
@@ -104,7 +121,7 @@ static bool grab_hotkey(GlobalHotkeys* self, int64_t id, FlValue* hotkey) {
       modifiers_value == nullptr || fl_value_get_type(modifiers_value) != FL_VALUE_TYPE_LIST) {
     return false;
   }
-  const KeySym keysym = hotkey_keysym(fl_value_get_string(key_value));
+  const gchar* key = fl_value_get_string(key_value);
   unsigned int modifiers = 0;
   for (size_t i = 0; i < fl_value_get_length(modifiers_value); i++) {
     FlValue* name = fl_value_get_list_value(modifiers_value, i);
@@ -112,10 +129,15 @@ static bool grab_hotkey(GlobalHotkeys* self, int64_t id, FlValue* hotkey) {
       modifiers |= hotkey_modifier(fl_value_get_string(name));
     }
   }
-  if (keysym == NoSymbol || modifiers == 0) return false;
+  if (modifiers == 0) return false;
 
   Display* xdisplay = GDK_DISPLAY_XDISPLAY(display);
-  const KeyCode keycode = XKeysymToKeycode(xdisplay, keysym);
+  KeyCode keycode = hotkey_place_keycode(key);
+  if (keycode == 0) {
+    const KeySym keysym = hotkey_keysym(key);
+    if (keysym == NoSymbol) return false;
+    keycode = XKeysymToKeycode(xdisplay, keysym);
+  }
   if (keycode == 0) return false;
 
   const Grab grab = {id, keycode, modifiers, false};

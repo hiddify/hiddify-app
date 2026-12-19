@@ -1,0 +1,110 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/connection_proxy.dart';
+import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
+import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
+import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
+import 'package:hiddify/singbox/model/core_status.dart';
+import 'package:hiddify/singbox/model/singbox_config_option.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// #2905: while connected, the core's downloads go through the connection first: in proxy mode by
+/// its local port (FetchUrlRequest.proxy, as the core opens it), in VPN mode through the VPN, where
+/// no port is open (FetchUrlRequest.vpn).
+void main() {
+  late ProviderContainer container;
+  late SingboxConfigOption base;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    container = ProviderContainer(overrides: [rulesNotifierProvider.overrideWith(_NoRules.new)]);
+    await container.read(sharedPreferencesProvider.future);
+    base = container
+        .read(ConfigOptions.singboxConfigOptions)
+        .copyWith(
+          mixedPort: 12334,
+          enableMixedPort: true,
+          lanSharingPassword: 's3cret/+',
+          allowConnectionFromLan: false,
+          localProxyAuth: false,
+          localProxyInVpn: false,
+          setSystemProxy: false,
+          routerMode: false,
+        );
+  });
+  tearDown(() => container.dispose());
+
+  test('VPN mode: through the VPN, no port', () {
+    expect(connectionRouteOf(base.copyWith(enableTun: true)), (proxy: '', vpn: true));
+    // even when the user keeps the local port open in VPN mode
+    expect(connectionRouteOf(base.copyWith(enableTun: true, localProxyInVpn: true)), (proxy: '', vpn: true));
+    expect(connectionRouteOf(base.copyWith(enableTun: false, routerMode: true)), (proxy: '', vpn: true));
+  });
+
+  test('proxy mode: the local port, with the secret only when it asks for one', () {
+    final proxy = base.copyWith(enableTun: false);
+    expect(connectionRouteOf(proxy), (proxy: 'socks5://127.0.0.1:12334', vpn: false));
+    expect(
+      connectionRouteOf(proxy.copyWith(localProxyAuth: true)),
+      (proxy: 'socks5://hiddify:s3cret%2F%2B@127.0.0.1:12334', vpn: false),
+    );
+    // the system proxy can not pass a password, so the port asks for none
+    expect(
+      connectionRouteOf(proxy.copyWith(localProxyAuth: true, setSystemProxy: true)),
+      (proxy: 'socks5://127.0.0.1:12334', vpn: false),
+    );
+    expect(connectionRouteOf(proxy.copyWith(enableMixedPort: false)), noConnectionRoute);
+    // the LAN sharing port on the same number asks for the secret
+    expect(
+      connectionRouteOf(proxy.copyWith(allowConnectionFromLan: true, lanSharingPort: 12334)),
+      (proxy: 'socks5://hiddify:s3cret%2F%2B@127.0.0.1:12334', vpn: false),
+    );
+    expect(connectionRouteOf(null), noConnectionRoute);
+  });
+
+  test('the core service gives the route only while the connection runs', () async {
+    final service = container.read(Provider((ref) => HiddifyCoreService(ref, core: _Core())));
+    expect(service.connectionRoute, noConnectionRoute);
+    expect((await service.changeOptions(base.copyWith(enableTun: true)).run()).isRight(), isTrue);
+    expect(service.connectionRoute, noConnectionRoute, reason: 'not connected yet');
+    for (final running in const [
+      CoreStatus.started(),
+      CoreStatus.waiting(),
+      CoreStatus.noAvailableProxies(),
+      CoreStatus.hotReloading(),
+    ]) {
+      service.statusController.add(running);
+      expect(service.connectionRoute, (proxy: '', vpn: true), reason: '$running');
+    }
+    for (final idle in const [CoreStatus.starting(), CoreStatus.stopping(), CoreStatus.stopped()]) {
+      service.statusController.add(idle);
+      expect(service.connectionRoute, noConnectionRoute, reason: '$idle');
+    }
+  });
+
+  test('the options a profile is only checked with do not move the route', () async {
+    final service = container.read(Provider((ref) => HiddifyCoreService(ref, core: _Core())));
+    final proxy = base.copyWith(enableTun: false);
+    expect((await service.changeOptions(proxy).run()).isRight(), isTrue);
+    service.statusController.add(const CoreStatus.started());
+    expect(service.connectionRoute, (proxy: 'socks5://127.0.0.1:12334', vpn: false));
+    // a profile added while connected is checked with its own overrides, here another port
+    final checked = await service.changeOptions(proxy.copyWith(mixedPort: 2080), forConnection: false).run();
+    expect(checked.isRight(), isTrue);
+    expect(service.connectionRoute, (proxy: 'socks5://127.0.0.1:12334', vpn: false));
+  });
+}
+
+class _NoRules extends RulesNotifier {
+  @override
+  List<Rule> build() => [];
+}
+
+/// A core that runs the connection itself, so the options go to it alone.
+class _Core extends CoreInterface {
+  @override
+  bool get managesLifecycle => true;
+}

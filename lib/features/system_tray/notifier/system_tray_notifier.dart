@@ -1,25 +1,26 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
+import 'package:hiddify/features/connection/model/connection_status.dart';
+import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/desktop_control/desktop_actions.dart';
 import 'package:hiddify/features/home_widget/home_widget_actions.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
-import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
-import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
-import 'package:hiddify/features/connection/model/connection_status.dart';
-import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
+import 'package:hiddify/features/proxy/model/proxy_entity.dart';
+import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/system_tray/desktop_status_badge.dart';
 import 'package:hiddify/features/window/notifier/window_notifier.dart';
 import 'package:hiddify/gen/assets.gen.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/utils.dart';
-import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -49,6 +50,8 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     );
     ref.listen(translationsProvider, (_, _) => _refreshLogged());
     ref.listen(ConfigOptions.serviceMode, (_, _) => _refreshLogged());
+    // the kill switch connects in VPN mode whatever the mode says, which the icon shows
+    ref.listen(ConfigOptions.killSwitch, (_, _) => _refreshLogged());
     // the profiles and the proxies of the submenus; a change the menu does not show (a ping) sets
     // no new menu, as [_shownMenu] tells
     ref.listen(profilesNotifierProvider, (_, _) => _refreshLogged());
@@ -117,9 +120,10 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
 
     final t = await ref.read(translationsProvider.future);
     final serviceMode = ref.read(ConfigOptions.serviceMode);
+    final shownMode = effectiveServiceMode(serviceMode, killSwitch: ref.read(ConfigOptions.killSwitch));
 
     final icon = (
-      _trayIconPath(connection, badge: badge),
+      _trayIconPath(connection, badge: badge, mode: shownMode),
       // Template mode on macOS forces monochrome menu-bar tint and strips color.
       // Only use it for the idle (disconnected) icon.
       PlatformUtils.isMacOS && badge == DesktopBadgeStatus.none && connection is Disconnected,
@@ -138,7 +142,7 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
         _badgeLabelCleared = true;
         windowManager.setBadgeLabel('');
       }
-      final tooltip = _trayTooltip(connection, urlTestDelay, t, badge: badge);
+      final tooltip = trayTooltip(connection, urlTestDelay, t, badge: badge, mode: shownMode.presentShort(t));
       if (tooltip != _shownTooltip) {
         _shownTooltip = tooltip;
         try {
@@ -150,7 +154,8 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
       }
     }
     final profiles = ref.read(profilesNotifierProvider).value ?? const <ProfileEntity>[];
-    final proxies = connection.isRunning ? ref.read(proxiesOverviewNotifierProvider).value : null;
+    // the main group, not the one the proxies page switched to (a routing rule's)
+    final proxies = connection.isRunning ? ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup : null;
     final menu = _trayMenu(connection, serviceMode, t, profiles: profiles, proxies: proxies);
     // what the menu says, which is all that tells two menus apart
     final menuText = _menuText(menu);
@@ -198,12 +203,12 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
           label: t.desktopControl.profiles,
           submenu: Menu(items: [...trayProfileItems(profiles)]),
         ),
-      if (proxies != null && trayProxyItems(proxies).isNotEmpty)
+      if (proxies != null && trayProxyItems(proxies, t).isNotEmpty)
         MenuItem.submenu(
           label: t.desktopControl.proxies,
           submenu: Menu(
             items: [
-              ...trayProxyItems(proxies),
+              ...trayProxyItems(proxies, t),
               if (_visibleProxies(proxies).length > trayProxyLimit) ...[
                 MenuItem.separator(),
                 MenuItem(key: _moreProxiesKey, label: t.desktopControl.moreProxies),
@@ -263,11 +268,12 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
   /// The proxies submenu: the main group's proxies the proxies page shows, in its order, the
   /// selected one checked, at most [trayProxyLimit].
   @visibleForTesting
-  static List<MenuItem> trayProxyItems(OutboundGroup group) => [
+  static List<MenuItem> trayProxyItems(OutboundGroup group, TranslationsEn t) => [
     for (final proxy in _visibleProxies(group).take(trayProxyLimit))
       MenuItem.checkbox(
         key: '$_proxyPrefix${proxy.tag}',
-        label: proxy.tagDisplay.isEmpty ? proxy.tag : proxy.tagDisplay,
+        // as the proxies page names it: the core's own groups (lowest, balance) by their names
+        label: proxy.displayName(t),
         checked: proxy.tag == group.selected,
       ),
   ];
@@ -278,17 +284,40 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     TerminalShell.cmd => t.desktopControl.shellCmd,
   };
 
+  /// The mode a connection runs in: the kill switch turns the proxy modes into VPN mode
+  /// ([ConfigOptionRepository.withKillSwitch]); router mode stays, it is a VPN for the network.
+  @visibleForTesting
+  static ServiceMode effectiveServiceMode(ServiceMode mode, {required bool killSwitch}) => switch (mode) {
+    ServiceMode.proxy || ServiceMode.systemProxy when killSwitch => ServiceMode.tun,
+    _ => mode,
+  };
+
+  /// The connected icon of [mode] (#2916): the green Hi with the mode's letter in a badge at its
+  /// top left, V (VPN), P (proxy), S (system proxy) or R (router). The color stays green: blue is
+  /// the idle icon's.
+  @visibleForTesting
+  static String connectedIconPath(ServiceMode mode, {required bool isWindows}) {
+    const images = Assets.images;
+    return switch (mode) {
+      ServiceMode.tun => isWindows ? images.trayIconConnectedVpnIco : images.trayIconConnectedVpnPng.path,
+      ServiceMode.proxy => isWindows ? images.trayIconConnectedProxyIco : images.trayIconConnectedProxyPng.path,
+      ServiceMode.systemProxy =>
+        isWindows ? images.trayIconConnectedSystemProxyIco : images.trayIconConnectedSystemProxyPng.path,
+      ServiceMode.router => isWindows ? images.trayIconConnectedRouterIco : images.trayIconConnectedRouterPng.path,
+    };
+  }
+
   /// Status-bar / system-tray icon for all desktops (macOS, Windows, Linux).
   ///
-  /// Green Hi when [badge] is ok; red Hi when error (connected, no ping);
-  /// idle theme icon when disconnected; red transitional while switching.
-  String _trayIconPath(ConnectionStatus status, {required DesktopBadgeStatus badge}) {
+  /// When [badge] is ok, the connected icon of [mode] ([connectedIconPath]); red Hi when error
+  /// (connected, no ping); idle theme icon when disconnected; red transitional while switching.
+  String _trayIconPath(ConnectionStatus status, {required DesktopBadgeStatus badge, required ServiceMode mode}) {
     final isDarkMode = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
     const images = Assets.images;
     final isWindows = PlatformUtils.isWindows;
     switch (badge) {
       case DesktopBadgeStatus.ok:
-        return isWindows ? images.trayIconConnectedIco : images.trayIconConnectedPng.path;
+        return connectedIconPath(mode, isWindows: isWindows);
       case DesktopBadgeStatus.error:
         return isWindows ? images.trayIconDisconnectedIco : images.trayIconDisconnectedPng.path;
       case DesktopBadgeStatus.none:
@@ -314,15 +343,19 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     }
   }
 
-  String _trayTooltip(
+  /// The tooltip: the status, and once connected the [mode] (its short name) and the ping, so the
+  /// mode can be read without telling the icon's colors apart.
+  @visibleForTesting
+  static String trayTooltip(
     ConnectionStatus connection,
     int urlTestDelay,
     Translations t, {
     required DesktopBadgeStatus badge,
+    required String mode,
   }) {
     final r = "${Constants.appName} - ${connection.present(t)}";
     if (badge == DesktopBadgeStatus.ok) {
-      return '$r : ${urlTestDelay}ms';
+      return '$r ($mode) : ${urlTestDelay}ms';
     }
     return r;
   }
@@ -347,7 +380,7 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
       // a running connection follows the active profile (ConnectionNotifier)
       await selectProfile(ref.read, key.substring(_profilePrefix.length));
     } else if (key.startsWith(_proxyPrefix)) {
-      final group = ref.read(proxiesOverviewNotifierProvider).value;
+      final group = ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup;
       if (group == null) return;
       final refusal = await selectProxyFromDesktop(ref, group.tag, key.substring(_proxyPrefix.length));
       if (refusal != null) {

@@ -3,7 +3,7 @@ package com.hiddify.hiddify.bg
 import android.net.Network
 import android.os.Build
 import com.hiddify.hiddify.Application
-import com.hiddify.core.libbox.InterfaceUpdateListener
+import com.hiddify.core.InterfaceUpdateListenerRef
 import java.net.NetworkInterface
 
 object DefaultNetworkMonitor {
@@ -12,7 +12,7 @@ object DefaultNetworkMonitor {
     var defaultNetwork: Network? = null
 
     @Volatile
-    private var listener: InterfaceUpdateListener? = null
+    private var listener: InterfaceUpdateListenerRef? = null
 
     suspend fun start() {
         DefaultNetworkListener.start(this) {
@@ -38,8 +38,11 @@ object DefaultNetworkMonitor {
         return DefaultNetworkListener.get()
     }
 
-    fun setListener(listener: InterfaceUpdateListener?) {
+    // Each call from the core hands over a new Go handle; the replaced one is released here.
+    fun setListener(listener: InterfaceUpdateListenerRef?) {
+        val previous = this.listener
         this.listener = listener
+        if (previous !== listener) previous?.close()
         checkDefaultInterfaceUpdate(defaultNetwork)
     }
 
@@ -47,6 +50,14 @@ object DefaultNetworkMonitor {
     // the main thread: the core's update can take long.
     private fun checkDefaultInterfaceUpdate(newNetwork: Network?) {
         val listener = listener ?: return
+        try {
+            updateDefaultInterface(listener, newNetwork)
+        } catch (e: IllegalStateException) {
+            // The listener was closed (replaced or the monitor stopped) while this update ran.
+        }
+    }
+
+    private fun updateDefaultInterface(listener: InterfaceUpdateListenerRef, newNetwork: Network?) {
         if (newNetwork != null) {
             val interfaceName =
                 (Application.connectivity.getLinkProperties(newNetwork) ?: return).interfaceName

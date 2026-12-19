@@ -23,6 +23,7 @@ void main() {
       'first-alive',
       'gaming',
       'streaming',
+      'speed',
     ]);
   });
 

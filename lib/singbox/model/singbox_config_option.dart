@@ -29,9 +29,13 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     LogLevel? logLevelAfter,
     required bool resolveDestination,
 
-    /// Rejects the QUIC bound for the proxy (`block-quic`), so apps fall back to TCP at once. Null
-    /// while the user leaves it to the profile: then a subscription's `block-quic` header decides.
+    /// Rejects the QUIC bound for the proxy (`block-quic`), so apps fall back to TCP at once. The
+    /// user's switch (ConfigOptions.blockQuic); a subscription's `block-quic: false` header only turns
+    /// it off for its servers (ConfigOptionRepository.keepOwnBlockQuic). Null leaves the core's default.
     bool? blockQuic,
+
+    /// What to do with the TUN connections no app owns (`unowned-tun`, Android).
+    @Default(UnownedTun.off) UnownedTun unownedTun,
     required IPv6Mode ipv6Mode,
     required String remoteDnsAddress,
     required DomainStrategy remoteDnsDomainStrategy,
@@ -97,6 +101,11 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     /// Whether the core looks for the program of each connection (`find-process`), which the
     /// connections page shows.
     @Default(false) bool findProcess,
+
+    /// Whether every Psiphon outbound, the chain hop or the profile's own, waits longer for the
+    /// server of its last tunnel (`psiphon-keep-server`), so the exit IP stays the same after a
+    /// reconnect while that server answers; a reconnect is slower when it does not.
+    @Default(false) bool psiphonKeepServer,
     required bool enableTun,
 
     /// Router mode (`router-mode`): the TUN, for the whole network this Linux device routes.
@@ -349,7 +358,12 @@ abstract class SingboxUnblockerPsiphonOption with _$SingboxUnblockerPsiphonOptio
 @freezed
 abstract class SingboxExtraSecurityProfileOption with _$SingboxExtraSecurityProfileOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
-  const factory SingboxExtraSecurityProfileOption({required String? id}) = _SingboxExtraSecurityProfileOption;
+  const factory SingboxExtraSecurityProfileOption({
+    required String? id,
+    // the profile's config, put in only as the options are sent to the core: a privileged engine
+    // (desktop service, macOS extension) cannot read the app's configs folder
+    @JsonKey(includeIfNull: false) String? content,
+  }) = _SingboxExtraSecurityProfileOption;
 
   factory SingboxExtraSecurityProfileOption.fromJson(Map<String, dynamic> json) =>
       _$SingboxExtraSecurityProfileOptionFromJson(json);
@@ -358,7 +372,11 @@ abstract class SingboxExtraSecurityProfileOption with _$SingboxExtraSecurityProf
 @freezed
 abstract class SingboxUnblockerProfileOption with _$SingboxUnblockerProfileOption {
   @JsonSerializable(fieldRename: FieldRename.kebab)
-  const factory SingboxUnblockerProfileOption({required String? id}) = _SingboxUnblockerProfileOption;
+  const factory SingboxUnblockerProfileOption({
+    required String? id,
+    // see [SingboxExtraSecurityProfileOption.content]
+    @JsonKey(includeIfNull: false) String? content,
+  }) = _SingboxUnblockerProfileOption;
 
   factory SingboxUnblockerProfileOption.fromJson(Map<String, dynamic> json) =>
       _$SingboxUnblockerProfileOptionFromJson(json);
@@ -404,9 +422,12 @@ abstract class SingboxTlsTricks with _$SingboxTlsTricks {
     required bool enablePadding,
     @OptionalRangeJsonConverter() required OptionalRange paddingSize,
     // an allowed SNI sent in a fake ClientHello before the real one (hiddify-core tls-tricks.spoof-sni);
-    // the core uses it only where it can send raw packets (administrator/root)
+    // the core uses it only where it can send it: raw packets (administrator/root), or fake-ttl on Linux
+    // and Android
     @Default("") String spoofSni,
     @Default("wrong-sequence") String spoofMethod,
+    // the TTL of the fake with fake-ttl; 0 is the core's default
+    @Default(0) int spoofTtl,
   }) = _SingboxTlsTricks;
 
   factory SingboxTlsTricks.fromJson(Map<String, dynamic> json) => _$SingboxTlsTricksFromJson(json);

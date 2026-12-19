@@ -82,3 +82,20 @@ int _adapt(int delta, int points, {required bool first}) {
   }
   return k + (_base - _tMin + 1) * d ~/ (d + _skew);
 }
+
+/// Whether [a] and [b] are the same subscription link: the scheme and the host in any letter case,
+/// as they have none, and everything else (user, port, path, query, fragment) as it is, since a
+/// subscription's path and token are case-sensitive and tell one account from another.
+bool sameSubscriptionLink(String a, String b) {
+  if (a == b) return true;
+  final ua = Uri.tryParse(a);
+  final ub = Uri.tryParse(b);
+  if (ua == null || ub == null || !ua.hasAuthority || !ub.hasAuthority) return false;
+  return ua.scheme.toLowerCase() == ub.scheme.toLowerCase() &&
+      ua.host.toLowerCase() == ub.host.toLowerCase() &&
+      ua.userInfo == ub.userInfo &&
+      ua.port == ub.port &&
+      ua.path == ub.path &&
+      ua.query == ub.query &&
+      ua.fragment == ub.fragment;
+}

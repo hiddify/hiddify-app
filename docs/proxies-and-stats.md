@@ -11,7 +11,7 @@ hiddify-sing-box.
 | File | What it holds |
 |---|---|
 | `lib/features/proxy/active/active_proxy_notifier.dart` | `MainOutboundsNotifier` (the main groups), `ActiveProxyNotifier` (URL test, speed tests, `switchToLowest`), `ActiveProxyCard`, `chooseAutoMode` |
-| `lib/features/proxy/overview/proxies_overview_notifier.dart` | `ProxiesOverviewNotifier` (the full list, `changeProxy`), sort, ping style and flag preferences |
+| `lib/features/proxy/overview/proxies_overview_notifier.dart` | `ProxiesOverviewNotifier` (the full list, `changeProxy`), sort, ping style and flag preferences, and `ProxiesFilter` (the page's filter: highest ping, protocol incl. REALITY; see Filter below) |
 | `lib/features/proxy/data/proxy_repository.dart` | `ProxyRepository`: the calls to `HiddifyCoreService` |
 | `lib/features/proxy/deep_search/`, `service_check/`, `keep_top/` | WARP and Psiphon endpoint search, the services check, keep-top settings |
 | `lib/features/connection/widget/connection_health_sheet.dart` | the health sheet of the active server |
@@ -44,6 +44,10 @@ hiddify-sing-box.
 - **Auto mode:** `DefaultProxy` (`lowest`, `stable`, …) is sent as the `default-proxy` option.
   `chooseAutoMode` also selects the `lowest` or `balance` group on the next list
   (`_applyPendingAutoMode`), because the core keeps the last manual selection across restarts.
+  The `speed` goal ("Highest speed", #2939) makes the core turn its transfer check on (a download
+  of at least 512 KB through the fastest servers by ping, one at a time) and pick the server whose
+  transfers took least; the "Check servers with a real transfer" switch only drops servers that
+  fail it, and its sizes, when larger, are the ones the goal uses.
 - **URL test:** `ActiveProxyNotifier.urlTest` (once a second at most) → `UrlTest(tag)`.
 - **Speed test:** upload and download with an empty tag; the core picks the server. Of a group,
   the core measures a few proxies at once and one proxy's two tests in turn: each row's
@@ -74,3 +78,15 @@ cards and the side bar show it.
 - A list that stops updating after sleep or resume is a stream that ended without being followed
   again: check the watched providers and the back-off, not the core first.
 - Tags with `§hide§` are hidden by the core; display names are cut at `§`.
+
+## Filter
+
+The filter button of the proxies page (`_FilterDialog`) leaves proxies out of the list. It is
+saved in the preferences `proxies_filter_max_ping`, `proxies_filter_protocol` (`ProxiesFilterNotifier`) and applied in the page (`ProxiesFilter.apply`),
+not in the notifier, because the notifier sorts the list the core sent in place and a looser filter
+must bring the proxies back.
+
+- Highest ping: hides a proxy whose ping is over the limit, a timeout too. A proxy not tested yet
+  (ping 0) stays.
+- Protocol: the first part of the proxy's display type (`VLESS` in `VLESS · XHTTP · REALITY`). `REALITY` is one of the choices, beside the protocols: it matches every proxy whose display type has a `REALITY` part (the core writes it, `ProxyDetail`, so no core field is needed).
+- Groups and the selected proxy always stay.

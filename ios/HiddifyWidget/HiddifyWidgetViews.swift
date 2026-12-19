@@ -317,6 +317,8 @@ struct PingPill: View {
             }
             .foregroundColor(.primary)
             .lineLimit(1)
+            // shrinks before it cuts the number: a narrow column never shows "8…"
+            .minimumScaleFactor(0.7)
             .padding(.horizontal, compact ? 8 : 12)
             .padding(.vertical, compact ? 3 : 5)
             .background(Capsule().fill(Palette.pill(scheme)))
@@ -592,9 +594,13 @@ struct SmallFace: View {
                 VStack(spacing: 0) {
                     HiButton(look: data.look, size: 62, chain: data)
                     Spacer(minLength: 4)
-                    HStack(spacing: 5) {
-                        StatusText(data: data, size: 13)
+                    // a 2x2 has no room for the state and the ping side by side: either was cut to
+                    // "Conn…" or "8…". Once there is a ping the button's color says the state, so
+                    // the ping takes its place.
+                    if data.ping != nil {
                         PingPill(data: data, compact: true)
+                    } else {
+                        StatusText(data: data, size: 13)
                     }
                 }
             }

@@ -11,7 +11,8 @@ import Network
 import NetworkExtension
 import UserNotifications
 
-public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtocol {
+// The core calls these from its own threads; the tunnel's state they touch is the extension's.
+public class ExtensionPlatformInterface: NSObject, PlatformInterface, @unchecked Sendable {
     
     
     private var tunnel: ExtensionProvider
@@ -21,20 +22,13 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
         self.tunnel = tunnel
     }
 
-    public func openTun(_ options: LibboxTunOptionsProtocol?, ret0_: UnsafeMutablePointer<Int32>?) throws {
+    public func openTun(_ options: TunOptions) throws -> Int32 {
         try runBlocking { [self] in
-            try await openTun0(options, ret0_)
+            try await openTun0(options)
         }
     }
 
-    private func openTun0(_ options: LibboxTunOptionsProtocol?, _ ret0_: UnsafeMutablePointer<Int32>?) async throws {
-        guard let options else {
-            throw NSError(domain: "ExtensionPlatformInterface", code: 0, userInfo: [NSLocalizedDescriptionKey: String(localized: "Nil options")])
-        }
-        guard let ret0_ else {
-            throw NSError(domain: "ExtensionPlatformInterface", code: 0, userInfo: [NSLocalizedDescriptionKey: String(localized: "Nil return pointer")])
-        }
-
+    private func openTun0(_ options: TunOptions) async throws -> Int32 {
         let prefs = tunnel.overridePreferences ?? ExtensionProvider.OverridePreferences()
         let autoRouteUseSubRangesByDefault = prefs.autoRouteUseSubRangesByDefault
         let excludeAPNs = prefs.excludeAPNsRoute
@@ -43,36 +37,22 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
 
         
         let settings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: "::1")
-        if options.getAutoRoute() {
-            settings.mtu = NSNumber(value: options.getMTU())
+        if options.autoRoute {
+            settings.mtu = NSNumber(value: options.mtu)
 
             // the DNS servers of the TUN (none when its DNS mode is disabled), as sing-box-for-apple
-            let dnsEnabled = options.getDNSMode()?.value != LibboxDNSModeDisabled
-            var dnsServers: [String] = []
-            if dnsEnabled {
-                let dnsServerIterator = try options.getDNSServerAddress()
-                while dnsServerIterator.hasNext() {
-                    dnsServers.append(dnsServerIterator.next())
-                }
-            }
+            let dnsEnabled = options.dnsMode != DNSModeDisabled
+            var dnsServers: [String] = dnsEnabled ? options.dnsServerAddress : []
             
-            var ipv4Address: [String] = []
-            var ipv4Mask: [String] = []
-            let ipv4AddressIterator = options.getInet4Address()!
-            while ipv4AddressIterator.hasNext() {
-                let ipv4Prefix = ipv4AddressIterator.next()!
-                ipv4Address.append(ipv4Prefix.address())
-                ipv4Mask.append(ipv4Prefix.mask())
-            }
+            let ipv4Address = options.inet4Address.map(\.address)
+            let ipv4Mask = options.inet4Address.map(\.mask)
             let ipv4Settings = NEIPv4Settings(addresses: ipv4Address, subnetMasks: ipv4Mask)
             var ipv4Routes: [NEIPv4Route] = []
             var ipv4ExcludeRoutes: [NEIPv4Route] = []
 
-            let inet4RouteAddressIterator = options.getInet4RouteAddress()!
-            if inet4RouteAddressIterator.hasNext() {
-                while inet4RouteAddressIterator.hasNext() {
-                    let ipv4RoutePrefix = inet4RouteAddressIterator.next()!
-                    ipv4Routes.append(NEIPv4Route(destinationAddress: ipv4RoutePrefix.address(), subnetMask: ipv4RoutePrefix.mask()))
+            if !options.inet4RouteAddress.isEmpty {
+                for ipv4RoutePrefix in options.inet4RouteAddress {
+                    ipv4Routes.append(NEIPv4Route(destinationAddress: ipv4RoutePrefix.address, subnetMask: ipv4RoutePrefix.mask))
                 }
             } else if autoRouteUseSubRangesByDefault {
                 ipv4Routes.append(NEIPv4Route(destinationAddress: "1.0.0.0", subnetMask: "255.0.0.0"))
@@ -88,10 +68,8 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
                 ipv4Routes.append(NEIPv4Route.default())
             }
 
-            let inet4RouteExcludeAddressIterator = options.getInet4RouteExcludeAddress()!
-            while inet4RouteExcludeAddressIterator.hasNext() {
-                let ipv4RoutePrefix = inet4RouteExcludeAddressIterator.next()!
-                ipv4ExcludeRoutes.append(NEIPv4Route(destinationAddress: ipv4RoutePrefix.address(), subnetMask: ipv4RoutePrefix.mask()))
+            for ipv4RoutePrefix in options.inet4RouteExcludeAddress {
+                ipv4ExcludeRoutes.append(NEIPv4Route(destinationAddress: ipv4RoutePrefix.address, subnetMask: ipv4RoutePrefix.mask))
             }
             if excludeDefaultRoute, !ipv4Routes.isEmpty {
                 if !ipv4ExcludeRoutes.contains(where: { it in
@@ -111,23 +89,15 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
             ipv4Settings.excludedRoutes = ipv4ExcludeRoutes
             settings.ipv4Settings = ipv4Settings
 
-            var ipv6Address: [String] = []
-            var ipv6Prefixes: [NSNumber] = []
-            let ipv6AddressIterator = options.getInet6Address()!
-            while ipv6AddressIterator.hasNext() {
-                let ipv6Prefix = ipv6AddressIterator.next()!
-                ipv6Address.append(ipv6Prefix.address())
-                ipv6Prefixes.append(NSNumber(value: ipv6Prefix.prefix()))
-            }
+            let ipv6Address = options.inet6Address.map(\.address)
+            let ipv6Prefixes = options.inet6Address.map { NSNumber(value: $0.prefix) }
             let ipv6Settings = NEIPv6Settings(addresses: ipv6Address, networkPrefixLengths: ipv6Prefixes)
             var ipv6Routes: [NEIPv6Route] = []
             var ipv6ExcludeRoutes: [NEIPv6Route] = []
 
-            let inet6RouteAddressIterator = options.getInet6RouteAddress()!
-            if inet6RouteAddressIterator.hasNext() {
-                while inet6RouteAddressIterator.hasNext() {
-                    let ipv6RoutePrefix = inet6RouteAddressIterator.next()!
-                    ipv6Routes.append(NEIPv6Route(destinationAddress: ipv6RoutePrefix.address(), networkPrefixLength: NSNumber(value: ipv6RoutePrefix.prefix())))
+            if !options.inet6RouteAddress.isEmpty {
+                for ipv6RoutePrefix in options.inet6RouteAddress {
+                    ipv6Routes.append(NEIPv6Route(destinationAddress: ipv6RoutePrefix.address, networkPrefixLength: NSNumber(value: ipv6RoutePrefix.prefix)))
                 }
             } else if autoRouteUseSubRangesByDefault {
                 ipv6Routes.append(NEIPv6Route(destinationAddress: "100::", networkPrefixLength: 8))
@@ -143,10 +113,8 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
                 ipv6Routes.append(NEIPv6Route.default())
             }
 
-            let inet6RouteExcludeAddressIterator = options.getInet6RouteExcludeAddress()!
-            while inet6RouteExcludeAddressIterator.hasNext() {
-                let ipv6RoutePrefix = inet6RouteExcludeAddressIterator.next()!
-                ipv6ExcludeRoutes.append(NEIPv6Route(destinationAddress: ipv6RoutePrefix.address(), networkPrefixLength: NSNumber(value: ipv6RoutePrefix.prefix())))
+            for ipv6RoutePrefix in options.inet6RouteExcludeAddress {
+                ipv6ExcludeRoutes.append(NEIPv6Route(destinationAddress: ipv6RoutePrefix.address, networkPrefixLength: NSNumber(value: ipv6RoutePrefix.prefix)))
             }
             if excludeDefaultRoute, !ipv6Routes.isEmpty {
                 if !ipv6ExcludeRoutes.contains(where: { it in
@@ -177,9 +145,9 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
             settings.dnsSettings = dnsSettings
         }
 
-        if options.isHTTPProxyEnabled() {
+        if options.httpProxyEnabled {
             let proxySettings = NEProxySettings()
-            let proxyServer = NEProxyServer(address: options.getHTTPProxyServer(), port: Int(options.getHTTPProxyServerPort()))
+            let proxyServer = NEProxyServer(address: options.httpProxyServer, port: Int(options.httpProxyServerPort))
             proxySettings.httpServer = proxyServer
             proxySettings.httpsServer = proxyServer
             if systemProxyEnabled {
@@ -187,11 +155,7 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
                 proxySettings.httpsEnabled = true
             }
 
-            var bypassDomains: [String] = []
-            let bypassDomainIterator = options.getHTTPProxyBypassDomain()!
-            while bypassDomainIterator.hasNext() {
-                bypassDomains.append(bypassDomainIterator.next())
-            }
+            var bypassDomains = options.httpProxyBypassDomain
 
             if excludeAPNs {
                 if !bypassDomains.contains(where: { it in
@@ -205,13 +169,7 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
                 proxySettings.exceptionList = bypassDomains
             }
 
-            var matchDomains: [String] = []
-
-            let matchDomainIterator = options.getHTTPProxyMatchDomain()!
-
-            while matchDomainIterator.hasNext() {
-                matchDomains.append(matchDomainIterator.next())
-            }
+            let matchDomains = options.httpProxyMatchDomain
 
             if !matchDomains.isEmpty {
                 proxySettings.matchDomains = matchDomains
@@ -223,52 +181,23 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
         try await tunnel.setTunnelNetworkSettings(settings)
 
         if let tunFd = tunnel.packetFlow.value(forKeyPath: "socket.fileDescriptor") as? Int32 {
-            ret0_.pointee = tunFd
-            return
+            return tunFd
         }
 
-        let tunFdFromLoop = LibboxGetTunnelFileDescriptor()
+        let tunFdFromLoop = HiddifyCore.getTunnelFileDescriptor()
         if tunFdFromLoop != -1 {
-            ret0_.pointee = tunFdFromLoop
+            return tunFdFromLoop
         } else {
             throw NSError(domain: "missing file descriptor", code: 0)
         }
     }
 
-    public func usePlatformAutoDetectControl() -> Bool {
+    public func usePlatformAutoDetectInterfaceControl() -> Bool {
         false
     }
 
-    public func findConnectionOwner(_ ipProtocol: Int32, sourceAddress: String?, sourcePort: Int32, destinationAddress: String?, destinationPort: Int32) throws -> LibboxConnectionOwner {
-        #if os(macOS)
-            if Variant.useSystemExtension {
-                guard let sourceAddress, let destinationAddress else {
-                    throw NSError(domain: "findConnectionOwner", code: 0, userInfo: [
-                        NSLocalizedDescriptionKey: "Missing source or destination address",
-                    ])
-                }
-                let owner = try RootHelperClient.shared.findConnectionOwner(
-                    ipProtocol: ipProtocol,
-                    sourceAddress: sourceAddress,
-                    sourcePort: sourcePort,
-                    destinationAddress: destinationAddress,
-                    destinationPort: destinationPort
-                )
-                let result = LibboxConnectionOwner()
-                result.userId = owner.userId
-                result.userName = owner.userName
-                result.processPath = owner.processPath
-                return result
-            }
-        #endif
+    public func findConnectionOwner(_ ipProtocol: Int32, _ sourceAddress: String, _ sourcePort: Int32, _ destinationAddress: String, _ destinationPort: Int32) throws -> ConnectionOwner {
         throw NSError(domain: "ExtensionPlatformInterface", code: 0, userInfo: [NSLocalizedDescriptionKey: String(localized: "Not implemented")])
-    }
-
-    public func writeLog(_ message: String?) {
-        guard let message else {
-            return
-        }
-        tunnel.writeMessage(message)
     }
 
     private var nwMonitor: NWPathMonitor?
@@ -276,7 +205,7 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
 
     // the core needs the current physical interface (Wi-Fi/cellular) to bind its connections to,
     // as sing-box-for-apple; it waits for the first update
-    public func startDefaultInterfaceMonitor(_ listener: LibboxInterfaceUpdateListenerProtocol?) throws {
+    public func startDefaultInterfaceMonitor(_ listener: InterfaceUpdateListenerRef?) throws {
         guard let listener else {
             return
         }
@@ -294,7 +223,7 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
         semaphore.wait()
     }
 
-    private func onUpdateDefaultInterface(_ listener: LibboxInterfaceUpdateListenerProtocol, _ path: Network.NWPath) {
+    private func onUpdateDefaultInterface(_ listener: InterfaceUpdateListenerRef, _ path: Network.NWPath) {
         let networkPath = describeNetworkPath(path)
         listener.updateNetworkPath(networkPath)
         if networkPath == lastNetworkPath {
@@ -304,10 +233,10 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
         guard path.status != .unsatisfied,
               let defaultInterface = path.availableInterfaces.first
         else {
-            listener.updateDefaultInterface("", interfaceIndex: -1, isExpensive: false, isConstrained: false)
+            listener.updateDefaultInterface("", -1, false, false)
             return
         }
-        listener.updateDefaultInterface(defaultInterface.name, interfaceIndex: Int32(defaultInterface.index), isExpensive: path.isExpensive, isConstrained: path.isConstrained)
+        listener.updateDefaultInterface(defaultInterface.name, Int32(defaultInterface.index), path.isExpensive, path.isConstrained)
     }
 
     private func describeNetworkPath(_ path: Network.NWPath) -> String {
@@ -346,55 +275,36 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
         return components.joined(separator: " ")
     }
 
-    public func closeDefaultInterfaceMonitor(_: LibboxInterfaceUpdateListenerProtocol?) throws {
+    public func closeDefaultInterfaceMonitor(_: InterfaceUpdateListenerRef?) throws {
         nwMonitor?.cancel()
         nwMonitor = nil
         lastNetworkPath = nil
     }
 
-    public func getInterfaces() throws -> LibboxNetworkInterfaceIteratorProtocol {
+    public func getInterfaces() throws -> [HiddifyCore.NetworkInterface] {
         guard let nwMonitor else {
             throw NSError(domain: "ExtensionPlatformInterface", code: 0, userInfo: [NSLocalizedDescriptionKey: String(localized: "NWMonitor not started")])
         }
         let path = nwMonitor.currentPath
         if path.status == .unsatisfied {
-            return networkInterfaceArray([])
+            return []
         }
-        var interfaces: [LibboxNetworkInterface] = []
-        for it in path.availableInterfaces {
-            let interface = LibboxNetworkInterface()
-            interface.name = it.name
-            interface.index = Int32(it.index)
+        return path.availableInterfaces.map { it -> HiddifyCore.NetworkInterface in
+            let type: Int32
             switch it.type {
             case .wifi:
-                interface.type = LibboxInterfaceTypeWIFI
+                type = InterfaceTypeWIFI
             case .cellular:
-                interface.type = LibboxInterfaceTypeCellular
+                type = InterfaceTypeCellular
             case .wiredEthernet:
-                interface.type = LibboxInterfaceTypeEthernet
+                type = InterfaceTypeEthernet
             default:
-                interface.type = LibboxInterfaceTypeOther
+                type = InterfaceTypeOther
             }
-            interfaces.append(interface)
-        }
-        return networkInterfaceArray(interfaces)
-    }
-
-    class networkInterfaceArray: NSObject, LibboxNetworkInterfaceIteratorProtocol {
-        private var iterator: IndexingIterator<[LibboxNetworkInterface]>
-        init(_ array: [LibboxNetworkInterface]) {
-            iterator = array.makeIterator()
-        }
-
-        private var nextValue: LibboxNetworkInterface?
-
-        func hasNext() -> Bool {
-            nextValue = iterator.next()
-            return nextValue != nil
-        }
-
-        func next() -> LibboxNetworkInterface? {
-            nextValue
+            return HiddifyCore.NetworkInterface(
+                index: Int32(it.index), mtu: 0, name: it.name, addresses: [], flags: 0, type: type,
+                dnsServer: [], dnsSearchDomain: [], gateway: [], metered: false
+            )
         }
     }
 
@@ -436,98 +346,8 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
         }
     }
 
-    public func readWIFIState() -> LibboxWIFIState? {
-//        #if os(iOS)
-//            let network = runBlocking {
-//                await NEHotspotNetwork.fetchCurrent()
-//            }
-//            guard let network else {
-//                return nil
-//            }
-//            return LibboxWIFIState(network.ssid, wifiBSSID: network.bssid)!
-//        #elseif os(macOS)
-//            if Variant.useSystemExtension {
-//                return UserServiceClient.shared.readWIFIState()
-//            }
-//            guard let interface = CWWiFiClient.shared().interface() else {
-//                return nil
-//            }
-//            guard let ssid = interface.ssid() else {
-//                return nil
-//            }
-//            guard let bssid = interface.bssid() else {
-//                return nil
-//            }
-//            return LibboxWIFIState(ssid, wifiBSSID: bssid)!
-//        #else
-            return nil
-//        #endif
-    }
-
-    public func readWIFISSID() -> String? {
-//        #if os(iOS)
-//            return runBlocking {
-//                await NEHotspotNetwork.fetchCurrent()?.ssid
-//            }
-//        #elseif os(macOS)
-//            return CWWiFiClient.shared().interface()?.ssid()
-//        #else
-            return nil
-//        #endif
-    }
-
-//    public func serviceStop() throws {
-//        tunnel.stopService()
-//    }
-
-    public func serviceReload() throws {
-        try runBlocking { [self] in
-            try await tunnel.reloadService()
-        }
-    }
-
-    public func getSystemProxyStatus() throws -> LibboxSystemProxyStatus {
-        let status = LibboxSystemProxyStatus()
-        guard let networkSettings else {
-            return status
-        }
-        guard let proxySettings = networkSettings.proxySettings else {
-            return status
-        }
-        if proxySettings.httpServer == nil {
-            return status
-        }
-        status.available = true
-        status.enabled = proxySettings.httpEnabled
-        return status
-    }
-
-    public func setSystemProxyEnabled(_ isEnabled: Bool) throws {
-        guard let networkSettings else {
-            return
-        }
-        guard let proxySettings = networkSettings.proxySettings else {
-            return
-        }
-        if proxySettings.httpServer == nil {
-            return
-        }
-        if proxySettings.httpEnabled == isEnabled {
-            return
-        }
-        proxySettings.httpEnabled = isEnabled
-        proxySettings.httpsEnabled = isEnabled
-        networkSettings.proxySettings = proxySettings
-        try runBlocking {
-            try await self.tunnel.setTunnelNetworkSettings(networkSettings)
-        }
-    }
-
-    public func writeDebugMessage(_ message: String?) {
-        guard let message else {
-            return
-        }
-        NSLog("%@", message)
+    public func readWIFIState() -> WIFIState {
+        WIFIState(ssid: "", bssid: "")
     }
 
     func reset() {
@@ -537,11 +357,8 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
         lastNetworkPath = nil
     }
 
-    public func send(_ notification: LibboxNotification?) throws {
+    public func sendNotification(_ notification: HiddifyCore.Notification) throws {
         #if !os(tvOS)
-            guard let notification else {
-                return
-            }
             let center = UNUserNotificationCenter.current()
             let content = UNMutableNotificationContent()
             content.title = notification.title
@@ -560,14 +377,15 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
         #endif
     }
 
-    public func localDNSTransport() -> (any LibboxLocalDNSTransportProtocol)? {
+    public func localDNSTransport() -> (any LocalDNSTransport)? {
         nil
     }
 
-    public func systemCertificates() -> (any LibboxStringIteratorProtocol)? {
-        nil
+    public func systemCertificates() -> [String] {
+        []
     }
-    public func autoDetectControl(_: Int32) throws {}
+
+    public func autoDetectInterfaceControl(_: Int32) throws {}
 
     // MARK: - not available in the packet tunnel extension
 
@@ -583,29 +401,27 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
         throw notSupported("Platform shell")
     }
 
-    public func lookupUser(_: String?) throws -> LibboxPlatformUser {
+    public func lookupUser(_: String) throws -> PlatformUser {
         throw notSupported("User lookup")
     }
 
-    public func openShellSession(_: LibboxPlatformUser?, command _: String?, environ _: (any LibboxStringIteratorProtocol)?, term _: String?, rows _: Int32, cols _: Int32) throws -> any LibboxShellSessionProtocol {
+    public func openShellSession(_: PlatformUser, _: String, _: [String], _: String, _: Int32, _: Int32) throws -> (any ShellSession)? {
         throw notSupported("Shell session")
     }
 
-    public func lookupSFTPServer(_ error: NSErrorPointer) -> String {
-        error?.pointee = notSupported("SFTP server")
-        return ""
+    public func lookupSFTPServer() throws -> String {
+        throw notSupported("SFTP server")
     }
 
-    public func readSystemSSHHostKey(_ error: NSErrorPointer) -> String {
-        error?.pointee = notSupported("System SSH host key")
-        return ""
+    public func readSystemSSHHostKey() throws -> String {
+        throw notSupported("System SSH host key")
     }
 
     public func usePlatformBridge() -> Bool {
         false
     }
 
-    public func createBridge(_: LibboxBridgeOptions?) throws -> any LibboxBridgeSessionProtocol {
+    public func createBridge(_: BridgeOptions) throws -> (any BridgeSession)? {
         throw notSupported("Platform bridge")
     }
 
@@ -613,21 +429,18 @@ public class ExtensionPlatformInterface: NSObject, LibboxPlatformInterfaceProtoc
         false
     }
 
-    public func createAutoRedirect(_: Data?, handler _: (any LibboxAutoRedirectHandlerProtocol)?) throws -> any LibboxAutoRedirectSessionProtocol {
+    public func createAutoRedirect(_: Data, _: AutoRedirectHandlerRef?) throws -> (any AutoRedirectSession)? {
         throw notSupported("Auto redirect")
     }
 
-    public func startNeighborMonitor(_: (any LibboxNeighborUpdateListenerProtocol)?) throws {}
+    public func startNeighborMonitor(_: NeighborUpdateListenerRef?) throws {}
 
-    public func closeNeighborMonitor(_: (any LibboxNeighborUpdateListenerProtocol)?) throws {}
+    public func closeNeighborMonitor(_: NeighborUpdateListenerRef?) throws {}
 
-    public func registerMyInterface(_: String?) {}
+    public func registerMyInterface(_: String) {}
 
-    public func cancelNotification(_ identifier: String?, typeID _: Int32) throws {
+    public func cancelNotification(_ identifier: String, _: Int32) throws {
         #if !os(tvOS)
-            guard let identifier else {
-                return
-            }
             let center = UNUserNotificationCenter.current()
             center.removePendingNotificationRequests(withIdentifiers: [identifier])
             center.removeDeliveredNotifications(withIdentifiers: [identifier])

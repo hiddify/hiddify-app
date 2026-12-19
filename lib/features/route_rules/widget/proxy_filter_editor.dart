@@ -47,63 +47,100 @@ class ProxyFilterEditor extends HookConsumerWidget {
     };
     final filtered = mode.value != ProxyFilterMode.all && text.isNotEmpty;
 
+    String label(ProxyFilterMode option) => switch (option) {
+      ProxyFilterMode.all => strings.proxyFilterModes.all,
+      ProxyFilterMode.contains => strings.proxyFilterModes.contains,
+      ProxyFilterMode.exact => strings.proxyFilterModes.exact,
+      ProxyFilterMode.regex => strings.proxyFilterModes.regex,
+    };
+    IconData iconOf(ProxyFilterMode option) => switch (option) {
+      ProxyFilterMode.all => Icons.all_inclusive_rounded,
+      ProxyFilterMode.contains => Icons.search_rounded,
+      ProxyFilterMode.exact => Icons.label_rounded,
+      ProxyFilterMode.regex => Icons.code_rounded,
+    };
+    void pick(ProxyFilterMode option) {
+      mode.value = option;
+      save();
+    }
+
+    // a part of the outbound above it: a soft card, inset from the list edge
     return Padding(
-      // a part of the outbound above it: indented, and joined to it by a line on the start side
-      padding: const EdgeInsetsDirectional.fromSTEB(28, 0, 16, 12),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: BorderDirectional(start: BorderSide(color: colors.primary.withValues(alpha: .5), width: 2)),
-        ),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 12),
+      child: Material(
+        color: colors.surfaceContainerHighest.withValues(alpha: .5),
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
         child: Padding(
-          padding: const EdgeInsetsDirectional.only(start: 14, top: 4, bottom: 4),
+          padding: const EdgeInsets.all(14),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  Icon(Icons.filter_alt_rounded, size: 18, color: colors.primary),
-                  const Gap(6),
-                  Text(strings.proxyFilterTitle, style: theme.textTheme.titleSmall),
+                  Icon(Icons.filter_alt_rounded, size: 20, color: colors.primary),
+                  const Gap(8),
+                  Expanded(child: Text(strings.proxyFilterTitle, style: theme.textTheme.titleSmall)),
                 ],
               ),
-              const Gap(8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  for (final option in ProxyFilterMode.values)
-                    ChoiceChip(
-                      label: Text(switch (option) {
-                        ProxyFilterMode.all => strings.proxyFilterModes.all,
-                        ProxyFilterMode.contains => strings.proxyFilterModes.contains,
-                        ProxyFilterMode.exact => strings.proxyFilterModes.exact,
-                        ProxyFilterMode.regex => strings.proxyFilterModes.regex,
-                      }),
+              const Gap(12),
+              LayoutBuilder(
+                builder: (context, box) {
+                  // four labels do not fit one line on a phone: two by two there, one segmented bar elsewhere
+                  if (box.maxWidth >= 480) {
+                    return SegmentedButton<ProxyFilterMode>(
+                      showSelectedIcon: false,
+                      segments: [
+                        for (final option in ProxyFilterMode.values)
+                          ButtonSegment(value: option, label: Text(label(option)), icon: Icon(iconOf(option), size: 18)),
+                      ],
+                      selected: {mode.value},
+                      onSelectionChanged: (selection) => pick(selection.first),
+                    );
+                  }
+                  Widget chip(ProxyFilterMode option) => Expanded(
+                    child: ChoiceChip(
+                      showCheckmark: false,
+                      avatar: Icon(iconOf(option), size: 18),
+                      label: SizedBox(width: double.infinity, child: Text(label(option), overflow: TextOverflow.ellipsis)),
                       selected: mode.value == option,
-                      onSelected: (_) {
-                        mode.value = option;
-                        save();
-                      },
+                      onSelected: (_) => pick(option),
                     ),
-                ],
+                  );
+                  const modes = ProxyFilterMode.values;
+                  return Column(
+                    children: [
+                      for (var i = 0; i < modes.length; i += 2) ...[
+                        if (i > 0) const Gap(8),
+                        Row(
+                          children: [
+                            chip(modes[i]),
+                            const Gap(8),
+                            if (i + 1 < modes.length) chip(modes[i + 1]) else const Spacer(),
+                          ],
+                        ),
+                      ],
+                    ],
+                  );
+                },
               ),
               AnimatedSize(
                 duration: const Duration(milliseconds: 180),
+                alignment: Alignment.topCenter,
                 child: mode.value == ProxyFilterMode.all
                     ? const SizedBox(width: double.infinity)
                     : Padding(
-                        padding: const EdgeInsets.only(top: 10),
+                        padding: const EdgeInsets.only(top: 12),
                         child: TextField(
                           controller: controller,
                           textDirection: TextDirection.ltr,
                           autocorrect: false,
+                          enableSuggestions: false,
                           decoration: InputDecoration(
-                            isDense: true,
-                            border: const OutlineInputBorder(),
-                            prefixIcon: Icon(
-                              mode.value == ProxyFilterMode.regex ? Icons.code_rounded : Icons.search_rounded,
-                              size: 20,
-                            ),
+                            filled: true,
+                            fillColor: colors.surface,
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            prefixIcon: Icon(iconOf(mode.value), size: 20),
                             hintText: switch (mode.value) {
                               ProxyFilterMode.exact => strings.proxyFilterExample.exact,
                               ProxyFilterMode.regex => strings.proxyFilterExample.regex,
@@ -115,7 +152,7 @@ class ProxyFilterEditor extends HookConsumerWidget {
                         ),
                       ),
               ),
-              const Gap(10),
+              const Gap(12),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -124,7 +161,7 @@ class ProxyFilterEditor extends HookConsumerWidget {
                     size: 16,
                     color: colors.onSurfaceVariant,
                   ),
-                  const Gap(6),
+                  const Gap(8),
                   Expanded(
                     child: Text(
                       filtered ? '$summary ${strings.proxyFilterGroup}' : summary,

@@ -13,22 +13,20 @@
 		03B516672AE6B93A00EA47E2 /* MethodHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B516662AE6B93A00EA47E2 /* MethodHandler.swift */; };
 		03B516692AE7306B00EA47E2 /* StatusEventHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B516682AE7306B00EA47E2 /* StatusEventHandler.swift */; };
 		03B5166B2AE7315E00EA47E2 /* AlertsEventHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B5166A2AE7315E00EA47E2 /* AlertsEventHandler.swift */; };
-		03B5166D2AE7325500EA47E2 /* LogsEventHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B5166C2AE7325500EA47E2 /* LogsEventHandler.swift */; };
 		03B516712AE74CCD00EA47E2 /* VPNConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B516702AE74CCD00EA47E2 /* VPNConfig.swift */; };
 		03B516742AE74D2200EA47E2 /* Stored.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B516732AE74D2200EA47E2 /* Stored.swift */; };
 		03B516762AE762F700EA47E2 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B516752AE762F700EA47E2 /* Logger.swift */; };
 		03B516772AE7634400EA47E2 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B516752AE762F700EA47E2 /* Logger.swift */; };
 		03B5167B2AE79DB400EA47E2 /* FileMethodHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B5167A2AE79DB400EA47E2 /* FileMethodHandler.swift */; };
-		03B5167D2AE7AC6200EA47E2 /* GroupsEventHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03B5167C2AE7AC6200EA47E2 /* GroupsEventHandler.swift */; };
 		03E392BB2ADDA00F000ADF15 /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E392BA2ADDA00F000ADF15 /* PacketTunnelProvider.swift */; };
 		03E392CC2ADDE078000ADF15 /* ExtensionProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E392CB2ADDE078000ADF15 /* ExtensionProvider.swift */; };
 		03E392CF2ADDEFC8000ADF15 /* FilePath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E392CE2ADDEFC8000ADF15 /* FilePath.swift */; };
 		03E392D02ADDF1BD000ADF15 /* FilePath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E392CE2ADDEFC8000ADF15 /* FilePath.swift */; };
 		03E392D22ADDF1F4000ADF15 /* ExtensionPlatformInterface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E392D12ADDF1F4000ADF15 /* ExtensionPlatformInterface.swift */; };
 		03E392D42ADDF262000ADF15 /* Extension+RunBlocking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E392D32ADDF262000ADF15 /* Extension+RunBlocking.swift */; };
+		A11CE0000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A11CE0000000000000000002 /* Assets.xcassets */; };
 		053EA7779D04FD5D9ECA619A /* Shabnam.ttf in Resources */ = {isa = PBXBuildFile; fileRef = ACB69F3816167B6DA665749A /* Shabnam.ttf */; };
 		0736958B2B3AC96D007249BE /* Bundle+Properties.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0736958A2B3AC96D007249BE /* Bundle+Properties.swift */; };
-		0736958D2B3B79E0007249BE /* StatsEventHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0736958C2B3B79E0007249BE /* StatsEventHandler.swift */; };
 		0736958F2B3B8048007249BE /* PlatformMethodHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0736958E2B3B8047007249BE /* PlatformMethodHandler.swift */; };
 		075637BA2B01583F005AFB8E /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 60F1D4AAC33ACF5C8307310D /* Pods_Runner.framework */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
@@ -38,7 +36,7 @@
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		41E9FF922D1C0CC3003780C1 /* HiddifyPacketTunnel.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 03E392B62ADDA00E000ADF15 /* HiddifyPacketTunnel.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		41E9FF962D1C82BA003780C1 /* HiddifyCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 413270682C8A9BA2003A1E9B /* HiddifyCore.xcframework */; };
+		41E9FF962D1C82BA003780C1 /* HiddifyCore in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE1A000000000000000001 /* HiddifyCore */; };
 		59E8864FB99B37076B22F32B /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 30560DB3EFDF5E86AAD00AB8 /* Pods_RunnerTests.framework */; };
 		5A1E7C0D2E9F4B6A8C3D1F20 /* AppIntents.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5A1E7C0D2E9F4B6A8C3D1F21 /* AppIntents.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 		68885DD72B4EF33400D214BA /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 03E392B72ADDA00E000ADF15 /* NetworkExtension.framework */; };
@@ -52,12 +50,11 @@
 		A11F1501294A63AB00263BE1 /* MtlsGrpcSmokeTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11F1511294A618700263BE1 /* MtlsGrpcSmokeTest.swift */; };
 		A11F1502294A63AB00263BE2 /* mtls_client.crt in Resources */ = {isa = PBXBuildFile; fileRef = A11F1512294A618700263BE2 /* mtls_client.crt */; };
 		A11F1503294A63AB00263BE3 /* mtls_client.p12 in Resources */ = {isa = PBXBuildFile; fileRef = A11F1513294A618700263BE3 /* mtls_client.p12 */; };
-		A11F1504294A63AB00263BE4 /* HiddifyCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 413270682C8A9BA2003A1E9B /* HiddifyCore.xcframework */; };
+		A11F1504294A63AB00263BE4 /* HiddifyCore in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE1A000000000000000002 /* HiddifyCore */; };
+		C0DE1A000000000000000004 /* HiddifyCore in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE1A000000000000000003 /* HiddifyCore */; };
 		C5867E4FF87978F6963D1985 /* WidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56834DF8BA9C4AF0FDD16502 /* WidgetShared.swift */; };
 		C8F35DFE592D031BCA207D6B /* FilePath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E392CE2ADDEFC8000ADF15 /* FilePath.swift */; };
 		D15D5CD786F086D13C101EA3 /* HiddifyWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2B82840EA2D26551C9980011 /* HiddifyWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		D703EE932B764EA3001D88B3 /* CommandClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D703EE922B764EA3001D88B3 /* CommandClient.swift */; };
-		D703EE962B765176001D88B3 /* ActiveGroupsEventHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D703EE952B765176001D88B3 /* ActiveGroupsEventHandler.swift */; };
 		D7CC50862B768C50006BC140 /* Outbound.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7CC50852B768C50006BC140 /* Outbound.swift */; };
 		E18A417F39DEF33A7C649D05 /* WidgetMethodHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD060A981240617B98CBEA6C /* WidgetMethodHandler.swift */; };
 		EAD8851E2B159BC54B9188C6 /* WidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56834DF8BA9C4AF0FDD16502 /* WidgetShared.swift */; };
@@ -112,12 +109,10 @@
 		03B516662AE6B93A00EA47E2 /* MethodHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MethodHandler.swift; sourceTree = "<group>"; };
 		03B516682AE7306B00EA47E2 /* StatusEventHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusEventHandler.swift; sourceTree = "<group>"; };
 		03B5166A2AE7315E00EA47E2 /* AlertsEventHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertsEventHandler.swift; sourceTree = "<group>"; };
-		03B5166C2AE7325500EA47E2 /* LogsEventHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogsEventHandler.swift; sourceTree = "<group>"; };
 		03B516702AE74CCD00EA47E2 /* VPNConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VPNConfig.swift; sourceTree = "<group>"; };
 		03B516732AE74D2200EA47E2 /* Stored.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stored.swift; sourceTree = "<group>"; };
 		03B516752AE762F700EA47E2 /* Logger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logger.swift; sourceTree = "<group>"; };
 		03B5167A2AE79DB400EA47E2 /* FileMethodHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileMethodHandler.swift; sourceTree = "<group>"; };
-		03B5167C2AE7AC6200EA47E2 /* GroupsEventHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupsEventHandler.swift; sourceTree = "<group>"; };
 		03E392B62ADDA00E000ADF15 /* HiddifyPacketTunnel.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HiddifyPacketTunnel.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A1E7C0D2E9F4B6A8C3D1F21 /* AppIntents.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppIntents.framework; path = System/Library/Frameworks/AppIntents.framework; sourceTree = SDKROOT; };
 		03E392B72ADDA00E000ADF15 /* NetworkExtension.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NetworkExtension.framework; path = System/Library/Frameworks/NetworkExtension.framework; sourceTree = SDKROOT; };
@@ -133,7 +128,6 @@
 		040FA3EB0673B72D60CC7145 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		0736954E2B1FEB3E007249BE /* mobile_scanner.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = mobile_scanner.xcframework; path = ../build/ios/framework/Release/mobile_scanner.xcframework; sourceTree = "<group>"; };
 		0736958A2B3AC96D007249BE /* Bundle+Properties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Bundle+Properties.swift"; sourceTree = "<group>"; };
-		0736958C2B3B79E0007249BE /* StatsEventHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsEventHandler.swift; sourceTree = "<group>"; };
 		0736958E2B3B8047007249BE /* PlatformMethodHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformMethodHandler.swift; sourceTree = "<group>"; };
 		07A63A832B1E728C00CAFA4D /* Release */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Release; path = ../build/ios/framework/release; sourceTree = "<group>"; };
 		07A63A842B1E72AE00CAFA4D /* App.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = App.xcframework; path = ../build/ios/framework/release/App.xcframework; sourceTree = "<group>"; };
@@ -167,12 +161,10 @@
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
-		413270682C8A9BA2003A1E9B /* HiddifyCore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = HiddifyCore.xcframework; path = Frameworks/HiddifyCore.xcframework; sourceTree = "<group>"; };
 		50A9B5EB977635C661860C2A /* HiddifyLogo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HiddifyLogo.swift; sourceTree = "<group>"; };
 		56834DF8BA9C4AF0FDD16502 /* WidgetShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetShared.swift; sourceTree = "<group>"; };
 		574F12C7748958784380337F /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		60F1D4AAC33ACF5C8307310D /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		6836D3FA2B57FDFF00A79D75 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
 		68DCEB762BD7D7590081FF65 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		68DCEB772BD7DA3F0081FF65 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -194,14 +186,13 @@
 		A11F1511294A618700263BE1 /* MtlsGrpcSmokeTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MtlsGrpcSmokeTest.swift; sourceTree = "<group>"; };
 		A11F1512294A618700263BE2 /* mtls_client.crt */ = {isa = PBXFileReference; lastKnownFileType = text; path = mtls_client.crt; sourceTree = "<group>"; };
 		A11F1513294A618700263BE3 /* mtls_client.p12 */ = {isa = PBXFileReference; lastKnownFileType = file; path = mtls_client.p12; sourceTree = "<group>"; };
+		A11CE0000000000000000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		ACB69F3816167B6DA665749A /* Shabnam.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = Shabnam.ttf; sourceTree = "<group>"; };
 		AFB1F7CC796AACFE229D1F89 /* HiddifyWidgetViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HiddifyWidgetViews.swift; sourceTree = "<group>"; };
 		B12D089C9529CC6B13D0D593 /* Profile.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Profile.xcconfig; path = Flutter/Profile.xcconfig; sourceTree = "<group>"; };
 		B89E99C1D157BD1C10FE3905 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C20A211B58CE31B2738D133C /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		CD060A981240617B98CBEA6C /* WidgetMethodHandler.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetMethodHandler.swift; sourceTree = "<group>"; };
-		D703EE922B764EA3001D88B3 /* CommandClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandClient.swift; sourceTree = "<group>"; };
-		D703EE952B765176001D88B3 /* ActiveGroupsEventHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveGroupsEventHandler.swift; sourceTree = "<group>"; };
 		D7CC50852B768C50006BC140 /* Outbound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Outbound.swift; sourceTree = "<group>"; };
 		E81F9936D5BA58DC801DBD4F /* HiddifyWidget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = HiddifyWidget.entitlements; sourceTree = "<group>"; };
 		F3FFE1D9C2D5629FACC123EE /* Pods-Runner-HiddifyPacketTunnel.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner-HiddifyPacketTunnel.profile.xcconfig"; path = "Target Support Files/Pods-Runner-HiddifyPacketTunnel/Pods-Runner-HiddifyPacketTunnel.profile.xcconfig"; sourceTree = "<group>"; };
@@ -213,7 +204,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				41E9FF962D1C82BA003780C1 /* HiddifyCore.xcframework in Frameworks */,
+				41E9FF962D1C82BA003780C1 /* HiddifyCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -221,7 +212,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A11F1504294A63AB00263BE4 /* HiddifyCore.xcframework in Frameworks */,
+				A11F1504294A63AB00263BE4 /* HiddifyCore in Frameworks */,
 				59E8864FB99B37076B22F32B /* Pods_RunnerTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -231,6 +222,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
+				C0DE1A000000000000000004 /* HiddifyCore in Frameworks */,
 				075637BA2B01583F005AFB8E /* Pods_Runner.framework in Frameworks */,
 				68885DD72B4EF33400D214BA /* NetworkExtension.framework in Frameworks */,
 			);
@@ -265,10 +257,6 @@
 				03B516682AE7306B00EA47E2 /* StatusEventHandler.swift */,
 				03B5167A2AE79DB400EA47E2 /* FileMethodHandler.swift */,
 				03B5166A2AE7315E00EA47E2 /* AlertsEventHandler.swift */,
-				03B5166C2AE7325500EA47E2 /* LogsEventHandler.swift */,
-				03B5167C2AE7AC6200EA47E2 /* GroupsEventHandler.swift */,
-				0736958C2B3B79E0007249BE /* StatsEventHandler.swift */,
-				D703EE952B765176001D88B3 /* ActiveGroupsEventHandler.swift */,
 				CD060A981240617B98CBEA6C /* WidgetMethodHandler.swift */,
 			);
 			path = Handlers;
@@ -311,7 +299,6 @@
 			isa = PBXGroup;
 			children = (
 				03E392CE2ADDEFC8000ADF15 /* FilePath.swift */,
-				D703EE922B764EA3001D88B3 /* CommandClient.swift */,
 				D7CC50852B768C50006BC140 /* Outbound.swift */,
 				56834DF8BA9C4AF0FDD16502 /* WidgetShared.swift */,
 			);
@@ -335,6 +322,7 @@
 				B89E99C1D157BD1C10FE3905 /* Info.plist */,
 				E81F9936D5BA58DC801DBD4F /* HiddifyWidget.entitlements */,
 				ACB69F3816167B6DA665749A /* Shabnam.ttf */,
+				A11CE0000000000000000002 /* Assets.xcassets */,
 			);
 			name = HiddifyWidget;
 			path = HiddifyWidget;
@@ -366,14 +354,6 @@
 			path = RunnerTests;
 			sourceTree = "<group>";
 		};
-		6836D3FF2B57FECF00A79D75 /* Local Packages */ = {
-			isa = PBXGroup;
-			children = (
-				6836D3FA2B57FDFF00A79D75 /* Package.swift */,
-			);
-			path = "Local Packages";
-			sourceTree = "<group>";
-		};
 		9740EEB11CF90186004384FC /* Flutter */ = {
 			isa = PBXGroup;
 			children = (
@@ -391,7 +371,6 @@
 		97C146E51CF9000F007C117D = {
 			isa = PBXGroup;
 			children = (
-				6836D3FF2B57FECF00A79D75 /* Local Packages */,
 				03E392CD2ADDE103000ADF15 /* Shared */,
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
@@ -448,7 +427,6 @@
 		B8133545EEE13EDD5549E6A3 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				413270682C8A9BA2003A1E9B /* HiddifyCore.xcframework */,
 				0736954E2B1FEB3E007249BE /* mobile_scanner.xcframework */,
 				07A63A932B1E72FB00CAFA4D /* cupertino_http.xcframework */,
 				07A63A972B1E72FB00CAFA4D /* device_info_plus.xcframework */,
@@ -499,6 +477,9 @@
 			dependencies = (
 			);
 			name = HiddifyPacketTunnel;
+			packageProductDependencies = (
+				C0DE1A000000000000000001 /* HiddifyCore */,
+			);
 			productName = HiddifyPacketTunnel;
 			productReference = 03E392B62ADDA00E000ADF15 /* HiddifyPacketTunnel.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -518,6 +499,9 @@
 				331C8086294A63A400263BE5 /* PBXTargetDependency */,
 			);
 			name = RunnerTests;
+			packageProductDependencies = (
+				C0DE1A000000000000000002 /* HiddifyCore */,
+			);
 			productName = RunnerTests;
 			productReference = 331C8081294A63A400263BE5 /* RunnerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -542,6 +526,7 @@
 		97C146ED1CF9000F007C117D /* Runner */ = {
 			packageProductDependencies = (
 				78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */,
+				C0DE1A000000000000000003 /* HiddifyCore */,
 			);
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
@@ -607,7 +592,7 @@
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
 				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */,
-				413270672C8A9B88003A1E9B /* XCLocalSwiftPackageReference "Local Packages" */,
+				413270672C8A9B88003A1E9B /* XCLocalSwiftPackageReference "Frameworks/HiddifyCore" */,
 			);
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
 			projectDirPath = "";
@@ -657,6 +642,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				053EA7779D04FD5D9ECA619A /* Shabnam.ttf in Resources */,
+				A11CE0000000000000000001 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -803,21 +789,16 @@
 				03B5167B2AE79DB400EA47E2 /* FileMethodHandler.swift in Sources */,
 				03B516772AE7634400EA47E2 /* Logger.swift in Sources */,
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
-				D703EE962B765176001D88B3 /* ActiveGroupsEventHandler.swift in Sources */,
 				03B516712AE74CCD00EA47E2 /* VPNConfig.swift in Sources */,
 				03B5166B2AE7315E00EA47E2 /* AlertsEventHandler.swift in Sources */,
 				0736958B2B3AC96D007249BE /* Bundle+Properties.swift in Sources */,
-				0736958D2B3B79E0007249BE /* StatsEventHandler.swift in Sources */,
 				03B516692AE7306B00EA47E2 /* StatusEventHandler.swift in Sources */,
 				D7CC50862B768C50006BC140 /* Outbound.swift in Sources */,
 				032158B82ADDF8BF008D943B /* VPNManager.swift in Sources */,
 				0736958F2B3B8048007249BE /* PlatformMethodHandler.swift in Sources */,
-				D703EE932B764EA3001D88B3 /* CommandClient.swift in Sources */,
 				03B516672AE6B93A00EA47E2 /* MethodHandler.swift in Sources */,
-				03B5166D2AE7325500EA47E2 /* LogsEventHandler.swift in Sources */,
 				03E392D02ADDF1BD000ADF15 /* FilePath.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
-				03B5167D2AE7AC6200EA47E2 /* GroupsEventHandler.swift in Sources */,
 				EAD8851E2B159BC54B9188C6 /* WidgetShared.swift in Sources */,
 				E18A417F39DEF33A7C649D05 /* WidgetMethodHandler.swift in Sources */,
 			);
@@ -1604,9 +1585,9 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		413270672C8A9B88003A1E9B /* XCLocalSwiftPackageReference "Local Packages" */ = {
+		413270672C8A9B88003A1E9B /* XCLocalSwiftPackageReference "Frameworks/HiddifyCore" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = "Local Packages";
+			relativePath = Frameworks/HiddifyCore;
 		};
 		781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */ = {
 			isa = XCLocalSwiftPackageReference;
@@ -1617,6 +1598,18 @@
 		78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = FlutterGeneratedPluginSwiftPackage;
+		};
+		C0DE1A000000000000000001 /* HiddifyCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HiddifyCore;
+		};
+		C0DE1A000000000000000002 /* HiddifyCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HiddifyCore;
+		};
+		C0DE1A000000000000000003 /* HiddifyCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HiddifyCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

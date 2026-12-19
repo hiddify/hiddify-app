@@ -34,6 +34,10 @@ the sing-box config from it. App-only preferences (window, language, intro, …)
    core with `enable-tun` off when the privileged service or the extension owns the TUN. On Windows
    and Linux it also sends them to a running proxy engine. The privileged service and the macOS
    extension get the options only when they are started.
+5. `unowned-tun` (`off`, `block` or `bypass`; Android only, off by default, `ConfigOptions.unownedTun`, routing options
+   page): the core adds a rule after `hijack-dns` (reject, or route to direct) for TCP/UDP that enter `tun-in` with no
+   owning app (an app left out of the VPN that binds its socket to the VPN network, #2927). A
+   profile cannot change it.
 
 ## Inbound page
 
@@ -90,3 +94,35 @@ only when the new options differ from the previous ones and from what was last s
 - The LAN sharing guard (allowed devices, trusted Wi-Fi networks) is checked by the core for each
   connection on the shared ports: a change of network needs no reconnect. The Wi-Fi network is
   known on Windows and Linux only, so the setting shows there only ([desktop control](desktop-control.md)).
+
+## Chain hop from another subscription
+
+Extra Security and Unblocker offer a third mode, `ChainMode.profile` (chain options page), that takes the
+hop's proxies from another subscription. The setting keeps only the profile's id
+(`extra-security.profile.id`, `unblocker.profile.id`). As the options are sent to the core,
+`ConnectionRepositoryImpl.withChainProfileContent` adds that profile's stored config
+(`configs/<id>.json`, the output of the core's `Parse`) as `profile.content`: the desktop service and
+the macOS extension cannot read the app's folders. The kept snapshot (`configOptionsSnapshot`) has no
+content, so settings comparisons are not affected.
+
+The core (`chain_profile.go`) reads that config as it reads the main profile and patches its proxies
+with the same settings. It builds a group from them: a lowest-delay "auto" balancer and a selector over
+it and every proxy, as in the selectable mode. The proxies dial through the main selector (extra
+security) or directly (unblocker). The proxies page shows this group in its group switcher, next to
+the main group and the routing rules' groups (`isChainProfileGroupTag`). An encrypted hop profile
+protects the run as an encrypted main profile does. A missing or empty profile fails the start; the
+core never connects without the requested hop. A subscription's own `extra-security` header cannot
+choose this mode (`ProfileParser.extraSecurityMode`). Updating the hop's subscription takes effect at
+the next connect or settings change.
+
+## Keep the same Psiphon exit IP
+
+`ConfigOptions.psiphonKeepServer` (`psiphon-keep-server`, off by default) is one switch for every
+Psiphon: the Extra Security or Unblocker hop, and the profile's own Psiphon. The chain options page
+shows it (`PsiphonKeepServerTile`) in the Psiphon hop's options, or under the main profile while no
+hop is Psiphon. The Psiphon tunnel core already remembers the server of its last tunnel and tries it
+first, but with a 1 s head start; behind the main proxy another server usually wins, and the exit IP
+changes. With the switch on, the core (`psiphon_keep_server.go`) gives each Psiphon outbound a 10 s
+head start (hiddify-sing-box `server_affinity_grace_period`), unless the subscription set its own.
+The exit IP then stays while that server answers; when it does not, a reconnect is up to 10 s slower.
+Changing the Psiphon region drops the remembered server (the tunnel core's rule).

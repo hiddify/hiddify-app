@@ -142,7 +142,11 @@ enum DefaultProxy {
   spread("spread"),
   firstAlive("first-alive"),
   gaming("gaming"),
-  streaming("streaming");
+  streaming("streaming"),
+
+  /// The server that moves a test download fastest, not the one with the lowest ping (#2939): the core
+  /// turns its transfer check on for it and ranks by how long each server took.
+  speed("speed");
 
   const DefaultProxy(this.key);
 
@@ -175,6 +179,7 @@ enum DefaultProxy {
     firstAlive => t.pages.settings.autoSelect.firstAlive,
     gaming => t.pages.settings.autoSelect.gaming,
     streaming => t.pages.settings.autoSelect.streaming,
+    speed => t.pages.settings.autoSelect.speed,
   };
 
   String describe(TranslationsEn t) => switch (this) {
@@ -184,6 +189,7 @@ enum DefaultProxy {
     firstAlive => t.pages.settings.autoSelect.firstAliveDescription,
     gaming => t.pages.settings.autoSelect.gamingDescription,
     streaming => t.pages.settings.autoSelect.streamingDescription,
+    speed => t.pages.settings.autoSelect.speedDescription,
   };
 }
 
@@ -291,9 +297,8 @@ enum ChainMode {
 
   final String key;
 
-  // Modes offered in the UI. Using another profile as a chain hop is not supported by the core
-  // yet (it refuses "profile"), so it is hidden until then.
-  static const selectable = [psiphon, warp];
+  // Modes offered in the UI.
+  static const selectable = [psiphon, warp, profile];
 
   // A stored mode that is no longer selectable falls back to [fallback].
   static ChainMode fromStored(String name, ChainMode fallback) {
@@ -499,5 +504,31 @@ enum PsiphonProtocolMode {
     direct => t.pages.settings.chain.psiphon.protocolModes.direct,
     cdn => t.pages.settings.chain.psiphon.protocolModes.cdn,
     inproxy => t.pages.settings.chain.psiphon.protocolModes.inproxy,
+  };
+}
+
+/// What to do with the connections that reach the TUN with no owning app (`unowned-tun`, Android).
+@JsonEnum(valueField: 'key')
+enum UnownedTun {
+  off(""),
+  block("block"),
+  bypass("bypass");
+
+  const UnownedTun(this.key);
+
+  final String key;
+
+  static UnownedTun fromKey(String? key) => values.firstWhere((v) => v.key == key, orElse: () => off);
+
+  String present(TranslationsEn t) => switch (this) {
+    off => t.pages.settings.routing.unownedTunModes.off,
+    block => t.pages.settings.routing.unownedTunModes.block,
+    bypass => t.pages.settings.routing.unownedTunModes.bypass,
+  };
+
+  String describe(TranslationsEn t) => switch (this) {
+    off => t.pages.settings.routing.unownedTunModes.offDescription,
+    block => t.pages.settings.routing.unownedTunModes.blockDescription,
+    bypass => t.pages.settings.routing.unownedTunModes.bypassDescription,
   };
 }

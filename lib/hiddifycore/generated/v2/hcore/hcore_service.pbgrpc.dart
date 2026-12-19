@@ -264,7 +264,9 @@ class CoreClient extends $grpc.Client {
 
   /// Downloads a URL directly (not through the core's outbounds), with the TLS handshake of Chrome,
   /// so a server or a middlebox that drops other TLS clients still answers. Every download of the
-  /// app goes through it. When the direct download gets no answer: for a URL on GitHub (often
+  /// app goes through it. While connected, the app gives the connection's local port (proxy), or
+  /// tells that a VPN runs (vpn); that way is tried first, so the download goes the way the user's
+  /// other apps go and its name is looked up by the connection. When the direct download gets no answer: for a URL on GitHub (often
   /// blocked), the same file on jsDelivr (cdn.jsdelivr.net/gh/<user>/<repo>@<ref>/<path>) with the
   /// TLS ClientHello fragmented, then github_proxy when it is set; for any other https URL, the same
   /// URL with the ClientHello fragmented. A failed download is a response with its error set, not a
@@ -426,6 +428,14 @@ class CoreClient extends $grpc.Client {
     return $createUnaryCall(_$appControl, request, options: options);
   }
 
+  /// The version and the commit this core was built from, for the app's About page and reports.
+  $grpc.ResponseFuture<$0.CoreVersionResponse> getCoreVersion(
+    $1.Empty request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$getCoreVersion, request, options: options);
+  }
+
   // method descriptors
 
   static final _$start = $grpc.ClientMethod<$0.StartRequest, $0.CoreInfoResponse>(
@@ -553,6 +563,8 @@ class CoreClient extends $grpc.Client {
       '/hcore.Core/AppControlReply', ($0.AppControlResponse value) => value.writeToBuffer(), $1.Empty.fromBuffer);
   static final _$appControl = $grpc.ClientMethod<$0.AppControlRequest, $0.AppControlResponse>('/hcore.Core/AppControl',
       ($0.AppControlRequest value) => value.writeToBuffer(), $0.AppControlResponse.fromBuffer);
+  static final _$getCoreVersion = $grpc.ClientMethod<$1.Empty, $0.CoreVersionResponse>(
+      '/hcore.Core/GetCoreVersion', ($1.Empty value) => value.writeToBuffer(), $0.CoreVersionResponse.fromBuffer);
 }
 
 @$pb.GrpcServiceName('hcore.Core')
@@ -859,6 +871,13 @@ abstract class CoreServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) => $0.AppControlRequest.fromBuffer(value),
         ($0.AppControlResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$1.Empty, $0.CoreVersionResponse>(
+        'GetCoreVersion',
+        getCoreVersion_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $1.Empty.fromBuffer(value),
+        ($0.CoreVersionResponse value) => value.writeToBuffer()));
   }
 
   $async.Future<$0.CoreInfoResponse> start_Pre($grpc.ServiceCall $call, $async.Future<$0.StartRequest> $request) async {
@@ -1181,4 +1200,11 @@ abstract class CoreServiceBase extends $grpc.Service {
   }
 
   $async.Future<$0.AppControlResponse> appControl($grpc.ServiceCall call, $0.AppControlRequest request);
+
+  $async.Future<$0.CoreVersionResponse> getCoreVersion_Pre(
+      $grpc.ServiceCall $call, $async.Future<$1.Empty> $request) async {
+    return getCoreVersion($call, await $request);
+  }
+
+  $async.Future<$0.CoreVersionResponse> getCoreVersion($grpc.ServiceCall call, $1.Empty request);
 }

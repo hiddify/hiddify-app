@@ -193,6 +193,12 @@ void main() {
       ]);
       expect(hiddenProtocols, contains('ikev2-server'));
     });
+
+    test('offers the SSTP client, not the server', () {
+      expect(schema.endpoints['sstp-client'], isNotNull);
+      expect(hiddenProtocols, contains('sstp-server'));
+      expect(hiddenProtocols, isNot(contains('sstp-client')));
+    });
   });
 
   group('import', () {

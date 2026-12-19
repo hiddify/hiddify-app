@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The ring that turns on the Hi button's rim while the VPN connects or disconnects (the
+     ProgressBar widget_hi_busy, its level turned by the bar): a fading arc on the edge of the white
+     disc, as on the app's connect button, not a spinner over the mark. The insets are the disc's
+     own (widget_hi_disc.xml), so the arc turns round its center. Its blue is the busy Hi's
+     (HomeWidget.COLOR_HI_BUSY), which reads on both themes. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:bottom="4dp" android:left="3dp" android:right="3dp" android:top="2dp">
+        <rotate
+            android:fromDegrees="0"
+            android:pivotX="50%"
+            android:pivotY="50%"
+            android:toDegrees="1080">
+            <!-- outer radius = inner + thickness = half the disc: the arc lies on its edge -->
+            <shape
+                android:innerRadiusRatio="2.25"
+                android:shape="ring"
+                android:thicknessRatio="18"
+                android:useLevel="false">
+                <gradient
+                    android:centerColor="#80455FE9"
+                    android:endColor="#FF455FE9"
+                    android:startColor="#00455FE9"
+                    android:type="sweep" />
+            </shape>
+        </rotate>
+    </item>
+</layer-list>

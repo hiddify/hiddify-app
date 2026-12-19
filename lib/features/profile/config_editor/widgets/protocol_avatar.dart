@@ -22,6 +22,7 @@ const _initials = {
   'openvpn-client': 'OV',
   'openconnect': 'OC',
   'ikev2-client': 'IK',
+  'sstp-client': 'SP',
   'tailscale': 'TS',
 };
 

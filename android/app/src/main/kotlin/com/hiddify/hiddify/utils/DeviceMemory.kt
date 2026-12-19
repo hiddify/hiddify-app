@@ -3,7 +3,6 @@ package com.hiddify.hiddify.utils
 import android.app.ActivityManager
 import android.content.Context
 import com.hiddify.hiddify.Application
-import com.hiddify.core.mobile.SetupOptions
 
 /**
  * The device's memory, passed to the core when it is set up (both the app's core and the VPN
@@ -41,9 +40,4 @@ object DeviceMemory {
             val info = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
             return info.totalMem in 1 until LOW_MEMORY_TOTAL
         }
-
-    fun applyTo(options: SetupOptions) {
-        options.memoryLimit = limit
-        options.lowMemory = isLow
-    }
 }
