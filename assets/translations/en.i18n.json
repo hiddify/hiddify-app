@@ -1838,8 +1838,8 @@
       "bySystemSubtitle": "Apple's VPN sends all traffic into the tunnel and blocks it while the tunnel is down. No firewall rule or administrator rights needed.",
       "releaseFailed": {
         "title": "The firewall is still on",
-        "msg": "Hiddify's VPN service didn't answer, so its firewall rule may still block your internet. Hiddify keeps trying as the service starts again. To remove it now, run as administrator: HiddifyCli admin_bgservice killswitch release",
-        "ok": "OK"
+        "msg": "Hiddify couldn't remove the kill switch firewall, so your internet may still be blocked. Hiddify keeps trying in the background. Try again now?",
+        "retry": "Try again"
       }
     }
   },

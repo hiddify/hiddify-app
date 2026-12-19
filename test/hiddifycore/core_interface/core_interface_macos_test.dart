@@ -86,6 +86,36 @@ void main() {
     expect(operations, ['native.stop']);
   });
 
+  group('kill switch firewall before setup (#2945)', () {
+    late Directory bundle;
+
+    setUp(() async => bundle = await Directory.systemTemp.createTemp('hiddify-app-bundle'));
+    tearDown(() => bundle.delete(recursive: true));
+
+    String executable() => p.join(bundle.path, 'Hiddify.app', 'Contents', 'MacOS', 'Hiddify');
+
+    test('a tunnel service build has the firewall even when the app core never set up', () async {
+      final script = File(
+        p.join(bundle.path, 'Hiddify.app', 'Contents', 'Resources', 'TunnelService', 'install-tunnel-service.sh'),
+      );
+      await script.create(recursive: true);
+      // no setup: the app's own core failed to start, so the native state was never read
+      final macos = CoreInterfaceMacOS(executable: executable());
+      core = macos;
+
+      expect(macos.tunnelServiceAvailable, isTrue);
+      expect(macos.hasKillSwitchFirewall, isTrue);
+    });
+
+    test('a Network Extension build has no firewall', () {
+      final macos = CoreInterfaceMacOS(executable: executable());
+      core = macos;
+
+      expect(macos.tunnelServiceAvailable, isFalse);
+      expect(macos.hasKillSwitchFirewall, isFalse);
+    });
+  });
+
   group('VPN resource snapshots', () {
     late Directory workingDirectory;
     late File profile;

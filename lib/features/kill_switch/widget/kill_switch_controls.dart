@@ -76,13 +76,17 @@ Future<void> _systemFollows(ProviderReader read) => read(
 ).core.killSwitchChanged(on: read(ConfigOptions.killSwitch), allowLan: read(ConfigOptions.killSwitchAllowLan));
 
 /// Removes the firewall rule, with the administrator prompt if the service does not answer; when
-/// even that fails, says how to remove it by hand. The reconciler keeps trying meanwhile.
+/// even that fails (the prompt cancelled, the service down), offers to try again until the user
+/// stops asking: the user never has to remove the rule by hand. The reconciler keeps trying meanwhile.
 Future<void> _releaseFirewall(ProviderReader read) async {
-  if (await read(killSwitchFirewallReleaseProvider)(elevate: true)) return;
-  final k = read(translationsProvider).requireValue.pages.killSwitch;
-  await read(
-    dialogNotifierProvider.notifier,
-  ).showConfirmation(title: k.releaseFailed.title, message: k.releaseFailed.msg, positiveBtnTxt: k.releaseFailed.ok);
+  final release = read(killSwitchFirewallReleaseProvider);
+  while (!await release(elevate: true)) {
+    final k = read(translationsProvider).requireValue.pages.killSwitch.releaseFailed;
+    final again = await read(
+      dialogNotifierProvider.notifier,
+    ).showConfirmation(title: k.title, message: k.msg, positiveBtnTxt: k.retry);
+    if (!again) return;
+  }
 }
 
 /// The kill switch in the quick settings, a row like extra security and the unblocker above it: a

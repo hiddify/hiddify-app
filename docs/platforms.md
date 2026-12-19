@@ -99,6 +99,11 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
 - A system extension activates only from `/Applications`. `make macos-run-dev` installs a dev build
   there. Debug builds use the tunnel service.
 - A Network Extension VPN survives the app's exit (`persistsAfterAppExit`).
+- Builds without a Developer ID run the VPN in the root tunnel service, which also holds the kill
+  switch's pf rule. `CoreInterfaceMacOS` knows such a build from its bundle
+  (`Contents/Resources/TunnelService/install-tunnel-service.sh`, `bundlesTunnelService`), before
+  setup: an app whose own core fails to start must still remove the rule when the kill switch is
+  turned off.
 
 ## Windows and Linux
 
@@ -107,8 +112,10 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   admin prompt (`_prepareAdminBgService`, `CoreInterfaceDesktopTun._ensureAdminBgAndAttach`).
 - The root service cannot set the user's system proxy; the app's own core does it
   (`_applyServiceSystemProxy`) and must restore it on stop, service loss and engine crash.
-- The kill switch is a firewall rule held by the service; `killSwitchFirewallReconcilerProvider`
-  releases a leftover one.
+- The kill switch is a firewall rule held by the service (macOS too, in builds with the tunnel
+  service). It stays through a crash; turning the kill switch off and stopping the service itself
+  remove it. `killSwitchFirewallReconcilerProvider` releases a leftover one, and when the release
+  fails `_releaseFirewall` offers to try again with the administrator prompt.
 - Windows: `windows/runner/` (single instance, the `desktop_status`, `session` and `hotkeys` channels),
   `windows/launcher/` (the portable launcher), `windows/packaging/` (Inno, MSIX); see also
   [windows-code-signing.md](windows-code-signing.md) and [microsoft-store.md](microsoft-store.md).
