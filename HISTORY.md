@@ -1,6 +1,58 @@
 # Changelog
 
 
+## 6.1.1 (2026-12-20)
+
+#### New
+
+* Add a WARP -> Psiphon chain to the free WARP profile.
+* One filter for the proxies page, applied by keep top.
+* Share one proxy from the config editor.
+* FilterNet 2.4.0 and any region code.
+* Include or exclude a subscription's proxies by name, protocol and country.
+* Add the profile filter strings.
+* Add Psiphon (Multi-CDN) free profile.
+* Mark and filter insecure, invalid and duplicate proxies.
+* Sync Russian locale with English (from #2948 by @Hollicsh).
+
+#### Fix
+
+* The issues found in the v5.9.15..main release review.
+* Hide the traffic light of the connect button in the background.
+* The issues found in the v6.1.0..main release review (2).
+* Keep the update dialog's buttons in one row on phones.
+* Make a readable report when the core cannot be set up.
+* The issues found in the v5.9.15..main release review.
+* Drop the invalid chip from protocols, tidy the speed test actions.
+* The issues found in the v6.1.0..main release review.
+* Stack the QR above the text in the narrow "Other device" dialog.
+* Map Xray packetEncoding none/packet to sing-box values.
+* Name chain profile proxies by their own name and let keep top manage them.
+* Keep the update notifier alive while an update runs.
+* The issues found in the v5.9.15..main release review.
+* Keep the proxy filter mode labels on one line on desktop.
+* Keep the kill switch row's icon and text like the other rows.
+* Keep a downloaded update and offer "Install" instead of a new download.
+* Open the report in a browser and save it to the device on phones.
+* Show the picked proxy as selected at the tap.
+* Stop long options from overlapping the next chain section.
+* Let the proxy filter mode labels wrap on phones.
+* Give proxy packet conns a working read deadline for QUIC.
+* Show speed and outbound in the notification again.
+* Dial MASQUE servers at plain IPv4 through a detour.
+* Keep quotes and spaces out of the fastforge recipes.
+
+#### Other
+
+* Record hiddify-core release 6.1.1.
+* Update hiddify-core.
+* Update hiddify-core.
+* Publish a self-hosted F-Droid repo from the release APKs.
+* Bump hiddify-core to sing-box v1.15.0-beta.4.
+* Bump hiddify-core to the merged replace forks.
+* Bump hiddify-core to include the wireguard bind fix.
+* Add store metadata for IzzyOnDroid.
+
 ## 6.1.0 (2026-12-19)
 
 #### New
