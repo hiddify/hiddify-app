@@ -57,6 +57,19 @@ postinstall_scripts:
       update-desktop-database -q /usr/share/applications || true
     fi
 
+# As in the .deb: the kill switch's firewall rule (an nftables table) outlives the app and its
+# service, so with the package gone nothing would remove it and the computer would stay offline.
+# %postun gets the number of installed copies left: 0 on an erase, 1 or more on an upgrade, whose
+# new service keeps the rule.
+postuninstall_scripts:
+  - |
+    if [ "$1" -eq 0 ]; then
+      if command -v nft >/dev/null 2>&1; then
+        nft delete table inet hiddify-killswitch 2>/dev/null || true
+      fi
+      rm -f /var/lib/hiddify-admin-bgservice/killswitch.json
+    fi
+
 # app_links setup for Linux
 # https://github.com/llfbandit/app_links/blob/master/doc/README_linux.md
 supported_mime_type:

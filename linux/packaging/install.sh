@@ -16,7 +16,7 @@
 #   Before any Linux format, the package manager installs what the app takes from the system and a
 #   bare system (a server, a container, a Linux in the browser) lacks: GTK 3, the tray library, the
 #   GL libraries, fontconfig and a font, D-Bus, pkexec, CA certificates, and FUSE for the AppImage.
-#   Without FUSE (no /dev/fuse) the AppImage is unpacked into ~/.local/share/hiddify and started by
+#   Without FUSE (no /dev/fuse) the AppImage is unpacked into ~/.local/share/hiddify-appimage and started by
 #   ~/.local/bin/hiddify. Hiddify is started after installing when a desktop session is there.
 # Only the formats the release has are offered; a single one is installed without asking, and
 # without a terminal to ask on, the first (recommended) one is.
@@ -396,7 +396,11 @@ case "$mode" in
     else
       # No FUSE to mount the AppImage (a container, a kernel without it): its files unpacked once,
       # and a launcher that runs them. Hiddify runs from them like from an installed package.
-      dir=${XDG_DATA_HOME:-$home/.local/share}/hiddify
+      # Not ~/.local/share/hiddify: that is the app's own data folder (profiles, settings) when an
+      # older version made it first (path_provider's fallback), and the steps below replace $dir.
+      # An unpacked app an earlier install.sh left there is not touched either: the app may have
+      # written its data into it.
+      dir=${XDG_DATA_HOME:-$home/.local/share}/hiddify-appimage
       step "No FUSE here: unpacking the AppImage into $dir"
       chmod 755 "$work/$file"
       (cd "$work" && "./$file" --appimage-extract >/dev/null) || die "could not unpack $file"

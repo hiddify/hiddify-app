@@ -92,22 +92,33 @@ class AppDirectories extends _$AppDirectories with InfraLogger {
   /// held the executable at the top, with the data in `hiddify_portable_data` next to it; such a
   /// folder is still used as it is, and one beside a new `app` folder (the new zip unpacked over
   /// the old one) is renamed to `data`.
+  ///
+  /// The older zip's top folder also held Flutter's own `data` folder (`flutter_assets`,
+  /// `icudtl.dat`, `app.so`), which unpacking the new zip over it leaves behind: that one is not
+  /// the user's data, so it is moved aside first.
   @visibleForTesting
   static String portableDataPath(String exeDir) {
-    if (p.basename(exeDir).toLowerCase() != 'app') return p.join(exeDir, _legacyPortableDataName);
+    // The old flat layout is known by its data folder, whatever the folder of the executable is
+    // called: one kept in a folder named "app" is not the new layout.
+    final besideExe = p.join(exeDir, _legacyPortableDataName);
+    if (p.basename(exeDir).toLowerCase() != 'app' || Directory(besideExe).existsSync()) return besideExe;
     final root = p.dirname(exeDir);
-    final data = p.join(root, 'data');
+    final data = Directory(p.join(root, 'data'));
     final legacy = Directory(p.join(root, _legacyPortableDataName));
-    if (!Directory(data).existsSync() && legacy.existsSync()) {
-      try {
-        legacy.renameSync(data);
-      } on FileSystemException {
-        // in use or read-only: keep the data where it is rather than start empty
-        return legacy.path;
+    try {
+      if (_isFlutterDataFolder(data)) {
+        data.renameSync(p.join(root, 'data.old-app-${DateTime.now().millisecondsSinceEpoch}'));
       }
+      if (!data.existsSync() && legacy.existsSync()) legacy.renameSync(data.path);
+    } on FileSystemException {
+      // in use or read-only: keep the user's data where it is rather than start empty
+      if (legacy.existsSync()) return legacy.path;
     }
-    return data;
+    return data.path;
   }
+
+  /// The engine's folder of the older zip, never one the app writes its data into.
+  static bool _isFlutterDataFolder(Directory dir) => Directory(p.join(dir.path, 'flutter_assets')).existsSync();
 
   static const _legacyPortableDataName = 'hiddify_portable_data';
 
