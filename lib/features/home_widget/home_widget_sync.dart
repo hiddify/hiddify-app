@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
+import 'dart:ui' show IsolateNameServer;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -235,6 +237,9 @@ String _remainingText(SubscriptionInfo sub, TranslationsEn t) {
   return s.remainingDuration(days: sub.remaining.inDays);
 }
 
+/// The name the app's isolate takes in [IsolateNameServer] while it runs, for the widget's taps.
+const homeWidgetAppPortName = 'hiddify.widget.app';
+
 /// Hands each new [homeWidgetSnapshotProvider] to the home screen widgets. The first change
 /// after a quiet moment goes at once, so a connect shows on the widget without delay; changes
 /// that follow within [_gap] are folded into one, and a snapshot equal to the last one sent is
@@ -272,6 +277,24 @@ final homeWidgetSyncProvider = Provider<void>((ref) {
       timer = Timer(wait, flush);
     }
   }, fireImmediately: true);
+
+  // while the app runs, a widget button that runs without it (home_widget_background) hands its
+  // tap here, so the app's own settings, screen and connection follow it
+  if (PlatformUtils.isAndroid) {
+    final taps = ReceivePort();
+    IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
+    IsolateNameServer.registerPortWithName(taps.sendPort, homeWidgetAppPortName);
+    taps.listen((message) {
+      if (message case [final String link, final SendPort reply]) {
+        reply.send(true);
+        unawaited(applyToggleLink(ref.read, Uri.parse(link)).catchError((Object e) => debugPrint('widget tap: $e')));
+      }
+    });
+    ref.onDispose(() {
+      IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
+      taps.close();
+    });
+  }
 
   // what is waiting goes out before the app is hidden, where iOS suspends it
   final lifecycle = AppLifecycleListener(onHide: flush);
