@@ -41,7 +41,7 @@ class GrpcClientIdentity {
     // RSA key generation is slow, and far slower in debug builds on a phone: not on the UI thread
     final identity = await Isolate.run(GrpcClientIdentity.generate);
     await directory.create(recursive: true);
-    await _write(privateKey, identity.privateKeyPem);
+    await _write(privateKey, identity.privateKeyPem, private: true);
     await _write(certificate, identity.certificatePem);
     return identity;
   }
@@ -80,10 +80,24 @@ class GrpcClientIdentity {
     }
   }
 
-  /// Writes through a temporary file, so a crash never leaves half a key behind.
-  static Future<void> _write(File file, String content) async {
+  /// Writes through a temporary file, so a crash never leaves half a key behind. A [private] file
+  /// is made readable by this user alone before its content is in it, never after.
+  static Future<void> _write(File file, String content, {bool private = false}) async {
     final temporary = File('${file.path}.tmp');
+    if (private) {
+      await temporary.writeAsString('', flush: true);
+      await restrictToOwner(temporary);
+    }
     await temporary.writeAsString(content, flush: true);
     await temporary.rename(file.path);
   }
+}
+
+/// Makes [file] readable and writable by this user alone, on Linux and macOS: the private key lets
+/// whoever reads it call the core, and control the app from the command line. Elsewhere the app's
+/// folders are already the user's own (Windows profile, the mobile sandboxes). Throws when it fails.
+Future<void> restrictToOwner(File file) async {
+  if (!Platform.isLinux && !Platform.isMacOS) return;
+  final result = await Process.run('chmod', ['600', file.path]);
+  if (result.exitCode != 0) throw FileSystemException('chmod 600 failed: ${result.stderr}', file.path);
 }

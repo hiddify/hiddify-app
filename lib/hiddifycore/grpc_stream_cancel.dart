@@ -43,7 +43,12 @@ extension CancelOnUnsubscribe<T> on ResponseStream<T> {
             held.add(event);
             if (held.length > keep) held.removeFirst();
           },
-          onError: controller.addError,
+          // the controller keeps an error added while paused, so the events held before it go
+          // first: a listener that comes back sees them in the order they came
+          onError: (Object error, StackTrace stackTrace) {
+            flush();
+            controller.addError(error, stackTrace);
+          },
           onDone: () {
             // the controller keeps what is added while paused, and delivers it before the close
             flush();

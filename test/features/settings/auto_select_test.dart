@@ -93,6 +93,13 @@ void main() {
     await container.read(ConfigOptions.urlTestInterval.notifier).reset();
     expect(sent(container)['url-test-interval'], 60);
 
+    // the value that equals the stored default is a choice too: it used to change nothing, so gaming
+    // kept testing every minute
+    await container.read(ConfigOptions.urlTestInterval.notifier).update(const Duration(minutes: 10));
+    expect(sent(container)['url-test-interval'], 600);
+    await container.read(ConfigOptions.urlTestInterval.notifier).reset();
+    expect(sent(container)['url-test-interval'], 60);
+
     await container.read(ConfigOptions.defaultProxy.notifier).update(DefaultProxy.stable);
     expect(sent(container)['url-test-interval'], 600);
   });

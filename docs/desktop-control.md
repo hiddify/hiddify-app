@@ -37,7 +37,8 @@ line do, each as the app's own button does it:
 - `selectProxyFromDesktop`: `ProxyRepository.selectProxy` on the main group.
 - `localProxyEndpoint`, `terminalProxyCommand`: the local port is open in proxy and system proxy
   mode, and in VPN mode only with "Keep open in VPN mode" (hiddify-core `localPortOpen`); with
-  "Require password" (not as the system proxy) the command carries `hiddify:<secret>@`.
+  "Require password" (not as the system proxy), or when LAN sharing has the same port number, the
+  command carries `hiddify:<secret>@` (`localPortSecretProvider`, the rule of `connectionRouteOf`).
 
 Each returns null when done, or why it was refused (`DesktopRefusal`), which the command line prints.
 
@@ -94,8 +95,10 @@ and the ping. At 16 px (Windows at 100% scale) the letter is hard to read; the t
 
 ## Rules and pitfalls
 
-- Whoever holds `client.key` controls the app: the app makes it readable by its user alone
-  (chmod 600 off Windows). The command line never asks the core directly to start or stop: the
+- Whoever holds `client.key` controls the app: on Linux and macOS it is made readable by its user
+  alone before the key is written into it (`GrpcClientIdentity`, `restrictToOwner`), and an older
+  key is restricted before `app-control.json` is written; when that fails nothing is written and
+  the command line control stays off. The command line never asks the core directly to start or stop: the
   app decides, so the admin prompt, the kill switch and the profile options stay as with a tap.
 - The relay is not on the privileged service's port (18020): only the front core has it.
 - Add a tray item with a new key prefix, handled before the others in `onTrayMenuItemClick`.

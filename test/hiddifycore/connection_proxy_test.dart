@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/core/http_client/http_client_provider.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
@@ -7,6 +8,7 @@ import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/singbox/model/core_status.dart';
+import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -63,6 +65,21 @@ void main() {
       (proxy: 'socks5://hiddify:s3cret%2F%2B@127.0.0.1:12334', vpn: false),
     );
     expect(connectionRouteOf(null), noConnectionRoute);
+  });
+
+  // The app's own requests through the local port (the leak test, the IP check) sent the secret
+  // only with local-proxy-auth, and were refused when LAN sharing had the local port's number.
+  test('the app client sends the secret the local port asks for, by the same rule', () async {
+    expect(container.read(localPortSecretProvider), '');
+    await container.read(ConfigOptions.serviceMode.notifier).update(ServiceMode.proxy);
+    await container.read(ConfigOptions.lanSharingPassword.notifier).update('pw');
+    await container.read(ConfigOptions.allowConnectionFromLan.notifier).update(true);
+    await container.read(ConfigOptions.lanSharingPort.notifier).update(container.read(ConfigOptions.mixedPort));
+    expect(container.read(localPortSecretProvider), 'pw');
+    await container.read(ConfigOptions.allowConnectionFromLan.notifier).update(false);
+    expect(container.read(localPortSecretProvider), '');
+    await container.read(ConfigOptions.localProxyAuth.notifier).update(true);
+    expect(container.read(localPortSecretProvider), 'pw');
   });
 
   test('the core service gives the route only while the connection runs', () async {

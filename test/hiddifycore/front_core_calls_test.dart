@@ -85,6 +85,19 @@ void main() {
     expect(core.setups, 2);
   });
 
+  // On a phone nothing tells the app its core's channel broke (frontNeedsSetup stays false): the
+  // call that finds it gone sets the core up again and is made once more, and does not leave every
+  // later call failing until the app goes to the background and back.
+  test('a call that finds the core gone sets it up again and is made once more', () async {
+    final service = container.read(_service);
+    expect((await service.setup().run()).isRight(), isTrue);
+    await core.stopServer();
+    expect((await service.configInspect('').timeout(const Duration(seconds: 10))).publicKey, 'server 2');
+    expect(core.setups, 2);
+    expect((await service.configInspect('')).publicKey, 'server 2');
+    expect(core.setups, 2);
+  });
+
   test('a download cancelled while waiting for the core does not wait for it', () async {
     final service = await closedInBackground();
     var setUp = false;

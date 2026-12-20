@@ -7,6 +7,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:hiddify/core/db/db.dart';
 
 import 'package:hiddify/core/utils/exception_handler.dart';
+import 'package:hiddify/features/profile/data/ovpn_trust_store.dart';
 import 'package:hiddify/features/profile/data/profile_credentials.dart';
 import 'package:hiddify/features/profile/data/profile_data_mapper.dart';
 import 'package:hiddify/features/profile/data/profile_data_source.dart';
@@ -91,6 +92,9 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
 
   final ProfileDataSource _profileDataSource;
   final ProfilePathResolver _profilePathResolver;
+
+  /// The certificate authorities the user's trust in OpenVPN servers put aside, by profile.
+  OvpnTrustStore get _ovpnTrust => OvpnTrustStore(_profilePathResolver);
   final HiddifyCoreService _singbox;
   final ConfigOptionRepository _configOptionRepo;
   final ProfileParser _profileParser;
@@ -156,6 +160,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
     return TaskEither.tryCatch(() async {
       await _profileDataSource.deleteById(id, isActive);
       await _profilePathResolver.file(id).delete();
+      await _ovpnTrust.delete(id);
       return unit;
     }, ProfileUnexpectedFailure.new);
   }
@@ -299,7 +304,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                             false,
                           )
                           .mapLeft((failure) => _withReceived(failure, received))
-                          .flatMap((_) => _keepOvpnUserEdits(stagedFile, before))
+                          .flatMap((_) => _keepOvpnUserEdits(id, stagedFile, before))
                           .flatMap(
                             (_) => TaskEither.tryCatch(() async {
                               await stagedFile.rename(file.path);
@@ -456,14 +461,16 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
   static TaskEither<ProfileFailure, ProfileEntriesCompanion> _markServerless(ProfileEntriesCompanion entry, File file) =>
       _storedConfig(file).map((stored) => ProfileParser.withServerless(entry, stored ?? ''));
 
-  /// The stored profile at [file], just updated, with what the user gave its OpenVPN endpoints in
-  /// [before], the profile as it was: their credentials and the server certificates they trusted,
-  /// which the server does not send (see [ProfileCredentials.carryOvpnUserEdits]).
-  static TaskEither<ProfileFailure, Unit> _keepOvpnUserEdits(File file, String? before) => TaskEither.tryCatch(() async {
+  /// The stored profile at [file], just updated, with what the user gave the OpenVPN endpoints of
+  /// profile [id] in [before], the profile as it was: their credentials and the server certificates
+  /// they trusted, which the server does not send, while it sends the certificate authority the
+  /// trust put aside (see [ProfileCredentials.carryOvpnEdits], [OvpnTrustStore]).
+  TaskEither<ProfileFailure, Unit> _keepOvpnUserEdits(String id, File file, String? before) => TaskEither.tryCatch(() async {
     if (before == null || !ProfileCredentials.hasOvpnEndpoint(before)) return unit;
     final now = await file.readAsString();
-    final kept = ProfileCredentials.carryOvpnUserEdits(before, now);
-    if (kept != now) await file.writeAsString(kept, flush: true);
+    final kept = ProfileCredentials.carryOvpnEdits(before, now, casReplaced: await _ovpnTrust.read(id));
+    if (kept.json != now) await file.writeAsString(kept.json, flush: true);
+    await _ovpnTrust.write(id, kept.casReplaced);
     return unit;
   }, ProfileFailure.unexpected);
 

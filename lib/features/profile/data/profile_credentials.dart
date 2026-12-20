@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
+
 /// A user name and password the user gave for a subscription or an OpenVPN server.
 typedef Credentials = ({String username, String password});
 
@@ -172,14 +174,57 @@ abstract final class ProfileCredentials {
     return sameTag;
   }
 
+  /// The certificate authority [endpoint] trusts, as a digest to tell a later one from it; null
+  /// when it has none written in (a path names no content to compare).
+  static String? _caDigest(Map<String, dynamic> endpoint) {
+    final tls = endpoint['tls'];
+    if (tls is! Map) return null;
+    // the core stores a list of one as the value alone
+    final certificates = switch (tls['certificate']) {
+      final String one => [one],
+      final List<dynamic> many => many.whereType<String>().toList(),
+      _ => const <String>[],
+    };
+    if (certificates.isEmpty) return null;
+    final text = certificates.join().replaceAll(RegExp(r'\s+'), '');
+    return sha256.convert(utf8.encode(text)).toString();
+  }
+
+  /// The certificate authorities that trusting a server certificate in the OpenVPN endpoint [tag]
+  /// of the stored profile [json] puts aside ([ovpnJsonTrusting]), as digests by endpoint tag: an
+  /// update keeps the user's trust while the server still sends the same one (see [carryOvpnEdits]).
+  static Map<String, String> ovpnCasReplaced(String json, String? tag) {
+    final endpoints = _ovpnEndpoints(json);
+    if (endpoints == null) return const {};
+    return {
+      for (final endpoint in _tagged(endpoints.$2, tag))
+        if ((endpoint['tag'], _caDigest(endpoint)) case (final String tag, final String digest)) tag: digest,
+    };
+  }
+
+  /// [carryOvpnEdits] with no record of the certificate authorities the user's trust put aside.
+  static String carryOvpnUserEdits(String oldJson, String newJson) => carryOvpnEdits(oldJson, newJson).json;
+
   /// [newJson], a subscription's profile as the server sent it now, with what the user gave its
   /// OpenVPN endpoints in [oldJson] before: the credentials, where the server sent none, and a
-  /// trusted server certificate, where the server pins none. [newJson] as it is when nothing
-  /// carries over.
-  static String carryOvpnUserEdits(String oldJson, String newJson) {
+  /// trusted server certificate, where the server pins none and still sends the certificate
+  /// authority the user's trust put aside ([casReplaced]: digests by the endpoint's tag in
+  /// [oldJson], see [ovpnCasReplaced]). When the server sends another one, the trust is not carried:
+  /// the new authority is used, and the user is asked again only when it does not verify the server
+  /// either. A trust with no digest kept (saved by an older version) is carried, and the authority
+  /// it puts aside now is remembered. Gives [newJson] as it is when nothing carries over, and the
+  /// digests of the trusts carried, by their tag in it.
+  static ({String json, Map<String, String> casReplaced}) carryOvpnEdits(
+    String oldJson,
+    String newJson, {
+    Map<String, String> casReplaced = const {},
+  }) {
     final before = _ovpnEndpoints(oldJson);
     final after = _ovpnEndpoints(newJson);
-    if (before == null || after == null || before.$2.isEmpty || after.$2.isEmpty) return newJson;
+    final kept = <String, String>{};
+    if (before == null || after == null || before.$2.isEmpty || after.$2.isEmpty) {
+      return (json: newJson, casReplaced: kept);
+    }
     var changed = false;
     for (final endpoint in after.$2) {
       final old = _endpointBefore(before.$2, after.$2, endpoint);
@@ -201,13 +246,19 @@ abstract final class ProfileCredentials {
       final trustedByUser = oldTls is Map && oldTls['certificate'] == null && pinned.isNotEmpty;
       final tls = endpoint['tls'];
       if (trustedByUser && tls is Map<String, dynamic> && tls[_pinKey(endpoint)] == null) {
+        final now = _caDigest(endpoint);
+        final replaced = casReplaced[old['tag']];
+        // another certificate authority than the one the user put aside: the server changed it, and
+        // the new one is tried before the user is asked
+        if (now != null && replaced != null && now != replaced) continue;
         tls.remove('certificate');
         tls.remove('certificate_path');
         tls[_pinKey(endpoint)] = List<Object?>.of(pinned);
+        if ((endpoint['tag'], replaced ?? now) case (final String tag, final String digest)) kept[tag] = digest;
         changed = true;
       }
     }
-    return changed ? const JsonEncoder.withIndent('  ').convert(after.$1) : newJson;
+    return (json: changed ? const JsonEncoder.withIndent('  ').convert(after.$1) : newJson, casReplaced: kept);
   }
 
   static final _peerFingerprint = RegExp(r'peer-fingerprint ((?:[0-9A-F]{2}:){31}[0-9A-F]{2})');

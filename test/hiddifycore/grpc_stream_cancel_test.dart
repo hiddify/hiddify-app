@@ -26,6 +26,15 @@ class _ChattyCore extends CoreServiceBase {
     }
   }
 
+  /// Three states, then the call fails.
+  @override
+  Stream<OutboundGroupList> mainOutboundsInfo(ServiceCall call, Empty request) async* {
+    for (var i = 0; i < 3; i++) {
+      yield OutboundGroupList(items: [OutboundGroup(tag: '$i')]);
+    }
+    throw const GrpcError.unavailable('gone');
+  }
+
   @override
   Future<CoreInfoResponse> stop(ServiceCall call, Empty request) async =>
       CoreInfoResponse(coreState: CoreStates.STOPPING);
@@ -105,6 +114,26 @@ void main() {
     subscription.resume();
     await done.future.timeout(const Duration(seconds: 3));
     expect(received, [98, 99]);
+    await subscription.cancel();
+  });
+
+  // An error that came while the listener was paused used to overtake the states held before it:
+  // the listener then saw the failure first and an older state after it, and showed that state.
+  test('while paused an error comes after the events held before it', () async {
+    final received = <Object>[];
+    final subscription = client
+        .mainOutboundsInfo(Empty())
+        .cancelOnUnsubscribeKeeping(2)
+        .listen((list) => received.add(int.parse(list.items.single.tag)), onError: received.add);
+    subscription.pause();
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    final done = Completer<void>();
+    subscription.onDone(done.complete);
+    subscription.resume();
+    await done.future.timeout(const Duration(seconds: 3));
+    expect(received.take(2), [1, 2]);
+    expect(received.last, isA<GrpcError>());
+    expect(received, hasLength(3));
     await subscription.cancel();
   });
 

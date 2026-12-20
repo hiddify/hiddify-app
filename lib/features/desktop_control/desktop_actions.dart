@@ -1,3 +1,4 @@
+import 'package:hiddify/core/http_client/http_client_provider.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
@@ -111,10 +112,8 @@ enum TerminalShell { posix, powershell, cmd }
   final lanPort = ref.read(ConfigOptions.lanSharingPort);
   final shared = ref.read(ConfigOptions.allowConnectionFromLan) && lanPort > 0 && lanPort == port;
   if (vpn && !shared && !ref.read(ConfigOptions.localProxyInVpn)) return null;
-  // otherwise the port asks for the secret only when the user asked for it, and never as the system proxy
-  final secret = ref.read(ConfigOptions.lanSharingPassword);
-  final auth =
-      secret.isNotEmpty && (shared || (ref.read(ConfigOptions.localProxyAuth) && mode != ServiceMode.systemProxy));
+  final secret = ref.read(localPortSecretProvider);
+  final auth = secret.isNotEmpty;
   return (
     port: port,
     user: auth ? 'hiddify' : null,

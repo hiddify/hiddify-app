@@ -129,6 +129,32 @@ class HiddifyCoreService with InfraLogger {
     return core.fgClient;
   });
 
+  /// Makes [call], a one-shot call, on the app's own core. A core that has gone since its setup
+  /// without the app being told (its channel broke: on mobile nothing else notices, as
+  /// [CoreInterface.frontNeedsSetup] watches only a desktop core process) is set up again, and the
+  /// call made once more on the new channel. Without this every later call failed the same way
+  /// until going to the background and back set the core up.
+  Future<R> _onFront<R>(Future<R> Function(CoreClient client) call) async {
+    final client = await _front();
+    try {
+      return await call(client);
+    } catch (e) {
+      if (!_frontGone(client, e)) rethrow;
+      loggy.warning("the app's own core was gone, setting it up again: $e");
+      return call(await _front());
+    }
+  }
+
+  /// Whether [error], of a call made on [client], says the app's own core is gone; it is then set
+  /// up again by the next call, unless a setup already replaced that client.
+  bool _frontGone(CoreClient client, Object error) {
+    final gone =
+        isCoreGoneError(error) ||
+        (error is GrpcError && (error.message ?? '').contains('Connection shutting down'));
+    if (gone && identical(client, core.fgClient)) _frontUp = false;
+    return gone;
+  }
+
   /// validates config by path and save it
   ///
   /// [path] is used to save validated config
@@ -141,7 +167,7 @@ class HiddifyCoreService with InfraLogger {
     return TaskEither(() async {
       final request = ParseRequest(tempPath: tempPath, configPath: path, debug: false, hwid: hwid);
       try {
-        final response = await (await _front()).parse(request);
+        final response = await _onFront((c) => c.parse(request));
         if (response.responseCode != ResponseCode.OK) return left(_parseFailure(response));
       } catch (e) {
         return left(e.toString());
@@ -152,12 +178,12 @@ class HiddifyCoreService with InfraLogger {
 
   /// Turns the encrypted profile at [path] into a plain one with its decryption [password]. The
   /// response tells a wrong password by need_password.
-  Future<ParseResponse> unlockConfig(String path, String password) async =>
-      (await _front()).parse(ParseRequest(tempPath: path, configPath: path, unlock: true, password: password));
+  Future<ParseResponse> unlockConfig(String path, String password) =>
+      _onFront((c) => c.parse(ParseRequest(tempPath: path, configPath: path, unlock: true, password: password)));
 
   /// Decodes an encodify text of any method; [secrets] are tried in order on a locked one.
-  Future<EncodifyDecodeResponse> encodifyDecode(String text, List<String> secrets) async =>
-      (await _front()).encodifyDecode(EncodifyDecodeRequest(text: text, secrets: secrets));
+  Future<EncodifyDecodeResponse> encodifyDecode(String text, List<String> secrets) =>
+      _onFront((c) => c.encodifyDecode(EncodifyDecodeRequest(text: text, secrets: secrets)));
 
   /// Writes [content] as encodify text. [carrier] is the ordinary text the methods that hide data
   /// inside a text (zwc, stealth) hide it in; empty for the one built in for [lang].
@@ -167,20 +193,22 @@ class HiddifyCoreService with InfraLogger {
     String lang = '',
     String secret = '',
     String carrier = '',
-  }) async => (await _front()).encodifyEncode(
-    EncodifyEncodeRequest(content: utf8.encode(content), method: method, lang: lang, secret: secret, carrier: carrier),
+  }) => _onFront(
+    (c) => c.encodifyEncode(
+      EncodifyEncodeRequest(content: utf8.encode(content), method: method, lang: lang, secret: secret, carrier: carrier),
+    ),
   );
 
   /// Encrypts [content] with the app public key, [mode] fields or full, with an optional
   /// decryption [password].
-  Future<ConfigEncryptResponse> configEncrypt(String content, {required String mode, String password = ''}) async =>
-      (await _front()).configEncrypt(
+  Future<ConfigEncryptResponse> configEncrypt(String content, {required String mode, String password = ''}) =>
+      _onFront((c) => c.configEncrypt(
         ConfigEncryptRequest(content: utf8.encode(content), mode: mode, password: password),
-      );
+      ));
 
   /// How [content] is protected, without revealing it; empty content gives the app public key.
-  Future<ConfigInspectResponse> configInspect(String content) async =>
-      (await _front()).configInspect(ConfigInspectRequest(content: utf8.encode(content)));
+  Future<ConfigInspectResponse> configInspect(String content) =>
+      _onFront((c) => c.configInspect(ConfigInspectRequest(content: utf8.encode(content))));
 
   /// Why the core could not read a profile, in its words.
   static String _parseFailure(ParseResponse response) =>
@@ -217,7 +245,12 @@ class HiddifyCoreService with InfraLogger {
       ),
     );
     if (cancel != null) unawaited(cancel.then((_) => call.cancel()));
-    return await call;
+    try {
+      return await call;
+    } catch (e) {
+      _frontGone(client, e);
+      rethrow;
+    }
   });
 
   /// Downloads [url] to the file at [path] in the core, the ways [fetchUrl] tries, with no size
@@ -247,9 +280,14 @@ class HiddifyCoreService with InfraLogger {
       ),
     );
     if (cancel != null) unawaited(cancel.then((_) => call.cancel()));
-    await for (final progress in call) {
-      if (progress.done) return progress;
-      onProgress?.call(progress.received.toInt(), progress.total.toInt());
+    try {
+      await for (final progress in call) {
+        if (progress.done) return progress;
+        onProgress?.call(progress.received.toInt(), progress.total.toInt());
+      }
+    } catch (e) {
+      _frontGone(client, e);
+      rethrow;
     }
     throw const GrpcError.unknown('the download ended without a result');
   });
@@ -257,7 +295,7 @@ class HiddifyCoreService with InfraLogger {
   TaskEither<String, String> generateFullConfigByPath(String path) {
     return TaskEither(() async {
       try {
-        final response = await (await _front()).parse(ParseRequest(configPath: path, debug: false));
+        final response = await _onFront((c) => c.parse(ParseRequest(configPath: path, debug: false)));
         if (response.responseCode != ResponseCode.OK) return left("${response.responseCode} ${response.message}");
         return right(response.content);
       } catch (e) {
@@ -273,7 +311,7 @@ class HiddifyCoreService with InfraLogger {
   TaskEither<String, String?> parseContent(String content) {
     return TaskEither(() async {
       try {
-        final response = await (await _front()).parse(ParseRequest(content: content, debug: false));
+        final response = await _onFront((c) => c.parse(ParseRequest(content: content, debug: false)));
         if (response.responseCode != ResponseCode.OK) return left(_parseFailure(response));
         if (response.protection != Protection.PROTECTION_NONE) return right(null);
         return right(response.content);
@@ -356,8 +394,10 @@ class HiddifyCoreService with InfraLogger {
       // the app's own core checks every profile with these settings: not reaching it is a failure,
       // not a background core that has not started
       try {
-        final res = await (await _front()).changeHiddifySettings(
-          ChangeHiddifySettingsRequest(hiddifySettingsJson: jsonEncode(options.toJson())),
+        final res = await _onFront(
+          (c) => c.changeHiddifySettings(
+            ChangeHiddifySettingsRequest(hiddifySettingsJson: jsonEncode(options.toJson())),
+          ),
         );
         if (res.messageType != MessageType.EMPTY) return left("${res.messageType} ${res.message}");
       } catch (e) {
@@ -1200,7 +1240,7 @@ class HiddifyCoreService with InfraLogger {
   TaskEither<String, LANIPResponse> getLANIP() {
     return TaskEither(() async {
       try {
-        final response = await (await _front()).getLANIP(Empty());
+        final response = await _onFront((c) => c.getLANIP(Empty()));
         return right(response);
       } catch (e) {
         loggy.error("failed to get LAN IP: $e");
@@ -1213,7 +1253,7 @@ class HiddifyCoreService with InfraLogger {
   TaskEither<String, CoreVersionResponse> getCoreVersion() {
     return TaskEither(() async {
       try {
-        return right(await (await _front()).getCoreVersion(Empty()));
+        return right(await _onFront((c) => c.getCoreVersion(Empty())));
       } catch (e) {
         loggy.warning("failed to get the core version: $e");
         return left(e.toString());

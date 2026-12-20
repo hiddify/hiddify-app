@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:hiddify/core/model/optional_range.dart';
 import 'package:hiddify/core/model/region.dart';
-import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/utils/exception_handler.dart';
 import 'package:hiddify/core/utils/json_converters.dart';
 import 'package:hiddify/core/utils/preferences_utils.dart';
@@ -259,22 +258,22 @@ abstract class ConfigOptions {
     validator: (value) => value.isNotBlank && isUrl(value),
   );
 
-  /// How often the servers are tested, when the user chose it; see [checkInterval].
-  static final urlTestInterval = PreferencesNotifier.create<Duration, int>(
+  /// How often the servers are tested when the user chose it, null when not; see [checkInterval].
+  /// Null rather than a default value: choosing a value equal to that default must still change the
+  /// state, or [checkInterval] would not see the choice (and a reset would not be seen either).
+  static final urlTestInterval = PreferencesNotifier.create<Duration?, int?>(
     "url-test-interval",
-    const Duration(minutes: 10),
-    mapFrom: const IntervalInSecondsConverter().fromJson,
-    mapTo: const IntervalInSecondsConverter().toJson,
+    null,
+    mapFrom: (seconds) => seconds == null ? null : const IntervalInSecondsConverter().fromJson(seconds),
+    mapTo: (interval) => interval == null ? null : const IntervalInSecondsConverter().toJson(interval),
+    validator: (interval) => interval == null || interval > Duration.zero,
   );
 
   /// How often the servers are tested: the user's choice, else the auto mode's default (a minute
   /// for gaming, see [DefaultProxy.defaultCheckInterval]).
-  static final checkInterval = Provider<Duration>((ref) {
-    final chosen = ref.watch(urlTestInterval);
-    final mode = ref.watch(defaultProxy);
-    final isSet = ref.read(sharedPreferencesProvider).requireValue.containsKey("url-test-interval");
-    return isSet ? chosen : mode.defaultCheckInterval;
-  });
+  static final checkInterval = Provider<Duration>(
+    (ref) => ref.watch(urlTestInterval) ?? ref.watch(defaultProxy).defaultCheckInterval,
+  );
 
   /// Auto select by real speed test: after each test of the servers, the fastest few of each
   /// automatic group must carry an upload and a download of the sizes below through Cloudflare's

@@ -12,6 +12,7 @@ import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/proxy/data/proxy_data_providers.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/core_interface/grpc_client_identity.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/grpc_stream_cancel.dart';
@@ -84,9 +85,12 @@ class AppControlNotifier extends _$AppControlNotifier with AppLogger {
   }
 
   /// Writes where the core listens and its certificate, for the command line. The client key
-  /// beside it is made readable by this user alone: whoever holds it controls the app.
+  /// beside it is made readable by this user alone first: whoever holds it controls the app, so
+  /// when that fails nothing is written and the command line control stays off (the error).
   Future<void> _writeControlFile(String baseDir, String address, String serverCertificatePem) async {
     final dir = p.join(baseDir, 'grpc');
+    // a key made by an older version may still be readable by others
+    await restrictToOwner(File(p.join(dir, GrpcClientIdentity.privateKeyFile)));
     final file = File(p.join(dir, appControlFile));
     final temporary = File('${file.path}.tmp');
     await temporary.writeAsString(
@@ -94,11 +98,6 @@ class AppControlNotifier extends _$AppControlNotifier with AppLogger {
       flush: true,
     );
     await temporary.rename(file.path);
-    if (!Platform.isWindows) {
-      // the folder under the user's profile is the user's own on Windows
-      final chmod = await Process.run('chmod', ['600', p.join(dir, 'client.key')]);
-      if (chmod.exitCode != 0) loggy.warning("app control: chmod client.key failed: ${chmod.stderr}");
-    }
   }
 
   Future<AppControlResponse> _answer(AppControlRequest request) async {

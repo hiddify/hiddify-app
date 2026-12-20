@@ -118,6 +118,34 @@ void main() {
       expect(ProfileCredentials.carryOvpnUserEdits(old.replaceAll('"username":"u",', ''), providerPinned), isNot(contains(fingerprint)));
     });
 
+    // The trust replaces the server's certificate authority. An update keeps it, update after
+    // update, while the server sends the same authority; once the server sends another one, that
+    // one is used, and the user is asked again only if it does not verify the server either.
+    test('an update keeps the trust only while the server sends the same certificate authority', () {
+      final digests = ProfileCredentials.ovpnCasReplaced(stored(), 'vpn');
+      expect(digests.keys, ['vpn']);
+      // the core may store a list of one as the value alone: the same authority
+      expect(ProfileCredentials.ovpnCasReplaced(stored().replaceAll('["CA"]', '"CA"'), 'vpn'), digests);
+
+      final trusted = ProfileCredentials.ovpnJsonTrusting(stored(), 'vpn', fingerprint)!;
+      var update = ProfileCredentials.carryOvpnEdits(trusted, stored(), casReplaced: digests);
+      expect((endpoint(update.json)['tls'] as Map)['peer_fingerprint'], [fingerprint]);
+      expect(update.casReplaced, digests);
+      // and again at the next update, from the profile the last one stored
+      update = ProfileCredentials.carryOvpnEdits(update.json, stored(), casReplaced: update.casReplaced);
+      expect((endpoint(update.json)['tls'] as Map)['peer_fingerprint'], [fingerprint]);
+
+      final changed = stored(certificate: ['NEW CA']);
+      final next = ProfileCredentials.carryOvpnEdits(update.json, changed, casReplaced: update.casReplaced);
+      expect(next.json, changed, reason: 'the new authority is used, not the old trust');
+      expect(next.casReplaced, isEmpty);
+
+      // a trust kept by an older version, with no digest: carried, and its authority remembered
+      final legacy = ProfileCredentials.carryOvpnEdits(trusted, stored());
+      expect((endpoint(legacy.json)['tls'] as Map)['peer_fingerprint'], [fingerprint]);
+      expect(legacy.casReplaced, digests);
+    });
+
     test('an update gives a server nothing of the one that had its tag before', () {
       Map<String, dynamic> vpn(String tag, String server, {bool trusted = false}) => {
         'type': 'openvpn-client',

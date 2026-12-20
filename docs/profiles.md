@@ -134,6 +134,12 @@ in Explorer) take the same way, after a confirmation that lists their names
   `5d`; the whole sentence of `profileUpdatedAgo` on hover), so one that keeps failing stands out.
 - **Editing the config:** the details page saves with `offlineUpdate`, which validates the new
   text the same way.
+- **OpenVPN and SSTP answers:** what the user gave an endpoint (`OvpnPrompt`: credentials, or trust in a
+  server certificate the profile does not trust) is carried into each update where the server sends none
+  (`ProfileCredentials.carryOvpnEdits`). Trusting a certificate puts the endpoint's certificate authority
+  aside; its digest is kept beside the config (`OvpnTrustStore`, `configs/<id>.ovpn-trust`). An update
+  keeps the trust while the server sends that same authority; once it sends another one, the new one is
+  used, and the user is asked again only if it does not verify the server either.
 - **Filter:** the profile settings (details) page has a filter section (`ProfileFilterSection`).
   Names, protocols and countries (by the flag in the name) each include ("only these") or exclude
   ("remove these"); insecure proxies and duplicates (the same options under another name) can be

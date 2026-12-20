@@ -2,6 +2,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/profile/data/ovpn_trust_store.dart';
 import 'package:hiddify/features/profile/data/profile_credentials.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
@@ -167,6 +168,11 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
       loggy.warning("could not save the OpenVPN change in the profile", saved.getLeft().toNullable());
       notification.showErrorToast(c.saveFailed);
       return;
+    }
+    if (need is OvpnTrustNeed) {
+      // the certificate authority the trust puts aside: an update keeps the trust while the server
+      // still sends it, and uses the new one, asking only if that fails too, once it changes
+      await ref.read(ovpnTrustStoreProvider).add(current.id, ProfileCredentials.ovpnCasReplaced(now!, proxy.tag));
     }
     notification.showSuccessToast(c.saved);
     _saved.add(_key(proxy));
