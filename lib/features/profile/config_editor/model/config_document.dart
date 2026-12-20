@@ -446,7 +446,8 @@ Object? _sorted(Object? value) => switch (value) {
 extension ConfigDocumentCleanup on ConfigDocument {
   /// Removes the items of [problems] in [chosen], and gives the number removed. An item that one kept uses as
   /// its `detour` stays, unless it is a duplicate: the detour then names the first of its copies. Groups lose
-  /// the members removed.
+  /// the members removed, and a removed copy becomes the first of its copies; a group never loses its last
+  /// member: the first one then stays. A group's `default` follows the same rule, or is dropped when it goes.
   int removeProblems(ConfigProblems problems, Set<ConfigProblem> chosen) {
     final remove = {for (final problem in chosen) ...problems.of(problem)};
     if (remove.isEmpty) return 0;
@@ -473,30 +474,58 @@ extension ConfigDocumentCleanup on ConfigDocument {
       return tag;
     }
 
+    bool removed(String tag) => switch (owner[tag]) {
+      final ConfigItemRef ref => remove.contains(ref),
+      null => false,
+    };
+    // where a reference to [tag] points after the clean-up, or null when what it can point at goes
+    String? resolve(String tag) {
+      final to = follow(tag);
+      return removed(to) ? null : to;
+    }
+
+    // keeps the item a reference to [tag] ends at; true when it was to be removed
+    bool keep(String tag) {
+      final target = owner[follow(tag)];
+      return target != null && remove.remove(target);
+    }
+
+    // a kept item keeps its detour, and a group at least one member
     for (var changed = true; changed;) {
       changed = false;
       for (final ref in all) {
         if (remove.contains(ref)) continue;
-        if (at(ref)?['detour'] case final String detour when detour.isNotEmpty) {
-          final target = owner[follow(detour)];
-          if (target != null && remove.remove(target)) changed = true;
+        final item = at(ref);
+        if (item == null) continue;
+        if (item['detour'] case final String detour when detour.isNotEmpty && resolve(detour) == null) {
+          if (keep(detour)) changed = true;
+        }
+        if (item['outbounds'] case final List<dynamic> members) {
+          final tags = members.whereType<String>().toList();
+          if (tags.isNotEmpty && tags.every((m) => resolve(m) == null) && keep(tags.first)) changed = true;
         }
       }
     }
-    final removedTags = {
-      for (final ref in remove)
-        if (at(ref)?['tag'] case final String tag when tag.isNotEmpty && remove.contains(owner[tag])) tag,
-    };
     for (final ref in all) {
       if (remove.contains(ref)) continue;
       final item = at(ref);
       if (item == null) continue;
-      if (item['detour'] case final String detour when removedTags.contains(detour)) item['detour'] = follow(detour);
+      if (item['detour'] case final String detour when removed(detour)) item['detour'] = resolve(detour);
       if (item['outbounds'] case final List<dynamic> members) {
         item['outbounds'] = <dynamic>{
           for (final m in members)
-            if (m is! String) m else if (!removedTags.contains(m) || follow(m) != m) follow(m),
+            if (m is! String)
+              m
+            else if (resolve(m) case final String to)
+              to,
         }.toList();
+      }
+      if (item['default'] case final String preferred when removed(preferred)) {
+        if (resolve(preferred) case final String to) {
+          item['default'] = to;
+        } else {
+          item.remove('default');
+        }
       }
     }
     for (final ref in remove.toList()..sort((a, b) => b.index.compareTo(a.index))) {

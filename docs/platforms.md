@@ -73,6 +73,10 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   GitHub release): `fastlane/metadata/android/<locale>/` (`title.txt`, `short_description.txt` of at
   most 80 characters, `full_description.txt`, `images/`, and `changelogs/<versionCode>.txt`, where
   the versionCode is the `+N` of `pubspec.yaml`'s version). Every ABI APK has the same versionCode.
+- The self-hosted F-Droid repo (`.github/workflows/fdroid-repo.yml`, on `gh-pages`) is built from the
+  APKs of a release by `build.yml`'s `fdroid` job, for prod version tags only, or by hand
+  (`workflow_dispatch`). Not on `release: published`: releases made with GITHUB_TOKEN start no workflow.
+  Without the `FDROID_KEYSTORE_B64` secret it only warns.
 
 ## iOS
 

@@ -5,7 +5,8 @@
 #             ├─ android  (build-android.yml)  │
 #   codegen ──┼─ linux    (build-linux.yml)    ├─► release ──► draft ──► virustotal-draft
 #             ├─ windows  (build-windows.yml)  │      ├─► google-play
-#             ├─ macos    (build-macos.yml)    │      └─► virustotal-release
+#             ├─ macos    (build-macos.yml)    │      ├─► virustotal-release
+#             │                                │      └─► fdroid (fdroid-repo.yml, prod only)
 #             └─ ios      (build-ios.yml) ─────┴─► testflight (testflight.yml), prune-caches
 #                 (every publishing job waits for the tests and all five builds)
 #
@@ -287,6 +288,19 @@ jobs:
               gh cache delete "$id"
               echo "  $key ($ref, last used $accessed)"
             done
+
+  # The self-hosted F-Droid repo, from the APKs of the release just published: prod versions only,
+  # never the draft or a .dev tag. Called here because a release made with GITHUB_TOKEN starts no
+  # `release: published` workflow.
+  fdroid:
+    if: inputs.channel == 'prod'
+    needs: release
+    uses: ./.github/workflows/fdroid-repo.yml
+    secrets: inherit
+    permissions:
+      contents: write
+    with:
+      tag: ${{ inputs.tag-name }}
 
   # ---- VirusTotal badges in the release notes ----
 

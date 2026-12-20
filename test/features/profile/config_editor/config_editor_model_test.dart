@@ -394,6 +394,73 @@ void main() {
       expect(items[4]['outbounds'], ['a', 's']);
     });
 
+    Map<String, dynamic> insecureVless(String tag) => {
+      ...vless(tag),
+      'tls': {'enabled': true, 'server_name': 'a.com', 'insecure': true},
+    };
+
+    test('a group never names a removed copy whose first one goes too', () {
+      final doc = ConfigDocument({
+        'outbounds': [
+          insecureVless('a'),
+          insecureVless('b'),
+          vless('c', uuid: 'u2'),
+          {
+            'type': 'selector',
+            'tag': 'select',
+            'outbounds': ['a', 'b', 'c'],
+            'default': 'b',
+          },
+        ],
+      });
+      final removed = doc.removeProblems(ConfigProblems.of(doc, schema: schema), {
+        ConfigProblem.duplicate,
+        ConfigProblem.insecure,
+      });
+      expect(removed, 2);
+      expect(doc.tags, ['c', 'select']);
+      final group = doc.items(ConfigItemKind.outbound)[1];
+      expect(group['outbounds'], ['c']);
+      expect(group.containsKey('default'), isFalse);
+    });
+
+    test("a group's default follows a removed copy to the first one", () {
+      final doc = ConfigDocument({
+        'outbounds': [
+          vless('a'),
+          vless('b'),
+          vless('c', uuid: 'u2'),
+          {
+            'type': 'selector',
+            'tag': 'select',
+            'outbounds': ['b', 'c'],
+            'default': 'b',
+          },
+        ],
+      });
+      expect(doc.removeProblems(ConfigProblems.of(doc, schema: schema), {ConfigProblem.duplicate}), 1);
+      final group = doc.items(ConfigItemKind.outbound)[2];
+      expect(group['outbounds'], ['a', 'c']);
+      expect(group['default'], 'a');
+    });
+
+    test('a group keeps its first member when all of them would go', () {
+      final doc = ConfigDocument({
+        'outbounds': [
+          plainSocks('s1'),
+          {...plainSocks('s2'), 'server_port': 1081},
+          {
+            'type': 'urltest',
+            'tag': 'auto',
+            'outbounds': ['s1', 's2'],
+          },
+        ],
+      });
+      expect(doc.removeProblems(ConfigProblems.of(doc, schema: schema), {ConfigProblem.insecure}), 1);
+      expect(doc.tags, ['s1', 'auto']);
+      expect(doc.items(ConfigItemKind.outbound)[1]['outbounds'], ['s1']);
+    });
+
     test('a copy with the same tag as the first is removed and the first keeps its tag', () {
       final doc = ConfigDocument({
         'outbounds': [vless('a'), vless('a'), vless('via a', uuid: 'u3', detour: 'a')],

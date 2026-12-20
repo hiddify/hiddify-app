@@ -298,4 +298,36 @@ void main() {
     expect(find.text('Insecure (1)'), findsNothing);
     expect(find.text('plain'), findsOneWidget);
   });
+
+  testWidgets('asked once, it does not ask again when the page builds the editor anew', (tester) async {
+    // as the profile page does: it keeps whether the question is still to come, and a change to the
+    // profile can build a new editor
+    var pending = true;
+    var generation = 0;
+    late StateSetter rebuild;
+    await pump(
+      tester,
+      Scaffold(
+        body: StatefulBuilder(
+          builder: (context, setState) {
+            rebuild = setState;
+            return ConfigEditor(
+              key: ValueKey(generation),
+              json: jsonEncode(config),
+              onChanged: (_) {},
+              openCleanUp: pending,
+              onCleanUpAsked: () => pending = false,
+            );
+          },
+        ),
+      ),
+    );
+    expect(find.text('Insecure (1)'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    rebuild(() => generation++);
+    await tester.pumpAndSettle();
+    expect(find.text('Insecure (1)'), findsNothing);
+    expect(find.text('plain'), findsOneWidget);
+  });
 }

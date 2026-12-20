@@ -34,6 +34,7 @@ class ConfigEditor extends HookConsumerWidget {
     required this.onChanged,
     this.padding = EdgeInsets.zero,
     this.openCleanUp = false,
+    this.onCleanUpAsked,
     this.canShare = true,
   });
 
@@ -45,6 +46,9 @@ class ConfigEditor extends HookConsumerWidget {
   /// Asks once, as soon as the schema is loaded, which duplicate, insecure or unreadable proxies to remove
   /// ("Clean up proxies" in the profile's menu).
   final bool openCleanUp;
+
+  /// Called when that question is shown, so the page asks no more if it builds the editor again.
+  final VoidCallback? onCleanUpAsked;
 
   /// Whether a proxy may be shared from its menu: not for a protected profile (ProfileLock.canShareConfig),
   /// whose provider did not let its proxies be shared or copied.
@@ -260,6 +264,7 @@ class ConfigEditor extends HookConsumerWidget {
     useEffect(() {
       if (openCleanUp && !cleanUpAsked.value && data.hasValue) {
         cleanUpAsked.value = true;
+        onCleanUpAsked?.call();
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (context.mounted) unawaited(cleanUp());
         });

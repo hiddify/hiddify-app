@@ -1,12 +1,19 @@
 name: F-Droid repo
 
 # Publishes a self-hosted F-Droid repository from the signed APKs of a GitHub release.
+# Called by build.yml after the release of a prod version tag, or run by hand for a tag. Not on
+# `release: published`: releases are made with GITHUB_TOKEN, whose events start no workflow, and
+# the moving `draft` pre-release must never reach the F-Droid repo.
 # Setup (once, by a maintainer): secrets FDROID_KEYSTORE_B64 (base64 of a PKCS12 index key)
 # and FDROID_KEYSTORE_PASS; GitHub Pages enabled on the gh-pages branch.
 
 on:
-  release:
-    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to publish, e.g. v6.1.0
+        type: string
+        required: true
   workflow_dispatch:
     inputs:
       tag:
@@ -21,15 +28,23 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      TAG: ${{ inputs.tag }}
+      HAS_KEY: ${{ secrets.FDROID_KEYSTORE_B64 != '' }}
       FDROID_KEY_STORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
       FDROID_KEY_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
     steps:
+      - name: Check the setup
+        run: |
+          if [[ "$TAG" == draft ]]; then echo "::error::the draft release is not published to F-Droid"; exit 1; fi
+          if [[ "$HAS_KEY" != true ]]; then echo "::warning::FDROID_KEYSTORE_B64 is not set: the F-Droid repo is not published"; fi
+
       - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
         with:
           path: src
 
       - name: Download the signed APKs of the release
+        if: env.HAS_KEY == 'true'
         run: |
           mkdir -p apks
           for a in arm64 arm7 x86_64 universal; do
@@ -38,12 +53,14 @@ jobs:
           ls -la apks
 
       - name: Install fdroidserver
+        if: env.HAS_KEY == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y openjdk-17-jdk-headless
           pip install fdroidserver
 
       - name: Build the repo index
+        if: env.HAS_KEY == 'true'
         run: |
           set -euo pipefail
           work=$PWD/fdroid
@@ -60,6 +77,7 @@ jobs:
           FDROID_KEYSTORE_B64: ${{ secrets.FDROID_KEYSTORE_B64 }}
 
       - name: Publish to gh-pages
+        if: env.HAS_KEY == 'true'
         run: |
           set -euo pipefail
           site=$PWD/fdroid/site/repo

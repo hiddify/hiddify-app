@@ -42,6 +42,11 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
     final t = ref.watch(translationsProvider).requireValue;
     final formKey = useMemoized(() => GlobalKey<FormState>());
     final provider = profileDetailsNotifierProvider(id);
+    // "Clean up proxies" asks once per opening of the page, not each time the editor is built again
+    final cleanUpPending = useRef(cleanUp);
+    // the lock as last read: a change to the profile (its name, a filter) reads it again, and the editor
+    // stays meanwhile, with its undo, instead of a spinner taking its place
+    final lastLock = useRef<ProfileLock?>(null);
 
     return ref
         .watch(profileDetailsNotifierProvider(id))
@@ -49,7 +54,8 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
           data: (data) {
             final isLoading = data.loadingState is AsyncLoading;
             // an encrypted config is run, never shown; an encrypted link is never shown
-            final lock = ref.watch(profileLockProvider(data.profile)).value;
+            final lock = ref.watch(profileLockProvider(data.profile)).value ?? lastLock.value;
+            lastLock.value = lock;
             final userOverride = data.profile.userOverride ?? const UserOverride();
             final sliderFocusNode = useFocusNode(
               onKeyEvent: (node, event) {
@@ -327,7 +333,8 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                               // the proxies as a list, each edited in a form built from the core's schema
                               ? ConfigEditor(
                                   json: config.text,
-                                  openCleanUp: cleanUp,
+                                  openCleanUp: cleanUpPending.value,
+                                  onCleanUpAsked: () => cleanUpPending.value = false,
                                   canShare: lock.canShareConfig,
                                   onChanged: (json) => ref.read(provider.notifier).setContent(json),
                                 )

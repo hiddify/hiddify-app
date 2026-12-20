@@ -167,11 +167,14 @@ in Explorer) take the same way, after a confirmation that lists their names
   duplicates (every field but `tag` the same, key order ignored; the first copy stays and a `detour`
   to a removed copy follows it), insecure ones (`insecureReason`, the core's rules), and unreadable
   ones (no `type`, not a JSON object, or a type the schema does not have). Groups and built-in
-  outbounds are never touched, and an item another kept item uses as its `detour` stays. Duplicates
+  outbounds are never touched, and an item another kept item uses as its `detour` stays. A group's
+  members and its `default` follow a removed copy to the first one, a member or `default` whose proxy
+  goes is dropped, and a group never loses its last member: its first one stays. Duplicates
   and unreadable ones are picked at first, insecure ones only by the user. Each card also marks a
   duplicate and an unreadable item.
   The same is in the profile's menu (`ProfileActionsMenu`, "Clean up proxies"): it opens the profile
-  page with `?cleanUp=1` (`ProfileDetailsPage.cleanUp` -> `ConfigEditor.openCleanUp`), which asks at once;
+  page with `?cleanUp=1` (`ProfileDetailsPage.cleanUp` -> `ConfigEditor.openCleanUp`), which asks once
+  per opening of the page (the page keeps that, since a change to the profile can build the editor anew);
   the user then saves the profile as after any edit.
 - **The protocol picker** offers every outbound and endpoint type in
   `assets/config_editor/config_schema.json` (made by `make config-editor-assets` from
