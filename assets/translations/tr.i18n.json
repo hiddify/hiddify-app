@@ -376,6 +376,21 @@
         "adminPreferencePreferAdmin": "Her zaman yönetici izni kullan",
         "adminPreferencePreferNoAdmin": "Her zaman yönetici izni olmadan devam et",
         "adminPreferenceReset": "Yönetici izni için her seferinde sor"
+      },
+      "filter": {
+        "title": "Filtre",
+        "subtitle": "Her abonelik güncellemesinden sonra uygulanır",
+        "keepNames": "Yalnızca eşleşen adlar",
+        "dropNames": "Eşleşen adları kaldır",
+        "namesHint": "Her satıra bir tane: metin veya düzenli ifade",
+        "protocols": "Protokoller",
+        "countries": "Ülkeler (addaki bayrağa göre)",
+        "onlyThese": "Yalnızca bunlar",
+        "removeThese": "Bunları kaldır",
+        "dropInsecure": "Güvensiz proxy'leri kaldır",
+        "dropDuplicates": "Yinelenenleri kaldır",
+        "dropDuplicatesHint": "Başka adla aynı proxy",
+        "noneLeft": "Filtre hiç proxy bırakmazsa hepsi kullanılır."
       }
     },
     "logs": {

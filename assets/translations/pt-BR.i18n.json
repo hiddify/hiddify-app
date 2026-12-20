@@ -376,6 +376,21 @@
         "adminPreferencePreferAdmin": "Sempre usar a permissão de administrador",
         "adminPreferencePreferNoAdmin": "Sempre continuar sem permissão de administrador",
         "adminPreferenceReset": "Perguntar sempre sobre a permissão de administrador"
+      },
+      "filter": {
+        "title": "Filtro",
+        "subtitle": "Aplicado após cada atualização da assinatura",
+        "keepNames": "Somente nomes correspondentes",
+        "dropNames": "Remover nomes correspondentes",
+        "namesHint": "Um por linha: texto ou expressão regular",
+        "protocols": "Protocolos",
+        "countries": "Países (pela bandeira no nome)",
+        "onlyThese": "Somente estes",
+        "removeThese": "Remover estes",
+        "dropInsecure": "Remover proxies inseguros",
+        "dropDuplicates": "Remover duplicados",
+        "dropDuplicatesHint": "O mesmo proxy com outro nome",
+        "noneLeft": "Se o filtro não deixar nenhum proxy, todos são usados."
       }
     },
     "logs": {

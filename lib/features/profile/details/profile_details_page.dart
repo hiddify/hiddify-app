@@ -10,6 +10,7 @@ import 'package:hiddify/core/model/failures.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/features/profile/config_editor/widgets/config_editor.dart';
 import 'package:hiddify/features/profile/details/profile_details_notifier.dart';
+import 'package:hiddify/features/profile/details/profile_filter_section.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_protection.dart';
 import 'package:hiddify/utils/utils.dart';
@@ -208,6 +209,12 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                 ),
                                 const Divider(indent: 16, endIndent: 16),
                               ],
+                              ProfileFilterSection(
+                                profileId: id,
+                                userOverride: userOverride,
+                                onChanged: ref.read(profileDetailsNotifierProvider(id).notifier).setUserOverride,
+                              ),
+                              const Divider(indent: 16, endIndent: 16),
                               if (Platform.isWindows || Platform.isLinux)
                                 ListTile(
                                   title: Text(t.pages.profileDetails.form.adminPreference),

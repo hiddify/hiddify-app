@@ -91,6 +91,18 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
 
     /// The profile's proxies the user chose to run, and only them (`keep-tags`).
     @Default(<String>[]) List<String> keepTags,
+
+    /// The profile's filter (`keep-names`, `drop-names`, `keep-protocols`, `drop-protocols`,
+    /// `keep-countries`, `drop-countries`, `drop-insecure`, `drop-duplicates`): which of its
+    /// proxies run (hiddify-core config.FilteredProxies).
+    @Default(<String>[]) List<String> keepNames,
+    @Default(<String>[]) List<String> dropNames,
+    @Default(<String>[]) List<String> keepProtocols,
+    @Default(<String>[]) List<String> dropProtocols,
+    @Default(<String>[]) List<String> keepCountries,
+    @Default(<String>[]) List<String> dropCountries,
+    @Default(false) bool dropInsecure,
+    @Default(false) bool dropDuplicates,
     @IntervalInSecondsConverter() required Duration urlTestInterval,
 
     /// Auto select by real speed test (`transfer-check`): off by default, and off with both sizes 0.

@@ -666,6 +666,21 @@
         "adminPreferencePreferAdmin": "همیشه از ادمین استفاده کن",
         "adminPreferencePreferNoAdmin": "همیشه بدون ادمین ادامه بده",
         "adminPreferenceReset": "هر بار درباره مجوز ادمین بپرس"
+      },
+      "filter": {
+        "title": "فیلتر",
+        "subtitle": "بعد از هر به‌روزرسانی اشتراک اعمال می‌شود",
+        "keepNames": "فقط نام‌های منطبق",
+        "dropNames": "حذف نام‌های منطبق",
+        "namesHint": "هر خط یکی: متن یا عبارت باقاعده (regex)",
+        "protocols": "پروتکل‌ها",
+        "countries": "کشورها (بر اساس پرچم در نام)",
+        "onlyThese": "فقط این‌ها",
+        "removeThese": "حذف این‌ها",
+        "dropInsecure": "حذف پروکسی‌های ناامن",
+        "dropDuplicates": "حذف تکراری‌ها",
+        "dropDuplicatesHint": "همان پروکسی با نامی دیگر",
+        "noneLeft": "اگر فیلتر هیچ پروکسی‌ای باقی نگذارد، همه استفاده می‌شوند."
       }
     },
     "logs": {

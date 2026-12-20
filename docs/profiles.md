@@ -134,6 +134,16 @@ in Explorer) take the same way, after a confirmation that lists their names
   `5d`; the whole sentence of `profileUpdatedAgo` on hover), so one that keeps failing stands out.
 - **Editing the config:** the details page saves with `offlineUpdate`, which validates the new
   text the same way.
+- **Filter:** the profile settings (details) page has a filter section (`ProfileFilterSection`).
+  Names, protocols and countries (by the flag in the name) each include ("only these") or exclude
+  ("remove these"); insecure proxies and duplicates (the same options under another name) can be
+  removed. It is stored in `UserOverride` (`keepNames`, `dropNames`, `keepProtocols`,
+  `dropProtocols`, `keepCountries`, `dropCountries`, `dropInsecure`, `dropDuplicates`) and sent as the user's own override keys
+  (`ProfileParser.filterOverride`; a subscription never sets them). The core applies it each time
+  it builds the config (hiddify-core `config.FilteredProxies`), so it holds after every update, by hand or
+  automatic (both reconnect the active profile), without downloading again; a filter that leaves no proxy runs them all. Saving a changed filter
+  of the active profile reconnects (`ProfileDetailsNotifier._applyFilter`). A name pattern is a
+  regular expression without case (Go RE2 in the core), or plain text when it is not a valid one.
 - **Adding proxies to a profile:** "Add proxy" in the config editor (`ConfigEditor`) takes proxy
   links from a QR code (not on desktop or a TV) or the clipboard, or opens the protocol picker. The
   links go to the core's `Parse` as content (`HiddifyCoreService.parseContent`, nothing is saved;

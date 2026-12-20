@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
+import 'package:hiddify/features/profile/details/profile_filter_section.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
@@ -147,6 +148,42 @@ void main() {
     expect(_override(userOverride: const UserOverride(keepTop: 5)).containsKey('keep-top-transports'), isFalse);
     final sub = _override(headers: {'keep-top-protocols': 'vless', 'keep-top-transports': 'ws'});
     expect(sub.containsKey('keep-top-protocols') || sub.containsKey('keep-top-transports'), isFalse);
+  });
+
+  test("the core gets the profile's filter the user set, never a subscription's", () {
+    final override = _override(
+      userOverride: const UserOverride(
+        keepNames: ['berlin', ' ', 'paris '],
+        dropNames: ['test'],
+        keepProtocols: ['vless'],
+        dropProtocols: ['shadowsocks'],
+        keepCountries: ['DE'],
+        dropCountries: ['US'],
+        dropInsecure: true,
+        dropDuplicates: true,
+      ),
+    );
+    expect(override['keep-names'], ['berlin', 'paris']);
+    expect(override['drop-names'], ['test']);
+    expect(override['keep-protocols'], ['vless']);
+    expect(override['keep-countries'], ['DE']);
+    expect(override['drop-protocols'], ['shadowsocks']);
+    expect(override['drop-countries'], ['US']);
+    expect(override['drop-insecure'], isTrue);
+    expect(override['drop-duplicates'], isTrue);
+
+    const keys = ProfileParser.filterKeys;
+    final unset = _override(
+      userOverride: const UserOverride(keepNames: [' '], dropInsecure: false, dropDuplicates: false),
+    );
+    expect(keys.where(unset.containsKey), isEmpty);
+    final sub = _override(headers: {for (final key in keys) key: key.startsWith('drop-i') ? 'true' : 'x'});
+    expect(keys.where(sub.containsKey), isEmpty);
+  });
+
+  test('the filter section reads one name pattern a line', () {
+    expect(filterPatterns(' berlin \n\n[test\n  '), ['berlin', '[test']);
+    expect(filterPatterns(''), isEmpty);
   });
 
   test('a proxy has the transport the core names it by, and keeps the kinds it filters on', () {

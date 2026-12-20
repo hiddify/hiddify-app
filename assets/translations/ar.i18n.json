@@ -392,6 +392,21 @@
         "adminPreferencePreferAdmin": "استخدم صلاحية المسؤول دائمًا",
         "adminPreferencePreferNoAdmin": "تابع دائمًا دون صلاحية المسؤول",
         "adminPreferenceReset": "اسأل في كل مرة عن صلاحية المسؤول"
+      },
+      "filter": {
+        "title": "التصفية",
+        "subtitle": "تُطبَّق بعد كل تحديث للاشتراك",
+        "keepNames": "الأسماء المطابقة فقط",
+        "dropNames": "إزالة الأسماء المطابقة",
+        "namesHint": "واحد في كل سطر: نص أو تعبير نمطي",
+        "protocols": "البروتوكولات",
+        "countries": "الدول (حسب العلم في الاسم)",
+        "onlyThese": "هذه فقط",
+        "removeThese": "إزالة هذه",
+        "dropInsecure": "إزالة الوكلاء غير الآمنين",
+        "dropDuplicates": "إزالة المكررات",
+        "dropDuplicatesHint": "الوكيل نفسه باسم آخر",
+        "noneLeft": "إذا لم تُبقِ التصفية أي وكيل، فسيُستخدم الجميع."
       }
     },
     "logs": {

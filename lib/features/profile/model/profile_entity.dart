@@ -147,6 +147,30 @@ abstract class UserOverride with _$UserOverride {
     /// says, while any of them is still in the profile. Null until the user chose some.
     List<String>? keepTags,
 
+    /// The profile's filter, which the core applies each time it builds the config, so it holds
+    /// through every subscription update (hiddify-core config.FilteredProxies). [keepNames]: only
+    /// the proxies whose name matches one of them run; [dropNames]: those whose name matches one
+    /// are dropped. Each is a regular expression without case, or plain text when it is not a
+    /// valid one. Null or empty for none.
+    List<String>? keepNames,
+    List<String>? dropNames,
+
+    /// The protocols (sing-box types) whose proxies alone run ([keepProtocols]) or are dropped
+    /// ([dropProtocols]); null or empty for any.
+    List<String>? keepProtocols,
+    List<String>? dropProtocols,
+
+    /// The countries (two-letter codes), by the flag in a proxy's name, whose proxies alone run
+    /// ([keepCountries]) or are dropped ([dropCountries]); null or empty for any.
+    List<String>? keepCountries,
+    List<String>? dropCountries,
+
+    /// Drops the proxies the app marks insecure. Null is off.
+    bool? dropInsecure,
+
+    /// Drops a proxy that is the same as one before it under another name. Null is off.
+    bool? dropDuplicates,
+
     /// Windows/Linux: whether to prefer elevated admin_bgservice for privileged
     /// proxy features. Subscription sync must not overwrite this field.
     @Default(UserAdminPreference.unset) UserAdminPreference adminPreference,
