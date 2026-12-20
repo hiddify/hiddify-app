@@ -454,11 +454,18 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
   //   }
   // }
 
+  /// Selects [outboundTag] in [groupTag]. The row shows as selected at the tap: the page used to
+  /// wait for the haptic and for the core's reply, which comes after the core has also saved the
+  /// pick, closed the old connections and queued the tests of the new pick, and that showed as a
+  /// lag of up to a second or more (#2958). A refused selection puts the previous one back.
   Future<void> changeProxy(String groupTag, String outboundTag) async {
     loggy.debug("changing proxy, group: [$groupTag] - outbound: [$outboundTag]");
     if (!state.hasValue) return;
     final outbounds = state.value!;
-    await ref.read(hapticServiceProvider.notifier).lightImpact();
+    final previous = outbounds.selected;
+    final previousPin = _pinned;
+    _showSelected(outbounds, outboundTag);
+    unawaited(ref.read(hapticServiceProvider.notifier).lightImpact());
     final selected = await ref
         .read(proxyRepositoryProvider)
         .selectProxy(groupTag, outboundTag)
@@ -471,15 +478,26 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
           return false;
         })
         .run();
-    if (!selected) return;
-    final row = outbounds.items.indexWhere((e) => e.tag == outboundTag);
-    if (row != -1) _pinned = (tag: outboundTag, index: row);
-    final newselected = outbounds.items.where((e) => e.tag == outboundTag).firstOrNull;
-    if (newselected != null) {
-      newselected.isSelected = true;
-      outbounds.selected = newselected.tag;
-      state = AsyncValue.data(outbounds);
+    if (selected) return;
+    // only while the page still shows this pick: a list the core sent since says what it runs
+    final now = state.value;
+    if (now == null || now.tag != outbounds.tag || now.selected != outboundTag) return;
+    _showSelected(now, previous);
+    _pinned = previousPin;
+  }
+
+  /// Shows [tag] as the selection of [shown], the group on the page, pinned to its row.
+  void _showSelected(OutboundGroup shown, String tag) {
+    final row = shown.items.indexWhere((e) => e.tag == tag);
+    if (row == -1) return;
+    _pinned = (tag: tag, index: row);
+    // a new value, so the page hears of it
+    final outbounds = shown.deepCopy();
+    for (final item in outbounds.items) {
+      item.isSelected = item.tag == tag;
     }
+    outbounds.selected = tag;
+    state = AsyncValue.data(outbounds);
   }
 
   /// Tests the upload speed of [tag], a proxy, or each proxy of a group, sending the megabytes the

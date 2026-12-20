@@ -39,8 +39,9 @@ hiddify-sing-box.
 
 ## Actions
 
-- **Select:** `ProxiesOverviewNotifier.changeProxy(group, outbound)` → `SelectOutbound`; the state
-  is patched locally until the next list arrives.
+- **Select:** `ProxiesOverviewNotifier.changeProxy(group, outbound)` → `SelectOutbound`. The row shows
+  as selected at the tap, before the core answers, and stays until the next list arrives; a
+  refused selection puts the previous one back unless a list sent meanwhile already says what runs.
 - **Auto mode:** `DefaultProxy` (`lowest`, `stable`, …) is sent as the `default-proxy` option.
   `chooseAutoMode` also selects the `lowest` or `balance` group on the next list
   (`_applyPendingAutoMode`), because the core keeps the last manual selection across restarts.
