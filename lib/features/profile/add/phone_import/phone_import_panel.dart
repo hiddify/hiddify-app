@@ -14,7 +14,10 @@ import 'package:qr_flutter/qr_flutter.dart';
 /// The code another device scans to send a link here: in the add profile sheet on Android TV, and
 /// in the "Other device" dialog on desktop.
 class PhoneImportPanel extends ConsumerWidget {
-  const PhoneImportPanel({super.key});
+  const PhoneImportPanel({super.key, this.vertical = false});
+
+  /// The code above the text, for a narrow place (a small window), instead of side by side.
+  final bool vertical;
 
   static const _qrSize = 172.0;
 
@@ -34,25 +37,88 @@ class PhoneImportPanel extends ConsumerWidget {
     final text = receiverText(t);
     final import = ref.watch(phoneImportProvider);
     final muted = theme.textTheme.bodyMedium?.copyWith(color: s.onSurfaceVariant);
+    final qr = Container(
+      width: _qrSize,
+      height: _qrSize,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+      child: switch (import) {
+        AsyncData(value: PhoneImportState(locked: true)) => Icon(Icons.lock_rounded, size: 56, color: s.error),
+        AsyncData(value: final state) => QrImageView(data: state.url.toString(), padding: EdgeInsets.zero),
+        AsyncError() => Icon(Icons.wifi_off_rounded, size: 56, color: s.error),
+        _ => const Center(child: CircularProgressIndicator()),
+      },
+    );
+    final info = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(senderIcon, color: s.primary),
+            const Gap(8),
+            Flexible(child: Text(text.title, style: theme.textTheme.titleMedium)),
+          ],
+        ),
+        const Gap(8),
+        if (import case AsyncError(:final error))
+          Text(
+            error is PhoneImportNoNetwork ? text.noNetwork : t.presentShortError(error),
+            style: theme.textTheme.bodyMedium?.copyWith(color: s.error),
+          )
+        else if (import case AsyncData(value: PhoneImportState(locked: true)))
+          Text(text.locked, style: theme.textTheme.bodyMedium?.copyWith(color: s.error))
+        else ...[
+          Text(text.scan, style: muted),
+          const Gap(8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.wifi_rounded, size: 18, color: s.primary),
+              const Gap(6),
+              Expanded(child: Text(text.sameNetwork, style: theme.textTheme.bodyMedium)),
+            ],
+          ),
+          if (import case AsyncData(value: final state)) ...[
+            const Gap(8),
+            // for a device that can not scan: the address to type, all of it, secret
+            // included, without the "http://" every browser adds by itself. On one
+            // line, smaller if need be, so the code is never split.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: SelectableText(
+                '${state.url.authority}${state.url.path}',
+                maxLines: 1,
+                textDirection: TextDirection.ltr,
+                style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant, fontFamily: 'monospace'),
+              ),
+            ),
+          ],
+        ],
+      ],
+    );
+    final decoration = BoxDecoration(color: s.surfaceContainerHigh, borderRadius: BorderRadius.circular(16));
+    if (vertical) {
+      return Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.all(12),
+        decoration: decoration,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [Center(child: qr), const Gap(16), info],
+        ),
+      );
+    }
     return Container(
       height: heightOf(context),
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: s.surfaceContainerHigh, borderRadius: BorderRadius.circular(16)),
+      decoration: decoration,
       child: Row(
         children: [
-          Container(
-            width: _qrSize,
-            height: _qrSize,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-            child: switch (import) {
-              AsyncData(value: PhoneImportState(locked: true)) => Icon(Icons.lock_rounded, size: 56, color: s.error),
-              AsyncData(value: final state) => QrImageView(data: state.url.toString(), padding: EdgeInsets.zero),
-              AsyncError() => Icon(Icons.wifi_off_rounded, size: 56, color: s.error),
-              _ => const Center(child: CircularProgressIndicator()),
-            },
-          ),
+          qr,
           const Gap(20),
           Expanded(
             // if the text still does not fit, at a text size larger than measured, it shrinks
@@ -60,61 +126,7 @@ class PhoneImportPanel extends ConsumerWidget {
               builder: (context, constraints) => FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
-                child: SizedBox(
-                  width: constraints.maxWidth,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(senderIcon, color: s.primary),
-                          const Gap(8),
-                          Flexible(child: Text(text.title, style: theme.textTheme.titleMedium)),
-                        ],
-                      ),
-                      const Gap(8),
-                      if (import case AsyncError(:final error))
-                        Text(
-                          error is PhoneImportNoNetwork ? text.noNetwork : t.presentShortError(error),
-                          style: theme.textTheme.bodyMedium?.copyWith(color: s.error),
-                        )
-                      else if (import case AsyncData(value: PhoneImportState(locked: true)))
-                        Text(text.locked, style: theme.textTheme.bodyMedium?.copyWith(color: s.error))
-                      else ...[
-                        Text(text.scan, style: muted),
-                        const Gap(8),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(Icons.wifi_rounded, size: 18, color: s.primary),
-                            const Gap(6),
-                            Expanded(child: Text(text.sameNetwork, style: theme.textTheme.bodyMedium)),
-                          ],
-                        ),
-                        if (import case AsyncData(value: final state)) ...[
-                          const Gap(8),
-                          // for a device that can not scan: the address to type, all of it, secret
-                          // included, without the "http://" every browser adds by itself. On one
-                          // line, smaller if need be, so the code is never split.
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: AlignmentDirectional.centerStart,
-                            child: SelectableText(
-                              '${state.url.authority}${state.url.path}',
-                              maxLines: 1,
-                              textDirection: TextDirection.ltr,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: s.onSurfaceVariant,
-                                fontFamily: 'monospace',
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ],
-                  ),
-                ),
+                child: SizedBox(width: constraints.maxWidth, child: info),
               ),
             ),
           ),
@@ -208,9 +220,14 @@ class ReceiveLinkDialog extends HookConsumerWidget {
     }
 
     ref.listen(phoneImportProvider, (_, _) => reviewNext());
+    // the dialog keeps 40 px from each side of the window; side by side needs about 480
+    final width = min(560.0, MediaQuery.sizeOf(context).width - 80);
     return AlertDialog(
       contentPadding: const EdgeInsets.only(top: 20),
-      content: const SizedBox(width: 560, child: PhoneImportPanel()),
+      content: SizedBox(
+        width: width,
+        child: SingleChildScrollView(child: PhoneImportPanel(vertical: width < 480)),
+      ),
       actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t.common.close))],
     );
   }
