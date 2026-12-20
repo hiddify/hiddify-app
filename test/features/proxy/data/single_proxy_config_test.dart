@@ -91,4 +91,30 @@ void main() {
     expect(singleProxyConfig('missing', generated: generated), isNull);
     expect(singleProxyConfig('a', generated: 'not json'), isNull);
   });
+
+  test('singleProxyConfigOf takes a proxy of an editor config with its detour and endpoints', () {
+    final config = jsonEncode({
+      'outbounds': [
+        {'type': 'vless', 'tag': 'a', 'server': '1.1.1.1', 'server_port': 443, 'detour': 'hop', 'domain_resolver': 'x'},
+        {'type': 'socks', 'tag': 'hop', 'server': '2.2.2.2', 'server_port': 1080},
+        {'type': 'trojan', 'tag': 'other', 'server': '3.3.3.3', 'server_port': 443},
+      ],
+      'endpoints': [
+        {'type': 'wireguard', 'tag': 'wg'},
+      ],
+    });
+    final all = decode(config);
+    final single = decode(singleProxyConfigOf(config, (all['outbounds'] as List)[0] as Map<String, dynamic>));
+    expect((single['outbounds'] as List).map((e) => (e as Map)['tag']), ['a', 'hop']);
+    expect((single['outbounds'] as List).first, isNot(contains('domain_resolver')));
+    expect(single.containsKey('endpoints'), isFalse);
+
+    final wg = decode(singleProxyConfigOf(config, (all['endpoints'] as List).single as Map<String, dynamic>));
+    expect(wg, {
+      'endpoints': [
+        {'type': 'wireguard', 'tag': 'wg'},
+      ],
+    });
+    expect(singleProxyConfigOf('not json', {'tag': 'a'}), isNull);
+  });
 }

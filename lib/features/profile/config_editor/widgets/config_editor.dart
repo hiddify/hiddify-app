@@ -17,6 +17,7 @@ import 'package:hiddify/features/profile/config_editor/pages/proxy_editor_page.d
 import 'package:hiddify/features/profile/config_editor/pages/proxy_wizard_page.dart';
 import 'package:hiddify/features/profile/config_editor/widgets/protocol_avatar.dart';
 import 'package:hiddify/features/profile/details/json_editor.dart';
+import 'package:hiddify/features/proxy/data/single_proxy_config.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/platform_utils.dart';
@@ -81,6 +82,21 @@ class ConfigEditor extends HookConsumerWidget {
       copy['tag'] = doc.uniqueTag(copy['tag'] as String? ?? copy['type'] as String? ?? 'proxy');
       doc.insert(kind, index + 1, copy);
       commit();
+    }
+
+    Future<void> share(ConfigItemKind kind, int index) async {
+      final item = doc.items(kind)[index];
+      final name = baseTag(item['tag'] as String? ?? item['type'] as String? ?? 'proxy');
+      final single = t.pages.proxies.single;
+      await ref
+          .read(dialogNotifierProvider.notifier)
+          .showShareProxy(
+            name: name,
+            loadConfig: () async =>
+                singleProxyConfigOf(doc.encode(), item) ?? (throw StateError('config is not valid JSON')),
+            title: single.shareTitle,
+            configHint: single.configHint,
+          );
     }
 
     void remove(ConfigItemKind kind, int index) {
@@ -342,6 +358,7 @@ class ConfigEditor extends HookConsumerWidget {
                             unreadable: problems.unreadable.contains((kind: kind, index: i)),
                             onTap: () => edit(kind, i),
                             onDuplicate: () => duplicate(kind, i),
+                            onShare: () => share(kind, i),
                             onRemove: () => remove(kind, i),
                           ),
                     ],
@@ -370,6 +387,7 @@ class _ItemCard extends StatelessWidget {
     required this.t,
     required this.onTap,
     required this.onDuplicate,
+    required this.onShare,
     required this.onRemove,
     this.duplicateOf,
     this.unreadable = false,
@@ -386,6 +404,7 @@ class _ItemCard extends StatelessWidget {
   final Translations t;
   final VoidCallback onTap;
   final VoidCallback onDuplicate;
+  final VoidCallback onShare;
   final VoidCallback onRemove;
 
   @override
@@ -496,6 +515,13 @@ class _ItemCard extends StatelessWidget {
                       PopupMenuItem(
                         value: onDuplicate,
                         child: ListTile(leading: const Icon(Icons.copy_rounded), title: Text(s.duplicate)),
+                      ),
+                      PopupMenuItem(
+                        value: onShare,
+                        child: ListTile(
+                          leading: const Icon(Icons.ios_share_rounded),
+                          title: Text(t.pages.proxies.single.share),
+                        ),
                       ),
                       PopupMenuItem(
                         value: onRemove,
