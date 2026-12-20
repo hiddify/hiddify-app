@@ -13,6 +13,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 /// The FilterNet project, credited on the page and in the report.
 final filternetRepoUri = Uri.parse('https://github.com/v7lthronyx1/filternet');
 
+/// The report is one HTML page.
+const filternetReportMimeType = 'text/html';
+
 /// The region config the core has for [region]: ir, cn and ru have their own servers, the rest
 /// the global ones.
 String filternetRegion(Region region) => switch (region) {
@@ -38,8 +41,14 @@ final filternetReportSourceProvider = Provider<Stream<FilternetReportEvent> Func
   (ref) => ref.watch(hiddifyCoreServiceProvider).filternetReport,
 );
 
-/// Where the reports are written: the app's temporary folder, until the user saves or shares one.
-final filternetReportDirProvider = Provider<Directory>((ref) => ref.watch(appDirectoriesProvider).requireValue.tempDir);
+/// Where the reports are written: `filternet` in the app's temporary folder, until the user saves
+/// or shares one. On Android this folder is shared by the app's FileProvider
+/// (`res/xml/update_paths.xml`), so "Open the report" can hand the file to a browser.
+final filternetReportDirProvider = Provider<Directory>(
+  (ref) => Directory(
+    '${ref.watch(appDirectoriesProvider).requireValue.tempDir.path}${Platform.pathSeparator}filternet',
+  ),
+);
 
 sealed class FilternetReportState {
   const FilternetReportState();

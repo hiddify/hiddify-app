@@ -86,14 +86,20 @@ class FilternetReportPage extends ConsumerWidget {
                           runSpacing: 8,
                           children: [
                             FilledButton.tonalIcon(
-                              onPressed: () =>
-                                  UriUtils.tryShareOrLaunchFile(Uri.file(file.path), fileOrDir: Uri.file(file.path)),
+                              onPressed: () => UriUtils.tryOpenFile(file, mimeType: filternetReportMimeType),
                               icon: const Icon(Icons.open_in_new_rounded),
                               label: Text(fn.open),
                             ),
                             OutlinedButton.icon(
-                              onPressed: () =>
-                                  saveFileAs(file, t: t, notifications: ref.read(inAppNotificationControllerProvider)),
+                              // a save dialog on a phone too, not the share sheet: else both
+                              // buttons did the same there (#2957)
+                              onPressed: () => saveFileAs(
+                                file,
+                                t: t,
+                                notifications: ref.read(inAppNotificationControllerProvider),
+                                saveOnPhone: true,
+                                mimeType: filternetReportMimeType,
+                              ),
                               icon: const Icon(Icons.save_alt_rounded),
                               label: Text(fn.save),
                             ),
