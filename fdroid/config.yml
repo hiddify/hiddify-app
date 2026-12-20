@@ -1,0 +1,8 @@
+# fdroidserver config for the self-hosted repo (see .github/workflows/fdroid-repo.yml).
+# Secrets are never stored here: the index key comes from the environment.
+repo_url: "https://hiddify.github.io/hiddify-app/fdroid/repo"
+repo_name: "Hiddify"
+repo_description: "Hiddify Android APKs, built and signed by the hiddify-app release workflow."
+archive_older: 0
+keystore: keystore.p12
+repo_keyalias: hiddify-fdroid

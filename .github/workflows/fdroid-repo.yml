@@ -1,0 +1,75 @@
+name: F-Droid repo
+
+# Publishes a self-hosted F-Droid repository from the signed APKs of a GitHub release.
+# Setup (once, by a maintainer): secrets FDROID_KEYSTORE_B64 (base64 of a PKCS12 index key)
+# and FDROID_KEYSTORE_PASS; GitHub Pages enabled on the gh-pages branch.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish, e.g. v6.1.0
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  repo:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      FDROID_KEY_STORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
+      FDROID_KEY_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src
+
+      - name: Download the signed APKs of the release
+        run: |
+          mkdir -p apks
+          for a in arm64 arm7 x86_64 universal; do
+            gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "Hiddify-Android-$a.apk" -D apks
+          done
+          ls -la apks
+
+      - name: Install fdroidserver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jdk-headless
+          pip install fdroidserver
+
+      - name: Build the repo index
+        run: |
+          set -euo pipefail
+          work=$PWD/fdroid
+          rm -rf "$work"; mkdir -p "$work/repo/app.hiddify.com"
+          cp -r src/fdroid/config.yml src/fdroid/metadata "$work/"
+          cp apks/*.apk "$work/repo/"
+          cp -r src/fastlane/metadata/android/en-US "$work/repo/app.hiddify.com/"
+          echo "$FDROID_KEYSTORE_B64" | base64 -d > "$work/keystore.p12"
+          cd "$work"
+          fdroid update --create-metadata
+          mkdir -p "$PWD/site"
+          cp -r repo "$PWD/site/"
+        env:
+          FDROID_KEYSTORE_B64: ${{ secrets.FDROID_KEYSTORE_B64 }}
+
+      - name: Publish to gh-pages
+        run: |
+          set -euo pipefail
+          site=$PWD/fdroid/site/repo
+          git clone --depth 1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pages 2>/dev/null \
+            || { mkdir pages && cd pages && git init -q -b gh-pages && git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" && cd ..; }
+          rm -rf pages/fdroid/repo && mkdir -p pages/fdroid
+          cp -r "$site" pages/fdroid/repo
+          cd pages
+          git config user.name "hiddify"
+          git config user.email "114227601+hiddify-com@users.noreply.github.com"
+          git add -A
+          git commit -m "fdroid: publish repo for $TAG" || { echo "nothing new"; exit 0; }
+          git push origin HEAD:gh-pages
