@@ -219,6 +219,11 @@ void main() {
     expect(kindsOf(proxies).protocols.first, ('vless', 3));
     expect(kindsOf(proxies).transports.first, ('tcp', 2));
     expect(transportName('grpc'), 'gRPC');
+    expect(
+      kindsOf([(tag: 'x', type: 'invalid', transport: null, security: null), ...proxies]).protocols.map((e) => e.$1),
+      isNot(contains('invalid')),
+      reason: 'a config the core could not read is no protocol to choose',
+    );
     expect(countOfKinds(proxies, const [], const []), 7);
     expect(countOfKinds(proxies, const ['vless'], const []), 3);
     expect(countOfKinds(proxies, const [], const ['tcp', 'grpc']), 3);

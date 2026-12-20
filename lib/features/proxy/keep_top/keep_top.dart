@@ -104,7 +104,13 @@ ProxyKinds kindsOf(Iterable<ProfileProxy> proxies) {
       ..sort((a, b) => a.$2 != b.$2 ? b.$2.compareTo(a.$2) : a.$1.compareTo(b.$1));
   }
 
-  return (protocols: counted(proxies.map((p) => p.type)), transports: counted(proxies.map((p) => p.transport)));
+  // a config the core could not read is no protocol to choose; the list's "invalid" filter is for it
+  bool readable(String type) => !const {'invalid', 'hinvalid'}.contains(type.toLowerCase());
+
+  return (
+    protocols: counted(proxies.map((p) => p.type).where(readable)),
+    transports: counted(proxies.map((p) => p.transport)),
+  );
 }
 
 /// How many of [proxies] are of [protocols] (any when empty), of [transports] (any when empty) and of

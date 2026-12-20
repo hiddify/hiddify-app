@@ -212,26 +212,23 @@ class SpeedTestDialog extends HookConsumerWidget {
                   ],
                 ),
               ),
-              // the results the rows keep, of this run and the earlier ones
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton.icon(
-                  onPressed: cleared.value
-                      ? null
-                      : () async {
-                          await ref.read(proxiesOverviewNotifierProvider.notifier).clearSpeedTests();
-                          cleared.value = true;
-                        },
-                  style: TextButton.styleFrom(foregroundColor: s.error, visualDensity: VisualDensity.compact),
-                  icon: Icon(cleared.value ? Icons.check_rounded : Icons.delete_sweep_outlined, size: 18),
-                  label: Text(cleared.value ? text.cleared : text.clear),
-                ),
-              ),
             ],
           ),
         ),
       ),
       actions: [
+        // the results the rows keep, of this run and the earlier ones; an icon, so the actions stay on one row
+        IconButton(
+          tooltip: cleared.value ? text.cleared : text.clear,
+          onPressed: cleared.value
+              ? null
+              : () async {
+                  await ref.read(proxiesOverviewNotifierProvider.notifier).clearSpeedTests();
+                  cleared.value = true;
+                },
+          color: s.error,
+          icon: Icon(cleared.value ? Icons.check_rounded : Icons.delete_sweep_outlined),
+        ),
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(t.common.cancel)),
         FilledButton.icon(
           autofocus: true,
