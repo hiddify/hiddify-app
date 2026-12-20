@@ -54,7 +54,8 @@ void main() {
     expect(filternetRegion(Region.ir), 'ir');
     expect(filternetRegion(Region.cn), 'cn');
     expect(filternetRegion(Region.ru), 'ru');
-    expect(filternetRegion(Region.tr), 'global');
+    expect(filternetRegion(Region.tr), 'tr');
+    expect(filternetRegion(Region.af), 'af');
     expect(filternetRegion(Region.other), 'global');
     expect(filternetLang(AppLocale.fa), 'fa');
     expect(filternetLang(AppLocale.en), 'en');

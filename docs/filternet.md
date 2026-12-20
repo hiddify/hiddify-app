@@ -32,8 +32,7 @@ suggests protocols that can get through.
 1. The user taps "Analyse". It runs only while the connection is `Disconnected`: with the VPN on,
    the tests could go through it and would say nothing about the user's internet. Connecting in
    the middle, or leaving the page, cancels the stream, and the core stops the run.
-2. The request has the region of the routing settings (`ConfigOptions.region`: ir, cn and ru have
-   their own servers, the others use global) and the app's language (fa, else en).
+2. The request has the region code of the routing settings (`ConfigOptions.region`, sent as it is: `ir`, `cn`, `ru`, `af`, `id`, `tr`, `br`; `other` is `global`) and the app's language (fa, else en). The core cleans the code and FilterNet takes the config of that region, or its global one, so a region added to FilterNet works without an app update.
 3. `HiddifyCoreService.filternetReport` calls `FilternetReport` on `fgClient`, wrapped with
    `cancelOnUnsubscribe`. The core runs FilterNet with no proxy, the device's IP hidden
    (`RedactIP`) and a limit of 5 minutes. The region config is the current one from FilterNet's

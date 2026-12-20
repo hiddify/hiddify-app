@@ -16,13 +16,11 @@ final filternetRepoUri = Uri.parse('https://github.com/v7lthronyx1/filternet');
 /// The report is one HTML page.
 const filternetReportMimeType = 'text/html';
 
-/// The region config the core has for [region]: ir, cn and ru have their own servers, the rest
-/// the global ones.
+/// The region code sent to the core, which has a config for every region FilterNet lists, so a new
+/// one works without a new app version; other (no region) uses the global servers.
 String filternetRegion(Region region) => switch (region) {
-  Region.ir => 'ir',
-  Region.cn => 'cn',
-  Region.ru => 'ru',
-  _ => 'global',
+  Region.other => 'global',
+  _ => region.name,
 };
 
 /// The report opens in Persian for a Persian app, else in English; it has a switch for both.
