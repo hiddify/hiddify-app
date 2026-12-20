@@ -5,8 +5,10 @@ import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/logger/logger_setup.dart';
 import 'package:hiddify/features/crash_report/data/app_diagnostics.dart';
 import 'package:hiddify/features/crash_report/data/crash_excerpt.dart';
+import 'package:hiddify/features/crash_report/data/readable_report.dart';
 import 'package:hiddify/features/log/data/log_data_providers.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
+import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -42,8 +44,12 @@ class DiagnosticsExporter {
   /// The report, made and encrypted by the core (hiddify-core/v2/hcore/diagnostics.go): its
   /// generic metadata readable, its sensitive part encrypted when the core has a key, unless
   /// [unencrypted] asks for it in the clear, for the user to look at.
+  ///
+  /// A core that cannot be set up writes nothing: the app then writes the readable part alone
+  /// ([writeReadableReport]), with why the setup failed, the report a user most needs to send then.
   Future<DiagnosticsReport> export({String? description, bool unencrypted = false}) async {
-    final core = _ref.read(hiddifyCoreServiceProvider).core;
+    final coreService = _ref.read(hiddifyCoreServiceProvider);
+    final core = coreService.core;
     // extraFiles go in the encrypted part; genericFiles stay readable: stack traces of the app's
     // own code, nothing of the user's
     final extraFiles = <String, List<int>>{};
@@ -56,8 +62,9 @@ class DiagnosticsExporter {
       );
     }
 
+    Map<String, Object?> info = const {};
     try {
-      final info = await collectAppDiagnostics(_ref);
+      info = await collectAppDiagnostics(_ref);
       extraFiles['app-info.json'] = utf8.encode(const JsonEncoder.withIndent('  ').convert(info));
     } catch (e, stack) {
       _log.warning('collecting the app diagnostics failed: $e', e, stack);
@@ -105,9 +112,25 @@ class DiagnosticsExporter {
       _log.info('no diagnostics from the background core: $e');
     }
 
-    final response = await core.fgClient.exportDiagnostics(
-      ExportDiagnosticsRequest(extraFiles: extraFiles.entries, genericFiles: genericFiles.entries, unencrypted: unencrypted),
-    );
+    final ExportDiagnosticsResponse response;
+    try {
+      response = await coreService.exportDiagnostics(
+        ExportDiagnosticsRequest(
+          extraFiles: extraFiles.entries,
+          genericFiles: genericFiles.entries,
+          unencrypted: unencrypted,
+        ),
+      );
+    } on CoreSetupFailure catch (failure) {
+      _log.warning('the core cannot be set up, the report holds only what is readable: $failure');
+      final file = await writeReadableReport(
+        directory: _ref.read(appDirectoriesProvider).requireValue.tempDir,
+        setupError: failure.message,
+        appInfo: info,
+        genericFiles: genericFiles,
+      );
+      return (file: file, encrypted: false);
+    }
     _log.info('diagnostics written to ${response.path}, encrypted: ${response.encrypted}');
     return (file: File(response.path), encrypted: response.encrypted);
   }

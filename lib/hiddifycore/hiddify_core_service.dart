@@ -181,6 +181,11 @@ class HiddifyCoreService with InfraLogger {
   Future<ParseResponse> unlockConfig(String path, String password) =>
       _onFront((c) => c.parse(ParseRequest(tempPath: path, configPath: path, unlock: true, password: password)));
 
+  /// The diagnostics report the app's own core writes and encrypts (hiddify-core/v2/hcore/
+  /// diagnostics.go). A core that cannot be set up throws [CoreSetupFailure], which says why.
+  Future<ExportDiagnosticsResponse> exportDiagnostics(ExportDiagnosticsRequest request) async =>
+      (await _front()).exportDiagnostics(request);
+
   /// Decodes an encodify text of any method; [secrets] are tried in order on a locked one.
   Future<EncodifyDecodeResponse> encodifyDecode(String text, List<String> secrets) =>
       _onFront((c) => c.encodifyDecode(EncodifyDecodeRequest(text: text, secrets: secrets)));
