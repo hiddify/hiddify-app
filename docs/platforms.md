@@ -69,6 +69,10 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   to a larger layout. Change `room` with the
   layouts (`res/layout/widget_*.xml`; their `_fa` copies come from `tool/gen_widget_fa_layouts.py`). A size
   picked on the widget's settings screen is the largest one shown from Android 12.
+- Store listing for IzzyOnDroid (the F-Droid-compatible repository that ships the signed APK of the
+  GitHub release): `fastlane/metadata/android/<locale>/` (`title.txt`, `short_description.txt` of at
+  most 80 characters, `full_description.txt`, `images/`, and `changelogs/<versionCode>.txt`, where
+  the versionCode is the `+N` of `pubspec.yaml`'s version). Every ABI APK has the same versionCode.
 
 ## iOS
 

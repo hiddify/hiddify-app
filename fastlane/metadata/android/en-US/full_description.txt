@@ -1,0 +1,18 @@
+Hiddify is a free, open-source and ad-free proxy and VPN client. It is built on sing-box and works with almost every protocol and subscription format, so you can use it with any proxy panel, including Hiddify Manager.
+
+<b>Main features</b>
+<ul>
+<li><b>Free profiles:</b> connect without a server of your own with the built-in free WARP and Psiphon profiles.</li>
+<li><b>Many protocols:</b> VLESS, VMess, Trojan, Reality, Shadowsocks, Hysteria2, TUIC, WireGuard, SSH, AnyTLS and more, with the latest Xray-core and sing-box features.</li>
+<li><b>Every subscription format:</b> sing-box, V2Ray (Base64 or plain links), Clash and Clash Meta, with automatic subscription updates.</li>
+<li><b>Automatic server choice:</b> the app tests every server and picks the fastest one; you can also choose a server yourself.</li>
+<li><b>Extra security and proxy unblocker</b> options for countries with strong filtering, with ready rules for Iran, China, Russia and other regions.</li>
+<li><b>VPN or proxy mode,</b> per-app routing, and connection sharing with other devices on your network.</li>
+<li><b>Profile details:</b> remaining days and data for each subscription.</li>
+<li>Works on phones and Android TV.</li>
+<li>31 languages, dark and light themes.</li>
+</ul>
+
+Hiddify is also available for iOS, Windows, macOS and Linux.
+
+Source code: https://github.com/hiddify/hiddify-app
