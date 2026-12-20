@@ -146,12 +146,17 @@
       "sort": "Sort proxies",
       "filter": {
         "title": "Filter proxies",
+        "subtitle": "Only matching proxies run. Slower ones rest.",
         "maxPing": "Highest ping (ms)",
         "protocol": "Protocol",
         "any": "Any",
         "clear": "Clear",
-        "noMatch": "No proxy matches the filter"
+        "noMatch": "No proxy matches the filter",
+        "hide": "Hide",
+        "insecure": "Insecure",
+        "invalid": "Invalid"
       },
+      "invalidConfig": "This config has an error, so it can’t connect",
       "testDelay": "Test delay",
       "empty": "No proxies available",
       "connectToSeeProxies": "Connect to see proxies",
@@ -667,6 +672,21 @@
         "adminPreferencePreferAdmin": "Always use administrator permission",
         "adminPreferencePreferNoAdmin": "Always continue without administrator permission",
         "adminPreferenceReset": "Ask each time about administrator permission"
+      },
+      "filter": {
+        "title": "Filter",
+        "subtitle": "Applies after each subscription update",
+        "keepNames": "Only names matching",
+        "dropNames": "Remove names matching",
+        "namesHint": "One per line: text or a regular expression",
+        "protocols": "Protocols",
+        "countries": "Countries (by the flag in the name)",
+        "onlyThese": "Only these",
+        "removeThese": "Remove these",
+        "dropInsecure": "Remove insecure proxies",
+        "dropDuplicates": "Remove duplicates",
+        "dropDuplicatesHint": "The same proxy under another name",
+        "noneLeft": "If the filter leaves no proxy, all of them are used."
       }
     },
     "configEditor": {
@@ -732,6 +752,25 @@
       "imported(plural, param=count)": {
         "one": "$count proxy added",
         "other": "$count proxies added"
+      },
+      "cleanUp": {
+        "title": "Clean up proxies",
+        "duplicates": "Duplicates",
+        "duplicatesHint": "Same settings as an earlier proxy, under another name. The first one stays.",
+        "duplicateOf": "Same as “$name”",
+        "insecure": "Insecure",
+        "insecureHint": "Anyone on the way can read or change their traffic",
+        "unreadable": "Unreadable",
+        "unreadableHint": "No protocol, or one this app doesn’t know",
+        "nothing": "No duplicate, insecure or unreadable proxies",
+        "remove(plural, param=count)": {
+          "one": "Remove $count proxy",
+          "other": "Remove $count proxies"
+        },
+        "removed(plural, param=count)": {
+          "one": "$count proxy removed",
+          "other": "$count proxies removed"
+        }
       },
       "category": {
         "popular": "Popular",
@@ -1924,6 +1963,8 @@
       "downloading": "Downloading…",
       "installing": "Starting the installer…",
       "allowInstall": "Allow Hiddify to install apps in the settings that opened, then try again.",
+      "ready": "The update is downloaded and ready to install.",
+      "install": "Install",
       "failed": "The update could not be installed.",
       "openPage": "Open the release page",
       "tryAgain": "Try again"

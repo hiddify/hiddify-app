@@ -927,6 +927,8 @@
       "downloading": "다운로드 중…",
       "installing": "설치 프로그램 시작 중…",
       "allowInstall": "열린 설정 화면에서 Hiddify의 앱 설치를 허용한 뒤 다시 시도하세요.",
+      "ready": "업데이트를 다운로드했으며 설치할 준비가 되었습니다.",
+      "install": "설치",
       "failed": "업데이트를 설치할 수 없습니다.",
       "openPage": "릴리스 페이지 열기",
       "tryAgain": "다시 시도"

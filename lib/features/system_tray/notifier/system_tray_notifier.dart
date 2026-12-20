@@ -284,13 +284,10 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     TerminalShell.cmd => t.desktopControl.shellCmd,
   };
 
-  /// The mode a connection runs in: the kill switch turns the proxy modes into VPN mode
-  /// ([ConfigOptionRepository.withKillSwitch]); router mode stays, it is a VPN for the network.
+  /// The mode a connection runs in ([ServiceMode.effective]).
   @visibleForTesting
-  static ServiceMode effectiveServiceMode(ServiceMode mode, {required bool killSwitch}) => switch (mode) {
-    ServiceMode.proxy || ServiceMode.systemProxy when killSwitch => ServiceMode.tun,
-    _ => mode,
-  };
+  static ServiceMode effectiveServiceMode(ServiceMode mode, {required bool killSwitch}) =>
+      mode.effective(killSwitch: killSwitch);
 
   /// The connected icon of [mode] (#2916): the green Hi with the mode's letter in a badge at its
   /// top left, V (VPN), P (proxy), S (system proxy) or R (router). The color stays green: blue is

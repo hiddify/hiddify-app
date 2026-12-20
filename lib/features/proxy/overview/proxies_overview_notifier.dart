@@ -66,34 +66,22 @@ class ProxiesSortNotifier extends _$ProxiesSortNotifier with AppLogger {
   }
 }
 
-/// What the proxies page leaves out of its list: the proxies slower than [maxPing] ms, and the
-/// ones not of [protocol]. REALITY is one of the protocols ([realityProtocol]), beside VLESS and
-/// the rest. A big profile has thousands of proxies, and this is how the user narrows it down.
+/// What the proxies page leaves out of its list: when asked, the configs the core could not read.
+/// The rest of the filter (the ping limit, the protocols, REALITY only, the insecure ones) is the
+/// profile's, in keep top: the core runs only the proxies that fit it (KeepTopNotifier.setFilter).
 class ProxiesFilter {
-  const ProxiesFilter({this.maxPing = 0, this.protocol = ''});
+  const ProxiesFilter({this.hideInvalid = false});
 
-  /// The protocol choice that stands for every REALITY proxy, whatever its protocol.
-  static const realityProtocol = 'REALITY';
+  /// Leaves out the configs the core could not read ([OutboundInfoCard.isInvalid]).
+  final bool hideInvalid;
 
-  /// Milliseconds; 0 is off.
-  final int maxPing;
-
-  /// A protocol as the list shows it ("VLESS"), or [realityProtocol]; empty is any.
-  final String protocol;
-
-  bool get active => maxPing > 0 || protocol.isNotEmpty;
-
-  ProxiesFilter copyWith({int? maxPing, String? protocol}) =>
-      ProxiesFilter(maxPing: maxPing ?? this.maxPing, protocol: protocol ?? this.protocol);
+  bool get active => hideInvalid;
 
   /// Whether [proxy] stays in the list. A group never goes, and neither does [selectedTag], the
-  /// proxy in use: it would be gone from the list that says which one runs. A proxy not tested yet
-  /// (ping 0) stays too, since its ping is not known to be high; one that timed out is over any limit.
+  /// proxy in use: it would be gone from the list that says which one runs.
   bool allows(OutboundInfo proxy, {String? selectedTag}) {
     if (proxy.isGroup || proxy.tag == selectedTag) return true;
-    if (maxPing > 0 && proxy.urlTestDelay > maxPing) return false;
-    if (protocol.isEmpty) return true;
-    return protocol == realityProtocol ? proxyIsReality(proxy.type) : proxyProtocolOf(proxy.type) == protocol;
+    return !(hideInvalid && proxy.isInvalid);
   }
 
   /// [items] without what the filter leaves out.
@@ -101,45 +89,21 @@ class ProxiesFilter {
       active ? items.where((e) => allows(e, selectedTag: selectedTag)).toList() : items;
 }
 
-/// The protocol of a proxy's display type, "VLESS · XHTTP · REALITY" -> "VLESS".
-String proxyProtocolOf(String type) => type.split(' · ').first.trim();
-
-/// Whether a proxy's display type says it is REALITY: a part of "VLESS · XHTTP · REALITY".
-bool proxyIsReality(String type) => type.split(' · ').skip(1).any((part) => part.trim().startsWith('REALITY'));
-
-/// The protocols of [items] to choose from, each once, in the order they are first listed, then
-/// REALITY when some proxy is.
-List<String> proxyProtocols(Iterable<OutboundInfo> items) {
-  final proxies = items.where((e) => !e.isGroup);
-  return [
-    {for (final e in proxies) if (proxyProtocolOf(e.type).isNotEmpty) proxyProtocolOf(e.type)}.toList(),
-    if (proxies.any((e) => proxyIsReality(e.type))) [ProxiesFilter.realityProtocol],
-  ].expand((e) => e).toList();
-}
-
 @Riverpod(keepAlive: true)
 class ProxiesFilterNotifier extends _$ProxiesFilterNotifier {
-  late final _maxPing = PreferencesEntry(
+  late final _hideInvalid = PreferencesEntry(
     preferences: ref.watch(sharedPreferencesProvider).requireValue,
-    key: "proxies_filter_max_ping",
-    defaultValue: 0,
-    validator: (value) => value >= 0,
-  );
-  late final _protocol = PreferencesEntry(
-    preferences: ref.watch(sharedPreferencesProvider).requireValue,
-    key: "proxies_filter_protocol",
-    defaultValue: '',
+    key: "proxies_filter_hide_invalid",
+    defaultValue: false,
   );
 
   @override
-  ProxiesFilter build() => ProxiesFilter(maxPing: _maxPing.read(), protocol: _protocol.read());
+  ProxiesFilter build() => ProxiesFilter(hideInvalid: _hideInvalid.read());
 
   Future<void> update(ProxiesFilter value) async {
     state = value;
-    await Future.wait([_maxPing.write(value.maxPing), _protocol.write(value.protocol)]);
+    await _hideInvalid.write(value.hideInvalid);
   }
-
-  Future<void> clear() => update(const ProxiesFilter());
 }
 
 /// How a proxy row shows its ping: the bare number, or the signal (the logo, lit by the ping).
@@ -421,11 +385,18 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
   //   }
   // }
 
+  /// Selects [outboundTag] in [groupTag]. The row shows as selected at the tap: the page used to
+  /// wait for the haptic and for the core's reply, which comes after the core has also saved the
+  /// pick, closed the old connections and queued the tests of the new pick, and that showed as a
+  /// lag of up to a second or more (#2958). A refused selection puts the previous one back.
   Future<void> changeProxy(String groupTag, String outboundTag) async {
     loggy.debug("changing proxy, group: [$groupTag] - outbound: [$outboundTag]");
     if (!state.hasValue) return;
     final outbounds = state.value!;
-    await ref.read(hapticServiceProvider.notifier).lightImpact();
+    final previous = outbounds.selected;
+    final previousPin = _pinned;
+    _showSelected(outbounds, outboundTag);
+    unawaited(ref.read(hapticServiceProvider.notifier).lightImpact());
     final selected = await ref
         .read(proxyRepositoryProvider)
         .selectProxy(groupTag, outboundTag)
@@ -438,15 +409,26 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
           return false;
         })
         .run();
-    if (!selected) return;
-    final row = outbounds.items.indexWhere((e) => e.tag == outboundTag);
-    if (row != -1) _pinned = (tag: outboundTag, index: row);
-    final newselected = outbounds.items.where((e) => e.tag == outboundTag).firstOrNull;
-    if (newselected != null) {
-      newselected.isSelected = true;
-      outbounds.selected = newselected.tag;
-      state = AsyncValue.data(outbounds);
+    if (selected) return;
+    // only while the page still shows this pick: a list the core sent since says what it runs
+    final now = state.value;
+    if (now == null || now.tag != outbounds.tag || now.selected != outboundTag) return;
+    _showSelected(now, previous);
+    _pinned = previousPin;
+  }
+
+  /// Shows [tag] as the selection of [shown], the group on the page, pinned to its row.
+  void _showSelected(OutboundGroup shown, String tag) {
+    final row = shown.items.indexWhere((e) => e.tag == tag);
+    if (row == -1) return;
+    _pinned = (tag: tag, index: row);
+    // a new value, so the page hears of it
+    final outbounds = shown.deepCopy();
+    for (final item in outbounds.items) {
+      item.isSelected = item.tag == tag;
     }
+    outbounds.selected = tag;
+    state = AsyncValue.data(outbounds);
   }
 
   /// Tests the upload speed of [tag], a proxy, or each proxy of a group, sending the megabytes the

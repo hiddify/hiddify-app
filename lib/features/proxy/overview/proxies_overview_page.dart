@@ -7,6 +7,7 @@ import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/widget/adaptive_icon.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
+import 'package:hiddify/features/proxy/keep_top/proxies_filter_dialog.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/proxy/widget/proxy_tile.dart';
@@ -36,15 +37,8 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
       appBar: AppBar(
         title: Text(t.pages.proxies.title),
         actions: [
-          const KeepTopAction(),
-          IconButton(
-            icon: Icon(filter.active ? Icons.filter_alt_rounded : Icons.filter_alt_outlined),
-            tooltip: t.pages.proxies.filter.title,
-            onPressed: () => showDialog<void>(
-              context: context,
-              builder: (_) => _FilterDialog(protocols: proxyProtocols(proxies.value?.items ?? const [])),
-            ),
-          ),
+          // one filter: the profile's, which the core applies (keep top), and the list's "invalid"
+          const ProxiesFilterAction(),
           PopupMenuButton<ProxiesSort>(
             initialValue: sortBy,
             onSelected: ref.read(proxiesSortNotifierProvider.notifier).update,
@@ -322,81 +316,6 @@ class _ProxiesMenu extends ConsumerWidget {
         tooltip: MaterialLocalizations.of(context).showMenuTooltip,
         onPressed: () => controller.isOpen ? controller.close() : controller.open(),
       ),
-    );
-  }
-}
-
-/// The proxies page's filter: the highest ping shown, one protocol, and REALITY only. Each change
-/// applies at once and is kept.
-class _FilterDialog extends ConsumerWidget {
-  const _FilterDialog({required this.protocols});
-
-  /// The protocols of the proxies the page lists, to pick one from.
-  final List<String> protocols;
-
-  static const _pings = [100, 200, 300, 500, 1000];
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationsProvider).requireValue;
-    final filter = ref.watch(proxiesFilterNotifierProvider);
-    final notifier = ref.read(proxiesFilterNotifierProvider.notifier);
-    // the one chosen stays offered even when no proxy of it is listed now
-    final shownProtocols = [...protocols, if (filter.protocol.isNotEmpty && !protocols.contains(filter.protocol)) filter.protocol];
-    final title = Theme.of(context).textTheme.titleSmall;
-    return AlertDialog(
-      title: Text(t.pages.proxies.filter.title),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(t.pages.proxies.filter.maxPing, style: title),
-            const Gap(8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                ChoiceChip(
-                  label: Text(t.pages.proxies.filter.any),
-                  selected: filter.maxPing == 0,
-                  onSelected: (_) => notifier.update(filter.copyWith(maxPing: 0)),
-                ),
-                for (final ping in _pings)
-                  ChoiceChip(
-                    label: Text('≤ $ping'),
-                    selected: filter.maxPing == ping,
-                    onSelected: (_) => notifier.update(filter.copyWith(maxPing: ping)),
-                  ),
-              ],
-            ),
-            const Gap(16),
-            Text(t.pages.proxies.filter.protocol, style: title),
-            const Gap(8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                ChoiceChip(
-                  label: Text(t.pages.proxies.filter.any),
-                  selected: filter.protocol.isEmpty,
-                  onSelected: (_) => notifier.update(filter.copyWith(protocol: '')),
-                ),
-                for (final protocol in shownProtocols)
-                  ChoiceChip(
-                    label: Text(protocol),
-                    selected: filter.protocol == protocol,
-                    onSelected: (_) => notifier.update(filter.copyWith(protocol: protocol)),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: filter.active ? notifier.clear : null, child: Text(t.pages.proxies.filter.clear)),
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(MaterialLocalizations.of(context).okButtonLabel)),
-      ],
     );
   }
 }

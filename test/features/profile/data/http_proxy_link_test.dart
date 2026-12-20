@@ -23,6 +23,13 @@ void main() {
       expect(HttpProxyLink.mayBeProxy('socks://1.2.3.4:1080'), isFalse);
       expect(HttpProxyLink.mayBeProxy('vless://id@1.2.3.4:443'), isFalse);
     });
+
+    test('a link whose query is not only proxy options is a subscription', () {
+      // a panel's subscription that is down must show its own failure, not become a proxy
+      expect(HttpProxyLink.mayBeProxy('https://panel.example.com:2096?token=abc'), isFalse);
+      expect(HttpProxyLink.mayBeProxy('https://panel.example.com:2096/?sni=a.example.com&token=abc'), isFalse);
+      expect(HttpProxyLink.mayBeProxy('https://proxy.example.com:443?allow_insecure=1&SNI=a.example.com'), isTrue);
+    });
   });
 
   group('orAsProxy', () {

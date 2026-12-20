@@ -87,6 +87,13 @@ enum ServiceMode {
     return [proxy, tun];
   }
 
+  /// The mode a connection runs in: the kill switch turns the proxy modes into VPN mode
+  /// (ConfigOptionRepository.withKillSwitch); router mode stays, it is a VPN for the network.
+  ServiceMode effective({required bool killSwitch}) => switch (this) {
+    proxy || systemProxy when killSwitch => tun,
+    _ => this,
+  };
+
   // bool get isExperimental => switch (this) {
   //       tun => PlatformUtils.isDesktop,
   //       tunService => PlatformUtils.isDesktop,

@@ -374,6 +374,21 @@
         "adminPreferencePreferAdmin": "Selalu gunakan izin administrator",
         "adminPreferencePreferNoAdmin": "Selalu lanjutkan tanpa izin administrator",
         "adminPreferenceReset": "Tanya setiap kali soal izin administrator"
+      },
+      "filter": {
+        "title": "Filter",
+        "subtitle": "Diterapkan setelah setiap pembaruan langganan",
+        "keepNames": "Hanya nama yang cocok",
+        "dropNames": "Hapus nama yang cocok",
+        "namesHint": "Satu per baris: teks atau ekspresi reguler",
+        "protocols": "Protokol",
+        "countries": "Negara (menurut bendera di nama)",
+        "onlyThese": "Hanya ini",
+        "removeThese": "Hapus ini",
+        "dropInsecure": "Hapus proxy yang tidak aman",
+        "dropDuplicates": "Hapus duplikat",
+        "dropDuplicatesHint": "Proxy yang sama dengan nama lain",
+        "noneLeft": "Jika filter tidak menyisakan proxy, semuanya dipakai."
       }
     },
     "logs": {
@@ -951,6 +966,8 @@
       "downloading": "Mengunduh…",
       "installing": "Memulai pemasang…",
       "allowInstall": "Izinkan Hiddify memasang aplikasi di pengaturan yang terbuka, lalu coba lagi.",
+      "ready": "Pembaruan sudah diunduh dan siap dipasang.",
+      "install": "Pasang",
       "failed": "Pembaruan tidak dapat dipasang.",
       "openPage": "Buka halaman rilis",
       "tryAgain": "Coba lagi"

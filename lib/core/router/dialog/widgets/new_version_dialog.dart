@@ -1,3 +1,4 @@
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -29,6 +30,11 @@ class NewVersionDialog extends HookConsumerWidget with PresLogger {
     final theme = Theme.of(context);
     final updater = ref.watch(appUpdaterProvider);
     final busy = updater is AppUpdaterDownloading || updater is AppUpdaterInstalling;
+    // this release downloaded before, by a run the system ended since: "Install", not a new download
+    useEffect(() {
+      Future.microtask(() => ref.read(appUpdaterProvider.notifier).findDownloaded(newVersion));
+      return null;
+    }, [newVersion]);
 
     Future<void> openPage() => UriUtils.tryLaunch(Uri.parse(newVersion.url));
     Future<void> update() async {
@@ -100,6 +106,7 @@ class NewVersionDialog extends HookConsumerWidget with PresLogger {
                   const Gap(16),
                   Text(text.allowInstall, style: theme.textTheme.bodySmall),
                 ],
+                AppUpdaterReady() => [const Gap(16), Text(text.ready, style: theme.textTheme.bodySmall)],
                 AppUpdaterFailed(:final error) => [
                   const Gap(16),
                   Text(
@@ -125,6 +132,10 @@ class NewVersionDialog extends HookConsumerWidget with PresLogger {
           AppUpdaterNeedsPermission() => [
             TextButton(onPressed: context.pop, child: Text(t.common.later)),
             TextButton(onPressed: update, child: Text(text.tryAgain)),
+          ],
+          AppUpdaterReady() => [
+            TextButton(onPressed: context.pop, child: Text(t.common.later)),
+            FilledButton(onPressed: update, child: Text(text.install)),
           ],
           AppUpdaterIdle() => [
             if (canIgnore)

@@ -30,6 +30,13 @@ String? singleProxyConfig(String tag, {String host = '', int port = 0, String? r
   return null;
 }
 
+/// The config of [proxy] alone, with the proxies it dials through, where [config] is a config (JSON)
+/// that holds it, as the profile editor does. Null when [config] is not a JSON object.
+String? singleProxyConfigOf(String config, Map<String, dynamic> proxy) {
+  final decoded = _decode(config);
+  return decoded == null ? null : _extract(decoded, proxy);
+}
+
 /// [tag] without the core's numbering of duplicate names (`name § 3`).
 String baseTag(String tag) => tag.split(' § ').first.trim();
 

@@ -21,6 +21,8 @@ suggests protocols that can get through.
 | `lib/features/settings/overview/sections/advanced_page.dart` | `AdvancedPage`: the advanced menu, with the FilterNet entry |
 | `lib/features/filternet/widget/filternet_report_page.dart` | `FilternetReportPage`: what it does, the start and stop buttons, the progress, open and save, the credit |
 | `lib/features/filternet/notifier/filternet_report_notifier.dart` | `FilternetReportNotifier` (one run, its state), `filternetReportRequestProvider` (region and language), `filternetReportSourceProvider`, `filternetReportDirProvider` |
+| `lib/utils/uri_utils.dart`, `lib/features/log/overview/logs_modals.dart` | `UriUtils.tryOpenFile` ("Open the report"), `saveFileAs` ("Save") |
+| `android/.../PlatformSettingsHandler.kt`, `android/app/src/main/res/xml/update_paths.xml` | `open_file`: the report in a browser through the FileProvider |
 | `lib/hiddifycore/hiddify_core_service.dart` | `HiddifyCoreService.filternetReport`: the `FilternetReport` RPC on the front core |
 | `hiddify-core/v2/hcore/filternet_report.go` | the RPC: runs `filternet.Run` and sends the progress, then the HTML |
 | `assets/translations/*.i18n.json` | `pages.filternet`, `pages.settings.advanced` |
@@ -30,8 +32,7 @@ suggests protocols that can get through.
 1. The user taps "Analyse". It runs only while the connection is `Disconnected`: with the VPN on,
    the tests could go through it and would say nothing about the user's internet. Connecting in
    the middle, or leaving the page, cancels the stream, and the core stops the run.
-2. The request has the region of the routing settings (`ConfigOptions.region`: ir, cn and ru have
-   their own servers, the others use global) and the app's language (fa, else en).
+2. The request has the region code of the routing settings (`ConfigOptions.region`, sent as it is: `ir`, `cn`, `ru`, `af`, `id`, `tr`, `br`; `other` is `global`) and the app's language (fa, else en). The core cleans the code and FilterNet takes the config of that region, or its global one, so a region added to FilterNet works without an app update.
 3. `HiddifyCoreService.filternetReport` calls `FilternetReport` on `fgClient`, wrapped with
    `cancelOnUnsubscribe`. The core runs FilterNet with no proxy, the device's IP hidden
    (`RedactIP`) and a limit of 5 minutes. The region config is the current one from FilterNet's
@@ -41,9 +42,13 @@ suggests protocols that can get through.
 4. Each stage (`region`, `probes`, `speedtest`, `analyze`) comes as an event with its percent. The
    last event has `done` and the HTML: it comes over gRPC, not as a file path, because the front
    core is another process on desktop and macOS.
-5. The app writes it to its temporary folder as `filternet-report-<time>.html`. "Open the report"
-   opens it in the browser on Windows and Linux and offers the share sheet elsewhere; "Save" is the
-   save dialog on desktop, the share sheet on a phone and a QR code on a TV (`saveFileAs`).
+5. The app writes it to `filternet/` in its temporary folder as `filternet-report-<time>.html`.
+   "Open the report" (`UriUtils.tryOpenFile`) opens it in the browser on Windows and Linux; on
+   Android the native `open_file` method hands it to the app that views HTML through the
+   FileProvider (authority `<package>.updates`, folder `filternet/` in
+   `res/xml/update_paths.xml`), and shares it when no app takes it; iOS and macOS get the share
+   sheet. "Save" (`saveFileAs` with `saveOnPhone`) is the system's save dialog on desktop and on
+   a phone (Android's "save to" picker, iOS Files), and a QR code on a TV.
 
 ## Rules and pitfalls
 
@@ -55,5 +60,7 @@ suggests protocols that can get through.
   domestic server to compare with. The core embeds no region config.
 - A run cut short (cancelled, or the 5 minute limit) sends no report: it would blame the network
   for the timeout.
+- The report folder's name is shared with `res/xml/update_paths.xml`: a report written anywhere
+  else cannot be opened on Android (a test checks the two match).
 - The report and its verdict are FilterNet's own, in Persian and English; the app shows only the
   progress. Stage names the app does not know show only the percent.

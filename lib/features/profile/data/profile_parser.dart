@@ -79,10 +79,45 @@ class ProfileParser with InfraLogger {
     'keep-top-countries',
     'keep-top-protocols',
     'keep-top-transports',
+    'keep-top-security',
+    'keep-top-max-ping',
     'keep-top-pinned',
     'keep-tags',
+    ...filterKeys,
     'block-quic',
   ];
+
+  /// The core's keys of a profile's filter (hiddify-core config.FilteredProxies): the user's alone.
+  static const filterKeys = [
+    'keep-names',
+    'drop-names',
+    'keep-protocols',
+    'drop-protocols',
+    'keep-countries',
+    'drop-countries',
+    'drop-insecure',
+    'drop-duplicates',
+  ];
+
+  /// The core's keys for the profile's filter in [userOverride] (hiddify-core config.FilteredProxies):
+  /// only the rules that are set, the name patterns without blank ones.
+  static Map<String, dynamic> filterOverride(UserOverride? userOverride) {
+    List<String> patterns(List<String>? values) => [
+      for (final value in values ?? const <String>[])
+        if (value.trim().isNotEmpty) value.trim(),
+    ];
+    return {
+      if (patterns(userOverride?.keepNames) case final names when names.isNotEmpty) 'keep-names': names,
+      if (patterns(userOverride?.dropNames) case final names when names.isNotEmpty) 'drop-names': names,
+      if (userOverride?.keepProtocols case final protocols? when protocols.isNotEmpty) 'keep-protocols': protocols,
+      if (userOverride?.dropProtocols case final protocols? when protocols.isNotEmpty) 'drop-protocols': protocols,
+      if (userOverride?.keepCountries case final countries? when countries.isNotEmpty) 'keep-countries': countries,
+      if (userOverride?.dropCountries case final countries? when countries.isNotEmpty) 'drop-countries': countries,
+      if (userOverride?.dropInsecure ?? false) 'drop-insecure': true,
+      if (userOverride?.dropDuplicates ?? false) 'drop-duplicates': true,
+    };
+  }
+
   static const allowedProfileHeaders = [
     'profile-title',
     'content-disposition',
@@ -749,7 +784,10 @@ class ProfileParser with InfraLogger {
     headers.remove('keep-top-countries');
     headers.remove('keep-top-protocols');
     headers.remove('keep-top-transports');
+    headers.remove('keep-top-security');
+    headers.remove('keep-top-max-ping');
     headers.remove('keep-top-pinned');
+    filterKeys.forEach(headers.remove);
 
     // extra-security: exactly one documented mode. The app's own setting takes
     // precedence over the subscription; an unrecognised value is ignored.
@@ -802,6 +840,14 @@ class ProfileParser with InfraLogger {
     if (userOverride?.keepTopTransports case final transports? when transports.isNotEmpty) {
       headers['keep-top-transports'] = transports;
     }
+    // keep-top-security: only proxies of this security run (reality, tls, none)
+    if (userOverride?.keepTopSecurity case final security? when security.isNotEmpty) {
+      headers['keep-top-security'] = security;
+    }
+    // keep-top-max-ping: keep top keeps only the proxies that answer within it, the slower ones rest
+    if (userOverride?.keepTopMaxPing case final ping? when ping > 0) {
+      headers['keep-top-max-ping'] = ping;
+    }
     // keep-top-pinned: the proxies the user keeps loaded, beside the fastest
     if (userOverride?.keepTopPinned case final pinned? when pinned.isNotEmpty) {
       headers['keep-top-pinned'] = pinned;
@@ -810,6 +856,8 @@ class ProfileParser with InfraLogger {
     if (userOverride?.keepTags case final tags? when tags.isNotEmpty) {
       headers['keep-tags'] = tags;
     }
+    // the profile's filter, the user's alone: which proxies run, each time the config is built
+    headers.addAll(filterOverride(userOverride));
 
     headers.removeWhere(
       (key, value) => !allowedOverrideConfigs.contains(key) || value == null || value.toString().isEmpty,

@@ -23,6 +23,9 @@ object SettingsKey {
     // cache
 
     const val STARTED_BY_USER = "${KEY_PREFIX}started_by_user"
+
+    // native only, no "flutter." prefix: the app clears started_by_user on its own on a failure
+    const val KILL_SWITCH_BLOCKED = "kill_switch_blocked"
     const val CONFIG_OPTIONS = "config_options_json"
 
 

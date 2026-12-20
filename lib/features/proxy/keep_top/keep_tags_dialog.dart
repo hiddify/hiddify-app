@@ -48,6 +48,10 @@ const _countryGroup = '+';
 /// The country filter's entry for the proxies of no known country.
 const _otherCountries = '*';
 
+/// The locale for a name that is Latin in every language, a protocol's: in Persian the app font turns
+/// Latin digits Persian, and Hysteria2 must not read Hysteria۲.
+const latinName = Locale('en');
+
 /// The protocol a sing-box [type] is, as the core names it on the proxy page.
 String protocolName(String type) => switch (type) {
   'shadowsocks' => 'Shadowsocks',

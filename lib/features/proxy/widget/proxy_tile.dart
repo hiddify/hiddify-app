@@ -143,6 +143,8 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
       subtitle: Row(
         children: [
           // a proxy anyone on the way can read: the mark comes first, and a tap on it says why
+          // a config the core could not read: its type says why, the mark makes it easy to spot in a long list
+          if (proxy.isInvalid) _InvalidBadge(faded: faded),
           if (proxy.isNotSecure) InsecureProxyBadge(proxy, faded: faded),
           // its server needs an upgrade before a compatibility path it takes is removed
           if (proxy.needsServerUpgrade) ServerUpgradeBadge(proxy, faded: faded),
@@ -461,6 +463,26 @@ class _UsedBeforeBadge extends ConsumerWidget {
       child: Padding(
         padding: const EdgeInsetsDirectional.only(end: 6, top: 2, bottom: 2),
         child: Icon(Icons.history_rounded, size: 14, color: color),
+      ),
+    );
+  }
+}
+
+/// The mark of a config the core could not read ([OutboundInfoCard.isInvalid]); the type beside it says why.
+class _InvalidBadge extends ConsumerWidget {
+  const _InvalidBadge({required this.faded});
+
+  final bool faded;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final color = Theme.of(context).colorScheme.error.withValues(alpha: faded ? _fadedAlpha : 1);
+    return Tooltip(
+      message: t.pages.proxies.invalidConfig,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(end: 6, top: 2, bottom: 2),
+        child: Icon(Icons.error_outline_rounded, size: 14, color: color),
       ),
     );
   }

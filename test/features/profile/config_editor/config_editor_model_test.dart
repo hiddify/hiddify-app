@@ -303,4 +303,104 @@ void main() {
       expect(doc.count, 1);
     });
   });
+
+  group('clean up', () {
+    Map<String, dynamic> vless(String tag, {String uuid = 'u1', String? detour, String sni = 'a.com'}) => {
+      'type': 'vless',
+      'tag': tag,
+      'server': '1.2.3.4',
+      'server_port': 443,
+      'uuid': uuid,
+      'tls': {'enabled': true, 'server_name': sni},
+      'detour': ?detour,
+    };
+    Map<String, dynamic> plainSocks(String tag) => {'type': 'socks', 'tag': tag, 'server': '5.6.7.8', 'server_port': 1080};
+
+    test('finds copies under another name, whatever the key order, and never a different proxy', () {
+      final reordered = {
+        'tls': {'server_name': 'a.com', 'enabled': true},
+        'uuid': 'u1',
+        'server_port': 443,
+        'server': '1.2.3.4',
+        'tag': 'copy',
+        'type': 'vless',
+      };
+      final doc = ConfigDocument({
+        'outbounds': [vless('first'), reordered, vless('other uuid', uuid: 'u2'), vless('other sni', sni: 'b.com')],
+      });
+      final problems = ConfigProblems.of(doc, schema: schema);
+      expect(problems.duplicates, {(kind: ConfigItemKind.outbound, index: 1): 'first'});
+      expect(problems.insecure, isEmpty);
+      expect(problems.unreadable, isEmpty);
+    });
+
+    test('marks insecure and unreadable items, and leaves groups and built-in outbounds alone', () {
+      final doc = ConfigDocument({
+        'outbounds': [
+          plainSocks('socks'),
+          {'type': 'no-such-protocol', 'tag': 'x'},
+          {'tag': 'no type'},
+          'not an object',
+          {'type': 'selector', 'tag': 'select', 'outbounds': <dynamic>[]},
+          {'type': 'selector', 'tag': 'select2', 'outbounds': <dynamic>[]},
+          {'type': 'direct', 'tag': 'direct'},
+        ],
+      });
+      final problems = ConfigProblems.of(doc, schema: schema);
+      expect(problems.insecure, {(kind: ConfigItemKind.outbound, index: 0)});
+      expect(problems.unreadable, {
+        (kind: ConfigItemKind.outbound, index: 1),
+        (kind: ConfigItemKind.outbound, index: 2),
+        (kind: ConfigItemKind.outbound, index: 3),
+      });
+      expect(problems.duplicates, isEmpty);
+    });
+
+    test('removes only the chosen kinds', () {
+      final doc = ConfigDocument({
+        'outbounds': [vless('a'), vless('b'), plainSocks('s'), {'type': 'no-such-protocol', 'tag': 'x'}],
+      });
+      final problems = ConfigProblems.of(doc, schema: schema);
+      expect(doc.removeProblems(problems, {ConfigProblem.duplicate, ConfigProblem.unreadable}), 2);
+      expect(doc.tags, ['a', 's']);
+      expect(doc.removeProblems(ConfigProblems.of(doc, schema: schema), {ConfigProblem.insecure}), 1);
+      expect(doc.tags, ['a']);
+      expect(doc.removeProblems(ConfigProblems.of(doc, schema: schema), ConfigProblem.values.toSet()), 0);
+    });
+
+    test('a detour to a removed copy follows the first one; a detour keeps an insecure proxy', () {
+      final doc = ConfigDocument({
+        'outbounds': [
+          vless('a'),
+          vless('b'),
+          vless('via b', uuid: 'u3', detour: 'b'),
+          plainSocks('s'),
+          vless('via s', uuid: 'u4', detour: 's'),
+          plainSocks('lonely'),
+          {
+            'type': 'selector',
+            'tag': 'select',
+            'outbounds': ['a', 'b', 'lonely'],
+          },
+        ],
+      });
+      final removed = doc.removeProblems(ConfigProblems.of(doc, schema: schema), ConfigProblem.values.toSet());
+      expect(removed, 2);
+      expect(doc.tags, ['a', 'via b', 's', 'via s', 'select']);
+      final items = doc.items(ConfigItemKind.outbound);
+      expect(items[1]['detour'], 'a');
+      expect(items[3]['detour'], 's');
+      // "lonely" repeats "s", which stays for "via s"
+      expect(items[4]['outbounds'], ['a', 's']);
+    });
+
+    test('a copy with the same tag as the first is removed and the first keeps its tag', () {
+      final doc = ConfigDocument({
+        'outbounds': [vless('a'), vless('a'), vless('via a', uuid: 'u3', detour: 'a')],
+      });
+      expect(doc.removeProblems(ConfigProblems.of(doc, schema: schema), {ConfigProblem.duplicate}), 1);
+      expect(doc.tags, ['a', 'via a']);
+      expect(doc.items(ConfigItemKind.outbound)[1]['detour'], 'a');
+    });
+  });
 }

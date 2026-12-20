@@ -60,6 +60,7 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
             CanInstallApks("can_install_apks"),
             RegionHints("region_hints"),
             OpenVpnSettings("open_vpn_settings"),
+            OpenFile("open_file"),
         }
     }
 
@@ -246,6 +247,31 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
                         Intent(android.provider.Settings.ACTION_VPN_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
                     true
+                }
+            }
+
+            // a file of the app (a FilterNet report) in the app that views its type, a browser for
+            // HTML: through the FileProvider, since a file:// path is refused on Android 7+. False
+            // when no app takes it, and Dart shares it instead.
+            Trigger.OpenFile.method -> {
+                result.answerNow(call.method) {
+                    val context = activity ?: Application.application
+                    val path = call.argument<String>("path") ?: error("no path")
+                    val mimeType = call.argument<String>("mimeType") ?: "*/*"
+                    val uri = androidx.core.content.FileProvider.getUriForFile(
+                        context,
+                        "${context.packageName}.updates",
+                        java.io.File(path)
+                    )
+                    val intent = Intent(Intent.ACTION_VIEW)
+                        .setDataAndType(uri, mimeType)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    try {
+                        context.startActivity(intent)
+                        true
+                    } catch (e: android.content.ActivityNotFoundException) {
+                        false
+                    }
                 }
             }
 

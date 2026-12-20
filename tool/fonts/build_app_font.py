@@ -49,6 +49,8 @@ HINTING = ["fpgm", "prep", "cvt ", "gasp", "hdmx", "LTSH", "VDMX"]
 ROBOTO_WINS = [0x21, 0x2E, 0x3A]
 PERSIAN_DIGITS = {name: "uni06F%d" % i for i, name in enumerate(
     ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"])}
+# Roboto's alternate figures (tabular, proportional, old-style), which its figure features give
+DIGIT_VARIANTS = [".tnum", ".pnum", ".onum", ".lnum"]
 
 
 def drop(font, tags):
@@ -108,9 +110,16 @@ def add_persian_digits(font):
     """'locl' for the Persian language: Latin digits become Persian ones, in every script."""
     gsub = font["GSUB"].table
     glyphs = set(font.getGlyphOrder())
-    mapping = {latin: persian for latin, persian in PERSIAN_DIGITS.items() if persian in glyphs}
-    if len(mapping) != 10:
+    if not all(persian in glyphs for persian in PERSIAN_DIGITS.values()):
         sys.exit("Shabnam has no Persian digits")
+    # Roboto's figure lookups (tnum, pnum, onum, lnum) come before this one, so a digit may already
+    # be one of its variants here: 'tabularFigures' turns six and eight into six.tnum and
+    # eight.tnum, which stayed Latin in Persian text. Every variant becomes the Persian digit too.
+    mapping = {}
+    for latin, persian in PERSIAN_DIGITS.items():
+        for variant in [latin] + [latin + suffix for suffix in DIGIT_VARIANTS]:
+            if variant in glyphs:
+                mapping[variant] = persian
     single = ot.SingleSubst()
     single.Format = 2
     single.mapping = mapping

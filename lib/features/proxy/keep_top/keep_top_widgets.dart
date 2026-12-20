@@ -313,34 +313,6 @@ class KeepTopDialog extends HookConsumerWidget {
   }
 }
 
-/// In the proxy list's action bar, of a big profile, or one that runs only some of its proxies:
-/// opens the keep top dialog.
-class KeepTopAction extends ConsumerWidget {
-  const KeepTopAction({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationsProvider).requireValue;
-    final profile = ref.watch(activeProfileProvider).value;
-    if (profile == null) return const SizedBox.shrink();
-    final total = ref.watch(profileProxyCountProvider(profile.id)).value ?? 0;
-    final keepTop = profile.keepTop;
-    final keeping =
-        profile.keepTags.isNotEmpty ||
-        profile.keepsKinds ||
-        keepTop == keepTopAnswering ||
-        (keepTop > 0 && total > keepTop);
-    if (!keeping && !profile.offersKeepTop(total)) return const SizedBox.shrink();
-    return IconButton(
-      tooltip: t.dialogs.keepTop.howMany,
-      isSelected: keeping,
-      icon: const Icon(Icons.filter_alt_outlined),
-      selectedIcon: const Icon(Icons.filter_alt_rounded),
-      onPressed: () => ref.read(keepTopNotifierProvider.notifier).choose(profile, total),
-    );
-  }
-}
-
 /// Under the proxies in use: the fold that shows, or hides, the [count] proxies keep top left at
 /// rest. They stay in the profile; a tap on one selects it, which loads it and tests it.
 class RestingProxiesHeader extends ConsumerWidget {
@@ -428,12 +400,13 @@ class KeepTopFooter extends HookConsumerWidget {
     final chosen = profile.keepTags.isNotEmpty && listed < all.length;
     // of the protocols and transports kept, only those are the profile's to run: the core drops
     // the others from the config (none of them left, it keeps them all)
-    final total = chosen ? all.length : countOfKinds(all, protocols, transports);
+    final total = chosen ? all.length : countOfKinds(all, protocols, transports, profile.keepTopSecurity);
     final keepTop = profile.keepTop;
     final regions = profile.userOverride?.keepTopCountries ?? const <String>[];
     // every one that answers, of the regions when there are: the count is known after the test
-    final answering = keepTop == keepTopAnswering || (keepTop <= 0 && regions.isNotEmpty);
-    final keeping = chosen || answering || profile.keepsKinds || (keepTop > 0 && total > keepTop);
+    final answering = keepTop == keepTopAnswering || (keepTop <= 0 && (regions.isNotEmpty || profile.keepTopMaxPing > 0));
+    final keeping =
+        chosen || answering || profile.keepsKinds || profile.keepTopMaxPing > 0 || (keepTop > 0 && total > keepTop);
     if (!keeping && !profile.offersKeepTop(total)) return const SizedBox.shrink();
 
     Future<void> apply(Future<void> Function(KeepTopNotifier notifier) change) async {
@@ -1456,7 +1429,7 @@ class _KindPill extends ConsumerWidget {
             onChanged: (checked) =>
                 onChanged((protocols: flip(chosen.protocols, protocol, checked), transports: chosen.transports)),
             trailingIcon: count(n),
-            child: Text(protocolName(protocol)),
+            child: Text(protocolName(protocol), locale: latinName),
           ),
         if (kinds.transports.isNotEmpty || chosen.transports.isNotEmpty) ...[
           const Divider(height: 1),

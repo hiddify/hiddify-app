@@ -174,7 +174,10 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                         pageBuilder: (_, state) => customTransition(
                           TransitionType.fade,
                           state.pageKey,
-                          ProfileDetailsPage(id: state.pathParameters['id']!),
+                          ProfileDetailsPage(
+                            id: state.pathParameters['id']!,
+                            cleanUp: state.uri.queryParameters['cleanUp'] == '1',
+                          ),
                         ),
                       ),
                   ],
@@ -195,7 +198,10 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                         pageBuilder: (_, state) => customTransition(
                           TransitionType.fade,
                           state.pageKey,
-                          ProfileDetailsPage(id: state.pathParameters['id']!),
+                          ProfileDetailsPage(
+                            id: state.pathParameters['id']!,
+                            cleanUp: state.uri.queryParameters['cleanUp'] == '1',
+                          ),
                         ),
                       ),
                     ],

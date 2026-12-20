@@ -368,6 +368,9 @@ class BoxService(
         // start or reload), so a TUN that drops everything takes the core's place, before the
         // core's goes down, and stays until the core is back or the user stops.
         val block = failure != null && KillSwitch.on && service is VPNService && service.blockAll()
+        // Kept apart from startedByUser, which the app also clears on a failure: Android's
+        // restart of the service, after it ends the process, puts the block up again.
+        Settings.killSwitchBlocked = block
         Settings.startedByUser = false
         withContext(Dispatchers.Main) {
             // still listening while blocked: the user's stop must reach the service
@@ -426,6 +429,7 @@ class BoxService(
 
     /** Ends a block of the kill switch: the TUN, the notification and the service go. Main thread. */
     private fun releaseBlock() {
+        Settings.killSwitchBlocked = false
         killSwitchWatch?.let { Settings.unwatch(it) }
         killSwitchWatch = null
         if (service !is VPNService || !service.blocking) return
@@ -443,9 +447,13 @@ class BoxService(
     internal fun onStartCommand(intent: Intent?): Int {
         // No intent: Android started the sticky service again after it ended the process (see
         // StartCommand). The user stopped it meanwhile: run nothing. Not a foreground start,
-        // so it can end without startForeground.
+        // so it can end without startForeground. A block of the kill switch comes back instead.
+        if (StartCommand.restoresBlock(intent == null, Settings.startedByUser, Settings.killSwitchBlocked, KillSwitch.on)) {
+            return restoreBlock()
+        }
         if (StartCommand.isUnwantedRestart(intent == null, Settings.startedByUser)) {
             Log.i(TAG, "restarted by Android after a stop: not starting")
+            Settings.killSwitchBlocked = false
             service.stopSelf()
             return StartCommand.NOT_RUNNING
         }
@@ -485,16 +493,10 @@ class BoxService(
             return StartCommand.forStart(Status.Stopping)
         }
         status.value = Status.Starting
+        // a start takes the block over: it puts its own up while the core starts
+        Settings.killSwitchBlocked = false
 
-        if (!receiverRegistered) {
-            ContextCompat.registerReceiver(service, receiver, IntentFilter().apply {
-                addAction(Action.SERVICE_CLOSE)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    addAction(PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED)
-                }
-            }, ContextCompat.RECEIVER_NOT_EXPORTED)
-            receiverRegistered = true
-        }
+        registerReceiver()
 
         // a new start watches nothing: the block, if any, stays until the core's TUN replaces it
         killSwitchWatch?.let { Settings.unwatch(it) }
@@ -508,6 +510,41 @@ class BoxService(
             startService(startCore)?.let { teardown(it) }
         }
         return StartCommand.forStart(Status.Stopped)
+    }
+
+    private fun registerReceiver() {
+        if (receiverRegistered) return
+        ContextCompat.registerReceiver(service, receiver, IntentFilter().apply {
+            addAction(Action.SERVICE_CLOSE)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                addAction(PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED)
+            }
+        }, ContextCompat.RECEIVER_NOT_EXPORTED)
+        receiverRegistered = true
+    }
+
+    /**
+     * Android started the service again after it ended the process while the kill switch blocked
+     * all traffic: the block comes back as teardown left it, in the foreground, until the user
+     * stops, turns the kill switch off, or connects again. Main thread.
+     */
+    private fun restoreBlock(): Int {
+        Log.i(TAG, "restarted by Android while the kill switch blocked: blocking again")
+        try {
+            notification.show(activeProfileName, R.string.status_blocked)
+        } catch (e: Exception) {
+            Log.e(TAG, "cannot go to the foreground", e)
+        }
+        if (service !is VPNService || !service.blockAll()) {
+            Log.w(TAG, "the kill switch could not block again")
+            Settings.killSwitchBlocked = false
+            notification.close()
+            service.stopSelf()
+            return StartCommand.NOT_RUNNING
+        }
+        registerReceiver()
+        watchKillSwitch()
+        return StartCommand.RUNNING
     }
 
     fun onBind(intent: Intent): IBinder {

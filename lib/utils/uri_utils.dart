@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/services.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -13,6 +14,27 @@ abstract class UriUtils {
       return tryLaunch(fileOrDir ?? uri);
     }
     return tryShareFile(uri);
+  }
+
+  static const _platform = MethodChannel('com.hiddify.app/platform');
+
+  /// Opens [file] in the app that views [mimeType] (a browser for HTML), where the platform can:
+  /// Android through its FileProvider (`open_file`; only folders listed in
+  /// `res/xml/update_paths.xml`), Windows and Linux as a file link. iOS and macOS, and an Android
+  /// with no app for it, get the share sheet, whose apps open it.
+  static Future<bool> tryOpenFile(File file, {required String mimeType}) async {
+    if (Platform.isWindows || Platform.isLinux) return tryLaunch(Uri.file(file.path));
+    if (Platform.isAndroid) {
+      try {
+        if (await _platform.invokeMethod<bool>('open_file', {'path': file.path, 'mimeType': mimeType}) ?? false) {
+          return true;
+        }
+        loggy.warning("no app opens [${file.path}] ($mimeType), sharing it");
+      } catch (e, stackTrace) {
+        loggy.warning("error opening [${file.path}]: $e", e, stackTrace);
+      }
+    }
+    return tryShareFile(Uri.file(file.path), mimeType: mimeType);
   }
 
   /// Android and iOS open [uri] without asking first: Android answers "can launch" only for apps

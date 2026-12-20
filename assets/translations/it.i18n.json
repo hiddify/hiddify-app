@@ -927,6 +927,8 @@
       "downloading": "Download in corso…",
       "installing": "Avvio del programma di installazione…",
       "allowInstall": "Consenti a Hiddify di installare app nelle impostazioni che si sono aperte, poi riprova.",
+      "ready": "L'aggiornamento è stato scaricato ed è pronto per l'installazione.",
+      "install": "Installa",
       "failed": "Impossibile installare l’aggiornamento.",
       "openPage": "Apri la pagina della versione",
       "tryAgain": "Riprova"

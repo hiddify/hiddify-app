@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -16,6 +17,7 @@ import 'package:hiddify/features/profile/config_editor/pages/proxy_editor_page.d
 import 'package:hiddify/features/profile/config_editor/pages/proxy_wizard_page.dart';
 import 'package:hiddify/features/profile/config_editor/widgets/protocol_avatar.dart';
 import 'package:hiddify/features/profile/details/json_editor.dart';
+import 'package:hiddify/features/proxy/data/single_proxy_config.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/platform_utils.dart';
@@ -26,12 +28,22 @@ import 'package:material_ui/material_ui.dart';
 /// "Add proxy" takes proxy links from a QR code or the clipboard, or picks a protocol and walks through a short
 /// wizard. [onChanged] gets the whole config as JSON after every change.
 class ConfigEditor extends HookConsumerWidget {
-  const ConfigEditor({super.key, required this.json, required this.onChanged, this.padding = EdgeInsets.zero});
+  const ConfigEditor({
+    super.key,
+    required this.json,
+    required this.onChanged,
+    this.padding = EdgeInsets.zero,
+    this.openCleanUp = false,
+  });
 
   /// The config as it was when the editor opened; later changes come from the editor itself.
   final String json;
   final ValueChanged<String> onChanged;
   final EdgeInsetsGeometry padding;
+
+  /// Asks once, as soon as the schema is loaded, which duplicate, insecure or unreadable proxies to remove
+  /// ("Clean up proxies" in the profile's menu).
+  final bool openCleanUp;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,6 +82,21 @@ class ConfigEditor extends HookConsumerWidget {
       copy['tag'] = doc.uniqueTag(copy['tag'] as String? ?? copy['type'] as String? ?? 'proxy');
       doc.insert(kind, index + 1, copy);
       commit();
+    }
+
+    Future<void> share(ConfigItemKind kind, int index) async {
+      final item = doc.items(kind)[index];
+      final name = baseTag(item['tag'] as String? ?? item['type'] as String? ?? 'proxy');
+      final single = t.pages.proxies.single;
+      await ref
+          .read(dialogNotifierProvider.notifier)
+          .showShareProxy(
+            name: name,
+            loadConfig: () async =>
+                singleProxyConfigOf(doc.encode(), item) ?? (throw StateError('config is not valid JSON')),
+            title: single.shareTitle,
+            configHint: single.configHint,
+          );
     }
 
     void remove(ConfigItemKind kind, int index) {
@@ -186,6 +213,52 @@ class ConfigEditor extends HookConsumerWidget {
       onChanged(parsed.encode());
     }
 
+    final problems = ConfigProblems.of(doc, schema: data.value?.schema);
+
+    /// Removes the duplicate, insecure or unreadable proxies the user picks, with an undo.
+    Future<void> cleanUp() async {
+      if (problems.isEmpty) {
+        ref.read(inAppNotificationControllerProvider).showInfoToast(s.cleanUp.nothing);
+        return;
+      }
+      final chosen = await showDialog<Set<ConfigProblem>>(
+        context: context,
+        builder: (_) => _CleanUpDialog(problems: problems, t: t),
+      );
+      if (chosen == null || chosen.isEmpty || !context.mounted) return;
+      final before = ConfigDocument(doc.root);
+      final removed = doc.removeProblems(problems, chosen);
+      if (removed == 0) return;
+      commit();
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            behavior: SnackBarBehavior.floating,
+            content: Text(s.cleanUp.removed(count: removed)),
+            action: SnackBarAction(
+              label: t.common.undo,
+              onPressed: () {
+                document.value = before;
+                edits.value++;
+                onChanged(before.encode());
+              },
+            ),
+          ),
+        );
+    }
+
+    final cleanUpAsked = useRef(false);
+    useEffect(() {
+      if (openCleanUp && !cleanUpAsked.value && data.hasValue) {
+        cleanUpAsked.value = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted) unawaited(cleanUp());
+        });
+      }
+      return null;
+    }, [data.hasValue]);
+
     bool matches(Map<String, dynamic> item) {
       final q = query.value.trim().toLowerCase();
       if (q.isEmpty) return true;
@@ -243,6 +316,12 @@ class ConfigEditor extends HookConsumerWidget {
                       if (!searching.value) query.value = '';
                     },
                   ),
+                if (total > 1)
+                  IconButton(
+                    tooltip: s.cleanUp.title,
+                    icon: const Icon(Icons.cleaning_services_outlined),
+                    onPressed: cleanUp,
+                  ),
                 IconButton(tooltip: s.editAsJson, icon: const Icon(Icons.data_object_rounded), onPressed: editJson),
                 const Gap(4),
                 FilledButton.tonalIcon(onPressed: add, icon: const Icon(Icons.add_rounded), label: Text(s.addProxy)),
@@ -275,8 +354,11 @@ class ConfigEditor extends HookConsumerWidget {
                             item: item,
                             docs: docs,
                             t: t,
+                            duplicateOf: problems.duplicates[(kind: kind, index: i)],
+                            unreadable: problems.unreadable.contains((kind: kind, index: i)),
                             onTap: () => edit(kind, i),
                             onDuplicate: () => duplicate(kind, i),
+                            onShare: () => share(kind, i),
                             onRemove: () => remove(kind, i),
                           ),
                     ],
@@ -305,14 +387,24 @@ class _ItemCard extends StatelessWidget {
     required this.t,
     required this.onTap,
     required this.onDuplicate,
+    required this.onShare,
     required this.onRemove,
+    this.duplicateOf,
+    this.unreadable = false,
   });
 
   final Map<String, dynamic> item;
+
+  /// The tag of the earlier proxy this one repeats, or null.
+  final String? duplicateOf;
+
+  /// The core cannot read it: no protocol, or one it does not know.
+  final bool unreadable;
   final FieldDocs docs;
   final Translations t;
   final VoidCallback onTap;
   final VoidCallback onDuplicate;
+  final VoidCallback onShare;
   final VoidCallback onRemove;
 
   @override
@@ -365,6 +457,20 @@ class _ItemCard extends StatelessWidget {
                         const Gap(2),
                         Row(
                           children: [
+                            if (unreadable) ...[
+                              Tooltip(
+                                message: s.cleanUp.unreadableHint,
+                                child: Icon(Icons.error_outline_rounded, size: 14, color: scheme.error),
+                              ),
+                              const Gap(4),
+                            ],
+                            if (duplicateOf case final String first) ...[
+                              Tooltip(
+                                message: s.cleanUp.duplicateOf(name: first),
+                                child: Icon(Icons.copy_all_rounded, size: 14, color: scheme.tertiary),
+                              ),
+                              const Gap(4),
+                            ],
                             if (reason != null) ...[
                               Tooltip(
                                 message: insecureReasonText(t, reason),
@@ -411,6 +517,13 @@ class _ItemCard extends StatelessWidget {
                         child: ListTile(leading: const Icon(Icons.copy_rounded), title: Text(s.duplicate)),
                       ),
                       PopupMenuItem(
+                        value: onShare,
+                        child: ListTile(
+                          leading: const Icon(Icons.ios_share_rounded),
+                          title: Text(t.pages.proxies.single.share),
+                        ),
+                      ),
+                      PopupMenuItem(
                         value: onRemove,
                         child: ListTile(
                           leading: Icon(Icons.delete_outline_rounded, color: scheme.error),
@@ -425,6 +538,63 @@ class _ItemCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Which of the duplicate, insecure and unreadable proxies to remove, each with its count; pops with the
+/// ones picked. Duplicates and unreadable ones are picked at first; insecure ones only when the user says so,
+/// since they may still be the only ones that work.
+class _CleanUpDialog extends HookWidget {
+  const _CleanUpDialog({required this.problems, required this.t});
+
+  final ConfigProblems problems;
+  final Translations t;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = t.pages.configEditor.cleanUp;
+    final chosen = useState({
+      for (final p in const [ConfigProblem.duplicate, ConfigProblem.unreadable])
+        if (problems.of(p).isNotEmpty) p,
+    });
+    final count = {for (final p in chosen.value) ...problems.of(p)}.length;
+    Widget option(ConfigProblem problem, IconData icon, String title, String hint) {
+      final n = problems.of(problem).length;
+      return CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        secondary: Icon(icon),
+        title: Text('$title ($n)'),
+        subtitle: Text(hint),
+        value: chosen.value.contains(problem),
+        onChanged: n == 0
+            ? null
+            : (v) => chosen.value = {...chosen.value.where((p) => p != problem), if (v ?? false) problem},
+      );
+    }
+
+    return AlertDialog(
+      title: Text(s.title),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            option(ConfigProblem.duplicate, Icons.copy_all_rounded, s.duplicates, s.duplicatesHint),
+            option(ConfigProblem.insecure, Icons.lock_open_rounded, s.insecure, s.insecureHint),
+            option(ConfigProblem.unreadable, Icons.error_outline_rounded, s.unreadable, s.unreadableHint),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        FilledButton(
+          onPressed: count == 0 ? null : () => Navigator.of(context).pop(chosen.value),
+          child: Text(s.remove(count: count)),
+        ),
+      ],
     );
   }
 }

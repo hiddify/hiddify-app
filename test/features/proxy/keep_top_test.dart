@@ -4,10 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
+import 'package:hiddify/features/profile/details/profile_filter_section.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
+import 'package:hiddify/features/proxy/keep_top/proxies_filter_dialog.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/proxy/widget/upload_speed.dart';
@@ -52,6 +55,8 @@ class _Proxies extends ProxiesOverviewNotifier {
 }
 
 void main() {
+  filterDialogTests();
+
   test('counts the proxies the core keeps top of', () {
     final config = jsonEncode({
       'outbounds': [
@@ -149,6 +154,52 @@ void main() {
     expect(sub.containsKey('keep-top-protocols') || sub.containsKey('keep-top-transports'), isFalse);
   });
 
+  test("the core gets the ping limit and the security the user chose, never a subscription's", () {
+    final override = _override(userOverride: const UserOverride(keepTopMaxPing: 300, keepTopSecurity: ['reality']));
+    expect(override['keep-top-max-ping'], 300);
+    expect(override['keep-top-security'], ['reality']);
+    final none = _override(userOverride: const UserOverride(keepTop: 5, keepTopMaxPing: 0));
+    expect(none.containsKey('keep-top-max-ping') || none.containsKey('keep-top-security'), isFalse);
+    final sub = _override(headers: {'keep-top-max-ping': '100', 'keep-top-security': 'reality'});
+    expect(sub.containsKey('keep-top-max-ping') || sub.containsKey('keep-top-security'), isFalse);
+  });
+
+  test("the core gets the profile's filter the user set, never a subscription's", () {
+    final override = _override(
+      userOverride: const UserOverride(
+        keepNames: ['berlin', ' ', 'paris '],
+        dropNames: ['test'],
+        keepProtocols: ['vless'],
+        dropProtocols: ['shadowsocks'],
+        keepCountries: ['DE'],
+        dropCountries: ['US'],
+        dropInsecure: true,
+        dropDuplicates: true,
+      ),
+    );
+    expect(override['keep-names'], ['berlin', 'paris']);
+    expect(override['drop-names'], ['test']);
+    expect(override['keep-protocols'], ['vless']);
+    expect(override['keep-countries'], ['DE']);
+    expect(override['drop-protocols'], ['shadowsocks']);
+    expect(override['drop-countries'], ['US']);
+    expect(override['drop-insecure'], isTrue);
+    expect(override['drop-duplicates'], isTrue);
+
+    const keys = ProfileParser.filterKeys;
+    final unset = _override(
+      userOverride: const UserOverride(keepNames: [' '], dropInsecure: false, dropDuplicates: false),
+    );
+    expect(keys.where(unset.containsKey), isEmpty);
+    final sub = _override(headers: {for (final key in keys) key: key.startsWith('drop-i') ? 'true' : 'x'});
+    expect(keys.where(sub.containsKey), isEmpty);
+  });
+
+  test('the filter section reads one name pattern a line', () {
+    expect(filterPatterns(' berlin \n\n[test\n  '), ['berlin', '[test']);
+    expect(filterPatterns(''), isEmpty);
+  });
+
   test('a proxy has the transport the core names it by, and keeps the kinds it filters on', () {
     const config = """
 {"outbounds":[
@@ -173,6 +224,35 @@ void main() {
     expect(countOfKinds(proxies, const [], const ['tcp', 'grpc']), 3);
     expect(countOfKinds(proxies, const ['vless'], const ['grpc']), 7, reason: 'none of them: all run');
     expect(countOfKinds(proxies, const ['Hysteria2', 'warp'], const []), 2);
+  });
+
+  test('a proxy has the security the core names it by, and keep top counts by it', () {
+    const config = """
+{"outbounds":[
+      {"type":"vless","tag":"reality","tls":{"enabled":true,"reality":{"enabled":true}}},
+      {"type":"vless","tag":"tls","tls":{"enabled":true}},
+      {"type":"trojan","tag":"plain"},
+      {"type":"hysteria2","tag":"hy2","tls":{"enabled":true}}
+    ]}""";
+    final proxies = profileProxies(config);
+    expect({for (final p in proxies) p.tag: p.security}, {'reality': 'reality', 'tls': 'tls', 'plain': 'none', 'hy2': null});
+    expect(countOfKinds(proxies, const [], const [], const ['reality']), 1);
+    expect(countOfKinds(proxies, const ['vless'], const [], const ['reality', 'none']), 1);
+    expect(countOfKinds(proxies, const ['trojan'], const [], const ['reality']), 4, reason: 'none of them: all run');
+  });
+
+  test('a ping limit is keep top leaving proxies at rest, even with all of them to run', () {
+    final profile = ProfileEntity.remote(
+      id: 'id',
+      active: true,
+      name: 'p',
+      url: 'https://example.com',
+      lastUpdate: DateTime(2026),
+      userOverride: const UserOverride(keepTop: -1, keepTopMaxPing: 300),
+    );
+    expect(profile.keepTopMaxPing, 300);
+    expect(profile.keepsTop, isTrue);
+    expect(profile.offersKeepTop(3), isTrue);
   });
 
   test('a proxy keep top left at rest shows as resting, not as waiting for a ping', () {
@@ -404,10 +484,10 @@ void main() {
           ),
           profileProxyListProvider('id').overrideWith(
             (ref) => Future.value([
-              (tag: 'a', type: 'vless', transport: 'xhttp'),
-              (tag: 'b', type: 'vless', transport: 'xhttp'),
-              (tag: 'c', type: 'vless', transport: 'tcp'),
-              (tag: 'd', type: 'hysteria2', transport: null),
+              (tag: 'a', type: 'vless', transport: 'xhttp', security: null),
+              (tag: 'b', type: 'vless', transport: 'xhttp', security: null),
+              (tag: 'c', type: 'vless', transport: 'tcp', security: null),
+              (tag: 'd', type: 'hysteria2', transport: null, security: null),
             ]),
           ),
           proxiesOverviewNotifierProvider.overrideWith(_Proxies.new),
@@ -437,7 +517,7 @@ void main() {
         activeProfileProvider.overrideWith(() => _Profile(_profile(keepTop: 1))),
         profileProxyListProvider('id').overrideWith(
           (ref) => Future.value([
-            for (final tag in ['a', 'b', 'c']) (tag: tag, type: 'socks', transport: null),
+            for (final tag in ['a', 'b', 'c']) (tag: tag, type: 'socks', transport: null, security: null),
           ]),
         ),
         proxiesOverviewNotifierProvider.overrideWith(() => proxies),
@@ -483,5 +563,84 @@ void main() {
     expect(firstFoundCount(10), 20);
     expect(firstFoundCount(30), 60);
     expect(firstFoundCount(keepTopAnswering), 0);
+  });
+}
+
+/// Keeps what the filter dialog applies, instead of saving it.
+class _RecordingKeepTop extends KeepTopNotifier {
+  final applied = <Map<String, Object>>[];
+
+  @override
+  Future<void> setFilter(
+    ProfileEntity profile, {
+    required int maxPing,
+    required List<String> protocols,
+    required List<String> security,
+    required bool dropInsecure,
+  }) async => applied.add({
+    'maxPing': maxPing,
+    'protocols': protocols,
+    'security': security,
+    'dropInsecure': dropInsecure,
+  });
+}
+
+class _ListFilter extends ProxiesFilterNotifier {
+  @override
+  ProxiesFilter build() => const ProxiesFilter();
+
+  @override
+  Future<void> update(ProxiesFilter value) async => state = value;
+}
+
+void filterDialogTests() {
+  testWidgets('the one filter applies the ping limit, the protocols and REALITY to keep top, at once', (tester) async {
+    final keepTop = _RecordingKeepTop();
+    final profile = _profile(userOverride: const UserOverride(keepTopProtocols: ['trojan']));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          translationsProvider.overrideWith((ref) => AppLocale.en.buildSync()),
+          keepTopNotifierProvider.overrideWith(() => keepTop),
+          proxiesFilterNotifierProvider.overrideWith(_ListFilter.new),
+        ],
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => ProxiesFilterDialog(
+                  profile: profile,
+                  proxies: const [
+                    (tag: 'a', type: 'vless', transport: 'tcp', security: 'reality'),
+                    (tag: 'b', type: 'vless', transport: 'ws', security: 'tls'),
+                    (tag: 'c', type: 'trojan', transport: 'tcp', security: 'tls'),
+                  ],
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Only matching proxies run. Slower ones rest.'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('VLESS')).locale, latinName, reason: 'a protocol name keeps its Latin digits');
+    for (final chip in ['≤ 300', 'VLESS', 'REALITY', 'Insecure']) {
+      await tester.ensureVisible(find.text(chip));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(chip));
+      await tester.pump();
+    }
+    expect(keepTop.applied, isEmpty, reason: 'nothing changes before OK');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(keepTop.applied, hasLength(1));
+    expect(keepTop.applied.single['maxPing'], 300);
+    expect({...keepTop.applied.single['protocols']! as List<String>}, {'trojan', 'vless'});
+    expect(keepTop.applied.single['security'], ['reality']);
+    expect(keepTop.applied.single['dropInsecure'], isTrue);
   });
 }

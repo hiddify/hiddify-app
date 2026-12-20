@@ -448,6 +448,20 @@ class ProfileActionsMenu extends HookConsumerWidget {
             context.goNamed('profileDetails', pathParameters: {'id': profile.id});
           },
         ),
+      // the profile page, asking at once which duplicate, insecure or unreadable proxies to remove
+      if (lock.canEdit)
+        AdaptiveMenuItem(
+          leadingIcon: const Icon(Icons.cleaning_services_outlined),
+          title: t.pages.configEditor.cleanUp.title,
+          onTap: () {
+            if (Breakpoint(context).isMobile()) context.pop();
+            context.goNamed(
+              'profileDetails',
+              pathParameters: {'id': profile.id},
+              queryParameters: {'cleanUp': '1'},
+            );
+          },
+        ),
       if (lock.content != ProfileProtection.none)
         AdaptiveMenuItem(
           leadingIcon: const Icon(Icons.lock_open_rounded),

@@ -181,13 +181,14 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
         // proxy to fall back to, so the choice is not offered, only the prompt. VPN mode is offered
         // next to the system proxy where the desktop can set it, and next to router mode on Linux
         // where the kernel has nftables (ServiceMode.choices); with neither, only the prompt.
-        final systemProxy = ServiceMode.choices.contains(ServiceMode.systemProxy);
+        // the kill switch keeps VPN mode: the system proxy is not offered in its place
+        final systemProxy =
+            ServiceMode.choices.contains(ServiceMode.systemProxy) && !ref.read(ConfigOptions.killSwitch);
         final router = Platform.isLinux && ServiceMode.choices.contains(ServiceMode.router);
         if (options.enableTun && !options.routerMode && (systemProxy || router) && pref == UserAdminPreference.unset) {
           final choice = await dialogs.showVpnAdminBgService(systemProxy: systemProxy, router: router);
           _vpnChoiceShown = true;
-          // the kill switch keeps VPN mode: no system proxy instead
-          if (choice == VpnAdminBgDialogResult.switchToSystemProxy && !ref.read(ConfigOptions.killSwitch)) {
+          if (choice == VpnAdminBgDialogResult.switchToSystemProxy) {
             return _switchToSystemProxy(profile);
           }
           if (choice == VpnAdminBgDialogResult.switchToRouter) return _switchToRouter(profile);
@@ -272,7 +273,8 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
     // Refusing the password prompt, or stopping the wait for it, goes back to the choice.
     while (true) {
       if (pref == UserAdminPreference.unset) {
-        final choice = await dialogs.showVpnAdminBgService();
+        // the kill switch keeps VPN mode: the system proxy is not offered in its place
+        final choice = await dialogs.showVpnAdminBgService(systemProxy: !ref.read(ConfigOptions.killSwitch));
         if (choice == VpnAdminBgDialogResult.switchToSystemProxy) return _switchToSystemProxy(profile);
         if (choice != VpnAdminBgDialogResult.connectWithAdmin) {
           throw const ConnectionFailure.missingPrivilege();

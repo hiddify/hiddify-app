@@ -88,11 +88,21 @@ class ProxyFilterEditor extends HookConsumerWidget {
                 builder: (context, box) {
                   // four labels do not fit one line on a phone: two by two there, one segmented bar elsewhere
                   if (box.maxWidth >= 480) {
+                    // the segments share the width equally: icons only when there is room for them, and a
+                    // label stays on one line, shrunk a little if a translation is still too long
+                    final withIcons = box.maxWidth >= 640;
                     return SegmentedButton<ProxyFilterMode>(
                       showSelectedIcon: false,
                       segments: [
                         for (final option in ProxyFilterMode.values)
-                          ButtonSegment(value: option, label: Text(label(option)), icon: Icon(iconOf(option), size: 18)),
+                          ButtonSegment(
+                            value: option,
+                            label: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(label(option), maxLines: 1, softWrap: false),
+                            ),
+                            icon: withIcons ? Icon(iconOf(option), size: 18) : null,
+                          ),
                       ],
                       selected: {mode.value},
                       onSelectionChanged: (selection) => pick(selection.first),
@@ -102,7 +112,7 @@ class ProxyFilterEditor extends HookConsumerWidget {
                     child: ChoiceChip(
                       showCheckmark: false,
                       avatar: Icon(iconOf(option), size: 18),
-                      label: SizedBox(width: double.infinity, child: Text(label(option), overflow: TextOverflow.ellipsis)),
+                      label: SizedBox(width: double.infinity, child: Text(label(option), maxLines: 2, textAlign: TextAlign.center)),
                       selected: mode.value == option,
                       onSelected: (_) => pick(option),
                     ),

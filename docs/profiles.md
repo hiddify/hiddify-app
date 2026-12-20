@@ -134,6 +134,16 @@ in Explorer) take the same way, after a confirmation that lists their names
   `5d`; the whole sentence of `profileUpdatedAgo` on hover), so one that keeps failing stands out.
 - **Editing the config:** the details page saves with `offlineUpdate`, which validates the new
   text the same way.
+- **Filter:** the profile settings (details) page has a filter section (`ProfileFilterSection`).
+  Names, protocols and countries (by the flag in the name) each include ("only these") or exclude
+  ("remove these"); insecure proxies and duplicates (the same options under another name) can be
+  removed. It is stored in `UserOverride` (`keepNames`, `dropNames`, `keepProtocols`,
+  `dropProtocols`, `keepCountries`, `dropCountries`, `dropInsecure`, `dropDuplicates`) and sent as the user's own override keys
+  (`ProfileParser.filterOverride`; a subscription never sets them). The core applies it each time
+  it builds the config (hiddify-core `config.FilteredProxies`), so it holds after every update, by hand or
+  automatic (both reconnect the active profile), without downloading again; a filter that leaves no proxy runs them all. Saving a changed filter
+  of the active profile reconnects (`ProfileDetailsNotifier._applyFilter`). A name pattern is a
+  regular expression without case (Go RE2 in the core), or plain text when it is not a valid one.
 - **Adding proxies to a profile:** "Add proxy" in the config editor (`ConfigEditor`) takes proxy
   links from a QR code (not on desktop or a TV) or the clipboard, or opens the protocol picker. The
   links go to the core's `Parse` as content (`HiddifyCoreService.parseContent`, nothing is saved;
@@ -142,6 +152,19 @@ in Explorer) take the same way, after a confirmation that lists their names
   built-in outbounds (`isEditableOutbound`), with a number on a tag that is taken. The profile
   changes when it is saved. On a remote profile the next update from the subscription replaces
   these edits, as it does every edit.
+- **Sharing one proxy:** the ⋮ menu of a proxy in the config editor has "Share" (`singleProxyConfigOf`): the
+  same dialog as the proxies page (copy JSON, QR, save), with that proxy alone and the proxies it dials through.
+- **Cleaning up a profile:** "Clean up proxies" in the config editor (`ConfigProblems.of`, `removeProblems`
+  in `config_document.dart`) counts three kinds and removes the ones picked, with an undo:
+  duplicates (every field but `tag` the same, key order ignored; the first copy stays and a `detour`
+  to a removed copy follows it), insecure ones (`insecureReason`, the core's rules), and unreadable
+  ones (no `type`, not a JSON object, or a type the schema does not have). Groups and built-in
+  outbounds are never touched, and an item another kept item uses as its `detour` stays. Duplicates
+  and unreadable ones are picked at first, insecure ones only by the user. Each card also marks a
+  duplicate and an unreadable item.
+  The same is in the profile's menu (`ProfileActionsMenu`, "Clean up proxies"): it opens the profile
+  page with `?cleanUp=1` (`ProfileDetailsPage.cleanUp` -> `ConfigEditor.openCleanUp`), which asks at once;
+  the user then saves the profile as after any edit.
 - **The protocol picker** offers every outbound and endpoint type in
   `assets/config_editor/config_schema.json` (made by `make config-editor-assets` from
   hiddify-sing-box's `docs/schema.json`), except `hiddenProtocols` (groups and server-side
