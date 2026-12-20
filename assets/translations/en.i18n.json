@@ -667,6 +667,21 @@
         "adminPreferencePreferAdmin": "Always use administrator permission",
         "adminPreferencePreferNoAdmin": "Always continue without administrator permission",
         "adminPreferenceReset": "Ask each time about administrator permission"
+      },
+      "filter": {
+        "title": "Filter",
+        "subtitle": "Applies after each subscription update",
+        "keepNames": "Only names matching",
+        "dropNames": "Remove names matching",
+        "namesHint": "One per line: text or a regular expression",
+        "protocols": "Protocols",
+        "countries": "Countries (by the flag in the name)",
+        "onlyThese": "Only these",
+        "removeThese": "Remove these",
+        "dropInsecure": "Remove insecure proxies",
+        "dropDuplicates": "Remove duplicates",
+        "dropDuplicatesHint": "The same proxy under another name",
+        "noneLeft": "If the filter leaves no proxy, all of them are used."
       }
     },
     "configEditor": {
