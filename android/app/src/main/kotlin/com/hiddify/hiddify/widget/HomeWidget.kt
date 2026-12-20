@@ -20,6 +20,11 @@ import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.StringRes
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.Worker
+import androidx.work.WorkerParameters
 import com.hiddify.hiddify.MainActivity
 import com.hiddify.hiddify.R
 import com.hiddify.hiddify.Settings
@@ -29,6 +34,7 @@ import com.hiddify.hiddify.constant.Action
 import com.hiddify.hiddify.constant.ServiceMode
 import com.hiddify.hiddify.constant.Status
 import es.antonborri.home_widget.HomeWidgetBackgroundIntent
+import java.util.concurrent.TimeUnit
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
@@ -199,6 +205,22 @@ object HomeWidget {
     private const val COLOR_UNBLOCKER_TEXT = 0xFFF07A2B.toInt()
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /**
+     * home_widget runs each background tap as WorkManager work, and WorkManager turns
+     * its RescheduleReceiver off once no work is left. That changes the package, and Android then
+     * draws every widget of it from its bare layout until the provider draws it again: the widget
+     * blinked on each tap. One work that never comes due keeps the receiver on.
+     */
+    internal fun keepWorkPending(context: Context) {
+        runCatching {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                "widget-keep-pending",
+                ExistingWorkPolicy.KEEP,
+                OneTimeWorkRequestBuilder<IdleWorker>().setInitialDelay(3650, TimeUnit.DAYS).build(),
+            )
+        }
+    }
 
     /**
      * Merges the keys the widget's background tap saved through home_widget ("snapshotPatch" in
@@ -932,4 +954,9 @@ object HomeWidget {
         if (at >= 0) vouched.removeAt(at)
         at >= 0
     }
+}
+
+/** Never comes due: see [HomeWidget.keepWorkPending]. */
+internal class IdleWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
+    override fun doWork(): Result = Result.success()
 }
