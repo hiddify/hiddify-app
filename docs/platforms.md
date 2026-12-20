@@ -56,7 +56,10 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
 - The status goes from `BoxService` through AIDL (`IServiceCallback`) to `MainActivity` and the event
   channels. Alerts cross AIDL as enum ordinals: never reorder `constant/Alert.kt`.
 - Per-app proxy: `VPNService` reads the `per_app_proxy_*` preferences itself.
-- The kill switch is the app's own blocking TUN (`bg/KillSwitch.kt`), not the system's.
+- The kill switch is the app's own blocking TUN (`bg/KillSwitch.kt`), not the system's. A block
+  put up after the core went down is kept in the native-only `kill_switch_blocked` preference: when
+  Android ends the process and restarts the service, `BoxService.restoreBlock` puts it up again
+  (`StartCommand.restoresBlock`), instead of stopping as a restart after the user's stop does.
 - Android has no `reset`, `set_kill_switch`, `set_always_on` or `setup_vpn`; those are iOS methods.
 - The home screen widget (`widget/HomeWidget.kt`) draws one of its layouts in several forms (`HomeWidget.Fit`):
   the bar narrow or wide (the ping at its end), with or without the subscription's use, with or without the

@@ -41,7 +41,9 @@ final class FilePreferencesStore extends InMemorySharedPreferencesStore {
 
   static Map<String, Object> _read(File file) {
     try {
-      final decoded = jsonDecode(file.readAsStringSync());
+      // decoded here, not by readAsStringSync: bytes that are not UTF-8 then fail as a FormatException,
+      // a damaged file like bad JSON, not a FileSystemException that stopped the app's start
+      final decoded = jsonDecode(utf8.decode(file.readAsBytesSync()));
       if (decoded is Map<String, dynamic>) {
         return {
           for (final e in decoded.entries)

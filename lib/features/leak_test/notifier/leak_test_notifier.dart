@@ -116,7 +116,8 @@ class LeakTestNotifier extends Notifier<LeakTestState> with AppLogger {
     _cancel?.cancel();
     final cancel = _cancel = CancelToken();
     final region = ref.read(ConfigOptions.region);
-    final mode = ref.read(ConfigOptions.serviceMode);
+    // the mode the connection runs in: with the kill switch, a proxy mode runs as the VPN
+    final mode = ref.read(ConfigOptions.serviceMode).effective(killSwitch: ref.read(ConfigOptions.killSwitch));
     final proxyMode = mode == ServiceMode.proxy || mode == ServiceMode.systemProxy;
     // Android leaves the app's own traffic out of the VPN: what it sends directly is the user's own
     // network, and only the app's own port takes it through the core

@@ -83,4 +83,13 @@ void main() {
     expect(prefs.getKeys(), isEmpty);
     expect(File('${dataFile().path}.corrupt').readAsStringSync(), '{not json');
   });
+
+  test('a file whose bytes are not UTF-8 is kept aside too, and the app starts', () async {
+    final damaged = [0x7b, 0xff, 0xfe, 0x7d]; // `{`, two bytes that are not UTF-8, `}`
+    dataFile().writeAsBytesSync(damaged);
+    final prefs = await open();
+
+    expect(prefs.getKeys(), isEmpty);
+    expect(File('${dataFile().path}.corrupt').readAsBytesSync(), damaged);
+  });
 }

@@ -9,15 +9,24 @@ import 'package:hiddify/features/profile/model/received_subscription.dart';
 /// can not be downloaded from, and a link that could not be, or that gave nothing, is then given to the
 /// core as a proxy: an http:// link as an HTTP proxy, an https:// one as an HTTP proxy over TLS.
 abstract final class HttpProxyLink {
-  /// Whether [link] can be an HTTP(S) proxy: http or https with a port and no path. The core reads a
-  /// proxy's options from the query and refuses one without a port; a link with a path is a subscription.
+  /// Whether [link] can be an HTTP(S) proxy: http or https with a port, no path, and a query made only
+  /// of the options the core reads for a proxy. The core refuses a proxy without a port; a link with a
+  /// path, or with any other query (a panel's `?token=…`), is a subscription, whose failure the user
+  /// must see.
   static bool mayBeProxy(String link) {
     final trimmed = link.trim();
     if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) return false;
     final uri = Uri.tryParse(trimmed);
     if (uri == null || uri.host.isEmpty || !(uri.hasPort || _hasPort(trimmed))) return false;
-    return uri.path.isEmpty || uri.path == '/';
+    if (uri.path.isNotEmpty && uri.path != '/') return false;
+    return uri.queryParametersAll.keys.every((key) => _proxyOptions.contains(_normalize(key)));
   }
+
+  /// The query options the core reads from an http(s) proxy link (ray2sing's http.go), normalized as
+  /// it does: lower case, without `_` and `-`.
+  static const _proxyOptions = {'tls', 'sni', 'insecure', 'allowinsecure', 'path'};
+
+  static String _normalize(String key) => key.trim().toLowerCase().replaceAll(RegExp('[_-]'), '');
 
   /// Whether [link] names a port: [Uri] drops a scheme's default one (`:80`, `:443`), which the core needs.
   static bool _hasPort(String link) {

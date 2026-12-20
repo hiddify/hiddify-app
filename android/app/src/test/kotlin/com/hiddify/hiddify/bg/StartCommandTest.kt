@@ -35,6 +35,20 @@ class StartCommandTest {
     }
 
     @Test
+    fun `Android's restart while the kill switch blocked puts the block up again`() {
+        assertTrue(StartCommand.restoresBlock(systemRestart = true, startedByUser = false, blocked = true, killSwitch = true))
+    }
+
+    @Test
+    fun `no block comes back without a block, without the kill switch, or on a start of the app`() {
+        assertFalse(StartCommand.restoresBlock(systemRestart = true, startedByUser = false, blocked = false, killSwitch = true))
+        assertFalse(StartCommand.restoresBlock(systemRestart = true, startedByUser = false, blocked = true, killSwitch = false))
+        assertFalse(StartCommand.restoresBlock(systemRestart = false, startedByUser = false, blocked = true, killSwitch = true))
+        // a connected service is started again instead
+        assertFalse(StartCommand.restoresBlock(systemRestart = true, startedByUser = true, blocked = true, killSwitch = true))
+    }
+
+    @Test
     fun `a start that came while a stop was closing the core is sticky`() {
         // it runs once the stop ends, and Android keeps only the last answer (hiddify-app#2937)
         assertEquals(Service.START_STICKY, StartCommand.forStart(Status.Stopping))

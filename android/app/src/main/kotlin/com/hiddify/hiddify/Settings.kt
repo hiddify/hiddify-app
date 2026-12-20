@@ -126,6 +126,17 @@ object Settings {
         get() = preferences.getBoolean(SettingsKey.STARTED_BY_USER, false)
         set(value) = preferences.edit().putBoolean(SettingsKey.STARTED_BY_USER, value).apply()
 
+    /**
+     * The kill switch blocks all traffic in place of a core that went down. Kept across the
+     * process, so Android's restart of the sticky service puts the block up again. Written at
+     * once: the process may end right after.
+     */
+    var killSwitchBlocked: Boolean
+        get() = preferences.getBoolean(SettingsKey.KILL_SWITCH_BLOCKED, false)
+        set(value) {
+            preferences.edit().putBoolean(SettingsKey.KILL_SWITCH_BLOCKED, value).commit()
+        }
+
     fun serviceClass(): Class<*> {
         return when (serviceMode) {
             ServiceMode.VPN -> VPNService::class.java

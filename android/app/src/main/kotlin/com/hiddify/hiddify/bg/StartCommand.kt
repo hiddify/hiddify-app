@@ -35,4 +35,13 @@ internal object StartCommand {
      */
     fun isUnwantedRestart(systemRestart: Boolean, startedByUser: Boolean): Boolean =
         systemRestart && !startedByUser
+
+    /**
+     * Whether a start is Android's restart of a service that was blocking all traffic for the
+     * kill switch when the process ended: the core had gone down and the user had not stopped.
+     * The block must come back, or apps reach the internet around the VPN. Checked before
+     * [isUnwantedRestart], which would stop the service.
+     */
+    fun restoresBlock(systemRestart: Boolean, startedByUser: Boolean, blocked: Boolean, killSwitch: Boolean): Boolean =
+        systemRestart && !startedByUser && blocked && killSwitch
 }
