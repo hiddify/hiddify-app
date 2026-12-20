@@ -27,6 +27,7 @@ import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/chain/notifier/chain_profile_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/desktop_control/app_control_notifier.dart';
+import 'package:hiddify/features/home_widget/home_widget_background.dart';
 import 'package:hiddify/features/hotkeys/notifier/global_hotkeys_notifier.dart';
 import 'package:hiddify/features/log/data/log_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
@@ -37,6 +38,7 @@ import 'package:hiddify/features/window/notifier/window_notifier.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/riverpod_observer.dart';
 import 'package:hiddify/utils/utils.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart' show ProviderListenable;
 import 'package:material_ui/material_ui.dart';
@@ -125,6 +127,13 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
   await _init("translations", () => _awaitListened(container, translationsProvider.future));
 
   await _init("database", () => _openDatabase(container));
+  // the widget's extra security button runs without the app (home_widget), with this build's env
+  if (PlatformUtils.isAndroid) {
+    await _safeInit("widget background", () async {
+      await HomeWidget.saveWidgetData<String>(homeWidgetEnvKey, env.name);
+      await HomeWidget.registerInteractivityCallback(homeWidgetBackgroundCallback);
+    });
+  }
 
   await _init("profile repository", () => _awaitListened(container, profileRepositoryProvider.future));
 

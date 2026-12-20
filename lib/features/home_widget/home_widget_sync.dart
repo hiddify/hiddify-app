@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/utils/ip_utils.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
@@ -17,6 +18,7 @@ import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart' show Bidi;
@@ -93,6 +95,13 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
     for (final toggle in QuickToggle.values)
       if (toggle.available) toggle.key: quickToggleOn(ref.watch, toggle),
   };
+  // the widget turns extra security on without the app only once its mode's terms are agreed to;
+  // before, its button opens the app, which asks for them
+  final extraNeedsApp = switch (ref.watch(ConfigOptions.extraSecurityMode)) {
+    ChainMode.warp => !ref.watch(Preferences.warpConsentGiven),
+    ChainMode.psiphon => !ref.watch(Preferences.psiphonConsentGiven),
+    ChainMode.profile => false,
+  };
   // the widget's profile picker: the list as the app sorts it
   final profiles = ref.watch(
     profilesNotifierProvider.select(
@@ -123,6 +132,7 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
       for (final p in profiles) {'id': p.id, 'name': p.name},
     ],
     'toggles': toggles,
+    'extraNeedsApp': extraNeedsApp,
     if (proxy != null) ...{
       'proxy': proxy.name,
       if (proxy.group != null) 'group': groupName(proxy.group!),

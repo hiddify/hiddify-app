@@ -28,6 +28,7 @@ import com.hiddify.hiddify.bg.KillSwitch
 import com.hiddify.hiddify.constant.Action
 import com.hiddify.hiddify.constant.ServiceMode
 import com.hiddify.hiddify.constant.Status
+import es.antonborri.home_widget.HomeWidgetBackgroundIntent
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
@@ -41,6 +42,7 @@ import java.security.SecureRandom
  */
 class HiddifyWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        HomeWidget.applyPatch(context)
         HomeWidget.update(context, manager, ids)
     }
 
@@ -96,6 +98,8 @@ internal class WidgetState(private val json: JSONObject, val status: String, val
     val rtl: Boolean = json.optBoolean("rtl")
     /** The app shows Persian in Shabnam: the widget does too. */
     val fa: Boolean = json.optBoolean("fa")
+    /** Extra security's terms are not agreed to yet: turning it on opens the app, which asks. */
+    val extraNeedsApp: Boolean = json.optBoolean("extraNeedsApp")
     /** The chain hop: "extra" or "unblocker", null when off; its name and mode, and its state. */
     val chain: String? = json.text("chain")
     val chainText: String? = json.text("chainText")
@@ -195,6 +199,31 @@ object HomeWidget {
     private const val COLOR_UNBLOCKER_TEXT = 0xFFF07A2B.toInt()
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /**
+     * Merges the keys the widget's background tap saved through home_widget ("snapshotPatch" in
+     * its preferences, home_widget_background.dart) into the snapshot, so the widget shows the new
+     * state before the app runs again: a null removes a key, and "toggles.<key>" sets one button.
+     */
+    internal fun applyPatch(context: Context) {
+        val hw = context.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE)
+        val patch = hw.getString("snapshotPatch", null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return
+        val prefs = prefs(context)
+        val json = prefs.getString(KEY_SNAPSHOT, null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
+        for (key in patch.keys()) {
+            val value = patch.opt(key)
+            if (key.startsWith("toggles.")) {
+                val toggles = json.optJSONObject("toggles") ?: JSONObject().also { json.put("toggles", it) }
+                toggles.put(key.removePrefix("toggles."), value)
+            } else if (value == null || value == JSONObject.NULL) {
+                json.remove(key)
+            } else {
+                json.put(key, value)
+            }
+        }
+        prefs.edit().putString(KEY_SNAPSHOT, json.toString()).putLong(KEY_SNAPSHOT_AT, System.currentTimeMillis()).apply()
+        hw.edit().remove("snapshotPatch").apply()
+    }
 
     /**
      * Stores the app's new snapshot and redraws the widgets. While the core does not run the app
@@ -495,6 +524,13 @@ object HomeWidget {
         val requestCode = 20 + action.ordinal
         val tap = when (action) {
             WidgetAction.Connect -> if (s.profile == null) link(context, "add", 2) else toggleIntent(context, s)
+            // extra security turns in a Flutter engine without UI (home_widget), the app stays closed;
+            // terms not agreed to yet are asked in the app
+            WidgetAction.Extra -> if (!on && s.extraNeedsApp) {
+                link(context, "toggle/extra/on", requestCode)
+            } else {
+                HomeWidgetBackgroundIntent.getBroadcast(context, Uri.parse("hiddify://widget/toggle/extra/${if (on) "off" else "on"}"))
+            }
             // with the state the tap asks for, so a tap the app gets twice does not turn it back
             else -> link(context, "toggle/${action.key}/${if (on) "off" else "on"}", requestCode)
         }

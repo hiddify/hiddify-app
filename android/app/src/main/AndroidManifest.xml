@@ -152,6 +152,14 @@
             </intent-filter>
         </activity>
 
+        <!-- home_widget: runs the widget's extra security button without the app (HomeWidget.kt) -->
+        <receiver
+            android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="es.antonborri.home_widget.action.BACKGROUND" />
+            </intent-filter>
+        </receiver>
         <!-- The home screen widget. It updates only when the app or the VPN service tells it to. -->
         <receiver
             android:name=".widget.HiddifyWidgetProvider"
