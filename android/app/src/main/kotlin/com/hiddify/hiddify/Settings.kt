@@ -129,11 +129,13 @@ object Settings {
     /**
      * The kill switch blocks all traffic in place of a core that went down. Kept across the
      * process, so Android's restart of the sticky service puts the block up again. Written at
-     * once: the process may end right after.
+     * once: the process may end right after. Only a change is written: it is set on the main
+     * thread at every start and stop, where a write to the disk each time would hold it up.
      */
     var killSwitchBlocked: Boolean
         get() = preferences.getBoolean(SettingsKey.KILL_SWITCH_BLOCKED, false)
         set(value) {
+            if (preferences.getBoolean(SettingsKey.KILL_SWITCH_BLOCKED, false) == value) return
             preferences.edit().putBoolean(SettingsKey.KILL_SWITCH_BLOCKED, value).commit()
         }
 

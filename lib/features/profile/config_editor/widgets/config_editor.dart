@@ -34,6 +34,7 @@ class ConfigEditor extends HookConsumerWidget {
     required this.onChanged,
     this.padding = EdgeInsets.zero,
     this.openCleanUp = false,
+    this.canShare = true,
   });
 
   /// The config as it was when the editor opened; later changes come from the editor itself.
@@ -44,6 +45,10 @@ class ConfigEditor extends HookConsumerWidget {
   /// Asks once, as soon as the schema is loaded, which duplicate, insecure or unreadable proxies to remove
   /// ("Clean up proxies" in the profile's menu).
   final bool openCleanUp;
+
+  /// Whether a proxy may be shared from its menu: not for a protected profile (ProfileLock.canShareConfig),
+  /// whose provider did not let its proxies be shared or copied.
+  final bool canShare;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -213,7 +218,10 @@ class ConfigEditor extends HookConsumerWidget {
       onChanged(parsed.encode());
     }
 
-    final problems = ConfigProblems.of(doc, schema: data.value?.schema);
+    // read again only when the config or the schema changed, not at each rebuild (a letter typed in
+    // the search): it walks every proxy, which is slow for a profile with thousands of them
+    final schema = data.value?.schema;
+    final problems = useMemoized(() => ConfigProblems.of(doc, schema: schema), [doc, edits.value, schema]);
 
     /// Removes the duplicate, insecure or unreadable proxies the user picks, with an undo.
     Future<void> cleanUp() async {
@@ -358,7 +366,7 @@ class ConfigEditor extends HookConsumerWidget {
                             unreadable: problems.unreadable.contains((kind: kind, index: i)),
                             onTap: () => edit(kind, i),
                             onDuplicate: () => duplicate(kind, i),
-                            onShare: () => share(kind, i),
+                            onShare: canShare ? () => share(kind, i) : null,
                             onRemove: () => remove(kind, i),
                           ),
                     ],
@@ -404,7 +412,8 @@ class _ItemCard extends StatelessWidget {
   final Translations t;
   final VoidCallback onTap;
   final VoidCallback onDuplicate;
-  final VoidCallback onShare;
+  /// Null when the profile is protected: no Share item.
+  final VoidCallback? onShare;
   final VoidCallback onRemove;
 
   @override
@@ -516,13 +525,14 @@ class _ItemCard extends StatelessWidget {
                         value: onDuplicate,
                         child: ListTile(leading: const Icon(Icons.copy_rounded), title: Text(s.duplicate)),
                       ),
-                      PopupMenuItem(
-                        value: onShare,
-                        child: ListTile(
-                          leading: const Icon(Icons.ios_share_rounded),
-                          title: Text(t.pages.proxies.single.share),
+                      if (onShare case final onShare?)
+                        PopupMenuItem(
+                          value: onShare,
+                          child: ListTile(
+                            leading: const Icon(Icons.ios_share_rounded),
+                            title: Text(t.pages.proxies.single.share),
+                          ),
                         ),
-                      ),
                       PopupMenuItem(
                         value: onRemove,
                         child: ListTile(

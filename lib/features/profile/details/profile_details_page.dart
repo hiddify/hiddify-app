@@ -328,6 +328,7 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                               ? ConfigEditor(
                                   json: config.text,
                                   openCleanUp: cleanUp,
+                                  canShare: lock.canShareConfig,
                                   onChanged: (json) => ref.read(provider.notifier).setContent(json),
                                 )
                               : TextFormField(

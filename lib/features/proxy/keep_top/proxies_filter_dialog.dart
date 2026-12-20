@@ -91,6 +91,10 @@ class ProxiesFilterDialog extends HookConsumerWidget {
         maxPing.value == 0 && protocols.value.isEmpty && !reality.value && !dropInsecure.value && !hideInvalid.value;
 
     Future<void> apply() async {
+      // read before the dialog closes: its ref can not be used once the dialog is gone, which may
+      // come before the first write below ends
+      final listNotifier = ref.read(proxiesFilterNotifierProvider.notifier);
+      final keepTop = ref.read(keepTopNotifierProvider.notifier);
       Navigator.of(context).pop();
       final security = [if (reality.value) realitySecurity];
       final changed =
@@ -99,18 +103,16 @@ class ProxiesFilterDialog extends HookConsumerWidget {
           !_sameSet(security, profile.keepTopSecurity) ||
           dropInsecure.value != (profile.userOverride?.dropInsecure ?? false);
       if (hideInvalid.value != listFilter.hideInvalid) {
-        await ref.read(proxiesFilterNotifierProvider.notifier).update(ProxiesFilter(hideInvalid: hideInvalid.value));
+        await listNotifier.update(ProxiesFilter(hideInvalid: hideInvalid.value));
       }
       if (changed) {
-        await ref
-            .read(keepTopNotifierProvider.notifier)
-            .setFilter(
-              profile,
-              maxPing: maxPing.value,
-              protocols: protocols.value.toList(),
-              security: security,
-              dropInsecure: dropInsecure.value,
-            );
+        await keepTop.setFilter(
+          profile,
+          maxPing: maxPing.value,
+          protocols: protocols.value.toList(),
+          security: security,
+          dropInsecure: dropInsecure.value,
+        );
       }
     }
 

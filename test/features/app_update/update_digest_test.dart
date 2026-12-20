@@ -77,6 +77,10 @@ void main() {
     await temporary.delete(recursive: true);
   });
 
+  /// Where [kind]'s downloads go: the app's cache on Android, its own cache folder elsewhere.
+  String updatesOf(InstallKind kind) =>
+      kind == InstallKind.androidApk ? '${temporary.path}/updates' : '${temporary.path}/app-cache/updates';
+
   AppUpdater updater(InstallKind kind) {
     container = ProviderContainer(
       overrides: [
@@ -101,7 +105,7 @@ void main() {
         expect(states.whereType<AppUpdaterInstalling>(), isEmpty);
         expect(installations, isEmpty);
         expect(client.downloads, 1);
-        expect(File('${temporary.path}/updates/$_sha256/${_assetName(kind)}').existsSync(), isFalse);
+        expect(File('${updatesOf(kind)}/$_sha256/${_assetName(kind)}').existsSync(), isFalse);
       });
 
       for (final digest in <Object?>[null, '', 'md5:$_sha256', 'sha256:abc', 'sha256:${'z' * 64}', 42]) {
@@ -208,6 +212,47 @@ void main() {
       expect(flat.existsSync(), isFalse);
       expect(installations, [_payload]);
     });
+
+    test('a second tap while the first one starts neither downloads nor installs twice', () async {
+      final notifier = updater(InstallKind.androidApk);
+      await Future.wait([notifier.update(release), notifier.update(release)]);
+      expect(client.downloads, 1);
+      expect(installations, [_payload]);
+
+      // ready now: a double tap on "Install" opens one installer
+      await Future.wait([notifier.update(release), notifier.update(release)]);
+      expect(client.downloads, 1);
+      expect(installations, [_payload, _payload]);
+    });
+
+    test('ready for an earlier release is not shown as this one downloaded', () async {
+      final notifier = updater(InstallKind.androidApk);
+      await notifier.update(release);
+      expect(container!.read(appUpdaterProvider), isA<AppUpdaterReady>());
+
+      final newer = _release(InstallKind.androidApk, 'sha256:${'1' * 64}');
+      await notifier.findDownloaded(newer);
+      expect(container!.read(appUpdaterProvider), isA<AppUpdaterIdle>());
+
+      // the same release stays ready
+      await notifier.update(release);
+      await notifier.findDownloaded(release);
+      expect(container!.read(appUpdaterProvider), isA<AppUpdaterReady>());
+    });
+  });
+
+  test('on desktop the update goes to the app cache and leaves the shared temp folder alone', () async {
+    final foreign = File('${temporary.path}/updates/other-app/data');
+    await foreign.create(recursive: true);
+    final old = File('${updatesOf(InstallKind.linuxAppImage)}/${'0' * 64}/old.AppImage');
+    await old.create(recursive: true);
+    final notifier = updater(InstallKind.linuxAppImage);
+    client.payload = 'altered update'; // rejected before it installs: the AppImage would replace this run
+    await notifier.update(_release(InstallKind.linuxAppImage, 'sha256:$_sha256'));
+
+    expect(client.downloads, 1);
+    expect(foreign.existsSync(), isTrue);
+    expect(old.parent.existsSync(), isFalse);
   });
 }
 
@@ -243,6 +288,10 @@ class _Paths extends PathProviderPlatform {
 
   @override
   Future<String?> getTemporaryPath() async => path;
+
+  /// The desktop cache, apart from the temp folder: the update must not go to the shared one.
+  @override
+  Future<String?> getApplicationCachePath() async => "$path/app-cache";
 }
 
 class _DownloadClient extends DioHttpClient {

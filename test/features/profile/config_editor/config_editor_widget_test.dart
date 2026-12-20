@@ -101,6 +101,28 @@ void main() {
     expect(changed, contains('my-vless-2'));
   });
 
+  testWidgets("a protected profile's proxies can not be shared from the editor", (tester) async {
+    Future<void> openMenu(bool canShare) async {
+      await pump(
+        tester,
+        Scaffold(
+          body: ConfigEditor(key: UniqueKey(), json: jsonEncode(config), canShare: canShare, onChanged: (_) {}),
+        ),
+      );
+      await tester.tap(find.byIcon(Icons.more_vert_rounded).first);
+      await tester.pumpAndSettle();
+    }
+
+    await openMenu(true);
+    expect(find.byIcon(Icons.ios_share_rounded), findsOneWidget);
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
+
+    await openMenu(false);
+    expect(find.byIcon(Icons.ios_share_rounded), findsNothing);
+    expect(find.text('Duplicate'), findsOneWidget);
+  });
+
   testWidgets('shows the empty state', (tester) async {
     await pump(tester, Scaffold(body: ConfigEditor(json: '{"outbounds":[]}', onChanged: (_) {})));
     expect(find.text('No proxies yet'), findsOneWidget);

@@ -154,6 +154,8 @@ in Explorer) take the same way, after a confirmation that lists their names
   these edits, as it does every edit.
 - **Sharing one proxy:** the ⋮ menu of a proxy in the config editor has "Share" (`singleProxyConfigOf`): the
   same dialog as the proxies page (copy JSON, QR, save), with that proxy alone and the proxies it dials through.
+  A protected profile has no "Share" there (`ConfigEditor.canShare` from `ProfileLock.canShareConfig`), as on
+  the proxies page.
 - **Cleaning up a profile:** "Clean up proxies" in the config editor (`ConfigProblems.of`, `removeProblems`
   in `config_document.dart`) counts three kinds and removes the ones picked, with an undo:
   duplicates (every field but `tag` the same, key order ignored; the first copy stays and a `detour`

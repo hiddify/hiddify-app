@@ -18,6 +18,7 @@ class PreferencesMigration with InfraLogger {
       PreferencesVersion3Migration(sharedPreferences),
       PreferencesVersion4Migration(sharedPreferences),
       PreferencesVersion5Migration(sharedPreferences),
+      PreferencesVersion6Migration(sharedPreferences),
     ];
 
     if (currentVersion == migrationSteps.length) {
@@ -179,5 +180,18 @@ class PreferencesVersion5Migration extends PreferencesMigrationStep with InfraLo
   @override
   Future<void> migrate() async {
     await sharedPreferences.remove("use-xray-core-when-possible");
+  }
+}
+
+/// The proxies page's own ping and protocol filter is gone: the page's filter is now the profile's
+/// keep-top filter, which stops the proxies it leaves out instead of only hiding them, so the old
+/// values are dropped, not moved there.
+class PreferencesVersion6Migration extends PreferencesMigrationStep with InfraLogger {
+  PreferencesVersion6Migration(super.sharedPreferences);
+
+  @override
+  Future<void> migrate() async {
+    await sharedPreferences.remove("proxies_filter_max_ping");
+    await sharedPreferences.remove("proxies_filter_protocol");
   }
 }
