@@ -36,6 +36,7 @@ import com.hiddify.core.clearCoreStoppedListener
 import com.hiddify.core.close as coreClose
 import com.hiddify.core.pause as corePause
 import com.hiddify.core.setCoreStoppedListener
+import com.hiddify.core.getServerPublicKey
 import com.hiddify.core.setupWithPlatform
 import com.hiddify.core.start as coreStart
 import com.hiddify.core.stop as coreStop
@@ -227,6 +228,11 @@ class BoxService(
                     platformInterface,
                 )
                 // the core trusts the client certificate stored in the base folder by itself
+                // the widget's background engine (home_widget) has no method channel to ask for
+                // the server certificate: it reads it beside the client identity
+                if (GrpcClientProvider.usesMutualTls) runCatching {
+                    File(File(Settings.baseDir, "grpc"), "server.pem").writeBytes(getServerPublicKey())
+                }.onFailure { Log.w(TAG, "server certificate not written", it) }
                 setCoreStoppedListener(coreStoppedListener)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
