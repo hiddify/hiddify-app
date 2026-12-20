@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:ui' show IsolateNameServer;
 
 import 'package:flutter/widgets.dart';
 import 'package:grpc/grpc.dart';
@@ -10,6 +12,7 @@ import 'package:hiddify/core/model/environment.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
+import 'package:hiddify/features/home_widget/home_widget_sync.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_data_providers.dart';
@@ -27,9 +30,10 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 const homeWidgetEnvKey = 'env';
 
 /// Android: the widget's extra security button, which home_widget runs in a Flutter engine without
-/// UI, so the app does not open (android widget/HomeWidget.kt). The setting is turned here, the
-/// widget redrawn at once, and a running core gets the new options and reloads, as the app does
-/// when the setting changes.
+/// UI, so the app does not open (android widget/HomeWidget.kt). While the app runs, the tap goes to
+/// it ([homeWidgetAppPortName]) and the app turns the setting as its own button does. Otherwise the
+/// setting is turned here, the widget redrawn at once, and a running core gets the new options
+/// and reloads, as the app does when the setting changes.
 @pragma('vm:entry-point')
 Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
   final segments = uri?.pathSegments ?? const [];
@@ -43,6 +47,7 @@ Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
   };
   if (turnOn == null) return;
   WidgetsFlutterBinding.ensureInitialized();
+  if (await _handToApp(uri)) return;
 
   final env = Environment.values.byName(
     await HomeWidget.getWidgetData<String>(homeWidgetEnvKey, defaultValue: Environment.prod.name) ??
@@ -55,6 +60,23 @@ Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
     debugPrint('widget extra=$turnOn failed: $e');
   } finally {
     container.dispose();
+  }
+}
+
+/// Hands the tap to the app's own isolate when the app runs (home_widget_sync); false when no app
+/// answers in time. An app that ended without taking its name back leaves a port nobody reads: its
+/// name is dropped.
+Future<bool> _handToApp(Uri uri) async {
+  final app = IsolateNameServer.lookupPortByName(homeWidgetAppPortName);
+  if (app == null) return false;
+  final reply = ReceivePort();
+  try {
+    app.send([uri.toString(), reply.sendPort]);
+    final taken = await reply.first.timeout(const Duration(seconds: 1), onTimeout: () => false) == true;
+    if (!taken) IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
+    return taken;
+  } finally {
+    reply.close();
   }
 }
 
