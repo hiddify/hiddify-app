@@ -124,6 +124,7 @@ dependencies:
   cupertino_ui: ^1.1.7
   zxing2: ^0.2.4
   dbus: ^0.7.15
+  home_widget: ^0.11.0
 
 dev_dependencies:
   flutter_test:
