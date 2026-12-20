@@ -48,16 +48,7 @@ String homeWidgetLinkLocation(Ref ref, Uri uri) {
       case 'killswitch':
         await _killSwitchHint(ref);
       case 'toggle':
-        final toggle = QuickToggle.fromKey(uri.pathSegments.elementAtOrNull(1) ?? '');
-        if (toggle == null) return;
-        final asked = switch (uri.pathSegments.elementAtOrNull(2)) {
-          'on' => true,
-          'off' => false,
-          _ => null,
-        };
-        // without the state it asks for, a tap can not be told from one that is out of date
-        if (asked == null || asked == quickToggleOn(ref.read, toggle)) return;
-        await flipQuickToggle(ref.read, toggle);
+        await applyToggleLink(ref.read, uri);
       case 'update':
         await updateActiveSubscription(ref.read);
       case 'profile':

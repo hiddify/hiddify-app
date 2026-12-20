@@ -80,6 +80,21 @@ Future<void> flipQuickToggle(ProviderReader read, QuickToggle toggle) async {
   }
 }
 
+/// A widget's `toggle/<key>/<on|off>` link: the setting turned to the state the tap asks for. One
+/// that is there already is left alone, so a tap the app gets twice does not turn it back, and a
+/// link without the state is not followed: it can not be told from one that is out of date.
+Future<void> applyToggleLink(ProviderReader read, Uri uri) async {
+  final toggle = QuickToggle.fromKey(uri.pathSegments.elementAtOrNull(1) ?? '');
+  if (toggle == null) return;
+  final asked = switch (uri.pathSegments.elementAtOrNull(2)) {
+    'on' => true,
+    'off' => false,
+    _ => null,
+  };
+  if (asked == null || asked == quickToggleOn(read, toggle)) return;
+  await flipQuickToggle(read, toggle);
+}
+
 /// Updates the active profile's subscription, as its update button in the app: a success in a
 /// toast, a failure in a dialog. A local profile has nothing to download.
 Future<void> updateActiveSubscription(ProviderReader read) async {

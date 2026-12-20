@@ -51,6 +51,21 @@ void main() {
     expect(c.read(ConfigOptions.chainStatus), ChainStatus.off);
   });
 
+  test('a toggle link turns the setting to the state it asks for, once', () async {
+    final c = await containerWith({});
+    final on = Uri.parse('hiddify://widget/toggle/extra/on');
+    await applyToggleLink(c.read, on);
+    expect(c.read(ConfigOptions.chainStatus), ChainStatus.extraSecurity);
+    // the same tap again, from a widget not yet redrawn, leaves it on
+    await applyToggleLink(c.read, on);
+    expect(c.read(ConfigOptions.chainStatus), ChainStatus.extraSecurity);
+    // a link without the state is not followed
+    await applyToggleLink(c.read, Uri.parse('hiddify://widget/toggle/extra'));
+    expect(c.read(ConfigOptions.chainStatus), ChainStatus.extraSecurity);
+    await applyToggleLink(c.read, Uri.parse('hiddify://widget/toggle/extra/off'));
+    expect(c.read(ConfigOptions.chainStatus), ChainStatus.off);
+  });
+
   test('IPv6 on prefers IPv4 and keeps IPv6; off is IPv4 only', () async {
     final c = await containerWith({});
     expect(c.read(ConfigOptions.ipv6Mode), IPv6Mode.ipv4Only);
