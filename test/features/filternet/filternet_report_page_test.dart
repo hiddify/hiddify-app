@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/model/directories.dart';
 import 'package:hiddify/core/model/region.dart';
 import 'package:hiddify/core/theme/theme_extensions.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
@@ -22,12 +24,38 @@ class _FakeConnection extends ConnectionNotifier {
   Stream<ConnectionStatus> build() => statuses;
 }
 
+/// The app's folders, all in [dir].
+class _Directories extends AppDirectories {
+  _Directories(this.dir);
+
+  final Directory dir;
+
+  @override
+  Future<Directories> build() async => (baseDir: dir, workingDir: dir, tempDir: dir);
+}
+
 void main() {
+  // "Open the report" on Android hands the file to a browser through the FileProvider, which
+  // shares only the folders it lists: a report written elsewhere could not be opened (#2957)
+  test("the report folder is one Android's FileProvider shares", () async {
+    final temp = Directory.systemTemp.createTempSync('filternet_dir');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    final container = ProviderContainer(overrides: [appDirectoriesProvider.overrideWith(() => _Directories(temp))]);
+    addTearDown(container.dispose);
+    await container.read(appDirectoriesProvider.future);
+    final dir = container.read(filternetReportDirProvider);
+    expect(dir.parent.path, temp.path);
+    final name = dir.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
+    final paths = File('android/app/src/main/res/xml/update_paths.xml').readAsStringSync();
+    expect(paths, contains('<cache-path name="filternet" path="$name/" />'));
+  });
+
   test('the region and language of the request', () {
     expect(filternetRegion(Region.ir), 'ir');
     expect(filternetRegion(Region.cn), 'cn');
     expect(filternetRegion(Region.ru), 'ru');
-    expect(filternetRegion(Region.tr), 'global');
+    expect(filternetRegion(Region.tr), 'tr');
+    expect(filternetRegion(Region.af), 'af');
     expect(filternetRegion(Region.other), 'global');
     expect(filternetLang(AppLocale.fa), 'fa');
     expect(filternetLang(AppLocale.en), 'en');

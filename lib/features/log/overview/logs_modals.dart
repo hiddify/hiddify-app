@@ -219,13 +219,16 @@ Future<void> _exportLines(
   await saveFileAs(target, t: t, notifications: notifications);
 }
 
-/// Desktop gets a save dialog; a phone gets the share sheet; a TV a QR code (DownloadToPhoneDialog), which is what
-/// "save this somewhere" means there. Whether the file was saved (or shared):
-/// false when the save dialog was closed or the copy failed.
+/// Desktop gets a save dialog; a phone gets the share sheet, or with [saveOnPhone] the system's
+/// save dialog (Android's "save to" picker, iOS Files) for a page that also has a share or open
+/// button; a TV a QR code (DownloadToPhoneDialog), which is what "save this somewhere" means there.
+/// Whether the file was saved (or shared): false when the save dialog was closed or the copy failed.
 Future<bool> saveFileAs(
   File file, {
   required Translations t,
   required InAppNotificationController notifications,
+  bool saveOnPhone = false,
+  String mimeType = 'application/octet-stream',
 }) async {
   // a TV has no share sheet to speak of: a phone on the same Wi-Fi downloads it from a QR code
   if (await isAndroidTelevision()) {
@@ -239,14 +242,18 @@ Future<bool> saveFileAs(
         ) ??
         false;
   }
-  if (!PlatformUtils.isDesktop) {
+  if (!PlatformUtils.isDesktop && !saveOnPhone) {
     return UriUtils.tryShareOrLaunchFile(Uri.parse(file.path));
   }
 
-  // Since file_picker 12 saveFile writes the bytes itself, on desktop too, and a cancelled dialog
-  // gives null.
+  // Since file_picker 12 saveFile writes the bytes itself, on every platform, and a cancelled
+  // dialog gives null. The type names the file's extension in Android's picker.
   try {
-    final saved = await FilePicker.saveFile(fileName: file.uri.pathSegments.last, bytes: await file.readAsBytes());
+    final saved = await FilePicker.saveFile(
+      fileName: file.uri.pathSegments.last,
+      bytes: await file.readAsBytes(),
+      mimeType: mimeType,
+    );
     if (saved == null) return false;
     notifications.showSuccessToast(t.pages.logs.fileSaved);
     return true;

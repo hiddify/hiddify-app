@@ -11,7 +11,7 @@ hiddify-sing-box.
 | File | What it holds |
 |---|---|
 | `lib/features/proxy/active/active_proxy_notifier.dart` | `MainOutboundsNotifier` (the main groups), `ActiveProxyNotifier` (URL test, speed tests, `switchToLowest`), `ActiveProxyCard`, `chooseAutoMode` |
-| `lib/features/proxy/overview/proxies_overview_notifier.dart` | `ProxiesOverviewNotifier` (the full list, `changeProxy`), sort, ping style and flag preferences, and `ProxiesFilter` (the page's filter: highest ping, protocol incl. REALITY; see Filter below) |
+| `lib/features/proxy/overview/proxies_overview_notifier.dart` | `ProxiesOverviewNotifier` (the full list, `changeProxy`), sort, ping style and flag preferences, and `ProxiesFilter` (the page's filter: highest ping, protocol incl. REALITY, hide insecure or invalid; see Filter below) |
 | `lib/features/proxy/data/proxy_repository.dart` | `ProxyRepository`: the calls to `HiddifyCoreService` |
 | `lib/features/proxy/deep_search/`, `service_check/`, `keep_top/` | WARP and Psiphon endpoint search, the services check, keep-top settings |
 | `lib/features/connection/widget/connection_health_sheet.dart` | the health sheet of the active server |
@@ -39,8 +39,9 @@ hiddify-sing-box.
 
 ## Actions
 
-- **Select:** `ProxiesOverviewNotifier.changeProxy(group, outbound)` → `SelectOutbound`; the state
-  is patched locally until the next list arrives.
+- **Select:** `ProxiesOverviewNotifier.changeProxy(group, outbound)` → `SelectOutbound`. The row shows
+  as selected at the tap, before the core answers, and stays until the next list arrives; a
+  refused selection puts the previous one back unless a list sent meanwhile already says what runs.
 - **Auto mode:** `DefaultProxy` (`lowest`, `stable`, …) is sent as the `default-proxy` option.
   `chooseAutoMode` also selects the `lowest` or `balance` group on the next list
   (`_applyPendingAutoMode`), because the core keeps the last manual selection across restarts.
@@ -82,11 +83,14 @@ cards and the side bar show it.
 ## Filter
 
 The filter button of the proxies page (`_FilterDialog`) leaves proxies out of the list. It is
-saved in the preferences `proxies_filter_max_ping`, `proxies_filter_protocol` (`ProxiesFilterNotifier`) and applied in the page (`ProxiesFilter.apply`),
+saved in the preferences `proxies_filter_max_ping`, `proxies_filter_protocol`, `proxies_filter_hide_insecure`, `proxies_filter_hide_invalid` (`ProxiesFilterNotifier`) and applied in the page (`ProxiesFilter.apply`),
 not in the notifier, because the notifier sorts the list the core sent in place and a looser filter
 must bring the proxies back.
 
 - Highest ping: hides a proxy whose ping is over the limit, a timeout too. A proxy not tested yet
   (ping 0) stays.
 - Protocol: the first part of the proxy's display type (`VLESS` in `VLESS · XHTTP · REALITY`). `REALITY` is one of the choices, beside the protocols: it matches every proxy whose display type has a `REALITY` part (the core writes it, `ProxyDetail`, so no core field is needed).
+- Hide insecure: leaves out a proxy whose `insecure_reason` the core filled (the same one that shows the "Insecure" badge).
+- Hide invalid: leaves out a config the core could not read (`OutboundInfoCard.isInvalid`, its display type starts with `Invalid:`). The row of such a config also shows a red error mark (`_InvalidBadge` in `proxy_tile.dart`).
+- Duplicates are not filtered here: the core sends no server or key per proxy. The config editor's "Clean up" finds them (see profiles.md).
 - Groups and the selected proxy always stay.

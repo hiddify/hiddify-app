@@ -60,6 +60,16 @@
       "en": "This profile contains Serverless configurations that use the latest features of the Hiddify core to connect directly to websites and services, without any intermediary server. They work only for services that are not blocked at the IP level.\nThe profile may include several variants; if one does not work on your network, try another.\nThere is no guarantee that these configurations will work properly, and it is recommended to use them only in emergencies.",
       "fa": "این پروفایل شامل کانفیگ‌های سرورلس است که با استفاده از جدیدترین قابلیت‌های هسته‌ی هیدیفای، بدون هیچ سرور واسطه‌ای و به‌صورت مستقیم به وب‌سایت‌ها و سرویس‌ها وصل می‌شوند. این کانفیگ‌ها فقط برای سرویس‌هایی کار می‌کنند که در سطح IP مسدود نشده باشند.\nاین پروفایل ممکن است چند نسخه داشته باشد؛ اگر یکی روی شبکه‌ی شما کار نکرد، نسخه‌ی دیگر را امتحان کنید.\nهیچ ضمانتی برای عملکرد مناسب این کانفیگ‌ها وجود ندارد و توصیه می‌شود فقط در مواقع اضطراری از آن‌ها استفاده کنید."
     }
+  },
+  {
+    "region": ["ir", "cn", "other"],
+    "title": {"en": "Anonymous Psiphon (Multi-CDN)", "fa": "انانیموس سایفون (چند CDN)"},
+    "sublink": "https://raw.githubusercontent.com/4n0nymou3/multi-proxy-config-fetcher/refs/heads/main/configs/hiddify/Anonymous_Psiphon.jsonc",
+    "tags": { "en": ["Psiphon"], "fa": ["سایفون"] },
+    "consent": {
+        "en": "This profile uses the Psiphon network through the Psiphon tunnel core integrated into Hiddify. It enables CDN Fronting and a multi-CDN scanner that checks multiple supported CDN sets for available connection paths. No personal server or Psiphon account is required. Availability and performance depend on your network, and Psiphon connections support TCP only.\nBy enabling this option, you agree to Psiphon's [Terms of Service](https://psiphon.ca/en/license.html) and acknowledge its [Privacy Policy](https://psiphon.ca/en/privacy.html).",
+        "fa": "این پروفایل از شبکه‌ی Psiphon و هسته‌ی تونل آن که در Hiddify ادغام شده استفاده می‌کند. قابلیت CDN Fronting و اسکن چندمجموعه‌ای CDN را فعال می‌کند تا مسیرهای اتصال قابل استفاده را در مجموعه‌های مختلف CDN بررسی کند. برای استفاده از آن به سرور شخصی یا حساب Psiphon نیازی ندارید. دسترس‌پذیری و عملکرد آن به شبکه‌ی شما بستگی دارد و اتصال‌های Psiphon فقط از TCP پشتیبانی می‌کنند.\nبا فعال کردن این گزینه، با [شرایط خدمات](https://psiphon.ca/en/license.html) Psiphon موافقت می‌کنید و [خط‌مشی رازداری](https://psiphon.ca/en/privacy.html) آن را می‌پذیرید."
+    }
   }
 ]
 }

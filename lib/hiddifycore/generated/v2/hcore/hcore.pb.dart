@@ -6754,8 +6754,8 @@ class DownloadFileRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearUrl() => $_clearField(1);
 
-  /// Where the file is written, its folder made if needed; a file there is replaced, and a partial
-  /// one is removed when the download fails.
+  /// Where the file is written, its folder made if needed; a file there is replaced once the whole
+  /// new one came. What came of a download that broke is kept in path + ".part" and continued.
   @$pb.TagNumber(2)
   $core.String get path => $_getSZ(1);
   @$pb.TagNumber(2)

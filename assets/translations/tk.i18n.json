@@ -927,6 +927,8 @@
       "downloading": "Ýüklenýär…",
       "installing": "Gurnaýjy başlanýar…",
       "allowInstall": "Açylan sazlamalarda Hiddify-a programma gurmaga rugsat beriň, soňra gaýtadan synanyşyň.",
+      "ready": "Täzelenme ýüklendi we gurmaga taýýar.",
+      "install": "Gurnamak",
       "failed": "Täzelenmäni gurup bolmady.",
       "openPage": "Çykaryş sahypasyny aç",
       "tryAgain": "Gaýtadan synanyş"

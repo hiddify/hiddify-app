@@ -29,9 +29,14 @@ class _Repository implements ProxyRepository {
   @override
   Stream<Either<ProxyFailure, OutboundGroupList>> watchProxies() => updates.stream;
 
+  /// While set, a selection waits for it: the core still busy with it.
+  Completer<void>? selectAnswer;
+
   @override
-  TaskEither<ProxyFailure, Unit> selectProxy(String groupTag, String outboundTag) =>
-      selectFails ? TaskEither.left(const ProxyFailure.unexpected()) : TaskEither.right(unit);
+  TaskEither<ProxyFailure, Unit> selectProxy(String groupTag, String outboundTag) => TaskEither(() async {
+    await selectAnswer?.future;
+    return selectFails ? left(const ProxyFailure.unexpected()) : right(unit);
+  });
 
   bool testFails = false;
 
@@ -146,6 +151,48 @@ void main() {
     await notifier().changeProxy('select', 'b');
     expect(notifications.errors, [container.read(translationsProvider).requireValue.pages.proxies.switchFailed]);
     expect(container.read(proxiesOverviewNotifierProvider).requireValue!.selected, 'a');
+  });
+
+  // #2958: the row waited for the core's reply, which comes after the core closed the old
+  // connections and queued the tests of the new pick
+  testWidgets('the picked row shows as selected before the core answers', (tester) async {
+    await open(tester);
+    await stream(tester, [proxy('lowest', 100, group: true), proxy('a', 300), proxy('b', 100)], selected: 'a');
+    final answer = repository.selectAnswer = Completer();
+    final changing = notifier().changeProxy('select', 'lowest');
+    await tester.pump();
+    final shown = container.read(proxiesOverviewNotifierProvider).requireValue!;
+    expect(shown.selected, 'lowest');
+    expect([for (final e in shown.items) if (e.isSelected) e.tag], ['lowest']);
+    answer.complete();
+    await changing;
+    expect(container.read(proxiesOverviewNotifierProvider).requireValue!.selected, 'lowest');
+  });
+
+  testWidgets('a refused selection puts the previous one back', (tester) async {
+    await open(tester);
+    await stream(tester, [proxy('a', 300), proxy('b', 100)]);
+    repository.selectFails = true;
+    final answer = repository.selectAnswer = Completer();
+    final changing = notifier().changeProxy('select', 'b');
+    await tester.pump();
+    expect(container.read(proxiesOverviewNotifierProvider).requireValue!.selected, 'b');
+    answer.complete();
+    await changing;
+    expect(container.read(proxiesOverviewNotifierProvider).requireValue!.selected, 'a');
+  });
+
+  testWidgets('a list the core sent meanwhile wins over a refused selection', (tester) async {
+    await open(tester);
+    await stream(tester, [proxy('a', 300), proxy('b', 100), proxy('c', 200)]);
+    repository.selectFails = true;
+    final answer = repository.selectAnswer = Completer();
+    final changing = notifier().changeProxy('select', 'b');
+    await tester.pump();
+    await stream(tester, [proxy('a', 300), proxy('b', 100), proxy('c', 200)], selected: 'c');
+    answer.complete();
+    await changing;
+    expect(container.read(proxiesOverviewNotifierProvider).requireValue!.selected, 'c');
   });
 
   // #2838: the failure was rethrown from a tap nothing awaits and ended as an uncaught error

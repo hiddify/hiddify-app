@@ -326,8 +326,8 @@ class _ProxiesMenu extends ConsumerWidget {
   }
 }
 
-/// The proxies page's filter: the highest ping shown, one protocol, and REALITY only. Each change
-/// applies at once and is kept.
+/// The proxies page's filter: the highest ping shown, one protocol or REALITY only, and hiding the
+/// insecure and the invalid proxies. Each change applies at once and is kept.
 class _FilterDialog extends ConsumerWidget {
   const _FilterDialog({required this.protocols});
 
@@ -388,6 +388,27 @@ class _FilterDialog extends ConsumerWidget {
                     selected: filter.protocol == protocol,
                     onSelected: (_) => notifier.update(filter.copyWith(protocol: protocol)),
                   ),
+              ],
+            ),
+            const Gap(16),
+            Text(t.pages.proxies.filter.hide, style: title),
+            const Gap(8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                FilterChip(
+                  avatar: const Icon(Icons.lock_open_rounded, size: 18),
+                  label: Text(t.pages.proxies.filter.insecure),
+                  selected: filter.hideInsecure,
+                  onSelected: (v) => notifier.update(filter.copyWith(hideInsecure: v)),
+                ),
+                FilterChip(
+                  avatar: const Icon(Icons.error_outline_rounded, size: 18),
+                  label: Text(t.pages.proxies.filter.invalid),
+                  selected: filter.hideInvalid,
+                  onSelected: (v) => notifier.update(filter.copyWith(hideInvalid: v)),
+                ),
               ],
             ),
           ],

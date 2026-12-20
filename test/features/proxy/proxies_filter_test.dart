@@ -36,6 +36,23 @@ void main() {
     expect(tags(const ProxiesFilter(protocol: 'REALITY', maxPing: 200)), ['a', 'lowest']);
   });
 
+  test('hiding insecure and invalid proxies keeps groups and the selected one', () {
+    final list = [
+      proxy('ok', 'VLESS · TCP · REALITY', 100),
+      OutboundInfo(tag: 'plain', type: 'VMess', insecureReason: 'no_cipher'),
+      OutboundInfo(tag: 'bad', type: 'Invalid: bad uuid'),
+      OutboundInfo(tag: 'bad2', type: 'Invalid: bad uuid'),
+      proxy('lowest', 'URLTest', 0, group: true),
+    ];
+    List<String> kept(ProxiesFilter f, {String? selected}) =>
+        f.apply(list, selectedTag: selected).map((e) => e.tag).toList();
+    expect(const ProxiesFilter(hideInsecure: true).active, isTrue);
+    expect(kept(const ProxiesFilter(hideInsecure: true)), ['ok', 'bad', 'bad2', 'lowest']);
+    expect(kept(const ProxiesFilter(hideInvalid: true)), ['ok', 'plain', 'lowest']);
+    expect(kept(const ProxiesFilter(hideInsecure: true, hideInvalid: true), selected: 'bad2'), ['ok', 'bad2', 'lowest']);
+    expect(const ProxiesFilter(hideInvalid: true).copyWith(maxPing: 100).hideInvalid, isTrue);
+  });
+
   test('protocols of a list', () {
     expect(proxyProtocols(items), ['VLESS', 'Trojan', 'VMess', 'REALITY']);
     expect(proxyIsReality('VLESS'), isFalse);

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The downloaded updates the system installer may read (app_update). -->
+<!-- The files other apps may read: the downloaded updates, for the system installer (app_update),
+     and the FilterNet reports, for the browser that opens one (open_file). -->
 <paths>
     <cache-path name="updates" path="updates/" />
+    <cache-path name="filternet" path="filternet/" />
 </paths>

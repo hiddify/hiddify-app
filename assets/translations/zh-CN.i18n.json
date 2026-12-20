@@ -1007,6 +1007,8 @@
       "downloading": "正在下载…",
       "installing": "正在启动安装程序…",
       "allowInstall": "请在打开的设置中允许 Hiddify 安装应用,然后重试。",
+      "ready": "更新已下载，可以安装。",
+      "install": "安装",
       "failed": "无法安装更新。",
       "openPage": "打开发布页面",
       "tryAgain": "重试"

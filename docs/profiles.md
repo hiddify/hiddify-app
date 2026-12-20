@@ -152,6 +152,17 @@ in Explorer) take the same way, after a confirmation that lists their names
   built-in outbounds (`isEditableOutbound`), with a number on a tag that is taken. The profile
   changes when it is saved. On a remote profile the next update from the subscription replaces
   these edits, as it does every edit.
+- **Cleaning up a profile:** "Clean up proxies" in the config editor (`ConfigProblems.of`, `removeProblems`
+  in `config_document.dart`) counts three kinds and removes the ones picked, with an undo:
+  duplicates (every field but `tag` the same, key order ignored; the first copy stays and a `detour`
+  to a removed copy follows it), insecure ones (`insecureReason`, the core's rules), and unreadable
+  ones (no `type`, not a JSON object, or a type the schema does not have). Groups and built-in
+  outbounds are never touched, and an item another kept item uses as its `detour` stays. Duplicates
+  and unreadable ones are picked at first, insecure ones only by the user. Each card also marks a
+  duplicate and an unreadable item.
+  The same is in the profile's menu (`ProfileActionsMenu`, "Clean up proxies"): it opens the profile
+  page with `?cleanUp=1` (`ProfileDetailsPage.cleanUp` -> `ConfigEditor.openCleanUp`), which asks at once;
+  the user then saves the profile as after any edit.
 - **The protocol picker** offers every outbound and endpoint type in
   `assets/config_editor/config_schema.json` (made by `make config-editor-assets` from
   hiddify-sing-box's `docs/schema.json`), except `hiddenProtocols` (groups and server-side

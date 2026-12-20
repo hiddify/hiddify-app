@@ -158,15 +158,36 @@ class KillSwitchQuickRow extends HookConsumerWidget {
 /// An open shield, grey, while off; on, it closes with a check, in the kill switch's colour on a
 /// soft disc of it.
 class KillSwitchIcon extends StatelessWidget {
-  const KillSwitchIcon({super.key, required this.on, this.size = 24});
+  const KillSwitchIcon({super.key, required this.on, this.size = 24, this.disc = true});
   final bool on;
   final double size;
+
+  /// Whether a rose disc (1.5x the glyph) is drawn around the glyph while on. A list row leaves it
+  /// out: there the glyph must look as big as the other rows' icons, and its colour shows it is on.
+  final bool disc;
 
   static const _duration = Duration(milliseconds: 320);
 
   @override
   Widget build(BuildContext context) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final glyph = AnimatedSwitcher(
+      duration: _duration,
+      switchInCurve: Curves.easeOutBack,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) => ScaleTransition(
+        scale: Tween(begin: .6, end: 1.0).animate(animation),
+        child: FadeTransition(opacity: animation, child: child),
+      ),
+      child: Icon(
+        // a globe cut off, not a shield: the shield is extra security's; the power button is connect
+        Icons.public_off_rounded,
+        key: ValueKey(on),
+        size: size,
+        color: on ? killSwitchColor : muted,
+      ),
+    );
+    if (!disc) return SizedBox.square(dimension: size, child: glyph);
     return AnimatedContainer(
       duration: _duration,
       curve: Curves.easeOutCubic,
@@ -176,22 +197,7 @@ class KillSwitchIcon extends StatelessWidget {
         shape: BoxShape.circle,
         color: on ? killSwitchColor.withValues(alpha: .16) : Colors.transparent,
       ),
-      child: AnimatedSwitcher(
-        duration: _duration,
-        switchInCurve: Curves.easeOutBack,
-        switchOutCurve: Curves.easeInCubic,
-        transitionBuilder: (child, animation) => ScaleTransition(
-          scale: Tween(begin: .6, end: 1.0).animate(animation),
-          child: FadeTransition(opacity: animation, child: child),
-        ),
-        child: Icon(
-          // a globe cut off, not a shield: the shield is extra security's; the power button is connect
-          Icons.public_off_rounded,
-          key: ValueKey(on),
-          size: size,
-          color: on ? killSwitchColor : muted,
-        ),
-      ),
+      child: glyph,
     );
   }
 }
