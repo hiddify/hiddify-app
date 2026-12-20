@@ -15,9 +15,9 @@ void main() {
           translationsProvider.overrideWith((ref) => AppLocale.en.buildSync()),
           profileProxyListProvider('p').overrideWith(
             (ref) => Future.value(const <ProfileProxy>[
-              (tag: '🇩🇪 Berlin', type: 'vless', transport: 'tcp'),
-              (tag: '🇺🇸 New York', type: 'trojan', transport: 'ws'),
-              (tag: 'no flag', type: 'vless', transport: 'tcp'),
+              (tag: '🇩🇪 Berlin', type: 'vless', transport: 'tcp', security: null),
+              (tag: '🇺🇸 New York', type: 'trojan', transport: 'ws', security: null),
+              (tag: 'no flag', type: 'vless', transport: 'tcp', security: null),
             ]),
           ),
         ],

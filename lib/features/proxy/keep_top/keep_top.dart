@@ -46,13 +46,24 @@ const keepTopAnswering = -2;
 /// The proxies of a profile's config, as the core counts them for keep top (UserProxyTags).
 int countProxies(String config) => profileProxies(config).length;
 
-/// A proxy of a profile: its tag, its sing-box type (`vless`, `shadowsocks`, ...), and its
-/// transport ([proxyTransport]), null for a protocol with no transport to choose.
-typedef ProfileProxy = ({String tag, String type, String? transport});
+/// A proxy of a profile: its tag, its sing-box type (`vless`, `shadowsocks`, ...), its transport
+/// ([proxyTransport]) and its security ([proxySecurity]), each null for a protocol with none to choose.
+typedef ProfileProxy = ({String tag, String type, String? transport, String? security});
 
 /// The transport of the proxy [out] of a config, as the core names it in `keep-top-transports`
 /// (hiddify-core config.ProxyTransport): `tcp`, `ws`, `grpc`, `xhttp`, ...; null for a protocol
 /// that has no transport of its own to choose (Shadowsocks, Hysteria2, WireGuard, ...).
+/// The security of the proxy [out] of a config, as the core names it in `keep-top-security`
+/// (hiddify-core config.ProxySecurity): `reality`, `tls`, or `none` without TLS; null for a protocol
+/// that has no security of its own to choose, as for [proxyTransport].
+String? proxySecurity(Map<dynamic, dynamic> out) {
+  if (!const {'vless', 'vmess', 'trojan'}.contains(out['type'])) return null;
+  final tls = out['tls'];
+  if (tls is! Map || tls['enabled'] != true) return 'none';
+  final reality = tls['reality'];
+  return reality is Map && reality['enabled'] == true ? 'reality' : 'tls';
+}
+
 String? proxyTransport(Map<dynamic, dynamic> out) {
   if (!const {'vless', 'vmess', 'trojan'}.contains(out['type'])) return null;
   final transport = out['transport'];
@@ -96,15 +107,27 @@ ProxyKinds kindsOf(Iterable<ProfileProxy> proxies) {
   return (protocols: counted(proxies.map((p) => p.type)), transports: counted(proxies.map((p) => p.transport)));
 }
 
-/// How many of [proxies] are of [protocols] (any when empty) and of [transports] (any when empty),
-/// as the core keeps them (config.KindProxies): when none is, they all run, and it is all of them.
-int countOfKinds(Iterable<ProfileProxy> proxies, Iterable<String> protocols, Iterable<String> transports) {
+/// How many of [proxies] are of [protocols] (any when empty), of [transports] (any when empty) and of
+/// [security] (any when empty), as the core keeps them (config.KindProxies): when none is, they all
+/// run, and it is all of them.
+int countOfKinds(
+  Iterable<ProfileProxy> proxies,
+  Iterable<String> protocols,
+  Iterable<String> transports, [
+  Iterable<String> security = const [],
+]) {
   final ps = {for (final p in protocols) p.toLowerCase()};
   final ts = {for (final t in transports) t.toLowerCase()};
+  final ss = {for (final s in security) s.toLowerCase()};
   final all = proxies.length;
-  if (ps.isEmpty && ts.isEmpty) return all;
+  if (ps.isEmpty && ts.isEmpty && ss.isEmpty) return all;
   final n = proxies
-      .where((p) => (ps.isEmpty || ps.contains(p.type.toLowerCase())) && (ts.isEmpty || ts.contains(p.transport)))
+      .where(
+        (p) =>
+            (ps.isEmpty || ps.contains(p.type.toLowerCase())) &&
+            (ts.isEmpty || ts.contains(p.transport)) &&
+            (ss.isEmpty || ss.contains(p.security)),
+      )
       .length;
   return n == 0 ? all : n;
 }
@@ -120,7 +143,7 @@ List<ProfileProxy> profileProxies(String config) {
       final tag = out['tag'] as String? ?? '';
       final type = out['type'] as String? ?? '';
       if (_notProxies.contains(type) || _builtInTags.contains(tag) || tag.contains('§hide§')) continue;
-      proxies.add((tag: tag, type: type, transport: proxyTransport(out)));
+      proxies.add((tag: tag, type: type, transport: proxyTransport(out), security: proxySecurity(out)));
     }
   }
   return proxies;
@@ -220,8 +243,15 @@ extension KeepTopProfile on ProfileEntity {
   /// The transports of the proxies that run, and only them; none for any.
   List<String> get keepTopTransports => userOverride?.keepTopTransports ?? const [];
 
-  /// Whether only proxies of some protocols or transports run.
-  bool get keepsKinds => keepTopProtocols.isNotEmpty || keepTopTransports.isNotEmpty;
+  /// The security (`reality`, `tls`, `none`) of the proxies that run, and only them; none for any.
+  List<String> get keepTopSecurity => userOverride?.keepTopSecurity ?? const [];
+
+  /// The ping limit in milliseconds: keep top keeps only the proxies that answer within it, the
+  /// slower ones rest; 0 for none.
+  int get keepTopMaxPing => userOverride?.keepTopMaxPing ?? 0;
+
+  /// Whether only proxies of some protocols, transports or security run.
+  bool get keepsKinds => keepTopProtocols.isNotEmpty || keepTopTransports.isNotEmpty || keepTopSecurity.isNotEmpty;
 
   /// Whether the proxy list offers keep top for its [total] proxies: a big profile, or one whose
   /// keep top was chosen, by the user or the subscription, even "all", so it can be changed back.
@@ -230,13 +260,17 @@ extension KeepTopProfile on ProfileEntity {
       userOverride?.keepTop != null ||
       keepTags.isNotEmpty ||
       keepsKinds ||
+      keepTopMaxPing > 0 ||
       keepTopHeader != null;
 
-  /// Keep top leaves some of the profile's proxies at rest: a count, the answering ones, or the
-  /// ones of some countries.
+  /// Keep top leaves some of the profile's proxies at rest: a count, the answering ones, the
+  /// ones of some countries, or the ones within the ping limit.
   bool get keepsTop =>
       keepTags.isEmpty &&
-      (keepTop > 0 || keepTop == keepTopAnswering || (userOverride?.keepTopCountries?.isNotEmpty ?? false));
+      (keepTop > 0 ||
+          keepTop == keepTopAnswering ||
+          keepTopMaxPing > 0 ||
+          (userOverride?.keepTopCountries?.isNotEmpty ?? false));
 }
 
 @Riverpod(keepAlive: true)
@@ -299,6 +333,26 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
           keepTopTransports: transports,
         ),
       );
+
+  /// Saves the proxies filter of [profile]: the ping limit ([maxPing] milliseconds, 0 for none), the
+  /// [protocols] and the [security] of the proxies that run (any when empty), and whether the insecure
+  /// ones are dropped ([dropInsecure]), in one change, applied at once when the profile is connected:
+  /// the core runs only those, and keep top rests the slower ones.
+  Future<void> setFilter(
+    ProfileEntity profile, {
+    required int maxPing,
+    required List<String> protocols,
+    required List<String> security,
+    required bool dropInsecure,
+  }) => _save(
+    profile,
+    (profile.userOverride ?? const UserOverride()).copyWith(
+      keepTopMaxPing: maxPing > 0 ? maxPing : null,
+      keepTopProtocols: protocols,
+      keepTopSecurity: security,
+      dropInsecure: dropInsecure ? true : null,
+    ),
+  );
 
   /// The protocols and transports of [profile]'s proxies, with how many each has.
   Future<ProxyKinds> kinds(ProfileEntity profile) async =>

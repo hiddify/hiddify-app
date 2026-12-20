@@ -11,7 +11,7 @@ hiddify-sing-box.
 | File | What it holds |
 |---|---|
 | `lib/features/proxy/active/active_proxy_notifier.dart` | `MainOutboundsNotifier` (the main groups), `ActiveProxyNotifier` (URL test, speed tests, `switchToLowest`), `ActiveProxyCard`, `chooseAutoMode` |
-| `lib/features/proxy/overview/proxies_overview_notifier.dart` | `ProxiesOverviewNotifier` (the full list, `changeProxy`), sort, ping style and flag preferences, and `ProxiesFilter` (the page's filter: highest ping, protocol incl. REALITY, hide insecure or invalid; see Filter below) |
+| `lib/features/proxy/overview/proxies_overview_notifier.dart` | `ProxiesOverviewNotifier` (the full list, `changeProxy`), sort, ping style and flag preferences, and `ProxiesFilter` (the list's own filter: hide invalid; the rest of the filter is keep top's, see Filter below) |
 | `lib/features/proxy/data/proxy_repository.dart` | `ProxyRepository`: the calls to `HiddifyCoreService` |
 | `lib/features/proxy/deep_search/`, `service_check/`, `keep_top/` | WARP and Psiphon endpoint search, the services check, keep-top settings |
 | `lib/features/connection/widget/connection_health_sheet.dart` | the health sheet of the active server |
@@ -63,8 +63,8 @@ hiddify-sing-box.
   fastest of them, for a big subscription of which few work; the core sends sing-box that count) and
   `keep-top-countries`. A subscription can set only `keep-top`. The core keeps the fastest in use
   and remembers the pings across restarts (hiddify-sing-box `keep_top`).
-  The keep top button and footer show for a profile of more than `bigProfileProxies` (50) proxies, or
-  one whose keep top was chosen.
+  The keep top footer shows for a profile of more than `bigProfileProxies` (50) proxies, or one
+  whose keep top or filter was chosen; its dialog opens from the filter button (see Filter).
 - **Deep search, service check, clear speed tests:** `StartDeepSearch`, `CheckServices` (a stream),
   `ClearSpeedTests`.
 
@@ -82,15 +82,24 @@ cards and the side bar show it.
 
 ## Filter
 
-The filter button of the proxies page (`_FilterDialog`) leaves proxies out of the list. It is
-saved in the preferences `proxies_filter_max_ping`, `proxies_filter_protocol`, `proxies_filter_hide_insecure`, `proxies_filter_hide_invalid` (`ProxiesFilterNotifier`) and applied in the page (`ProxiesFilter.apply`),
-not in the notifier, because the notifier sorts the list the core sent in place and a looser filter
-must bring the proxies back.
+The proxies page has one filter button (`ProxiesFilterAction`, `keep_top/proxies_filter_dialog.dart`).
+It used to be two: the keep top button and a filter that only hid rows, while keep top went on
+running the slow and the other proxies (L43). Now the filter is the profile's and the core applies
+it: what it leaves out does not run. `ProxiesFilterDialog` changes nothing until OK, then
+`KeepTopNotifier.setFilter` saves it in one change of the profile's `UserOverride`, and a connected
+profile reconnects (a hot reload).
 
-- Highest ping: hides a proxy whose ping is over the limit, a timeout too. A proxy not tested yet
-  (ping 0) stays.
-- Protocol: the first part of the proxy's display type (`VLESS` in `VLESS · XHTTP · REALITY`). `REALITY` is one of the choices, beside the protocols: it matches every proxy whose display type has a `REALITY` part (the core writes it, `ProxyDetail`, so no core field is needed).
-- Hide insecure: leaves out a proxy whose `insecure_reason` the core filled (the same one that shows the "Insecure" badge).
-- Hide invalid: leaves out a config the core could not read (`OutboundInfoCard.isInvalid`, its display type starts with `Invalid:`). The row of such a config also shows a red error mark (`_InvalidBadge` in `proxy_tile.dart`).
-- Duplicates are not filtered here: the core sends no server or key per proxy. The config editor's "Clean up" finds them (see profiles.md).
-- Groups and the selected proxy always stay.
+- Highest ping: `keepTopMaxPing`, sent as `keep-top-max-ping` (ms); the core sets sing-box
+  `keep_top.max_delay`. A slower proxy rests like one that does not answer, and another takes its
+  place; it shows under "at rest". With keep top on "all", it keeps every proxy fast enough.
+- Protocol: `keepTopProtocols` (`keep-top-protocols`, sing-box types, from the profile's config,
+  `profileProxyList`), several at once. `REALITY` is `keepTopSecurity` = `[reality]`
+  (`keep-top-security`, hiddify-core `ProxySecurity`; `ProfileProxy.security` reads it from the
+  config). The others are dropped from the config; none left, they all run.
+- Hide insecure: the profile filter's `dropInsecure` (`drop-insecure`, see profiles.md).
+- Hide invalid: the list's own (`ProxiesFilter`, preference `proxies_filter_hide_invalid`): a
+  config the core could not read never answers, and keep top rests it already. Applied in the page
+  (`ProxiesFilter.apply`), since the notifier sorts the core's list in place. Groups and the
+  selected proxy always stay.
+- "How many to keep running" opens the keep top dialog (`KeepTopNotifier.choose`).
+- The button is lit while any of these, or keep top, leaves proxies out.

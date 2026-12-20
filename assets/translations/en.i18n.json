@@ -146,6 +146,7 @@
       "sort": "Sort proxies",
       "filter": {
         "title": "Filter proxies",
+        "subtitle": "Only matching proxies run. Slower ones rest.",
         "maxPing": "Highest ping (ms)",
         "protocol": "Protocol",
         "any": "Any",

@@ -86,6 +86,12 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     @Default(<String>[]) List<String> keepTopProtocols,
     @Default(<String>[]) List<String> keepTopTransports,
 
+    /// The security of the proxies that run (`keep-top-security`); empty for any.
+    @Default(<String>[]) List<String> keepTopSecurity,
+
+    /// The ping limit keep top keeps proxies within, in milliseconds (`keep-top-max-ping`); 0 for none.
+    @Default(0) int keepTopMaxPing,
+
     /// The profile's proxies keep top keeps loaded whatever their ping (`keep-top-pinned`).
     @Default(<String>[]) List<String> keepTopPinned,
 

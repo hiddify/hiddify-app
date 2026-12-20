@@ -66,47 +66,22 @@ class ProxiesSortNotifier extends _$ProxiesSortNotifier with AppLogger {
   }
 }
 
-/// What the proxies page leaves out of its list: the proxies slower than [maxPing] ms, the ones not
-/// of [protocol], and, when asked, the insecure and the invalid ones. REALITY is one of the
-/// protocols ([realityProtocol]), beside VLESS and the rest. A big profile has thousands of
-/// proxies, and this is how the user narrows it down.
+/// What the proxies page leaves out of its list: when asked, the configs the core could not read.
+/// The rest of the filter (the ping limit, the protocols, REALITY only, the insecure ones) is the
+/// profile's, in keep top: the core runs only the proxies that fit it (KeepTopNotifier.setFilter).
 class ProxiesFilter {
-  const ProxiesFilter({this.maxPing = 0, this.protocol = '', this.hideInsecure = false, this.hideInvalid = false});
-
-  /// The protocol choice that stands for every REALITY proxy, whatever its protocol.
-  static const realityProtocol = 'REALITY';
-
-  /// Milliseconds; 0 is off.
-  final int maxPing;
-
-  /// A protocol as the list shows it ("VLESS"), or [realityProtocol]; empty is any.
-  final String protocol;
-
-  /// Leaves out the proxies the core marks insecure (their insecure_reason).
-  final bool hideInsecure;
+  const ProxiesFilter({this.hideInvalid = false});
 
   /// Leaves out the configs the core could not read ([OutboundInfoCard.isInvalid]).
   final bool hideInvalid;
 
-  bool get active => maxPing > 0 || protocol.isNotEmpty || hideInsecure || hideInvalid;
-
-  ProxiesFilter copyWith({int? maxPing, String? protocol, bool? hideInsecure, bool? hideInvalid}) => ProxiesFilter(
-    maxPing: maxPing ?? this.maxPing,
-    protocol: protocol ?? this.protocol,
-    hideInsecure: hideInsecure ?? this.hideInsecure,
-    hideInvalid: hideInvalid ?? this.hideInvalid,
-  );
+  bool get active => hideInvalid;
 
   /// Whether [proxy] stays in the list. A group never goes, and neither does [selectedTag], the
-  /// proxy in use: it would be gone from the list that says which one runs. A proxy not tested yet
-  /// (ping 0) stays too, since its ping is not known to be high; one that timed out is over any limit.
+  /// proxy in use: it would be gone from the list that says which one runs.
   bool allows(OutboundInfo proxy, {String? selectedTag}) {
     if (proxy.isGroup || proxy.tag == selectedTag) return true;
-    if (hideInsecure && proxy.insecureReason.isNotEmpty) return false;
-    if (hideInvalid && proxy.isInvalid) return false;
-    if (maxPing > 0 && proxy.urlTestDelay > maxPing) return false;
-    if (protocol.isEmpty) return true;
-    return protocol == realityProtocol ? proxyIsReality(proxy.type) : proxyProtocolOf(proxy.type) == protocol;
+    return !(hideInvalid && proxy.isInvalid);
   }
 
   /// [items] without what the filter leaves out.
@@ -114,40 +89,8 @@ class ProxiesFilter {
       active ? items.where((e) => allows(e, selectedTag: selectedTag)).toList() : items;
 }
 
-/// The protocol of a proxy's display type, "VLESS · XHTTP · REALITY" -> "VLESS".
-String proxyProtocolOf(String type) => type.split(' · ').first.trim();
-
-/// Whether a proxy's display type says it is REALITY: a part of "VLESS · XHTTP · REALITY".
-bool proxyIsReality(String type) => type.split(' · ').skip(1).any((part) => part.trim().startsWith('REALITY'));
-
-/// The protocols of [items] to choose from, each once, in the order they are first listed, then
-/// REALITY when some proxy is.
-List<String> proxyProtocols(Iterable<OutboundInfo> items) {
-  final proxies = items.where((e) => !e.isGroup);
-  return [
-    {for (final e in proxies) if (proxyProtocolOf(e.type).isNotEmpty) proxyProtocolOf(e.type)}.toList(),
-    if (proxies.any((e) => proxyIsReality(e.type))) [ProxiesFilter.realityProtocol],
-  ].expand((e) => e).toList();
-}
-
 @Riverpod(keepAlive: true)
 class ProxiesFilterNotifier extends _$ProxiesFilterNotifier {
-  late final _maxPing = PreferencesEntry(
-    preferences: ref.watch(sharedPreferencesProvider).requireValue,
-    key: "proxies_filter_max_ping",
-    defaultValue: 0,
-    validator: (value) => value >= 0,
-  );
-  late final _protocol = PreferencesEntry(
-    preferences: ref.watch(sharedPreferencesProvider).requireValue,
-    key: "proxies_filter_protocol",
-    defaultValue: '',
-  );
-  late final _hideInsecure = PreferencesEntry(
-    preferences: ref.watch(sharedPreferencesProvider).requireValue,
-    key: "proxies_filter_hide_insecure",
-    defaultValue: false,
-  );
   late final _hideInvalid = PreferencesEntry(
     preferences: ref.watch(sharedPreferencesProvider).requireValue,
     key: "proxies_filter_hide_invalid",
@@ -155,24 +98,12 @@ class ProxiesFilterNotifier extends _$ProxiesFilterNotifier {
   );
 
   @override
-  ProxiesFilter build() => ProxiesFilter(
-    maxPing: _maxPing.read(),
-    protocol: _protocol.read(),
-    hideInsecure: _hideInsecure.read(),
-    hideInvalid: _hideInvalid.read(),
-  );
+  ProxiesFilter build() => ProxiesFilter(hideInvalid: _hideInvalid.read());
 
   Future<void> update(ProxiesFilter value) async {
     state = value;
-    await Future.wait([
-      _maxPing.write(value.maxPing),
-      _protocol.write(value.protocol),
-      _hideInsecure.write(value.hideInsecure),
-      _hideInvalid.write(value.hideInvalid),
-    ]);
+    await _hideInvalid.write(value.hideInvalid);
   }
-
-  Future<void> clear() => update(const ProxiesFilter());
 }
 
 /// How a proxy row shows its ping: the bare number, or the signal (the logo, lit by the ping).
