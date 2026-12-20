@@ -951,6 +951,8 @@
       "downloading": "Mengunduh…",
       "installing": "Memulai pemasang…",
       "allowInstall": "Izinkan Hiddify memasang aplikasi di pengaturan yang terbuka, lalu coba lagi.",
+      "ready": "Pembaruan sudah diunduh dan siap dipasang.",
+      "install": "Pasang",
       "failed": "Pembaruan tidak dapat dipasang.",
       "openPage": "Buka halaman rilis",
       "tryAgain": "Coba lagi"

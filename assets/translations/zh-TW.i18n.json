@@ -977,6 +977,8 @@
       "downloading": "正在下載…",
       "installing": "正在啟動安裝程式…",
       "allowInstall": "請在開啟的設定中允許 Hiddify 安裝應用程式,然後重試。",
+      "ready": "更新已下載，可以安裝。",
+      "install": "安裝",
       "failed": "無法安裝更新。",
       "openPage": "開啟發布頁面",
       "tryAgain": "重試"

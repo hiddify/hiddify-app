@@ -927,6 +927,8 @@
       "downloading": "Downloaden…",
       "installing": "Installatieprogramma starten…",
       "allowInstall": "Sta Hiddify toe om apps te installeren in de instellingen die zijn geopend en probeer het opnieuw.",
+      "ready": "De update is gedownload en klaar om te installeren.",
+      "install": "Installeren",
       "failed": "De update kon niet worden geïnstalleerd.",
       "openPage": "De releasepagina openen",
       "tryAgain": "Opnieuw proberen"

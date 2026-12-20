@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/http_client/dio_http_client.dart';
 import 'package:hiddify/core/http_client/http_client_provider.dart';
@@ -100,7 +101,7 @@ void main() {
         expect(states.whereType<AppUpdaterInstalling>(), isEmpty);
         expect(installations, isEmpty);
         expect(client.downloads, 1);
-        expect(File('${temporary.path}/updates/${_assetName(kind)}').existsSync(), isFalse);
+        expect(File('${temporary.path}/updates/$_sha256/${_assetName(kind)}').existsSync(), isFalse);
       });
 
       for (final digest in <Object?>[null, '', 'md5:$_sha256', 'sha256:abc', 'sha256:${'z' * 64}', 42]) {
@@ -143,6 +144,70 @@ void main() {
     final changed = _release(InstallKind.androidApk, 'sha256:${'0' * 64}').assets.single;
     expect(original, isNot(changed));
     expect(original, _release(InstallKind.androidApk, 'sha256:$_sha256').assets.single);
+  });
+
+  group('a downloaded update is not downloaded again (hiddify-app#2956)', () {
+    final release = _release(InstallKind.androidApk, 'sha256:$_sha256');
+    final binding = TestWidgetsFlutterBinding.instance;
+    tearDown(() => binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
+
+    test('after the installer opened, the update is ready and installs again without a download', () async {
+      final notifier = updater(InstallKind.androidApk);
+      await notifier.update(release);
+      expect(container!.read(appUpdaterProvider), isA<AppUpdaterReady>());
+
+      await notifier.update(release);
+      expect(installations, [_payload, _payload]);
+      expect(client.downloads, 1);
+    });
+
+    test('a download ending in the background opens the installer when the app comes back', () async {
+      final notifier = updater(InstallKind.androidApk);
+      for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+        binding.handleAppLifecycleStateChanged(s);
+      }
+      await notifier.update(release);
+      expect(installations, isEmpty);
+      expect(container!.read(appUpdaterProvider), isA<AppUpdaterReady>());
+
+      for (final s in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        binding.handleAppLifecycleStateChanged(s);
+      }
+      await pumpEventQueue();
+      expect(installations, [_payload]);
+      expect(client.downloads, 1);
+    });
+
+    test('the dialog finds this release downloaded by an earlier run', () async {
+      final file = File('${temporary.path}/updates/$_sha256/${_assetName(InstallKind.androidApk)}');
+      await file.create(recursive: true);
+      await file.writeAsString(_payload);
+      final notifier = updater(InstallKind.androidApk);
+
+      await notifier.findDownloaded(release);
+      expect(container!.read(appUpdaterProvider), isA<AppUpdaterReady>());
+      await notifier.update(release);
+      expect(installations, [_payload]);
+      expect(client.downloads, 0);
+    });
+
+    test('nothing downloaded: the dialog offers the update', () async {
+      final notifier = updater(InstallKind.androidApk);
+      await notifier.findDownloaded(release);
+      expect(container!.read(appUpdaterProvider), isA<AppUpdaterIdle>());
+    });
+
+    test('the downloads of other releases are removed', () async {
+      final old = File('${temporary.path}/updates/${'0' * 64}/${_assetName(InstallKind.androidApk)}.part');
+      await old.create(recursive: true);
+      final flat = File('${temporary.path}/updates/${_assetName(InstallKind.androidApk)}');
+      await flat.writeAsString('old');
+
+      await updater(InstallKind.androidApk).update(release);
+      expect(old.parent.existsSync(), isFalse);
+      expect(flat.existsSync(), isFalse);
+      expect(installations, [_payload]);
+    });
   });
 }
 

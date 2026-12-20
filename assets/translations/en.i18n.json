@@ -1947,6 +1947,8 @@
       "downloading": "Downloading…",
       "installing": "Starting the installer…",
       "allowInstall": "Allow Hiddify to install apps in the settings that opened, then try again.",
+      "ready": "The update is downloaded and ready to install.",
+      "install": "Install",
       "failed": "The update could not be installed.",
       "openPage": "Open the release page",
       "tryAgain": "Try again"

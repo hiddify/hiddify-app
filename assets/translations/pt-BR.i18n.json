@@ -953,6 +953,8 @@
       "downloading": "Baixando…",
       "installing": "Iniciando o instalador…",
       "allowInstall": "Permita que o Hiddify instale apps nas configurações que abriram e tente de novo.",
+      "ready": "A atualização foi baixada e está pronta para instalar.",
+      "install": "Instalar",
       "failed": "Não foi possível instalar a atualização.",
       "openPage": "Abrir a página da versão",
       "tryAgain": "Tentar de novo"

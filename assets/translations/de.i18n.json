@@ -927,6 +927,8 @@
       "downloading": "Wird heruntergeladen …",
       "installing": "Installationsprogramm wird gestartet …",
       "allowInstall": "Erlauben Sie Hiddify in den geöffneten Einstellungen, Apps zu installieren, und versuchen Sie es dann erneut.",
+      "ready": "Das Update ist heruntergeladen und bereit zur Installation.",
+      "install": "Installieren",
       "failed": "Das Update konnte nicht installiert werden.",
       "openPage": "Seite der Version öffnen",
       "tryAgain": "Erneut versuchen"
