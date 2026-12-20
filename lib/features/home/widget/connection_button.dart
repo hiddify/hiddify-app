@@ -157,10 +157,6 @@ class ConnectionButton extends HookConsumerWidget {
         _ => Assets.images.disconnectNorouz,
       },
       useImage: today.day >= 19 && today.day <= 23 && today.month == 3,
-      // reduce animations stills only the light flowing round the button while connected; the
-      // radar, the connecting and disconnecting waves keep moving. The system's reduce motion
-      // stills the whole button.
-      reduceFlow: ref.watch(Preferences.reduceAnimations),
     );
     return button;
   }
@@ -246,7 +242,6 @@ class _ConnectionButton extends HookWidget {
     required this.buttonColor,
     required this.image,
     required this.useImage,
-    required this.reduceFlow,
   });
 
   final _Look look;
@@ -283,11 +278,6 @@ class _ConnectionButton extends HookWidget {
   final Color buttonColor;
   final AssetGenImage image;
   final bool useImage;
-
-  /// Reduce animations: while connected, the light round the button stands still, as it was when
-  /// it stopped, and only steps with the traffic; the logo stops breathing once it has settled.
-  /// The other looks keep their motion.
-  final bool reduceFlow;
 
   static const _size = 148.0;
 
@@ -412,11 +402,9 @@ class _ConnectionButton extends HookWidget {
     final busy = const {EclipseLook.starting, EclipseLook.waiting, EclipseLook.stopping}.contains(eclipseLook);
     final ambient = busy || allowed;
     final ticking = tickerOn && ambient;
-    // with reduce animations, and where the endless motion may not run (the window without focus,
-    // a low battery), the light stands still, as it was, and only steps with the traffic
+    // where the endless motion may not run (the window without focus, a low battery), the light
+    // stands still, as it was, and only steps with the traffic
     final still = reduced || !ambient;
-    // reduce animations: connected shows the still light, after its own connect motion has played
-    final flowStill = reduceFlow && eclipseLook == EclipseLook.connected;
     // Once a look has settled, the light and the breathing move slowly enough for 20 fps; the
     // changes between looks keep 30. What a frame costs is mostly the frame itself, the whole
     // window drawn again, so this is a third less of it for as long as the app stays connected.
@@ -426,9 +414,8 @@ class _ConnectionButton extends HookWidget {
     // from a long wait to connected stopped the clock on the connect motion's first frame
     final calm = useValueListenable(settled) && now() - change.value.at > _settleAfter(eclipseLook);
     final interval = calm ? AmbientClock.decoration : AmbientClock.lively;
-    // still, nothing ticks; nor once connected has settled with the flowing light reduced, nor in
-    // a button that waits for a tap
-    final moving = !still && ticking && !(flowStill && calm) && !(eclipseLook == EclipseLook.idle && calm);
+    // still, nothing ticks; nor in a button that waits for a tap
+    final moving = !still && ticking && !(eclipseLook == EclipseLook.idle && calm);
     // counts the frames asked for: all it says is that the button is to be drawn again
     final frame = useValueNotifier(0);
     useEffect(() {
@@ -502,12 +489,12 @@ class _ConnectionButton extends HookWidget {
                                     ),
                                     radius: _size / 2,
                                     // in steps, so it repaints only when the traffic changes a lot
-                                    traffic: still || flowStill ? _stepped(target) : light.traffic,
+                                    traffic: still ? _stepped(target) : light.traffic,
                                     dark: theme.brightness == Brightness.dark,
                                     drawLogo: !useImage,
                                     logoOpacity: look == _Look.loading ? .38 : 1,
                                     pixelRatio: MediaQuery.devicePixelRatioOf(context),
-                                    simple: still || flowStill,
+                                    simple: still,
                                   ),
                                 );
                               },

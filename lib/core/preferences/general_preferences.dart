@@ -154,10 +154,6 @@ abstract class Preferences {
   /// build joins it once and the user can still leave it.
   static final betaUpdatesJoinedBy = PreferencesNotifier.create<String, String>("beta_updates_joined_by", "");
 
-  /// Keeps the connect button still and stops the decorative loops, as the system's own reduce
-  /// motion setting does: less CPU, and so battery, on a laptop or an old phone.
-  static final reduceAnimations = PreferencesNotifier.create<bool, bool>("reduce_animations", false);
-
   static final startedByUser = PreferencesNotifier.create<bool, bool>("started_by_user", false);
 
   static final storeReviewedByUser = PreferencesNotifier.create<bool, bool>("store_reviewed_by_user", false);

@@ -456,8 +456,6 @@
         },
         "enableAnalytics": "Aktifkan analitik",
         "enableAnalyticsMsg": "Kirim analitik dan laporan kerusakan dari perangkat Anda untuk membantu meningkatkan aplikasi",
-        "reduceAnimations": "Kurangi animasi",
-        "reduceAnimationsMsg": "Cahaya di sekitar tombol sambung tetap diam saat tersambung untuk menghemat baterai",
         "dynamicNotification": "Tampilkan kecepatan di notifikasi",
         "hapticFeedback": "Umpan balik haptik",
         "alwaysOnVpn": "VPN selalu aktif",

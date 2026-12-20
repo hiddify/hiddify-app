@@ -417,8 +417,6 @@
         },
         "enableAnalytics": "ትንታኔን አብራ",
         "enableAnalyticsMsg": "መተግበሪያውን ለማሻሻል እንዲረዳ ትንታኔና የብልሽት ሪፖርቶችን ከመሣሪያዎ ይላኩ",
-        "reduceAnimations": "እንቅስቃሴዎችን ቀንስ",
-        "reduceAnimationsMsg": "ባትሪ ለመቆጠብ ሲገናኙ በመገናኛ አዝራሩ ዙሪያ ያለውን ብርሃን ዝም ያድርጉ",
         "dynamicNotification": "ፍጥነትን በማሳወቂያ አሳይ",
         "hapticFeedback": "የንዝረት ግብረ መልስ",
         "alwaysOnVpn": "ሁልጊዜ የሚሠራ VPN",

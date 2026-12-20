@@ -482,8 +482,6 @@
         },
         "enableAnalytics": "開啟分析",
         "enableAnalyticsMsg": "從您的裝置傳送分析資料和崩潰報告，協助改進應用程式",
-        "reduceAnimations": "減少動畫",
-        "reduceAnimationsMsg": "已連線時，連線按鈕周圍的光效保持靜止，以節省電量",
         "dynamicNotification": "在通知中顯示速度",
         "hapticFeedback": "觸覺回饋",
         "alwaysOnVpn": "永遠開啟 VPN",

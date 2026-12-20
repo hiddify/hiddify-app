@@ -458,8 +458,6 @@
         },
         "enableAnalytics": "Analizi aç",
         "enableAnalyticsMsg": "Uygulamayı iyileştirmeye yardımcı olmak için cihazınızdan analiz ve kilitlenme raporları gönderin",
-        "reduceAnimations": "Animasyonları azalt",
-        "reduceAnimationsMsg": "Bağlıyken bağlan düğmesinin etrafındaki ışığı sabit tutarak pil tasarrufu sağlar",
         "dynamicNotification": "Hızı bildirimde göster",
         "hapticFeedback": "Dokunsal geri bildirim",
         "alwaysOnVpn": "Her zaman açık VPN",

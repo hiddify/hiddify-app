@@ -83,7 +83,6 @@ class LeakTestPage extends HookConsumerWidget {
     }, [connected]);
 
     final report = connected ? state.report : null;
-    final animate = !ref.watch(Preferences.reduceAnimations);
 
     return Scaffold(
       appBar: AppBar(
@@ -105,7 +104,7 @@ class LeakTestPage extends HookConsumerWidget {
           child: ListView(
             padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 32),
             children: [
-              _Hero(state: state, verdict: verdict, found: found, status: status, animate: animate),
+              _Hero(state: state, verdict: verdict, found: found, status: status),
               // with the VPN off, what the network itself lets through: why a connection may fail
               if (status?.isDisconnected ?? true) ...[
                 const Gap(16),
@@ -133,7 +132,7 @@ class LeakTestPage extends HookConsumerWidget {
                   const _BrowserCard(),
                   // it waits on the user's torrent client: last, out of the way of the rest
                   _TorrentCard(state: torrent),
-                ], animate: animate),
+                ]),
                 const Gap(20),
                 _PrivacyNote(text: lt.privacy),
               ],
@@ -145,16 +144,13 @@ class LeakTestPage extends HookConsumerWidget {
   }
 
   /// The cards one after another, each a moment after the one before, with gaps between.
-  static List<Widget> _staggered(List<Widget> cards, {required bool animate}) => [
+  static List<Widget> _staggered(List<Widget> cards) => [
     for (final (i, card) in cards.indexed) ...[
       if (i > 0) const Gap(12),
-      if (animate)
-        card
-            .animate(delay: (70 * i).ms)
-            .fadeIn(duration: 260.ms)
-            .slideY(begin: .08, end: 0, duration: 260.ms, curve: Curves.easeOutCubic)
-      else
-        card,
+      card
+          .animate(delay: (70 * i).ms)
+          .fadeIn(duration: 260.ms)
+          .slideY(begin: .08, end: 0, duration: 260.ms, curve: Curves.easeOutCubic),
     ],
   ];
 }
@@ -166,7 +162,6 @@ class _Hero extends ConsumerWidget {
     required this.verdict,
     required this.found,
     required this.status,
-    required this.animate,
   });
   final LeakTestState state;
 
@@ -177,7 +172,6 @@ class _Hero extends ConsumerWidget {
   /// verdict.
   final LeakVerdict found;
   final ConnectionStatus? status;
-  final bool animate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -220,7 +214,7 @@ class _Hero extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
         child: Column(
           children: [
-            LeakShield(verdict: connected || waiting ? verdict : LeakVerdict.unknown, color: color, animate: animate),
+            LeakShield(verdict: connected || waiting ? verdict : LeakVerdict.unknown, color: color),
             const Gap(12),
             _Fade(
               child: Text(

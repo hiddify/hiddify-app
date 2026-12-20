@@ -115,7 +115,27 @@ class NewVersionDialog extends HookConsumerWidget with PresLogger {
                     style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
                   ),
                 ],
-                AppUpdaterIdle() => const <Widget>[],
+                AppUpdaterIdle() => [
+                  if (canIgnore) ...[
+                    const Gap(8),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        key: const Key('new_version_ignore'),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          visualDensity: VisualDensity.compact,
+                          foregroundColor: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        onPressed: () async {
+                          await ref.read(appUpdateNotifierProvider.notifier).ignoreRelease(newVersion);
+                          if (context.mounted) context.pop();
+                        },
+                        child: Text(t.common.ignore),
+                      ),
+                    ),
+                  ],
+                ],
               },
             ],
           ),
@@ -137,15 +157,9 @@ class NewVersionDialog extends HookConsumerWidget with PresLogger {
             TextButton(onPressed: context.pop, child: Text(t.common.later)),
             FilledButton(onPressed: update, child: Text(text.install)),
           ],
+          // "ignore" is in the content: three buttons did not fit one row on a phone in longer
+          // languages (Persian, Russian), and the dialog stacked them
           AppUpdaterIdle() => [
-            if (canIgnore)
-              TextButton(
-                onPressed: () async {
-                  await ref.read(appUpdateNotifierProvider.notifier).ignoreRelease(newVersion);
-                  if (context.mounted) context.pop();
-                },
-                child: Text(t.common.ignore),
-              ),
             TextButton(onPressed: context.pop, child: Text(t.common.later)),
             FilledButton(onPressed: update, child: Text(text.updateNow)),
           ],

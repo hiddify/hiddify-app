@@ -914,8 +914,6 @@
         },
         "enableAnalytics": "Turn on analytics",
         "enableAnalyticsMsg": "Send analytics and crash reports from your device to help improve the app",
-        "reduceAnimations": "Reduce animations",
-        "reduceAnimationsMsg": "Keep the light around the connect button still while connected, to save battery",
         "dynamicNotification": "Display speed in notification",
         "hapticFeedback": "Haptic feedback",
         "alwaysOnVpn": "Always-on VPN",

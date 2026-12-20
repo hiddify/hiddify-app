@@ -28,13 +28,6 @@ class GeneralPage extends HookConsumerWidget {
           const LocalePrefTile(),
           const ThemeModePrefTile(),
           const EnableAnalyticsPrefTile(),
-          SwitchListTile.adaptive(
-            title: Text(t.pages.settings.general.reduceAnimations),
-            subtitle: Text(t.pages.settings.general.reduceAnimationsMsg),
-            secondary: const Icon(Icons.animation_rounded),
-            value: ref.watch(Preferences.reduceAnimations),
-            onChanged: ref.read(Preferences.reduceAnimations.notifier).update,
-          ),
           if (PlatformUtils.isAndroid) ...[
             SwitchListTile.adaptive(
               title: Text(t.pages.settings.general.dynamicNotification),

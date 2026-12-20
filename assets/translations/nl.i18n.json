@@ -417,8 +417,6 @@
         },
         "enableAnalytics": "Analyses inschakelen",
         "enableAnalyticsMsg": "Stuur analyses en crashrapporten van je apparaat om de app te helpen verbeteren",
-        "reduceAnimations": "Minder animaties",
-        "reduceAnimationsMsg": "Houd het licht rond de verbindingsknop stil zolang je verbonden bent, om batterij te besparen",
         "dynamicNotification": "Snelheid tonen in melding",
         "hapticFeedback": "Haptische feedback",
         "alwaysOnVpn": "Altijd-aan-VPN",

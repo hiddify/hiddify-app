@@ -417,8 +417,6 @@
         },
         "enableAnalytics": "اینالیٹکس آن کریں",
         "enableAnalyticsMsg": "ایپ کو بہتر بنانے میں مدد کے لیے اپنے آلے سے اینالیٹکس اور کریش رپورٹس بھیجیں",
-        "reduceAnimations": "اینیمیشنز کم کریں",
-        "reduceAnimationsMsg": "بیٹری بچانے کے لیے کنیکٹ رہنے کے دوران کنیکٹ بٹن کے گرد روشنی کو ساکن رکھیں",
         "dynamicNotification": "نوٹیفکیشن میں رفتار دکھائیں",
         "hapticFeedback": "ہیپٹک فیڈ بیک",
         "alwaysOnVpn": "ہمیشہ آن VPN",
