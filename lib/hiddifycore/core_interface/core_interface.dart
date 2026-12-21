@@ -6,6 +6,7 @@ import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/adminbgservice/admin_bg.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore_service.pbgrpc.dart';
+import 'package:hiddify/hiddifycore/grpc_stream_cancel.dart';
 import 'package:hiddify/singbox/model/core_status.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 
@@ -41,9 +42,12 @@ Future<CoreInfoResponse> startAndConfirm(
 }) async {
   final outcome = Completer<CoreInfoResponse>();
   var starting = false;
-  // listened to before the start: its STARTING and its outcome may come before Start's answer
+  // listened to before the start: its STARTING and its outcome may come before Start's answer.
+  // cancelOnUnsubscribe: the wait can end (Start's answer is the outcome) before the call's HTTP/2
+  // stream is open, and a plain cancel then left the call open and unread, stalling the channel.
   final statuses = client
       .coreInfoListener(Empty())
+      .cancelOnUnsubscribe
       .listen(
         (info) {
           if (outcome.isCompleted) return;
