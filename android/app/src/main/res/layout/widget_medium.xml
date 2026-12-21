@@ -238,66 +238,6 @@
             android:background="@drawable/widget_proxy_card"
             android:foreground="@drawable/widget_card_ripple_16"
             android:orientation="vertical">
-            <LinearLayout
-                android:id="@+id/widget_hop_t"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="12dp"
-                android:paddingTop="3dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="3dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/widget_hop_flag_t"
-                    android:layout_width="24dp"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:includeFontPadding="false"
-                    android:textSize="15sp" />
-
-                <TextView
-                    android:id="@+id/widget_hop_ip_t"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:maxLines="1"
-                    android:textDirection="ltr"
-                    android:textSize="11sp" />
-
-                <LinearLayout
-                    android:id="@+id/widget_hop_chip_t"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingTop="2dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="2dp">
-
-                    <ImageView
-                        android:id="@+id/widget_hop_icon_t"
-                        android:layout_width="12dp"
-                        android:layout_height="12dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/widget_chain_shield" />
-
-                    <TextView
-                        android:id="@+id/widget_hop_name_t"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:fontFamily="sans-serif-medium"
-                        android:maxLines="1"
-                        android:textSize="11sp" />
-                </LinearLayout>
-            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -386,66 +326,6 @@
                     android:src="@drawable/widget_ic_chevron" />
             </LinearLayout>
 
-            <LinearLayout
-                android:id="@+id/widget_hop_b"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="12dp"
-                android:paddingTop="3dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="3dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/widget_hop_flag_b"
-                    android:layout_width="24dp"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:includeFontPadding="false"
-                    android:textSize="15sp" />
-
-                <TextView
-                    android:id="@+id/widget_hop_ip_b"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:maxLines="1"
-                    android:textDirection="ltr"
-                    android:textSize="11sp" />
-
-                <LinearLayout
-                    android:id="@+id/widget_hop_chip_b"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingTop="2dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="2dp">
-
-                    <ImageView
-                        android:id="@+id/widget_hop_icon_b"
-                        android:layout_width="12dp"
-                        android:layout_height="12dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/widget_chain_shield" />
-
-                    <TextView
-                        android:id="@+id/widget_hop_name_b"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:fontFamily="sans-serif-medium"
-                        android:maxLines="1"
-                        android:textSize="11sp" />
-                </LinearLayout>
-            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

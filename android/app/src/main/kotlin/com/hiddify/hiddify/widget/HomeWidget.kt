@@ -570,7 +570,6 @@ object HomeWidget {
 
     private fun ownRoom(fit: Fit, s: WidgetState): Room {
         val sub = fit.sub && s.profile != null && s.usageText != null
-        val chain = s.chain != null
         val update = s.profile != null && s.remote
         // the padding over and under the layout: under it only a little over the row ([compose])
         val outer = if (fit.size == WidgetSize.Large) 14f else 12f
@@ -586,8 +585,7 @@ object HomeWidget {
                 val column = pad + 70f + 5f + 21.5f
                 // the profile and the proxy share the rest in halves: the larger of the two counts twice
                 val profile = 40f + (if (sub) 25f else 0f)
-                // with the row, the hop is named over the server: no row of its own
-                val proxy = if (chain && !fit.row) 61.5f else 46.5f
+                val proxy = 46.5f
                 maxOf(column, pad + 8f + 2 * maxOf(profile, proxy))
             }
             // padding, the profile's card, the Hi button with the state or the ping under it, the
@@ -909,41 +907,13 @@ object HomeWidget {
             v.setInt(R.id.widget_chain_icon, "setColorFilter", color)
             v.setContentDescription(R.id.widget_chain, s.chainText)
 
-            // the hop's row on the proxy card, as in the app: the unblocker above the server (the
-            // server dials through it), extra security below (it dials through the server). The 4x2
-            // shows it small, without the line over the server's name; the short 4x4 and the 4x2 with the
-            // row have no room and name the hop over the server.
-            val tint = when (s.chainState) {
-                "failed" -> COLOR_BAD
-                "waiting", "off" -> COLOR_CHAIN_IDLE
-                else -> if (unblocker) COLOR_UNBLOCKER_TEXT else COLOR_EXTRA_TEXT
-            }
-            val kind = when (s.chainState) {
-                "failed" -> "failed"
-                "waiting", "off" -> "idle"
-                else -> if (unblocker) "unblocker" else "extra"
-            }
-            if (size == WidgetSize.Medium && !fit.row) {
-                v.setViewVisibility(R.id.widget_proxy_detail, View.GONE)
-                val top = unblocker
-                val row = if (top) R.id.widget_hop_t else R.id.widget_hop_b
-                v.setViewVisibility(row, View.VISIBLE)
-                v.setInt(row, "setBackgroundResource", hopBackground(kind, top))
-                val flag = if (top) R.id.widget_hop_flag_t else R.id.widget_hop_flag_b
-                v.setTextViewText(flag, s.chainFlag ?: "")
-                val ip = if (top) R.id.widget_hop_ip_t else R.id.widget_hop_ip_b
-                v.setTextViewText(ip, "")
-                v.setTextColor(ip, tint)
-                val chip = if (top) R.id.widget_hop_chip_t else R.id.widget_hop_chip_b
-                v.setInt(chip, "setBackgroundResource", hopChip(kind))
-                val icon = if (top) R.id.widget_hop_icon_t else R.id.widget_hop_icon_b
-                v.setImageViewResource(icon, glyph)
-                v.setInt(icon, "setColorFilter", tint)
-                val name = if (top) R.id.widget_hop_name_t else R.id.widget_hop_name_b
-                v.setTextViewText(name, s.chainName ?: "")
-                v.setTextColor(name, tint)
-                v.setContentDescription(row, listOfNotNull(s.chainName, s.chainIp).joinToString(" "))
-            } else if (size == WidgetSize.Large || size == WidgetSize.Medium) {
+            // the large widget names the hop over the server; the 4x2 leaves it to the badge
+            if (size == WidgetSize.Large) {
+                val tint = when (s.chainState) {
+                    "failed" -> COLOR_BAD
+                    "waiting", "off" -> COLOR_CHAIN_IDLE
+                    else -> if (unblocker) COLOR_UNBLOCKER_TEXT else COLOR_EXTRA_TEXT
+                }
                 v.setTextViewText(R.id.widget_proxy_detail, s.chainName ?: s.label(context, "proxy"))
                 v.setTextColor(R.id.widget_proxy_detail, tint)
             }
@@ -1090,19 +1060,7 @@ object HomeWidget {
         return "$group · $server"
     }
 
-    private fun hopBackground(kind: String, top: Boolean) = when (kind) {
-        "extra" -> if (top) R.drawable.widget_hop_extra_top else R.drawable.widget_hop_extra_bottom
-        "unblocker" -> if (top) R.drawable.widget_hop_unblocker_top else R.drawable.widget_hop_unblocker_bottom
-        "failed" -> if (top) R.drawable.widget_hop_failed_top else R.drawable.widget_hop_failed_bottom
-        else -> if (top) R.drawable.widget_hop_idle_top else R.drawable.widget_hop_idle_bottom
-    }
 
-    private fun hopChip(kind: String) = when (kind) {
-        "extra" -> R.drawable.widget_hop_extra_chip
-        "unblocker" -> R.drawable.widget_hop_unblocker_chip
-        "failed" -> R.drawable.widget_hop_failed_chip
-        else -> R.drawable.widget_hop_idle_chip
-    }
 
     /** "86 ms", the number bold and the unit smaller, as the app's pill. */
     private fun pingText(ping: Int): CharSequence {
