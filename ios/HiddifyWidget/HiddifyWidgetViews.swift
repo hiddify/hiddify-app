@@ -227,9 +227,10 @@ struct WidgetToggle<Label: View>: View {
         label()
         #else
         if #available(iOS 17.0, *), data.profile != nil {
-            // the system dims the label from the tap until the intent is done and the widget
-            // redrawn, so the tap shows at once
-            Button(intent: ToggleVPNIntent()) { label().invalidatableContent() }.buttonStyle(.plain)
+            // no invalidatableContent() on the label: on iOS 26 a tap on content so marked is not
+            // the button's, it falls through to the face's widgetURL and opens the app. The tap
+            // still shows at once: the intent writes "connecting" or "disconnecting" and reloads.
+            Button(intent: ToggleVPNIntent()) { label() }.buttonStyle(.plain)
         } else {
             Link(destination: data.toggleURL, label: label)
         }
