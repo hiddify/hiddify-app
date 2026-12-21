@@ -999,9 +999,7 @@ class HiddifyCoreService with InfraLogger {
     final listener = ++_statusListener;
     await listenSingle<CoreStatus>(
       "${key}StatusListener",
-      () => cc
-          .coreInfoListener(Empty(), options: grpcOptions)
-          .cancelOnUnsubscribe
+      () => (kIsWeb ? _followWebCore(cc) : cc.coreInfoListener(Empty(), options: grpcOptions).cancelOnUnsubscribe)
           .doOnCancel(() => loggy.debug("status listener cancelled"))
           .doOnData((event) => loggy.debug("status", event))
           .doOnDone(() => loggy.debug("status stream ended"))
@@ -1026,6 +1024,26 @@ class HiddifyCoreService with InfraLogger {
         // startListeningStatus(key, cc);
       },
     );
+  }
+
+  /// The browser's status stream, never ending while it is listened to. The page reaches its core
+  /// over a held request that a restart of the core, or a proxy on the way (a CDN ends a response
+  /// that is quiet for 100 s), cuts at any time; that says nothing about the core, which stays
+  /// shared with every other page and may be started or stopped from any of them. Each new stream
+  /// is answered with the core's state at once, so listening again keeps the status true.
+  Stream<CoreInfoResponse> _followWebCore(CoreClient cc) async* {
+    while (true) {
+      // await for, not yield*: an error of the stream is thrown here, where it is caught, rather
+      // than passed on to the listener, which would end with it
+      try {
+        await for (final info in cc.coreInfoListener(Empty(), options: grpcOptions).cancelOnUnsubscribe) {
+          yield info;
+        }
+      } catch (error) {
+        loggy.debug("core status stream cut, listening again: $error");
+      }
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
   }
 
   /// What the platform says about the VPN it manages.
