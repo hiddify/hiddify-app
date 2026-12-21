@@ -34,6 +34,8 @@ class _Directories extends AppDirectories {
   Future<Directories> build() async => (baseDir: dir, workingDir: dir, tempDir: dir);
 }
 
+class _RealHttpOverrides extends HttpOverrides {}
+
 void main() {
   // "Open the report" on Android hands the file to a browser through the FileProvider, which
   // shares only the folders it lists: a report written elsewhere could not be opened (#2957)
@@ -71,6 +73,11 @@ void main() {
   Future<Translations> show(
     WidgetTester tester, {
     ConnectionStatus status = const ConnectionStatus.disconnected(),
+    bool? useLoopback,
+    bool? useDirectFileLaunch,
+    Future<bool> Function(File, {required String mimeType})? onOpenFile,
+    Future<bool> Function(Uri)? onLaunch,
+    Future<bool> Function(File)? onShare,
   }) async {
     events = StreamController<FilternetReportEvent>(onCancel: () => cancelled = true);
     addTearDown(() => unawaited(events.close()));
@@ -90,6 +97,11 @@ void main() {
           return events.stream;
         }),
         filternetReportDirProvider.overrideWithValue(dir),
+        if (useLoopback != null) filternetUseLoopbackServerProvider.overrideWithValue(useLoopback),
+        if (useDirectFileLaunch != null) filternetUseDirectFileLaunchProvider.overrideWithValue(useDirectFileLaunch),
+        if (onOpenFile != null) filternetOpenFileProvider.overrideWithValue(onOpenFile),
+        if (onLaunch != null) filternetLaunchUriProvider.overrideWithValue(onLaunch),
+        if (onShare != null) filternetShareReportProvider.overrideWithValue(onShare),
       ],
     );
     addTearDown(container.dispose);
@@ -170,6 +182,180 @@ void main() {
     await tester.pump();
     expect(cancelled, isTrue);
     expect(find.text(fn.start), findsOneWidget);
+  });
+
+  testWidgets('done state exposes distinct open, save and share buttons', (tester) async {
+    final opened = <(File, String)>[];
+    final shared = <File>[];
+    final t = await show(
+      tester,
+      useLoopback: false,
+      useDirectFileLaunch: false,
+      onOpenFile: (file, {required mimeType}) async {
+        opened.add((file, mimeType));
+        return true;
+      },
+      onShare: (file) async {
+        shared.add(file);
+        return true;
+      },
+    );
+    final fn = t.pages.filternet;
+
+    await tester.tap(find.text(fn.start));
+    await tester.pump();
+    events.add(FilternetReportEvent(stage: 'done', percent: 100, done: true, html: utf8.encode('<html>ok</html>')));
+    unawaited(events.close());
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text(fn.open), findsOneWidget);
+    expect(find.text(fn.save), findsOneWidget);
+    expect(find.text(t.common.share), findsOneWidget);
+
+    await tester.tap(find.text(fn.open));
+    await tester.pump();
+    expect(opened, hasLength(1));
+    expect(opened.single.$1.path, endsWith('.html'));
+    expect(opened.single.$2, filternetReportMimeType);
+    expect(shared, isEmpty);
+
+    await tester.tap(find.text(t.common.share));
+    await tester.pump();
+    expect(shared, hasLength(1));
+    expect(shared.single.path, endsWith('.html'));
+  });
+
+  test('iOS open serves report via loopback HTTP and closes on dispose', () async {
+    final tempDir = await Directory.systemTemp.createTemp('filternet_ios_open');
+    addTearDown(() {
+      if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
+    });
+    final file = File('${tempDir.path}/report.html')..writeAsStringSync('<html>ios</html>');
+    final launched = <Uri>[];
+    final shared = <File>[];
+    final container = ProviderContainer(
+      overrides: [
+        filternetUseLoopbackServerProvider.overrideWithValue(true),
+        filternetUseDirectFileLaunchProvider.overrideWithValue(false),
+        filternetLaunchUriProvider.overrideWithValue((uri) async {
+          launched.add(uri);
+          return true;
+        }),
+        filternetShareReportProvider.overrideWithValue((sharedFile) async {
+          shared.add(sharedFile);
+          return true;
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(filternetReportNotifierProvider, (_, _) {});
+
+    final opened = await container.read(filternetReportNotifierProvider.notifier).openReport(file);
+    expect(opened, isTrue);
+    expect(launched, hasLength(1));
+    expect(launched.single.scheme, 'http');
+    expect(launched.single.host, '127.0.0.1');
+    expect(shared, isEmpty);
+
+    await HttpOverrides.runWithHttpOverrides(() async {
+      final client = HttpClient();
+      try {
+        final response = await (await client.getUrl(launched.single)).close();
+        expect(response.statusCode, HttpStatus.ok);
+        expect(response.headers.contentType?.mimeType, 'text/html');
+        expect(response.headers.value('content-disposition'), isNull);
+        final body = await response.fold<List<int>>([], (all, chunk) => all..addAll(chunk));
+        expect(utf8.decode(body), '<html>ios</html>');
+      } finally {
+        client.close(force: true);
+      }
+    }, _RealHttpOverrides());
+
+    container.dispose();
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    await HttpOverrides.runWithHttpOverrides(() async {
+      final clientAfterDispose = HttpClient();
+      try {
+        await expectLater(
+          clientAfterDispose.getUrl(launched.single).then((req) => req.close()),
+          throwsA(isA<SocketException>()),
+        );
+      } finally {
+        clientAfterDispose.close(force: true);
+      }
+    }, _RealHttpOverrides());
+  });
+
+  test('iOS open falls back to share when browser launch returns false', () async {
+    final tempDir = await Directory.systemTemp.createTemp('filternet_ios_fallback');
+    addTearDown(() {
+      if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
+    });
+    final file = File('${tempDir.path}/report.html')..writeAsStringSync('<html>fallback</html>');
+    final launched = <Uri>[];
+    final shared = <File>[];
+    final container = ProviderContainer(
+      overrides: [
+        filternetUseLoopbackServerProvider.overrideWithValue(true),
+        filternetUseDirectFileLaunchProvider.overrideWithValue(false),
+        filternetLaunchUriProvider.overrideWithValue((uri) async {
+          launched.add(uri);
+          return false;
+        }),
+        filternetShareReportProvider.overrideWithValue((sharedFile) async {
+          shared.add(sharedFile);
+          return true;
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(filternetReportNotifierProvider, (_, _) {});
+
+    final opened = await container.read(filternetReportNotifierProvider.notifier).openReport(file);
+    expect(opened, isTrue);
+    expect(launched, hasLength(1));
+    expect(launched.single.host, '127.0.0.1');
+    expect(shared, hasLength(1));
+    expect(shared.single.path, file.path);
+  });
+
+  test('macOS open launches file URI and falls back to share when launch returns false', () async {
+    final tempDir = await Directory.systemTemp.createTemp('filternet_macos_open');
+    addTearDown(() {
+      if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
+    });
+    final file = File('${tempDir.path}/report.html')..writeAsStringSync('<html>macos</html>');
+    var allowLaunch = true;
+    final launched = <Uri>[];
+    final shared = <File>[];
+    final container = ProviderContainer(
+      overrides: [
+        filternetUseLoopbackServerProvider.overrideWithValue(false),
+        filternetUseDirectFileLaunchProvider.overrideWithValue(true),
+        filternetLaunchUriProvider.overrideWithValue((uri) async {
+          launched.add(uri);
+          return allowLaunch;
+        }),
+        filternetShareReportProvider.overrideWithValue((sharedFile) async {
+          shared.add(sharedFile);
+          return true;
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(filternetReportNotifierProvider, (_, _) {});
+
+    final notifier = container.read(filternetReportNotifierProvider.notifier);
+    expect(await notifier.openReport(file), isTrue);
+    expect(launched, [Uri.file(file.path)]);
+    expect(shared, isEmpty);
+
+    allowLaunch = false;
+    expect(await notifier.openReport(file), isTrue);
+    expect(launched, [Uri.file(file.path), Uri.file(file.path)]);
+    expect(shared.single.path, file.path);
   });
 }
 

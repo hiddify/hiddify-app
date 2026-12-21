@@ -19,8 +19,9 @@ suggests protocols that can get through.
 | File | What it holds |
 |---|---|
 | `lib/features/settings/overview/sections/advanced_page.dart` | `AdvancedPage`: the advanced menu, with the FilterNet entry |
-| `lib/features/filternet/widget/filternet_report_page.dart` | `FilternetReportPage`: what it does, the start and stop buttons, the progress, open and save, the credit |
+| `lib/features/filternet/widget/filternet_report_page.dart` | `FilternetReportPage`: what it does, the start and stop buttons, the progress, open, save and share, the credit |
 | `lib/features/filternet/notifier/filternet_report_notifier.dart` | `FilternetReportNotifier` (one run, its state), `filternetReportRequestProvider` (region and language), `filternetReportSourceProvider`, `filternetReportDirProvider` |
+| `lib/features/filternet/data/filternet_report_server.dart` | `FilternetReportServer`: loopback-only HTTP server used to open the HTML report in a browser on iOS |
 | `lib/utils/uri_utils.dart`, `lib/features/log/overview/logs_modals.dart` | `UriUtils.tryOpenFile` ("Open the report"), `saveFileAs` ("Save") |
 | `android/.../PlatformSettingsHandler.kt`, `android/app/src/main/res/xml/update_paths.xml` | `open_file`: the report in a browser through the FileProvider |
 | `lib/hiddifycore/hiddify_core_service.dart` | `HiddifyCoreService.filternetReport`: the `FilternetReport` RPC on the front core |
@@ -43,12 +44,15 @@ suggests protocols that can get through.
    last event has `done` and the HTML: it comes over gRPC, not as a file path, because the front
    core is another process on desktop and macOS.
 5. The app writes it to `filternet/` in its temporary folder as `filternet-report-<time>.html`.
-   "Open the report" (`UriUtils.tryOpenFile`) opens it in the browser on Windows and Linux; on
-   Android the native `open_file` method hands it to the app that views HTML through the
-   FileProvider (authority `<package>.updates`, folder `filternet/` in
-   `res/xml/update_paths.xml`), and shares it when no app takes it; iOS and macOS get the share
-   sheet. "Save" (`saveFileAs` with `saveOnPhone`) is the system's save dialog on desktop and on
-   a phone (Android's "save to" picker, iOS Files), and a QR code on a TV.
+   "Open the report" (`FilternetReportNotifier.openReport`) opens it directly in the browser on
+   Windows, Linux and macOS (falling back to the share sheet on macOS if no browser opens); on
+   Android the native `open_file` method (`UriUtils.tryOpenFile`) hands it to the app that views
+   HTML through the FileProvider (authority `<package>.updates`, folder `filternet/` in
+   `res/xml/update_paths.xml`), and shares it when no app takes it; on iOS a loopback-only
+   `FilternetReportServer` (`127.0.0.1`) serves the HTML inline to the browser and falls back to
+   the share sheet if launch fails. "Save" (`saveFileAs` with `saveOnPhone`) is the system's save
+   dialog on desktop and on a phone (Android's "save to" picker, iOS Files), and a QR code on a
+   TV. "Share" opens the system share sheet (`UriUtils.tryShareFile`).
 
 ## Rules and pitfalls
 
