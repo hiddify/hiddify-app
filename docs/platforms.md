@@ -111,7 +111,7 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   the app makes at its first connection; until then they do nothing. `WidgetShared.reload` refreshes
   the widget and the toggle whenever the app or the tunnel writes its status. CI checks that both
   intents are in the extension's App Intents metadata (`verify_ios_widget_intents.py`). The toggle's
-  icon is the Hiddify mark, a custom SF Symbol `hiddify.mark` in the widget's `Assets.xcassets`
+  icon is the Hiddify mark, outlined when off (`hiddify.mark`) and filled when on (`hiddify.mark.fill`), custom SF Symbols in the widget's `Assets.xcassets`
   (Control Center draws only symbols: an image asset shows as a dashed question mark, and a drawn
   view such as `HiddifyLogo` not at all).
 - The home screen widget comes in three sizes drawn as Android's (`HiddifyWidgetViews.swift`: `SmallFace`,
