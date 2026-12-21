@@ -330,4 +330,43 @@ void main() {
     expect(find.text('Insecure (1)'), findsNothing);
     expect(find.text('plain'), findsOneWidget);
   });
+
+  testWidgets('on a phone, the search field takes the row so the typed text is visible (#2997)', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final many = {
+      'outbounds': [
+        for (var i = 0; i < 6; i++) {'type': 'socks', 'tag': 'p$i', 'server': '5.6.7.$i', 'server_port': 1080},
+      ],
+    };
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          translationsProvider.overrideWith((ref) => AppLocale.en.buildSync()),
+          configEditorDataProvider.overrideWith((ref) => data),
+        ],
+        child: MaterialApp(
+          home: Scaffold(body: ConfigEditor(json: jsonEncode(many), onChanged: (_) {})),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Add proxy'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.search_rounded));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'p3');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add proxy'), findsNothing);
+    expect(tester.getSize(find.byType(TextField)).width, greaterThan(200));
+    expect(find.text('p3'), findsWidgets);
+    expect(find.text('p1'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Add proxy'), findsOneWidget);
+    expect(find.text('p1'), findsOneWidget);
+  });
 }

@@ -302,7 +302,6 @@ class ConfigEditor extends HookConsumerWidget {
                             hintText: s.search,
                             isDense: true,
                             border: InputBorder.none,
-                            prefixIcon: const Icon(Icons.search_rounded),
                           ),
                           onChanged: (v) => query.value = v,
                         )
@@ -329,15 +328,19 @@ class ConfigEditor extends HookConsumerWidget {
                       if (!searching.value) query.value = '';
                     },
                   ),
-                if (total > 1)
-                  IconButton(
-                    tooltip: s.cleanUp.title,
-                    icon: const Icon(Icons.cleaning_services_outlined),
-                    onPressed: cleanUp,
-                  ),
-                IconButton(tooltip: s.editAsJson, icon: const Icon(Icons.data_object_rounded), onPressed: editJson),
-                const Gap(4),
-                FilledButton.tonalIcon(onPressed: add, icon: const Icon(Icons.add_rounded), label: Text(s.addProxy)),
+                // While searching, the field takes the row: beside these buttons a phone left
+                // it a few pixels and the typed text could not be seen (#2997).
+                if (!searching.value) ...[
+                  if (total > 1)
+                    IconButton(
+                      tooltip: s.cleanUp.title,
+                      icon: const Icon(Icons.cleaning_services_outlined),
+                      onPressed: cleanUp,
+                    ),
+                  IconButton(tooltip: s.editAsJson, icon: const Icon(Icons.data_object_rounded), onPressed: editJson),
+                  const Gap(4),
+                  FilledButton.tonalIcon(onPressed: add, icon: const Icon(Icons.add_rounded), label: Text(s.addProxy)),
+                ],
               ],
             ),
           ),
