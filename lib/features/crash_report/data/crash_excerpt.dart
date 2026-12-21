@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:hiddify/core/logger/crash/app_crash_store_io.dart' show appCrashDirectory;
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:path/path.dart' as p;
@@ -25,8 +26,9 @@ const _maxLines = 60;
 /// hung (hcore/diagnostics.go crashMarker).
 final _goCrash = RegExp(r'^(panic: |fatal error: |runtime: |SIG[A-Z]+: |\[signal |hang: )', multiLine: true);
 
-/// The app's crash files, oldest first.
+/// The app's crash files, oldest first. The browser has no files of its own: none there.
 List<File> appCrashFiles(Directory workingDir) {
+  if (kIsWeb) return [];
   final directory = Directory(p.join(workingDir.path, appCrashDirectory));
   if (!directory.existsSync()) return [];
   return directory.listSync().whereType<File>().where((f) => f.path.endsWith('.txt')).toList()

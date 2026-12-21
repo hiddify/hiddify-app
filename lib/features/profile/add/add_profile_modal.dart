@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -163,7 +162,7 @@ class AddProfileOptions extends HookConsumerWidget {
           builder: (context, scrollController) => CallbackShortcuts(
             bindings: {
               if (isDesktop)
-                SingleActivator(LogicalKeyboardKey.keyV, control: !Platform.isMacOS, meta: Platform.isMacOS): () =>
+                SingleActivator(LogicalKeyboardKey.keyV, control: !PlatformUtils.isMacOS, meta: PlatformUtils.isMacOS): () =>
                     addFromClipboard(ref),
             },
             // takes the keys only: a screen reader reads the buttons as before

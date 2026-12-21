@@ -7,6 +7,7 @@ import 'package:hiddify/hiddifycore/core_interface/core_ports.dart';
 import 'package:hiddify/hiddifycore/core_interface/windows_crash.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:path/path.dart' as p;
 
 final _logger = infraLogger('CoreProcess');
@@ -85,11 +86,11 @@ class CoreProcess {
     if (Platform.environment.containsKey('FLUTTER_TEST')) return null;
     final directory = p.dirname(Platform.resolvedExecutable);
     final String path;
-    if (Platform.isWindows) {
+    if (PlatformUtils.isWindows) {
       path = p.join(directory, 'HiddifyCoreEngine.exe');
-    } else if (Platform.isMacOS) {
+    } else if (PlatformUtils.isMacOS) {
       path = p.normalize(p.join(directory, '..', 'Helpers', 'Hiddify Core.app', 'Contents', 'MacOS', 'Hiddify'));
-    } else if (Platform.isLinux) {
+    } else if (PlatformUtils.isLinux) {
       path = p.join(directory, 'HiddifyCli');
     } else {
       return null;
@@ -203,7 +204,7 @@ class CoreProcess {
   /// null. Read it right after the exit: a restarted core moves the file into its crash reports.
   Future<String?> crashReason() async {
     final fromOutput = await crashReasonOf(_crashFile, _stderrTail, _startedAt);
-    if (fromOutput != null || !Platform.isWindows) return fromOutput;
+    if (fromOutput != null || !PlatformUtils.isWindows) return fromOutput;
     return WindowsCrash.reason(processId, await exitCode);
   }
 

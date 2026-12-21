@@ -21,11 +21,11 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
   // iOS: VPNManager.applyKillSwitch sets includeAllNetworks on the VPN profile. Android keeps a
   // blocking VPN of its own (bg/KillSwitch.kt), which is no system kill switch.
   @override
-  bool get killSwitchBySystem => Platform.isIOS;
+  bool get killSwitchBySystem => PlatformUtils.isIOS;
 
   @override
   Future<void> killSwitchChanged({required bool on, required bool allowLan}) async {
-    if (!Platform.isIOS) return;
+    if (!PlatformUtils.isIOS) return;
     try {
       await methodChannel.invokeMethod<void>('set_kill_switch', {'on': on, 'allowLan': allowLan});
     } catch (error) {
@@ -34,7 +34,7 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
   }
 
   @override
-  bool get coreSharesProcess => Platform.isAndroid;
+  bool get coreSharesProcess => PlatformUtils.isAndroid;
 
   static final _crashes = StreamController<void>.broadcast();
 
@@ -152,7 +152,7 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
       }
       ports.frontPid = pid;
       await ports.save();
-    } else if (Platform.isIOS) {
+    } else if (PlatformUtils.isIOS) {
       // Fg core already up (e.g. resume); still reload NE status so a live tunnel is mirrored.
       final syncResult = await methodChannel.invokeMethod<dynamic>('setup_vpn');
       _applyNativeStatusPayload(syncResult);

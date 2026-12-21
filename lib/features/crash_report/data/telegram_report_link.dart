@@ -1,12 +1,13 @@
 import 'dart:convert';
-import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/model/environment.dart';
+import 'package:hiddify/utils/native_abi.dart';
 import 'package:hiddify/utils/os_version.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:path/path.dart' as p;
 
 /// The longest start parameter Telegram passes to a bot.
@@ -127,7 +128,7 @@ Future<Uri> telegramReportLinkFor({
 Future<(String, String)> reportSystem({required bool tv}) async {
   final full = currentOsVersion;
   String number() => RegExp(r'\d+(\.\d+){0,2}').firstMatch(full)?.group(0) ?? '';
-  if (Platform.isAndroid) {
+  if (PlatformUtils.isAndroid) {
     var release = '';
     try {
       release = await const MethodChannel('com.hiddify.app/platform').invokeMethod<String>('os_version') ?? '';
@@ -136,10 +137,10 @@ Future<(String, String)> reportSystem({required bool tv}) async {
     }
     return (tv ? 'tv' : 'android', release);
   }
-  if (Platform.isIOS) return ('ios', number());
-  if (Platform.isMacOS) return ('mac', number());
-  if (Platform.isWindows) return ('win', windowsMajorVersion(full));
-  if (Platform.isLinux) {
+  if (PlatformUtils.isIOS) return ('ios', number());
+  if (PlatformUtils.isMacOS) return ('mac', number());
+  if (PlatformUtils.isWindows) return ('win', windowsMajorVersion(full));
+  if (PlatformUtils.isLinux) {
     // inside a Flatpak, /etc is the runtime's: the host's own file is under /run/host
     for (final path in const ['/run/host/os-release', '/etc/os-release', '/usr/lib/os-release']) {
       try {
@@ -207,22 +208,22 @@ Future<(String, String)> reportSystem({required bool tv}) async {
 Future<String?> _packageMode(Release release) async {
   bool exists(String path) => FileSystemEntity.typeSync(path) != FileSystemEntityType.notFound;
 
-  if (Platform.isAndroid) return release == Release.googlePlay ? 'play' : 'apk';
-  if (Platform.isIOS) return 'appstore';
-  if (Platform.isMacOS) {
+  if (PlatformUtils.isAndroid) return release == Release.googlePlay ? 'play' : 'apk';
+  if (PlatformUtils.isIOS) return 'appstore';
+  if (PlatformUtils.isMacOS) {
     if (release == Release.appStore) return 'appstore';
     // a Homebrew cask keeps its record in the Caskroom, on Apple silicon and on Intel
     if (exists('/opt/homebrew/Caskroom/hiddify') || exists('/usr/local/Caskroom/hiddify')) return 'brew';
     return 'dmg';
   }
-  if (Platform.isWindows) {
+  if (PlatformUtils.isWindows) {
     if (release == Release.microsoftStore) return 'msix';
     if (Platform.resolvedExecutable.toLowerCase().contains(r'\scoop\apps\')) return 'scoop';
     final programData = Platform.environment['ProgramData'] ?? r'C:\ProgramData';
     if (exists(p.join(programData, 'chocolatey', 'lib', 'hiddify'))) return 'choco';
     return Environment.isPortable ? 'portable' : 'exe';
   }
-  if (Platform.isLinux) {
+  if (PlatformUtils.isLinux) {
     final environment = Platform.environment;
     if ((environment['APPIMAGE'] ?? '').isNotEmpty) return 'appimage';
     if ((environment['FLATPAK_ID'] ?? '').isNotEmpty) return 'flatpak';
@@ -249,7 +250,7 @@ Future<String?> _packageMode(Release release) async {
 }
 
 /// `arm64`, `x64`, `arm`, `ia32` or `riscv64`.
-String _arch() => Abi.current().toString().split('_').last;
+String _arch() => abiArch();
 
 /// What a value may hold: a `;` or `=` would split the payload in the wrong place.
 String _clean(String value) => value.replaceAll(RegExp('[^A-Za-z0-9._-]'), '');

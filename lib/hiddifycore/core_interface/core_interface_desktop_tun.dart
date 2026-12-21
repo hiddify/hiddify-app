@@ -16,6 +16,7 @@ import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore_service.pbgrpc.dart
 import 'package:hiddify/singbox/model/core_status.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:path/path.dart' as p;
 import 'package:rxdart/rxdart.dart';
 
@@ -62,7 +63,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
 
   /// AppImage payload lives under a user FUSE mount, so no system service can run it: its VPN runs
   /// in a root copy of the same AppImage instead (see [AppImageService]).
-  bool get _isAppImage => Platform.isLinux && (Platform.environment['APPIMAGE'] ?? '').isNotEmpty;
+  bool get _isAppImage => PlatformUtils.isLinux && (Platform.environment['APPIMAGE'] ?? '').isNotEmpty;
 
   @override
   bool get libraryForFrontend => true;
@@ -78,7 +79,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
 
   String get _cliPath {
     final dir = p.dirname(Platform.resolvedExecutable);
-    if (!Platform.isWindows) return p.join(dir, 'HiddifyCli');
+    if (!PlatformUtils.isWindows) return p.join(dir, 'HiddifyCli');
     // Windows' console launcher is HiddifyCore.exe; cores before it shipped HiddifyCli.exe.
     final cli = p.join(dir, 'HiddifyCore.exe');
     if (File(cli).existsSync()) return cli;
@@ -86,7 +87,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   }
 
   String get _dataDir {
-    if (Platform.isWindows) {
+    if (PlatformUtils.isWindows) {
       final base = Platform.environment['PROGRAMDATA'] ?? r'C:\ProgramData';
       return p.join(base, 'Hiddify', 'AdminBgService');
     }
@@ -96,7 +97,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   String get _secretPath => p.join(_dataDir, 'control.secret');
 
   String get _ownerUser =>
-      Platform.isWindows ? (Platform.environment['USERNAME'] ?? '') : (Platform.environment['USER'] ?? '');
+      PlatformUtils.isWindows ? (Platform.environment['USERNAME'] ?? '') : (Platform.environment['USER'] ?? '');
 
   @override
   Future<String> setup(Directories directories, bool debug, int mode) async {
@@ -666,7 +667,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     // command line (the AppImage's own image, whose service ended with the app before). Windows has
     // none without a PowerShell child, which antivirus scores against the app: its service starts
     // again by itself after a crash (its recovery action), and the caller asks again.
-    if (!Platform.isLinux) return null;
+    if (!PlatformUtils.isLinux) return null;
     final command = _isAppImage
         ? [Platform.environment['APPIMAGE']!, 'HiddifyCli', 'admin_bgservice', 'killswitch', 'release']
         : [_cliPath, 'admin_bgservice', 'killswitch', 'release'];

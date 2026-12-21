@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
@@ -138,7 +136,7 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
       }
     }
     if (!PlatformUtils.isLinux) {
-      if (Platform.isMacOS && !_badgeLabelCleared) {
+      if (PlatformUtils.isMacOS && !_badgeLabelCleared) {
         _badgeLabelCleared = true;
         windowManager.setBadgeLabel('');
       }
@@ -415,7 +413,7 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
 
   @override
   Future<void> onTrayIconMouseDown() async {
-    // if (Platform.isMacOS) {
+    // if (PlatformUtils.isMacOS) {
     //   await trayManager.popUpContextMenu();
     // } else {
     //   await ref.read(windowNotifierProvider.notifier).hideOrShow();
@@ -472,10 +470,10 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
 //       setIcon(const Disconnecting());
 //       tooltip = "$tooltip - ${connection.present(t)}";
 //     }
-//     if (Platform.isMacOS) {
+//     if (PlatformUtils.isMacOS) {
 //       windowManager.setBadgeLabel("${delay}ms");
 //     }
-//     if (!Platform.isLinux) await trayManager.setToolTip(tooltip);
+//     if (!PlatformUtils.isLinux) await trayManager.setToolTip(tooltip);
 
 //     // final destinations = <(String label, String location)>[
 //     //   (t.home.pageTitle, const HomeRoute().location),
@@ -564,13 +562,13 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
 //     trayManager
 //         .setIcon(
 //           _trayIconPath(status),
-//           isTemplate: Platform.isMacOS,
+//           isTemplate: PlatformUtils.isMacOS,
 //         )
 //         .asStream();
 //   }
 
 //   static String _trayIconPath(ConnectionStatus status) {
-//     if (Platform.isWindows) {
+//     if (PlatformUtils.isWindows) {
 //       final Brightness brightness = WidgetsBinding.instance.platformDispatcher.platformBrightness;
 //       final isDarkMode = brightness == Brightness.dark;
 //       switch (status) {

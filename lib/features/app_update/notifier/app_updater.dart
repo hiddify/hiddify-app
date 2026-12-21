@@ -1,4 +1,3 @@
-import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -13,6 +12,7 @@ import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
 import 'package:hiddify/features/window/notifier/window_notifier.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
+import 'package:hiddify/utils/native_abi.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -196,7 +196,7 @@ class AppUpdater extends _$AppUpdater with AppLogger {
   Future<ReleaseAsset?> _assetFor(InstallKind kind, RemoteVersionEntity release) async {
     if (!kind.installsItself) return null;
     final abis = kind == InstallKind.androidApk ? await _supportedAbis() : const <String>[];
-    return kind.assetIn(release, abis: abis, arm64: Abi.current() == Abi.linuxArm64);
+    return kind.assetIn(release, abis: abis, arm64: isLinuxArm64);
   }
 
   static String? _digestOf(ReleaseAsset asset) {

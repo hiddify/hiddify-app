@@ -1,12 +1,13 @@
-import 'dart:ffi';
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:ffi/ffi.dart';
 import 'package:flutter/services.dart';
 import 'package:hiddify/core/model/region.dart';
+import 'package:hiddify/features/leak_test/data/windows_time_zone.dart'
+    if (dart.library.js_interop) 'package:hiddify/features/leak_test/data/windows_time_zone_web.dart';
 import 'package:hiddify/features/leak_test/data/zone_countries.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 
 /// Where a guess at the user's country comes from.
 enum RegionSource {
@@ -84,7 +85,7 @@ class RegionHintsReader with InfraLogger {
     }
 
     Map<String, dynamic>? native;
-    if (Platform.isAndroid || Platform.isIOS) {
+    if (PlatformUtils.isAndroid || PlatformUtils.isIOS) {
       try {
         native = await _platform.invokeMapMethod<String, dynamic>('region_hints');
       } catch (e) {
@@ -104,8 +105,8 @@ class RegionHintsReader with InfraLogger {
   /// Time") on Windows; null where it can not be read.
   String? _desktopTimeZone() {
     try {
-      if (Platform.isWindows) return _windowsTimeZoneKey();
-      if (!Platform.isMacOS && !Platform.isLinux) return null;
+      if (PlatformUtils.isWindows) return windowsTimeZoneKey();
+      if (!PlatformUtils.isMacOS && !PlatformUtils.isLinux) return null;
       final tz = Platform.environment['TZ']?.replaceFirst(':', '');
       if (tz != null && zoneCountries.containsKey(tz)) return tz;
       final file = File('/etc/timezone');
@@ -120,25 +121,6 @@ class RegionHintsReader with InfraLogger {
     } catch (e) {
       loggy.debug('no time zone', e);
       return null;
-    }
-  }
-
-  /// DYNAMIC_TIME_ZONE_INFORMATION's TimeZoneKeyName: the registry's name of the zone, the same in
-  /// every language, where the standard name is translated.
-  static String? _windowsTimeZoneKey() {
-    final kernel32 = DynamicLibrary.open('kernel32.dll');
-    final get = kernel32.lookupFunction<Uint32 Function(Pointer<Uint8>), int Function(Pointer<Uint8>)>(
-      'GetDynamicTimeZoneInformation',
-    );
-    // Bias 4, StandardName 64, StandardDate 16, StandardBias 4, DaylightName 64, DaylightDate 16,
-    // DaylightBias 4, TimeZoneKeyName 256 (at 172), DynamicDaylightTimeDisabled 1: 432 aligned
-    final info = calloc<Uint8>(432);
-    try {
-      if (get(info) == 0xFFFFFFFF) return null; // TIME_ZONE_ID_INVALID
-      final name = (info + 172).cast<Utf16>().toDartString();
-      return name.isEmpty ? null : name;
-    } finally {
-      calloc.free(info);
     }
   }
 }

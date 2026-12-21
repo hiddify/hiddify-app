@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/services.dart';
@@ -26,6 +25,7 @@ import 'package:hiddify/features/proxy/service_check/service_check_view.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hiddify/utils/uri_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -335,7 +335,7 @@ class _IdentityCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final exit = report.exit.firstOrNull;
     final color = leakColor(context, verdict);
-    final mobile = Platform.isAndroid || Platform.isIOS;
+    final mobile = PlatformUtils.isAndroid || PlatformUtils.isIOS;
 
     return _Panel(
       child: Column(

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +6,7 @@ import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
 import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/core/widget/arrow_keys_leave_text_field.dart';
 import 'package:hiddify/features/window/notifier/window_notifier.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,11 +22,11 @@ class ShortcutWrapper extends HookConsumerWidget {
         // Android TV D-pad select support
         LogicalKeySet(LogicalKeyboardKey.select): const ActivateIntent(),
         if (!kIsWeb) ...{
-          if (Platform.isLinux) ...{
+          if (PlatformUtils.isLinux) ...{
             // quit app using Control+Q on Linux
             const SingleActivator(LogicalKeyboardKey.keyQ, control: true): QuitAppIntent(),
           },
-          if (Platform.isMacOS) ...{
+          if (PlatformUtils.isMacOS) ...{
             // close window using Command+W on macOS
             const SingleActivator(LogicalKeyboardKey.keyW, meta: true): CloseWindowIntent(),
 
@@ -72,7 +72,7 @@ class ShortcutWrapper extends HookConsumerWidget {
           ),
         },
         // a TV remote's arrows leave a text field once the caret cannot move, as in an Android EditText
-        child: ArrowKeysLeaveTextField(enabled: !kIsWeb && Platform.isAndroid, child: child),
+        child: ArrowKeysLeaveTextField(enabled: !kIsWeb && PlatformUtils.isAndroid, child: child),
       ),
     );
   }

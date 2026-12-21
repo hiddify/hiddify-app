@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:fpdart/fpdart.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -17,8 +16,10 @@ import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/settings/data/app_proxy.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/core_interface/admin_permission_refused.dart';
-import 'package:hiddify/hiddifycore/core_interface/core_interface_desktop_tun.dart';
-import 'package:hiddify/hiddifycore/core_interface/core_interface_macos.dart';
+import 'package:hiddify/hiddifycore/core_interface/core_interface_desktop_tun.dart'
+    if (dart.library.js_interop) 'package:hiddify/hiddifycore/core_interface/core_interface_native_web.dart';
+import 'package:hiddify/hiddifycore/core_interface/core_interface_macos.dart'
+    if (dart.library.js_interop) 'package:hiddify/hiddifycore/core_interface/core_interface_native_web.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pbenum.dart' as hcore;
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/singbox/model/core_status.dart';
@@ -141,11 +142,11 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
     final options = _configOptionsSnapshot;
     if (options == null) return;
 
-    if (Platform.isMacOS) {
+    if (PlatformUtils.isMacOS) {
       await _prepareMacosAdminBgService(profile, options);
       return;
     }
-    if (!Platform.isWindows && !Platform.isLinux) return;
+    if (!PlatformUtils.isWindows && !PlatformUtils.isLinux) return;
     final core = singbox.core;
     if (core is! CoreInterfaceDesktopTun) return;
 
@@ -184,7 +185,7 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
         // the kill switch keeps VPN mode: the system proxy is not offered in its place
         final systemProxy =
             ServiceMode.choices.contains(ServiceMode.systemProxy) && !ref.read(ConfigOptions.killSwitch);
-        final router = Platform.isLinux && ServiceMode.choices.contains(ServiceMode.router);
+        final router = PlatformUtils.isLinux && ServiceMode.choices.contains(ServiceMode.router);
         if (options.enableTun && !options.routerMode && (systemProxy || router) && pref == UserAdminPreference.unset) {
           final choice = await dialogs.showVpnAdminBgService(systemProxy: systemProxy, router: router);
           _vpnChoiceShown = true;

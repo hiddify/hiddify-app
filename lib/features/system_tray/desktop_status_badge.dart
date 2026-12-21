@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:hiddify/utils/platform_utils.dart';
 
@@ -18,7 +16,7 @@ class DesktopStatusBadge {
   static const _channel = MethodChannel('com.hiddify.app/desktop_status');
 
   static Future<void> setStatus(DesktopBadgeStatus status) async {
-    if (!PlatformUtils.isDesktop || Platform.isLinux) return;
+    if (!PlatformUtils.isDesktop || PlatformUtils.isLinux) return;
     try {
       await _channel.invokeMethod<void>('setStatus', {'status': status.name});
     } on MissingPluginException {

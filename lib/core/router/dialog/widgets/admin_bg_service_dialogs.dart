@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,7 +14,7 @@ enum VpnAdminBgDialogResult { connectWithAdmin, switchToSystemProxy, switchToRou
 /// Result of the proxy (Mode C) optional-admin dialog.
 enum ProxyAdminBgDialogResult { runAsAdmin, continueWithout, cancel }
 
-bool get _isAppImage => Platform.isLinux && (Platform.environment['APPIMAGE'] ?? '').isNotEmpty;
+bool get _isAppImage => PlatformUtils.isLinux && (Platform.environment['APPIMAGE'] ?? '').isNotEmpty;
 
 /// VPN mode needs an administrator once (Windows, Linux and macOS outside the App Store). A standard
 /// alert dialog: both modes by name, as list tiles, with what each covers in plain words; VPN mode
@@ -39,9 +40,9 @@ class VpnAdminBgServiceDialog extends ConsumerWidget {
     void close(VpnAdminBgDialogResult result) => Navigator.of(context).pop(result);
 
     if (waiting) {
-      final (platformIcon, step) = Platform.isWindows
+      final (platformIcon, step) = PlatformUtils.isWindows
           ? (Icons.desktop_windows_outlined, d.waitingWindows)
-          : Platform.isMacOS
+          : PlatformUtils.isMacOS
           ? (Icons.laptop_mac_outlined, d.waitingMac)
           : (Icons.computer_outlined, d.waitingLinux);
       final theme = Theme.of(context);

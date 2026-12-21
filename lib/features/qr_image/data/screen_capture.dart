@@ -1,9 +1,11 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:hiddify/features/qr_image/data/linux_screen_capture.dart';
-import 'package:hiddify/features/qr_image/data/macos_screen_capture.dart';
-import 'package:hiddify/features/qr_image/data/windows_screen_capture.dart';
+import 'package:hiddify/features/qr_image/data/macos_screen_capture.dart'
+    if (dart.library.js_interop) 'package:hiddify/features/qr_image/data/screen_capture_web.dart';
+import 'package:hiddify/features/qr_image/data/windows_screen_capture.dart'
+    if (dart.library.js_interop) 'package:hiddify/features/qr_image/data/screen_capture_web.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 
 /// What the system's screenshot tool gave back.
 sealed class ScreenCaptureResult {
@@ -41,9 +43,9 @@ abstract class ScreenCapture {
 
   /// The capture for this platform, or null where there is none.
   static ScreenCapture? forPlatform() {
-    if (Platform.isWindows) return const WindowsScreenCapture();
-    if (Platform.isMacOS) return const MacosScreenCapture();
-    if (Platform.isLinux) return const LinuxScreenCapture();
+    if (PlatformUtils.isWindows) return const WindowsScreenCapture();
+    if (PlatformUtils.isMacOS) return const MacosScreenCapture();
+    if (PlatformUtils.isLinux) return const LinuxScreenCapture();
     return null;
   }
 

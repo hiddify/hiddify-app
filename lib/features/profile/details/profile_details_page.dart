@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
@@ -224,7 +222,7 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                 onChanged: ref.read(profileDetailsNotifierProvider(id).notifier).setUserOverride,
                               ),
                               const Divider(indent: 16, endIndent: 16),
-                              if (Platform.isWindows || Platform.isLinux)
+                              if (PlatformUtils.isWindows || PlatformUtils.isLinux)
                                 ListTile(
                                   title: Text(t.pages.profileDetails.form.adminPreference),
                                   subtitle: Text(switch (userOverride.adminPreference) {
@@ -246,7 +244,7 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                         ),
                                   dense: true,
                                 ),
-                              if (Platform.isWindows || Platform.isLinux) const Divider(indent: 16, endIndent: 16),
+                              if (PlatformUtils.isWindows || PlatformUtils.isLinux) const Divider(indent: 16, endIndent: 16),
                               ListTile(
                                 title: Text(t.pages.profileDetails.lastUpdate),
                                 leading: const Icon(Icons.history_rounded),

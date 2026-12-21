@@ -20,6 +20,7 @@ import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore_service.pbgrpc.dart
 import 'package:hiddify/hiddifycore/generated/v2/hello/hello.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hello/hello_service.pbgrpc.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:meta/meta.dart';
 
 import 'package:path/path.dart' as p;
@@ -51,9 +52,9 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
     if (Platform.environment.containsKey('FLUTTER_TEST')) {
       fullPath = "hiddify-core";
     }
-    if (Platform.isWindows) {
+    if (PlatformUtils.isWindows) {
       fullPath = p.join(fullPath, "hiddify-core.dll");
-    } else if (Platform.isMacOS) {
+    } else if (PlatformUtils.isMacOS) {
       fullPath = p.join(fullPath, "hiddify-core.dylib");
     } else {
       fullPath = p.join(fullPath, "hiddify-core.so");

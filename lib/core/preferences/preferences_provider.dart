@@ -33,7 +33,7 @@ Future<SharedPreferences> sharedPreferences(Ref ref) async {
     sharedPreferences = await SharedPreferences.getInstance();
   } catch (e) {
     logger.error("error initializing preferences", e);
-    if (!Platform.isWindows && !Platform.isLinux) {
+    if (!PlatformUtils.isWindows && !PlatformUtils.isLinux) {
       rethrow;
     }
     // https://github.com/flutter/flutter/issues/89211

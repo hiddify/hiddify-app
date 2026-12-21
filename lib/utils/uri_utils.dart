@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/services.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -10,7 +11,7 @@ abstract class UriUtils {
   static final loggy = infraLogger('UriUtils');
 
   static Future<bool> tryShareOrLaunchFile(Uri uri, {Uri? fileOrDir}) {
-    if (Platform.isWindows || Platform.isLinux) {
+    if (PlatformUtils.isWindows || PlatformUtils.isLinux) {
       return tryLaunch(fileOrDir ?? uri);
     }
     return tryShareFile(uri);
@@ -23,8 +24,8 @@ abstract class UriUtils {
   /// `res/xml/update_paths.xml`), Windows and Linux as a file link. iOS and macOS, and an Android
   /// with no app for it, get the share sheet, whose apps open it.
   static Future<bool> tryOpenFile(File file, {required String mimeType}) async {
-    if (Platform.isWindows || Platform.isLinux) return tryLaunch(Uri.file(file.path));
-    if (Platform.isAndroid) {
+    if (PlatformUtils.isWindows || PlatformUtils.isLinux) return tryLaunch(Uri.file(file.path));
+    if (PlatformUtils.isAndroid) {
       try {
         if (await _platform.invokeMethod<bool>('open_file', {'path': file.path, 'mimeType': mimeType}) ?? false) {
           return true;
@@ -44,7 +45,7 @@ abstract class UriUtils {
   static Future<bool> tryLaunch(Uri uri, {LaunchMode mode = LaunchMode.externalApplication}) async {
     try {
       loggy.debug("launching [$uri]");
-      if (!Platform.isAndroid && !Platform.isIOS && !await canLaunchUrl(uri)) {
+      if (!PlatformUtils.isAndroid && !PlatformUtils.isIOS && !await canLaunchUrl(uri)) {
         loggy.warning("can't launch [$uri]");
         return false;
       }
@@ -64,7 +65,7 @@ abstract class UriUtils {
   /// a "find an app" prompt for a scheme nothing handles instead of failing.
   static Future<bool> tryLaunchAppOrWeb(Uri appUri, Uri webUri) async {
     try {
-      if (Platform.isAndroid || Platform.isIOS || await canLaunchUrl(appUri)) {
+      if (PlatformUtils.isAndroid || PlatformUtils.isIOS || await canLaunchUrl(appUri)) {
         loggy.debug("launching [$appUri]");
         if (await launchUrl(appUri, mode: LaunchMode.externalNonBrowserApplication)) return true;
       }
@@ -99,7 +100,7 @@ abstract class UriUtils {
   /// sheet without an anchor inside the view when it presents it as a popover (iPad, and
   /// iPhone on recent iOS), and the sheet is not opened from a widget here.
   static Rect? _shareOrigin() {
-    if (!Platform.isIOS && !Platform.isMacOS) return null;
+    if (!PlatformUtils.isIOS && !PlatformUtils.isMacOS) return null;
     final view = PlatformDispatcher.instance.implicitView;
     if (view == null) return null;
     final size = view.physicalSize / view.devicePixelRatio;

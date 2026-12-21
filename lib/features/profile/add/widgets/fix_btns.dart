@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -58,7 +57,7 @@ Future<void> addFromClipboard(WidgetRef ref) async {
 }
 
 /// The desktop's paste shortcut, as the tooltip names it.
-String get pasteShortcut => Platform.isMacOS ? '⌘V' : 'Ctrl+V';
+String get pasteShortcut => PlatformUtils.isMacOS ? '⌘V' : 'Ctrl+V';
 
 class FixBtns extends ConsumerWidget {
   const FixBtns({super.key, required this.height, this.canScan = true});

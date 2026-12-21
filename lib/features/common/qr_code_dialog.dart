@@ -133,7 +133,7 @@ class ShareProfileDialog extends HookConsumerWidget {
 
   /// The most the clipboard takes. Android sends a copy through a binder transaction of at most
   /// 1 MB, two bytes a character, shared with the rest of the call; other platforms take far more.
-  static int get maxClipboardChars => Platform.isAndroid ? 256 * 1024 : 4 * 1024 * 1024;
+  static int get maxClipboardChars => PlatformUtils.isAndroid ? 256 * 1024 : 4 * 1024 * 1024;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -233,7 +233,7 @@ class ShareProfileDialog extends HookConsumerWidget {
 
   /// Phones scan the receiver's code; a computer, without a camera, types the address it shows. A
   /// TV sends nothing: typing an address with a remote is no easier than typing the link.
-  static bool get _canSendToDevice => Platform.isAndroid || Platform.isIOS || PlatformUtils.isDesktop;
+  static bool get _canSendToDevice => PlatformUtils.isAndroid || PlatformUtils.isIOS || PlatformUtils.isDesktop;
 }
 
 /// Shares an encrypted profile as the encrypted text it came as, or disguised as ordinary text.
@@ -870,7 +870,7 @@ class _ConfigActions extends HookConsumerWidget {
   final String extension;
 
   /// Share sheets that take a file: Linux has none, and Windows' does not take files.
-  static bool get _canShareFiles => Platform.isAndroid || Platform.isIOS || Platform.isMacOS;
+  static bool get _canShareFiles => PlatformUtils.isAndroid || PlatformUtils.isIOS || PlatformUtils.isMacOS;
 
   String get _fileName {
     final safe = name.replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1f]'), '_').trim();

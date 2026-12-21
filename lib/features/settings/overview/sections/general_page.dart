@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:hiddify/core/haptic/haptic_service.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
@@ -70,7 +68,7 @@ class GeneralPage extends HookConsumerWidget {
             ),
             SwitchListTile.adaptive(
               title: Text(
-                Platform.isMacOS ? t.pages.settings.general.keepInDock : t.pages.settings.general.keepInTaskbar,
+                PlatformUtils.isMacOS ? t.pages.settings.general.keepInDock : t.pages.settings.general.keepInTaskbar,
               ),
               subtitle: Text(t.pages.settings.general.keepInDockMsg),
               secondary: const Icon(Icons.push_pin_rounded),
@@ -127,7 +125,7 @@ class GeneralPage extends HookConsumerWidget {
             digitsOnly: true,
             inputToValue: int.tryParse,
           ),
-          if (Platform.isMacOS || Platform.isIOS || Platform.isWindows)
+          if (PlatformUtils.isMacOS || PlatformUtils.isIOS || PlatformUtils.isWindows)
             SwitchListTile.adaptive(
               title: Text(t.pages.settings.general.useSystemTlsEngine),
               subtitle: Text(t.pages.settings.general.useSystemTlsEngineMsg),

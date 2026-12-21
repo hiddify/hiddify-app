@@ -2,10 +2,11 @@ import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:hiddify/core/db/db.dart';
+import 'package:hiddify/core/db/db_raw_tables.dart'
+    if (dart.library.js_interop) 'package:hiddify/core/db/db_raw_tables_web.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:path/path.dart' as p;
-import 'package:sqlite3/sqlite3.dart';
 
 /// What could still be read from a database that can not be opened, to add back once it was wiped.
 class DbSalvage {
@@ -26,16 +27,10 @@ Future<DbSalvage> salvageDb(File file, {Directory? configsDir}) async {
   final profiles = <ProfileEntriesCompanion>[];
   final appProxies = <AppProxyEntriesCompanion>[];
   if (await file.exists()) {
-    Database? raw;
-    try {
-      raw = sqlite3.open(file.path, mode: OpenMode.readOnly);
-      profiles.addAll(_rows(raw, 'profile_entries').map(_profile).nonNulls);
-      appProxies.addAll(_rows(raw, 'app_proxy_entries').map(_appProxy).nonNulls);
-    } catch (_) {
-      // not a database any more: only the configs on disk are left
-    } finally {
-      raw?.close();
-    }
+    // null: not a database any more, only the configs on disk are left
+    final tables = readRawTables(file.path, const ['profile_entries', 'app_proxy_entries']);
+    profiles.addAll((tables?['profile_entries'] ?? const []).map(_profile).nonNulls);
+    appProxies.addAll((tables?['app_proxy_entries'] ?? const []).map(_appProxy).nonNulls);
   }
 
   // one active profile at most, as the app keeps it
@@ -77,14 +72,6 @@ Future<void> restoreSalvage(Db db, DbSalvage salvage) => db.batch((batch) {
     ..insertAll(db.profileEntries, salvage.profiles, mode: InsertMode.insertOrReplace)
     ..insertAll(db.appProxyEntries, salvage.appProxies, mode: InsertMode.insertOrReplace);
 });
-
-Iterable<Map<String, Object?>> _rows(Database raw, String table) {
-  try {
-    return raw.select('SELECT * FROM "$table"').toList();
-  } on SqliteException {
-    return const [];
-  }
-}
 
 ProfileEntriesCompanion? _profile(Map<String, Object?> row) {
   try {

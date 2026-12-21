@@ -19,6 +19,7 @@ import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// A run of the leak test, or none yet.
@@ -121,7 +122,7 @@ class LeakTestNotifier extends Notifier<LeakTestState> with AppLogger {
     final proxyMode = mode == ServiceMode.proxy || mode == ServiceMode.systemProxy;
     // Android leaves the app's own traffic out of the VPN: what it sends directly is the user's own
     // network, and only the app's own port takes it through the core
-    final outsideVpn = Platform.isAndroid && !proxyMode;
+    final outsideVpn = PlatformUtils.isAndroid && !proxyMode;
     // typed: `??` would infer the second read as nullable from the first
     final LeakTestService service =
         (outsideVpn ? ref.read(appPortLeakTestServiceProvider) : null) ?? ref.read(leakTestServiceProvider);

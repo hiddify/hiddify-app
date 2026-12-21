@@ -18,7 +18,7 @@ class AutoStartNotifier extends _$AutoStartNotifier with InfraLogger {
     final appInfo = ref.watch(appInfoProvider).requireValue;
     // Must equal identity_name in windows/packaging/msix/make_config.yaml.
     const packageName = "Hiddify.App.Win";
-    final isWindowsRegistry = Platform.isWindows && !Platform.resolvedExecutable.contains('WindowsApps');
+    final isWindowsRegistry = PlatformUtils.isWindows && !Platform.resolvedExecutable.contains('WindowsApps');
     // An entry written by an older version has neither quotes nor --autostart: rewrite it, or
     // the switch shows off while Windows still launches it, and that launch shows the window.
     var legacyEntry = false;
@@ -33,7 +33,7 @@ class AutoStartNotifier extends _$AutoStartNotifier with InfraLogger {
       packageName: packageName,
       // A second copy launched with it at login leaves the running app's window as it is
       // (windows/runner/main.cpp), so a silent start stays in the tray.
-      args: Platform.isWindows ? const ['--autostart'] : const [],
+      args: PlatformUtils.isWindows ? const ['--autostart'] : const [],
     );
     if (legacyEntry) {
       loggy.info("rewriting the auto start entry of an older version");

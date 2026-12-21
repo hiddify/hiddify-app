@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:advanced_in_app_review/advanced_in_app_review.dart';
 import 'package:fpdart/fpdart.dart';
@@ -51,7 +50,7 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
   /// [_reviewAfter] and downloaded [_reviewMinDownload]. Android only, and only until it was asked.
   void _watchForStoreReview() {
     _stopStoreReviewWatch();
-    if (!Platform.isAndroid || ref.read(Preferences.storeReviewedByUser)) return;
+    if (!PlatformUtils.isAndroid || ref.read(Preferences.storeReviewedByUser)) return;
     final connectedAt = DateTime.now();
     var asking = false;
     _storeReviewWatch = ref.listen(statsNotifierProvider, (_, stats) async {
@@ -83,7 +82,7 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
 
   @override
   Stream<ConnectionStatus> build() async* {
-    if (Platform.isIOS) {
+    if (PlatformUtils.isIOS) {
       await _connectionRepo.setup().mapLeft((l) {
         loggy.error("error setting up connection repository", l);
       }).run();

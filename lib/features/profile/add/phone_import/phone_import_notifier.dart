@@ -20,7 +20,7 @@ Future<bool> isAndroidTelevision() => _isTelevision ??= _askIsTelevision();
 Future<bool>? _isTelevision;
 
 Future<bool> _askIsTelevision() async {
-  if (!Platform.isAndroid) return false;
+  if (!PlatformUtils.isAndroid) return false;
   try {
     return await const MethodChannel('com.hiddify.app/platform').invokeMethod<bool>('is_television') ?? false;
   } on PlatformException {
