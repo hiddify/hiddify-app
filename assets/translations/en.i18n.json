@@ -659,6 +659,7 @@
       "lastUpdate": "Last update",
       "form": {
         "nameHint": "Profile name",
+        "nameOptionalHint": "Optional. Taken from the subscription if empty",
         "emptyName": "Name is required",
         "invalidUrl": "Invalid URL",
         "urlHint": "Full configuration URL",

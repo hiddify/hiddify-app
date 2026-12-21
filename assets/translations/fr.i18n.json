@@ -363,6 +363,7 @@
       "lastUpdate": "Dernière mise à jour",
       "form": {
         "nameHint": "Nom du profil",
+        "nameOptionalHint": "Facultatif. Repris de l'abonnement s'il est vide",
         "emptyName": "Le nom est requis",
         "invalidUrl": "URL invalide",
         "urlHint": "URL complète de la configuration",

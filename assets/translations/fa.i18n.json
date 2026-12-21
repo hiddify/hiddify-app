@@ -658,6 +658,7 @@
       "lastUpdate": "آخرین به‌روزرسانی",
       "form": {
         "nameHint": "نام پروفایل",
+        "nameOptionalHint": "اختیاری. اگر خالی بماند، از اشتراک گرفته می‌شود",
         "emptyName": "نام الزامی است",
         "invalidUrl": "URL نامعتبر است",
         "urlHint": "URL کامل پیکربندی",

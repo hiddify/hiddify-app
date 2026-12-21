@@ -380,6 +380,7 @@
       "lastUpdate": "最後更新",
       "form": {
         "nameHint": "設定檔名稱",
+        "nameOptionalHint": "選填。留空時從訂閱取得",
         "emptyName": "名稱為必填項",
         "invalidUrl": "無效的 URL",
         "urlHint": "完整的設定 URL",

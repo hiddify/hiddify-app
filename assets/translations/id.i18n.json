@@ -361,6 +361,7 @@
       "lastUpdate": "Terakhir diperbarui",
       "form": {
         "nameHint": "Nama profil",
+        "nameOptionalHint": "Opsional. Diambil dari langganan jika kosong",
         "emptyName": "Nama wajib diisi",
         "invalidUrl": "URL tidak valid",
         "urlHint": "URL konfigurasi lengkap",

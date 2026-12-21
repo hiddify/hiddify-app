@@ -380,6 +380,7 @@
       "lastUpdate": "最后更新",
       "form": {
         "nameHint": "配置文件名称",
+        "nameOptionalHint": "可选。留空时从订阅获取",
         "emptyName": "名称为必填项",
         "invalidUrl": "无效的 URL",
         "urlHint": "完整的配置 URL",

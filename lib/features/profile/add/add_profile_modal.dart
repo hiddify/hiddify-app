@@ -266,9 +266,9 @@ class AddProfileManual extends HookConsumerWidget {
             child: CustomTextFormField(
               maxLines: 1,
               controller: nameTextController,
-              validator: (value) => (value?.isEmpty ?? true) ? t.pages.profileDetails.form.emptyName : null,
+              // optional: left empty, the profile takes its name from the subscription (ProfileParser.parse)
               label: t.common.name,
-              hint: t.pages.profileDetails.form.nameHint,
+              hint: t.pages.profileDetails.form.nameOptionalHint,
             ),
           ),
           const Gap(16),
@@ -343,6 +343,7 @@ class AddProfileManual extends HookConsumerWidget {
                     child: Text(t.common.add),
                     onPressed: () async {
                       if (formKey.currentState!.validate()) {
+                        final name = nameTextController.text.trim();
                         final i = updateInterval.value.toInt();
                         final interval = i > 0 ? i : null;
                         await ref
@@ -350,7 +351,7 @@ class AddProfileManual extends HookConsumerWidget {
                             .addManual(
                               url: urlTextController.text.trim(),
                               userOverride: UserOverride(
-                                name: nameTextController.text.trim(),
+                                name: name.isEmpty ? null : name,
                                 isAutoUpdateDisable: isAutoUpdateDisable.value,
                                 updateInterval: interval,
                               ),

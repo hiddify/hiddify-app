@@ -363,6 +363,7 @@
       "lastUpdate": "Son güncelleme",
       "form": {
         "nameHint": "Profil adı",
+        "nameOptionalHint": "İsteğe bağlı. Boş bırakılırsa abonelikten alınır",
         "emptyName": "İsim gerekli",
         "invalidUrl": "Geçersiz URL",
         "urlHint": "Tam yapılandırma URL'si",

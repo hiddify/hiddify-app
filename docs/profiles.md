@@ -27,7 +27,10 @@ connected.
 
 Every way in ends in `AddProfileNotifier.addClipboard(raw)`: the paste button, a file, a QR code,
 a deep link (`hiddify://import/…`, after a confirmation dialog that names the host), and the import
-from another device on the local network (below). The manual form calls `addManual`.
+from another device on the local network (below). The manual form calls `addManual`; its name field
+is optional (`AddProfileManual`): left empty, the name comes from the subscription as for a pasted
+link (`ProfileParser.parse`: `profile-title`, `content-disposition`, the link's `#fragment`, the last
+part of its path, else "Remote Profile").
 
 ### From another device on the local network
 

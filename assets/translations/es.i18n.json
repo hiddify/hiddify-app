@@ -363,6 +363,7 @@
       "lastUpdate": "Última actualización",
       "form": {
         "nameHint": "Nombre del perfil",
+        "nameOptionalHint": "Opcional. Se toma de la suscripción si se deja vacío",
         "emptyName": "El nombre es obligatorio",
         "invalidUrl": "URL no válida",
         "urlHint": "URL de configuración completa",
