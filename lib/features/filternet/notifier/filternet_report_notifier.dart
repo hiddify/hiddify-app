@@ -9,6 +9,7 @@ import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hiddify/utils/uri_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart' show LaunchMode;
@@ -51,9 +52,9 @@ final filternetReportDirProvider = Provider<Directory>(
   ),
 );
 
-final filternetUseLoopbackServerProvider = Provider<bool>((ref) => Platform.isIOS);
+final filternetUseLoopbackServerProvider = Provider<bool>((ref) => PlatformUtils.isIOS);
 
-final filternetUseDirectFileLaunchProvider = Provider<bool>((ref) => Platform.isMacOS);
+final filternetUseDirectFileLaunchProvider = Provider<bool>((ref) => PlatformUtils.isMacOS);
 
 final filternetOpenFileProvider = Provider<Future<bool> Function(File, {required String mimeType})>(
   (ref) => UriUtils.tryOpenFile,
@@ -65,7 +66,7 @@ final filternetOpenFileProvider = Provider<Future<bool> Function(File, {required
 final filternetLaunchUriProvider = Provider<Future<bool> Function(Uri)>(
   (ref) => (uri) => UriUtils.tryLaunch(
     uri,
-    mode: Platform.isIOS ? LaunchMode.inAppBrowserView : LaunchMode.externalApplication,
+    mode: PlatformUtils.isIOS ? LaunchMode.inAppBrowserView : LaunchMode.externalApplication,
   ),
 );
 

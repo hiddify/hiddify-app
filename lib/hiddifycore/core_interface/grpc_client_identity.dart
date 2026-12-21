@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:basic_utils/basic_utils.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 
 /// The client certificate and private key the app and the platform service present to the local
 /// hiddify-core gRPC server (mTLS).
@@ -97,7 +98,7 @@ class GrpcClientIdentity {
 /// whoever reads it call the core, and control the app from the command line. Elsewhere the app's
 /// folders are already the user's own (Windows profile, the mobile sandboxes). Throws when it fails.
 Future<void> restrictToOwner(File file) async {
-  if (!Platform.isLinux && !Platform.isMacOS) return;
+  if (!PlatformUtils.isLinux && !PlatformUtils.isMacOS) return;
   final result = await Process.run('chmod', ['600', file.path]);
   if (result.exitCode != 0) throw FileSystemException('chmod 600 failed: ${result.stderr}', file.path);
 }
