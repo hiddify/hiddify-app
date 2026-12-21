@@ -1,13 +1,16 @@
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/features/chain/notifier/chain_profile_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/data/ovpn_trust_store.dart';
 import 'package:hiddify/features/profile/data/profile_credentials.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
+import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/widget/credentials_dialog.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
+import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -47,7 +50,8 @@ class OvpnTrustNeed extends OvpnNeed {
   final bool changed;
 }
 
-/// Asks the user for what an OpenVPN server of the active profile needs (see [OvpnNeed]), saves it
+/// Asks the user for what an OpenVPN server of the active profile, or of the profile a chain hop
+/// takes its proxies from, needs (see [OvpnNeed]), saves it
 /// in the profile and connects again. It asks once for each proxy and error in a connection, and
 /// again when the answer it saved is refused too (a password typed wrong).
 @Riverpod(keepAlive: true)
@@ -108,10 +112,23 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
     _check(ref.read(mainOutboundsNotifierProvider).value);
   }
 
+  /// The profile whose OpenVPN endpoint [proxy] is, and the endpoint's tag in it: the active
+  /// profile's, or, for a proxy a chain hop took from another profile (the unblocker or extra
+  /// security), that profile's, under the tag it has there.
+  Future<(ProfileEntity, String)?> _owner(OutboundInfo proxy) async {
+    final member = chainProfileMemberOf(proxy.tag);
+    final profile = member == null
+        ? await ref.read(activeProfileProvider.future)
+        : await ref.read(chainProfileNotifierProvider(member.hop).future);
+    if (profile == null) return null;
+    return (profile, member?.tag ?? proxy.tag);
+  }
+
   Future<void> _askAndSave(OvpnNeed need) async {
     final proxy = need.proxy;
-    final profile = await ref.read(activeProfileProvider.future);
-    if (profile == null) return;
+    final owner = await _owner(proxy);
+    if (owner == null) return;
+    final (profile, tag) = owner;
     final repo = ref.read(profileRepositoryProvider).requireValue;
     final stored = (await repo.getRawConfig(profile.id).run()).toNullable();
     if (stored == null || !ProfileCredentials.hasOvpnEndpoint(stored)) return;
@@ -120,7 +137,9 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
     final c = t.pages.profiles.credentials;
     final dialogs = ref.read(dialogNotifierProvider.notifier);
     final notification = ref.read(inAppNotificationControllerProvider);
-    final name = proxy.tagDisplay.isNotEmpty ? proxy.tagDisplay : proxy.tag;
+    final proxyName = proxy.tagDisplay.isNotEmpty ? proxy.tagDisplay : proxy.tag;
+    // a hop's proxy is named with its profile, so the user knows which one the answer is for
+    final name = tag == proxy.tag ? proxyName : '${profile.name} · $proxyName';
     // what the answer changes in the stored profile; null while the user gave none
     String? Function(String json)? change;
     switch (need) {
@@ -130,11 +149,11 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
           TrustCertificateDialog(name: name, fingerprint: fingerprint, changed: changed),
         );
         if (trust == true) {
-          change = (json) => ProfileCredentials.ovpnJsonTrusting(json, proxy.tag, fingerprint);
+          change = (json) => ProfileCredentials.ovpnJsonTrusting(json, tag, fingerprint);
         }
       case OvpnCredentialsNeed():
         loggy.info("OpenVPN [${proxy.tag}] refused the credentials, asking the user");
-        final username = ProfileCredentials.ovpnUsername(stored, proxy.tag);
+        final username = ProfileCredentials.ovpnUsername(stored, tag);
         final credentials = await dialogs.show<Credentials>(
           CredentialsDialog(
             title: proxy.type.toLowerCase().contains('sstp') ? c.sstpTitle : c.openvpnTitle,
@@ -144,21 +163,24 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
           ),
         );
         if (credentials != null) {
-          change = (json) => ProfileCredentials.ovpnJsonWithCredentials(json, proxy.tag, credentials);
+          change = (json) => ProfileCredentials.ovpnJsonWithCredentials(json, tag, credentials);
         }
     }
     if (change == null) return;
 
     // the dialog may have stayed open for long: the answer goes in the profile as it is now, which an
-    // update of the subscription may have changed meanwhile, and nowhere when another profile became
-    // the active one, as the connection is no longer this profile's
-    final current = await ref.read(activeProfileProvider.future);
-    if (current == null || current.id != profile.id) return;
-    final now = (await repo.getRawConfig(current.id).run()).toNullable();
-    final updated = now == null ? null : change(now);
+    // update of the subscription may have changed meanwhile, and nowhere when another profile took
+    // its place (another active profile, or another profile of the hop), as the connection is no
+    // longer this profile's
+    final now = await _owner(proxy);
+    final active = await ref.read(activeProfileProvider.future);
+    if (now == null || active == null || now.$1.id != profile.id) return;
+    final current = now.$1;
+    final json = (await repo.getRawConfig(current.id).run()).toNullable();
+    final updated = json == null ? null : change(json);
     if (updated == null) {
       // the user answered, but the profile has no endpoint to keep the answer in (its tag names none)
-      loggy.warning("no OpenVPN endpoint [${proxy.tag}] in the profile to save the change in");
+      loggy.warning("no OpenVPN endpoint [$tag] in the profile to save the change in");
       notification.showErrorToast(c.saveFailed);
       return;
     }
@@ -172,10 +194,12 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
     if (need is OvpnTrustNeed) {
       // the certificate authority the trust puts aside: an update keeps the trust while the server
       // still sends it, and uses the new one, asking only if that fails too, once it changes
-      await ref.read(ovpnTrustStoreProvider).add(current.id, ProfileCredentials.ovpnCasReplaced(now!, proxy.tag));
+      await ref.read(ovpnTrustStoreProvider).add(current.id, ProfileCredentials.ovpnCasReplaced(json!, tag));
     }
     notification.showSuccessToast(c.saved);
     _saved.add(_key(proxy));
-    await ref.read(connectionNotifierProvider.notifier).reconnect(current);
+    // the active profile, also when the answer went in a hop's profile: the core reads that one
+    // again when it builds the active profile's config
+    await ref.read(connectionNotifierProvider.notifier).reconnect(active);
   }
 }

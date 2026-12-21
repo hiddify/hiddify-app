@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/features/profile/data/profile_credentials.dart';
+import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 
 void main() {
   const ovpn = 'client\ndev tun\nremote vpn.example.com 1194\nauth-user-pass\n<ca>\nCA\n</ca>\n';
@@ -95,6 +96,24 @@ void main() {
       expect(ProfileCredentials.ovpnUsername(json, 'shown tag'), 'u', reason: 'the only endpoint');
       expect(ProfileCredentials.ovpnJsonWithCredentials('{"outbounds":[]}', 'vpn', (username: 'u', password: 'p')), isNull);
       expect(ProfileCredentials.ovpnJsonWithCredentials('not json', 'vpn', (username: 'u', password: 'p')), isNull);
+    });
+
+    // #2989: an OpenVPN endpoint of the unblocker's profile shows in the core as
+    // "<tag> § 🔓 Unblocker · Profile"; its credentials go in that profile, under its own tag
+    test('the credentials of a chain hop proxy go in its endpoint by its own tag', () {
+      final two = jsonEncode({
+        'endpoints': [
+          {'type': 'openvpn-client', 'tag': '10.0.0.1 § 0'},
+          {'type': 'openvpn-client', 'tag': '10.0.0.2 § 1'},
+        ],
+      });
+      const shown = '10.0.0.2 § 1 § 🔓 Unblocker · Profile';
+      expect(ProfileCredentials.ovpnJsonWithCredentials(two, shown, (username: 'u', password: 'p')), isNull);
+      final member = chainProfileMemberOf(shown)!;
+      final json = ProfileCredentials.ovpnJsonWithCredentials(two, member.tag, (username: 'u', password: 'p'))!;
+      final endpoints = (jsonDecode(json) as Map<String, dynamic>)['endpoints'] as List;
+      expect((endpoints[0] as Map).containsKey('username'), isFalse);
+      expect((endpoints[1] as Map)['username'], 'u');
     });
 
     test('trusting a certificate pins it in place of the certificate authority', () {

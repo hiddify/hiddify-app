@@ -143,6 +143,10 @@ in Explorer) take the same way, after a confirmation that lists their names
   aside; its digest is kept beside the config (`OvpnTrustStore`, `configs/<id>.ovpn-trust`). An update
   keeps the trust while the server sends that same authority; once it sends another one, the new one is
   used, and the user is asked again only if it does not verify the server either.
+- **OpenVPN asked for a chain hop:** an endpoint of the profile the unblocker or extra security takes its
+  proxies from shows in the core as `<tag> § 🔓 Unblocker · Profile` (`chainProfileMemberOf`). `OvpnPrompt`
+  asks for it too, names that profile in the dialog, saves the answer in that profile under the endpoint's
+  own tag, and reconnects the active profile, whose config the core builds with the hop's profile again.
 - **Filter:** the profile settings (details) page has a filter section (`ProfileFilterSection`).
   Names, protocols and countries (by the flag in the name) each include ("only these") or exclude
   ("remove these"); insecure proxies and duplicates (the same options under another name) can be
