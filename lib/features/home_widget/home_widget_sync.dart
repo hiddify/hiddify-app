@@ -5,8 +5,8 @@ import 'dart:ui' show IsolateNameServer;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/localization/translations.dart';
-import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/utils/ip_utils.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
@@ -23,6 +23,7 @@ import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/misc.dart' show ProviderListenable;
 import 'package:intl/intl.dart' show Bidi;
 
 /// What the home screen widgets show, as the JSON the native side stores (Android
@@ -50,10 +51,15 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
             );
     }),
   );
-  // the update button beside the profile turns while the subscription updates, as in the app
-  final updating = profile != null && profile.remote
-      ? ref.watch(updateProfileNotifierProvider(profile.id).select((u) => u.isLoading))
-      : false;
+  // the update button beside the profile turns while the subscription updates, then shows how it
+  // went for as long as the app's profile tile does (UpdateProfileNotifier keeps the outcome)
+  final update = profile != null && profile.remote
+      ? ref.watch(
+          updateProfileNotifierProvider(
+            profile.id,
+          ).select((u) => u.isLoading ? 'updating' : (u.hasError ? 'failed' : (u.value != null ? 'ok' : null))),
+        )
+      : null;
   final proxy = running
       ? ref.watch(
           activeProxyCardProvider.select((card) {
@@ -82,34 +88,16 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
   final hop = running && !chain.isOff()
       ? ref.watch(
           activeProxyCardProvider.select(
-            (card) => (
-              status: card?.hopStatus,
-              ip: card?.hop?.ipinfo.ip ?? '',
-              country: card?.hop?.ipinfo.countryCode ?? '',
-            ),
+            (card) =>
+                (status: card?.hopStatus, ip: card?.hop?.ipinfo.ip ?? '', country: card?.hop?.ipinfo.countryCode ?? ''),
           ),
         )
       : null;
-  final hopStatus = hop?.status;
   final delay = running ? ref.watch(activeProxyNotifierProvider.select((p) => p.value?.urlTestDelay ?? 0)) : 0;
   // the settings the widget's buttons turn on or off, lit while on
-  final toggles = {
-    for (final toggle in QuickToggle.values)
-      if (toggle.available) toggle.key: quickToggleOn(ref.watch, toggle),
-  };
-  // the widget turns extra security on without the app only once its mode's terms are agreed to;
-  // before, its button opens the app, which asks for them
-  final extraNeedsApp = switch (ref.watch(ConfigOptions.extraSecurityMode)) {
-    ChainMode.warp => !ref.watch(Preferences.warpConsentGiven),
-    ChainMode.psiphon => !ref.watch(Preferences.psiphonConsentGiven),
-    ChainMode.profile => false,
-  };
+  final toggles = widgetToggleKeys(ref.watch);
   // the widget's profile picker: the list as the app sorts it
-  final profiles = ref.watch(
-    profilesNotifierProvider.select(
-      (p) => [for (final e in (p.value ?? const <ProfileEntity>[]).take(_maxProfiles)) (id: e.id, name: e.name)],
-    ),
-  );
+  final profiles = widgetProfileList(t, ref.watch(profilesNotifierProvider).value ?? const []);
 
   final code = switch (status) {
     Disconnected() => 'off',
@@ -119,96 +107,67 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
     NoAvailableProxies() => 'error',
     Connected() => 'on',
   };
-  final sub = profile?.sub;
   final languageCode = t.$meta.locale.flutterLocale.languageCode;
 
-  return jsonEncode({
-    'status': code,
-    'statusText': status.present(t),
-    if (running) 'ping': delay,
-    if (profile != null) 'profile': profile.name,
-    if (profile != null) 'profileId': profile.id,
-    if (profile != null && profile.remote) 'remote': true,
-    if (updating) 'updating': true,
-    'profiles': [
-      for (final p in profiles) {'id': p.id, 'name': p.name},
-    ],
-    'toggles': toggles,
-    'extraNeedsApp': extraNeedsApp,
-    if (proxy != null) ...{
-      'proxy': proxy.name,
-      if (proxy.group != null) 'group': groupName(proxy.group!),
-      if (proxy.type.isNotEmpty) 'type': proxy.type,
-      if (_flagOf(proxy.country, proxy.name) case final flag?) 'flag': flag,
-      if (proxy.insecure) 'insecure': true,
-    },
-    if (sub != null) ...{
-      if (!sub.total.isInfinitSize() && sub.total > 0) 'usage': double.parse(sub.ratio.toStringAsFixed(3)),
-      'usageText': sub.total.isInfinitSize() ? '∞' : sub.consumption.sizeOf(sub.total),
-      'remainText': _remainingText(sub, t),
-      if (sub.isExpired || sub.ratio >= 1) 'subWarn': true,
-    },
-    if (hopMode != null) ...{
-      'chain': chain.isUnblocker() ? 'unblocker' : 'extra',
-      // as the hop's row on the app's proxy card: its flag, its IP half hidden, and its name
-      'chainName': (chain.isUnblocker() ? ChainType.unblocker : ChainType.extraSecurity).present(t),
-      'chainText': '${(chain.isUnblocker() ? ChainType.unblocker : ChainType.extraSecurity).present(t)} · ${hopMode.present(t)}',
-      if (hop != null && hop.ip.isNotEmpty) 'chainIp': obscureIp(hop.ip),
-      if (_flagOf(hop?.country ?? '', '') case final flag?) 'chainFlag': flag,
-      'chainState': switch (hopStatus) {
-        StepStatus.connected => 'on',
-        StepStatus.failed => 'failed',
-        StepStatus.connecting || StepStatus.slow => 'connecting',
-        StepStatus.waiting || null => running ? 'waiting' : 'off',
+  return jsonEncode(
+    <String, Object?>{
+      'status': code,
+      'statusText': status.present(t),
+      if (running) 'ping': delay,
+      ...widgetProfileKeys(t, profile),
+      if (update == 'updating') 'updating': true,
+      if (update == 'ok' || update == 'failed') 'updateResult': update,
+      'profiles': profiles,
+      ...toggles,
+      if (proxy != null) ...{
+        'proxy': proxy.name,
+        if (proxy.group != null) 'group': groupName(proxy.group!),
+        if (proxy.type.isNotEmpty) 'type': proxy.type,
+        if (_flagOf(proxy.country, proxy.name) case final flag?) 'flag': flag,
+        if (proxy.insecure) 'insecure': true,
       },
-    },
-    if (Bidi.isRtlLanguage(languageCode)) 'rtl': true,
-    // the app's Persian font (Shabnam), as AppLocaleX.preferredFontFamily
-    if (languageCode == 'fa') 'fa': true,
-    'l': {
-      'profile': t.common.profile,
-      'proxy': t.pages.proxies.activeProxy,
-      'connect': t.connection.connect,
-      'disconnect': t.connection.disconnect,
-      'off': t.connection.tapToConnect,
-      'connecting': t.connection.connecting,
-      'disconnecting': t.connection.disconnecting,
-      'on': t.connection.connected,
-      'timeout': t.common.timeout,
-      'insecure': t.pages.proxies.insecure.badge,
-      'addProfile': t.pages.profiles.add,
-      'ping': t.dialogs.proxyInfo.ping,
-      // the core's own groups, by the names the widget gives them (android ServiceNotification)
-      'g_$lowestGroupTag': groupName(lowestGroupTag),
-      'g_$balanceGroupTag': groupName(balanceGroupTag),
-      'openApp': t.pages.homeWidget.openApp,
-      'tapAgain': t.pages.homeWidget.tapAgainToStop,
-      // the widget's buttons and its settings screen (android WidgetConfigActivity)
-      'a_connect': t.pages.homeWidget.actions.connect,
-      'a_update': t.pages.homeWidget.actions.update,
-      'a_profile': t.pages.homeWidget.actions.profile,
-      'a_extra': t.pages.homeWidget.actions.extra,
-      'a_unblocker': t.pages.homeWidget.actions.unblocker,
-      'a_ipv6': t.pages.homeWidget.actions.ipv6,
-      'a_apps': t.pages.homeWidget.actions.apps,
-      'a_lan': t.pages.homeWidget.actions.lan,
-      'a_killswitch': t.pages.homeWidget.actions.killswitch,
-      'a_mode': t.pages.homeWidget.actions.mode,
-      'c_title': t.pages.homeWidget.config.title,
-      'c_size': t.pages.homeWidget.config.size,
-      'c_sizeHint': t.pages.homeWidget.config.sizeHint,
-      'c_auto': t.pages.homeWidget.config.auto,
-      'c_tiny': t.pages.homeWidget.config.tiny,
-      'c_small': t.pages.homeWidget.config.small,
-      'c_medium': t.pages.homeWidget.config.medium,
-      'c_large': t.pages.homeWidget.config.large,
-      'c_largeTall': t.pages.homeWidget.config.largeTall,
-      'c_buttons': t.pages.homeWidget.config.buttons,
-      'c_buttonsHint': t.pages.homeWidget.config.buttonsHint,
-      'c_save': t.pages.homeWidget.config.save,
-      'c_noProfiles': t.pages.homeWidget.config.noProfiles,
-    },
-  });
+      ...widgetChainKeys(t, chain, hopMode, hop: hop, running: running),
+      if (Bidi.isRtlLanguage(languageCode)) 'rtl': true,
+      // the app's Persian font (Shabnam), as AppLocaleX.preferredFontFamily
+      if (languageCode == 'fa') 'fa': true,
+      'l': {
+        'profile': t.common.profile,
+        'close': t.common.close,
+        'proxy': t.pages.proxies.activeProxy,
+        'connect': t.connection.connect,
+        'disconnect': t.connection.disconnect,
+        'off': t.connection.tapToConnect,
+        'connecting': t.connection.connecting,
+        'disconnecting': t.connection.disconnecting,
+        'on': t.connection.connected,
+        'timeout': t.common.timeout,
+        'insecure': t.pages.proxies.insecure.badge,
+        'addProfile': t.pages.profiles.add,
+        'ping': t.dialogs.proxyInfo.ping,
+        // the core's own groups, by the names the widget gives them (android ServiceNotification)
+        'g_$lowestGroupTag': groupName(lowestGroupTag),
+        'g_$balanceGroupTag': groupName(balanceGroupTag),
+        'openApp': t.pages.homeWidget.openApp,
+        'tapAgain': t.pages.homeWidget.tapAgainToStop,
+        // the widget's buttons and its settings screen (android WidgetConfigActivity)
+        'a_connect': t.pages.homeWidget.actions.connect,
+        'a_update': t.pages.homeWidget.actions.update,
+        'a_profile': t.pages.homeWidget.actions.profile,
+        'a_extra': t.pages.homeWidget.actions.extra,
+        'a_unblocker': t.pages.homeWidget.actions.unblocker,
+        'a_ipv6': t.pages.homeWidget.actions.ipv6,
+        'a_apps': t.pages.homeWidget.actions.apps,
+        'a_lan': t.pages.homeWidget.actions.lan,
+        'a_killswitch': t.pages.homeWidget.actions.killswitch,
+        'a_mode': t.pages.homeWidget.actions.mode,
+        'c_title': t.pages.homeWidget.config.title,
+        'c_buttons': t.pages.homeWidget.config.buttons,
+        'c_buttonsHint': t.pages.homeWidget.config.buttonsHint,
+        'c_save': t.pages.homeWidget.config.save,
+        'c_noProfiles': t.pages.homeWidget.config.noProfiles,
+      },
+    }..removeWhere((_, v) => v == null),
+  );
 });
 
 /// The most profiles the widget's picker lists.
@@ -218,6 +177,82 @@ const _maxProfiles = 30;
 String _typeOf(String type) => splitScannerEndpoint(type)?.before ?? type;
 
 /// The flag of [countryCode], unless [name] starts with a flag already.
+/// The settings the widget's buttons turn on or off, lit while on, and the buttons that open the
+/// app instead ([widgetTogglesNeedingApp]).
+Map<String, Object?> widgetToggleKeys(T Function<T>(ProviderListenable<T>) read) => {
+  'toggles': {
+    for (final toggle in QuickToggle.values)
+      if (toggle.available) toggle.key: quickToggleOn(read, toggle),
+  },
+  'needsApp': [for (final toggle in widgetTogglesNeedingApp(read)) toggle.key],
+};
+
+/// The active [profile]'s keys, null where it has none: the widget's snapshot leaves those out, and
+/// the background tap's patch (home_widget_background) removes them.
+Map<String, Object?> widgetProfileKeys(
+  TranslationsEn t,
+  ({String id, String name, bool remote, SubscriptionInfo? sub})? profile,
+) {
+  final sub = profile?.sub;
+  return {
+    'profile': profile?.name,
+    'profileId': profile?.id,
+    'remote': profile?.remote == true ? true : null,
+    'usage': sub != null && !sub.total.isInfinitSize() && sub.total > 0
+        ? double.parse(sub.ratio.toStringAsFixed(3))
+        : null,
+    'usageText': sub == null ? null : (sub.total.isInfinitSize() ? '∞' : sub.consumption.sizeOf(sub.total)),
+    'remainText': sub == null ? null : _remainingText(sub, t),
+    'subWarn': sub != null && (sub.isExpired || sub.ratio >= 1) ? true : null,
+  };
+}
+
+/// The widget's profile list (its picker, and the list in its tallest form), as the app sorts it:
+/// each profile as the app's profile card shows it, its name and its subscription's use.
+List<Map<String, Object?>> widgetProfileList(TranslationsEn t, List<ProfileEntity> profiles) => [
+  for (final p in profiles.take(_maxProfiles))
+    {
+      'id': p.id,
+      'name': p.name,
+      for (final MapEntry(:key, :value) in widgetProfileKeys(t, (
+        id: p.id,
+        name: p.name,
+        remote: p is RemoteProfileEntity,
+        sub: p is RemoteProfileEntity ? p.subInfo : null,
+      )).entries)
+        if (value != null && !const {'profile', 'profileId'}.contains(key)) key: value,
+    },
+];
+
+/// The chain hop's keys, as the badge on the app's button and the hop's row on its proxy card: its
+/// kind and [hopMode] from the settings, its state, flag and IP half hidden from the core's [hop]
+/// while it runs; all null while the chain is off.
+Map<String, Object?> widgetChainKeys(
+  TranslationsEn t,
+  ChainStatus chain,
+  ChainMode? hopMode, {
+  ({StepStatus? status, String ip, String country})? hop,
+  required bool running,
+}) {
+  final on = hopMode != null;
+  final type = chain.isUnblocker() ? ChainType.unblocker : ChainType.extraSecurity;
+  return {
+    'chain': on ? (chain.isUnblocker() ? 'unblocker' : 'extra') : null,
+    'chainName': on ? type.present(t) : null,
+    'chainText': on ? '${type.present(t)} · ${hopMode.present(t)}' : null,
+    'chainIp': on && hop != null && hop.ip.isNotEmpty ? obscureIp(hop.ip) : null,
+    'chainFlag': on ? _flagOf(hop?.country ?? '', '') : null,
+    'chainState': on
+        ? switch (hop?.status) {
+            StepStatus.connected => 'on',
+            StepStatus.failed => 'failed',
+            StepStatus.connecting || StepStatus.slow => 'connecting',
+            StepStatus.waiting || null => running ? 'waiting' : 'off',
+          }
+        : null,
+  };
+}
+
 String? _flagOf(String countryCode, String name) {
   if (countryCode.length != 2) return null;
   final first = name.runes.firstOrNull;
@@ -239,6 +274,8 @@ String _remainingText(SubscriptionInfo sub, TranslationsEn t) {
 
 /// The name the app's isolate takes in [IsolateNameServer] while it runs, for the widget's taps.
 const homeWidgetAppPortName = 'hiddify.widget.app';
+
+final _log = appLogger('HomeWidgetSync');
 
 /// Hands each new [homeWidgetSnapshotProvider] to the home screen widgets. The first change
 /// after a quiet moment goes at once, so a connect shows on the widget without delay; changes
@@ -287,13 +324,32 @@ final homeWidgetSyncProvider = Provider<void>((ref) {
     taps.listen((message) {
       if (message case [final String link, final SendPort reply]) {
         reply.send(true);
-        unawaited(applyToggleLink(ref.read, Uri.parse(link)).catchError((Object e) => debugPrint('widget tap: $e')));
+        unawaited(runWidgetAction(ref.read, Uri.parse(link)).catchError((Object e) => _log.warning('widget tap', e)));
       }
     });
     ref.onDispose(() {
       IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
       taps.close();
     });
+  }
+
+  // the widget's connect starts the core without the app: the service sends it these first. One
+  // write at a time, so an older one never lands last
+  if (PlatformUtils.isAndroid) {
+    var writing = Future<void>.value();
+    void keepStartOptions() {
+      writing = writing
+          .then((_) async {
+            final profile = await ref.read(activeProfileProvider.future);
+            if (profile == null) return;
+            final dirs = await ref.read(appDirectoriesProvider.future);
+            await writeCoreStartOptions(dirs.baseDir, await coreOptionsJson(ref.read, profile));
+          })
+          .catchError((Object e) => _log.warning('widget start options', e));
+    }
+
+    ref.listen(ConfigOptions.singboxConfigOptions, (_, _) => keepStartOptions(), fireImmediately: true);
+    ref.listen(activeProfileProvider, (_, _) => keepStartOptions());
   }
 
   // what is waiting goes out before the app is hidden, where iOS suspends it

@@ -47,14 +47,12 @@ String homeWidgetLinkLocation(Ref ref, Uri uri) {
         await ref.read(bottomSheetsNotifierProvider.notifier).showAddProfile();
       case 'killswitch':
         await _killSwitchHint(ref);
-      case 'toggle':
-        await applyToggleLink(ref.read, uri);
-      case 'update':
-        await updateActiveSubscription(ref.read);
+      case 'toggle' || 'update':
+        await runWidgetAction(ref.read, uri);
       case 'profile':
         final id = uri.pathSegments.elementAtOrNull(1);
         if (id == null || id.isEmpty) return;
-        await selectProfile(ref.read, id);
+        await runWidgetAction(ref.read, uri);
         // the pick needs no screen: the app goes back behind the home screen
         await _toBack();
       case 'connect' || 'disconnect':
