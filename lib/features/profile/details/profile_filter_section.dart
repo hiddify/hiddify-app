@@ -98,6 +98,20 @@ class ProfileFilterSection extends HookConsumerWidget {
               ],
             ),
             const Gap(6),
+            // says what the chosen mode does to the unticked ones
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  only.value ? Icons.check_circle_outline : Icons.remove_circle_outline,
+                  size: 16,
+                  color: theme.colorScheme.primary,
+                ),
+                const Gap(6),
+                Expanded(child: Text(only.value ? text.onlyTheseHint : text.removeTheseHint, style: hint)),
+              ],
+            ),
+            const Gap(8),
             Wrap(
               spacing: 6,
               runSpacing: 6,

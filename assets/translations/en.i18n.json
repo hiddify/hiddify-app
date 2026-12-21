@@ -684,6 +684,8 @@
         "countries": "Countries (by the flag in the name)",
         "onlyThese": "Only these",
         "removeThese": "Remove these",
+        "onlyTheseHint": "Only the ticked ones stay. Everything else is removed.",
+        "removeTheseHint": "The ticked ones are removed. Everything else stays.",
         "dropInsecure": "Remove insecure proxies",
         "dropDuplicates": "Remove duplicates",
         "dropDuplicatesHint": "The same proxy under another name",
