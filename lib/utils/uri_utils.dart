@@ -41,14 +41,14 @@ abstract class UriUtils {
   /// in the manifest's queries, so a browser, Telegram or a mail app looked absent and nothing
   /// opened; iOS answers it only for schemes in Info.plist (`mailto` is not). Opening just fails
   /// when no app takes it. Desktops check first, as in [tryLaunchAppOrWeb].
-  static Future<bool> tryLaunch(Uri uri) async {
+  static Future<bool> tryLaunch(Uri uri, {LaunchMode mode = LaunchMode.externalApplication}) async {
     try {
       loggy.debug("launching [$uri]");
       if (!Platform.isAndroid && !Platform.isIOS && !await canLaunchUrl(uri)) {
         loggy.warning("can't launch [$uri]");
         return false;
       }
-      final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      final launched = await launchUrl(uri, mode: mode);
       if (!launched) loggy.warning("no app opened [$uri]");
       return launched;
     } catch (e, stackTrace) {

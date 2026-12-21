@@ -4,11 +4,14 @@ import 'dart:io';
 import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/region.dart';
+import 'package:hiddify/features/filternet/data/filternet_report_server.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/uri_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart' show LaunchMode;
 
 /// The FilterNet project, credited on the page and in the report.
 final filternetRepoUri = Uri.parse('https://github.com/v7lthronyx1/filternet');
@@ -48,6 +51,28 @@ final filternetReportDirProvider = Provider<Directory>(
   ),
 );
 
+final filternetUseLoopbackServerProvider = Provider<bool>((ref) => Platform.isIOS);
+
+final filternetUseDirectFileLaunchProvider = Provider<bool>((ref) => Platform.isMacOS);
+
+final filternetOpenFileProvider = Provider<Future<bool> Function(File, {required String mimeType})>(
+  (ref) => UriUtils.tryOpenFile,
+);
+
+/// On iOS the report is served by the app itself, so it opens in an in-app browser
+/// (`SFSafariViewController`): the app stays in the foreground and the server stays alive. An
+/// external Safari would suspend the app, and with it the server, within seconds.
+final filternetLaunchUriProvider = Provider<Future<bool> Function(Uri)>(
+  (ref) => (uri) => UriUtils.tryLaunch(
+    uri,
+    mode: Platform.isIOS ? LaunchMode.inAppBrowserView : LaunchMode.externalApplication,
+  ),
+);
+
+final filternetShareReportProvider = Provider<Future<bool> Function(File)>(
+  (ref) => (file) => UriUtils.tryShareFile(Uri.file(file.path), mimeType: filternetReportMimeType),
+);
+
 sealed class FilternetReportState {
   const FilternetReportState();
 }
@@ -85,15 +110,28 @@ final filternetReportNotifierProvider = NotifierProvider.autoDispose<FilternetRe
 
 class FilternetReportNotifier extends Notifier<FilternetReportState> with AppLogger {
   StreamSubscription<FilternetReportEvent>? _run;
+  FilternetReportServer? _reportServer;
+  File? _reportServerFile;
 
   @override
   FilternetReportState build() {
-    ref.onDispose(() => _run?.cancel());
+    ref.onDispose(() {
+      _run?.cancel();
+      _closeReportServer();
+    });
     return const FilternetIdle();
+  }
+
+  void _closeReportServer() {
+    final server = _reportServer;
+    _reportServer = null;
+    _reportServerFile = null;
+    if (server != null) unawaited(server.close());
   }
 
   void start() {
     if (state is FilternetRunning) return;
+    _closeReportServer();
     final request = ref.read(filternetReportRequestProvider);
     final source = ref.read(filternetReportSourceProvider);
     state = const FilternetRunning();
@@ -108,7 +146,10 @@ class FilternetReportNotifier extends Notifier<FilternetReportState> with AppLog
         reported = true;
         try {
           final file = _write(event.html);
-          if (ref.mounted && _run == run) state = FilternetDone(file);
+          if (ref.mounted && _run == run) {
+            _closeReportServer();
+            state = FilternetDone(file);
+          }
         } catch (e, st) {
           loggy.warning('writing the filternet report failed', e, st);
           if (ref.mounted && _run == run) state = FilternetFailed(e);
@@ -126,10 +167,47 @@ class FilternetReportNotifier extends Notifier<FilternetReportState> with AppLog
     _run = run;
   }
 
+  Future<bool> openReport(File file) async {
+    final useLoopback = ref.read(filternetUseLoopbackServerProvider);
+    final useDirectFileLaunch = ref.read(filternetUseDirectFileLaunchProvider);
+    final openFile = ref.read(filternetOpenFileProvider);
+    final launch = ref.read(filternetLaunchUriProvider);
+    final share = ref.read(filternetShareReportProvider);
+    if (useLoopback) {
+      if (_reportServer == null || _reportServerFile?.path != file.path) {
+        _closeReportServer();
+        FilternetReportServer? started;
+        try {
+          started = await FilternetReportServer.start(file);
+        } catch (e, st) {
+          loggy.warning('starting filternet report server failed', e, st);
+          return share(file);
+        }
+        if (!ref.mounted) {
+          unawaited(started.close());
+          return false;
+        }
+        _closeReportServer();
+        _reportServer = started;
+        _reportServerFile = file;
+      }
+      final opened = await launch(_reportServer!.url);
+      if (!opened) return share(file);
+      return true;
+    }
+    if (useDirectFileLaunch) {
+      final opened = await launch(Uri.file(file.path));
+      if (!opened) return share(file);
+      return true;
+    }
+    return openFile(file, mimeType: filternetReportMimeType);
+  }
+
   /// Stops a run; what it found so far is dropped, since a report of a cut run would be wrong.
   void stop() {
     unawaited(_run?.cancel());
     _run = null;
+    _closeReportServer();
     state = const FilternetIdle();
   }
 
