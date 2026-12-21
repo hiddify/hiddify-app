@@ -4,6 +4,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/home_widget/home_widget_actions.dart';
@@ -40,36 +41,52 @@ String homeWidgetLinkLocation(Ref ref, Uri uri) {
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     // any app, or a web page, can send a `hiddify://` link, also one inside another's `url`
     if (acting && !await _sentByWidget(uri)) return;
-    switch (action) {
-      case 'profiles':
-        await ref.read(bottomSheetsNotifierProvider.notifier).showProfilesOverview();
-      case 'add':
-        await ref.read(bottomSheetsNotifierProvider.notifier).showAddProfile();
-      case 'killswitch':
-        await _killSwitchHint(ref);
-      case 'toggle' || 'update':
-        // a chain turned on before its provider's terms were agreed to: their dialog first, and
-        // the chain stays as it was on a decline
-        final terms = chainTermsNeededFor(ref.read, uri);
-        if (terms != null && !await ref.read(dialogNotifierProvider.notifier).askChainConsent(terms)) return;
-        await runWidgetAction(ref.read, uri);
-      case 'profile':
-        final id = uri.pathSegments.elementAtOrNull(1);
-        if (id == null || id.isEmpty) return;
-        await runWidgetAction(ref.read, uri);
-        // the pick needs no screen: the app goes back behind the home screen
-        await _toBack();
-      case 'connect' || 'disconnect':
-        final status = await ref.read(connectionNotifierProvider.future);
-        final wanted = action == 'connect' ? status is Disconnected : status.isRunning || status is Connecting;
-        if (!wanted) return;
-        // the kill switch stops only by holding the button
-        if (action == 'disconnect' && ref.read(ConfigOptions.killSwitchHoldToStop)) return _killSwitchHint(ref);
-        if (connection == ConnectionLinkCheck.askUser && !await _confirmConnectionLink(ref, action)) return;
-        await ref.read(connectionNotifierProvider.notifier).toggleConnection();
-    }
+    await _act(ref, uri, connection);
   });
   return action == 'proxies' ? '/home/proxies' : '/home';
+}
+
+/// A button of the iOS widget that opened the app for [uri] (WidgetOpenIntent): the app asks or
+/// warns first, then does it, as for an Android widget's link. Only the widget and the app write
+/// the app group the link came through, so it needs no check, and nothing is confirmed twice.
+Future<void> runOpenedWidgetLink(Ref ref, Uri uri) async {
+  if (!isHomeWidgetLink(uri)) return;
+  final action = uri.pathSegments.firstOrNull ?? '';
+  await _act(ref, uri, _connectionLinks.contains(action) ? ConnectionLinkCheck.widgetToken : null);
+}
+
+Future<void> _act(Ref ref, Uri uri, ConnectionLinkCheck? connection) async {
+  final action = uri.pathSegments.firstOrNull ?? '';
+  switch (action) {
+    case 'profiles':
+      // the picker belongs to the home page: it opens there, whatever page the app was on
+      ref.read(goRouterNotiferProvider).go('/home');
+      await ref.read(bottomSheetsNotifierProvider.notifier).showProfilesOverview();
+    case 'add':
+      await ref.read(bottomSheetsNotifierProvider.notifier).showAddProfile();
+    case 'killswitch':
+      await _killSwitchHint(ref);
+    case 'toggle' || 'update':
+      // a chain turned on before its provider's terms were agreed to: their dialog first, and
+      // the chain stays as it was on a decline
+      final terms = chainTermsNeededFor(ref.read, uri);
+      if (terms != null && !await ref.read(dialogNotifierProvider.notifier).askChainConsent(terms)) return;
+      await runWidgetAction(ref.read, uri);
+    case 'profile':
+      final id = uri.pathSegments.elementAtOrNull(1);
+      if (id == null || id.isEmpty) return;
+      await runWidgetAction(ref.read, uri);
+      // the pick needs no screen: the app goes back behind the home screen
+      if (PlatformUtils.isAndroid) await _toBack();
+    case 'connect' || 'disconnect':
+      final status = await ref.read(connectionNotifierProvider.future);
+      final wanted = action == 'connect' ? status is Disconnected : status.isRunning || status is Connecting;
+      if (!wanted) return;
+      // the kill switch stops only by holding the button
+      if (action == 'disconnect' && ref.read(ConfigOptions.killSwitchHoldToStop)) return _killSwitchHint(ref);
+      if (connection == ConnectionLinkCheck.askUser && !await _confirmConnectionLink(ref, action)) return;
+      await ref.read(connectionNotifierProvider.notifier).toggleConnection();
+  }
 }
 
 /// The widget links that act without asking: a setting, the subscription update, the profile.
