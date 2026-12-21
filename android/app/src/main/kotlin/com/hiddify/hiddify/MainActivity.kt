@@ -34,6 +34,9 @@ class MainActivity : FlutterFragmentActivity(), ServiceConnection.Callback {
     companion object {
         private const val TAG = "ANDROID/MyActivity"
         lateinit var instance: MainActivity
+
+        /** Whether the app's UI runs: its Dart code then follows the settings (BoxService.move). */
+        val uiRunning: Boolean get() = this::instance.isInitialized && !instance.isDestroyed
     }
 
     private val connection = ServiceConnection(this, this)

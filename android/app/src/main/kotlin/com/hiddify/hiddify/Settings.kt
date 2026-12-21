@@ -96,6 +96,12 @@ object Settings {
             if (key == SettingsKey.SERVICE_MODE || key == SettingsKey.KILL_SWITCH || key == SettingsKey.KILL_SWITCH_HOLD) onChange()
         }.also { preferences.registerOnSharedPreferenceChangeListener(it) }
 
+    /** Calls [onChange] when the service mode changes. Keep the listener: it is held weakly. */
+    fun watchServiceMode(onChange: () -> Unit): SharedPreferences.OnSharedPreferenceChangeListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == SettingsKey.SERVICE_MODE) onChange()
+        }.also { preferences.registerOnSharedPreferenceChangeListener(it) }
+
     fun unwatch(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
         preferences.unregisterOnSharedPreferenceChangeListener(listener)
 
