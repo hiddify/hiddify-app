@@ -52,7 +52,12 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   memory, a TV's memory cleaner), it starts the service again with no intent, and `BoxService`
   starts the core with the last start request, as for always-on. Android TV has no always-on
   setting, so this is what brings its VPN back. A restart after the user stopped (the
-  `started_by_user` preference is false) runs nothing.
+  `started_by_user` preference is false) runs nothing. Neither does a restart after the process
+  crashed (Android 11+: the last exit reason is `REASON_CRASH_NATIVE` or `REASON_CRASH`,
+  `AppCrashRecorder.lastExitReason`, `StartCommand.isRestartAfterCrash`): the same start would
+  crash again in the background, over and over. The VPN stays stopped (with the kill switch on, the
+  block comes back) and the crash is offered when the app opens. Below Android 11 there is no exit
+  reason, so a restart always starts the core.
 - The status goes from `BoxService` through AIDL (`IServiceCallback`) to `MainActivity` and the event
   channels. Alerts cross AIDL as enum ordinals: never reorder `constant/Alert.kt`.
 - Per-app proxy: `VPNService` reads the `per_app_proxy_*` preferences itself.

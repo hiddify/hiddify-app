@@ -1,5 +1,6 @@
 package com.hiddify.hiddify.bg
 
+import android.app.ApplicationExitInfo
 import android.app.Service
 import com.hiddify.hiddify.constant.Status
 
@@ -44,4 +45,25 @@ internal object StartCommand {
      */
     fun restoresBlock(systemRestart: Boolean, startedByUser: Boolean, blocked: Boolean, killSwitch: Boolean): Boolean =
         systemRestart && !startedByUser && blocked && killSwitch
+
+    /**
+     * Whether a start is Android's restart of the sticky service after the process crashed:
+     * [lastExitReason] is the reason Android recorded for the end of the last process
+     * (AppCrashRecorder.lastExitReason). Such a restart starts nothing. The core crashed
+     * natively, or the app did, on that very start request; running it again in the background
+     * crashed again, and Android restarted the service again: a crash and restart loop with no one
+     * at the device to see it. The crash is recorded (AppCrashRecorder) and offered when the app
+     * opens; the user connects again.
+     *
+     * A restart after Android ended the process for memory, or a memory cleaner did
+     * (hiddify-app#2937), still starts the core. Below Android 11 there are no exit reasons
+     * ([lastExitReason] null) and a crash can not be told from such an end: the restart starts the
+     * core, as before, since refusing it would end every VPN that the system ended for memory, and
+     * Android itself backs off, then gives up, restarting a service whose process keeps crashing.
+     */
+    fun isRestartAfterCrash(systemRestart: Boolean, lastExitReason: Int?): Boolean =
+        systemRestart && (
+            lastExitReason == ApplicationExitInfo.REASON_CRASH_NATIVE ||
+                lastExitReason == ApplicationExitInfo.REASON_CRASH
+            )
 }

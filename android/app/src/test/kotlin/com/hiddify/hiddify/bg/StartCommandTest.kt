@@ -1,5 +1,6 @@
 package com.hiddify.hiddify.bg
 
+import android.app.ApplicationExitInfo
 import android.app.Service
 import com.hiddify.hiddify.constant.Status
 import org.junit.Assert.assertEquals
@@ -59,5 +60,24 @@ class StartCommandTest {
         for (status in Status.values()) {
             assertEquals(status.name, Service.START_STICKY, StartCommand.forStart(status))
         }
+    }
+
+    @Test
+    fun `Android's restart after a crash of the process starts nothing`() {
+        assertTrue(StartCommand.isRestartAfterCrash(true, ApplicationExitInfo.REASON_CRASH_NATIVE))
+        assertTrue(StartCommand.isRestartAfterCrash(true, ApplicationExitInfo.REASON_CRASH))
+    }
+
+    @Test
+    fun `Android's restart after it ended the process for memory starts the core`() {
+        assertFalse(StartCommand.isRestartAfterCrash(true, ApplicationExitInfo.REASON_LOW_MEMORY))
+        assertFalse(StartCommand.isRestartAfterCrash(true, ApplicationExitInfo.REASON_SIGNALED))
+        // below Android 11: no exit reason, the restart starts the core as before
+        assertFalse(StartCommand.isRestartAfterCrash(true, null))
+    }
+
+    @Test
+    fun `a start from the app, a tile or always-on after a crash starts the core`() {
+        assertFalse(StartCommand.isRestartAfterCrash(false, ApplicationExitInfo.REASON_CRASH_NATIVE))
     }
 }

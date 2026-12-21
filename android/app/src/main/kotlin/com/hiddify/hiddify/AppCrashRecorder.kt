@@ -145,6 +145,26 @@ object AppCrashRecorder {
     }
 
     /**
+     * The reason ([ApplicationExitInfo.getReason]) Android gives for the end of this app's last
+     * process before this one, or null when it has none or is older than Android 11, which keeps
+     * no exit reasons. One binder call for one record, no trace read: the service asks it on
+     * Android's sticky restart (StartCommand.isRestartAfterCrash).
+     */
+    fun lastExitReason(context: Context): Int? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        return try {
+            context.getSystemService<ActivityManager>()
+                ?.getHistoricalProcessExitReasons(context.packageName, 0, 2)
+                ?.filter { it.pid != Process.myPid() }
+                ?.maxByOrNull { it.timestamp }
+                ?.reason
+        } catch (e: Throwable) {
+            Log.w(TAG, "reading the last exit reason failed", e)
+            null
+        }
+    }
+
+    /**
      * Keeps what the VPN service is doing with the process (Android 11 and later), so the exit
      * reasons of this run tell it at the next start (#2852). Android keeps 128 bytes.
      */

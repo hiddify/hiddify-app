@@ -540,6 +540,12 @@ class BoxService(
             service.stopSelf()
             return StartCommand.NOT_RUNNING
         }
+        // Android's restart after the process crashed, natively (the core) or not: the same start
+        // would crash again, in the background, and be restarted again. The VPN stays stopped,
+        // as after any failed start; the crash is recorded and offered when the app opens.
+        if (StartCommand.isRestartAfterCrash(intent == null, AppCrashRecorder.lastExitReason(service))) {
+            return stopAfterCrash()
+        }
         if (intent == null) Log.i(TAG, "restarted by Android after it ended the process")
         val startCore = intent?.getBooleanExtra(EXTRA_START_CORE, true) ?: true
         // Already up, and in the foreground: ignore duplicate start intents. Still sticky: the
@@ -646,6 +652,23 @@ class BoxService(
         registerReceiver()
         watchKillSwitch()
         return StartCommand.RUNNING
+    }
+
+    /**
+     * Android started the sticky service again after the process crashed while it ran
+     * ([StartCommand.isRestartAfterCrash]): the core is not started again. The VPN ends as a
+     * failed start does in [teardown]: the user's connection is over (startedByUser), and with
+     * the kill switch on the traffic stays blocked until the user stops or connects again, since
+     * the core went down without a stop. Main thread.
+     */
+    private fun stopAfterCrash(): Int {
+        Log.w(TAG, "restarted by Android after the process crashed: not starting the core again")
+        Settings.startedByUser = false
+        val block = KillSwitch.on && service is VPNService
+        Settings.killSwitchBlocked = block
+        if (block) return restoreBlock()
+        service.stopSelf()
+        return StartCommand.NOT_RUNNING
     }
 
     fun onBind(intent: Intent): IBinder {
