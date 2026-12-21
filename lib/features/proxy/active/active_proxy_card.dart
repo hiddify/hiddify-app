@@ -208,7 +208,7 @@ class _StepRow extends StatelessWidget {
                 // room for the trailing widget's badge, clear of the card's rounded corner
                 const Gap(24),
               ] else ...[
-                if (end case final end?) ...[const Gap(8), end, const Gap(4)],
+                if (end case final end?) ...[const Gap(8), end, const Gap(12)],
                 Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const Gap(12),
               ],

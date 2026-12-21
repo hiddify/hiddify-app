@@ -592,12 +592,24 @@ Future<bool> openServiceRequestBot(WidgetRef ref, {String? service}) async {
 
 /// The button that asks for another service through the issues bot.
 class ServiceRequestButton extends ConsumerWidget {
-  const ServiceRequestButton({super.key});
+  const ServiceRequestButton({super.key, this.iconOnly = false});
+
+  /// Only the icon, the text as its tooltip: for a row too narrow for the label.
+  final bool iconOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
+    if (iconOnly) {
+      return IconButton(
+        tooltip: t.dialogs.serviceCheck.request,
+        visualDensity: VisualDensity.compact,
+        onPressed: () => openServiceRequestBot(ref),
+        icon: const Icon(Icons.add_comment_outlined, size: 20),
+      );
+    }
     return TextButton.icon(
+      style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
       onPressed: () => openServiceRequestBot(ref),
       icon: const Icon(Icons.add_comment_outlined, size: 18),
       label: Text(t.dialogs.serviceCheck.request),

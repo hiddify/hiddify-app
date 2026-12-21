@@ -54,15 +54,26 @@ class ServiceCheckDialog extends ConsumerWidget {
         constraints: const BoxConstraints(maxWidth: 440, minWidth: 300),
         child: ServiceCheckBody(check: check),
       ),
-      actionsOverflowButtonSpacing: 4,
+      // one row: the request button is an icon, so the three fit a phone
+      // instead of stacking one under the other
       actions: [
-        const ServiceRequestButton(),
-        TextButton.icon(
-          onPressed: running ? null : () => ref.invalidate(serviceCheckProvider(tag)),
-          icon: const Icon(Icons.refresh_rounded, size: 18),
-          label: Text(strings.checkAgain),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            const ServiceRequestButton(iconOnly: true),
+            TextButton.icon(
+              style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+              onPressed: running ? null : () => ref.invalidate(serviceCheckProvider(tag)),
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(strings.checkAgain),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+              onPressed: context.pop,
+              child: Text(t.common.close),
+            ),
+          ],
         ),
-        TextButton(onPressed: context.pop, child: Text(t.common.close)),
       ],
     );
   }

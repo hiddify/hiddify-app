@@ -189,12 +189,15 @@ class ProxiesFilterDialog extends HookConsumerWidget {
             section(t.pages.proxies.filter.hide, [
               FilterChip(
                 avatar: const Icon(Icons.lock_open_rounded, size: 18),
+                // the checkmark drew over the icon; the selected colour already shows the state
+                showCheckmark: false,
                 label: Text(t.pages.proxies.filter.insecure),
                 selected: dropInsecure.value,
                 onSelected: (on) => dropInsecure.value = on,
               ),
               FilterChip(
                 avatar: const Icon(Icons.error_outline_rounded, size: 18),
+                showCheckmark: false,
                 label: Text(t.pages.proxies.filter.invalid),
                 selected: hideInvalid.value,
                 onSelected: (on) => hideInvalid.value = on,
