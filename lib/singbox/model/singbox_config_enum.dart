@@ -4,6 +4,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/model/environment.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 @JsonEnum(valueField: 'key')
@@ -24,11 +25,12 @@ enum ServiceMode {
 
   /// The Mac App Store build: its VPN is the Network Extension, and its sandbox can not set the
   /// system proxy.
-  static bool get _macAppStore => Platform.isMacOS && Release.read() == Release.appStore;
+  static bool get _macAppStore => PlatformUtils.isMacOS && Release.read() == Release.appStore;
 
   /// VPN everywhere: on desktop it asks for administrator permission once when connecting, and
-  /// the user can switch to the system proxy from that prompt instead.
-  static ServiceMode get defaultMode => tun;
+  /// the user can switch to the system proxy from that prompt instead. In a browser the core runs
+  /// on its server, where the app has no VPN: a proxy there.
+  static ServiceMode get defaultMode => PlatformUtils.isWeb ? proxy : tun;
 
   /// Linux sets the system proxy through GNOME's gsettings or KDE's kwriteconfig (hiddify-sing-box
   /// common/settings/proxy_linux.go). A desktop with neither, such as unkernel's Debian or a bare
@@ -72,15 +74,16 @@ enum ServiceMode {
 
   /// supported service mode based on platform, use this instead of [values] in UI
   static List<ServiceMode> get choices {
-    if (Platform.isLinux) {
+    if (PlatformUtils.isWeb) return [proxy];
+    if (PlatformUtils.isLinux) {
       return values
           .where((mode) => (mode != systemProxy || _linuxCanSetSystemProxy) && (mode != router || _linuxHasNftables))
           .toList();
-    } else if (Platform.isWindows) {
+    } else if (PlatformUtils.isWindows) {
       return [proxy, systemProxy, tun];
     } else if (_macAppStore) {
       return [proxy, tun];
-    } else if (Platform.isMacOS) {
+    } else if (PlatformUtils.isMacOS) {
       return [proxy, systemProxy, tun];
     }
     // mobile
@@ -90,7 +93,8 @@ enum ServiceMode {
   /// The mode a connection runs in: the kill switch turns the proxy modes into VPN mode
   /// (ConfigOptionRepository.withKillSwitch); router mode stays, it is a VPN for the network.
   ServiceMode effective({required bool killSwitch}) => switch (this) {
-    proxy || systemProxy when killSwitch => tun,
+    // in a browser there is no VPN to turn it into
+    proxy || systemProxy when killSwitch && !PlatformUtils.isWeb => tun,
     _ => this,
   };
 

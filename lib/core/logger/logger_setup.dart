@@ -10,7 +10,7 @@
 import 'dart:async';
 import 'dart:developer' as dev;
 
-import 'package:flutter/foundation.dart' show debugPrint, kReleaseMode;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb, kReleaseMode;
 import 'package:hiddify/core/logger/log_level_compat.dart';
 import 'package:hiddify/core/logger/ring/log_ring.dart';
 import 'package:hiddify/core/logger/sinks/file_sink.dart';
@@ -140,6 +140,12 @@ StackTrace? _ownFrames(StackTrace? stack) {
 
 void _toConsole(LogRecord r) {
   if (r.level < _consoleLevel) return;
+  // a browser has no VM service for dev.log: its console is where a developer looks
+  if (kIsWeb) {
+    debugPrint(formatRecord(r));
+    if (r.stackTrace != null) debugPrint(_ownFrames(r.stackTrace).toString());
+    return;
+  }
   dev.log(
     messageOf(r),
     time: r.time,

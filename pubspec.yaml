@@ -95,6 +95,8 @@ dependencies:
   # # then add path to "environment variable" e.g. -> C:\Users\%USERPROFILE%\AppData\Local\Pub\Cache\global_packages\protoc_plugin\bin
   protobuf: ^5.0.0
   grpc: ^4.0.1
+  # the web build's files are its core's (core_files_web.dart), reached by synchronous requests
+  web: ^1.1.1
   dynamic_color: ^2.1.0
   flutter_typeahead: ^7.0.1
   # flutter_platform_widgets: ^7.0.1
