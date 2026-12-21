@@ -85,7 +85,8 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
 - The other buttons, a profile picked in the widget and the subscription's update run without the app
   (`home_widget_background.dart`, in home_widget's background engine; while the app runs, the app does
   them). They read the preferences again, change the setting and, while connected, send the new options to
-  the core and reload it as the app does (`hotReloadCore`). A tap opens the app instead when the app must
+  the core and reload it as the app does (`hotReloadCore`; a restart is waited for on the core's
+  status, `restartAndConfirm`, since its answer is not the outcome). A tap opens the app instead when the app must
   ask or warn first (`widgetTogglesNeedingApp`, or the VPN permission), or when the engine cannot reach the
   running core (`HomeWidget.coreReachable`: `BoxService` left no `server.pem`). Extra security or the
   unblocker turned on before its provider's terms (WARP, Psiphon) were agreed to opens the app on their

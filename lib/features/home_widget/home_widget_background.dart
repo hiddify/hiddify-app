@@ -34,6 +34,7 @@ import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_ports.dart';
 import 'package:hiddify/hiddifycore/core_interface/grpc_client_identity.dart';
 import 'package:hiddify/hiddifycore/core_interface/mtls_channel_cred.dart';
@@ -212,7 +213,7 @@ Map<String, Object?> _chainKeys(ProviderContainer container, TranslationsEn t, {
 
 /// Sends the running core the [options] and [profile], then reloads it as the app does
 /// (HiddifyCoreService.reload, with the same request and [hotReloadCore]): a restart when it can
-/// not reload, or when [restart]. The options go to the VPN service's core alone: the app's own
+/// not reload, or when [restart], waited for on the core's status ([restartAndConfirm]). The options go to the VPN service's core alone: the app's own
 /// core, which the app also sends them to, runs only with the app.
 Future<String> _reloadCore(
   ProviderContainer container,
@@ -239,7 +240,14 @@ Future<String> _reloadCore(
     if (!restart && await hotReloadCore(client, coreStartRequest(path, profile.name, disableMemoryLimit))) {
       return 'reloaded';
     }
-    await client.restart(coreStartRequest(path, profile.name, disableMemoryLimit, delayStart: true));
+    // the answer is not the outcome: the restart's start can still fail, reported on the status
+    final restarted = await restartAndConfirm(
+      client,
+      coreStartRequest(path, profile.name, disableMemoryLimit, delayStart: true),
+    );
+    if (restarted.coreState == CoreStates.STOPPED || restarted.messageType != MessageType.EMPTY) {
+      throw StateError('restart: ${restarted.messageType} ${restarted.message}');
+    }
     return 'restarted';
   } finally {
     await channel.shutdown();
