@@ -48,6 +48,10 @@ String homeWidgetLinkLocation(Ref ref, Uri uri) {
       case 'killswitch':
         await _killSwitchHint(ref);
       case 'toggle' || 'update':
+        // a chain turned on before its provider's terms were agreed to: their dialog first, and
+        // the chain stays as it was on a decline
+        final terms = chainTermsNeededFor(ref.read, uri);
+        if (terms != null && !await ref.read(dialogNotifierProvider.notifier).askChainConsent(terms)) return;
         await runWidgetAction(ref.read, uri);
       case 'profile':
         final id = uri.pathSegments.elementAtOrNull(1);
