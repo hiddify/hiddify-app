@@ -127,13 +127,13 @@ class KillSwitchQuickRow extends HookConsumerWidget {
       children: [
         if (divider) const Divider(height: 2, thickness: 2),
         ListTile(
-          // the same 22 px slot as the chain rows above, so the titles line up; the disc may spill out of it
-          leading: SizedBox.square(
-            dimension: 22,
-            child: OverflowBox(
-              maxWidth: 36,
-              maxHeight: 36,
-              child: KillSwitchIcon(on: on, size: 20),
+          // the same 22 px slot and 1.15 scale as the chain rows above, so the titles line up and the
+          // icons look as big; no disc, its colour shows it is on (#2984)
+          leading: Transform.scale(
+            scale: 1.15,
+            child: SizedBox.square(
+              dimension: 22,
+              child: Center(child: KillSwitchIcon(on: on, size: 20, disc: false)),
             ),
           ),
           title: Text(k.title),
