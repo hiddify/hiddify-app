@@ -265,11 +265,22 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
   });
 
   /// [content] with the user name and password the user gives, when it is an OpenVPN profile that
-  /// asks for them (auth-user-pass) and does not carry them; as it is otherwise. Cancelling adds it
-  /// without them: the core then asks again when it connects.
+  /// asks for them (auth-user-pass), or a sing-box config with an OpenVPN or SSTP endpoint, and does
+  /// not carry them; as it is otherwise. Cancelling adds it without them: the app then asks again
+  /// when the server refuses the connection.
   Future<String> _withOvpnCredentials(String content) async {
-    if (!ProfileCredentials.ovpnNeedsCredentials(content)) return content;
     final c = ref.read(translationsProvider).requireValue.pages.profiles.credentials;
+    if (ProfileCredentials.vpnJsonNeedsCredentials(content)) {
+      final (:server, :sstp) = ProfileCredentials.vpnJsonServer(content);
+      final credentials = await ref
+          .read(dialogNotifierProvider.notifier)
+          .show<Credentials>(
+            CredentialsDialog(title: sstp ? c.sstpTitle : c.openvpnTitle, message: c.openvpnMsg(name: server)),
+          );
+      if (credentials == null) return content;
+      return ProfileCredentials.vpnJsonWithCredentials(content, credentials);
+    }
+    if (!ProfileCredentials.ovpnNeedsCredentials(content)) return content;
     final credentials = await ref
         .read(dialogNotifierProvider.notifier)
         .show<Credentials>(

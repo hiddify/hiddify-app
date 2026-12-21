@@ -88,6 +88,53 @@ void main() {
     });
   });
 
+  group('OpenVPN JSON the user adds', () {
+    test('an endpoint without credentials asks for them, and gets them', () {
+      final json = stored();
+      expect(ProfileCredentials.vpnJsonNeedsCredentials(json), isTrue);
+      final filled = ProfileCredentials.vpnJsonWithCredentials(json, (username: 'u', password: 'p'));
+      expect(endpoint(filled)['username'], 'u');
+      expect(endpoint(filled)['password'], 'p');
+      expect(ProfileCredentials.vpnJsonNeedsCredentials(filled), isFalse);
+    });
+
+    test('one endpoint alone is asked for too, named by its server', () {
+      final alone = jsonEncode({
+        'type': 'openvpn-client',
+        'tag': 'vpn',
+        'servers': [
+          {'server': 'vpn.example.com', 'server_port': 1194},
+        ],
+      });
+      expect(ProfileCredentials.vpnJsonNeedsCredentials(alone), isTrue);
+      expect(ProfileCredentials.vpnJsonServer(alone), (server: 'vpn.example.com', sstp: false));
+      final filled = jsonDecode(ProfileCredentials.vpnJsonWithCredentials(alone, (username: 'u', password: 'p'))) as Map;
+      expect(filled['username'], 'u');
+    });
+
+    test('one with credentials, a static key, other configs and text are not asked for', () {
+      expect(ProfileCredentials.vpnJsonNeedsCredentials(stored(username: 'u')), isFalse);
+      final staticKey = jsonEncode({
+        'endpoints': [
+          {'type': 'openvpn-client', 'tag': 'vpn', 'mode': 'static_key'},
+        ],
+      });
+      expect(ProfileCredentials.vpnJsonNeedsCredentials(staticKey), isFalse);
+      expect(ProfileCredentials.vpnJsonNeedsCredentials('{"outbounds":[{"type":"vless"}]}'), isFalse);
+      expect(ProfileCredentials.vpnJsonNeedsCredentials(ovpn), isFalse);
+      expect(ProfileCredentials.vpnJsonNeedsCredentials('{not json'), isFalse);
+    });
+
+    test('an SSTP endpoint is named as one', () {
+      final sstp = jsonEncode({
+        'endpoints': [
+          {'type': 'sstp-client', 'tag': 'vpn', 'server': 'sstp.example.com'},
+        ],
+      });
+      expect(ProfileCredentials.vpnJsonServer(sstp), (server: 'sstp.example.com', sstp: true));
+    });
+  });
+
   group('stored OpenVPN profile', () {
     test('sets the credentials of the endpoint', () {
       final json = ProfileCredentials.ovpnJsonWithCredentials(stored(), 'vpn', (username: 'u', password: 'p'))!;

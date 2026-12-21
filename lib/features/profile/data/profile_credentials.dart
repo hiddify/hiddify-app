@@ -103,6 +103,65 @@ abstract final class ProfileCredentials {
     return endpoints.length == 1 ? endpoints : const [];
   }
 
+  /// The OpenVPN and SSTP client endpoints of a sing-box config [content] the user adds, which
+  /// sign in with a user name and password and carry none, with the JSON they are in (a whole
+  /// config, or one endpoint alone); null when there is none. An OpenVPN endpoint with a static
+  /// key, and an SSTP one that signs in with a certificate (EAP-TLS), need none.
+  static (Object, List<Map<String, dynamic>>)? _vpnClientsWithoutCredentials(String content) {
+    if (!content.trimLeft().startsWith('{')) return null;
+    final Object? config;
+    try {
+      config = jsonDecode(content);
+    } on FormatException {
+      return null;
+    }
+    if (config is! Map<String, dynamic>) return null;
+    final all = config['endpoints'];
+    final own = vpnClientTypes.contains(config['type'])
+        ? [config]
+        : [
+            if (all is List)
+              for (final e in all)
+                if (e is Map<String, dynamic> && vpnClientTypes.contains(e['type'])) e,
+          ];
+    final missing = [
+      for (final endpoint in own)
+        if ((endpoint['username'] ?? '') == '' &&
+            !(endpoint['type'] == 'openvpn-client' && endpoint['mode'] == 'static_key') &&
+            !(endpoint['type'] == 'sstp-client' && endpoint['eap_tls'] != null))
+          endpoint,
+    ];
+    return missing.isEmpty ? null : (config, missing);
+  }
+
+  /// Whether [content], a sing-box config the user adds, has an OpenVPN or SSTP endpoint that
+  /// signs in with a user name and password and carries none. An OpenVPN server always asks for
+  /// them (`auth-user-pass`), so they are asked for when it is added, as for an `.ovpn` file.
+  static bool vpnJsonNeedsCredentials(String content) => _vpnClientsWithoutCredentials(content) != null;
+
+  /// The first endpoint [vpnJsonNeedsCredentials] finds, to name it to the user: its server, and
+  /// whether it is an SSTP one.
+  static ({String server, bool sstp}) vpnJsonServer(String content) {
+    final endpoint = _vpnClientsWithoutCredentials(content)!.$2.first;
+    final servers = endpoint['servers'];
+    final first = servers is List && servers.isNotEmpty ? servers.first : null;
+    final firstServer = first is Map ? first['server'] : null;
+    final server = endpoint['server'] ?? firstServer ?? endpoint['tag'] ?? 'OpenVPN';
+    return (server: '$server', sstp: endpoint['type'] == 'sstp-client');
+  }
+
+  /// [content] with [credentials] in every endpoint [vpnJsonNeedsCredentials] finds; as it is when
+  /// there is none.
+  static String vpnJsonWithCredentials(String content, Credentials credentials) {
+    final found = _vpnClientsWithoutCredentials(content);
+    if (found == null) return content;
+    for (final endpoint in found.$2) {
+      endpoint['username'] = credentials.username;
+      endpoint['password'] = credentials.password;
+    }
+    return const JsonEncoder.withIndent('  ').convert(found.$1);
+  }
+
   /// Whether the stored profile [json] has an OpenVPN endpoint.
   static bool hasOvpnEndpoint(String json) => _ovpnEndpoints(json)?.$2.isNotEmpty ?? false;
 

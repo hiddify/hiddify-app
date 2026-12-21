@@ -137,6 +137,13 @@ in Explorer) take the same way, after a confirmation that lists their names
   `5d`; the whole sentence of `profileUpdatedAgo` on hover), so one that keeps failing stands out.
 - **Editing the config:** the details page saves with `offlineUpdate`, which validates the new
   text the same way.
+- **OpenVPN and SSTP credentials when added:** a config added as content is asked for a user name and
+  password before it is parsed (`AddProfileNotifier._withOvpnCredentials`) when it does not carry them:
+  an `.ovpn` with a bare `auth-user-pass` (`ProfileCredentials.ovpnNeedsCredentials`), or a sing-box
+  JSON, whole or one endpoint alone, with an `openvpn-client` or `sstp-client` endpoint and no
+  `username` (`ProfileCredentials.vpnJsonNeedsCredentials`; an OpenVPN `static_key` endpoint and an
+  SSTP one with `eap_tls` are not asked for). They are written into the profile. Cancelling adds it
+  without them, and `OvpnPrompt` asks when the server refuses the connection.
 - **OpenVPN and SSTP answers:** what the user gave an endpoint (`OvpnPrompt`: credentials, or trust in a
   server certificate the profile does not trust) is carried into each update where the server sends none
   (`ProfileCredentials.carryOvpnEdits`). Trusting a certificate puts the endpoint's certificate authority
