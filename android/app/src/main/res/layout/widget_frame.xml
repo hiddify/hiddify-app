@@ -23,9 +23,21 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/widget_actions_height"
         android:layout_marginTop="@dimen/widget_actions_gap"
-        android:gravity="center_vertical"
+        android:gravity="center"
         android:orientation="horizontal"
         android:paddingStart="10dp"
         android:paddingEnd="10dp"
         android:paddingBottom="8dp" />
+
+    <!-- the buttons that do not fit the first row (HomeWidget.compose) -->
+    <LinearLayout
+        android:id="@+id/widget_actions2"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/widget_actions_height"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone" />
 </LinearLayout>

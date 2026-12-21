@@ -24,5 +24,8 @@
         <item name="android:windowMinWidthMajor">90%</item>
         <item name="android:windowMinWidthMinor">90%</item>
         <item name="android:colorAccent">@color/widget_primary</item>
+        <!-- the title is the card's own (WidgetDialog.kt), on the card's rounded corners -->
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@drawable/widget_dialog</item>
     </style>
 </resources>

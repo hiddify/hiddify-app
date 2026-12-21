@@ -11,7 +11,9 @@ import pathlib
 import re
 
 LAYOUTS = pathlib.Path(__file__).resolve().parent.parent / "android/app/src/main/res/layout"
-NAMES = ["widget_tiny", "widget_small", "widget_medium", "widget_large", "widget_large_tall", "widget_ping_chip", "widget_ping_chip_end"]
+# not the ping's pill: a number and "ms", left to right as the app's numbers, in one font in both
+# languages; Shabnam's taller line set its text off center
+NAMES = ["widget_bar", "widget_small", "widget_medium", "widget_large", "widget_profile_item", "widget_profiles"]
 
 
 def persian(xml: str) -> str:

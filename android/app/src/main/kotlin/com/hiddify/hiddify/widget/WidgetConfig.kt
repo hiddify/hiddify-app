@@ -28,18 +28,17 @@ internal enum class WidgetAction(val key: String, val icon: Int, val label: Int,
 }
 
 /**
- * What the user chose for one widget on its settings screen ([WidgetConfigActivity]): a fixed
- * [size] for launchers that cannot resize widgets (null: the launcher's size picks the layout),
- * and the buttons under it, in order. A widget never configured is the plain widget it always was.
+ * What the user chose for one widget on its settings screen ([WidgetConfigActivity]): the buttons
+ * under it, in order. A widget never configured is the plain widget it always was. Its size is its
+ * provider's ([WidgetSize]); a size saved before 6.1, when one widget took every size, is left out.
  */
-internal data class WidgetConfig(val size: WidgetSize?, val actions: List<WidgetAction>) {
+internal data class WidgetConfig(val actions: List<WidgetAction>) {
     fun toJson(): String = JSONObject()
-        .put("size", size?.name ?: "")
         .put("actions", JSONArray(actions.map { it.key }))
         .toString()
 
     companion object {
-        val DEFAULT = WidgetConfig(null, emptyList())
+        val DEFAULT = WidgetConfig(emptyList())
 
         private const val PREFS = "hiddify_widget"
         private fun key(id: Int) = "config_$id"
@@ -52,10 +51,9 @@ internal data class WidgetConfig(val size: WidgetSize?, val actions: List<Widget
             if (raw == null) return DEFAULT
             return runCatching {
                 val json = JSONObject(raw)
-                val size = json.optString("size").let { name -> WidgetSize.values().firstOrNull { it.name == name } }
                 val list = json.optJSONArray("actions") ?: JSONArray()
                 val actions = (0 until list.length()).mapNotNull { WidgetAction.of(list.optString(it)) }.distinct()
-                WidgetConfig(size, actions)
+                WidgetConfig(actions)
             }.getOrDefault(DEFAULT)
         }
 

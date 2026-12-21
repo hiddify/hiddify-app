@@ -4,9 +4,11 @@
      ping's colors are set from code and read well on both. -->
 <resources>
     <color name="widget_surface">#FBF8FF</color>
-    <!-- the glass (widget_bg): the surface, see-through, lighter at the top, a bright edge -->
+    <!-- the glass (widget_bg): the surface, see-through, lighter at the top, a faint dark edge
+         outside a bright one -->
     <color name="widget_glass_top">#E6FFFFFF</color>
     <color name="widget_glass_bottom">#C7F2F0F8</color>
+    <color name="widget_glass_edge">#29000000</color>
     <color name="widget_glass_stroke">#99FFFFFF</color>
     <!-- a button in the row that is on: solid, the track color without its see-through -->
     <color name="widget_action_on">#DDE1FF</color>
@@ -14,7 +16,14 @@
     <color name="widget_card_stroke">#E3E1EC</color>
     <color name="widget_outline">#767680</color>
     <color name="widget_pill">#EFEDF4</color>
+    <!-- the pickers' sheet: a step darker than the cards on it, so each card stands apart -->
+    <color name="widget_dialog_bg">#E9E7EF</color>
     <color name="widget_primary">#4A57A9</color>
+    <!-- on the primary: the open-app button's icon and name -->
+    <color name="widget_on_primary">#FFFFFF</color>
+    <!-- the update's disc after it succeeded or failed, under its green or red icon -->
+    <color name="widget_update_ok_bg">#DDF3E0</color>
+    <color name="widget_update_failed_bg">#FFDAD6</color>
     <color name="widget_track">#DDE1FF</color>
     <color name="widget_text">#1B1B21</color>
     <color name="widget_text_secondary">#46464F</color>

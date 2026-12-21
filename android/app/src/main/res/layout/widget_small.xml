@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2x2: the profile, the Hi button, the state with the ping, the proxy -->
+<!-- 2x2: the profile, the Hi button with the state or the ping under it, the proxy -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
@@ -16,6 +16,40 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <!-- the subscription's update, before the profile's name as in the app (HomeWidget.build) -->
+        <ImageView
+            android:id="@+id/widget_profile_update"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_marginEnd="3dp"
+            android:background="@drawable/widget_update_chip"
+            android:foreground="@drawable/widget_card_ripple_18"
+            android:padding="4dp"
+            android:src="@drawable/widget_sync"
+            android:visibility="gone" />
+
+        <ProgressBar
+            android:id="@+id/widget_profile_updating"
+            android:background="@drawable/widget_update_chip"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_marginEnd="4dp"
+            android:padding="3dp"
+            android:indeterminate="true"
+            android:indeterminateDrawable="@drawable/widget_syncing"
+            android:indeterminateDuration="1000"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/widget_profile_update_result"
+            android:background="@drawable/widget_update_chip"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_marginEnd="4dp"
+            android:padding="3dp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/widget_profile_name"
             style="@style/WidgetText.Body"
@@ -23,31 +57,12 @@
             android:text="@string/widget_add_profile"
             android:textSize="12sp" />
 
-        <!-- the subscription's update, beside the profile as in the app (HomeWidget.build) -->
-        <ImageView
-            android:id="@+id/widget_profile_update"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:layout_marginEnd="2dp"
-            android:padding="3dp"
-            android:src="@drawable/widget_act_update"
-            android:visibility="gone" />
-
-        <ProgressBar
-            android:id="@+id/widget_profile_updating"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:layout_marginEnd="2dp"
-            android:padding="3dp"
-            android:indeterminate="true"
-            android:importantForAccessibility="no"
-            android:visibility="gone" />
-
         <ImageView
             android:layout_width="16dp"
             android:layout_height="16dp"
             android:importantForAccessibility="no"
             android:src="@drawable/widget_ic_dropdown" />
+
     </LinearLayout>
 
     <FrameLayout
@@ -106,41 +121,42 @@
         </FrameLayout>
     </FrameLayout>
 
+    <!-- the state, or once connected the ping in its place (HomeWidget.build), close under the
+         button: the room left over goes over the proxy's line -->
     <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:minHeight="4dp" />
-
-    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_marginTop="4dp">
 
-            <TextView
-                android:id="@+id/widget_status"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:text="@string/widget_off"
-                android:textColor="@color/widget_text"
-                android:textSize="13sp" />
+        <TextView
+            android:id="@+id/widget_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="@string/widget_off"
+            android:textColor="@color/widget_text"
+            android:textSize="13sp" />
 
         <include
             layout="@layout/widget_ping_chip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp" />
-    </LinearLayout>
+            android:layout_gravity="center" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:minHeight="3dp" />
 
     <TextView
         android:id="@+id/widget_proxy_name"
         style="@style/WidgetText.Secondary"
         android:layout_width="wrap_content"
-        android:layout_marginTop="3dp"
         android:textSize="11sp" />
 </LinearLayout>

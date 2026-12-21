@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The 4x1, the bar (HiddifyWidgetBar): added at this size, and resizable from 2 x 1
+     cells: each size shows the largest of the designs (the one-row bar, 2x2, 4x2, 4x4) its box
+     holds
+     (HomeWidget.viewsFor), never one stretched or cut. Android takes no list of sizes to snap to,
+     nor a largest size in cells (maxResize* is in dp, and a cell's dp differs between launchers),
+     so a box between two designs shows the smaller with room around it. Its minimum size, for launchers before Android 12, is
+     Android's own for these cells on a typical phone: the width of a portrait row
+     (73 x cells - 16 dp) and the height of a landscape column (66 x cells - 15 dp). No update
+     period: the app and the VPN service redraw the widget when what it shows changes. The
+     launcher's list shows it connected, in a picture of the real widget (drawable-*-nodpi,
+     rendered from HomeWidget's own views, light and dark, English and Persian): its layout alone
+     showed an empty widget.
+     Its settings screen (WidgetConfigActivity) does not open when it is added: the bar has no
+     row of buttons. The launcher's "reconfigure" opens it, for when it is made larger. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.hiddify.hiddify.widget.WidgetConfigActivity"
+    android:description="@string/widget_description"
+    android:initialLayout="@layout/widget_bar"
+    android:minWidth="276dp"
+    android:minHeight="51dp"
+    android:previewImage="@drawable/widget_preview_bar"
+    android:minResizeWidth="130dp"
+    android:minResizeHeight="51dp"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen|keyguard"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

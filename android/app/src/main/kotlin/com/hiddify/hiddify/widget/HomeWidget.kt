@@ -28,12 +28,15 @@ import androidx.work.WorkerParameters
 import com.hiddify.hiddify.MainActivity
 import com.hiddify.hiddify.R
 import com.hiddify.hiddify.Settings
+import com.hiddify.hiddify.utils.GrpcClientProvider
 import com.hiddify.hiddify.bg.BoxService
 import com.hiddify.hiddify.bg.KillSwitch
 import com.hiddify.hiddify.constant.Action
 import com.hiddify.hiddify.constant.ServiceMode
 import com.hiddify.hiddify.constant.Status
 import es.antonborri.home_widget.HomeWidgetBackgroundIntent
+import es.antonborri.home_widget.HomeWidgetBackgroundReceiver
+import es.antonborri.home_widget.HomeWidgetPlugin
 import java.util.concurrent.TimeUnit
 import org.json.JSONObject
 import java.io.File
@@ -41,15 +44,27 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 
 /**
- * The home screen widget. It shows what the app last told it ([HomeWidget.saveSnapshot]), and the
- * VPN service's own status when that changed later ([HomeWidget.onServiceStatus]), so it stays
- * right while no app UI runs. It never wakes itself: no update period, no polling, no work while
- * nothing changes.
+ * The home screen widget, in four designs, each its own entry in the launcher's list, as on iOS:
+ * this one the 4x2, [HiddifyWidgetSmall] the 2x2, [HiddifyWidgetLarge] the 4x4, [HiddifyWidgetBar] the 4x1. Each resizes from
+ * 2 x 1 cells and shows the largest design its box holds, one row the bar ([HomeWidget.viewsFor]): a layout made for
+ * one size is never stretched or cut on another (res/xml/hiddify_widget_*.xml). This class keeps
+ * its name for the widgets added before 6.1, which then had one entry for every size.
+ *
+ * It shows what the app last told it ([HomeWidget.saveSnapshot]), and the VPN service's own status
+ * when that changed later ([HomeWidget.onServiceStatus]), so it stays right while no app UI runs.
+ * It never wakes itself: no update period, no polling, no work while nothing changes.
  */
-class HiddifyWidgetProvider : AppWidgetProvider() {
+open class HiddifyWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        HomeWidget.applyPatch(context)
-        HomeWidget.update(context, manager, ids)
+        withPatch(context) { HomeWidget.update(context, manager, ids) }
+    }
+
+    /** Takes in what a tap that ran without the app saved ([HomeWidget.applyPatch]), then [redraw]s. */
+    private fun withPatch(context: Context, redraw: () -> Unit) {
+        val patched = HomeWidget.applyPatch(context)
+        redraw()
+        // an update's outcome shows for a while, as in the app, also when no app runs to take it back
+        if (patched?.get("updateResult") != null) HomeWidget.clearUpdateResult(context, goAsync())
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
@@ -58,15 +73,36 @@ class HiddifyWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        // home_widget's update after a tap that ran without the app (home_widget_background.dart
+        // _redraw) names this provider's widgets alone: none when only other sizes are on the home
+        // screen, and Android then calls no onUpdate. Every size is redrawn with the tap's change.
+        if (intent.action == AppWidgetManager.ACTION_APPWIDGET_UPDATE &&
+            intent.getBooleanExtra(HomeWidgetPlugin.TRIGGERED_FROM_HOME_WIDGET, false)
+        ) {
+            withPatch(context) { HomeWidget.refresh(context) }
+            return
+        }
         if (intent.action == HomeWidget.ACTION_ARM_STOP) {
             HomeWidget.armStop(context, goAsync())
             return
+        }
+        // the 4x4's own profile list: opened by its card, closed by its button or a pick
+        val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        when (intent.action) {
+            HomeWidget.ACTION_PICK_OPEN -> return HomeWidget.picking(context, id, true)
+            HomeWidget.ACTION_PICK_CLOSE -> return HomeWidget.picking(context, id, false)
+            HomeWidget.ACTION_PICKED -> {
+                HomeWidget.picking(context, id, false)
+                intent.data?.lastPathSegment?.let { HomeWidget.background(context, "profile/${Uri.encode(it)}").send() }
+                return
+            }
         }
         super.onReceive(context, intent)
     }
 
     override fun onDeleted(context: Context, ids: IntArray) {
         WidgetConfig.delete(context, ids)
+        for (id in ids) HomeWidget.forgetPicking(context, id)
     }
 
     override fun onRestored(context: Context, oldIds: IntArray, newIds: IntArray) {
@@ -75,37 +111,67 @@ class HiddifyWidgetProvider : AppWidgetProvider() {
     }
 }
 
+/** The 2x2 (res/xml/hiddify_widget_small.xml). */
+class HiddifyWidgetSmall : HiddifyWidgetProvider()
+
+/** The 4x4 (res/xml/hiddify_widget_large.xml). */
+class HiddifyWidgetLarge : HiddifyWidgetProvider()
+
+/** The 4x1, the bar (res/xml/hiddify_widget_bar.xml). */
+class HiddifyWidgetBar : HiddifyWidgetProvider()
+
 /**
- * The layouts, from a 2x1 bar to 4x3 and up; each larger one shows more. Each has a Persian copy
- * in the app's Persian font (tool/gen_widget_fa_layouts.py).
+ * The layouts, each larger one showing more: the four sizes the launcher's list offers, each with
+ * its [provider]. Any of them shows any layout its box holds once resized. Each has a Persian copy in the app's Persian
+ * font (tool/gen_widget_fa_layouts.py).
  */
-internal enum class WidgetSize(val layout: Int, val layoutFa: Int) {
-    Tiny(R.layout.widget_tiny, R.layout.widget_tiny_fa),
-    Small(R.layout.widget_small, R.layout.widget_small_fa),
-    Medium(R.layout.widget_medium, R.layout.widget_medium_fa),
-    Large(R.layout.widget_large, R.layout.widget_large_fa),
-    LargeTall(R.layout.widget_large_tall, R.layout.widget_large_tall_fa),
+internal enum class WidgetSize(val layout: Int, val layoutFa: Int, val provider: Class<out HiddifyWidgetProvider>) {
+    Bar(R.layout.widget_bar, R.layout.widget_bar_fa, HiddifyWidgetBar::class.java),
+    Small(R.layout.widget_small, R.layout.widget_small_fa, HiddifyWidgetSmall::class.java),
+    Medium(R.layout.widget_medium, R.layout.widget_medium_fa, HiddifyWidgetProvider::class.java),
+    Large(R.layout.widget_large, R.layout.widget_large_fa, HiddifyWidgetLarge::class.java),
 }
 
 /** What the widget shows: the app's snapshot (lib/features/home_widget/home_widget_sync.dart). */
+/** A profile of the widget's list, as the app's profile card shows it (widgetProfileList). */
+internal data class WidgetProfile(
+    val id: String,
+    val name: String,
+    val usage: Double?,
+    val usageText: String?,
+    val remainText: String?,
+    val subWarn: Boolean,
+) {
+    /** [usage] for a ProgressBar of max 1000. */
+    val progress: Int get() = ((usage ?: 0.0) * 1000).toInt().coerceIn(0, 1000)
+}
+
 internal class WidgetState(private val json: JSONObject, val status: String, val statusText: String, val ping: Int?) {
+    val running = status == "on" || status == "waiting" || status == "error"
     val profile: String? = json.text("profile")
-    val proxy: String? = json.text("proxy")
-    /** The proxy shown is the one of the last connection: the core is not running now. */
-    val proxyStale: Boolean = json.optBoolean("proxyStale")
-    val group: String? = json.text("group")
-    val type: String? = json.text("type")
-    val flag: String? = json.text("flag")
-    val insecure: Boolean = json.optBoolean("insecure")
+    // the proxy only while the core runs: the snapshot may still hold the last connection's, from
+    // before the VPN service said it stopped (onServiceStatus), and the next one may pick another
+    val proxy: String? = json.text("proxy")?.takeIf { running }
+    val group: String? = json.text("group")?.takeIf { running }
+    val type: String? = json.text("type")?.takeIf { running }
+    val flag: String? = json.text("flag")?.takeIf { running }
+    val insecure: Boolean = running && json.optBoolean("insecure")
     val usage: Double? = if (json.has("usage")) json.optDouble("usage") else null
     val usageText: String? = json.text("usageText")
     val remainText: String? = json.text("remainText")
     val subWarn: Boolean = json.optBoolean("subWarn")
     val rtl: Boolean = json.optBoolean("rtl")
+    /** Set on every draw, both ways: a launcher puts a widget's new views onto its old ones when
+     *  the layout is the same, so a direction set only for RTL would stay after a switch to LTR. */
+    val direction: Int get() = if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
     /** The app shows Persian in Shabnam: the widget does too. */
     val fa: Boolean = json.optBoolean("fa")
-    /** Extra security's terms are not agreed to yet: turning it on opens the app, which asks. */
-    val extraNeedsApp: Boolean = json.optBoolean("extraNeedsApp")
+    /**
+     * The buttons ([WidgetAction.key]) that open the app instead of acting without it: what asks
+     * the user first, and what changes the VPN service itself while it runs
+     * (home_widget_actions.dart widgetTogglesNeedingApp).
+     */
+    val needsApp: Set<String> = json.optJSONArray("needsApp")?.let { a -> (0 until a.length()).map { a.optString(it) }.toSet() } ?: emptySet()
     /** The chain hop: "extra" or "unblocker", null when off; its name and mode, and its state. */
     val chain: String? = json.text("chain")
     val chainText: String? = json.text("chainText")
@@ -114,7 +180,6 @@ internal class WidgetState(private val json: JSONObject, val status: String, val
     val chainIp: String? = json.text("chainIp")
     val chainFlag: String? = json.text("chainFlag")
 
-    val running get() = status == "on" || status == "waiting" || status == "error"
     val busy get() = status == "connecting" || status == "disconnecting"
 
     fun label(context: Context, key: String): String =
@@ -130,17 +195,23 @@ internal class WidgetState(private val json: JSONObject, val status: String, val
     fun offers(action: WidgetAction): Boolean = !action.toggle || json.optJSONObject("toggles")?.has(action.key) != false
 
     /** The profiles for the picker, as the app sorts them: id and name. */
-    val profiles: List<Pair<String, String>> = json.optJSONArray("profiles")?.let { list ->
+    val profiles: List<WidgetProfile> = json.optJSONArray("profiles")?.let { list ->
         (0 until list.length()).mapNotNull { i ->
             val p = list.optJSONObject(i) ?: return@mapNotNull null
             val id = p.text("id") ?: return@mapNotNull null
-            id to (p.text("name") ?: id)
+            WidgetProfile(
+                id, p.text("name") ?: id,
+                if (p.has("usage")) p.optDouble("usage") else null,
+                p.text("usageText"), p.text("remainText"), p.optBoolean("subWarn"),
+            )
         }
     } ?: emptyList()
     val profileId: String? = json.text("profileId")
     /** The active profile has a subscription to update; [updating] while the app updates it. */
     val remote: Boolean = json.optBoolean("remote")
     val updating: Boolean = json.optBoolean("updating")
+    /** How the last update went, "ok" or "failed", shown for a while after it. */
+    val updateResult: String? = json.text("updateResult")
 
     companion object {
         private val defaultLabels = mapOf(
@@ -165,6 +236,8 @@ private fun JSONObject.text(key: String): String? = optString(key, "").takeIf { 
 object HomeWidget {
     private const val PREFS = "hiddify_widget"
     private const val KEY_SNAPSHOT = "snapshot"
+    /** As long as UpdateProfileNotifier keeps an update's outcome. */
+    private const val UPDATE_RESULT_MS = 2000L
     private const val KEY_SNAPSHOT_AT = "snapshot_at"
     private const val KEY_SERVICE = "service"
     private const val KEY_SERVICE_AT = "service_at"
@@ -176,9 +249,30 @@ object HomeWidget {
 
     /** The widget's own broadcast: the first of the two taps that stop under hold-to-stop. */
     internal const val ACTION_ARM_STOP = "com.hiddify.app.widget.ARM_STOP"
+    /** The 4x4's profile list: open it, close it, and a profile picked in it (its id the data's last segment). */
+    internal const val ACTION_PICK_OPEN = "com.hiddify.app.widget.PICK_OPEN"
+    internal const val ACTION_PICK_CLOSE = "com.hiddify.app.widget.PICK_CLOSE"
+    internal const val ACTION_PICKED = "com.hiddify.app.widget.PICKED"
+    /** Whether a 4x4 shows its profile list, by its id. */
+    private const val KEY_PICKING = "picking_"
 
     /** The height of the row of buttons, with its gap (widget_dimens.xml widget_actions_*). */
     private const val ACTIONS_DP = 48f
+
+    /** The most buttons a row holds before it wraps. The 2x2 has no row: they do not fit it. */
+    private const val ROW_WIDE = 5
+    /** The height of each of two rows of buttons, as low as their icons allow (one is widget_actions_height). */
+    private const val ROW2_HEIGHT_DP = 32f
+    /** The 4x4's Hi button (widget_large.xml), and where the box is short ([build]). */
+    private const val HI_LARGE_DP = 96f
+    private const val HI_SMALL_DP = 76f
+    /** A button of the row, with its margins (widget_action.xml), and the row's own padding. */
+    private const val BUTTON_DP = 57f
+    private const val ROW_PAD_DP = 20f
+    /** The padding under the last row of buttons (widget_frame.xml). */
+    private const val ROW_BOTTOM_DP = 8f
+    /** The body's padding over the row of buttons. */
+    private const val BODY_BOTTOM_DP = 4
 
     /** The extra a widget's own taps carry: see [guardLink]. */
     internal const val EXTRA_LINK_TOKEN = "com.hiddify.app.widget.TOKEN"
@@ -207,10 +301,15 @@ object HomeWidget {
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /**
-     * home_widget runs each background tap as WorkManager work, and WorkManager turns
-     * its RescheduleReceiver off once no work is left. That changes the package, and Android then
-     * draws every widget of it from its bare layout until the provider draws it again: the widget
-     * blinked on each tap. One work that never comes due keeps the receiver on.
+     * home_widget runs each background tap as WorkManager work. WorkManager turns its
+     * RescheduleReceiver on while work is left and off once none is (2.11's
+     * UnfinishedWorkListener), and each turn changes the package: Android then draws every widget
+     * of it from its bare layout until the provider draws it again, so the widget blinked on each
+     * tap. One work that never comes due keeps work left, so the receiver is never turned and the
+     * package never changes: the blink's cause does not happen, rather than being covered.
+     *
+     * The cause is a widget's tap going through WorkManager at all. Goes when home_widget runs
+     * taps without it (its direct mode, ABausG/home_widget#406, not released yet).
      */
     internal fun keepWorkPending(context: Context) {
         runCatching {
@@ -225,48 +324,47 @@ object HomeWidget {
     /**
      * Merges the keys the widget's background tap saved through home_widget ("snapshotPatch" in
      * its preferences, home_widget_background.dart) into the snapshot, so the widget shows the new
-     * state before the app runs again: a null removes a key, and "toggles.<key>" sets one button.
+     * state before the app runs again: a null removes a key.
      */
-    internal fun applyPatch(context: Context) {
+    internal fun applyPatch(context: Context): Map<String, Any?>? {
         val hw = context.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE)
-        val patch = hw.getString("snapshotPatch", null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return
+        val patch = hw.getString("snapshotPatch", null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        hw.edit().remove("snapshotPatch").apply()
+        val keys = patch.keys().asSequence().associateWith { patch.opt(it) }
+        merge(context, keys)
+        return keys
+    }
+
+    /** Takes an update's outcome off the widget after [UPDATE_RESULT_MS], as the app's tile does. */
+    internal fun clearUpdateResult(context: Context, pending: android.content.BroadcastReceiver.PendingResult) {
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            patchSnapshot(context, mapOf("updateResult" to null))
+            pending.finish()
+        }, UPDATE_RESULT_MS)
+    }
+
+    /** Merges [keys] into the snapshot (a null removes one) and redraws the widgets. */
+    internal fun patchSnapshot(context: Context, keys: Map<String, Any?>) {
+        merge(context, keys)
+        refresh(context)
+    }
+
+    private fun merge(context: Context, keys: Map<String, Any?>) {
         val prefs = prefs(context)
         val json = prefs.getString(KEY_SNAPSHOT, null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
-        for (key in patch.keys()) {
-            val value = patch.opt(key)
-            if (key.startsWith("toggles.")) {
-                val toggles = json.optJSONObject("toggles") ?: JSONObject().also { json.put("toggles", it) }
-                toggles.put(key.removePrefix("toggles."), value)
-            } else if (value == null || value == JSONObject.NULL) {
-                json.remove(key)
-            } else {
-                json.put(key, value)
-            }
+        for ((key, value) in keys) {
+            if (value == null || value == JSONObject.NULL) json.remove(key) else json.put(key, value)
         }
         prefs.edit().putString(KEY_SNAPSHOT, json.toString()).putLong(KEY_SNAPSHOT_AT, System.currentTimeMillis()).apply()
-        hw.edit().remove("snapshotPatch").apply()
     }
 
     /**
      * Stores the app's new snapshot and redraws the widgets. While the core does not run the app
-     * sends no proxy; the last one is kept, marked, so the widget still says which proxy the next
-     * connection uses, as long as the profile is the same.
+     * sends no proxy, and the widget shows none ([WidgetState.proxy]).
      */
     fun saveSnapshot(context: Context, snapshot: String) {
         val prefs = prefs(context)
-        var stored = snapshot
-        runCatching {
-            val next = JSONObject(snapshot)
-            val last = prefs.getString(KEY_SNAPSHOT, null)?.let(::JSONObject)
-            if (!next.has("proxy") && last != null && last.has("proxy") && last.optString("profile") == next.optString("profile")) {
-                for (key in listOf("proxy", "group", "type", "flag", "insecure")) {
-                    if (last.has(key)) next.put(key, last.get(key))
-                }
-                next.put("proxyStale", true)
-                stored = next.toString()
-            }
-        }
-        prefs.edit().putString(KEY_SNAPSHOT, stored).putLong(KEY_SNAPSHOT_AT, System.currentTimeMillis()).apply()
+        prefs.edit().putString(KEY_SNAPSHOT, snapshot).putLong(KEY_SNAPSHOT_AT, System.currentTimeMillis()).apply()
         refresh(context)
     }
 
@@ -317,14 +415,14 @@ object HomeWidget {
         return since in 0..STOP_WINDOW_MS
     }
 
-    /** Redraws the widgets on the home screen; nothing when there are none. */
+    /** Redraws the widgets on the home screen, of every size; nothing when there are none. */
     fun refresh(context: Context) {
         val manager = AppWidgetManager.getInstance(context) ?: return
-        val ids = runCatching {
-            manager.getAppWidgetIds(ComponentName(context, HiddifyWidgetProvider::class.java))
-        }.getOrNull()
-        if (ids == null || ids.isEmpty()) return
-        update(context, manager, ids)
+        val ids = WidgetSize.values().map { it.provider }.flatMap { provider ->
+            runCatching { manager.getAppWidgetIds(ComponentName(context, provider)).toList() }.getOrDefault(emptyList())
+        }
+        if (ids.isEmpty()) return
+        update(context, manager, ids.toIntArray())
     }
 
     internal fun update(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -332,79 +430,124 @@ object HomeWidget {
         for (id in ids) manager.updateAppWidget(id, viewsFor(context, manager, id, state))
     }
 
+    /** The size of widget [id]: its provider's, the 4x2 for one the launcher no longer knows. */
+    private fun sizeOf(manager: AppWidgetManager, id: Int): WidgetSize {
+        val provider = runCatching { manager.getAppWidgetInfo(id)?.provider?.className }.getOrNull()
+        return WidgetSize.values().firstOrNull { it.provider.name == provider } ?: WidgetSize.Medium
+    }
+
     /**
-     * The views of widget [id], as the user set it up ([WidgetConfig]). Each layout comes in the
+     * Opens or closes the profile list of widget [id], in its 4x4 layout, ([profilesView]) and redraws it. Kept per
+     * widget: a second 4x4 stays as it is.
+     */
+    internal fun picking(context: Context, id: Int, open: Boolean) {
+        if (id == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        prefs(context).edit().putBoolean(KEY_PICKING + id, open).apply()
+        val manager = AppWidgetManager.getInstance(context) ?: return
+        update(context, manager, intArrayOf(id))
+    }
+
+    internal fun forgetPicking(context: Context, id: Int) {
+        prefs(context).edit().remove(KEY_PICKING + id).apply()
+    }
+
+    private fun isPicking(context: Context, id: Int) = prefs(context).getBoolean(KEY_PICKING + id, false)
+
+    /** A broadcast to widget [id] itself, with [action]: any provider takes it (onReceive). */
+    private fun toWidget(context: Context, id: Int, action: String, flags: Int = PendingIntent.FLAG_IMMUTABLE): PendingIntent =
+        PendingIntent.getBroadcast(
+            context, id,
+            Intent(context, HiddifyWidgetLarge::class.java).setAction(action).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
+            flags or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    /**
+     * The views of widget [id], as the user set it up ([WidgetConfig]). Every size comes in the
      * forms of [Fit], each with the room it needs to show this state whole ([room]), and the
-     * largest that fits is shown: the row of buttons, then the subscription's use, give way
-     * before anything is cut. From Android 12 the launcher picks among them itself, by the
-     * widget's real size, also on resize; before, the size it reports picks one here.
+     * largest that fits the widget's real box is shown: the row of buttons, then the subscription's
+     * use, give way before anything is cut. So each provider shows its own size, and a widget of
+     * another size (one added before 6.1, then resized freely) shows the size its box holds, not a
+     * layout stretched or cut. From Android 12 the launcher picks among them itself; before, the
+     * size it reports picks one here.
      *
-     * A size picked on the settings screen is the largest layout shown: one that does not fit
-     * gives way to a smaller one, as in the auto size, for a layout drawn larger than its widget
-     * was cut in half. Before Android 12 the picked size is shown whatever the reported size, for
-     * launchers that report none or a wrong one.
+     * The 4x4's layout shows its own profile list instead while it is open ([picking]).
      */
     private fun viewsFor(context: Context, manager: AppWidgetManager, id: Int, state: WidgetState): RemoteViews {
+        if (isPicking(context, id) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return profilesView(context, state, id)
+        }
         val config = WidgetConfig.load(context, id)
         // the Hi button connects and disconnects in every size: a Connect button in the row only
         // said it twice, so one saved by an older version is left out
         val actions = config.actions.filter { it != WidgetAction.Connect && state.offers(it) }
-        val fixed = config.size
+        val fits = fitsFor(actions)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val fits = fitsUpTo(fixed, buttons = actions.isNotEmpty())
             val sizes = LinkedHashMap<SizeF, RemoteViews>()
             for (fit in fits) {
                 val room = room(fit, state).let { SizeF(it.width, it.height) }
-                // a form with nothing more to show than a smaller one (no subscription) needs the same room
-                if (room !in sizes) sizes[room] = views(context, state, fit, actions)
+                // a form that needs the room of one before it shows instead: it is worth more
+                // (the user's row of buttons over the use; the use where there is none to show)
+                sizes[room] = views(context, state, fit, actions, id)
             }
             return RemoteViews(sizes)
         }
         val options = manager.getAppWidgetOptions(id)
         val width = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
         val height = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
-        val fits = fitsUpTo(null, buttons = actions.isNotEmpty()).filter { fixed == null || it.size == fixed }
-        // a launcher that says no size gets the 4x2, the size the widget is added in
-        val fit = if (width == 0 || height == 0) {
-            fits.firstOrNull { it.size == (fixed ?: WidgetSize.Medium) && !it.row } ?: fits.first()
-        } else {
-            pick(fits, width.toFloat(), height.toFloat(), state)
-        }
-        return views(context, state, fit, actions)
+        // a launcher that says no size gets its provider's size, whole
+        val fit = if (width == 0 || height == 0) fitsFor(actions).filter { it.size == sizeOf(manager, id) }.last()
+        // (the Hi button's size is set from Android 12 alone)
+        else pick(fits.filterNot { it.smallHi }, width.toFloat(), height.toFloat(), state)
+        return views(context, state, fit, actions, id)
     }
 
     /**
-     * One form of the widget: a layout; for the bar, its wide form, with the ping at its end; with
-     * or without the subscription's use; with or without the row of buttons under it.
+     * One form of the widget: a layout, with or without the subscription's use; with or without
+     * the row of buttons under it, in its [rows] (the buttons wrap to a second one) of [perRow] each.
      */
-    internal data class Fit(val size: WidgetSize, val wide: Boolean = false, val sub: Boolean = true, val row: Boolean = false)
+    internal data class Fit(val size: WidgetSize, val sub: Boolean = true, val row: Boolean = false, val rows: Int = 1, val wide: Boolean = false, val perRow: Int = 0, val smallHi: Boolean = false)
 
     /**
      * Every form, from the least to the most: the launcher shows the largest that fits (at most 16,
      * the most a RemoteViews takes). The subscription's use gives way on the 4x2 alone, or for the
-     * user's buttons: a larger layout without it showed less, not more.
+     * user's buttons: a larger layout without it showed less, not more. The 2x2 and the bar have
+     * no row of buttons: next to their Hi button they left no room. The bar names the proxy from 3
+     * cells wide ([wide][Fit.wide]): on 2 its line was cut to a word, so there it has the state or
+     * the ping alone.
      */
     private val FITS = listOf(
-        Fit(WidgetSize.Tiny), Fit(WidgetSize.Tiny, wide = true),
-        Fit(WidgetSize.Tiny, row = true), Fit(WidgetSize.Tiny, wide = true, row = true),
-        Fit(WidgetSize.Small), Fit(WidgetSize.Small, row = true),
+        Fit(WidgetSize.Bar), Fit(WidgetSize.Bar, wide = true),
+        Fit(WidgetSize.Small),
         Fit(WidgetSize.Medium, sub = false), Fit(WidgetSize.Medium), Fit(WidgetSize.Medium, sub = false, row = true), Fit(WidgetSize.Medium, row = true),
-        Fit(WidgetSize.Large), Fit(WidgetSize.Large, sub = false, row = true), Fit(WidgetSize.Large, row = true),
-        Fit(WidgetSize.LargeTall), Fit(WidgetSize.LargeTall, row = true),
+        Fit(WidgetSize.Large), Fit(WidgetSize.Large, sub = false, row = true),
+        Fit(WidgetSize.Large, row = true, smallHi = true), Fit(WidgetSize.Large, row = true),
     )
 
     /**
-     * The forms shown from Android 12: those of the picked size and the smaller ones, or all. The
-     * row without the subscription's use is for the user's [buttons] alone: they are worth its
-     * line, the button that opens the app alone is not.
+     * The forms of [size], from the least to the most. The row without the subscription's use is
+     * for the user's [buttons] alone: they are worth its line, the button that opens the app alone
+     * is not.
      */
-    internal fun fitsUpTo(fixed: WidgetSize?, buttons: Boolean): List<Fit> =
-        FITS.filter { (fixed == null || it.size.ordinal <= fixed.ordinal) && (buttons || !it.row || it.sub) }
+    internal fun fitsOf(size: WidgetSize, buttons: Boolean, rows: Int = 1, perRow: Int = 0): List<Fit> =
+        FITS.filter { it.size == size && (buttons || !it.row || it.sub) }.map { if (it.row) it.copy(rows = rows, perRow = perRow) else it }
 
-    /** The largest of [fits] that fits [width] x [height] dp, else the least of them. */
+    /** The forms of every size for the [actions]. */
+    private fun fitsFor(actions: List<WidgetAction>) =
+        WidgetSize.values().flatMap { fitsOf(it, actions.isNotEmpty(), rowsOf(actions), perRowOf(actions)) }
+
+    /** The rows the [actions] and the button that opens the app take ([compose]). */
+    internal fun rowsOf(actions: List<WidgetAction>) = (actions.size + 1 + ROW_WIDE - 1) / ROW_WIDE
+
+    /** The most buttons in one of those rows: they are shared out evenly ([compose]). */
+    internal fun perRowOf(actions: List<WidgetAction>) = (actions.size + 1 + rowsOf(actions) - 1) / rowsOf(actions)
+
+    /**
+     * The largest of [fits] that fits [width] x [height] dp, the later of two as large (as the
+     * launcher's map keeps it, [viewsFor]), else the least of them.
+     */
     internal fun pick(fits: List<Fit>, width: Float, height: Float, s: WidgetState): Fit {
         fun area(f: Fit) = room(f, s).let { it.width * it.height }
-        return fits.filter { room(it, s).let { r -> r.width <= width && r.height <= height } }.maxByOrNull(::area)
+        return fits.filter { room(it, s).let { r -> r.width <= width && r.height <= height } }.asReversed().maxByOrNull(::area)
             ?: fits.minBy(::area)
     }
 
@@ -418,32 +561,58 @@ object HomeWidget {
      * that changed jumped under the finger that tapped it.
      */
     internal fun room(fit: Fit, s: WidgetState): Room {
+        // never less than a form before it: the launcher shows the largest that fits, and the
+        // user's row of buttons is worth more than the use, though without its padding it is lower
+        val before = FITS.takeWhile { it != fit.copy(rows = 1) }.filter { it.size == fit.size }
+        val own = ownRoom(fit, s)
+        return own.copy(height = (before.map { ownRoom(it, s).height } + own.height).max())
+    }
+
+    private fun ownRoom(fit: Fit, s: WidgetState): Room {
         val sub = fit.sub && s.profile != null && s.usageText != null
         val chain = s.chain != null
         val update = s.profile != null && s.remote
+        // the padding over and under the layout: under it only a little over the row ([compose])
+        val outer = if (fit.size == WidgetSize.Large) 14f else 12f
+        val pad = outer + if (fit.row) BODY_BOTTOM_DP.toFloat() else outer
         val body = when (fit.size) {
-            // the Hi button, 46
-            WidgetSize.Tiny -> 46f
+            // the Hi button, centered in the row
+            WidgetSize.Bar -> 46f
             // padding, the profile's line (its update button 22), the Hi button, the state or the
             // ping, the proxy's line
-            WidgetSize.Small -> 24f + (if (update) 22f else 16f) + 4f + 64f + 4f + 21.5f + 3f + 13f
+            WidgetSize.Small -> pad + (if (update) 22f else 16f) + 4f + 64f + 4f + 21.5f + 3f + 13f
             WidgetSize.Medium -> {
-                // the Hi button's column: the button, the state, the ping (with the row, the ping is in it)
-                val column = 24f + 70f + 7f + 15.5f + (if (fit.row) 0f else 5f + 21.5f)
+                // the Hi button's column: the button, the state or the ping in its place
+                val column = pad + 70f + 5f + 21.5f
                 // the profile and the proxy share the rest in halves: the larger of the two counts twice
-                val profile = 40f + (if (sub) 27f else 0f)
+                val profile = 40f + (if (sub) 25f else 0f)
                 // with the row, the hop is named over the server: no row of its own
-                val proxy = if (chain && !fit.row) 61.5f else 45f
-                maxOf(column, 24f + 8f + 2 * maxOf(profile, proxy))
+                val proxy = if (chain && !fit.row) 61.5f else 46.5f
+                maxOf(column, pad + 8f + 2 * maxOf(profile, proxy))
             }
-            // padding, the profile's card, the row of the state, the Hi button and the ping, the proxy's card
-            WidgetSize.Large -> 28f + 46f + (if (sub) 33f else 0f) + 8f + 96f + 8f + 55.5f
-            // padding, the profile's card, the Hi button, the state, the ping, the proxy's card and the hop's row
-            WidgetSize.LargeTall -> 28f + 46f + (if (sub) 33f else 0f) + 8f + 112f + 8f + 20f +
-                8f + 21.5f + 8f + 55.5f + (if (chain) 34f else 0f)
+            // padding, the profile's card, the Hi button with the state or the ping under it, the
+            // proxy's card
+            WidgetSize.Large -> pad + 46f + (if (sub) 33f else 0f) + 8f + (if (fit.smallHi) HI_SMALL_DP else HI_LARGE_DP) + 8f + 21.5f + 8f + 55.5f
         }
-        val width = if (fit.size == WidgetSize.Tiny && !fit.wide || fit.size == WidgetSize.Small) 110f else 250f
-        return Room(width, body + SPARE_DP + if (fit.row) ACTIONS_DP else 0f)
+        // the width: Android's own for 2, 3 and 4 cells on a typical phone (73 x cells - 16), the
+        // least the designs were made for. Narrower, the 4x2's cards cut their names (a 3 x 2
+        // widget, about 250): the 2x2 shows there instead
+        // (the bar on 2 cells: its button and the ping, which a phone's 2 cells hold: Android's
+        // least, 130, cut the ping). The 4x4's column holds on 3 cells; its row of buttons, each
+        // as wide as its icon, as wide as they are
+        val width = when {
+            fit.size == WidgetSize.Bar -> if (fit.wide) 203f else 160f
+            fit.size == WidgetSize.Small -> 130f
+            fit.size == WidgetSize.Large -> 203f
+            else -> 276f
+        }.let { if (fit.row) maxOf(it, ROW_PAD_DP + fit.perRow * BUTTON_DP) else it }
+        // the row: one, or two lower ones, the second with the widget's bottom padding under it
+        val actions = when {
+            !fit.row -> 0f
+            fit.rows > 1 -> 2 * ROW2_HEIGHT_DP + ROW_BOTTOM_DP
+            else -> ACTIONS_DP
+        }
+        return Room(width, body + SPARE_DP + actions)
     }
 
     /** Width and height in dp (android.util.SizeF has no body in the unit tests). */
@@ -452,33 +621,110 @@ object HomeWidget {
     /** dp each form keeps to spare: text measures a little larger on some phones. */
     private const val SPARE_DP = 4f
 
-    private fun views(context: Context, s: WidgetState, fit: Fit, actions: List<WidgetAction>): RemoteViews =
-        if (fit.row) compose(context, s, fit, actions) else build(context, s, fit)
+    internal fun views(context: Context, s: WidgetState, fit: Fit, actions: List<WidgetAction>, id: Int = AppWidgetManager.INVALID_APPWIDGET_ID): RemoteViews =
+        if (fit.row) compose(context, s, fit, actions, id) else build(context, s, fit, id)
 
     /**
      * The layout of [fit] with the row under it on one glass card (widget_frame.xml): the user's
      * [actions], then the button that opens the app.
      */
-    private fun compose(context: Context, s: WidgetState, fit: Fit, actions: List<WidgetAction>): RemoteViews {
-        val body = build(context, s, fit)
+    private fun compose(context: Context, s: WidgetState, fit: Fit, actions: List<WidgetAction>, id: Int): RemoteViews {
+        // the buttons, then the one that opens the app, each as wide as its icon; more than a row
+        // holds wrap to a second row, the two shared out evenly and centered
+        val rows = rowsOf(actions)
+        val body = build(context, s, fit, id)
         // the frame draws the glass for both: the body's own would be a second card in the first
         body.setInt(android.R.id.background, "setBackgroundResource", 0)
+        // the row sits close under the body: the body's own padding under it would be a gap
+        // over the buttons (the sizes' padding: widget_small.xml … widget_large.xml)
+        val outer = (if (fit.size == WidgetSize.Large) 14 else 12) * context.resources.displayMetrics.density
+        body.setViewPadding(android.R.id.background, outer.toInt(), outer.toInt(), outer.toInt(), (BODY_BOTTOM_DP * context.resources.displayMetrics.density).toInt())
         val frame = RemoteViews(context.packageName, R.layout.widget_frame)
         // the frame's root (widget_frame.xml): the first view with this id, before the body's own
-        if (s.rtl) frame.setInt(android.R.id.background, "setLayoutDirection", View.LAYOUT_DIRECTION_RTL)
+        frame.setInt(android.R.id.background, "setLayoutDirection", s.direction)
         frame.removeAllViews(R.id.widget_body)
         frame.addView(R.id.widget_body, body)
         frame.removeAllViews(R.id.widget_actions)
-        for (action in actions) frame.addView(R.id.widget_actions, actionView(context, s, action))
-        frame.addView(R.id.widget_actions, openAppView(context, s, alone = actions.isEmpty()))
-        // the 4x2's ping, at the row's end (build): after the buttons, or a space after the lone one
-        if (fit.size == WidgetSize.Medium && pingOf(s) != null) {
-            if (actions.isEmpty()) frame.addView(R.id.widget_actions, RemoteViews(context.packageName, R.layout.widget_row_space))
-            val chip = RemoteViews(context.packageName, if (s.fa) R.layout.widget_ping_chip_end_fa else R.layout.widget_ping_chip_end)
-            showPing(context, s, chip, R.id.widget_ping_chip_end, R.id.widget_ping_end, R.id.widget_ping_icon_end)
-            frame.addView(R.id.widget_actions, chip)
+        frame.removeAllViews(R.id.widget_actions2)
+        val buttons = actions.map { actionView(context, s, it) } + openAppView(context, s, alone = actions.isEmpty())
+        val width = (buttons.size + rows - 1) / rows
+        buttons.chunked(width).forEachIndexed { i, row ->
+            val id = if (i == 0) R.id.widget_actions else R.id.widget_actions2
+            row.forEach { frame.addView(id, it) }
+        }
+        // both cases set every value the other changes: a launcher puts the new views onto the old
+        // ones (the same widget_frame), so a second row left from before would stay, empty
+        val density = context.resources.displayMetrics.density
+        val pad = (10 * density).toInt()
+        frame.setViewVisibility(R.id.widget_actions2, if (rows > 1) View.VISIBLE else View.GONE)
+        frame.setViewPadding(R.id.widget_actions, pad, 0, pad, if (rows > 1) 0 else (ROW_BOTTOM_DP * density).toInt())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // two rows a little lower than one, their buttons of one height: the second keeps
+            // the widget's bottom padding under them
+            val one = context.resources.getDimension(R.dimen.widget_actions_height)
+            // two rows close up to the body: its own padding parts them
+            val gap = if (rows > 1) 0f else context.resources.getDimension(R.dimen.widget_actions_gap)
+            frame.setViewLayoutMargin(R.id.widget_actions, RemoteViews.MARGIN_TOP, gap, android.util.TypedValue.COMPLEX_UNIT_PX)
+            if (rows > 1) {
+                frame.setViewLayoutHeight(R.id.widget_actions, ROW2_HEIGHT_DP, android.util.TypedValue.COMPLEX_UNIT_DIP)
+                frame.setViewLayoutHeight(R.id.widget_actions2, ROW2_HEIGHT_DP + ROW_BOTTOM_DP, android.util.TypedValue.COMPLEX_UNIT_DIP)
+            } else {
+                frame.setViewLayoutHeight(R.id.widget_actions, one, android.util.TypedValue.COMPLEX_UNIT_PX)
+            }
         }
         return frame
+    }
+
+    /**
+     * The profiles as the app's list: each as the app's profile card ([fillProfileItem]), the
+     * active one outlined; a tap closes the list of the 4x4 [id] and makes the profile the active
+     * one without the app ([ACTION_PICKED]). The list scrolls when it holds more than its room.
+     */
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.S)
+    private fun profileList(context: Context, s: WidgetState, v: RemoteViews, id: Int) {
+        val items = RemoteViews.RemoteCollectionItems.Builder().setHasStableIds(true)
+        for (p in s.profiles) {
+            val item = RemoteViews(context.packageName, if (s.fa) R.layout.widget_profile_item_fa else R.layout.widget_profile_item)
+            item.setInt(R.id.widget_item, "setLayoutDirection", s.direction)
+            fillProfileItem(p, item, active = p.id == s.profileId)
+            item.setOnClickFillInIntent(R.id.widget_item, Intent().setData(Uri.parse("hiddify://widget/profile/${Uri.encode(p.id)}")))
+            items.addItem(p.id.hashCode().toLong(), item)
+        }
+        v.setRemoteAdapter(R.id.widget_profile_list, items.build())
+        // each item fills in its profile; mutable for that, to this app's own receiver alone
+        v.setPendingIntentTemplate(R.id.widget_profile_list, toWidget(context, id, ACTION_PICKED, PendingIntent.FLAG_MUTABLE))
+    }
+
+    /** Shows [p] in the item [v] (widget_profile_item.xml): its name, and its subscription's use. */
+    internal fun fillProfileItem(p: WidgetProfile, v: RemoteViews, active: Boolean = false) {
+        v.setTextViewText(R.id.widget_item_name, p.name)
+        // the active one outlined, as in the app's list
+        if (active) v.setInt(R.id.widget_item, "setBackgroundResource", R.drawable.widget_profile_card)
+        v.setViewVisibility(R.id.widget_item_sub, if (p.usageText != null) View.VISIBLE else View.GONE)
+        if (p.usageText == null) return
+        // the use's bar shows unlimited too, empty, as in the app: it parts the name from the use
+        v.setViewVisibility(R.id.widget_item_usage, if (!p.subWarn) View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.widget_item_usage_warn, if (p.subWarn) View.VISIBLE else View.GONE)
+        v.setProgressBar(if (p.subWarn) R.id.widget_item_usage_warn else R.id.widget_item_usage, 1000, p.progress, false)
+        v.setTextViewText(R.id.widget_item_usage_text, p.usageText)
+        v.setTextViewText(R.id.widget_item_remain_text, p.remainText ?: "")
+        if (p.subWarn) v.setTextColor(R.id.widget_item_remain_text, COLOR_BAD)
+    }
+
+    /**
+     * The whole 4x4 [id] as the profile list: every profile as the app's profile card, the active
+     * one outlined, under its title and a close button.
+     */
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.S)
+    internal fun profilesView(context: Context, s: WidgetState, id: Int): RemoteViews {
+        val v = RemoteViews(context.packageName, if (s.fa) R.layout.widget_profiles_fa else R.layout.widget_profiles)
+        v.setInt(android.R.id.background, "setLayoutDirection", s.direction)
+        // "Profile": the 2x2 has no room for "Choose profile"
+        v.setTextViewText(R.id.widget_profiles_title, s.label(context, "profile", R.string.widget_profile))
+        v.setContentDescription(R.id.widget_profiles_close, s.label(context, "close", R.string.widget_close))
+        v.setOnClickPendingIntent(R.id.widget_profiles_close, toWidget(context, id, ACTION_PICK_CLOSE))
+        profileList(context, s, v, id)
+        return v
     }
 
     /** The ping, while connected and known. */
@@ -546,15 +792,13 @@ object HomeWidget {
         val requestCode = 20 + action.ordinal
         val tap = when (action) {
             WidgetAction.Connect -> if (s.profile == null) link(context, "add", 2) else toggleIntent(context, s)
-            // extra security turns in a Flutter engine without UI (home_widget), the app stays closed;
-            // terms not agreed to yet are asked in the app
-            WidgetAction.Extra -> if (!on && s.extraNeedsApp) {
-                link(context, "toggle/extra/on", requestCode)
-            } else {
-                HomeWidgetBackgroundIntent.getBroadcast(context, Uri.parse("hiddify://widget/toggle/extra/${if (on) "off" else "on"}"))
+            // with the state the tap asks for, so a tap the app gets twice does not turn it back; it
+            // turns without the app ([background]), unless the app must ask: what the snapshot
+            // says, or the VPN permission a connection moving to VPN mode needs
+            else -> "toggle/${action.key}/${if (on) "off" else "on"}".let {
+                val vpnAsked = action == WidgetAction.Mode && on && s.running && VpnService.prepare(context) != null
+                if (action.key in s.needsApp || vpnAsked) link(context, it, requestCode) else background(context, it)
             }
-            // with the state the tap asks for, so a tap the app gets twice does not turn it back
-            else -> link(context, "toggle/${action.key}/${if (on) "off" else "on"}", requestCode)
         }
         v.setOnClickPendingIntent(R.id.widget_action, tap)
         return v
@@ -601,11 +845,11 @@ object HomeWidget {
      * button in the middle (a tap connects or disconnects), the state and the ping under it, and
      * the active proxy at the bottom. Views a layout does not have are skipped by RemoteViews.
      */
-    internal fun build(context: Context, s: WidgetState, fit: Fit): RemoteViews {
+    internal fun build(context: Context, s: WidgetState, fit: Fit, id: Int = AppWidgetManager.INVALID_APPWIDGET_ID): RemoteViews {
         val size = fit.size
         val v = RemoteViews(context.packageName, if (s.fa) size.layoutFa else size.layout)
         val root = android.R.id.background
-        if (s.rtl) v.setInt(root, "setLayoutDirection", View.LAYOUT_DIRECTION_RTL)
+        v.setInt(root, "setLayoutDirection", s.direction)
 
         // the Hi button, its mark in the state's color as on the app's connect button
         v.setInt(
@@ -622,6 +866,16 @@ object HomeWidget {
         )
         // a ring turns round the button until the service is up or down: the tap was taken
         v.setViewVisibility(R.id.widget_hi_busy, if (s.busy) View.VISIBLE else View.GONE)
+        // the 4x4's button gives the row of buttons its room where the box is short, with the use
+        // still shown; its logo and badge as on its full size. Every size set: the launcher keeps
+        // the views it had
+        if (fit.size == WidgetSize.Large && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val scale = if (fit.smallHi) HI_SMALL_DP / HI_LARGE_DP else 1f
+            for ((view, dp) in listOf(R.id.widget_hi_tap to HI_LARGE_DP, R.id.widget_hi to 46f, R.id.widget_chain to 32f)) {
+                v.setViewLayoutWidth(view, dp * scale, android.util.TypedValue.COMPLEX_UNIT_DIP)
+                v.setViewLayoutHeight(view, dp * scale, android.util.TypedValue.COMPLEX_UNIT_DIP)
+            }
+        }
         // hold-to-stop armed by a first tap: the state says what the second does, the mark turns red
         val armed = s.running && KillSwitch.holdToStop && stopArmed(context)
         val statusText = if (armed) s.label(context, "tapAgain", R.string.widget_tap_again) else s.statusText
@@ -669,8 +923,8 @@ object HomeWidget {
                 "waiting", "off" -> "idle"
                 else -> if (unblocker) "unblocker" else "extra"
             }
-            if (size == WidgetSize.LargeTall || size == WidgetSize.Medium && !fit.row) {
-                if (size == WidgetSize.Medium) v.setViewVisibility(R.id.widget_proxy_detail, View.GONE)
+            if (size == WidgetSize.Medium && !fit.row) {
+                v.setViewVisibility(R.id.widget_proxy_detail, View.GONE)
                 val top = unblocker
                 val row = if (top) R.id.widget_hop_t else R.id.widget_hop_b
                 v.setViewVisibility(row, View.VISIBLE)
@@ -678,8 +932,7 @@ object HomeWidget {
                 val flag = if (top) R.id.widget_hop_flag_t else R.id.widget_hop_flag_b
                 v.setTextViewText(flag, s.chainFlag ?: "")
                 val ip = if (top) R.id.widget_hop_ip_t else R.id.widget_hop_ip_b
-                // the 4x2 has room for the flag and the name; the IP waits for the 4x4
-                v.setTextViewText(ip, if (size == WidgetSize.Medium) "" else s.chainIp ?: "")
+                v.setTextViewText(ip, "")
                 v.setTextColor(ip, tint)
                 val chip = if (top) R.id.widget_hop_chip_t else R.id.widget_hop_chip_b
                 v.setInt(chip, "setBackgroundResource", hopChip(kind))
@@ -696,40 +949,39 @@ object HomeWidget {
             }
         }
 
-        // ping: in its pill under the state; at the end of the wide bar, beside the state and the
-        // proxy, where under the state it pushed the proxy's line down; on the 4x2 with the row, at
-        // the row's end (compose): under the state it left the row no room
+        // ping: in the state's place once connected, in every size: the green mark already says
+        // connected. An error or a wait keeps its words: the mark's color alone does not say which
         v.setViewVisibility(R.id.widget_ping_chip, View.GONE)
-        v.setViewVisibility(R.id.widget_ping_chip_end, View.GONE)
-        if (pingOf(s) != null && !(size == WidgetSize.Medium && fit.row)) {
-            if (fit.wide) {
-                showPing(context, s, v, R.id.widget_ping_chip_end, R.id.widget_ping_end, R.id.widget_ping_icon_end)
-            } else {
-                showPing(context, s, v, R.id.widget_ping_chip, R.id.widget_ping, R.id.widget_ping_icon)
-            }
-            // the 2x2 and the narrow bar have no room for both: the green mark already says
-            // connected. An error or a wait keeps its words: the mark's color alone does not say which
-            if (s.status == "on" && (size == WidgetSize.Small || size == WidgetSize.Tiny && !fit.wide)) {
-                v.setViewVisibility(R.id.widget_status, View.GONE)
-            }
+        v.setViewVisibility(R.id.widget_status, View.VISIBLE)
+        if (pingOf(s) != null && s.status == "on") {
+            v.setViewVisibility(R.id.widget_status, View.GONE)
+            showPing(context, s, v, R.id.widget_ping_chip, R.id.widget_ping, R.id.widget_ping_icon)
         }
 
         // profile
         v.setTextViewText(R.id.widget_profile_name, s.profile ?: s.label(context, "addProfile"))
         v.setViewVisibility(R.id.widget_profile_add, if (s.profile == null) View.VISIBLE else View.GONE)
         v.setContentDescription(R.id.widget_profile_card, "${s.label(context, "profile")}: ${s.profile ?: s.label(context, "addProfile")}")
-        // the subscription's update, beside the profile as in the app: turning while it runs
+        // the subscription's update, a disc before the name as the app's button before it:
+        // turning while it runs
         val canUpdate = s.profile != null && s.remote
-        v.setViewVisibility(R.id.widget_profile_update, if (canUpdate && !s.updating) View.VISIBLE else View.GONE)
+        val result = s.updateResult.takeIf { canUpdate && !s.updating }
+        v.setViewVisibility(R.id.widget_profile_update, if (canUpdate && !s.updating && result == null) View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.widget_profile_updating, if (canUpdate && s.updating) View.VISIBLE else View.GONE)
+        // then a check or an error, as the app's profile tile
+        v.setViewVisibility(R.id.widget_profile_update_result, if (result != null) View.VISIBLE else View.GONE)
+        if (result != null) {
+            v.setImageViewResource(R.id.widget_profile_update_result, if (result == "ok") R.drawable.widget_update_ok else R.drawable.widget_update_failed)
+            v.setInt(R.id.widget_profile_update_result, "setBackgroundResource", if (result == "ok") R.drawable.widget_update_chip_ok else R.drawable.widget_update_chip_failed)
+        }
         v.setContentDescription(R.id.widget_profile_update, s.label(context, "a_update", R.string.widget_a_update))
         // the subscription's use, in the forms with room for it ([room])
         if (fit.sub && s.profile != null && s.usageText != null) {
             v.setViewVisibility(R.id.widget_sub, View.VISIBLE)
-            val usage = s.usage
-            v.setViewVisibility(R.id.widget_usage, if (usage != null && !s.subWarn) View.VISIBLE else View.GONE)
-            v.setViewVisibility(R.id.widget_usage_warn, if (usage != null && s.subWarn) View.VISIBLE else View.GONE)
-            val progress = ((usage ?: 0.0) * 1000).toInt().coerceIn(0, 1000)
+            // the use's bar shows unlimited too, empty, as in the app: it parts the name from the use
+            v.setViewVisibility(R.id.widget_usage, if (!s.subWarn) View.VISIBLE else View.GONE)
+            v.setViewVisibility(R.id.widget_usage_warn, if (s.subWarn) View.VISIBLE else View.GONE)
+            val progress = ((s.usage ?: 0.0) * 1000).toInt().coerceIn(0, 1000)
             v.setProgressBar(if (s.subWarn) R.id.widget_usage_warn else R.id.widget_usage, 1000, progress, false)
             v.setTextViewText(R.id.widget_usage_text, s.usageText)
             v.setTextViewText(R.id.widget_remain_text, s.remainText ?: "")
@@ -743,49 +995,77 @@ object HomeWidget {
 
         // proxy
         val proxyName = s.proxy ?: "—"
-        if (size == WidgetSize.Tiny || size == WidgetSize.Small) {
-            // one line under the state: the proxy, else the profile on the bar
-            v.setTextViewText(R.id.widget_proxy_name, compactProxyLine(s, size))
+        // the 2x2 and the bar name it in one line under the state; the bar's state alone, centered
+        // beside the button, while there is none, and on 2 cells
+        val compact = size == WidgetSize.Small || size == WidgetSize.Bar
+        if (size == WidgetSize.Bar) v.setViewVisibility(R.id.widget_proxy_name, if (!fit.wide || compactProxyLine(s).isEmpty()) View.GONE else View.VISIBLE)
+        if (size == WidgetSize.Bar) {
+            // on 2 cells the state, two lines at most; once connected the ping at the end alone.
+            // Both forms set both: the launcher puts the new views onto the old ones
+            val alone = !fit.wide && pingOf(s) != null && s.status == "on"
+            v.setViewVisibility(R.id.widget_bar_text, if (alone) View.GONE else View.VISIBLE)
+            v.setInt(R.id.widget_status, "setMaxLines", if (fit.wide) 1 else 2)
+            v.setTextViewTextSize(R.id.widget_status, android.util.TypedValue.COMPLEX_UNIT_SP, if (fit.wide) 15f else 13f)
+        }
+        if (size == WidgetSize.Bar && fit.wide && pingOf(s) != null && s.status == "on" && s.proxy != null) {
+            // the bar's ping is at its end: the server takes the state's line, the group under it,
+            // so neither is cut to a word beside the ping
+            v.setViewVisibility(R.id.widget_status, View.VISIBLE)
+            v.setTextViewText(R.id.widget_status, listOfNotNull(s.flag, s.proxy).joinToString(" "))
+            v.setTextViewText(R.id.widget_proxy_name, s.group ?: "")
+            v.setViewVisibility(R.id.widget_proxy_name, if (s.group != null) View.VISIBLE else View.GONE)
+        } else if (compact) {
+            v.setTextViewText(R.id.widget_proxy_name, compactProxyLine(s))
         } else {
             v.setTextViewText(R.id.widget_proxy_name, proxyName)
-            // the medium card names what it is; the large one shows the type there, as the app
+            // the type and the group over the name, as the app; "Active proxy" while there are none
             val detail = listOfNotNull(s.type, s.group).joinToString(" · ")
-            // the 4x2 and the short 4x4 put the hop's name here, set with the chain above
-            if (s.chain == null || size == WidgetSize.LargeTall) {
+            // the 4x2 and the 4x4 put the hop's name here, set with the chain above
+            if (s.chain == null) {
                 v.setTextViewText(
                     R.id.widget_proxy_detail,
-                    if ((size == WidgetSize.Large || size == WidgetSize.LargeTall) && detail.isNotEmpty()) detail else s.label(context, "proxy")
+                    detail.ifEmpty { s.label(context, "proxy") }
                 )
             }
         }
-        // the last connection's proxy, faded while the core does not run: by the text's color, because
+        // no proxy, faded: by the text's color, because
         // View.setAlpha can be called through RemoteViews only from Android 12 (before, the whole widget
-        // showed "Problem loading widget"); the layout's own color: the bar and the 2x2 show the proxy as
+        // showed "Problem loading widget"); the layout's own color: the 2x2 shows the proxy as
         // secondary text
         val proxyColor = context.getColor(
-            if (size == WidgetSize.Tiny || size == WidgetSize.Small) R.color.widget_text_secondary else R.color.widget_text
+            if (compact) R.color.widget_text_secondary else R.color.widget_text
         )
         v.setTextColor(
             R.id.widget_proxy_name,
-            if (s.proxyStale || s.proxy == null) (proxyColor and 0x00FFFFFF) or (0x8C shl 24) else proxyColor,
+            if (s.proxy == null) (proxyColor and 0x00FFFFFF) or (0x8C shl 24) else proxyColor,
         )
         v.setViewVisibility(R.id.widget_proxy_flag, if (s.flag != null) View.VISIBLE else View.GONE)
         v.setViewVisibility(R.id.widget_proxy_globe, if (s.flag != null) View.GONE else View.VISIBLE)
         v.setTextViewText(R.id.widget_proxy_flag, s.flag ?: "")
-        v.setViewVisibility(R.id.widget_insecure, if (s.insecure && (size == WidgetSize.Large || size == WidgetSize.LargeTall)) View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.widget_insecure, if (s.insecure && size == WidgetSize.Large) View.VISIBLE else View.GONE)
         v.setTextViewText(R.id.widget_insecure, s.label(context, "insecure"))
-        // the bar and the 2x2 say what their line shows: the group, with the server when it is sure
-        val proxySpoken = if (s.proxy != null && (size == WidgetSize.Tiny || size == WidgetSize.Small)) compactProxyLine(s, size) else proxyName
+        // the 2x2 says what its line shows: the group, with the server when it is sure
+        val proxySpoken = if (s.proxy != null && compact) compactProxyLine(s) else proxyName
         v.setContentDescription(R.id.widget_proxy_card, "${s.label(context, "proxy")}: $proxySpoken")
 
-        // taps: the Hi button connects or disconnects; the profile opens the widget's own profile
-        // picker over the home screen, and its update button updates the subscription; the proxy
-        // opens its list in the app
+        // taps: the Hi button connects or disconnects; the profile opens the 4x4's own list in its
+        // place, else the widget's profile picker over the home screen (the list needs Android 12),
+        // and its update button updates the subscription; the proxy opens its list in the app
         v.setOnClickPendingIntent(root, link(context, "home", 1))
         v.setOnClickPendingIntent(R.id.widget_hi_tap, if (s.profile == null) link(context, "add", 2) else toggleIntent(context, s))
-        v.setOnClickPendingIntent(R.id.widget_profile_card, if (s.profile == null) link(context, "add", 3) else profilePicker(context))
+        v.setOnClickPendingIntent(
+            R.id.widget_profile_card,
+            when {
+                s.profile == null -> link(context, "add", 3)
+                size == WidgetSize.Large && id != AppWidgetManager.INVALID_APPWIDGET_ID &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> toWidget(context, id, ACTION_PICK_OPEN)
+                else -> profilePicker(context)
+            },
+        )
+        // the proxies page of the app: a group's proxies, their pings and the chain are more than a
+        // widget or its dialog shows well
         v.setOnClickPendingIntent(R.id.widget_proxy_card, link(context, "proxies", 4))
-        if (canUpdate) v.setOnClickPendingIntent(R.id.widget_profile_update, link(context, "update", 5))
+        if (canUpdate) v.setOnClickPendingIntent(R.id.widget_profile_update, background(context, "update"))
         return v
     }
 
@@ -800,15 +1080,14 @@ object HomeWidget {
     )
 
     /**
-     * The proxy line of the bar and the 2x2, which have room for one line. When an auto group
+     * The proxy line of the 2x2, which has room for one line. When an auto group
      * (lowest, balance) picked the server, the group comes first, as on the app's card: the server
-     * alone reads as a manual pick (#2833). The server of the last connection is left out while the
-     * core does not run: the next connection lets the group pick again, so only the group is sure.
+     * alone reads as a manual pick (#2833).
      */
-    internal fun compactProxyLine(s: WidgetState, size: WidgetSize): String {
-        val server = listOfNotNull(s.flag, s.proxy ?: if (size == WidgetSize.Tiny) s.profile else null).joinToString(" ")
+    internal fun compactProxyLine(s: WidgetState): String {
+        val server = listOfNotNull(s.flag, s.proxy).joinToString(" ")
         val group = s.group?.takeIf { s.proxy != null } ?: return server
-        return if (s.proxyStale) group else "$group · $server"
+        return "$group · $server"
     }
 
     private fun hopBackground(kind: String, top: Boolean) = when (kind) {
@@ -843,6 +1122,27 @@ object HomeWidget {
     )
 
     /** The intent of [link], with the widget's token: its own screens open the app with it too. */
+    /**
+     * A tap that the app's Dart code runs without the app's UI, in home_widget's background engine
+     * (home_widget_background.dart), or in the app when it runs. Only this app can send it: the
+     * receiver is not exported, so it needs no [linkToken].
+     */
+    internal fun background(context: Context, action: String): PendingIntent =
+        if (load(context).running && !coreReachable()) {
+            link(context, action, 7)
+        } else {
+            HomeWidgetBackgroundIntent.getBroadcast(context, Uri.parse("hiddify://widget/$action"))
+        }
+
+    /**
+     * Whether the background engine can send a change to the running core: with mutual TLS it
+     * needs the server certificate that BoxService leaves when it sets the core up. When there is
+     * none (that write failed), the engine could not send it: the tap goes to the app, which asks
+     * the service for it, rather than change a setting the connection never gets.
+     */
+    private fun coreReachable(): Boolean =
+        !GrpcClientProvider.usesMutualTls || File(File(Settings.baseDir, "grpc"), "server.pem").exists()
+
     internal fun linkIntent(context: Context, action: String): Intent =
         Intent(Intent.ACTION_VIEW, Uri.parse("hiddify://widget/$action"), context, MainActivity::class.java)
             .putExtra(EXTRA_LINK_TOKEN, linkToken(context))
@@ -874,18 +1174,20 @@ object HomeWidget {
             )
         }
         // The service alone starts again what the core last ran (BoxService: Mobile.start with no
-        // config). So the app connects when it never has (the service then fails: nothing to start),
-        // or when the active profile is no longer the one last started (picked in the widget while
-        // disconnected: it would connect the old one); and it asks for the VPN permission.
-        val started = Settings.activeConfigPath.takeIf { it.isNotBlank() }?.let { File(it).nameWithoutExtension }
-        val profileChanged = s.profileId != null && s.profileId != started
-        if (started == null || profileChanged ||
-            (Settings.serviceMode == ServiceMode.VPN && VpnService.prepare(context) != null)
-        ) {
+        // config), or the active profile when another was picked since (the profiles are files
+        // beside the one last started), with the app's options as they are now (BoxService). So
+        // the app connects only when it never has (the service then has nothing to start), or to
+        // ask for the VPN permission.
+        val started = Settings.activeConfigPath.takeIf { it.isNotBlank() }?.let(::File)
+        if (started == null || (Settings.serviceMode == ServiceMode.VPN && VpnService.prepare(context) != null)) {
             return link(context, "connect", 13)
         }
         // no app UI starts the core over gRPC here, so the service starts it itself
         val start = Intent(context, Settings.serviceClass()).putExtra(BoxService.EXTRA_START_CORE, true)
+        if (s.profileId != null && s.profileId != started.nameWithoutExtension) {
+            start.putExtra(BoxService.EXTRA_CONFIG_PATH, File(started.parentFile, "${s.profileId}.json").path)
+                .putExtra(BoxService.EXTRA_PROFILE_NAME, s.profile ?: "")
+        }
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             PendingIntent.getForegroundService(context, 10, start, flags)

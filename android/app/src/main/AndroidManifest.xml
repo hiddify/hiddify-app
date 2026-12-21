@@ -160,7 +160,33 @@
                 <action android:name="es.antonborri.home_widget.action.BACKGROUND" />
             </intent-filter>
         </receiver>
-        <!-- The home screen widget. It updates only when the app or the VPN service tells it to. -->
+        <!-- The home screen widget, in four sizes (HomeWidget.kt): 4x1, 2x2, 4x2 and 4x4. They
+             update only when the app or the VPN service tells them to. -->
+        <!-- 4x1 -->
+        <receiver
+            android:name=".widget.HiddifyWidgetBar"
+            android:exported="false"
+            android:label="Hiddify">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hiddify_widget_bar" />
+        </receiver>
+        <!-- 2x2 -->
+        <receiver
+            android:name=".widget.HiddifyWidgetSmall"
+            android:exported="false"
+            android:label="Hiddify">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hiddify_widget_small" />
+        </receiver>
+        <!-- 4x2: the name of the one widget before 6.1, kept for the widgets added then -->
         <receiver
             android:name=".widget.HiddifyWidgetProvider"
             android:exported="false"
@@ -172,8 +198,20 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/hiddify_widget_info" />
         </receiver>
+        <!-- 4x4 -->
+        <receiver
+            android:name=".widget.HiddifyWidgetLarge"
+            android:exported="false"
+            android:label="Hiddify">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hiddify_widget_large" />
+        </receiver>
 
-        <!-- a widget's settings (size, buttons): the launcher opens it when the widget is added
+        <!-- a widget's settings (its buttons): the launcher opens it when the widget is added
              and on "reconfigure"; it sets up only this app's widgets. It keeps itself through a
              rotation: its views are made in code, and a new activity would forget what was picked -->
         <activity
