@@ -37,7 +37,7 @@ class ChainTypeIcon extends StatelessWidget {
       child: switch (type) {
         ChainType.extraSecurity =>
           animate ? _OrbitShield(main, accent) : Icon(Icons.shield_rounded, size: 17, color: still),
-        ChainType.unblocker => PassingDoor(size: 20, color: animate ? main : still, animate: animate),
+        ChainType.unblocker => PassingDoor(size: 17, color: animate ? main : still, animate: animate),
       },
     );
     // the loop repaints these 22 px alone, not the card or the page round them

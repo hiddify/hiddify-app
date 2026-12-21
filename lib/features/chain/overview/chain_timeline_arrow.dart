@@ -6,7 +6,7 @@ class ChainTimelineArrow extends StatelessWidget {
   const ChainTimelineArrow({super.key, this.showArrow = true});
 
   /// Where `ChainTimeline` puts the arrow: its distance from the start edge, and its width.
-  static const double start = 8.5;
+  static const double start = 8.5 + 8; // 8 = ChainTimelineHeader.inset
   static const double width = 12;
 
   @override

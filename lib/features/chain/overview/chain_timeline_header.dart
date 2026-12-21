@@ -13,6 +13,9 @@ class ChainTimelineHeader extends HookConsumerWidget {
 
   final ChainTimelineLevel level;
 
+  /// The gap between the header background and the screen edge.
+  static const double inset = 8;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
@@ -20,13 +23,13 @@ class ChainTimelineHeader extends HookConsumerWidget {
     final chain = ref.watch(ConfigOptions.chainStatus);
 
     return Container(
-      margin: const EdgeInsetsDirectional.only(end: 16),
+      margin: const EdgeInsetsDirectional.only(start: ChainTimelineHeader.inset, end: 16),
       height: 32,
       decoration: BoxDecoration(
         color: Theme.of(context).brightness == Brightness.dark
             ? theme.colorScheme.surfaceContainerHighest
             : Colors.black12,
-        borderRadius: const BorderRadiusDirectional.only(topEnd: Radius.circular(100), bottomEnd: Radius.circular(100)),
+        borderRadius: BorderRadius.circular(100),
       ),
       child: Row(
         children: [
