@@ -28,6 +28,7 @@ import io.flutter.plugin.common.PluginRegistry
 import io.flutter.plugin.common.StandardMethodCodec
 import com.hiddify.hiddify.utils.answer
 import com.hiddify.hiddify.utils.answerNow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
@@ -61,6 +62,7 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
             RegionHints("region_hints"),
             OpenVpnSettings("open_vpn_settings"),
             OpenFile("open_file"),
+            AppCrashesRecorded("app_crashes_recorded"),
         }
     }
 
@@ -204,6 +206,14 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
                     val byteArrayOutputStream = ByteArrayOutputStream()
                     bitmap.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream)
                     Base64.encodeToString(byteArrayOutputStream.toByteArray(), Base64.NO_WRAP)
+                }
+            }
+
+            // the crash dialog lists the crash files once the exit reasons of earlier runs are in
+            // them (AppCrashRecorder.install writes them on a thread of its own)
+            Trigger.AppCrashesRecorded.method -> {
+                GlobalScope.launch(Dispatchers.IO) {
+                    result.answer(call.method) { AppCrashRecorder.awaitExitReasons(10_000) }
                 }
             }
 

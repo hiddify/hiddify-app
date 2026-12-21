@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
@@ -10,6 +11,7 @@ import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
@@ -52,6 +54,7 @@ class CrashReportNotifier extends Notifier<CrashReport?> {
     _checked = true;
     if (!ref.read(Preferences.introCompleted)) return;
     final workingDir = ref.read(appDirectoriesProvider).requireValue.workingDir;
+    if (PlatformUtils.isAndroid) await _androidExitsRecorded();
     await _dropStaleCrashes(workingDir);
     final app = appCrashReports(workingDir);
     for (var attempt = 0; attempt < 3; attempt++) {
@@ -66,6 +69,18 @@ class CrashReportNotifier extends Notifier<CrashReport?> {
     }
     // the core never answered: the app's own crashes are still worth offering
     await _offer(app);
+  }
+
+  /// Android writes how earlier runs ended (a native crash, an ANR) to the crash files on a thread
+  /// of its own as the process starts (AppCrashRecorder.install), not to hold up the main thread:
+  /// waited for here, or the newest crash would be offered only at the next start.
+  Future<void> _androidExitsRecorded() async {
+    try {
+      final recorded = await const MethodChannel('com.hiddify.app/platform').invokeMethod<bool>('app_crashes_recorded');
+      if (recorded != true) _log.warning('the exit reasons of earlier runs were not written in time');
+    } on PlatformException catch (e) {
+      _log.warning('waiting for the exit reasons of earlier runs failed', e);
+    }
   }
 
   /// A crash from an older version, or more than a day old, is not offered: the cause is likely

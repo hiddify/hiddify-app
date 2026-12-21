@@ -28,6 +28,11 @@ offered as a report on the next start; a report is a diagnostics zip built by th
   `app.log` keeps SEVERE and up only, and is trimmed when it passes 1 MiB; Sentry when analytics is on.
 - A class logs through a mixin: `class X with AppLogger { … loggy.warning(…) }`.
 - Uncaught errors are logged and written to `app_crashes/` (`recordAppCrash`).
+- Android writes its own there too (`AppCrashRecorder.kt`): uncaught Kotlin exceptions, and how earlier
+  runs ended (native crash, ANR, other exits). The exit reasons are read on a thread of their own at
+  process start, never on the main thread (a tombstone or ANR trace can take seconds, and a cold start
+  of the VPN service has a startForeground deadline); `checkOnStart` waits for them
+  (`app_crashes_recorded` on `com.hiddify.app/platform`) before it lists the files.
 
 ## The core's log
 
