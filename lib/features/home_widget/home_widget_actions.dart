@@ -73,6 +73,25 @@ Set<QuickToggle> widgetTogglesNeedingApp(ProviderReader read) {
   };
 }
 
+/// The provider (WARP, Psiphon) whose terms [uri], a widget's `toggle/<key>/on` link, still needs
+/// agreed to before it turns extra security or the unblocker on; null when it needs none. The
+/// widget opens the app for such a tap (widgetTogglesNeedingApp), and the app asks for them first.
+ChainMode? chainTermsNeededFor(ProviderReader read, Uri uri) {
+  final toggle = QuickToggle.fromKey(uri.pathSegments.elementAtOrNull(1) ?? '');
+  final ChainMode mode;
+  switch (toggle) {
+    case QuickToggle.extraSecurity:
+      mode = read(ConfigOptions.extraSecurityMode);
+    case QuickToggle.unblocker:
+      mode = read(ConfigOptions.unblockerMode);
+    default:
+      return null;
+  }
+  if (uri.pathSegments.elementAtOrNull(2) != 'on' || quickToggleOn(read, toggle!)) return null;
+  final consent = Preferences.chainConsent(mode);
+  return consent != null && !read(consent) ? mode : null;
+}
+
 /// Turns [toggle] the other way, through the same steps as its row in the app: the chain has
 /// one status, so extra security and the unblocker turn each other off; the kill switch asks its
 /// warning first and keeps VPN mode; App-based routing brings back its list. A connected core

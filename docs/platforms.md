@@ -82,7 +82,9 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   them). They read the preferences again, change the setting and, while connected, send the new options to
   the core and reload it as the app does (`hotReloadCore`). A tap opens the app instead when the app must
   ask or warn first (`widgetTogglesNeedingApp`, or the VPN permission), or when the engine cannot reach the
-  running core (`HomeWidget.coreReachable`: `BoxService` left no `server.pem`). Switching between VPN and
+  running core (`HomeWidget.coreReachable`: `BoxService` left no `server.pem`). Extra security or the
+  unblocker turned on before its provider's terms (WARP, Psiphon) were agreed to opens the app on their
+  dialog (`chainTermsNeededFor`); an agree turns it on, a decline leaves it off. Switching between VPN and
   proxy only while connected moves the connection to the other service: the app reconnects while its UI
   runs, `BoxService.move` does it otherwise.
 - Store listing for IzzyOnDroid (the F-Droid-compatible repository that ships the signed APK of the
