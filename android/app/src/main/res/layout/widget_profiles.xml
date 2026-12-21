@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The whole widget as the profile list, in every size: a tap on the profile card opens it, a
+     pick makes that profile active without the app and brings the widget back (HomeWidget.profilesView). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:paddingStart="12dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp">
+
+        <TextView
+            android:id="@+id/widget_profiles_title"
+            style="@style/WidgetText.Title"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/widget_a_profile" />
+
+        <ImageView
+            android:id="@+id/widget_profiles_close"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/widget_card_ripple_18"
+            android:padding="8dp"
+            android:src="@drawable/widget_ic_close" />
+    </LinearLayout>
+
+    <ListView
+        android:id="@+id/widget_profile_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="12dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_list_clip"
+        android:clipToOutline="true"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:scrollbars="none" />
+</LinearLayout>

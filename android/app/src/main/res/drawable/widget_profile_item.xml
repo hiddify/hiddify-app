@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a profile in the widget's list, as the app's profile card that is not the active one: filled,
+     no outline (the active one has widget_profile_card's) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/widget_card" />
+    <corners android:radius="18dp" />
+</shape>

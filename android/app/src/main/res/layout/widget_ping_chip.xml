@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The ping in its pill, as under the app's button: a Wi-Fi mark in the ping's color and the delay -->
+<!-- The ping in its pill, left to right in every language as the app's numbers, as under the app's button: a Wi-Fi mark in the ping's color and the delay -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_ping_chip"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:background="@drawable/widget_pill"
+    android:layoutDirection="ltr"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="8dp"
-    android:paddingTop="4dp"
+    android:paddingTop="2dp"
     android:paddingEnd="10dp"
-    android:paddingBottom="4dp"
+    android:paddingBottom="2dp"
     android:visibility="gone">
 
     <ImageView
@@ -25,6 +26,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="5dp"
+        android:includeFontPadding="false"
         android:maxLines="1"
         android:textColor="@color/widget_text"
         android:textSize="13sp" />

@@ -6,8 +6,10 @@ import 'package:hiddify/core/utils/preferences_utils.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
 import 'package:hiddify/features/window/notifier/window_notifier.dart';
+import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/legacy.dart' show StateNotifierProvider;
 import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -184,6 +186,14 @@ abstract class Preferences {
   static final warpConsentGiven = PreferencesNotifier.create<bool, bool>("warp-consent-given", false);
 
   static final psiphonConsentGiven = PreferencesNotifier.create<bool, bool>("psiphon-consent-given", false);
+
+  /// Whether the user agreed to the terms of [mode]'s provider (WARP, Psiphon); null for a mode
+  /// with no terms.
+  static StateNotifierProvider<PreferencesNotifier<bool, bool>, bool>? chainConsent(ChainMode mode) => switch (mode) {
+    ChainMode.warp => warpConsentGiven,
+    ChainMode.psiphon => psiphonConsentGiven,
+    ChainMode.profile => null,
+  };
 
   /// How many records the in-memory log ring keeps. Saved, so a size picked
   /// once while chasing a bug is still there on the next run.

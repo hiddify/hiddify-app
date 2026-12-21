@@ -734,6 +734,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.0"
+  home_widget:
+    dependency: "direct main"
+    description:
+      name: home_widget
+      sha256: cbebc970811b5cdd462c5195829ee7da0c77993e2659af2d2213238d0f7026c1
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.11.0"
   hooks:
     dependency: transitive
     description:

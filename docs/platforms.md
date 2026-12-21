@@ -61,14 +61,30 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   Android ends the process and restarts the service, `BoxService.restoreBlock` puts it up again
   (`StartCommand.restoresBlock`), instead of stopping as a restart after the user's stop does.
 - Android has no `reset`, `set_kill_switch`, `set_always_on` or `setup_vpn`; those are iOS methods.
-- The home screen widget (`widget/HomeWidget.kt`) draws one of its layouts in several forms (`HomeWidget.Fit`):
-  the bar narrow or wide (the ping at its end), with or without the subscription's use, with or without the
-  row of buttons. `HomeWidget.room` sums the dp each form needs from its layout's parts, and the largest form
-  that fits is shown, so the row and then the use give way before anything is cut. The ping counts in every
-  state, so the form does not change when the widget connects; the use gives way to the user's buttons, not
-  to a larger layout. Change `room` with the
-  layouts (`res/layout/widget_*.xml`; their `_fa` copies come from `tool/gen_widget_fa_layouts.py`). A size
-  picked on the widget's settings screen is the largest one shown from Android 12.
+- The home screen widget (`widget/HomeWidget.kt`) comes in four sizes, one provider each (`WidgetSize`:
+  the 4x1 bar, 2x2, 4x2 and 4x4), and each resizes to the others. It draws one of their layouts in several
+  forms (`HomeWidget.Fit`): the bar narrow or wide (the ping at its end), with or without the subscription's
+  use, with or without the row of buttons picked on its settings screen (`WidgetConfigActivity`), and the
+  short 4x4 with a smaller Hi button. `HomeWidget.room` sums the dp each form needs from its layout's parts,
+  and the largest form that fits is shown, so the row and then the use give way before anything is cut. The
+  ping counts in every state, so the form does not change when the widget connects. From Android 12 the
+  launcher picks the form by size and the 4x4 shows its own profile list; before, `HomeWidget.pick` picks it
+  from the size the launcher reports. Change `room` with the layouts (`res/layout/widget_*.xml`; their `_fa`
+  copies come from `tool/gen_widget_fa_layouts.py`).
+- The widget shows the app's snapshot (`lib/features/home_widget/home_widget_sync.dart`), with the service's
+  status when that is newer. Its Hi button starts and stops the service without the app. Before the core
+  starts, `BoxService` sends it the options the app wrote last (`core_start_options.json`), so a connection
+  from the widget has the current settings. The service starts only what the core last ran: after a profile
+  was picked while disconnected, the Hi button opens the app to connect, since the core's start without the
+  app takes only a path and would keep it without the profile's name and the memory limit setting.
+- The other buttons, a profile picked in the widget and the subscription's update run without the app
+  (`home_widget_background.dart`, in home_widget's background engine; while the app runs, the app does
+  them). They read the preferences again, change the setting and, while connected, send the new options to
+  the core and reload it as the app does (`hotReloadCore`). A tap opens the app instead when the app must
+  ask or warn first (`widgetTogglesNeedingApp`, or the VPN permission), or when the engine cannot reach the
+  running core (`HomeWidget.coreReachable`: `BoxService` left no `server.pem`). Switching between VPN and
+  proxy only while connected moves the connection to the other service: the app reconnects while its UI
+  runs, `BoxService.move` does it otherwise.
 - Store listing for IzzyOnDroid (the F-Droid-compatible repository that ships the signed APK of the
   GitHub release): `fastlane/metadata/android/<locale>/` (`title.txt`, `short_description.txt` of at
   most 80 characters, `full_description.txt`, `images/`, and `changelogs/<versionCode>.txt`, where

@@ -98,11 +98,7 @@ class DialogNotifier extends _$DialogNotifier {
   /// that provider's own dialog, the first time; remembered once agreed. True for a mode with no
   /// terms. A decline is not remembered, so the next choice of the mode asks again.
   Future<bool> askChainConsent(ChainMode mode) async {
-    final consent = switch (mode) {
-      ChainMode.warp => Preferences.warpConsentGiven,
-      ChainMode.psiphon => Preferences.psiphonConsentGiven,
-      ChainMode.profile => null,
-    };
+    final consent = Preferences.chainConsent(mode);
     if (consent == null || ref.read(consent)) return true;
     final agreed = await _show<bool?>(ChainLicenseDialog(mode: mode)) ?? false;
     if (agreed) await ref.read(consent.notifier).update(true);

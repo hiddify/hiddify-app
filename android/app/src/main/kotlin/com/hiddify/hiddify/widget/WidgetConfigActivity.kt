@@ -12,16 +12,13 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import com.hiddify.hiddify.R
 
 /**
  * A widget's settings, shown when it is added and again from the launcher's "reconfigure"
- * (widgetFeatures="reconfigurable"): a fixed size, for launchers that cannot resize widgets
- * (hiddify-app#2805), and the buttons in a row under it. Each widget keeps its own
+ * (widgetFeatures="reconfigurable"): the buttons in a row under it. Each widget keeps its own
  * ([WidgetConfig]). It speaks the app's language, from the app's last snapshot.
  */
 class WidgetConfigActivity : Activity() {
@@ -37,7 +34,7 @@ class WidgetConfigActivity : Activity() {
         // the activity is open to the launcher, so to any app: it sets up only this app's widgets
         val manager = AppWidgetManager.getInstance(this)
         val provider = runCatching { manager.getAppWidgetInfo(widgetId)?.provider }.getOrNull()
-        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID || provider != ComponentName(this, HiddifyWidgetProvider::class.java)) {
+        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID || WidgetSize.values().none { provider == ComponentName(this, it.provider) }) {
             finish()
             return
         }
@@ -70,33 +67,8 @@ class WidgetConfigActivity : Activity() {
         // the dialog theme shows the title in its own bar, as on the profile picker
         title = state.label(this, "c_title", R.string.widget_c_title)
 
-        // the size: auto, or one of the layouts
-        heading(state.label(this, "c_size", R.string.widget_c_size), 0)
-        hint(state.label(this, "c_sizeHint", R.string.widget_c_size_hint))
-        val sizes = listOf<Pair<WidgetSize?, Pair<String, Int>>>(
-            null to ("c_auto" to R.string.widget_c_auto),
-            WidgetSize.Tiny to ("c_tiny" to R.string.widget_c_tiny),
-            WidgetSize.Small to ("c_small" to R.string.widget_c_small),
-            WidgetSize.Medium to ("c_medium" to R.string.widget_c_medium),
-            WidgetSize.Large to ("c_large" to R.string.widget_c_large),
-            WidgetSize.LargeTall to ("c_largeTall" to R.string.widget_c_large_tall),
-        )
-        val group = RadioGroup(this)
-        val sizeOfButton = HashMap<Int, WidgetSize?>()
-        for ((size, label) in sizes) {
-            val button = RadioButton(this).apply {
-                id = View.generateViewId()
-                text = state.label(this@WidgetConfigActivity, label.first, label.second)
-                minHeight = dp(44)
-            }
-            sizeOfButton[button.id] = size
-            group.addView(button)
-            if (size == config.size) group.check(button.id)
-        }
-        column.addView(group)
-
         // the buttons, in the order the row shows them
-        heading(state.label(this, "c_buttons", R.string.widget_c_buttons), 20)
+        heading(state.label(this, "c_buttons", R.string.widget_c_buttons), 0)
         hint(state.label(this, "c_buttonsHint", R.string.widget_c_buttons_hint))
         val boxes = WidgetAction.values().filter { it != WidgetAction.Connect && state.offers(it) }.map { action ->
             action to CheckBox(this).apply {
@@ -113,11 +85,7 @@ class WidgetConfigActivity : Activity() {
                 gravity = Gravity.END
             }
             setOnClickListener {
-                val chosen = WidgetConfig(
-                    sizeOfButton[group.checkedRadioButtonId],
-                    boxes.filter { it.second.isChecked }.map { it.first },
-                )
-                save(chosen)
+                save(WidgetConfig(boxes.filter { it.second.isChecked }.map { it.first }))
             }
         }.also(column::addView)
 

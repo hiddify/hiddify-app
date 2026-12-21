@@ -29,6 +29,26 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:logging/logging.dart' as logging;
 import 'package:rxdart/rxdart.dart';
 
+/// The request every start, reload and restart sends the core for the profile at [path].
+StartRequest coreStartRequest(String path, String name, bool disableMemoryLimit, {bool delayStart = false}) =>
+    StartRequest(configPath: path, configName: name, disableMemoryLimit: disableMemoryLimit, delayStart: delayStart);
+
+final _reloadLog = appLogger('core reload');
+
+/// Hot reloads the core behind [client], which keeps it (and its connections) running. False when
+/// the core can not (e.g. the TUN inbound changed) or the hot reload failed: the caller restarts
+/// it then. The app ([HiddifyCoreService.reload]) and the widget's background tap use it.
+Future<bool> hotReloadCore(CoreClient client, StartRequest request) async {
+  try {
+    final res = await client.hotReload(request);
+    if (res.messageType == MessageType.EMPTY) return true;
+    _reloadLog.info("hot reload not applied, restarting: ${res.messageType} ${res.message}");
+  } on GrpcError catch (e) {
+    _reloadLog.warning("hot reload failed, restarting: $e");
+  }
+  return false;
+}
+
 class HiddifyCoreService with InfraLogger {
   HiddifyCoreService(this.ref, {CoreInterface? core}) : core = core ?? getCoreInterface();
   final Ref ref;
@@ -467,9 +487,7 @@ class HiddifyCoreService with InfraLogger {
       try {
         final outcome = await _startAndWait(
           stops,
-          () => core.bgClient.start(
-            StartRequest(configPath: path, configName: name, disableMemoryLimit: disableMemoryLimit),
-          ),
+          () => core.bgClient.start(coreStartRequest(path, name, disableMemoryLimit)),
         );
         ref.read(coreRestartSignalProvider.notifier).restart();
         if (outcome case CoreStopped(alert: _?)) return left(_startFailure(outcome));
@@ -633,16 +651,8 @@ class HiddifyCoreService with InfraLogger {
         ref.read(coreRestartSignalProvider.notifier).restart();
         return right(unit);
       }
-      if (managed == null) {
-        try {
-          final res = await core.bgClient.hotReload(
-            StartRequest(configPath: path, configName: name, disableMemoryLimit: disableMemoryLimit),
-          );
-          if (res.messageType == MessageType.EMPTY) return right(unit);
-          loggy.info("hot reload not applied, restarting: ${res.messageType} ${res.message}");
-        } on GrpcError catch (e) {
-          loggy.warning("hot reload failed, restarting: $e");
-        }
+      if (managed == null && await hotReloadCore(core.bgClient, coreStartRequest(path, name, disableMemoryLimit))) {
+        return right(unit);
       }
       return restart(path, name, disableMemoryLimit).run();
     });
@@ -670,9 +680,7 @@ class HiddifyCoreService with InfraLogger {
       try {
         final outcome = await _startAndWait(
           _stopRequests.value,
-          () => core.bgClient.restart(
-            StartRequest(configPath: path, configName: name, disableMemoryLimit: disableMemoryLimit, delayStart: true),
-          ),
+          () => core.bgClient.restart(coreStartRequest(path, name, disableMemoryLimit, delayStart: true)),
         );
         if (outcome case CoreStopped(alert: _?, :final message)) return left(message ?? "failed to restart core");
       } on GrpcError catch (e) {

@@ -80,7 +80,7 @@
             android:textSize="13sp" />
 
         <include
-            layout="@layout/widget_ping_chip_fa"
+            layout="@layout/widget_ping_chip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="5dp" />
@@ -99,11 +99,11 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="@drawable/widget_profile_card"
-            android:foreground="@drawable/widget_card_ripple_18"
+            android:background="@drawable/widget_proxy_card"
+            android:foreground="@drawable/widget_card_ripple_16"
             android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingStart="12dp"
+            android:paddingStart="8dp"
             android:paddingTop="7dp"
             android:paddingEnd="12dp"
             android:paddingBottom="7dp">
@@ -123,6 +123,43 @@
                     android:src="@drawable/widget_ic_add"
                     android:visibility="gone" />
 
+                <!-- the subscription's update, a disc before the profile's name as the app's button before it (HomeWidget.build) -->
+                <FrameLayout
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginEnd="5dp">
+
+                    <ImageView
+                        android:id="@+id/widget_profile_update"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/widget_update_chip"
+                        android:foreground="@drawable/widget_card_ripple_18"
+                        android:padding="5dp"
+                        android:src="@drawable/widget_sync"
+                        android:visibility="gone" />
+
+                    <ProgressBar
+                        android:id="@+id/widget_profile_updating"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/widget_update_chip"
+                        android:padding="5dp"
+                        android:indeterminate="true"
+                        android:indeterminateDrawable="@drawable/widget_syncing"
+                        android:indeterminateDuration="1000"
+                        android:importantForAccessibility="no"
+                        android:visibility="gone" />
+
+                    <ImageView
+                        android:id="@+id/widget_profile_update_result"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/widget_update_chip"
+                        android:padding="4dp"
+                        android:visibility="gone" />
+                </FrameLayout>
+
                 <TextView
                     android:fontFamily="@font/shabnam"
                     android:id="@+id/widget_profile_name"
@@ -131,26 +168,6 @@
                     android:layout_weight="1"
                     android:text="@string/widget_add_profile"
                     android:textSize="14sp" />
-
-                <!-- the subscription's update, beside the profile as in the app (HomeWidget.build) -->
-                <ImageView
-                    android:id="@+id/widget_profile_update"
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:layout_marginEnd="2dp"
-                    android:padding="3dp"
-                    android:src="@drawable/widget_act_update"
-                    android:visibility="gone" />
-
-                <ProgressBar
-                    android:id="@+id/widget_profile_updating"
-                    android:layout_width="26dp"
-                    android:layout_height="26dp"
-                    android:layout_marginEnd="2dp"
-                    android:padding="3dp"
-                    android:indeterminate="true"
-                    android:importantForAccessibility="no"
-                    android:visibility="gone" />
 
                 <ImageView
                     android:layout_width="20dp"
@@ -161,6 +178,7 @@
 
             <LinearLayout
                 android:id="@+id/widget_sub"
+                android:layout_marginStart="4dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
@@ -297,9 +315,11 @@
                 android:paddingEnd="8dp"
                 android:paddingBottom="7dp">
 
+                <!-- the server's flag, or a globe while it has none -->
                 <FrameLayout
-                    android:layout_width="24dp"
-                    android:layout_height="24dp">
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="8dp">
 
                     <ImageView
                         android:id="@+id/widget_proxy_globe"
@@ -316,14 +336,13 @@
                         android:layout_height="match_parent"
                         android:gravity="center"
                         android:includeFontPadding="false"
-                        android:textSize="19sp"
+                        android:textSize="16sp"
                         android:visibility="gone" />
                 </FrameLayout>
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 

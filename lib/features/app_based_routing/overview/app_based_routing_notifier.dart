@@ -14,6 +14,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app_based_routing_notifier.g.dart';
 
+/// Auto selection comes with turning App-based routing on, until the user turns it off.
+bool appRoutingAutoFollows(T Function<T>(ProviderListenable<T>) read) =>
+    !read(Preferences.autoAppsSelectionOffByUser) && read(ConfigOptions.region) != Region.other;
+
 @riverpod
 class AppBasedRouting extends _$AppBasedRouting with AppLogger {
   StreamSubscription? _includeSubscription;
@@ -56,9 +60,7 @@ class AppBasedRouting extends _$AppBasedRouting with AppLogger {
 
   bool get _autoOn => ref.read(Preferences.autoAppsSelectionRegion) != null;
 
-  /// Auto selection comes with turning App-based routing on, until the user turns it off.
-  bool get _autoFollows =>
-      !ref.read(Preferences.autoAppsSelectionOffByUser) && ref.read(ConfigOptions.region) != Region.other;
+  bool get _autoFollows => appRoutingAutoFollows(ref.read);
 
   /// Turning it on again brings back its mode and list.
   Future<void> setEnabled(bool enabled) async {

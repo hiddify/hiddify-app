@@ -1,0 +1,254 @@
+// The widget's taps that run without the app: home_widget starts a Flutter engine of its own in
+// the background and runs [homeWidgetBackgroundCallback] in it.
+//
+// For now, and why: the profiles, the settings and the rules on what a change needs are Dart's
+// (drift, shared preferences, the notifiers). So the widget asks Dart for them, and Dart sends
+// the changed options to the core over gRPC.
+//
+// Once the core owns the data and the logic, and Flutter is a shell, the widget talks to the core
+// alone: native code calls the core's gRPC, and this file, the
+// engine and its hand-off to a running app ([homeWidgetAppPortName]) go. What to keep: the rules
+// in home_widget_actions.dart (what needs the app: terms not agreed, the kill switch's warning, a
+// change while connected that restarts the VPN service), which then belong to the core, and the
+// snapshot's keys (home_widget_sync.dart), which the native widget reads.
+
+import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
+import 'dart:ui' show IsolateNameServer;
+
+import 'package:flutter/widgets.dart';
+import 'package:grpc/grpc.dart';
+import 'package:hiddify/core/app_info/app_info_provider.dart';
+import 'package:hiddify/core/directories/directories_provider.dart';
+import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/model/environment.dart';
+import 'package:hiddify/core/preferences/general_preferences.dart';
+import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/features/app_based_routing/overview/app_based_routing_notifier.dart';
+import 'package:hiddify/features/home_widget/home_widget_actions.dart';
+import 'package:hiddify/features/home_widget/home_widget_sync.dart';
+import 'package:hiddify/features/profile/data/profile_data_providers.dart';
+import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/core_interface/core_ports.dart';
+import 'package:hiddify/hiddifycore/core_interface/grpc_client_identity.dart';
+import 'package:hiddify/hiddifycore/core_interface/mtls_channel_cred.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore_service.pbgrpc.dart';
+import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
+import 'package:home_widget/home_widget.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/misc.dart' show ProviderListenable;
+
+/// The key under which bootstrap saves the app's [Environment] for [homeWidgetBackgroundCallback].
+const homeWidgetEnvKey = 'env';
+
+/// The widget's update goes to one provider: the native side redraws every size.
+const _provider = 'com.hiddify.hiddify.widget.HiddifyWidgetProvider';
+
+/// The actions a widget tap runs without the app (see [runWidgetAction]).
+const _actions = {'toggle', 'update', 'profile'};
+
+/// Android: a widget tap that home_widget runs in a Flutter engine without UI, so the app does
+/// not open (android widget/HomeWidget.kt): a setting's button, the subscription's update, or a
+/// profile picked in the widget. While the app runs, the tap goes to it ([homeWidgetAppPortName])
+/// and the app does it as its own button does. Otherwise it is done here, the widget redrawn at
+/// once, and a running core gets the new options and reloads, as the app does when they change.
+@pragma('vm:entry-point')
+Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
+  if (uri == null || uri.scheme != 'hiddify' || uri.host != 'widget') return;
+  if (!_actions.contains(uri.pathSegments.firstOrNull)) return;
+  WidgetsFlutterBinding.ensureInitialized();
+  if (await _handToApp(uri)) return;
+
+  final env = Environment.values.byName(
+    await HomeWidget.getWidgetData<String>(homeWidgetEnvKey, defaultValue: Environment.prod.name) ??
+        Environment.prod.name,
+  );
+  final container = ProviderContainer(overrides: [environmentProvider.overrideWithValue(env)]);
+  try {
+    debugPrint('widget ${uri.path}: ${await _run(container, uri)}');
+  } catch (e) {
+    debugPrint('widget ${uri.path} failed: $e');
+  } finally {
+    container.dispose();
+  }
+}
+
+/// Hands the tap to the app's own isolate when the app runs (home_widget_sync); false when no app
+/// answers in time. An app that ended without taking its name back leaves a port nobody reads: its
+/// name is dropped.
+Future<bool> _handToApp(Uri uri) async {
+  final app = IsolateNameServer.lookupPortByName(homeWidgetAppPortName);
+  if (app == null) return false;
+  final reply = ReceivePort();
+  try {
+    app.send([uri.toString(), reply.sendPort]);
+    final taken = await reply.first.timeout(const Duration(seconds: 1), onTimeout: () => false) == true;
+    if (!taken) IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
+    return taken;
+  } finally {
+    reply.close();
+  }
+}
+
+/// Does what [uri] asks and says what was done. Riverpod pauses a provider nobody listens to, so
+/// each one is read through a listener, as bootstrap does.
+Future<String> _run(ProviderContainer container, Uri uri) async {
+  Future<T> listened<T>(ProviderListenable<Future<T>> provider) => container.listen(provider, (_, _) {}).read();
+
+  final dirs = await listened(appDirectoriesProvider.future);
+  // SharedPreferences keeps the values in memory, once per isolate, and this engine lives on after
+  // a tap: the app may have changed them since the last one. Read as they are now, or a tap acts
+  // on old settings and sends them to a running core, undoing the user's change.
+  await (await listened(sharedPreferencesProvider.future)).reload();
+  // the options and the profiles read it as a value
+  await listened(appInfoProvider.future);
+  final t = await listened(translationsProvider.future);
+  final ports = await MobileCorePorts.load(dirs.baseDir);
+  final running = await _isPortOpen(ports.back);
+  // what a change sends to the running core with: when it can not be had, nothing is changed, so
+  // the widget never shows a change the connection did not get (the widget sends such taps to the
+  // app: android HomeWidget.coreReachable)
+  final credentials = running ? await _credentials(dirs.baseDir) : null;
+
+  switch (uri.pathSegments.first) {
+    case 'toggle':
+      final toggle = QuickToggle.fromKey(uri.pathSegments.elementAtOrNull(1) ?? '');
+      if (toggle == null) return 'unknown setting';
+      // a widget drawn before the app last ran may still offer it
+      if (widgetTogglesNeedingApp(container.read).contains(toggle)) return 'needs the app';
+      // App-based routing makes its list as it turns on: kept alive until it is done
+      if (toggle == QuickToggle.bypassApps) await listened(appBasedRoutingProvider.future);
+      await applyToggleLink(container.read, uri);
+      await _redraw({...widgetToggleKeys(container.read), ..._chainKeys(container, t, running: running)});
+    case 'update':
+      final profile = await listened(activeProfileProvider.future);
+      if (profile is! RemoteProfileEntity) return 'no subscription';
+      await _redraw({'updating': true});
+      final repo = await listened(profileRepositoryProvider.future);
+      // unattended, as a bulk update: a server that asks for a password is answered in the app
+      final updated = await repo.upsertRemote(profile.url, profileId: profile.id).run();
+      final now = (await repo.getById(profile.id).run()).toNullable() ?? profile;
+      await _redraw({
+        'updating': null,
+        'updateResult': updated.isRight() ? 'ok' : 'failed',
+        ...widgetProfileKeys(t, _profileOf(now)),
+        'profiles': widgetProfileList(t, await listened(profilesNotifierProvider.future)),
+      });
+      if (updated.getLeft().toNullable() case final failure?) return 'update failed: $failure';
+    case 'profile':
+      final id = uri.pathSegments.elementAtOrNull(1);
+      if (id == null || id.isEmpty) return 'no profile';
+      await selectProfile(container.read, id);
+      final repo = await listened(profileRepositoryProvider.future);
+      final profile = (await repo.getById(id).run()).toNullable();
+      if (profile == null) return 'no such profile';
+      await _redraw({
+        ...widgetProfileKeys(t, _profileOf(profile)),
+        'profiles': widgetProfileList(t, await listened(profilesNotifierProvider.future)),
+        // the proxy was the last profile's
+        for (final key in const ['proxy', 'group', 'type', 'flag', 'insecure']) key: null,
+      });
+  }
+  final profile = await container
+      .listen(activeProfileProvider.future, (_, _) {})
+      .read()
+      .timeout(const Duration(seconds: 8));
+  if (profile == null) return 'saved, no active profile';
+  final options = await coreOptionsJson(container.read, profile);
+  // the widget's connect starts the core without the app: the service sends it these first
+  await writeCoreStartOptions(dirs.baseDir, options);
+  if (!running) return 'saved, the next connection takes it';
+  final toggle = QuickToggle.fromKey(uri.pathSegments.elementAtOrNull(1) ?? '');
+  // VPN and proxy only are two services: the running one moves the connection itself, with
+  // the options just written (android BoxService.move)
+  if (toggle == QuickToggle.mode) return 'the service moves to the mode';
+  // the apps the VPN routes are set as it opens (VPNService.openTun): a reload keeps the old ones
+  return _reloadCore(container, credentials!, ports.back, profile, options, restart: toggle == QuickToggle.bypassApps);
+}
+
+({String id, String name, bool remote, SubscriptionInfo? sub}) _profileOf(ProfileEntity p) =>
+    (id: p.id, name: p.name, remote: p is RemoteProfileEntity, sub: p is RemoteProfileEntity ? p.subInfo : null);
+
+/// The chain's keys as the app's snapshot has them, without the hop's state from the core.
+Map<String, Object?> _chainKeys(ProviderContainer container, TranslationsEn t, {required bool running}) {
+  final chain = container.read(ConfigOptions.chainStatus);
+  final hopMode = chain.isOff()
+      ? null
+      : container.read(chain.isUnblocker() ? ConfigOptions.unblockerMode : ConfigOptions.extraSecurityMode);
+  return widgetChainKeys(t, chain, hopMode, running: running);
+}
+
+/// Sends the running core the [options] and [profile], then reloads it as the app does
+/// (HiddifyCoreService.reload, with the same request and [hotReloadCore]): a restart when it can
+/// not reload, or when [restart]. The options go to the VPN service's core alone: the app's own
+/// core, which the app also sends them to, runs only with the app.
+Future<String> _reloadCore(
+  ProviderContainer container,
+  ChannelCredentials credentials,
+  int port,
+  ProfileEntity profile,
+  String options, {
+  bool restart = false,
+}) async {
+  final path = container.read(profilePathResolverProvider).file(profile.id).path;
+  final disableMemoryLimit = container.read(Preferences.disableMemoryLimit);
+
+  final channel = ClientChannel(
+    '127.0.0.1',
+    port: port,
+    options: ChannelOptions(credentials: credentials),
+  );
+  try {
+    final client = CoreClient(channel);
+    final changed = await client.changeHiddifySettings(ChangeHiddifySettingsRequest(hiddifySettingsJson: options));
+    if (changed.messageType != MessageType.EMPTY) {
+      throw StateError('options: ${changed.messageType} ${changed.message}');
+    }
+    if (!restart && await hotReloadCore(client, coreStartRequest(path, profile.name, disableMemoryLimit))) {
+      return 'reloaded';
+    }
+    await client.restart(coreStartRequest(path, profile.name, disableMemoryLimit, delayStart: true));
+    return 'restarted';
+  } finally {
+    await channel.shutdown();
+  }
+}
+
+/// Redraws the widget at once with [keys] of its snapshot, before the core follows: the native
+/// side merges them in (HomeWidget.applyPatch; a null removes a key) when home_widget asks the
+/// widget to update. The app sends its whole snapshot again when it next runs.
+Future<void> _redraw(Map<String, Object?> keys) async {
+  await HomeWidget.saveWidgetData<String>('snapshotPatch', jsonEncode(keys));
+  await HomeWidget.updateWidget(qualifiedAndroidName: _provider);
+}
+
+/// As the app's own client (core_interface_mobile): mutual TLS when the core asks for it, with the
+/// server certificate BoxService leaves beside the client identity, since this engine has no
+/// method channel to ask for it.
+Future<ChannelCredentials> _credentials(Directory baseDir) async {
+  final identityDir = Directory('${baseDir.path}/grpc');
+  if (!await identityDir.exists()) return const ChannelCredentials.insecure();
+  final identity = await GrpcClientIdentity.loadOrCreate(identityDir);
+  final serverCert = File('${identityDir.path}/server.pem');
+  if (!await serverCert.exists()) throw StateError('the running core left no server certificate');
+  return MTLSChannelCredentials.fromPem(
+    serverCertificatePem: await serverCert.readAsBytes(),
+    clientCertificatePem: identity.certificatePem,
+    clientPrivateKeyPem: identity.privateKeyPem,
+  );
+}
+
+Future<bool> _isPortOpen(int port) async {
+  try {
+    final socket = await Socket.connect('127.0.0.1', port, timeout: const Duration(milliseconds: 300));
+    socket.destroy();
+    return true;
+  } catch (_) {
+    return false;
+  }
+}

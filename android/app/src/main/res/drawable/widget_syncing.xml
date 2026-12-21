@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the update button turning while the subscription updates, as the app's spinning icon (profile_tile.dart), against the clock like its arrows; a
+     ProgressBar's indeterminate drawable, the one animation a widget can run by itself -->
+<rotate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/widget_sync"
+    android:fromDegrees="360"
+    android:pivotX="50%"
+    android:pivotY="50%"
+    android:toDegrees="0" />

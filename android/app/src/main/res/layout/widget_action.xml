@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One button in the widget's row (HomeWidget.actionView): the row shares its width out evenly. -->
+<!-- One button in the widget's row (HomeWidget.actionView): as wide as its icon, the row centered. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_action"
-    android:layout_width="0dp"
+    android:layout_width="wrap_content"
     android:layout_height="match_parent"
     android:layout_margin="2dp"
-    android:layout_weight="1"
+    android:minWidth="52dp"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
     android:background="@drawable/widget_action_off"
     android:foreground="@drawable/widget_card_ripple_16">
 

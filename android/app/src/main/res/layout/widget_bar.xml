@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2x1 to 4x1: the Hi button, and the state over the proxy; the ping in the state's place on the
-     narrow bar, at the end on the wide one (HomeWidget.build) -->
+<!-- One row high: the Hi button, beside it the state over the proxy, and once connected the ping
+     at the end, the server and its group in their place; on 2 cells the state alone, and once
+     connected the ping alone (HomeWidget.build). No row of buttons: they do not fit beside the
+     button. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
@@ -8,8 +10,8 @@
     android:background="@drawable/widget_bg"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="10dp"
-    android:paddingEnd="12dp">
+    android:paddingStart="14dp"
+    android:paddingEnd="16dp">
 
     <FrameLayout
         android:id="@+id/widget_hi_tap"
@@ -62,34 +64,35 @@
     </FrameLayout>
 
     <LinearLayout
+        android:id="@+id/widget_bar_text"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/widget_status"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:text="@string/widget_off"
-                android:textColor="@color/widget_text"
-                android:textSize="15sp" />
-
-        <!-- in the state's place while connected: beside the column it took all the room at the
-             bar's smallest width and left the proxy's name none -->
-        <include layout="@layout/widget_ping_chip" />
+        <TextView
+            android:id="@+id/widget_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_off"
+            android:textColor="@color/widget_text"
+            android:textSize="15sp" />
 
         <TextView
             android:id="@+id/widget_proxy_name"
             style="@style/WidgetText.Secondary"
-            android:layout_marginTop="2dp" />
+            android:layout_marginTop="4dp" />
     </LinearLayout>
 
-    <!-- the bar from 4x1: the ping at the end, so the state keeps its line (HomeWidget.build) -->
-    <include layout="@layout/widget_ping_chip_end" />
+    <!-- the ping, once connected -->
+    <include
+        layout="@layout/widget_ping_chip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp" />
 </LinearLayout>
