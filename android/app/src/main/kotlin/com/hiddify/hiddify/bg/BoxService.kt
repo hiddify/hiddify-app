@@ -30,7 +30,7 @@ import com.hiddify.hiddify.widget.HomeWidget
 import com.hiddify.hiddify.utils.coreSetupOptions
 import com.hiddify.hiddify.utils.GrpcClientProvider
 import com.hiddify.core.api.v2.hcore.ChangeHiddifySettingsRequest
-import com.hiddify.core.api.v2.hcore.CoreClient
+import com.hiddify.core.api.v2.hcore.GrpcCoreClient
 import com.hiddify.core.api.v2.hcore.MessageType
 
 import com.hiddify.core.redirectStderr
@@ -319,7 +319,11 @@ class BoxService(
         val file = File(Settings.baseDir, START_OPTIONS_FILE).takeIf { it.isFile } ?: return null
         return try {
             val options = org.json.JSONObject(file.readText()).put("enable-tun", service is VPNService)
-            val client = GrpcClientProvider.grpcClient(grpcSetupMode == 2).create(CoreClient::class)
+            // GrpcCoreClient made directly, never GrpcClient.create(CoreClient::class): that finds
+            // the class by name with reflection, which a release build's R8 renaming broke, so
+            // every start without the app (tile, widget, always-on, boot) failed (see
+            // ServiceNotification, hiddify-app#2949). proguard-rules.pro keeps the classes too.
+            val client = GrpcCoreClient(GrpcClientProvider.grpcClient(grpcSetupMode == 2))
             val reply = client.ChangeHiddifySettings()
                 .executeBlocking(ChangeHiddifySettingsRequest(hiddify_settings_json = options.toString()))
             if (reply.message_type == MessageType.EMPTY) null else "${reply.message_type} ${reply.message}"
