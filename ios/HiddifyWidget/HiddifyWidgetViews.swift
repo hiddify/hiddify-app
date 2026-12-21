@@ -9,12 +9,19 @@
 //
 
 import SwiftUI
+import WidgetKit
 
 // MARK: - Data
 
 /// What a widget shows: the app's snapshot, with fallbacks for a widget added before the app ran.
 struct WidgetData {
     var snapshot: WidgetSnapshot
+    /// The buttons under the large widget, by their key, as the user picked them in Edit Widget.
+    var buttons: [String] = []
+    /// The large widget shows the profile list in its place ([WidgetShared.picking]).
+    var picking = false
+    /// A first tap armed the kill switch's hold-to-stop: the next one stops ([WidgetShared.stopArmedUntil]).
+    var armed = false
 
     /// off, connecting, disconnecting, waiting, error, on
     var status: String { snapshot.status ?? "off" }
@@ -25,15 +32,36 @@ struct WidgetData {
     func label(_ key: String) -> String { snapshot.l?[key] ?? Self.defaultLabels[key] ?? key }
 
     var statusText: String {
+        if armed { return label("tapAgain") }
         if let text = snapshot.statusText, !text.isEmpty { return text }
         return label(["off", "connecting", "disconnecting"].contains(status) ? status : "on")
     }
 
     var profile: String? { snapshot.profile }
     var proxy: String? { snapshot.proxy }
-    var proxyFaded: Bool { snapshot.proxyStale ?? false }
+
+    /// Whether the setting the button [key] turns on or off is on, as the app last said.
+    func isOn(_ key: String) -> Bool { snapshot.toggles?[key] ?? false }
+    /// Whether this device offers the button [key]: the app lists the settings it has.
+    func offers(_ key: String) -> Bool { snapshot.toggles?[key] != nil }
+    /// Whether a tap on the button [key] opens the app, which asks or warns first.
+    func needsApp(_ key: String) -> Bool { snapshot.needsApp?.contains(key) ?? false }
+    /// What shows under the Hi button: the ping once connected, where the green mark already
+    /// says it; the state's words otherwise, also for an error or a wait, as on Android.
+    var showsPing: Bool { status == "on" && ping != nil && !armed }
+
+    /// The active profile has a subscription to update: its update button shows.
+    var canUpdate: Bool { profile != nil && snapshot.remote == true }
 
     /// The line over the proxy's name, as the app's proxy card: "VLESS · REALITY · Lowest ping".
+    /// The 2x2's line under the state, as Android's compactProxyLine: the group, then the server.
+    var compactProxyLine: String? {
+        guard let proxy else { return nil }
+        let server = [snapshot.flag, proxy].compactMap { $0 }.joined(separator: " ")
+        guard let group = snapshot.group, !group.isEmpty else { return server }
+        return "\(group) · \(server)"
+    }
+
     var proxyDetail: String? {
         let parts = [snapshot.type, snapshot.group].compactMap { $0 }.filter { !$0.isEmpty }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
@@ -55,6 +83,8 @@ struct WidgetData {
 
     /// The Hi mark's color, as the app's connect button.
     var look: Palette.Look {
+        // armed, the mark turns red as on Android: the next tap stops
+        if armed { return .error }
         switch status {
         case "on": return pingTimeout ? .degraded : .on
         case "error": return .error
@@ -72,6 +102,7 @@ struct WidgetData {
     var toggleURL: URL { profile == nil ? Self.link("add") : Self.link(running || busy ? "disconnect" : "connect") }
     var profilesURL: URL { Self.link(profile == nil ? "add" : "profiles") }
     var proxiesURL: URL { Self.link("proxies") }
+    var updateURL: URL { Self.link("update") }
     /// The 2x2's only tap before iOS 17, the toggle; from 17 its Hi button toggles and the rest
     /// opens the app.
     var smallFaceURL: URL {
@@ -94,6 +125,8 @@ struct WidgetData {
         "insecure": "Not secure",
         "addProfile": "Add profile",
         "ping": "Ping",
+        "a_update": "Update",
+        "close": "Close",
     ]
 
     /// For the widget gallery and the placeholder.
@@ -143,7 +176,18 @@ enum Palette {
     static func outline(_ s: ColorScheme) -> Color { s == .dark ? Color(hex: 0x90909A) : Color(hex: 0x767680) }
     static func pill(_ s: ColorScheme) -> Color { s == .dark ? Color(hex: 0x292A2F) : Color(hex: 0xEFEDF4) }
     static func primary(_ s: ColorScheme) -> Color { s == .dark ? Color(hex: 0xBAC3FF) : Color(hex: 0x4A57A9) }
-    static func track(_ s: ColorScheme) -> Color { s == .dark ? Color(hex: 0x3A4596).opacity(0.6) : Color(hex: 0xDDE1FF) }
+    static func track(_ s: ColorScheme) -> Color { s == .dark ? Color(hex: 0x343F86).opacity(0.6) : Color(hex: 0xDDE1FF) }
+    // as Android's widget_colors.xml
+    static func cardStroke(_ s: ColorScheme) -> Color { s == .dark ? Color(hex: 0x2A2A31) : Color(hex: 0xE3E1EC) }
+    static func actionOn(_ s: ColorScheme) -> Color { s == .dark ? Color(hex: 0x343F86) : Color(hex: 0xDDE1FF) }
+    static func secondary(_ s: ColorScheme) -> Color { s == .dark ? Color(hex: 0xC7C5D0) : Color(hex: 0x46464F) }
+    static func updateOk(_ s: ColorScheme) -> Color { s == .dark ? Color(hex: 0x1F3B24) : Color(hex: 0xDDF3E0) }
+    static func updateFailed(_ s: ColorScheme) -> Color { s == .dark ? Color(hex: 0x5C1A16) : Color(hex: 0xFFDAD6) }
+    /// The widget's glass, lighter at the top (Android's widget_bg; a widget here is opaque).
+    static func glass(_ s: ColorScheme) -> LinearGradient {
+        LinearGradient(colors: s == .dark ? [Color(hex: 0x2A2B33), Color(hex: 0x121318)] : [.white, Color(hex: 0xF2F0F8)],
+                       startPoint: .top, endPoint: .bottom)
+    }
     /// The button's face: white in both themes, as in the app.
     static let face = Color(hex: 0xFDFDFE)
 }
@@ -164,11 +208,47 @@ private struct WidgetPersianKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+private struct WidgetTintedKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
     /// The app shows Persian in Shabnam (AppLocaleX.preferredFontFamily): the widget does too.
     var widgetPersian: Bool {
         get { self[WidgetPersianKey.self] }
         set { self[WidgetPersianKey.self] = newValue }
+    }
+
+    /// The home screen is tinted or clear ([TintedFace]).
+    var widgetTinted: Bool {
+        get { self[WidgetTintedKey.self] }
+        set { self[WidgetTintedKey.self] = newValue }
+    }
+}
+
+/// The home screen tinted or clear (iOS 18): the system draws the widget in one color by each
+/// view's opacity, so a filled card hides what is on it. There the face is drawn dark and its
+/// brightness becomes its opacity: the cards fade to a trace, the words and marks stay, and the Hi
+/// button is a ring round its mark.
+@available(iOS 16.0, macOS 13.0, *)
+struct TintedFace: ViewModifier {
+    @Environment(\.widgetRenderingMode) private var mode
+
+    func body(content: Content) -> some View {
+        if mode == .accented {
+            content
+                .environment(\.colorScheme, .dark)
+                .environment(\.widgetTinted, true)
+                .luminanceToAlpha()
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    @ViewBuilder func tintedFace() -> some View {
+        if #available(iOS 16.0, macOS 13.0, *) { modifier(TintedFace()) } else { self }
     }
 }
 
@@ -216,6 +296,97 @@ struct WidgetLink<Label: View>: View {
     }
 }
 
+/// Opens or closes the large widget's profile list in the widget (WidgetPickIntent). From iOS 17;
+/// before, it draws [label] alone.
+struct WidgetPick<Label: View>: View {
+    let open: Bool
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        #if WIDGET_RENDER
+        label()
+        #else
+        if #available(iOS 17.0, *) {
+            Button(intent: WidgetPickIntent(open: open)) { label() }.buttonStyle(.plain)
+        } else {
+            label()
+        }
+        #endif
+    }
+}
+
+/// The profile card with its taps: the card opens the large widget's own profile list, as on
+/// Android, while there is a profile to pick; else, in the 4x2 and before iOS 17, the app's (or
+/// adding one). Its update disc is a button of its own laid over the card where the card leaves it
+/// room: a widget's button nested in another does nothing, and the tap then opens the app.
+struct ProfileOpener: View {
+    let data: WidgetData
+    var picks = false
+    var compact = false
+    var fill = false
+
+    var body: some View {
+        opener
+            .overlayPreferenceValue(DiscBounds.self) { anchor in
+                GeometryReader { geo in
+                    if let anchor {
+                        let bounds = geo[anchor]
+                        UpdateDisc(data: data, size: bounds.width).position(x: bounds.midX, y: bounds.midY)
+                    }
+                }
+            }
+    }
+
+    @ViewBuilder private var opener: some View {
+        if canPick {
+            WidgetPick(open: true) { ProfileCard(data: data, compact: compact, fill: fill) }
+        } else if #available(iOS 17.0, *) {
+            // the app's profile picker, as the 2x2's: one path, tested from a closed app
+            WidgetAction(link: data.profilesURL.absoluteString, opensApp: true) { ProfileCard(data: data, compact: compact, fill: fill) }
+        } else {
+            WidgetLink(destination: data.profilesURL) { ProfileCard(data: data, compact: compact, fill: fill) }
+        }
+    }
+
+    private var canPick: Bool {
+        guard picks, #available(iOS 17.0, *) else { return false }
+        return data.profile != nil && !(data.snapshot.profiles ?? []).isEmpty
+    }
+}
+
+/// Where the profile card leaves room for its update disc.
+struct DiscBounds: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>?
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
+/// A widget button that runs the app's code for [link] (WidgetActionIntent), or opens the app for
+/// it when the app must ask first ([opensApp], WidgetOpenIntent). From iOS 17; before, it draws
+/// its label alone.
+struct WidgetAction<Label: View>: View {
+    let link: String
+    var opensApp = false
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        #if WIDGET_RENDER
+        label()
+        #else
+        if #available(iOS 17.0, *) {
+            if opensApp {
+                Button(intent: WidgetOpenIntent(link: link)) { label() }.buttonStyle(.plain)
+            } else {
+                Button(intent: WidgetActionIntent(link: link)) { label() }.buttonStyle(.plain)
+            }
+        } else {
+            label()
+        }
+        #endif
+    }
+}
+
 /// The Hi button's tap target. From iOS 17 it connects or disconnects in the widget itself
 /// (ToggleVPNIntent) and the app stays closed; before, and with no profile yet, it opens the app.
 struct WidgetToggle<Label: View>: View {
@@ -245,15 +416,23 @@ struct HiButton: View {
     /// Shows the chain hop's badge on the rim, as the app's button.
     var chain: WidgetData? = nil
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.widgetTinted) private var tinted
 
     var body: some View {
         ZStack {
-            Circle()
-                .fill(LinearGradient(colors: [Palette.face, Color(hex: 0xF1F1F4)], startPoint: .top, endPoint: .bottom))
-                .shadow(color: .black.opacity(scheme == .dark ? 0.55 : 0.16), radius: size * 0.09, y: size * 0.04)
-                .overlay(Circle().strokeBorder(Color.black.opacity(0.05), lineWidth: 0.5))
-            HiddifyLogo(style: AnyShapeStyle(LinearGradient(colors: look.colors, startPoint: .top, endPoint: .bottom)))
-                .frame(width: size * 0.5, height: size * 0.5)
+            if tinted {
+                // one color: a ring round the mark, the mark bright while connected
+                Circle().strokeBorder(Color(white: 0.75), lineWidth: max(1.5, size * 0.04))
+                HiddifyLogo(style: AnyShapeStyle(Color(white: look == .off ? 0.6 : 1)))
+                    .frame(width: size * 0.5, height: size * 0.5)
+            } else {
+                Circle()
+                    .fill(LinearGradient(colors: [Palette.face, Color(hex: 0xF1F1F4)], startPoint: .top, endPoint: .bottom))
+                    .shadow(color: .black.opacity(scheme == .dark ? 0.55 : 0.16), radius: size * 0.09, y: size * 0.04)
+                    .overlay(Circle().strokeBorder(Color.black.opacity(0.05), lineWidth: 0.5))
+                HiddifyLogo(style: AnyShapeStyle(LinearGradient(colors: look.colors, startPoint: .top, endPoint: .bottom)))
+                    .frame(width: size * 0.5, height: size * 0.5)
+            }
         }
         .frame(width: size, height: size)
         .overlay {
@@ -329,8 +508,52 @@ struct PingPill: View {
     }
 }
 
-/// The profile, as the app's profile card: outlined, the name with the drop-down mark, then the
-/// subscription's use when there is room.
+/// The subscription's update, a disc before the profile's name as the app's button before it: its
+/// arrows on the light tint; ringed while the app updates it (a widget draws no turning), then a
+/// check or an error for as long as the app's profile tile shows the outcome.
+struct UpdateDisc: View {
+    let data: WidgetData
+    let size: CGFloat
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let result = data.snapshot.updating == true ? nil : data.snapshot.updateResult
+        WidgetAction(link: data.updateURL.absoluteString) {
+            ZStack {
+                Circle().fill(result == "ok" ? Palette.updateOk(scheme) : result == "failed" ? Palette.updateFailed(scheme) : Palette.actionOn(scheme))
+                if let result {
+                    Image(systemName: result == "ok" ? "checkmark" : "exclamationmark")
+                        .font(.system(size: size * 0.5, weight: .semibold))
+                        .foregroundColor(result == "ok" ? Palette.good : Palette.bad)
+                } else if data.snapshot.updating != true {
+                    // Android's sync arrows run against the clock (widget_sync): mirrored, as SF's run with it
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.system(size: size * 0.5, weight: .semibold))
+                        .foregroundColor(Palette.primary(scheme))
+                        .scaleEffect(x: -1, y: 1)
+                }
+            }
+            .frame(width: size, height: size)
+            .overlay {
+                // Android turns the arrows until the outcome (widget_syncing); a widget runs no
+                // animation of its own, but a timer's progress the system moves: a ring that fills
+                // around the disc while the app updates, until the outcome replaces it
+                if data.snapshot.updating == true, #available(iOS 16, macOS 13, *) {
+                    let start = Date()
+                    ProgressView(timerInterval: start...start.addingTimeInterval(20), countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() })
+                        .progressViewStyle(.circular)
+                        .tint(Palette.primary(scheme))
+                        .frame(width: size, height: size)
+                }
+            }
+        }
+        .accessibilityLabel(data.label("a_update"))
+    }
+}
+
+/// The profile, as Android's profile card (widget_large, widget_medium), drawn by ProfileOpener:
+/// the card of the proxy's, the update disc and the name with the drop-down mark, then the
+/// subscription's use under a bar when there is room.
 struct ProfileCard: View {
     let data: WidgetData
     var showUsage = true
@@ -341,49 +564,77 @@ struct ProfileCard: View {
 
     var body: some View {
         let warn = data.snapshot.subWarn ?? false
-        VStack(alignment: .leading, spacing: compact ? 4 : 7) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 0) {
                 if data.profile == nil {
-                    Image(systemName: "plus").wfont(compact ? 12 : 14, .semibold)
+                    Image(systemName: "plus").wfont(14, .semibold)
+                        .frame(width: 18, height: 18)
+                        .padding(.trailing, 6)
+                } else if data.canUpdate {
+                    // ProfileOpener lays the disc's button here
+                    Color.clear
+                        .frame(width: compact ? 24 : 28, height: compact ? 24 : 28)
+                        .anchorPreference(key: DiscBounds.self, value: .bounds) { $0 }
+                        .padding(.trailing, 5)
                 }
                 Text(data.profile ?? data.label("addProfile"))
-                    .wfont(compact ? 13 : 16, .medium)
+                    .wfont(compact ? 14 : 16)
                     .lineLimit(1)
                 Spacer(minLength: 4)
                 Image(systemName: "arrowtriangle.down.fill")
-                    .wfont(compact ? 7 : 8)
-                    .foregroundColor(.primary.opacity(0.8))
+                    .wfont(8)
+                    .frame(width: 20, height: 20)
             }
             .foregroundColor(.primary)
             if showUsage, data.profile != nil, let usageText = data.snapshot.usageText {
-                if let usage = data.snapshot.usage {
+                VStack(spacing: 0) {
+                    // the bar shows unlimited too, empty, as on Android: it parts the name from the use
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(Palette.track(scheme))
-                            Capsule()
+                            RoundedRectangle(cornerRadius: 2).fill(Palette.track(scheme))
+                            RoundedRectangle(cornerRadius: 2)
                                 .fill(warn ? Palette.bad : Palette.primary(scheme))
-                                .frame(width: max(4, geo.size.width * min(max(usage, 0), 1)))
+                                .frame(width: geo.size.width * min(max(data.snapshot.usage ?? 0, 0), 1))
                         }
                     }
                     .frame(height: 4)
+                    HStack(spacing: 8) {
+                        Text(usageText).environment(\.layoutDirection, .leftToRight)
+                        Spacer(minLength: 0)
+                        // the 4x2's card has room for the use alone, as on Android
+                        if !(compact && data.snapshot.usage != nil) {
+                            Text(data.snapshot.remainText ?? "").foregroundColor(warn ? Palette.bad : Palette.secondary(scheme))
+                        }
+                    }
+                    .wfont(11)
+                    .foregroundColor(Palette.secondary(scheme))
+                    .lineLimit(1)
+                    .padding(.top, compact ? 5 : 8)
                 }
-                HStack {
-                    Text(usageText).environment(\.layoutDirection, .leftToRight)
-                    Spacer(minLength: 6)
-                    Text(data.snapshot.remainText ?? "").foregroundColor(warn ? Palette.bad : .primary.opacity(0.8))
-                }
-                .wfont(11)
-                .foregroundColor(.primary.opacity(0.8))
-                .lineLimit(1)
+                .padding(.leading, 4)
+                .padding(.top, compact ? 5 : 8)
             }
         }
-        .padding(.horizontal, compact ? 10 : 14)
+        .padding(.leading, compact ? 8 : 10)
+        .padding(.trailing, compact ? 12 : 14)
         .padding(.vertical, compact ? 7 : 10)
         .frame(maxWidth: .infinity, maxHeight: fill ? .infinity : nil, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: compact ? 14 : 18, style: .continuous).fill(Palette.surface(scheme)))
-        .overlay(RoundedRectangle(cornerRadius: compact ? 14 : 18, style: .continuous).strokeBorder(Palette.outline(scheme), lineWidth: 1))
+        .widgetCard(scheme)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(data.label("profile")): \(data.profile ?? data.label("addProfile"))")
+    }
+}
+
+extension View {
+    /// Android's widget_proxy_card, for the profile's card too: the card's color with its stroke,
+    /// on a soft rim, as a launcher draws no shadow.
+    func widgetCard(_ scheme: ColorScheme) -> some View {
+        background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Palette.card(scheme))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Palette.cardStroke(scheme), lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.black.opacity(0.08)).offset(y: 1))
+        )
     }
 }
 
@@ -398,119 +649,64 @@ struct ProxyCard: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let unblocker = data.snapshot.chain == "unblocker"
-        let hopRow = data.snapshot.chain != nil
-        VStack(spacing: 0) {
-            if hopRow && unblocker { HopRow(data: data, compact: compact) }
-            server
-                .frame(maxHeight: fill ? .infinity : nil)
-            if hopRow && !unblocker { HopRow(data: data, compact: compact) }
-        }
+        // the 4x4 names a chain over the server, in its color; the 4x2 leaves it to the Hi button's badge
+        server
+            .frame(maxHeight: fill ? .infinity : nil)
         .frame(maxWidth: .infinity, maxHeight: fill ? .infinity : nil, alignment: .leading)
-        .background(Palette.card(scheme))
-        .clipShape(RoundedRectangle(cornerRadius: compact ? 14 : 16, style: .continuous))
-        .background(
-            RoundedRectangle(cornerRadius: compact ? 14 : 16, style: .continuous)
-                .fill(Palette.card(scheme))
-                .shadow(color: .black.opacity(scheme == .dark ? 0.4 : 0.10), radius: 4, y: 1)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .widgetCard(scheme)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(data.label("proxy")): \(data.proxy ?? "—")")
     }
 
     private var server: some View {
-        HStack(spacing: compact ? 8 : 12) {
+        HStack(spacing: 0) {
+            // the server's flag, or a globe while it has none
             Group {
                 if let flag = data.snapshot.flag {
-                    Text(flag).wfont(compact ? 20 : 26)
+                    Text(flag).wfont(compact ? 16 : 20)
                 } else {
                     Image(systemName: "globe")
-                        .wfont(compact ? 16 : 20, .medium)
+                        .wfont(compact ? 14 : 18)
                         .foregroundColor(Palette.primary(scheme))
                 }
             }
-            .frame(width: compact ? 24 : 32)
+            .frame(width: compact ? 20 : 26, height: compact ? 20 : 26)
+            .padding(.trailing, 8)
             VStack(alignment: .leading, spacing: 2) {
-                if !compact, data.proxyDetail != nil || data.snapshot.insecure == true {
-                    HStack(spacing: 5) {
-                        if data.snapshot.insecure == true {
-                            Label(data.label("insecure"), systemImage: "lock.open.fill")
-                                .wfont(10, .semibold)
+                // the type and the group over the name, as on Android, "Active proxy" while there
+                // are none; on the 4x4 a chain's name in its place
+                HStack(spacing: 6) {
+                        if !compact, data.snapshot.insecure == true {
+                            Text(data.label("insecure"))
+                                .wfont(11, .medium)
                                 .foregroundColor(Palette.bad)
                                 .lineLimit(1)
                                 .fixedSize()
                         }
-                        if let detail = data.proxyDetail {
-                            Text(detail)
-                                .wfont(12, .medium)
-                                .foregroundColor(Palette.primary(scheme))
-                                .lineLimit(1)
-                        }
-                    }
-                } else if compact && data.snapshot.chain == nil {
-                    // with a chain the hop's row says the rest
-                    Text(data.label("proxy"))
-                        .wfont(10.5, .medium)
-                        .foregroundColor(Palette.primary(scheme))
-                        .lineLimit(1)
+                        // the 4x2 leaves the chain to the badge on the Hi button
+                        let named = data.snapshot.chain != nil && !compact
+                        Text(named ? (data.snapshot.chainName ?? data.label("proxy")) : (data.proxyDetail ?? data.label("proxy")))
+                            .wfont(12, .medium)
+                            .foregroundColor(named ? data.chainTint(scheme) : Palette.primary(scheme))
+                            .lineLimit(1)
                 }
                 Text(data.proxy ?? "—")
-                    .wfont(compact ? 13 : 15, .medium)
+                    .wfont(compact ? 14 : 15)
                     .foregroundColor(.primary)
-                    .opacity(data.proxyFaded || data.proxy == nil ? 0.55 : 1)
+                    .opacity(data.proxy == nil || data.snapshot.proxyStale == true ? 0.55 : 1)
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
             Image(systemName: "chevron.forward")
-                .wfont(compact ? 12 : 14, .semibold)
+                .wfont(13, .semibold)
                 .foregroundColor(.primary.opacity(0.7))
+                .frame(width: 22, height: 22)
         }
-        .padding(.horizontal, compact ? 10 : 14)
-        .padding(.vertical, compact ? 7 : 10)
+        .padding(.leading, compact ? 12 : 14)
+        .padding(.trailing, 8)
+        .padding(.vertical, compact ? 7 : 11)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// The chain hop's row on the proxy card, as the app's: on its chain's tint, the hop's flag and
-/// half hidden IP, and its name in a pill.
-struct HopRow: View {
-    let data: WidgetData
-    var compact = false
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        let tint = data.chainTint(scheme)
-        HStack(spacing: compact ? 8 : 12) {
-            Group {
-                if let flag = data.snapshot.chainFlag {
-                    Text(flag).wfont(compact ? 15 : 20)
-                } else {
-                    Image(systemName: "point.3.connected.trianglepath.dotted").wfont(compact ? 11 : 14, .medium).foregroundColor(tint)
-                }
-            }
-            .frame(width: compact ? 24 : 32)
-            // the 4x2 has room for the flag and the name; the IP waits for the 4x4
-            if !compact, let ip = data.snapshot.chainIp {
-                Text(ip).wfont(compact ? 11 : 13, .medium).foregroundColor(tint).lineLimit(1).environment(\.layoutDirection, .leftToRight)
-            }
-            Spacer(minLength: 4)
-            if let symbol = data.chainSymbol {
-                HStack(spacing: compact ? 3 : 5) {
-                    Image(systemName: symbol).wfont(compact ? 9.5 : 11, .semibold)
-                    Text(data.snapshot.chainName ?? "").wfont(compact ? 10.5 : 12, .semibold).lineLimit(1)
-                }
-                .foregroundColor(tint)
-                .padding(.horizontal, compact ? 7 : 10)
-                .padding(.vertical, compact ? 2 : 4)
-                .background(Capsule().fill(tint.opacity(0.16)))
-                .fixedSize()
-            }
-        }
-        .padding(.leading, compact ? 10 : 14)
-        .padding(.trailing, compact ? 8 : 10)
-        .padding(.vertical, compact ? 3 : 6)
-        .frame(maxWidth: .infinity)
-        .background(tint.opacity(scheme == .dark ? 0.14 : 0.10))
     }
 }
 
@@ -580,25 +776,35 @@ struct ChainBadge: View {
 /// one tap target: it connects or disconnects, as the button.
 struct SmallFace: View {
     let data: WidgetData
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 4) {
-                Text(data.profile ?? data.label("addProfile"))
-                    .wfont(12, .medium)
-                    .lineLimit(1)
-                Image(systemName: "arrowtriangle.down.fill").wfont(6).opacity(0.7)
+            HStack(spacing: 0) {
+                if data.canUpdate { UpdateDisc(data: data, size: 22).padding(.trailing, 3) }
+                // opens the app's profile picker: a widget floats no dialog, as Android's does
+                WidgetAction(link: data.profilesURL.absoluteString, opensApp: true) {
+                    HStack(spacing: 0) {
+                        Text(data.profile ?? data.label("addProfile"))
+                            .wfont(12, .medium)
+                            .lineLimit(1)
+                        Image(systemName: "arrowtriangle.down.fill").wfont(6)
+                            .frame(width: 16, height: 16)
+                    }
+                    .contentShape(Rectangle())
+                }
             }
             .foregroundColor(.primary)
             Spacer(minLength: 4)
             WidgetToggle(data: data) {
-                VStack(spacing: 0) {
-                    HiButton(look: data.look, size: 62, chain: data)
-                    Spacer(minLength: 4)
+                // Android's 2x2: the button 64, its state 4 under it; the room left is shared
+                // evenly over and under them, so neither the top nor the bottom is crowded
+                VStack(spacing: 4) {
+                    HiButton(look: data.look, size: 64, chain: data)
                     // a 2x2 has no room for the state and the ping side by side: either was cut to
                     // "Conn…" or "8…". Once there is a ping the button's color says the state, so
                     // the ping takes its place.
-                    if data.ping != nil {
+                    if data.showsPing {
                         PingPill(data: data, compact: true)
                     } else {
                         StatusText(data: data, size: 13)
@@ -606,16 +812,14 @@ struct SmallFace: View {
                 }
             }
             .accessibilityLabel("\(data.actionText), \(data.statusText)")
-            if let proxy = data.proxy {
-                HStack(spacing: 3) {
-                    if let flag = data.snapshot.flag { Text(flag) }
-                    Text(proxy).opacity(data.proxyFaded ? 0.55 : 1)
-                }
-                .wfont(11)
-                .foregroundColor(.secondary)
-                .lineLimit(1)
-                .padding(.top, 2)
+            if let line = data.compactProxyLine {
+                Text(line)
+                    .wfont(11)
+                    .foregroundColor(Palette.secondary(scheme))
+                    .lineLimit(1)
+                    .padding(.top, 3)
             }
+            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -631,17 +835,18 @@ struct MediumFace: View {
             WidgetToggle(data: data) {
                 VStack(spacing: 6) {
                     HiButton(look: data.look, size: 70, chain: data)
-                    StatusText(data: data, size: 13)
-                    PingPill(data: data, compact: true)
+                    if data.showsPing {
+                        PingPill(data: data, compact: true)
+                    } else {
+                        StatusText(data: data, size: 13)
+                    }
                 }
                 .frame(width: 104)
                 .frame(maxHeight: .infinity)
             }
             .accessibilityLabel("\(data.actionText), \(data.statusText)")
             VStack(spacing: 8) {
-                WidgetLink(destination: data.profilesURL) {
-                    ProfileCard(data: data, compact: true, fill: true)
-                }
+                ProfileOpener(data: data, compact: true, fill: true)
                 WidgetLink(destination: data.proxiesURL) {
                     ProxyCard(data: data, compact: true, fill: true)
                 }
@@ -651,24 +856,133 @@ struct MediumFace: View {
 }
 
 /// 4x4: the app's home page: the profile with its subscription on top, the Hi button in the
-/// middle with the state and the ping under it, as in the app, and the proxy at the bottom.
+/// middle with the ping or the state under it, as in the app, and the proxy at the bottom; then the
+/// row of buttons the user picked, which takes room from the Hi button.
 struct LargeFace: View {
     let data: WidgetData
 
     var body: some View {
+        if data.picking, !(data.snapshot.profiles ?? []).isEmpty {
+            ProfileList(data: data)
+        } else {
+            home
+        }
+    }
+
+    @ViewBuilder private var home: some View {
+        let rows = ButtonRow.rows(data)
         VStack(spacing: 0) {
-            WidgetLink(destination: data.profilesURL) { ProfileCard(data: data) }
+            ProfileOpener(data: data, picks: true)
             Spacer(minLength: 6)
             WidgetToggle(data: data) {
-                VStack(spacing: 7) {
-                    HiButton(look: data.look, size: 100, chain: data)
-                    StatusText(data: data, size: 16)
-                    PingPill(data: data)
+                VStack(spacing: rows == 0 ? 8 : 5) {
+                    HiButton(look: data.look, size: rows == 0 ? 100 : rows == 1 ? 80 : 68, chain: data)
+                    if data.showsPing {
+                        PingPill(data: data, compact: rows > 1)
+                    } else {
+                        StatusText(data: data, size: rows > 1 ? 14 : 16)
+                    }
                 }
             }
             .accessibilityLabel("\(data.actionText), \(data.statusText)")
             Spacer(minLength: 6)
             WidgetLink(destination: data.proxiesURL) { ProxyCard(data: data) }
+            if rows > 0 {
+                ButtonRow(data: data).padding(.top, 8)
+            }
+        }
+    }
+}
+
+/// The buttons the user picked, as on Android: each lit in its setting's color while that is on,
+/// then the button that opens the app; at most five in a row, shared out evenly over the rows.
+struct ButtonRow: View {
+    let data: WidgetData
+    @Environment(\.colorScheme) private var scheme
+    /// Tinted, a setting's color says nothing: a button that is on is bright on a light fill.
+    /// There brightness is opacity ([TintedFace]): grays, not see-through white.
+    @Environment(\.widgetTinted) private var tinted
+
+    static func keys(_ data: WidgetData) -> [String] { data.buttons.filter { data.offers($0) } }
+
+    /// The rows the buttons and the one that opens the app take: none without buttons.
+    static func rows(_ data: WidgetData) -> Int {
+        let count = keys(data).count
+        return count == 0 ? 0 : (count + 1 + 4) / 5
+    }
+
+    var body: some View {
+        let items: [String?] = Self.keys(data) + [nil]
+        let rows = Self.rows(data)
+        let perRow = (items.count + rows - 1) / rows
+        let height: CGFloat = rows > 1 ? 30 : 34
+        VStack(spacing: 6) {
+            ForEach(0..<rows, id: \.self) { row in
+                HStack(spacing: 6) {
+                    ForEach(Array(items[(row * perRow)..<min(items.count, (row + 1) * perRow)].enumerated()), id: \.offset) { _, key in
+                        if let key {
+                            button(key, height: height)
+                        } else {
+                            openApp(height: height)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func button(_ key: String, height: CGFloat) -> some View {
+        let on = data.isOn(key)
+        let color: Color = tinted ? Color(white: on ? 1 : 0.5)
+            : !on ? Color(hex: 0x8E8E99)
+            : key == "extra" ? Color(hex: 0x34C077)
+            : key == "unblocker" ? Color(hex: 0xFF8A3D)
+            : key == "killswitch" ? Palette.bad
+            : Palette.brand
+        return WidgetAction(link: "hiddify://widget/toggle/\(key)/\(on ? "off" : "on")", opensApp: data.needsApp(key)) {
+            Group {
+                if key == "ipv6" {
+                    Text(verbatim: "IPv6").font(.system(size: 13, weight: .semibold))
+                } else {
+                    Image(systemName: Self.icon(key)).font(.system(size: 15, weight: .semibold))
+                }
+            }
+            .foregroundColor(color)
+            .frame(width: 58, height: height)
+            .background(
+                RoundedRectangle(cornerRadius: height / 2, style: .continuous)
+                    .fill(on ? (tinted ? Color(white: 0.35) : Palette.track(scheme)) : Palette.card(scheme))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: height / 2, style: .continuous)
+                    .strokeBorder(on ? Color.clear : Palette.outline(scheme).opacity(0.35), lineWidth: 1)
+            )
+        }
+        .accessibilityLabel(data.label("a_\(key)"))
+        .accessibilityValue(on ? "on" : "off")
+    }
+
+    private func openApp(height: CGFloat) -> some View {
+        WidgetLink(destination: data.homeURL) {
+            Image(systemName: "arrow.up.forward.square")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(tinted ? .white : scheme == .dark ? Color(hex: 0x1B2678) : .white)
+                .frame(width: 58, height: height)
+                .background(Capsule().fill(tinted ? Color(white: 0.35) : Palette.primary(scheme)))
+        }
+        .accessibilityLabel(data.label("openApp"))
+    }
+
+    /// The glyphs of Android's buttons (widget/WidgetConfig.kt), as SF Symbols.
+    static func icon(_ key: String) -> String {
+        switch key {
+        case "extra": return "shield.fill"
+        case "unblocker": return "door.left.hand.closed"
+        case "apps": return "square.grid.3x3.fill"
+        case "lan": return "point.3.connected.trianglepath.dotted"
+        case "killswitch": return "lock.fill"
+        case "mode": return "arrow.left.arrow.right"
+        default: return "circle"
         }
     }
 }
@@ -726,5 +1040,123 @@ struct InlineFace: View {
             [data.statusText, ping].compactMap { $0 }.joined(separator: " · "),
             systemImage: data.running ? "checkmark.shield.fill" : "shield.slash"
         )
+    }
+}
+
+// MARK: - Profile list
+
+/// The large widget as the profile list (Android's 4x4 too): its title and close button, then the
+/// profiles as the app lists them, each as its card, the active one outlined; a tap makes it the
+/// active one without the app. A widget does not scroll: the first ones that fit, and a button to
+/// the app's list when there are more.
+struct ProfileList: View {
+    let data: WidgetData
+    @Environment(\.colorScheme) private var scheme
+
+    /// The room for cards under the title, in points, and each card's height with its use or without.
+    static let room: CGFloat = 284
+    static func height(_ profile: WidgetProfile) -> CGFloat { profile.usageText == nil ? 32 : 60 }
+
+    var body: some View {
+        let profiles = data.snapshot.profiles ?? []
+        let shown = Self.shown(profiles, active: data.snapshot.profileId)
+        VStack(spacing: 6) {
+            HStack(spacing: 8) {
+                Text(data.label("profile")).wfont(16, .semibold).foregroundColor(.primary)
+                Spacer(minLength: 4)
+                if profiles.count > shown.count {
+                    WidgetLink(destination: data.profilesURL) { round("ellipsis") }
+                        .accessibilityLabel(data.label("profile"))
+                }
+                WidgetPick(open: false) { round("xmark") }
+                    .accessibilityLabel(data.label("close"))
+            }
+            .padding(.bottom, 2)
+            ForEach(shown) { profile in
+                WidgetAction(link: "hiddify://widget/profile/\(Self.escape(profile.id))") {
+                    ProfileRow(profile: profile, active: profile.id == data.snapshot.profileId)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func round(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .wfont(13, .semibold)
+            .foregroundColor(.primary)
+            .frame(width: 30, height: 30)
+            .background(Circle().fill(Palette.track(scheme)))
+    }
+
+    /// The first ones that fit, with the active one in the last place when it comes later.
+    static func shown(_ profiles: [WidgetProfile], active: String?) -> [WidgetProfile] {
+        func fit(_ list: [WidgetProfile]) -> Bool {
+            list.reduce(0) { $0 + height($1) } + CGFloat(max(list.count - 1, 0)) * 6 <= room
+        }
+        var shown: [WidgetProfile] = []
+        for profile in profiles where fit(shown + [profile]) {
+            shown.append(profile)
+        }
+        if let active = profiles.first(where: { $0.id == active }), !shown.contains(where: { $0.id == active.id }) {
+            while !shown.isEmpty, !fit(shown + [active]) {
+                shown.removeLast()
+            }
+            shown.append(active)
+        }
+        return shown
+    }
+
+    /// The id as one segment of the link, as Android's Uri.encode.
+    static func escape(_ id: String) -> String {
+        id.addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~")) ?? id
+    }
+}
+
+/// A profile of the list as the app's profile card: its name, then its subscription's use.
+struct ProfileRow: View {
+    let profile: WidgetProfile
+    let active: Bool
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let warn = profile.subWarn ?? false
+        VStack(alignment: .leading, spacing: 5) {
+            Text(profile.name)
+                .wfont(14, .medium)
+                .foregroundColor(.primary)
+                .lineLimit(1)
+            if let usageText = profile.usageText {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Palette.track(scheme))
+                        // unlimited, or nothing used: the track alone, as Android's bar at 0
+                        if let usage = profile.usage, usage > 0 {
+                            Capsule()
+                                .fill(warn ? Palette.bad : Palette.primary(scheme))
+                                .frame(width: max(4, geo.size.width * min(usage, 1)))
+                        }
+                    }
+                }
+                .frame(height: 4)
+                HStack {
+                    Text(usageText).environment(\.layoutDirection, .leftToRight)
+                    Spacer(minLength: 6)
+                    Text(profile.remainText ?? "").foregroundColor(warn ? Palette.bad : .primary.opacity(0.8))
+                }
+                .wfont(11)
+                .foregroundColor(.primary.opacity(0.8))
+                .lineLimit(1)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.surface(scheme)))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(active ? Palette.primary(scheme) : Palette.outline(scheme).opacity(0.35), lineWidth: active ? 1.5 : 1)
+        )
+        .accessibilityElement(children: .combine)
     }
 }

@@ -1,5 +1,7 @@
 import UIKit
 import Flutter
+import AppIntents
+import home_widget
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
     
@@ -8,6 +10,30 @@ import Flutter
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         setupFileManager()
+        if #available(iOS 17.0, *) {
+            // the widget's buttons run in an engine of their own (home_widget_background.dart): the
+            // plugins, and the handlers it asks for its folders, the core's key and the widget
+            HomeWidgetBackgroundWorker.setPluginRegistrantCallback { registry in
+                GeneratedPluginRegistrant.register(with: registry)
+                AppDelegate.registerWidgetEngineHandlers(registry)
+            }
+            WidgetActionIntent.run = { link in
+                await HomeWidgetBackgroundWorker.run(url: URL(string: link), appGroup: FilePath.groupName)
+            }
+            WidgetActionIntent.start = { link in
+                // the background time is asked for before the intent returns, or iOS may suspend
+                // the app before the work starts; the ring is cleared however the work ends
+                var task = UIBackgroundTaskIdentifier.invalid
+                task = UIApplication.shared.beginBackgroundTask(withName: "widget") {
+                    UIApplication.shared.endBackgroundTask(task)
+                }
+                Task { @MainActor in
+                    await HomeWidgetBackgroundWorker.run(url: URL(string: link), appGroup: FilePath.groupName)
+                    WidgetShared.patchSnapshot(#"{"updating":null}"#)
+                    UIApplication.shared.endBackgroundTask(task)
+                }
+            }
+        }
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
 
@@ -23,6 +49,18 @@ import Flutter
         FileManager.default.changeCurrentDirectoryPath(FilePath.sharedDirectory.path)
     }
     
+    /// The handlers the widget's background engine uses: its folders (get_paths), the core's key,
+    /// and the widget's own.
+    static func registerWidgetEngineHandlers(_ registry: FlutterPluginRegistry) {
+        for (name, register) in [
+            (MethodHandler.name, MethodHandler.register(with:)),
+            (PlatformMethodHandler.name, PlatformMethodHandler.register(with:)),
+            (WidgetMethodHandler.name, WidgetMethodHandler.register(with:)),
+        ] as [(String, (FlutterPluginRegistrar) -> Void)] {
+            if let registrar = registry.registrar(forPlugin: name) { register(registrar) }
+        }
+    }
+
     func registerHandlers(_ registry: FlutterPluginRegistry) {
         // The registrar is missing when iOS launches the app without a Flutter engine (a launch in
         // the background, for one): skip the handlers instead of crashing the launch.
@@ -46,3 +84,6 @@ import Flutter
     }
 }
 
+/// Lets iOS start the app in the background for a widget button when it does not run (home_widget).
+@available(iOS 17.0, *)
+extension WidgetActionIntent: ForegroundContinuableIntent {}
