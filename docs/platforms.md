@@ -84,7 +84,10 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   app takes only a path and would keep it without the profile's name and the memory limit setting.
 - The other buttons, a profile picked in the widget and the subscription's update run without the app
   (`home_widget_background.dart`, in home_widget's background engine; while the app runs, the app does
-  them). They read the preferences again, change the setting and, while connected, send the new options to
+  them: the tap goes to its isolate's port, `homeWidgetAppPortName`, whenever native
+  `HomeWidgetHandler` says the app's engine is attached, `appEngineRunning`, however busy that isolate
+  is; a name left by an engine Android destroyed is dropped then). The background engine lives on
+  with the process after a tap: home_widget gives no way to release it. They read the preferences again, change the setting and, while connected, send the new options to
   the core and reload it as the app does (`hotReloadCore`; a restart is waited for on the core's
   status, `restartAndConfirm`, since its answer is not the outcome). A tap opens the app instead when the app must
   ask or warn first (`widgetTogglesNeedingApp`, or the VPN permission), or when the engine cannot reach the
@@ -125,6 +128,8 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   the App Group (`WidgetShared`, key `widget.snapshot`, from `home_widget_sync.dart`). A tap that needs no
   screen runs the app's Dart code in the background (`WidgetActionIntent`, `HomeWidgetBackgroundWorker`):
   settings, a profile picked in the 4x4's list (`WidgetPickIntent` opens and closes it), the subscription
+  update. While the app runs they are handed to it as on Android (`appEngineRunning`, kept by
+  `WidgetAppEngineMark`), and the intent waits until the app is done, since iOS suspends it right after.
   update. The update runs on after the intent returns, since iOS redraws a widget only then, so the widget
   shows its ring meanwhile. A tap that must ask first opens the app (`WidgetOpenIntent`), which takes the
   link from the App Group (`takeOpenLink`, `runOpenedWidgetLink`): the profile picker (over the home page),

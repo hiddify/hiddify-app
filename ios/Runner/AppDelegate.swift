@@ -81,6 +81,7 @@ import home_widget
         register(StatusEventHandler.name) { StatusEventHandler.register(with: $0) }
         register(AlertsEventHandler.name) { AlertsEventHandler.register(with: $0) }
         register(WidgetMethodHandler.name) { WidgetMethodHandler.register(with: $0) }
+        register(WidgetAppEngineMark.name) { WidgetAppEngineMark.register(with: $0) }
 //        LogsEventHandler.register(with: self.registrar(forPlugin: LogsEventHandler.name)!)
 //        GroupsEventHandler.register(with: self.registrar(forPlugin: GroupsEventHandler.name)!)
 //        ActiveGroupsEventHandler.register(with: self.registrar(forPlugin: ActiveGroupsEventHandler.name)!)

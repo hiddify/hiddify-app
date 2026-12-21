@@ -15,10 +15,12 @@ class HomeWidgetHandler(private val activity: android.app.Activity) : FlutterPlu
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
+        appEngineAttached(binding.applicationContext, +1)
         channel = MethodChannel(binding.binaryMessenger, "com.hiddify.app/widget").also { it.setMethodCallHandler(this) }
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        appEngineAttached(binding.applicationContext, -1)
         channel?.setMethodCallHandler(null)
         channel = null
         context = null
@@ -41,6 +43,25 @@ class HomeWidgetHandler(private val activity: android.app.Activity) : FlutterPlu
             // the widget's profile pick needs no screen: back to the home screen the tap came from
             "toBack" -> { activity.moveTaskToBack(true); result.success(null) }
             else -> result.notImplemented()
+        }
+    }
+
+    companion object {
+        /** The app's engines attached now (this plugin is added only to MainActivity's engine). */
+        private var appEngines = 0
+
+        /**
+         * Tells the widget's background tap (home_widget_background.dart, homeWidgetAppEngineKey)
+         * whether the app's engine runs, in home_widget's preferences, which it reads. The name its
+         * isolate takes for the taps outlives an engine Android destroyed with the activity while
+         * the process lives on (the VPN service): the tap then knows that name is dead, without
+         * guessing it from how soon a busy isolate answers. Main thread.
+         */
+        @Synchronized
+        private fun appEngineAttached(context: Context, change: Int) {
+            appEngines = maxOf(0, appEngines + change)
+            context.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE)
+                .edit().putBoolean("appEngineRunning", appEngines > 0).apply()
         }
     }
 }
