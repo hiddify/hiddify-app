@@ -111,8 +111,23 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   the app makes at its first connection; until then they do nothing. `WidgetShared.reload` refreshes
   the widget and the toggle whenever the app or the tunnel writes its status. CI checks that both
   intents are in the extension's App Intents metadata (`verify_ios_widget_intents.py`). The toggle's
-  icon is the Hiddify mark, a template image `HiddifyMark` in the widget's `Assets.xcassets` (a
-  control shows only an SF Symbol or an asset image, never a drawn view such as `HiddifyLogo`).
+  icon is the Hiddify mark, a custom SF Symbol `hiddify.mark` in the widget's `Assets.xcassets`
+  (Control Center draws only symbols: an image asset shows as a dashed question mark, and a drawn
+  view such as `HiddifyLogo` not at all).
+- The home screen widget comes in three sizes drawn as Android's (`HiddifyWidgetViews.swift`: `SmallFace`,
+  `MediumFace`, the large face; `ProfileCard`, `ProxyCard`, `Palette`). The app writes what it shows into
+  the App Group (`WidgetShared`, key `widget.snapshot`, from `home_widget_sync.dart`). A tap that needs no
+  screen runs the app's Dart code in the background (`WidgetActionIntent`, `HomeWidgetBackgroundWorker`):
+  settings, a profile picked in the 4x4's list (`WidgetPickIntent` opens and closes it), the subscription
+  update. The update runs on after the intent returns, since iOS redraws a widget only then, so the widget
+  shows its ring meanwhile. A tap that must ask first opens the app (`WidgetOpenIntent`), which takes the
+  link from the App Group (`takeOpenLink`, `runOpenedWidgetLink`): the profile picker (over the home page),
+  the kill switch, proxy mode, a chain whose terms are not agreed to. The buttons under the 4x4 are chosen
+  in the widget's settings (`WidgetButtonsIntent`). With hold-to-stop, a first Hi tap while connected asks
+  for a second within 5 s (`WidgetShared.armStop`).
+- Known limits: a connect from the widget while the app is closed starts the tunnel with the settings the
+  app last saved, and shows no ping until the app runs again. Both need the core to export them to the
+  tunnel. The 4x2 leaves an active chain to the badge on the Hi button.
 - `VPNManager` owns the VPN profile: the kill switch is `includeAllNetworks`, always-on is On-Demand.
 - The extension has a tight memory limit. The app closes its front core when it goes to the
   background (`closeFront`) and sets it up again on return; do not open extra channels to the

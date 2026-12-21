@@ -53,6 +53,8 @@
 		A11F1504294A63AB00263BE4 /* HiddifyCore in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE1A000000000000000002 /* HiddifyCore */; };
 		C0DE1A000000000000000004 /* HiddifyCore in Frameworks */ = {isa = PBXBuildFile; productRef = C0DE1A000000000000000003 /* HiddifyCore */; };
 		C5867E4FF87978F6963D1985 /* WidgetShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56834DF8BA9C4AF0FDD16502 /* WidgetShared.swift */; };
+		A1D6E0102F0C4B7E00C0FFEE /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D6E00F2F0C4B7E00C0FFEE /* WidgetIntents.swift */; };
+		A1D6E0112F0C4B7E00C0FFEE /* WidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D6E00F2F0C4B7E00C0FFEE /* WidgetIntents.swift */; };
 		C8F35DFE592D031BCA207D6B /* FilePath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E392CE2ADDEFC8000ADF15 /* FilePath.swift */; };
 		D15D5CD786F086D13C101EA3 /* HiddifyWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2B82840EA2D26551C9980011 /* HiddifyWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D7CC50862B768C50006BC140 /* Outbound.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7CC50852B768C50006BC140 /* Outbound.swift */; };
@@ -162,6 +164,7 @@
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		50A9B5EB977635C661860C2A /* HiddifyLogo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HiddifyLogo.swift; sourceTree = "<group>"; };
+		A1D6E00F2F0C4B7E00C0FFEE /* WidgetIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetIntents.swift; sourceTree = "<group>"; };
 		56834DF8BA9C4AF0FDD16502 /* WidgetShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetShared.swift; sourceTree = "<group>"; };
 		574F12C7748958784380337F /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		60F1D4AAC33ACF5C8307310D /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -301,6 +304,7 @@
 				03E392CE2ADDEFC8000ADF15 /* FilePath.swift */,
 				D7CC50852B768C50006BC140 /* Outbound.swift */,
 				56834DF8BA9C4AF0FDD16502 /* WidgetShared.swift */,
+				A1D6E00F2F0C4B7E00C0FFEE /* WidgetIntents.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -774,6 +778,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				16189B08648D4A013022886F /* HiddifyWidget.swift in Sources */,
+				A1D6E0112F0C4B7E00C0FFEE /* WidgetIntents.swift in Sources */,
 				2A82FE1B18037060D5E55C14 /* HiddifyWidgetViews.swift in Sources */,
 				203C12461673185048E7BD77 /* HiddifyLogo.swift in Sources */,
 				C8F35DFE592D031BCA207D6B /* FilePath.swift in Sources */,
@@ -801,6 +806,7 @@
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				EAD8851E2B159BC54B9188C6 /* WidgetShared.swift in Sources */,
 				E18A417F39DEF33A7C649D05 /* WidgetMethodHandler.swift in Sources */,
+				A1D6E0102F0C4B7E00C0FFEE /* WidgetIntents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

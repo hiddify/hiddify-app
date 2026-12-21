@@ -7,11 +7,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
+import 'package:hiddify/core/router/go_router/routing_config_notifier.dart';
 import 'package:hiddify/core/utils/ip_utils.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/home_widget/home_widget_actions.dart';
+import 'package:hiddify/features/home_widget/home_widget_links.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
@@ -184,6 +187,9 @@ Map<String, Object?> widgetToggleKeys(T Function<T>(ProviderListenable<T>) read)
       if (toggle.available) toggle.key: quickToggleOn(read, toggle),
   },
   'needsApp': [for (final toggle in widgetTogglesNeedingApp(read)) toggle.key],
+  // the iOS widget's Hi button stops only at a second tap then (ToggleVPNIntent); Android's reads
+  // the setting itself (KillSwitch.holdToStop)
+  'holdToStop': read(ConfigOptions.killSwitchHoldToStop),
 };
 
 /// The active [profile]'s keys, null where it has none: the widget's snapshot leaves those out, and
@@ -275,6 +281,9 @@ String _remainingText(SubscriptionInfo sub, TranslationsEn t) {
 /// The name the app's isolate takes in [IsolateNameServer] while it runs, for the widget's taps.
 const homeWidgetAppPortName = 'hiddify.widget.app';
 
+/// iOS: the app's second answer to a widget tap, once it is done (the first, `true`, says it took it).
+const homeWidgetTapDone = 'done';
+
 final _log = appLogger('HomeWidgetSync');
 
 /// Hands each new [homeWidgetSnapshotProvider] to the home screen widgets. The first change
@@ -316,15 +325,27 @@ final homeWidgetSyncProvider = Provider<void>((ref) {
   }, fireImmediately: true);
 
   // while the app runs, a widget button that runs without it (home_widget_background) hands its
-  // tap here, so the app's own settings, screen and connection follow it
-  if (PlatformUtils.isAndroid) {
+  // tap here, so the app's own settings, screen and connection follow it. The app says at once that
+  // it took the tap. iOS then says once more when it is done and the widget has the new state: the
+  // intent keeps the app awake until then, and iOS suspends it right after
+  {
     final taps = ReceivePort();
     IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
     IsolateNameServer.registerPortWithName(taps.sendPort, homeWidgetAppPortName);
-    taps.listen((message) {
+    taps.listen((message) async {
       if (message case [final String link, final SendPort reply]) {
         reply.send(true);
-        unawaited(runWidgetAction(ref.read, Uri.parse(link)).catchError((Object e) => _log.warning('widget tap', e)));
+        try {
+          await runWidgetAction(ref.read, Uri.parse(link));
+        } catch (e) {
+          _log.warning('widget tap', e);
+        }
+        if (PlatformUtils.isIOS) {
+          // the settings' providers follow on the next frames
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+          flush();
+          reply.send(homeWidgetTapDone);
+        }
       }
     });
     ref.onDispose(() {
@@ -352,8 +373,34 @@ final homeWidgetSyncProvider = Provider<void>((ref) {
     ref.listen(activeProfileProvider, (_, _) => keepStartOptions());
   }
 
+  // iOS: a widget button that opened the app left its link for it (WidgetOpenIntent)
+  Future<void> takeOpenLink() async {
+    if (!PlatformUtils.isIOS) return;
+    try {
+      final link = await channel.invokeMethod<String>('takeOpenLink');
+      if (link == null) return;
+      // on a cold start the real routes come after a blank loading page, and replace it with any
+      // dialog the link opens: wait for them
+      for (var frame = 0; frame < 600 && identical(GoRouterNotifer.rConfig.value, loadingConfig); frame++) {
+        await WidgetsBinding.instance.endOfFrame;
+      }
+      await WidgetsBinding.instance.endOfFrame;
+      await runOpenedWidgetLink(ref, Uri.parse(link));
+    } catch (e) {
+      _log.warning('widget open link', e);
+    }
+  }
+
+  if (PlatformUtils.isIOS) {
+    channel.setMethodCallHandler((call) async {
+      if (call.method == 'openLink') await takeOpenLink();
+    });
+    ref.onDispose(() => channel.setMethodCallHandler(null));
+    unawaited(takeOpenLink());
+  }
+
   // what is waiting goes out before the app is hidden, where iOS suspends it
-  final lifecycle = AppLifecycleListener(onHide: flush);
+  final lifecycle = AppLifecycleListener(onHide: flush, onResume: () => unawaited(takeOpenLink()));
   ref.onDispose(() {
     timer?.cancel();
     lifecycle.dispose();

@@ -14,7 +14,7 @@ import WidgetKit
 
 struct HiddifyEntry: TimelineEntry {
     let date: Date
-    let data: WidgetData
+    var data: WidgetData
 }
 
 struct HiddifyProvider: TimelineProvider {
@@ -29,8 +29,7 @@ struct HiddifyProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<HiddifyEntry>) -> Void) {
-        let entry = HiddifyEntry(date: Date(), data: WidgetData(snapshot: WidgetShared.load()))
-        completion(Timeline(entries: [entry], policy: .never))
+        completion(Timeline(entries: HiddifyEntry.timeline(WidgetData(snapshot: WidgetShared.load())), policy: .never))
     }
 }
 
@@ -41,9 +40,10 @@ struct HiddifyWidgetView: View {
 
     var body: some View {
         face
+            .tintedFace()
             .environment(\.layoutDirection, entry.data.rtl ? .rightToLeft : .leftToRight)
             .environment(\.widgetPersian, entry.data.snapshot.fa ?? false)
-            .widgetBackground(isAccessory ? nil : Palette.surface(scheme))
+            .widgetBackground(isAccessory ? nil : Palette.glass(scheme))
     }
 
     private var isAccessory: Bool {
@@ -88,10 +88,10 @@ struct HiddifyWidgetView: View {
 
 extension View {
     /// The widget's background, where iOS 17 wants it (it then adds the margins itself).
-    @ViewBuilder func widgetBackground(_ background: Color?) -> some View {
+    @ViewBuilder func widgetBackground<Background: ShapeStyle>(_ background: Background?) -> some View {
         if #available(iOS 17.0, *) {
             containerBackground(for: .widget) {
-                if let background { background } else { Color.clear }
+                if let background { Rectangle().fill(background) } else { Color.clear }
             }
         } else if let background {
             padding(16).background(background)
@@ -101,8 +101,11 @@ extension View {
     }
 }
 
+/// The widget before iOS 17, without Edit Widget's buttons: [HiddifyConfigurableWidget] from 17.
+/// Its own kind: two widgets of one kind can not both be in the bundle. A widget placed on iOS 15
+/// or 16 before 6.2 is of the kind the configurable one now has, and is placed again once.
 struct HiddifyWidget: Widget {
-    private var families: [WidgetFamily] {
+    static var families: [WidgetFamily] {
         var families: [WidgetFamily] = [.systemSmall, .systemMedium, .systemLarge]
         if #available(iOS 16.0, *) {
             families += [.accessoryCircular, .accessoryRectangular, .accessoryInline]
@@ -111,22 +114,155 @@ struct HiddifyWidget: Widget {
     }
 
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: WidgetShared.kind, provider: HiddifyProvider()) { entry in
+        StaticConfiguration(kind: WidgetShared.legacyKind, provider: HiddifyProvider()) { entry in
             HiddifyWidgetView(entry: entry)
         }
         .configurationDisplayName("Hiddify")
         .description("Connection, ping, profile and proxy at a glance.")
-        .supportedFamilies(families)
+        .supportedFamilies(Self.legacyFamilies)
+    }
+
+    /// No size from iOS 17, where [HiddifyConfigurableWidget] takes its place.
+    private static var legacyFamilies: [WidgetFamily] {
+        if #available(iOS 17.0, *) { return [] }
+        return families
     }
 }
 
 @main
 struct HiddifyWidgetBundle: WidgetBundle {
     var body: some Widget {
+        // From iOS 17 the widget with Edit Widget's buttons, of the kind the widget always had, so
+        // one placed before keeps its place; before 17 the one without. The builder takes no else,
+        // so the older one is there on 17 too, offering no size.
+        if #available(iOS 17.0, *) {
+            HiddifyConfigurableWidget()
+        }
         HiddifyWidget()
         if #available(iOS 18.0, *) {
             HiddifyControl()
         }
+    }
+}
+
+
+// MARK: - Profile list
+
+/// Opens or closes the large widget's profile list ([WidgetShared.picking]), in the widget itself:
+/// the app is not needed for it.
+@available(iOS 17.0, *)
+struct WidgetPickIntent: AppIntent {
+    static var title: LocalizedStringResource = "Profile list"
+    static var isDiscoverable = false
+
+    @Parameter(title: "Open")
+    var open: Bool
+
+    init() {}
+
+    init(open: Bool) {
+        self.open = open
+    }
+
+    func perform() async throws -> some IntentResult {
+        WidgetShared.setPicking(open)
+        return .result()
+    }
+}
+
+// MARK: - Edit Widget
+
+/// What Edit Widget offers: a switch for each button the large widget can show under it (Android
+/// widget/WidgetConfig.kt), in the row's order. Its key is the one the snapshot's toggles and the
+/// widget's links use; app-based routing is Android's own. Switches, not one list: iOS 26 gives the
+/// timeline an empty list of AppEnum values even when Edit Widget shows the ones picked.
+@available(iOS 17.0, *)
+struct WidgetButtonsIntent: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "Buttons"
+    static var description = IntentDescription("Shown in a row under the widget")
+
+    @Parameter(title: "Extra security", default: false) var extra: Bool
+    @Parameter(title: "Unblocker", default: false) var unblocker: Bool
+    @Parameter(title: "IPv6", default: false) var ipv6: Bool
+    @Parameter(title: "Connection sharing", default: false) var lan: Bool
+    @Parameter(title: "Kill switch", default: false) var killswitch: Bool
+    @Parameter(title: "Proxy mode", default: false) var mode: Bool
+
+    init() {}
+
+    /// The keys of the buttons switched on, in the row's order.
+    var buttons: [String] {
+        [("extra", extra), ("unblocker", unblocker), ("ipv6", ipv6), ("lan", lan), ("killswitch", killswitch), ("mode", mode)]
+            .filter(\.1).map(\.0)
+    }
+
+    /// The small and medium widgets have no room for buttons, and do not offer them.
+    static var parameterSummary: some ParameterSummary {
+        When(widgetFamily: .equalTo, .systemLarge) {
+            Summary {
+                \.$extra
+                \.$unblocker
+                \.$ipv6
+                \.$lan
+                \.$killswitch
+                \.$mode
+            }
+        } otherwise: {
+            Summary()
+        }
+    }
+}
+
+/// The timeline of a widget with its buttons. One entry, as HiddifyProvider; an update's outcome
+/// leaves after a while by a second one, as on Android, also when the app was suspended before it
+/// took it back.
+@available(iOS 17.0, *)
+struct HiddifyIntentProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> HiddifyEntry {
+        HiddifyEntry(date: Date(), data: .sample)
+    }
+
+    func snapshot(for configuration: WidgetButtonsIntent, in context: Context) async -> HiddifyEntry {
+        let data = WidgetData(snapshot: WidgetShared.load(), buttons: configuration.buttons, picking: WidgetShared.picking)
+        return HiddifyEntry(date: Date(), data: context.isPreview && data.snapshot.l == nil ? .sample : data)
+    }
+
+    func timeline(for configuration: WidgetButtonsIntent, in context: Context) async -> Timeline<HiddifyEntry> {
+        let data = WidgetData(snapshot: WidgetShared.load(), buttons: configuration.buttons, picking: WidgetShared.picking)
+        // the lock screen's faces open the app, so only the home screen's say a second tap stops
+        let home = ![.accessoryCircular, .accessoryRectangular, .accessoryInline].contains(context.family)
+        return Timeline(entries: HiddifyEntry.timeline(data, armedUntil: home ? WidgetShared.stopArmedUntil : nil), policy: .never)
+    }
+}
+
+extension HiddifyEntry {
+    /// The entries for [data]: an update's outcome goes after two seconds (UPDATE_RESULT_MS), an
+    /// armed stop at the end of its window ([WidgetShared.stopArmedUntil]).
+    static func timeline(_ data: WidgetData, armedUntil: Date? = nil) -> [HiddifyEntry] {
+        let now = Date()
+        let resultUntil = data.snapshot.updateResult != nil ? now.addingTimeInterval(2) : nil
+        let armedUntil = data.running && data.snapshot.holdToStop == true ? armedUntil : nil
+        func at(_ date: Date) -> HiddifyEntry {
+            var shown = data
+            if let resultUntil, date >= resultUntil { shown.snapshot.updateResult = nil }
+            shown.armed = armedUntil.map { date < $0 } ?? false
+            return HiddifyEntry(date: date, data: shown)
+        }
+        return ([now] + [resultUntil, armedUntil].compactMap { $0 }.sorted()).map(at)
+    }
+}
+
+/// The home and lock screen widget from iOS 17: as [HiddifyWidget], with Edit Widget's buttons.
+/// Same kind, so a widget placed before keeps its place.
+@available(iOS 17.0, *)
+struct HiddifyConfigurableWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: WidgetShared.kind, intent: WidgetButtonsIntent.self, provider: HiddifyIntentProvider()) { entry in
+            HiddifyWidgetView(entry: entry)
+        }
+        .configurationDisplayName("Hiddify")
+        .description("Connection, ping, profile and proxy at a glance.")
+        .supportedFamilies(HiddifyWidget.families)
     }
 }
 
@@ -142,7 +278,7 @@ struct HiddifyControl: ControlWidget {
             ControlWidgetToggle("Hiddify", isOn: isOn, action: SetVPNIntent()) { on in
                 // the app's own words, in its language, once it has sent a snapshot
                 let data = WidgetData(snapshot: WidgetShared.load())
-                Label(data.label(on ? "on" : "off"), image: "HiddifyMark")
+                Label(data.label(on ? "on" : "off"), image: "hiddify.mark")
             }
         }
         .displayName("Hiddify")
@@ -200,6 +336,15 @@ struct ToggleVPNIntent: AppIntent {
     static var isDiscoverable = false
 
     func perform() async throws -> some IntentResult {
+        // the kill switch's hold-to-stop: a widget has no long press, so a first tap on a running
+        // widget arms the stop and a second one in its window stops, as on Android
+        if WidgetShared.load().holdToStop == true, WidgetShared.stopArmedUntil == nil,
+           let manager = try? await NETunnelProviderManager.loadAllFromPreferences().first,
+           WidgetVPN.isRunning(manager) {
+            WidgetShared.armStop(true)
+            return .result()
+        }
+        if WidgetShared.stopArmedUntil != nil { WidgetShared.armStop(false) }
         try await WidgetVPN.set(on: nil)
         return .result()
     }

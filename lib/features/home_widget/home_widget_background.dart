@@ -11,12 +11,13 @@
 // in home_widget_actions.dart (what needs the app: terms not agreed, the kill switch's warning, a
 // change while connected that restarts the VPN service), which then belong to the core, and the
 // snapshot's keys (home_widget_sync.dart), which the native widget reads.
-
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:ui' show IsolateNameServer;
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:grpc/grpc.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
@@ -49,19 +50,32 @@ const homeWidgetEnvKey = 'env';
 /// The widget's update goes to one provider: the native side redraws every size.
 const _provider = 'com.hiddify.hiddify.widget.HiddifyWidgetProvider';
 
+/// The app's widget channel (android HomeWidgetHandler, ios WidgetMethodHandler).
+const _widgetChannel = MethodChannel('com.hiddify.app/widget');
+
+/// iOS: home_widget keeps its data and the background callback in the app group the widget
+/// shares (FilePath.groupName). Android has none.
+Future<void> useHomeWidgetAppGroup() async {
+  if (!Platform.isIOS) return;
+  final group = await _widgetChannel.invokeMethod<String>('appGroup');
+  if (group != null) await HomeWidget.setAppGroupId(group);
+}
+
 /// The actions a widget tap runs without the app (see [runWidgetAction]).
 const _actions = {'toggle', 'update', 'profile'};
 
-/// Android: a widget tap that home_widget runs in a Flutter engine without UI, so the app does
-/// not open (android widget/HomeWidget.kt): a setting's button, the subscription's update, or a
-/// profile picked in the widget. While the app runs, the tap goes to it ([homeWidgetAppPortName])
-/// and the app does it as its own button does. Otherwise it is done here, the widget redrawn at
-/// once, and a running core gets the new options and reloads, as the app does when they change.
+/// A widget tap that home_widget runs in a Flutter engine without UI, so the app does not open
+/// (android widget/HomeWidget.kt; ios WidgetActionIntent, which iOS runs in the app's process): a
+/// setting's button, the subscription's update, or a profile picked in the widget. While the app
+/// runs, the tap goes to it ([homeWidgetAppPortName]) and the app does it as its own button does.
+/// Otherwise it is done here, the widget redrawn at once, and a running core gets the new options
+/// and reloads, as the app does when they change.
 @pragma('vm:entry-point')
 Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
   if (uri == null || uri.scheme != 'hiddify' || uri.host != 'widget') return;
   if (!_actions.contains(uri.pathSegments.firstOrNull)) return;
   WidgetsFlutterBinding.ensureInitialized();
+  await useHomeWidgetAppGroup();
   if (await _handToApp(uri)) return;
 
   final env = Environment.values.byName(
@@ -85,11 +99,23 @@ Future<bool> _handToApp(Uri uri) async {
   final app = IsolateNameServer.lookupPortByName(homeWidgetAppPortName);
   if (app == null) return false;
   final reply = ReceivePort();
+  final answers = StreamIterator<Object?>(reply);
   try {
     app.send([uri.toString(), reply.sendPort]);
-    final taken = await reply.first.timeout(const Duration(seconds: 1), onTimeout: () => false) == true;
-    if (!taken) IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
-    return taken;
+    // the app says at once that it took the tap; no answer means it is gone
+    final taken =
+        await answers.moveNext().timeout(const Duration(seconds: 1), onTimeout: () => false) &&
+        answers.current == true;
+    if (!taken) {
+      IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
+      return false;
+    }
+    // iOS: the intent waits until the app is done (home_widget_sync), within its half minute. A
+    // slow subscription update goes on in the app after that: the tap is the app's, never run twice
+    if (Platform.isIOS) {
+      await answers.moveNext().timeout(const Duration(seconds: 25), onTimeout: () => false);
+    }
+    return true;
   } finally {
     reply.close();
   }
@@ -164,11 +190,12 @@ Future<String> _run(ProviderContainer container, Uri uri) async {
   await writeCoreStartOptions(dirs.baseDir, options);
   if (!running) return 'saved, the next connection takes it';
   final toggle = QuickToggle.fromKey(uri.pathSegments.elementAtOrNull(1) ?? '');
-  // VPN and proxy only are two services: the running one moves the connection itself, with
-  // the options just written (android BoxService.move)
-  if (toggle == QuickToggle.mode) return 'the service moves to the mode';
+  // Android: VPN and proxy only are two services: the running one moves the connection itself,
+  // with the options just written (android BoxService.move). iOS has one tunnel: it restarts
+  if (toggle == QuickToggle.mode && Platform.isAndroid) return 'the service moves to the mode';
   // the apps the VPN routes are set as it opens (VPNService.openTun): a reload keeps the old ones
-  return _reloadCore(container, credentials!, ports.back, profile, options, restart: toggle == QuickToggle.bypassApps);
+  final restart = toggle == QuickToggle.bypassApps || toggle == QuickToggle.mode;
+  return _reloadCore(container, credentials!, ports.back, profile, options, restart: restart);
 }
 
 ({String id, String name, bool remote, SubscriptionInfo? sub}) _profileOf(ProfileEntity p) =>
@@ -223,21 +250,34 @@ Future<String> _reloadCore(
 /// side merges them in (HomeWidget.applyPatch; a null removes a key) when home_widget asks the
 /// widget to update. The app sends its whole snapshot again when it next runs.
 Future<void> _redraw(Map<String, Object?> keys) async {
+  // iOS merges them into its store at once (WidgetShared.patchSnapshot)
+  if (Platform.isIOS) return _widgetChannel.invokeMethod<void>('patch', jsonEncode(keys));
   await HomeWidget.saveWidgetData<String>('snapshotPatch', jsonEncode(keys));
   await HomeWidget.updateWidget(qualifiedAndroidName: _provider);
 }
 
 /// As the app's own client (core_interface_mobile): mutual TLS when the core asks for it, with the
 /// server certificate BoxService leaves beside the client identity, since this engine has no
-/// method channel to ask for it.
+/// method channel to ask for it. iOS asks the core for it, as the app does: the app registers its
+/// method handler on this engine too (AppDelegate).
 Future<ChannelCredentials> _credentials(Directory baseDir) async {
   final identityDir = Directory('${baseDir.path}/grpc');
   if (!await identityDir.exists()) return const ChannelCredentials.insecure();
   final identity = await GrpcClientIdentity.loadOrCreate(identityDir);
-  final serverCert = File('${identityDir.path}/server.pem');
-  if (!await serverCert.exists()) throw StateError('the running core left no server certificate');
+  final Uint8List serverPem;
+  if (Platform.isIOS) {
+    final key = await const MethodChannel(
+      'com.hiddify.app/method',
+    ).invokeMethod<Uint8List>('get_grpc_server_public_key');
+    if (key == null || key.isEmpty) throw StateError('empty gRPC server certificate');
+    serverPem = key;
+  } else {
+    final serverCert = File('${identityDir.path}/server.pem');
+    if (!await serverCert.exists()) throw StateError('the running core left no server certificate');
+    serverPem = await serverCert.readAsBytes();
+  }
   return MTLSChannelCredentials.fromPem(
-    serverCertificatePem: await serverCert.readAsBytes(),
+    serverCertificatePem: serverPem,
     clientCertificatePem: identity.certificatePem,
     clientPrivateKeyPem: identity.privateKeyPem,
   );

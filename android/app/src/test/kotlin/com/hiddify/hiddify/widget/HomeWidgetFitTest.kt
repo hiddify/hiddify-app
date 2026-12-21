@@ -117,10 +117,10 @@ class HomeWidgetFitTest {
     }
 
     @Test
-    fun `the chain's row on the 4x2 needs its room`() {
+    fun `a chain takes no room of its own on the 4x2`() {
         val plain = HomeWidget.room(HomeWidget.Fit(WidgetSize.Medium, sub = false), connected)
         val chain = HomeWidget.room(HomeWidget.Fit(WidgetSize.Medium, sub = false), chained)
-        assertTrue(chain.height > plain.height)
+        assertEquals(plain.height, chain.height)
     }
 
     @Test
