@@ -688,6 +688,14 @@
         "ipv6RouteHelpTitle": "为什么 IPv6 是关闭的？",
         "ipv6RouteTurnOnTitle": "开启 IPv6？",
         "ipv6RouteTurnOn": "开启",
+        "defaultOutbound": "其他流量",
+        "defaultOutboundHelp": "上面的规则都不匹配时，流量走向哪里。\n\n代理：经过你的服务器。直连：不经过代理，只有规则发往代理的流量才使用代理。\n\n如果只想让几个应用使用代理，请添加一条规则，把“匹配时出站”设为代理并填写这些应用的进程名，然后把这里设为直连。域名仍通过你的服务器解析。",
+        "defaultOutboundModes": {
+          "proxy": "代理",
+          "direct": "直连",
+          "proxyDescription": "不匹配任何规则的流量经过代理",
+          "directDescription": "只有规则发往代理的流量才使用代理"
+        },
         "ipv6RouteHelp": "大多数代理的出口没有 IPv6。\n\n代理无法承载的连接在建立后会立刻中断，而浏览器不会改用 IPv4 重试，因此 Google 和 YouTube 无法加载。\n\n开启后，每个代理会在连接测试时检查一次。只有支持 IPv6 的代理才会使用 IPv6；其余全部走 IPv4，您不会察觉。\n\nIPv6 始终在 VPN 内部传输，绝不绕过 VPN。",
         "ipv6Modes": {
           "ipv4Only": "关闭（仅 IPv4）",

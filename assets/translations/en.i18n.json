@@ -1215,6 +1215,14 @@
           "offDescription": "Follow the usual rules.",
           "blockDescription": "Refuse connections Android cannot trace to an app.",
           "bypassDescription": "Send connections Android cannot trace to an app direct, not through the proxy."
+        },
+        "defaultOutbound": "Other traffic",
+        "defaultOutboundHelp": "Where traffic goes when no rule above matches it.\n\nProxy sends it through your server. Direct sends it out without the proxy, so only the traffic your rules send to the proxy uses it.\n\nTo use the proxy for a few apps only, add a rule with \"Outbound if match\" set to Proxy and the apps' process names, then set this to Direct. Names are still looked up through your server.",
+        "defaultOutboundModes": {
+          "proxy": "Proxy",
+          "direct": "Direct",
+          "proxyDescription": "Traffic no rule matches goes through the proxy",
+          "directDescription": "Only traffic your rules send to the proxy uses it"
         }
       },
       "dns": {

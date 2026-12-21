@@ -36,6 +36,9 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
 
     /// What to do with the TUN connections no app owns (`unowned-tun`, Android).
     @Default(UnownedTun.off) UnownedTun unownedTun,
+
+    /// Where the traffic no routing rule matches goes (`default-outbound`): the proxy, or direct.
+    @Default(DefaultOutbound.proxy) DefaultOutbound defaultOutbound,
     required IPv6Mode ipv6Mode,
     required String remoteDnsAddress,
     required DomainStrategy remoteDnsDomainStrategy,

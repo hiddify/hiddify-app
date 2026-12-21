@@ -93,6 +93,15 @@ abstract class ConfigOptions {
     mapTo: (value) => value.key,
   );
 
+  /// Where the traffic no routing rule matches goes (#2979): the proxy (the default), or direct, so
+  /// only the rules' traffic uses the proxy, e.g. a few apps by process name.
+  static final defaultOutbound = PreferencesNotifier.create<DefaultOutbound, String>(
+    "default-outbound",
+    DefaultOutbound.proxy,
+    mapFrom: DefaultOutbound.fromKey,
+    mapTo: (value) => value.key,
+  );
+
   static final ipv6Mode = PreferencesNotifier.create<IPv6Mode, String>(
     "ipv6-mode",
     IPv6Mode.ipv4Only,
@@ -712,6 +721,7 @@ abstract class ConfigOptions {
     "resolve-destination": resolveDestination,
     "block-quic": blockQuic,
     "unowned-tun": unownedTun,
+    "default-outbound": defaultOutbound,
     "ipv6-mode": ipv6Mode,
     "remote-dns-address": remoteDnsAddress,
     "remote-dns-domain-strategy": remoteDnsDomainStrategy,
@@ -880,6 +890,7 @@ abstract class ConfigOptions {
       resolveDestination: ref.watch(resolveDestination),
       blockQuic: ref.watch(blockQuic),
       unownedTun: ref.watch(unownedTun),
+      defaultOutbound: ref.watch(defaultOutbound),
       ipv6Mode: ref.watch(ipv6Mode),
       remoteDnsAddress: ref.watch(remoteDnsAddress),
       remoteDnsDomainStrategy: ref.watch(remoteDnsDomainStrategy),

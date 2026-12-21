@@ -82,6 +82,8 @@ class RoutingOptionsPage extends HookConsumerWidget {
             const _PinnedOptions(),
           ],
         ),
+        // after the last rule, as it takes what no rule matched (#2979)
+        footer: const _DefaultOutboundOption(),
         onReorderItem: ref.read(rulesNotifierProvider.notifier).reorder,
         itemBuilder: (context, index) => RuleTile(key: Key('$index'), index: index, rule: rules[index]),
         itemCount: rules.length,
@@ -595,6 +597,34 @@ class _PinnedOptions extends ConsumerWidget {
           ),
         ],
         const Divider(height: 3, thickness: 3),
+      ],
+    );
+  }
+}
+
+/// Where the traffic no rule matches goes: the proxy, or direct so only the rules' traffic uses it.
+class _DefaultOutboundOption extends ConsumerWidget {
+  const _DefaultOutboundOption();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final routing = t.pages.settings.routing;
+    final selected = ref.watch(ConfigOptions.defaultOutbound);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Divider(height: 3, thickness: 3),
+        _MenuOption(
+          title: routing.defaultOutbound,
+          helpTitle: routing.defaultOutbound,
+          help: routing.defaultOutboundHelp,
+          selected: selected,
+          subtitle: selected.describe(t),
+          choices: DefaultOutbound.values,
+          present: (value) => value.present(t),
+          onSelected: ref.read(ConfigOptions.defaultOutbound.notifier).update,
+        ),
       ],
     );
   }
