@@ -226,6 +226,16 @@ final class MacOSVPNController: NSObject, FlutterStreamHandler {
                 if let error = error { finish(error); return }
                 self?.stop(completion: finish)
             }
+        case "save":
+            guard let arguments = call.arguments as? [String: Any],
+                  let content = arguments["configContent"] as? String, !content.isEmpty,
+                  arguments["settingsJSON"] is String else {
+                finish(vpnError("Missing VPN configuration.")); return
+            }
+            load { [weak self] error in
+                if let error = error { finish(error); return }
+                self?.save(arguments: arguments, completion: finish)
+            }
         case "reset":
             load { [weak self] error in
                 guard let self = self else { return }
@@ -350,6 +360,29 @@ final class MacOSVPNController: NSObject, FlutterStreamHandler {
                 self.connectionChanged()
             }
         } catch { completion(error) }
+    }
+
+    /// Replaces the configuration in the saved VPN profile, leaving the running tunnel alone: the
+    /// extension was already reloaded with it, and starts from the profile next time.
+    private func save(arguments: [String: Any], completion: @escaping (Error?) -> Void) {
+        guard let manager = manager,
+              let proto = manager.protocolConfiguration as? NETunnelProviderProtocol,
+              var configuration = proto.providerConfiguration else {
+            completion(vpnError("There is no saved VPN configuration.")); return
+        }
+        configuration["configContent"] = arguments["configContent"]
+        configuration["settingsJSON"] = arguments["settingsJSON"]
+        configuration["configName"] = arguments["configName"] as? String ?? "Hiddify"
+        configuration["disableMemoryLimit"] = arguments["disableMemoryLimit"] as? Bool ?? false
+        var resources: [String: Data] = [:]
+        for (name, value) in arguments["resources"] as? [String: FlutterStandardTypedData] ?? [:] {
+            resources[name] = value.data
+        }
+        configuration["resources"] = resources
+        proto.providerConfiguration = configuration
+        applyKillSwitch(proto, settingsJSON: arguments["settingsJSON"] as? String)
+        manager.protocolConfiguration = proto
+        saveAndReload(manager, completion: completion)
     }
 
     private func setKillSwitch(on: Bool, allowLan: Bool, result: @escaping FlutterResult) {

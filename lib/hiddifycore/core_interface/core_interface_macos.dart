@@ -372,22 +372,37 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
     if (!_usingVPN) return null;
     final client = _adminBgClientOrNull();
     final options = _options;
-    // the Network Extension's control port has no reload: its connection is started again
-    if (!_tunnelServiceAvailable || client == null || options == null) return false;
+    if (client == null || options == null) return false;
+    final networkExtension = !_tunnelServiceAvailable;
+    final proxyOnly = networkExtension && !options.enableTun && options.setSystemProxy && _proxyThroughTunnel;
+    // a connection leaving the extension's tunnel is started anew
+    if (networkExtension && !options.enableTun && !proxyOnly) return false;
     try {
       final snapshot = await snapshotConfiguration(path);
+      final settings = jsonEncode(options.toJson());
       await client
           .reload(
             AdminBgStartRequest(
               configContent: snapshot.$1,
               configName: name,
-              settingsJson: jsonEncode(options.toJson()),
+              settingsJson: settings,
               resources: snapshot.$2,
               disableMemoryLimit: disableMemoryLimit,
               ownerPid: pid,
+              proxyOnly: proxyOnly,
             ),
           )
           .timeout(const Duration(seconds: 30));
+      // the extension starts on demand from its saved VPN profile, not from what it was reloaded with
+      if (networkExtension) {
+        await _methods.invokeMethod<void>('save', {
+          'configContent': snapshot.$1,
+          'resources': snapshot.$2,
+          'configName': name,
+          'settingsJSON': settings,
+          'disableMemoryLimit': disableMemoryLimit,
+        });
+      }
       return true;
     } catch (error) {
       loggy.info('the VPN service did not hot reload, restarting: $error');

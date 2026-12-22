@@ -4,12 +4,20 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grpc/grpc.dart';
+import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface_macos.dart';
+import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/adminbgservice/admin_bg.pb.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/adminbgservice/admin_bg_service.pbgrpc.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore_service.pbgrpc.dart';
 import 'package:hiddify/singbox/model/core_status.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:path/path.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -116,6 +124,33 @@ void main() {
     });
   });
 
+  test('a Network Extension reloads over its control port and saves the config for on demand', () async {
+    final directory = await Directory.systemTemp.createTemp('hiddify-vpn-reload-');
+    addTearDown(() => directory.delete(recursive: true));
+    final profile = File(p.join(directory.path, 'profile.json'));
+    await profile.writeAsString('{}');
+    final extension = _ExtensionControl(operations);
+    final control = Server.create(services: [extension]);
+    await control.serve(address: '127.0.0.1', port: 0);
+    addTearDown(control.shutdown);
+    final macos = CoreInterfaceMacOS.withForegroundClient(
+      CoreClient(channel),
+      {'available': true, 'status': 'connected', 'port': control.port, 'secret': 'secret'},
+      workingDirectory: directory,
+    );
+    core = macos;
+    SharedPreferences.setMockInitialValues({});
+    final container = ProviderContainer(overrides: [rulesNotifierProvider.overrideWith(_NoRules.new)]);
+    addTearDown(container.dispose);
+    await container.read(sharedPreferencesProvider.future);
+    await macos.setOptions(container.read(ConfigOptions.singboxConfigOptions).copyWith(enableTun: true));
+
+    expect(await macos.reloadManaged(profile.path, 'name', false), isTrue);
+
+    expect(extension.reloaded!.configName, 'name');
+    expect(operations, containsAllInOrder(['extension.reload', 'native.save']));
+  });
+
   group('VPN resource snapshots', () {
     late Directory workingDirectory;
     late File profile;
@@ -215,6 +250,19 @@ void main() {
 class _ForegroundService extends Service {
   _ForegroundService(this.operations) {
     $addMethod(
+      ServiceMethod<ChangeHiddifySettingsRequest, CoreInfoResponse>(
+        'ChangeHiddifySettings',
+        (call, request) async {
+          await request;
+          return CoreInfoResponse();
+        },
+        false,
+        false,
+        ChangeHiddifySettingsRequest.fromBuffer,
+        (response) => response.writeToBuffer(),
+      ),
+    );
+    $addMethod(
       ServiceMethod<Empty, CoreInfoResponse>(
         'Stop',
         _stop,
@@ -236,4 +284,26 @@ class _ForegroundService extends Service {
     operations.add('foreground.stop');
     return CoreInfoResponse(messageType: MessageType.ALREADY_STOPPED);
   }
+}
+
+/// The control port of a running Network Extension: its reload, and the status it streams.
+class _ExtensionControl extends HiddifyAdminBGServiceBase {
+  _ExtensionControl(this.operations);
+
+  final List<String> operations;
+  AdminBgStartRequest? reloaded;
+
+  @override
+  Future<AdminBgResponse> reload(ServiceCall call, AdminBgStartRequest request) async {
+    operations.add('extension.reload');
+    reloaded = request;
+    return AdminBgResponse(message: 'OK');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw const GrpcError.unimplemented();
+}
+class _NoRules extends RulesNotifier {
+  @override
+  List<Rule> build() => [];
 }

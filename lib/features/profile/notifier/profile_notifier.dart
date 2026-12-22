@@ -465,11 +465,13 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
             (_) async {
               loggy.info('successfully updated profile');
 
-              await ref.read(activeProfileProvider.future).then((active) async {
-                if (active != null && active.id == profile.id) {
-                  await ref.read(connectionNotifierProvider.notifier).reconnect(profile);
-                }
-              });
+              final active = await ref.read(activeProfileProvider.future);
+              if (active != null && active.id == profile.id) {
+                // the profile as stored now, so what its new headers override is sent to the core,
+                // which leaves a connection whose config did not change alone
+                final updated = (await _profilesRepo.getById(profile.id).run()).toNullable();
+                await ref.read(connectionNotifierProvider.notifier).reconnect(updated ?? active);
+              }
               return unit;
             },
           )

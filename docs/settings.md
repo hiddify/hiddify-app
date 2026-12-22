@@ -64,7 +64,9 @@ only when the new options differ from the previous ones and from what was last s
 - A change of `enable-tun` or `router-mode`: a full stop, wait for Disconnected (at most 15 s),
   and start again.
 - Anything else: `ConnectionNotifier.reconnect` → `HiddifyCoreService.reload`, a hot reload, with a
-  restart when the core cannot hot-reload it.
+  restart when the core cannot hot-reload it. A hot reload that builds the running config changes
+  nothing. A macOS Network Extension is reloaded over its control port, and the new config is then
+  saved in the VPN profile (`CoreInterfaceMacOS.reloadManaged`).
 - While disconnected nothing happens; the next connect sends the current options.
 
 ## Adding a setting
