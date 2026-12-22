@@ -40,6 +40,7 @@ ServiceBrand serviceBrand(Translations t, String id) {
     'spotify' => (name: 'Spotify', icon: Icons.music_note_rounded, color: const Color(0xFF1DB954)),
     'prime_video' => (name: 'Prime Video', icon: Icons.live_tv_rounded, color: const Color(0xFF00A8E1)),
     'tiktok' => (name: 'TikTok', icon: Icons.music_video_outlined, color: const Color(0xFF25F4EE)),
+    'discord' => (name: 'Discord', icon: Icons.headset_mic_outlined, color: const Color(0xFF5865F2)),
     'google_search' => (name: names.googleSearch, icon: Icons.search_rounded, color: const Color(0xFF4285F4)),
     'wikipedia_editing' => (
       name: names.wikipediaEditing,
@@ -77,6 +78,7 @@ String serviceAbout(Translations t, ServiceCheckResult result) {
     'spotify' => about.spotify,
     'prime_video' => about.primeVideo,
     'tiktok' => about.tiktok,
+    'discord' => about.discord,
     'google_search' => about.googleSearch,
     'wikipedia_editing' => about.wikipediaEditing,
     'steam' => about.steam,
@@ -89,7 +91,7 @@ String serviceAbout(Translations t, ServiceCheckResult result) {
 final _googlePlaces = RegExp(r'^Google places the address in ([A-Z]{2})$');
 
 /// The services that go by the country of the address the services see.
-const _byAddress = {'gemini', 'antigravity', 'notebooklm', 'qwen', 'meta_ai', 'ip_type'};
+const _byAddress = {'gemini', 'antigravity', 'notebooklm', 'qwen', 'meta_ai', 'discord', 'ip_type'};
 
 /// Whether [result] went by the country of the address: the services of [_byAddress], and TikTok
 /// when its page told no region (it is blocked only by the address's country).
