@@ -335,6 +335,7 @@
           "success": "設定檔已儲存"
         },
         "invalidUrl": "無效的 URL",
+        "skippedLinks": "無法讀取的設定：${count}\n${reason}",
         "add": {
           "failure": "新增設定檔失敗"
         },

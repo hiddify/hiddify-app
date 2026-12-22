@@ -10,6 +10,7 @@ import 'package:hiddify/core/logger/core_logger.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/features/connection/model/connection_failure.dart';
 import 'package:hiddify/features/log/model/log_level.dart' as config_log_level;
+import 'package:hiddify/features/profile/model/skipped_links.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/connection_proxy.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
@@ -183,12 +184,22 @@ class HiddifyCoreService with InfraLogger {
 
   ///
   /// [hwid] opens an encodify text locked for this device.
-  TaskEither<String, Unit> validateConfigByPath(String path, String tempPath, bool debug, {String hwid = ''}) {
+  TaskEither<String, Unit> validateConfigByPath(
+    String path,
+    String tempPath,
+    bool debug, {
+    String hwid = '',
+    SkippedLinksCallback? onSkipped,
+  }) {
     return TaskEither(() async {
       final request = ParseRequest(tempPath: tempPath, configPath: path, debug: false, hwid: hwid);
       try {
         final response = await _onFront((c) => c.parse(request));
         if (response.responseCode != ResponseCode.OK) return left(_parseFailure(response));
+        if (response.skippedLinks > 0) {
+          loggy.warning("${response.skippedLinks} links could not be read, the first: ${response.skippedReason}");
+          onSkipped?.call((count: response.skippedLinks, reason: response.skippedReason));
+        }
       } catch (e) {
         return left(e.toString());
       }

@@ -335,6 +335,7 @@
           "success": "配置文件已保存"
         },
         "invalidUrl": "无效的 URL",
+        "skippedLinks": "无法读取的配置：${count}\n${reason}",
         "add": {
           "failure": "添加配置文件失败"
         },

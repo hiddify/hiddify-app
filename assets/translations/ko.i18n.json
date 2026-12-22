@@ -292,6 +292,7 @@
           "success": "프로필을 저장했습니다"
         },
         "invalidUrl": "잘못된 URL",
+        "skippedLinks": "읽을 수 없는 구성: ${count}개\n${reason}",
         "add": {
           "failure": "프로필을 추가하지 못했습니다"
         },

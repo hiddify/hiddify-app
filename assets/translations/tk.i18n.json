@@ -292,6 +292,7 @@
           "success": "Profil saklandy"
         },
         "invalidUrl": "Nädogry URL",
+        "skippedLinks": "Okalyp bilinmedik konfigurasiýalar: ${count}\n${reason}",
         "add": {
           "failure": "Profil goşmak şowsuz boldy"
         },

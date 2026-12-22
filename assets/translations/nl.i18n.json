@@ -292,6 +292,7 @@
           "success": "Profiel opgeslagen"
         },
         "invalidUrl": "Ongeldige URL",
+        "skippedLinks": "Configuraties die niet konden worden gelezen: ${count}\n${reason}",
         "add": {
           "failure": "Profiel toevoegen mislukt"
         },

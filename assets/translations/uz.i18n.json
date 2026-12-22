@@ -292,6 +292,7 @@
           "success": "Profil saqlandi"
         },
         "invalidUrl": "URL noto‘g‘ri",
+        "skippedLinks": "O‘qib bo‘lmagan konfiguratsiyalar: ${count}\n${reason}",
         "add": {
           "failure": "Profil qo‘shib bo‘lmadi"
         },

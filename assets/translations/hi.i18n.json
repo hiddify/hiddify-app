@@ -292,6 +292,7 @@
           "success": "प्रोफ़ाइल सहेज ली गई"
         },
         "invalidUrl": "अमान्य URL",
+        "skippedLinks": "जो कॉन्फ़िग पढ़े नहीं जा सके: ${count}\n${reason}",
         "add": {
           "failure": "प्रोफ़ाइल नहीं जोड़ी जा सकी"
         },

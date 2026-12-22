@@ -316,6 +316,7 @@
           "success": "Profil disimpan"
         },
         "invalidUrl": "URL tidak valid",
+        "skippedLinks": "Konfigurasi yang tidak dapat dibaca: ${count}\n${reason}",
         "add": {
           "failure": "Gagal menambahkan profil"
         },

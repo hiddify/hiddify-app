@@ -581,6 +581,7 @@
           "success": "Профиль сохранён"
         },
         "invalidUrl": "Неверный URL",
+        "skippedLinks": "Не удалось прочитать конфигураций: ${count}\n${reason}",
         "add": {
           "failure": "Не удалось добавить профиль",
           "filesPartial": "Добавлено: ${added}\nНе удалось: ${failed}: ${names}"

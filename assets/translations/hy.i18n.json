@@ -292,6 +292,7 @@
           "success": "Պրոֆիլը պահվել է"
         },
         "invalidUrl": "Անվավեր URL",
+        "skippedLinks": "Չկարդացված կազմաձևեր՝ ${count}\n${reason}",
         "add": {
           "failure": "Չհաջողվեց ավելացնել պրոֆիլը"
         },

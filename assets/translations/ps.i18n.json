@@ -292,6 +292,7 @@
           "success": "پروفایل خوندي شو"
         },
         "invalidUrl": "ناسم URL",
+        "skippedLinks": "هغه کانفیګونه چې ونه لوستل شول: ${count}\n${reason}",
         "add": {
           "failure": "پروفایل نه شو زیات"
         },

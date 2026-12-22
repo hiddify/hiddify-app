@@ -292,6 +292,7 @@
           "success": "መገለጫ ተቀምጧል"
         },
         "invalidUrl": "ልክ ያልሆነ URL",
+        "skippedLinks": "ሊነበቡ ያልቻሉ ውቅሮች፦ ${count}\n${reason}",
         "add": {
           "failure": "መገለጫ መጨመር አልተቻለም"
         },

@@ -292,6 +292,7 @@
           "success": "پروفائل محفوظ ہو گیا"
         },
         "invalidUrl": "غلط URL",
+        "skippedLinks": "وہ کنفیگز جو پڑھی نہیں جا سکیں: ${count}\n${reason}",
         "add": {
           "failure": "پروفائل شامل نہیں ہو سکا"
         },

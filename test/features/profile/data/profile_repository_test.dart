@@ -16,6 +16,7 @@ import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
 import 'package:hiddify/features/profile/model/received_subscription.dart';
+import 'package:hiddify/features/profile/model/skipped_links.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 
@@ -133,13 +134,23 @@ class _Repo extends ProfileRepositoryImpl {
   /// What the core writes at the config path when the profile is valid.
   String converted = '{}';
 
+  /// The links the core says it could not read.
+  SkippedLinks? skipped;
+
   @override
-  TaskEither<ProfileFailure, Unit> validateConfig(String path, String tempPath, String? profileOverride, bool debug) =>
+  TaskEither<ProfileFailure, Unit> validateConfig(
+    String path,
+    String tempPath,
+    String? profileOverride,
+    bool debug, {
+    SkippedLinksCallback? onSkipped,
+  }) =>
       TaskEither(() async {
         tempFileSeen = File(tempPath).existsSync();
         if (!valid) return left(const ProfileFailure.invalidConfig());
         // as the core does: the converted config at the path it is given
         await File(path).writeAsString(converted);
+        if (skipped case final skipped?) onSkipped?.call(skipped);
         return right(unit);
       });
 }
@@ -169,6 +180,21 @@ void main() {
     lastUpdate: DateTime(2026),
     pinned: false,
   );
+
+  test("the links the core could not read are told to the one who adds or updates (#3016)", () async {
+    const SkippedLinks skipped = (count: 2, reason: "vless:// unknown transport type: x");
+    for (final stored in [null, remoteEntry]) {
+      final told = <SkippedLinks>[];
+      final repo = _Repo(_FakeDataSource(stored), paths)..skipped = skipped;
+      final result = await repo.upsertRemote("https://example.com/sub", onSkipped: told.add).run();
+      expect(result.isRight(), true);
+      expect(told, [skipped]);
+    }
+    final told = <SkippedLinks>[];
+    final repo = _Repo(_FakeDataSource(), paths)..skipped = skipped;
+    expect((await repo.addLocal("vless://a", onSkipped: told.add).run()).isRight(), true);
+    expect(told, [skipped]);
+  });
 
   group("temp file is deleted after the task", () {
     test("upsertRemote adds a profile", () async {

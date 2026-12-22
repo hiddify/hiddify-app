@@ -1888,6 +1888,8 @@ class ParseResponse extends $pb.GeneratedMessage {
     Protection? protection,
     $core.bool? hasPassword,
     $core.bool? needPassword,
+    $core.int? skippedLinks,
+    $core.String? skippedReason,
   }) {
     final result = create();
     if (responseCode != null) result.responseCode = responseCode;
@@ -1896,6 +1898,8 @@ class ParseResponse extends $pb.GeneratedMessage {
     if (protection != null) result.protection = protection;
     if (hasPassword != null) result.hasPassword = hasPassword;
     if (needPassword != null) result.needPassword = needPassword;
+    if (skippedLinks != null) result.skippedLinks = skippedLinks;
+    if (skippedReason != null) result.skippedReason = skippedReason;
     return result;
   }
 
@@ -1915,6 +1919,8 @@ class ParseResponse extends $pb.GeneratedMessage {
     ..aE<Protection>(4, _omitFieldNames ? '' : 'protection', enumValues: Protection.values)
     ..aOB(5, _omitFieldNames ? '' : 'hasPassword')
     ..aOB(6, _omitFieldNames ? '' : 'needPassword')
+    ..aI(7, _omitFieldNames ? '' : 'skippedLinks')
+    ..aOS(8, _omitFieldNames ? '' : 'skippedReason')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1991,6 +1997,26 @@ class ParseResponse extends $pb.GeneratedMessage {
   $core.bool hasNeedPassword() => $_has(5);
   @$pb.TagNumber(6)
   void clearNeedPassword() => $_clearField(6);
+
+  /// how many links of the content could not be read and are not in the config, and why the first of
+  /// them; the reason holds no part of the link
+  @$pb.TagNumber(7)
+  $core.int get skippedLinks => $_getIZ(6);
+  @$pb.TagNumber(7)
+  set skippedLinks($core.int value) => $_setSignedInt32(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasSkippedLinks() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearSkippedLinks() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.String get skippedReason => $_getSZ(7);
+  @$pb.TagNumber(8)
+  set skippedReason($core.String value) => $_setString(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasSkippedReason() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearSkippedReason() => $_clearField(8);
 }
 
 class EncodifyEncodeRequest extends $pb.GeneratedMessage {

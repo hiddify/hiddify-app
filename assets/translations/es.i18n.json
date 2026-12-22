@@ -318,6 +318,7 @@
           "success": "Perfil guardado"
         },
         "invalidUrl": "URL no válida",
+        "skippedLinks": "Configuraciones que no se pudieron leer: ${count}\n${reason}",
         "add": {
           "failure": "Error al añadir el perfil"
         },

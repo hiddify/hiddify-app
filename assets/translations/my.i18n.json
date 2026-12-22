@@ -292,6 +292,7 @@
           "success": "ပရိုဖိုင် သိမ်းပြီးပါပြီ"
         },
         "invalidUrl": "URL မမှန်ကန်ပါ",
+        "skippedLinks": "ဖတ်၍မရသော config များ- ${count}\n${reason}",
         "add": {
           "failure": "ပရိုဖိုင် ထည့်၍မရပါ"
         },

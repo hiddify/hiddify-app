@@ -318,6 +318,7 @@
           "success": "Profil kaydedildi"
         },
         "invalidUrl": "Geçersiz URL",
+        "skippedLinks": "Okunamayan yapılandırmalar: ${count}\n${reason}",
         "add": {
           "failure": "Profil eklenemedi"
         },

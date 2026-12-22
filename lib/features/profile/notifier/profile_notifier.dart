@@ -23,6 +23,7 @@ import 'package:hiddify/features/profile/model/duplicate_profile_choice.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/model/profile_protection.dart';
+import 'package:hiddify/features/profile/model/skipped_links.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/protection/password_dialog.dart';
 import 'package:hiddify/features/profile/widget/credentials_dialog.dart';
@@ -81,6 +82,13 @@ class AddProfileRetry extends _$AddProfileRetry {
   void set(ProfileDownloadRetry? retry) => state = retry;
 }
 
+/// Tells that a profile was saved: [done], or, when some links of it could not be read, that they are missing.
+void _showSaved(InAppNotificationController notification, Translations t, String done, SkippedLinks? skipped) {
+  if (skipped == null) return notification.showSuccessToast(done);
+  final missing = t.pages.profiles.msg.skippedLinks(count: skipped.count, reason: skipped.reason);
+  notification.showInfoToast("$done\n$missing");
+}
+
 @riverpod
 class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
   @override
@@ -98,9 +106,11 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
       }
       final t = ref.read(translationsProvider).requireValue;
       final notification = ref.read(inAppNotificationControllerProvider);
+      final skipped = _skipped;
+      if (!next.isLoading) _skipped = null;
       switch (next) {
         case AsyncData(value: final _?):
-          notification.showSuccessToast(t.pages.profiles.msg.save.success);
+          _showSaved(notification, t, t.pages.profiles.msg.save.success, skipped);
         case AsyncError(:final error):
           if (error case ProfileInvalidUrlFailure()) {
             notification.showErrorToast(t.pages.profiles.msg.invalidUrl);
@@ -125,6 +135,12 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
   /// Shows the failed attempt in the sheet until the next one ends.
   void _onRetry(ProfileDownloadFailure failure, int next, int of) =>
       ref.read(addProfileRetryProvider.notifier).set((failure: failure, next: next, of: of));
+
+  /// The links left out of what the add under way adds, one profile or several files.
+  SkippedLinks? _skipped;
+
+  void _onSkipped(SkippedLinks skipped) =>
+      _skipped = (count: (_skipped?.count ?? 0) + skipped.count, reason: _skipped?.reason ?? skipped.reason);
 
   /// Asks, once for one add, what to do when the link is already a profile: the answer holds for the
   /// downloads after it too, such as the one with the credentials its server asks for.
@@ -192,6 +208,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
         activate: true,
         onDuplicate: _askDuplicate(),
         onRetry: _onRetry,
+        onSkipped: _onSkipped,
       );
     } else if (LinkParser.parse(input) case (final rs)?) {
       loggy.debug("adding remote profile");
@@ -207,6 +224,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           activate: true,
           onDuplicate: onDuplicate,
           onRetry: _onRetry,
+          onSkipped: _onSkipped,
         ),
       );
       // an http(s) link the user gave, not the subscription of a deep link, may be an HTTP(S) proxy.
@@ -221,7 +239,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     } else {
       loggy.debug("adding profile, content");
       final content = await _withOvpnCredentials(safeDecodeBase64(input));
-      task = _profilesRepo.addLocal(content).map((_) => unit);
+      task = _profilesRepo.addLocal(content, onSkipped: _onSkipped).map((_) => unit);
     }
     return await task
         .match(
@@ -335,7 +353,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     final text = readZipText(zipBytes);
     if (text.isEmpty) throw const ProfileFailure.invalidConfig();
     return await _profilesRepo
-        .addLocal(text, userOverride: UserOverride(name: name))
+        .addLocal(text, userOverride: UserOverride(name: name), onSkipped: _onSkipped)
         .match(
           (err) {
             loggy.warning("failed to add profile from zip", err);
@@ -355,7 +373,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       return await _profilesRepo
-          .addLocal(content, userOverride: UserOverride(name: name))
+          .addLocal(content, userOverride: UserOverride(name: name), onSkipped: _onSkipped)
           .match(
             (err) {
               loggy.warning("failed to add the profile built in the editor", err);
@@ -384,6 +402,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           activate: true,
           onDuplicate: onDuplicate,
           onRetry: _onRetry,
+          onSkipped: _onSkipped,
         ),
       );
       return await task
@@ -417,13 +436,16 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
 
   ProfileRepository get _profilesRepo => ref.read(profileRepositoryProvider).requireValue;
 
+  /// The links left out of the profile by the update under way.
+  SkippedLinks? _skipped;
+
   /// Updates [profile]; while its server asks for a user name and password, asks the user for them
   /// and keeps them in its link once the update with them succeeds: the link stays as it is when
   /// they are refused. A bulk update runs unattended and does not ask.
   TaskEither<ProfileFailure, Unit> _update(RemoteProfileEntity profile, {required bool isBulk}) => TaskEither(() async {
     var url = profile.url;
     while (true) {
-      final result = await _profilesRepo.upsertRemote(url, profileId: profile.id).run();
+      final result = await _profilesRepo.upsertRemote(url, profileId: profile.id, onSkipped: (s) => _skipped = s).run();
       final failure = result.getLeft().toNullable();
       // a link encrypted with the app key is the core's alone to open: credentials can not be put in it
       if (isBulk || isEncryptedLink(url)) return result;
@@ -453,6 +475,7 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
 
   Future<void> _updateAndReport(RemoteProfileEntity profile, {required bool isBulk}) async {
     _resetTimer?.cancel();
+    _skipped = null;
     state = const AsyncLoading();
     if (!isBulk) await ref.read(hapticServiceProvider.notifier).lightImpact();
     state = await AsyncValue.guard(() async {
@@ -486,7 +509,7 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
       if (state case AsyncError(:final error)) {
         showProfileFailure(ref, t, error, action: t.pages.profiles.msg.update.failure);
       } else {
-        ref.read(inAppNotificationControllerProvider).showSuccessToast(t.pages.profiles.msg.update.success);
+        _showSaved(ref.read(inAppNotificationControllerProvider), t, t.pages.profiles.msg.update.success, _skipped);
       }
     }
 

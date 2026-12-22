@@ -318,6 +318,7 @@
           "success": "Perfil salvo"
         },
         "invalidUrl": "URL inválida",
+        "skippedLinks": "Configurações que não puderam ser lidas: ${count}\n${reason}",
         "add": {
           "failure": "Falha ao adicionar perfil"
         },

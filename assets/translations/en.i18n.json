@@ -573,6 +573,7 @@
           "success": "Profile saved"
         },
         "invalidUrl": "Invalid URL",
+        "skippedLinks": "Configs that couldn’t be read: ${count}\n${reason}",
         "add": {
           "failure": "Failed to add profile",
           "filesPartial": "${added} added\n${failed} failed: ${names}"

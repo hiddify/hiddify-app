@@ -292,6 +292,7 @@
           "success": "Profilo salvato"
         },
         "invalidUrl": "URL non valido",
+        "skippedLinks": "Configurazioni non leggibili: ${count}\n${reason}",
         "add": {
           "failure": "Impossibile aggiungere il profilo"
         },

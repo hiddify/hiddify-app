@@ -18,6 +18,7 @@ import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
 import 'package:hiddify/features/profile/model/received_subscription.dart';
+import 'package:hiddify/features/profile/model/skipped_links.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
@@ -56,6 +57,7 @@ abstract interface class ProfileRepository {
   /// the same one without the credentials its server asks for: a profile with that link is updated from [url], in
   /// place of a second profile being added, and takes [url] when that update succeeds; it keeps its own link when
   /// it fails. A profile updated by [profileId] takes [url] the same way.
+  /// [onSkipped] is told when some links of the subscription could not be read and are not in the profile.
   TaskEither<ProfileFailure, Unit> upsertRemote(
     String url, {
     String? replaces,
@@ -65,12 +67,23 @@ abstract interface class ProfileRepository {
     String? profileId,
     DuplicateProfileCallback? onDuplicate,
     DownloadRetryCallback? onRetry,
+    SkippedLinksCallback? onSkipped,
   });
 
   /// Adds [content] as a local profile; returns its id.
-  TaskEither<ProfileFailure, String> addLocal(String content, {UserOverride? userOverride});
+  TaskEither<ProfileFailure, String> addLocal(
+    String content, {
+    UserOverride? userOverride,
+    SkippedLinksCallback? onSkipped,
+  });
   TaskEither<ProfileFailure, Unit> offlineUpdate(ProfileEntity nProfile, String nContent);
-  TaskEither<ProfileFailure, Unit> validateConfig(String path, String tempPath, String? profileOverride, bool debug);
+  TaskEither<ProfileFailure, Unit> validateConfig(
+    String path,
+    String tempPath,
+    String? profileOverride,
+    bool debug, {
+    SkippedLinksCallback? onSkipped,
+  });
   TaskEither<ProfileFailure, String> generateConfig(String id);
   TaskEither<ProfileFailure, String> getRawConfig(String id);
 }
@@ -216,6 +229,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
     String? profileId,
     DuplicateProfileCallback? onDuplicate,
     DownloadRetryCallback? onRetry,
+    SkippedLinksCallback? onSkipped,
   }) =>
       TaskEither.tryCatch(() async {
         // every way in (typed, pasted, a deep link) stores and fetches the host in ASCII (#2720)
@@ -302,6 +316,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                             tempFile.path,
                             ProfileParser.profileOverrideHelper(profile: profEntity),
                             false,
+                            onSkipped: onSkipped,
                           )
                           .mapLeft((failure) => _withReceived(failure, received))
                           .flatMap((_) => _keepOvpnUserEdits(id, stagedFile, before))
@@ -343,6 +358,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                           tempFile.path,
                           ProfileParser.profileOverrideHelper(profile: profEntity),
                           false,
+                          onSkipped: onSkipped,
                         )
                         .mapLeft((failure) => _withReceived(failure, received))
                         .flatMap((_) => _markServerless(profEntity, file))
@@ -366,7 +382,11 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
       });
 
   @override
-  TaskEither<ProfileFailure, String> addLocal(String content, {UserOverride? userOverride}) =>
+  TaskEither<ProfileFailure, String> addLocal(
+    String content, {
+    UserOverride? userOverride,
+    SkippedLinksCallback? onSkipped,
+  }) =>
       TaskEither.tryCatch(() async {
         final id = const Uuid().v4();
         final file = _profilePathResolver.file(id);
@@ -382,6 +402,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                           tempFile.path,
                           ProfileParser.profileOverrideHelper(profile: profEntity),
                           false,
+                          onSkipped: onSkipped,
                         )
                         .mapLeft((failure) => _withReceived(failure, ReceivedSubscription.text(content)))
                         .flatMap((_) => _markServerless(profEntity, file))
@@ -483,7 +504,13 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
   };
 
   @override
-  TaskEither<ProfileFailure, Unit> validateConfig(String path, String tempPath, String? profileOverride, bool debug) =>
+  TaskEither<ProfileFailure, Unit> validateConfig(
+    String path,
+    String tempPath,
+    String? profileOverride,
+    bool debug, {
+    SkippedLinksCallback? onSkipped,
+  }) =>
       TaskEither.fromEither(_configOptionRepo.fullOptionsOverrided(profileOverride))
           .mapLeft((configOptionFailure) => ProfileFailure.invalidConfig(null, configOptionFailure))
           .flatMap(
@@ -492,7 +519,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                 .mapLeft(ProfileFailure.invalidConfig)
                 .flatMap(
                   (_) => _singbox
-                      .validateConfigByPath(path, tempPath, debug, hwid: _hwid?.call() ?? '')
+                      .validateConfigByPath(path, tempPath, debug, hwid: _hwid?.call() ?? '', onSkipped: onSkipped)
                       .mapLeft(ProfileFailure.invalidConfig),
                 ),
           );

@@ -292,6 +292,7 @@
           "success": "প্রোফাইল সংরক্ষিত হয়েছে"
         },
         "invalidUrl": "অবৈধ URL",
+        "skippedLinks": "যে কনফিগগুলো পড়া যায়নি: ${count}\n${reason}",
         "add": {
           "failure": "প্রোফাইল যোগ করা যায়নি"
         },

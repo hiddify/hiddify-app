@@ -700,6 +700,8 @@ const ParseResponse$json = {
     {'1': 'protection', '3': 4, '4': 1, '5': 14, '6': '.hcore.Protection', '10': 'protection'},
     {'1': 'has_password', '3': 5, '4': 1, '5': 8, '10': 'hasPassword'},
     {'1': 'need_password', '3': 6, '4': 1, '5': 8, '10': 'needPassword'},
+    {'1': 'skipped_links', '3': 7, '4': 1, '5': 5, '10': 'skippedLinks'},
+    {'1': 'skipped_reason', '3': 8, '4': 1, '5': 9, '10': 'skippedReason'},
   ],
 };
 
@@ -709,7 +711,8 @@ final $typed_data.Uint8List parseResponseDescriptor =
         'NlQ29kZVIMcmVzcG9uc2VDb2RlEhgKB2NvbnRlbnQYAiABKAlSB2NvbnRlbnQSGAoHbWVzc2Fn'
         'ZRgDIAEoCVIHbWVzc2FnZRIxCgpwcm90ZWN0aW9uGAQgASgOMhEuaGNvcmUuUHJvdGVjdGlvbl'
         'IKcHJvdGVjdGlvbhIhCgxoYXNfcGFzc3dvcmQYBSABKAhSC2hhc1Bhc3N3b3JkEiMKDW5lZWRf'
-        'cGFzc3dvcmQYBiABKAhSDG5lZWRQYXNzd29yZA==');
+        'cGFzc3dvcmQYBiABKAhSDG5lZWRQYXNzd29yZBIjCg1za2lwcGVkX2xpbmtzGAcgASgFUgxza2'
+        'lwcGVkTGlua3MSJQoOc2tpcHBlZF9yZWFzb24YCCABKAlSDXNraXBwZWRSZWFzb24=');
 
 @$core.Deprecated('Use encodifyEncodeRequestDescriptor instead')
 const EncodifyEncodeRequest$json = {

@@ -318,6 +318,7 @@
           "success": "Profil enregistré"
         },
         "invalidUrl": "URL invalide",
+        "skippedLinks": "Configurations illisibles : ${count}\n${reason}",
         "add": {
           "failure": "Échec de l'ajout du profil"
         },

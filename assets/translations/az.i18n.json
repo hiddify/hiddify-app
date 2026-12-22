@@ -292,6 +292,7 @@
           "success": "Profil yadda saxlanıldı"
         },
         "invalidUrl": "Yanlış URL",
+        "skippedLinks": "Oxuna bilməyən konfiqurasiyalar: ${count}\n${reason}",
         "add": {
           "failure": "Profil əlavə etmək alınmadı"
         },
