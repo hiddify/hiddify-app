@@ -105,6 +105,10 @@ struct WidgetData {
     /// What a tap on the Hi button does.
     var actionText: String { label(running || busy ? "disconnect" : "connect") }
 
+    /// The Hi button for VoiceOver: what a tap does, the state and the chain its badge shows.
+    var spokenHi: String { [actionText, statusText, snapshot.chainText].compactMap { $0 }.joined(separator: ", ") }
+    var spokenPing: String? { ping.map { "\(label("ping")) \(pingTimeout ? label("timeout") : "\($0) ms")" } }
+
     // taps, handled by lib/features/home_widget/home_widget_links.dart
     var homeURL: URL { Self.link("home") }
     var toggleURL: URL { profile == nil ? Self.link("add") : Self.link(running || busy ? "disconnect" : "connect") }
@@ -514,7 +518,7 @@ struct PingPill: View {
             .padding(.vertical, compact ? 3 : 5)
             .background(Capsule().fill(Palette.pill(scheme)))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(data.label("ping")) \(data.pingTimeout ? data.label("timeout") : "\(ping) ms")")
+            .accessibilityLabel(data.spokenPing ?? "")
         }
     }
 }
@@ -560,6 +564,8 @@ struct UpdateDisc: View {
             }
         }
         .accessibilityLabel(data.label("a_update"))
+        .accessibilityValue(data.snapshot.updating == true ? String(localized: "Updating…")
+            : result == "failed" ? String(localized: "Failed to update profile") : "")
     }
 }
 
@@ -632,8 +638,9 @@ struct ProfileCard: View {
         .padding(.vertical, compact ? 7 : 10)
         .frame(maxWidth: .infinity, maxHeight: fill ? .infinity : nil, alignment: .leading)
         .widgetCard(scheme)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(data.label("profile")): \(data.profile ?? data.label("addProfile"))")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(["\(data.label("profile")): \(data.profile ?? data.label("addProfile"))", data.snapshot.usageText, data.snapshot.remainText]
+            .compactMap { $0 }.joined(separator: ", "))
     }
 }
 
@@ -661,14 +668,13 @@ struct ProxyCard: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        // the 4x4 names a chain over the server, in its color; the 4x2 leaves it to the Hi button's badge
         server
-            .frame(maxHeight: fill ? .infinity : nil)
-        .frame(maxWidth: .infinity, maxHeight: fill ? .infinity : nil, alignment: .leading)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .widgetCard(scheme)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(data.label("proxy")): \(data.proxy ?? "—")")
+            .frame(maxWidth: .infinity, maxHeight: fill ? .infinity : nil, alignment: .leading)
+            .widgetCard(scheme)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(["\(data.label("proxy")): \(data.proxy ?? "—")",
+                                 data.snapshot.insecure == true ? data.label("insecure") : nil,
+                                 data.proxyDetail, data.snapshot.chainText].compactMap { $0 }.joined(separator: ", "))
     }
 
     private var server: some View {
@@ -856,7 +862,7 @@ struct MediumFace: View {
                 .frame(width: 104)
                 .frame(maxHeight: .infinity)
             }
-            .accessibilityLabel("\(data.actionText), \(data.statusText)")
+            .accessibilityLabel(data.spokenHi)
             VStack(spacing: 8) {
                 ProfileOpener(data: data, compact: true, fill: true)
                 WidgetLink(destination: data.proxiesURL) {
@@ -971,7 +977,7 @@ struct ButtonRow: View {
             )
         }
         .accessibilityLabel(data.label("a_\(key)"))
-        .accessibilityValue(on ? "on" : "off")
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func openApp(height: CGFloat) -> some View {
@@ -1015,6 +1021,8 @@ struct CircularFace: View {
                 Text(verbatim: "—").wfont(10, .semibold).opacity(0.8)
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(["Hiddify", data.statusText, data.spokenPing].compactMap { $0 }.joined(separator: ", "))
     }
 }
 
@@ -1170,5 +1178,6 @@ struct ProfileRow: View {
                 .strokeBorder(active ? Palette.primary(scheme) : Palette.outline(scheme).opacity(0.35), lineWidth: active ? 1.5 : 1)
         )
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 }
