@@ -20,6 +20,13 @@ abstract class PlatformUtils {
 
   static bool get isIOS => !kIsWeb && Platform.isIOS;
 
+  /// The iOS Simulator: it runs no Network Extension, so the app has no VPN there and runs the
+  /// connection's core in its own process, as a proxy (ios/Runner/VPN/VPNManager.swift).
+  static bool get isIOSSimulator => isIOS && Platform.environment.containsKey('SIMULATOR_DEVICE_NAME');
+
+  /// Whether the app can run a VPN here: not in a browser, nor in the iOS Simulator.
+  static bool get hasVpn => !isWeb && !isIOSSimulator;
+
   static bool get isAndroid => !kIsWeb && Platform.isAndroid;
 
   /// The phone opens into a tablet: its unfolded screen is still one hand holds, so the

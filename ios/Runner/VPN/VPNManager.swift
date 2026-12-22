@@ -8,6 +8,9 @@
 import Foundation
 import Combine
 import NetworkExtension
+#if targetEnvironment(simulator)
+import HiddifyCore
+#endif
 
 enum VPNManagerAlertType: String {
     case RequestVPNPermission
@@ -57,6 +60,14 @@ class VPNManager: ObservableObject {
         }
     }
     private var readingWS: Bool = false
+#if targetEnvironment(simulator)
+    /// The iOS Simulator runs no Network Extension, so there the VPN's core runs in the app's own
+    /// process, as a proxy only, behind the same gRPC port and the same statuses as the packet
+    /// tunnel. Starts and stops run one after another on this queue, which also owns
+    /// simulatorCoreMode.
+    private let simulatorQueue = DispatchQueue(label: "apple.hiddify.com.simulator-core", qos: .userInitiated)
+    private var simulatorCoreMode: Int32?
+#endif
     
     @Published var isConnectedToAnyVPN: Bool = false
     
@@ -84,6 +95,11 @@ class VPNManager: ObservableObject {
     }
     
     func setup() async throws {
+#if targetEnvironment(simulator)
+        // No VPN profile: the simulator can not save one. loaded stays false, so the kill switch
+        // and Always-on leave the profile alone.
+        if state == .invalid { state = .disconnected }
+#else
         // guard !loaded else { return }
         loaded = true
         do {
@@ -91,6 +107,7 @@ class VPNManager: ObservableObject {
         } catch {
             print(error.localizedDescription)
         }
+#endif
     }
     
     private func loadVPNPreference() async throws {
@@ -218,6 +235,9 @@ class VPNManager: ObservableObject {
     }
     
     func reset() {
+#if targetEnvironment(simulator)
+        disconnect()
+#else
         loaded = false
         if state != .disconnected && state != .invalid {
             disconnect()
@@ -236,7 +256,7 @@ class VPNManager: ObservableObject {
                 }
             }
         }.store(in: &cancelBag)
-        
+#endif
     }
     
     
@@ -271,6 +291,10 @@ class VPNManager: ObservableObject {
     func connect(with config: String, grpcServiceModePort: Int, disableMemoryLimit: Bool = false) async throws {
         
         await set(upload: 0, download: 0)
+#if targetEnvironment(simulator)
+        // the app starts the core through gRPC next, as it does in the packet tunnel
+        try await startSimulatorCore(port: grpcServiceModePort)
+#else
 //        guard state == .disconnected else { return }
         do {
             try await enableVPNManager()
@@ -284,10 +308,15 @@ class VPNManager: ObservableObject {
         } catch {
             print(error.localizedDescription)
         }
+#endif
         connectTime = .now
     }
     
-    func disconnect() {
+    /// [done] is called once the stop was asked for; in the simulator, once the core is closed.
+    func disconnect(done: @escaping () -> Void = {}) {
+#if targetEnvironment(simulator)
+        stopSimulatorCore(done: done)
+#else
         if manager.isOnDemandEnabled {
             manager.isOnDemandEnabled = false
             manager.onDemandRules = []
@@ -302,7 +331,69 @@ class VPNManager: ObservableObject {
 
 //        guard state == .connected else { return }
         manager.connection.stopVPNTunnel()
+        done()
+#endif
     }
+
+#if targetEnvironment(simulator)
+    private func startSimulatorCore(port: Int) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            simulatorQueue.async {
+                self.closeSimulatorCore()
+                self.state = .connecting
+                // as ExtensionProvider.startTunnel: the app's client identity in the shared folder
+                // says whether the core runs with mTLS
+                let useMtls = FileManager.default.fileExists(
+                    atPath: FilePath.sharedDirectory.appendingPathComponent("grpc/client.crt").path
+                )
+                let mode: Int32 = useMtls ? 2 : 4 // GRPC_BACKGROUND or GRPC_BACKGROUND_INSECURE
+                let options = SetupOptions(
+                    basePath: FilePath.sharedDirectory.relativePath,
+                    workingDir: FilePath.workingDirectory.relativePath,
+                    tempDir: FilePath.cacheDirectory.relativePath,
+                    listen: "127.0.0.1:\(port)",
+                    secret: "",
+                    debug: false,
+                    mode: mode,
+                    fixAndroidStack: false,
+                    memoryLimit: 0,
+                    lowMemory: false,
+                    appVersion: "",
+                    appMarketingVersion: ""
+                )
+                do {
+                    try HiddifyCore.setup(options)
+                } catch {
+                    self.state = .disconnected
+                    WidgetShared.saveServiceStatus("stopped")
+                    continuation.resume(throwing: error)
+                    return
+                }
+                self.simulatorCoreMode = mode
+                self.state = .connected
+                WidgetShared.saveServiceStatus("started")
+                continuation.resume()
+            }
+        }
+    }
+
+    private func stopSimulatorCore(done: @escaping () -> Void) {
+        simulatorQueue.async {
+            self.closeSimulatorCore()
+            done()
+        }
+    }
+
+    /// Stops the core and its gRPC server, as the packet tunnel's stop does. On [simulatorQueue].
+    private func closeSimulatorCore() {
+        guard let mode = simulatorCoreMode else { return }
+        state = .disconnecting
+        HiddifyCore.close(mode)
+        simulatorCoreMode = nil
+        state = .disconnected
+        WidgetShared.saveServiceStatus("stopped")
+    }
+#endif
 
     /// Status map matching StatusEventHandler / Dart `CoreStatus.fromEvent`.
     func statusPayload() -> [String: String] {

@@ -866,7 +866,8 @@ abstract class ConfigOptions {
     // };
 
     final options = _singboxConfigOptions(ref);
-    return ref.watch(killSwitch)
+    // the kill switch is the VPN's: where there is none, it would only fail the connection
+    return ref.watch(killSwitch) && PlatformUtils.hasVpn
         ? SingboxConfigOption.fromJson(
             ConfigOptionRepository.withKillSwitch(
               options.toJson(),
@@ -1049,7 +1050,7 @@ class ConfigOptionRepository with ExceptionHandler, InfraLogger {
           // a profile does not undo the kill switch, nor turn it or its firewall on or off
           final kept = keepOwnBlockQuic(own, keepOwnKillSwitch(own, merged));
           return SingboxConfigOption.fromJson(
-            _killSwitch()
+            _killSwitch() && PlatformUtils.hasVpn
                 ? withKillSwitch(kept, customRouting: _killSwitchCustomRouting(), applePush: _killSwitchApplePush())
                 : kept,
           );

@@ -156,8 +156,9 @@ public class MethodHandler: NSObject, FlutterPlugin {
 //                await mainResult(true)
 //            }
         case "stop":
-            VPNManager.shared.disconnect()
-            result(true)
+            VPNManager.shared.disconnect {
+                DispatchQueue.main.async { result(true) }
+            }
         case "set_kill_switch":
             let args = call.arguments as? [String: Any]
             Task {

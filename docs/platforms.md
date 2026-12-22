@@ -139,6 +139,29 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   background (`closeFront`) and sets it up again on return; do not open extra channels to the
   extension.
 
+### iOS Simulator
+
+The simulator runs no Network Extension, so there the app runs the connection as a proxy, with no
+tunnel: `VPNManager` (its `targetEnvironment(simulator)` parts) sets the connection's core up in the
+app's own process, on the same port, with the same statuses as the extension, so everything above it
+works as on a device. The app offers only proxy mode there (`ServiceMode.choices`,
+`PlatformUtils.hasVpn`), and the kill switch changes nothing. The proxy listens on the Mac's
+loopback (mixed port, 12334 by default), so `curl -x http://127.0.0.1:12334 …` on the Mac goes
+through it.
+
+The core is held to the extension's 50 MB there too, with its memory limit and OOM killer, so a
+profile that is too big for a device shows it ("memory threshold reached ... resetting network" in
+the core log). They count only what the Go runtime holds, as the process's footprint is the whole
+app's: a little more lenient than a device, and nothing ends the process at 50 MB as iOS does.
+
+Not there: the tunnel and what needs it (the kill switch, On-Demand, per-route behaviour), and the
+widget's own VPN buttons (`WidgetVPN`).
+
+Run it: `make ios-prepare`, start a simulator, then `flutter run -d <simulator id>`. The
+simulator needs a core that measures its memory this way (`extensionLimits` in `v2/hcore/oom.go`):
+an older downloaded core counts the whole app and would keep resetting the network, so build it from
+the submodule with `make build-ios-libs`.
+
 ## macOS
 
 - `macos/Runner/SystemExtensionController.swift`, `AdminBgServiceController.swift`,

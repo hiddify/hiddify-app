@@ -27,10 +27,10 @@ enum ServiceMode {
   /// system proxy.
   static bool get _macAppStore => PlatformUtils.isMacOS && Release.read() == Release.appStore;
 
-  /// VPN everywhere: on desktop it asks for administrator permission once when connecting, and
-  /// the user can switch to the system proxy from that prompt instead. In a browser the core runs
-  /// on its server, where the app has no VPN: a proxy there.
-  static ServiceMode get defaultMode => PlatformUtils.isWeb ? proxy : tun;
+  /// VPN everywhere there is one: on desktop it asks for administrator permission once when
+  /// connecting, and the user can switch to the system proxy from that prompt instead. A proxy where
+  /// there is none: in a browser (the core runs on its server) and in the iOS Simulator.
+  static ServiceMode get defaultMode => PlatformUtils.hasVpn ? tun : proxy;
 
   /// Linux sets the system proxy through GNOME's gsettings or KDE's kwriteconfig (hiddify-sing-box
   /// common/settings/proxy_linux.go). A desktop with neither, such as unkernel's Debian or a bare
@@ -74,7 +74,7 @@ enum ServiceMode {
 
   /// supported service mode based on platform, use this instead of [values] in UI
   static List<ServiceMode> get choices {
-    if (PlatformUtils.isWeb) return [proxy];
+    if (!PlatformUtils.hasVpn) return [proxy];
     if (PlatformUtils.isLinux) {
       return values
           .where((mode) => (mode != systemProxy || _linuxCanSetSystemProxy) && (mode != router || _linuxHasNftables))
@@ -93,8 +93,8 @@ enum ServiceMode {
   /// The mode a connection runs in: the kill switch turns the proxy modes into VPN mode
   /// (ConfigOptionRepository.withKillSwitch); router mode stays, it is a VPN for the network.
   ServiceMode effective({required bool killSwitch}) => switch (this) {
-    // in a browser there is no VPN to turn it into
-    proxy || systemProxy when killSwitch && !PlatformUtils.isWeb => tun,
+    // in a browser or the iOS Simulator there is no VPN to turn it into
+    proxy || systemProxy when killSwitch && PlatformUtils.hasVpn => tun,
     _ => this,
   };
 
