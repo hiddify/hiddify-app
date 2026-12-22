@@ -250,6 +250,7 @@ extension WidgetData {
         var data = WidgetData(snapshot: WidgetShared.load(), buttons: buttons, picking: picking)
         // the app makes the VPN configuration at its first connection
         data.connectsInApp = managers?.isEmpty == true || !WidgetShared.startsActiveProfile
+        data.coreUnreachable = data.running && !WidgetShared.coreReachable
         return data
     }
 

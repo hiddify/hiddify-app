@@ -24,6 +24,8 @@ struct WidgetData {
     var armed = false
     /// A start without the app can not connect the active profile: the Hi button opens the app for it.
     var connectsInApp = false
+    /// The running core can not be told of a change without the app: the buttons open the app.
+    var coreUnreachable = false
 
     /// off, connecting, disconnecting, waiting, error, on
     var status: String { snapshot.status ?? "off" }
@@ -47,7 +49,7 @@ struct WidgetData {
     /// Whether this device offers the button [key]: the app lists the settings it has.
     func offers(_ key: String) -> Bool { snapshot.toggles?[key] != nil }
     /// Whether a tap on the button [key] opens the app, which asks or warns first.
-    func needsApp(_ key: String) -> Bool { snapshot.needsApp?.contains(key) ?? false }
+    func needsApp(_ key: String) -> Bool { coreUnreachable || snapshot.needsApp?.contains(key) ?? false }
     /// What shows under the Hi button: the ping once connected, where the green mark already
     /// says it; the state's words otherwise, also for an error or a wait, as on Android.
     var showsPing: Bool { status == "on" && ping != nil && !armed }
@@ -523,7 +525,7 @@ struct UpdateDisc: View {
 
     var body: some View {
         let result = data.snapshot.updating == true ? nil : data.snapshot.updateResult
-        WidgetAction(link: data.updateURL.absoluteString) {
+        WidgetAction(link: data.updateURL.absoluteString, opensApp: data.coreUnreachable) {
             ZStack {
                 Circle().fill(result == "ok" ? Palette.updateOk(scheme) : result == "failed" ? Palette.updateFailed(scheme) : Palette.actionOn(scheme))
                 if let result {
@@ -1078,7 +1080,7 @@ struct ProfileList: View {
             }
             .padding(.bottom, 2)
             ForEach(shown) { profile in
-                WidgetAction(link: "hiddify://widget/profile/\(Self.escape(profile.id))") {
+                WidgetAction(link: "hiddify://widget/profile/\(Self.escape(profile.id))", opensApp: data.coreUnreachable) {
                     ProfileRow(profile: profile, active: profile.id == data.snapshot.profileId)
                 }
             }

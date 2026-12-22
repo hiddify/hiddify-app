@@ -214,6 +214,15 @@ public enum WidgetShared {
         set { defaults?.set(newValue, forKey: alwaysOnKey) }
     }
 
+    /// Whether the app's code can send a change to the running core without the app's UI: with
+    /// mutual TLS it needs the certificate the tunnel leaves (ExtensionProvider). Without it the
+    /// widget's buttons open the app, as on Android (HomeWidget.coreReachable).
+    public static var coreReachable: Bool {
+        let folder = FilePath.sharedDirectory.appendingPathComponent("grpc", isDirectory: true)
+        func has(_ file: String) -> Bool { FileManager.default.fileExists(atPath: folder.appendingPathComponent(file).path) }
+        return !has("client.crt") || has("server.pem")
+    }
+
     // MARK: Status
 
     /// The packet tunnel's status: "started", "stopped", and "connecting" or "disconnecting" from

@@ -160,6 +160,8 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   keeps the snapshot's time. Each time the widget is drawn, `WidgetShared.follow` corrects the status by the
   tunnel's real one, since nothing writes "stopped" when iOS ends the extension; "connecting" and
   "disconnecting" get 30 s first.
+- The extension leaves the core's certificate in `grpc/server.pem`, for a widget button that runs without the
+  app's own core. While connected without it, the widget's buttons open the app (`WidgetShared.coreReachable`).
 - Known limits: a connect from the widget while the app is closed starts the tunnel with the settings the
   app last saved, and shows no ping until the app runs again. Both need the core to export them to the
   tunnel. The 4x2 leaves an active chain to the badge on the Hi button.

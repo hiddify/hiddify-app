@@ -71,6 +71,8 @@ public struct WidgetOpenIntent: AppIntent {
     }
 
     public func perform() async throws -> some IntentResult {
+        // a profile picked in the large widget's list closes it, as in WidgetActionIntent
+        if link.contains("/widget/profile/") { WidgetShared.setPicking(false) }
         WidgetShared.saveOpenLink(link)
         return .result()
     }
