@@ -305,10 +305,18 @@ struct HiddifyControl: ControlWidget {
                 let data = WidgetData(snapshot: WidgetShared.load())
                 // outline when off, filled when on, as the pictures of the task
                 Label(data.label(on ? "on" : "off"), image: on ? "hiddify.mark.fill" : "hiddify.mark")
+                    .controlWidgetStatus(Self.status(data, on))
             }
         }
         .displayName("Hiddify")
         .description("Connects or disconnects the Hiddify VPN.")
+    }
+
+    /// What Control Center says for a moment as a tap turns the toggle [on] or off: also why the
+    /// toggle then goes back ([WidgetVPN.set]).
+    private static func status(_ data: WidgetData, _ on: Bool) -> String {
+        if on { return data.label(WidgetShared.startsActiveProfile ? "on" : "openApp") }
+        return data.label(data.snapshot.holdToStop == true && WidgetShared.stopArmedUntil == nil ? "tapAgain" : "off")
     }
 }
 
@@ -319,8 +327,7 @@ struct HiddifyControlProvider: ControlValueProvider {
     func currentValue() async throws -> Bool {
         // a tap's own "connecting" or "disconnecting" reloads the toggle before the tunnel answers:
         // the asked value stays until then
-        let data = await WidgetData.current()
-        return data.running || data.status == "connecting"
+        await WidgetData.current().up
     }
 }
 
@@ -355,15 +362,6 @@ struct ToggleVPNIntent: AppIntent {
     static var isDiscoverable = false
 
     func perform() async throws -> some IntentResult {
-        // the kill switch's hold-to-stop: a widget has no long press, so a first tap on a running
-        // widget arms the stop and a second one in its window stops, as on Android
-        if WidgetShared.load().holdToStop == true, WidgetShared.stopArmedUntil == nil,
-           let manager = try? await NETunnelProviderManager.loadAllFromPreferences().first,
-           WidgetVPN.isRunning(manager) {
-            WidgetShared.armStop(true)
-            return .result()
-        }
-        if WidgetShared.stopArmedUntil != nil { WidgetShared.armStop(false) }
         try await WidgetVPN.set(on: nil)
         return .result()
     }
@@ -386,9 +384,19 @@ enum WidgetVPN {
         guard let manager = try await NETunnelProviderManager.loadAllFromPreferences().first else {
             return
         }
+        // on its way down: a tap turned it on again
+        if manager.connection.status == .disconnecting { return }
         let running = isRunning(manager)
         let start = on ?? !running
         if start == running { return }
+        // the kill switch's hold-to-stop: a widget has no long press, so a first tap on a running
+        // widget arms the stop and a second one in its window stops, as on Android
+        let armed = WidgetShared.stopArmedUntil != nil
+        if !start, !armed, WidgetShared.load().holdToStop == true {
+            WidgetShared.armStop(true)
+            return
+        }
+        if armed { WidgetShared.armStop(false) }
         if !start {
             WidgetShared.saveServiceStatus("disconnecting")
             // on-demand (always on) would start it again at once: the app's disconnect turns it off too

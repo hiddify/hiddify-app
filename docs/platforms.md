@@ -153,8 +153,9 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   shows its ring meanwhile. A tap that must ask first opens the app (`WidgetOpenIntent`), which takes the
   link from the App Group (`takeOpenLink`, `runOpenedWidgetLink`): the profile picker (over the home page),
   the kill switch, proxy mode, a chain whose terms are not agreed to. The buttons under the 4x4 are chosen
-  in the widget's settings (`WidgetButtonsIntent`). With hold-to-stop, a first Hi tap while connected asks
-  for a second within 5 s (`WidgetShared.armStop`).
+  in the widget's settings (`WidgetButtonsIntent`). With hold-to-stop, a first tap that would stop
+  only asks for a second within 5 s (`WidgetVPN.set`, `WidgetShared.armStop`): the Hi button's while connected or
+  connecting, and the Control Center toggle's, which stays on.
 - `WidgetShared.load` alone decides the status shown: the app's snapshot, or the tunnel's status when that is
   newer and says something else, without the old connection's proxy and ping. A patch from a widget button
   keeps the snapshot's time. Each time the widget is drawn, `WidgetShared.follow` corrects the status by the

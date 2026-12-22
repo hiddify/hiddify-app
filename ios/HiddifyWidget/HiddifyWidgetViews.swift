@@ -31,6 +31,8 @@ struct WidgetData {
     var status: String { snapshot.status ?? "off" }
     var running: Bool { snapshot.running }
     var busy: Bool { status == "connecting" || status == "disconnecting" }
+    /// Connected or on the way to it: the next tap stops.
+    var up: Bool { running || status == "connecting" }
     var rtl: Bool { snapshot.rtl ?? false }
 
     func label(_ key: String) -> String { snapshot.l?[key] ?? Self.defaultLabels[key] ?? key }
