@@ -45,19 +45,6 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
-  test('a report holds the last 4000 lines of a log, within its size', () {
-    String text(int from, int to) => [for (var i = from; i <= to; i++) 'line $i\n'].join();
-    List<int> lines(int from, int to) => utf8.encode(text(from, to));
-    const size = 1 << 20;
-
-    expect(lastLogLines(const [], size), isEmpty);
-    expect(lastLogLines(lines(1, 4000), size), lines(1, 4000));
-    expect(lastLogLines(lines(1, 5000), size), lines(1001, 5000));
-    // the ring's lines are joined, with no newline at the end
-    expect(utf8.decode(lastLogLines(utf8.encode(text(1, 5000).trimRight()), size)), text(1001, 5000).trimRight());
-    expect(utf8.decode(lastLogLines(lines(1, 5000), 9)), 'ine 5000\n');
-  });
-
   test('a core that cannot be set up gives a readable report with why, not an error', () async {
     File('${dir.path}/$appCrashDirectory/2026-12-13T23-14-00-000-dart.txt')
       ..createSync(recursive: true)

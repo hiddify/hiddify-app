@@ -21,10 +21,6 @@ const _maxRequestSize = 3584 * 1024;
 const _maxExtraFileSize = 1 << 20;
 const _maxAppLogFileSize = 256 * 1024;
 const _maxBackgroundZipSize = 2 << 20;
-
-/// Of each log, its last lines, as the core cuts its own (hcore/diagnostics.go
-/// maxDiagnosticsLogLines); the core keeps the whole zip under 10 MB.
-const maxReportLogLines = 4000;
 const _maxDescriptionLength = 4000;
 const _maxAppCrashes = 5;
 const _maxAppCrashSize = 128 * 1024;
@@ -74,16 +70,13 @@ class DiagnosticsExporter {
       _log.warning('collecting the app diagnostics failed: $e', e, stack);
     }
 
-    extraFiles['app-logs.txt'] = lastLogLines(
-      utf8.encode(logRing.records.map(formatRecord).join('\n')),
-      _maxExtraFileSize,
-    );
+    extraFiles['app-logs.txt'] = _tail(utf8.encode(logRing.records.map(formatRecord).join('\n')), _maxExtraFileSize);
 
     // the app's errors across runs, the one that crashed among them; the ring above holds this
     // run only
     final file = _ref.read(logPathResolverProvider).appFile();
     try {
-      if (file.existsSync()) extraFiles['app.log'] = lastLogLines(await file.readAsBytes(), _maxAppLogFileSize);
+      if (file.existsSync()) extraFiles['app.log'] = _tail(await file.readAsBytes(), _maxAppLogFileSize);
     } catch (e) {
       _log.info('the app log file could not be read: $e');
     }
@@ -145,19 +138,4 @@ class DiagnosticsExporter {
   /// The newest [max] bytes: the end of a log is what led up to the problem.
   static List<int> _tail(List<int> content, int max) =>
       content.length > max ? content.sublist(content.length - max) : content;
-}
-
-/// The last [maxReportLogLines] lines of a log, and of those no more than its newest [maxSize]
-/// bytes.
-List<int> lastLogLines(List<int> content, int maxSize) {
-  const newline = 0x0A;
-  final oldest = content.length > maxSize ? content.length - maxSize : 0;
-  // the newline a log ends with begins no line
-  var lines = content.isNotEmpty && content.last == newline ? 0 : 1;
-  for (var i = content.length - 1; i >= oldest; i--) {
-    if (content[i] != newline) continue;
-    if (lines == maxReportLogLines) return content.sublist(i + 1);
-    lines++;
-  }
-  return oldest == 0 ? content : content.sublist(oldest);
 }
