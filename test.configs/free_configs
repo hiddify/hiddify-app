@@ -79,7 +79,8 @@
     "consent": {
       "en": "This is a free public subscription maintained by danhiil. It contains publicly published configurations to support the free flow of information.\nTo enhance security, Hiddify applies a WARP-based security layer to these configurations to reduce the risk of unauthorized access to your information.\nThere is no guarantee that these configurations will work properly, and it is recommended to use them only in emergencies.",
       "fa": "این یک اشتراک عمومی و رایگان است که دانهیل آن را نگه‌داری می‌کند. شامل کانفیگ‌های عمومی و منتشرشده برای کمک به جریان آزاد اطلاعات است.\nبرای افزایش امنیت، هیدیفای یک لایه‌ی امنیتی مبتنی بر وارپ روی این کانفیگ‌ها اعمال می‌کند تا خطر دسترسی غیرمجاز به اطلاعات شما کاهش یابد.\nهیچ ضمانتی برای عملکرد مناسب این کانفیگ‌ها وجود ندارد و توصیه می‌شود فقط در مواقع اضطراری از آن‌ها استفاده کنید."
-    }
+    },
+    "needed_features": ["warp_over_proxies"]
   }
   ]
 }
