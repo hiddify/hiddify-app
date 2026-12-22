@@ -13,7 +13,7 @@ class WidgetConfigTest {
 
     @Test
     fun `buttons come back in their order`() {
-        val config = WidgetConfig(listOf(WidgetAction.Lan, WidgetAction.Connect, WidgetAction.KillSwitch))
+        val config = WidgetConfig(listOf(WidgetAction.Lan, WidgetAction.Extra, WidgetAction.KillSwitch))
         assertEquals(config, WidgetConfig.parse(config.toJson()))
     }
 
@@ -24,16 +24,16 @@ class WidgetConfigTest {
     }
 
     @Test
-    fun `the profile and update buttons of an older build are left out, as they are on the profile card`() {
-        val config = WidgetConfig.parse("""{"size":"Medium","actions":["profile","connect","update"]}""")
-        assertEquals(WidgetConfig(listOf(WidgetAction.Connect)), config)
+    fun `the connect, profile and update buttons of an older build are left out`() {
+        val config = WidgetConfig.parse("""{"size":"Medium","actions":["profile","connect","lan","update"]}""")
+        assertEquals(WidgetConfig(listOf(WidgetAction.Lan)), config)
     }
 
     @Test
     fun `the setting keys are the ones the app takes (QuickToggle)`() {
         assertEquals(
             setOf("extra", "unblocker", "ipv6", "apps", "lan", "killswitch", "mode"),
-            WidgetAction.values().filter { it.toggle }.map { it.key }.toSet(),
+            WidgetAction.values().map { it.key }.toSet(),
         )
     }
 }

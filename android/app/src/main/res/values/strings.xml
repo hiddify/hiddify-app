@@ -32,7 +32,6 @@
     <string name="widget_ping">Ping</string>
     <!-- the widget's buttons and its settings screen (WidgetConfigActivity); the app sends these
          in its own language too -->
-    <string name="widget_a_connect">Connect</string>
     <string name="widget_a_update">Update subscription</string>
     <string name="widget_a_profile">Choose profile</string>
     <string name="widget_a_extra">Extra security</string>

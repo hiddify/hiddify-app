@@ -114,7 +114,6 @@
       "openApp": "Open Hiddify",
       "tapAgainToStop": "Tap again to stop",
       "actions": {
-        "connect": "Connect",
         "update": "Update subscription",
         "profile": "Choose profile",
         "extra": "Extra security",

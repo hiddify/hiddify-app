@@ -9,7 +9,6 @@ import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/core/router/go_router/routing_config_notifier.dart';
-import 'package:hiddify/core/utils/ip_utils.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
@@ -88,13 +87,8 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
   final hopMode = chain.isOff()
       ? null
       : ref.watch(chain.isUnblocker() ? ConfigOptions.unblockerMode : ConfigOptions.extraSecurityMode);
-  final hop = running && !chain.isOff()
-      ? ref.watch(
-          activeProxyCardProvider.select(
-            (card) =>
-                (status: card?.hopStatus, ip: card?.hop?.ipinfo.ip ?? '', country: card?.hop?.ipinfo.countryCode ?? ''),
-          ),
-        )
+  final hopStatus = running && !chain.isOff()
+      ? ref.watch(activeProxyCardProvider.select((card) => card?.hopStatus))
       : null;
   final delay = running ? ref.watch(activeProxyNotifierProvider.select((p) => p.value?.urlTestDelay ?? 0)) : 0;
   // the settings the widget's buttons turn on or off, lit while on
@@ -129,7 +123,7 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
         if (_flagOf(proxy.country, proxy.name) case final flag?) 'flag': flag,
         if (proxy.insecure) 'insecure': true,
       },
-      ...widgetChainKeys(t, chain, hopMode, hop: hop, running: running),
+      ...widgetChainKeys(t, chain, hopMode, hopStatus: hopStatus, running: running),
       if (Bidi.isRtlLanguage(languageCode)) 'rtl': true,
       // the app's Persian font (Shabnam), as AppLocaleX.preferredFontFamily
       if (languageCode == 'fa') 'fa': true,
@@ -153,7 +147,6 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
         'openApp': t.pages.homeWidget.openApp,
         'tapAgain': t.pages.homeWidget.tapAgainToStop,
         // the widget's buttons and its settings screen (android WidgetConfigActivity)
-        'a_connect': t.pages.homeWidget.actions.connect,
         'a_update': t.pages.homeWidget.actions.update,
         'a_profile': t.pages.homeWidget.actions.profile,
         'a_extra': t.pages.homeWidget.actions.extra,
@@ -229,14 +222,13 @@ List<Map<String, Object?>> widgetProfileList(TranslationsEn t, List<ProfileEntit
     },
 ];
 
-/// The chain hop's keys, as the badge on the app's button and the hop's row on its proxy card: its
-/// kind and [hopMode] from the settings, its state, flag and IP half hidden from the core's [hop]
-/// while it runs; all null while the chain is off.
+/// The chain hop's keys, as the badge on the app's button: its kind and [hopMode] from the settings,
+/// its state from the core's [hopStatus] while it runs; all null while the chain is off.
 Map<String, Object?> widgetChainKeys(
   TranslationsEn t,
   ChainStatus chain,
   ChainMode? hopMode, {
-  ({StepStatus? status, String ip, String country})? hop,
+  StepStatus? hopStatus,
   required bool running,
 }) {
   final on = hopMode != null;
@@ -245,10 +237,8 @@ Map<String, Object?> widgetChainKeys(
     'chain': on ? (chain.isUnblocker() ? 'unblocker' : 'extra') : null,
     'chainName': on ? type.present(t) : null,
     'chainText': on ? '${type.present(t)} · ${hopMode.present(t)}' : null,
-    'chainIp': on && hop != null && hop.ip.isNotEmpty ? obscureIp(hop.ip) : null,
-    'chainFlag': on ? _flagOf(hop?.country ?? '', '') : null,
     'chainState': on
-        ? switch (hop?.status) {
+        ? switch (hopStatus) {
             StepStatus.connected => 'on',
             StepStatus.failed => 'failed',
             StepStatus.connecting || StepStatus.slow => 'connecting',

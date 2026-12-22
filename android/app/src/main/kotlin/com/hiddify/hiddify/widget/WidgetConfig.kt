@@ -10,17 +10,16 @@ import org.json.JSONObject
  * also the one the app takes in `hiddify://widget/toggle/<key>/<on|off>` (lib/features/home_widget/
  * home_widget_actions.dart, QuickToggle) and the one its state has in the snapshot's `toggles`.
  */
-internal enum class WidgetAction(val key: String, val icon: Int, val label: Int, val toggle: Boolean) {
-    Connect("connect", R.drawable.widget_act_power, R.string.widget_a_connect, false),
-    // the profile picker and the subscription's update are on the profile card, as in the app;
-    // a stored "profile" or "update" button is left out (WidgetConfig.parse)
-    Extra("extra", R.drawable.widget_chain_shield, R.string.widget_a_extra, true),
-    Unblocker("unblocker", R.drawable.widget_chain_door, R.string.widget_a_unblocker, true),
-    Ipv6("ipv6", 0, R.string.widget_a_ipv6, true),
-    Apps("apps", R.drawable.widget_act_apps, R.string.widget_a_apps, true),
-    Lan("lan", R.drawable.widget_act_lan, R.string.widget_a_lan, true),
-    KillSwitch("killswitch", R.drawable.widget_act_killswitch, R.string.widget_a_killswitch, true),
-    Mode("mode", R.drawable.widget_act_mode, R.string.widget_a_mode, true);
+internal enum class WidgetAction(val key: String, val icon: Int, val label: Int) {
+    // connecting is the Hi button's, the profile picker and the subscription's update are on the
+    // profile card, as in the app; a stored button of theirs is left out (WidgetConfig.parse)
+    Extra("extra", R.drawable.widget_chain_shield, R.string.widget_a_extra),
+    Unblocker("unblocker", R.drawable.widget_chain_door, R.string.widget_a_unblocker),
+    Ipv6("ipv6", 0, R.string.widget_a_ipv6),
+    Apps("apps", R.drawable.widget_act_apps, R.string.widget_a_apps),
+    Lan("lan", R.drawable.widget_act_lan, R.string.widget_a_lan),
+    KillSwitch("killswitch", R.drawable.widget_act_killswitch, R.string.widget_a_killswitch),
+    Mode("mode", R.drawable.widget_act_mode, R.string.widget_a_mode);
 
     companion object {
         fun of(key: String) = values().firstOrNull { it.key == key }

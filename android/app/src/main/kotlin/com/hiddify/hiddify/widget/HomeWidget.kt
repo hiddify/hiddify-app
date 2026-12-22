@@ -37,7 +37,6 @@ import com.hiddify.hiddify.constant.Action
 import com.hiddify.hiddify.constant.ServiceMode
 import com.hiddify.hiddify.constant.Status
 import es.antonborri.home_widget.HomeWidgetBackgroundIntent
-import es.antonborri.home_widget.HomeWidgetBackgroundReceiver
 import es.antonborri.home_widget.HomeWidgetPlugin
 import java.util.concurrent.TimeUnit
 import org.json.JSONObject
@@ -132,7 +131,6 @@ internal enum class WidgetSize(val layout: Int, val layoutFa: Int, val provider:
     Large(R.layout.widget_large, R.layout.widget_large_fa, HiddifyWidgetLarge::class.java),
 }
 
-/** What the widget shows: the app's snapshot (lib/features/home_widget/home_widget_sync.dart). */
 /** A profile of the widget's list, as the app's profile card shows it (widgetProfileList). */
 internal data class WidgetProfile(
     val id: String,
@@ -146,6 +144,7 @@ internal data class WidgetProfile(
     val progress: Int get() = ((usage ?: 0.0) * 1000).toInt().coerceIn(0, 1000)
 }
 
+/** What the widget shows: the app's snapshot (lib/features/home_widget/home_widget_sync.dart). */
 internal class WidgetState(private val json: JSONObject, val status: String, val statusText: String, val ping: Int?) {
     val running = status == "on" || status == "waiting" || status == "error"
     val profile: String? = json.text("profile")
@@ -175,8 +174,6 @@ internal class WidgetState(private val json: JSONObject, val status: String, val
     val chainText: String? = json.text("chainText")
     val chainState: String = json.optString("chainState", "off")
     val chainName: String? = json.text("chainName")
-    val chainIp: String? = json.text("chainIp")
-    val chainFlag: String? = json.text("chainFlag")
 
     val busy get() = status == "connecting" || status == "disconnecting"
 
@@ -190,7 +187,7 @@ internal class WidgetState(private val json: JSONObject, val status: String, val
     fun isOn(action: WidgetAction): Boolean = json.optJSONObject("toggles")?.optBoolean(action.key) ?: false
 
     /** Whether this device offers [action]: the app lists the settings it has. */
-    fun offers(action: WidgetAction): Boolean = !action.toggle || json.optJSONObject("toggles")?.has(action.key) != false
+    fun offers(action: WidgetAction): Boolean = json.optJSONObject("toggles")?.has(action.key) != false
 
     /** The profiles for the picker, as the app sorts them: id and name. */
     val profiles: List<WidgetProfile> = json.optJSONArray("profiles")?.let { list ->
@@ -479,9 +476,7 @@ object HomeWidget {
             return profilesView(context, state, id)
         }
         val config = WidgetConfig.load(context, id)
-        // the Hi button connects and disconnects in every size: a Connect button in the row only
-        // said it twice, so one saved by an older version is left out
-        val actions = config.actions.filter { it != WidgetAction.Connect && state.offers(it) }
+        val actions = config.actions.filter { state.offers(it) }
         val fits = fitsFor(actions)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val sizes = LinkedHashMap<SizeF, RemoteViews>()
@@ -759,19 +754,17 @@ object HomeWidget {
     }
 
     /**
-     * One button: lit in its setting's color while that is on. A setting changes in the app,
-     * which opens for the tap: the change goes through its settings, so a running connection
-     * follows it, and a step that needs the user (the kill switch's warning) can ask.
+     * One button: lit in its setting's color while that is on. A tap turns the setting the other
+     * way without the app ([background]); the app opens only when it must ask the user first.
      */
     private fun actionView(context: Context, s: WidgetState, action: WidgetAction): RemoteViews {
         val v = RemoteViews(context.packageName, R.layout.widget_action)
-        val on = if (action == WidgetAction.Connect) s.running || s.busy else action.toggle && s.isOn(action)
+        val on = s.isOn(action)
         val color = when {
             !on -> COLOR_CHAIN_IDLE
             action == WidgetAction.Extra -> COLOR_EXTRA
             action == WidgetAction.Unblocker -> COLOR_UNBLOCKER
             action == WidgetAction.KillSwitch -> COLOR_BAD
-            action == WidgetAction.Connect -> COLOR_HI_ON
             else -> COLOR_HI_BUSY
         }
         v.setInt(R.id.widget_action, "setBackgroundResource", if (on) R.drawable.widget_action_on else R.drawable.widget_action_off)
@@ -784,23 +777,16 @@ object HomeWidget {
             v.setImageViewResource(R.id.widget_action_icon, action.icon)
             v.setInt(R.id.widget_action_icon, "setColorFilter", color)
         }
-        v.setContentDescription(
+        v.setContentDescription(R.id.widget_action, s.label(context, "a_${action.key}", action.label))
+        // with the state the tap asks for, so a tap the app gets twice does not turn it back
+        val tap = "toggle/${action.key}/${if (on) "off" else "on"}"
+        // the app must ask: what the snapshot says, or the VPN permission a connection moving to
+        // VPN mode needs
+        val vpnAsked = action == WidgetAction.Mode && on && s.running && VpnService.prepare(context) != null
+        v.setOnClickPendingIntent(
             R.id.widget_action,
-            // the power button says what a tap does, as the Hi button
-            if (action == WidgetAction.Connect && on) s.label(context, "disconnect") else s.label(context, "a_${action.key}", action.label),
+            if (action.key in s.needsApp || vpnAsked) link(context, tap, 20 + action.ordinal) else background(context, s, tap),
         )
-        val requestCode = 20 + action.ordinal
-        val tap = when (action) {
-            WidgetAction.Connect -> if (s.profile == null) link(context, "add", 2) else toggleIntent(context, s)
-            // with the state the tap asks for, so a tap the app gets twice does not turn it back; it
-            // turns without the app ([background]), unless the app must ask: what the snapshot
-            // says, or the VPN permission a connection moving to VPN mode needs
-            else -> "toggle/${action.key}/${if (on) "off" else "on"}".let {
-                val vpnAsked = action == WidgetAction.Mode && on && s.running && VpnService.prepare(context) != null
-                if (action.key in s.needsApp || vpnAsked) link(context, it, requestCode) else background(context, s, it)
-            }
-        }
-        v.setOnClickPendingIntent(R.id.widget_action, tap)
         return v
     }
 
@@ -1082,15 +1068,6 @@ object HomeWidget {
     )
 
     /**
-     * Makes profile [id] the active one, picked in the widget's list or its dialog. The one that is
-     * active already is left alone: a running core reloaded for it.
-     */
-    internal fun pickProfile(context: Context, id: String) {
-        val state = load(context)
-        if (id != state.profileId) background(context, state, "profile/${Uri.encode(id)}").send()
-    }
-
-    /**
      * A tap that the app's Dart code runs without the app's UI, in home_widget's background engine
      * (home_widget_background.dart), or in the app when it runs. Only this app can send it: the
      * receiver is not exported, so it needs no [linkToken]. The app opens for it when that engine
@@ -1103,6 +1080,15 @@ object HomeWidget {
         } else {
             HomeWidgetBackgroundIntent.getBroadcast(context, Uri.parse("hiddify://widget/$action"))
         }
+
+    /**
+     * Makes profile [id] the active one, picked in the widget's list or its dialog. The one that is
+     * active already is left alone: a running core reloaded for it.
+     */
+    internal fun pickProfile(context: Context, id: String) {
+        val state = load(context)
+        if (id != state.profileId) background(context, state, "profile/${Uri.encode(id)}").send()
+    }
 
     /**
      * Whether the background engine can send a change to the running core: with mutual TLS it
