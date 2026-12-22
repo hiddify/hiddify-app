@@ -339,27 +339,16 @@ Future<void> _redraw(Map<String, Object?> keys) async {
 }
 
 /// As the app's own client (core_interface_mobile): mutual TLS when the core asks for it, with the
-/// server certificate BoxService leaves beside the client identity, since this engine has no
-/// method channel to ask for it. iOS asks the core for it, as the app does: the app registers its
-/// method handler on this engine too (AppDelegate).
+/// server certificate the VPN service leaves beside the client identity (android BoxService, ios
+/// ExtensionProvider): this engine can not ask the core that runs in the service for it.
 Future<ChannelCredentials> _credentials(Directory baseDir) async {
   final identityDir = Directory('${baseDir.path}/grpc');
   if (!await identityDir.exists()) return const ChannelCredentials.insecure();
   final identity = await GrpcClientIdentity.loadOrCreate(identityDir);
-  final Uint8List serverPem;
-  if (Platform.isIOS) {
-    final key = await const MethodChannel(
-      'com.hiddify.app/method',
-    ).invokeMethod<Uint8List>('get_grpc_server_public_key');
-    if (key == null || key.isEmpty) throw StateError('empty gRPC server certificate');
-    serverPem = key;
-  } else {
-    final serverCert = File('${identityDir.path}/server.pem');
-    if (!await serverCert.exists()) throw StateError('the running core left no server certificate');
-    serverPem = await serverCert.readAsBytes();
-  }
+  final serverCert = File('${identityDir.path}/server.pem');
+  if (!await serverCert.exists()) throw StateError('the running core left no server certificate');
   return MTLSChannelCredentials.fromPem(
-    serverCertificatePem: serverPem,
+    serverCertificatePem: await serverCert.readAsBytes(),
     clientCertificatePem: identity.certificatePem,
     clientPrivateKeyPem: identity.privateKeyPem,
   );
