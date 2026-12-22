@@ -1,12 +1,10 @@
 package com.hiddify.hiddify
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -16,8 +14,6 @@ import android.os.Build
 import android.telephony.TelephonyManager
 import android.util.Base64
 import android.view.Display
-import com.google.gson.Gson
-import com.google.gson.annotations.SerializedName
 import com.hiddify.hiddify.Application.Companion.packageManager
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
@@ -46,12 +42,11 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
         const val channelName = "com.hiddify.app/platform"
 
         const val REQUEST_IGNORE_BATTERY_OPTIMIZATIONS = 44
-        val gson = Gson()
 
         enum class Trigger(val method: String) {
             IsIgnoringBatteryOptimizations("is_ignoring_battery_optimizations"),
             RequestIgnoreBatteryOptimizations("request_ignore_battery_optimizations"),
-            GetInstalledPackages("get_installed_packages"),
+            InstalledPackageNames("installed_package_names"),
             GetPackagesIcon("get_package_icon"),
             IsTelevision("is_television"),
             IsFoldable("is_foldable"),
@@ -108,12 +103,6 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
         return false
     }
 
-    data class AppItem(
-        @SerializedName("package-name") val packageName: String,
-        @SerializedName("name") val name: String,
-        @SerializedName("is-system-app") val isSystemApp: Boolean
-    )
-
     @SuppressLint("BatteryLife")
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
@@ -148,43 +137,17 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
                 }
             }
 
-            Trigger.GetInstalledPackages.method -> {
-                GlobalScope.launch {
+            // the names alone: an app's label is read from its package, and Android keeps every
+            // package it opened for that mapped, hundreds of megabytes with many apps
+            Trigger.InstalledPackageNames.method -> {
+                GlobalScope.launch(Dispatchers.IO) {
                     result.answer(call.method) {
-                        val flag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                            PackageManager.GET_PERMISSIONS or PackageManager.MATCH_UNINSTALLED_PACKAGES
+                        val packages = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            packageManager.getInstalledPackages(PackageManager.PackageInfoFlags.of(0))
                         } else {
-                            @Suppress("DEPRECATION")
-                            PackageManager.GET_PERMISSIONS or PackageManager.GET_UNINSTALLED_PACKAGES
+                            packageManager.getInstalledPackages(0)
                         }
-                        val installedPackages =
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                packageManager.getInstalledPackages(
-                                    PackageManager.PackageInfoFlags.of(
-                                        flag.toLong()
-                                    )
-                                )
-                            } else {
-                                @Suppress("DEPRECATION")
-                                packageManager.getInstalledPackages(flag)
-                            }
-                        val list = mutableListOf<AppItem>()
-                        installedPackages.forEach {
-                            if (it.packageName != Application.application.packageName &&
-                                (it.requestedPermissions?.contains(Manifest.permission.INTERNET) == true
-                                        || it.packageName == "android")
-                            ) {
-                                list.add(
-                                    AppItem(
-                                        it.packageName,
-                                        it.applicationInfo?.loadLabel(packageManager).toString(),
-                                        (it.applicationInfo?.flags?.and(ApplicationInfo.FLAG_SYSTEM) == 1)
-                                    )
-                                )
-                            }
-                        }
-                        list.sortBy { it.name }
-                        gson.toJson(list)
+                        packages.map { it.packageName }
                     }
                 }
             }

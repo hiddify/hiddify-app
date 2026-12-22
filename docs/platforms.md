@@ -42,6 +42,10 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
 - Channels: `com.hiddify.app/method` (`setup`, `start`, `stop`, `restart`,
   `get_grpc_server_public_key`), the event channels `com.hiddify.app/service.status` and
   `service.alerts`, and `com.hiddify.app/platform` (installed apps, battery optimization, TV, …).
+- Installed apps: what runs by itself (App-based routing, at launch and at every return to the app)
+  asks for package names only (`installedPackageNames`). An app's label or icon is read from its
+  package, and Android keeps every package opened for that mapped for a while: about 190 MB on an
+  emulator with only the system's apps. Only a page that shows the names uses `InstalledApps`.
 - Start: the method handler stores the paths, `MainActivity` asks for the VPN (and notification)
   permission, the foreground service starts, `BoxService` sets up the background core, and Dart
   then sends `Start` over gRPC.
