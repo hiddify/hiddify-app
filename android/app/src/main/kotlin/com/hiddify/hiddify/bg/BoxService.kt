@@ -258,6 +258,7 @@ class BoxService(
             }
 
             DefaultNetworkMonitor.start()
+            BondedNetworks.start()
             activePlatformInterface = platformInterface
             // 2 = GRPC_BACKGROUND (mTLS), 4 = GRPC_BACKGROUND_INSECURE. Must match the core close.
             grpcSetupMode = if (GrpcClientProvider.usesMutualTls) 2 else 4
@@ -475,6 +476,7 @@ class BoxService(
         }
         Log.i(TAG, "core closed in ${System.currentTimeMillis() - closeStart}ms")
         // after the core: until it is closed it may still ask for the default network
+        BondedNetworks.stop()
         DefaultNetworkMonitor.stop()
         withContext(Dispatchers.Main) {
             if (failure != null) {

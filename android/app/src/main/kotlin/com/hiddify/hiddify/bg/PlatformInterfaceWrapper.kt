@@ -98,6 +98,8 @@ interface PlatformInterfaceWrapper : PlatformInterface {
             val networkInterface = networkInterfaces.find { it.name == name } ?: continue
             val type =
                 when {
+                    // a VPN also has the transports it runs over; it is no network of its own
+                    networkCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> InterfaceTypeOther
                     networkCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> InterfaceTypeWIFI
                     networkCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> InterfaceTypeCellular
                     networkCapabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> InterfaceTypeEthernet

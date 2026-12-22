@@ -34,6 +34,8 @@ object DefaultNetworkListener {
         class Update(val network: Network) : NetworkMessage()
 
         class Lost(val network: Network) : NetworkMessage()
+
+        object Refresh : NetworkMessage()
     }
 
     @OptIn(DelicateCoroutinesApi::class, ObsoleteCoroutinesApi::class)
@@ -92,6 +94,9 @@ object DefaultNetworkListener {
                             }
                         }
 
+                    is NetworkMessage.Refresh ->
+                        if (network != null) listeners.values.forEach { it(network) }
+
                     is NetworkMessage.Lost ->
                         if (network == message.network) {
                             network = null
@@ -120,6 +125,11 @@ object DefaultNetworkListener {
     }
 
     suspend fun stop(key: Any) = networkActor.send(NetworkMessage.Stop(key))
+
+    /** Tells the listeners the same default network again: another network came, went or changed. */
+    fun refresh() {
+        handler.post { runBlocking { networkActor.send(NetworkMessage.Refresh) } }
+    }
 
     // Runs on [handler]'s thread from API 26 and in ConnectivityThread below it; never on the
     // main thread, as the listeners call into the core.

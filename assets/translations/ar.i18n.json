@@ -694,6 +694,8 @@
         },
         "resolveDestination": "تحديد وجهة الاتصال",
         "ipv6Route": "IPv6",
+        "networkBonding": "دمج اتصالات الإنترنت",
+        "networkBondingHint": "يستخدم Wi-Fi وبيانات الجوال وEthernet في الوقت نفسه للوصول إلى البروكسيات. يستهلك بيانات الجوال حتى عند الاتصال بشبكة Wi-Fi.",
         "ipv6RouteHelpTitle": "لماذا IPv6 متوقف؟",
         "ipv6RouteTurnOnTitle": "تشغيل IPv6؟",
         "ipv6RouteTurnOn": "تشغيل",

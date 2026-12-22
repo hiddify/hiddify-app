@@ -80,6 +80,10 @@ object Settings {
     val killSwitchAllowLan: Boolean
         get() = preferences.getBoolean(SettingsKey.KILL_SWITCH_ALLOW_LAN, true)
 
+    /** Uses every network of the device at once (ConfigOptions.networkBonding, bg/BondedNetworks.kt). */
+    val networkBonding: Boolean
+        get() = preferences.getBoolean(SettingsKey.NETWORK_BONDING, false)
+
     /** Calls [onOff] once the kill switch is turned off; the returned listener must be kept and unwatched. */
     fun watchKillSwitchOff(onOff: () -> Unit): SharedPreferences.OnSharedPreferenceChangeListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->

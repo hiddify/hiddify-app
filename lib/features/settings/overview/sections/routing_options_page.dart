@@ -592,6 +592,13 @@ class _PinnedOptions extends ConsumerWidget {
         ),
         divider,
         SwitchListTile.adaptive(
+          title: Text(routing.networkBonding),
+          subtitle: Text(routing.networkBondingHint),
+          value: ref.watch(ConfigOptions.networkBonding),
+          onChanged: ref.read(ConfigOptions.networkBonding.notifier).update,
+        ),
+        divider,
+        SwitchListTile.adaptive(
           title: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

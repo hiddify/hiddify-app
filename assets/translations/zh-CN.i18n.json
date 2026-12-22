@@ -686,6 +686,8 @@
         "resolveDestination": "解析目的地",
         "resolveDestinationHint": "先解析域名，使 IP 规则（地区、局域网）也作用于它们；稍慢一些",
         "ipv6Route": "IPv6",
+        "networkBonding": "合并互联网连接",
+        "networkBondingHint": "同时使用 Wi-Fi、移动数据和以太网连接代理。即使已连接 Wi-Fi，也会消耗移动数据。",
         "ipv6RouteHelpTitle": "为什么 IPv6 是关闭的？",
         "ipv6RouteTurnOnTitle": "开启 IPv6？",
         "ipv6RouteTurnOn": "开启",
