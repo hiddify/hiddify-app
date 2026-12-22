@@ -318,26 +318,24 @@ final homeWidgetSyncProvider = Provider<void>((ref) {
   }, fireImmediately: true);
 
   // while the app runs, a widget button that runs without it (home_widget_background) hands its
-  // tap here, so the app's own settings, screen and connection follow it. On iOS the tap brings a
-  // port to answer on once it is done and the widget has the new state: the intent keeps the app
-  // awake until then, and iOS suspends it right after
+  // tap here, so the app's own settings, screen and connection follow it. The tap brings a
+  // port to answer on once it is done and the widget has the new state: the system keeps the app
+  // awake for the tap until then
   {
     final taps = ReceivePort();
     IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
     IsolateNameServer.registerPortWithName(taps.sendPort, homeWidgetAppPortName);
     taps.listen((message) async {
-      if (message case [final String link, final SendPort? done]) {
+      if (message case [final String link, final SendPort done]) {
         try {
           await runWidgetAction(ref.read, Uri.parse(link));
         } catch (e) {
           _log.warning('widget tap', e);
         }
-        if (done != null) {
-          // the settings' providers follow on the next frames
-          await Future<void>.delayed(const Duration(milliseconds: 300));
-          flush();
-          done.send(null);
-        }
+        // the settings' providers follow on the next frames
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        flush();
+        done.send(null);
       }
     });
     ref.onDispose(() {

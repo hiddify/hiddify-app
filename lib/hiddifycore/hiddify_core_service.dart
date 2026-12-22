@@ -65,12 +65,17 @@ class HiddifyCoreService with InfraLogger {
   /// The options last sent to the core, which the connection runs with: they tell its mode and port.
   SingboxConfigOption? _sentOptions;
 
+  /// What the connection runs with, told by the widget's background engine (home_widget_background):
+  /// it neither starts the connection nor hears its status, and its downloads go through it too.
+  /// Null when not connected.
+  SingboxConfigOption? followed;
+
   /// How the core's downloads reach the connection while it runs, which they try first
   /// (FetchUrlRequest.proxy and .vpn): where the user's other apps go, the names looked up by the
   /// connection, not by this device (#2905). [noConnectionRoute] when not connected.
   ConnectionRoute get connectionRoute => switch (statusController.valueOrNull) {
     CoreStarted() || CoreWaiting() || CoreNoAvailableProxies() || CoreHotReloading() => connectionRouteOf(_sentOptions),
-    _ => noConnectionRoute,
+    _ => connectionRouteOf(followed),
   };
 
   // Counts the stops the app sent, so a start knows when a stop came after it.

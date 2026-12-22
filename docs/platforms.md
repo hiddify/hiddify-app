@@ -96,12 +96,13 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   from the widget has the current settings. The service starts only what the core last ran: after a profile
   was picked while disconnected, the Hi button opens the app to connect, since the core's start without the
   app takes only a path and would keep it without the profile's name and the memory limit setting.
-- The other buttons and a profile picked in the widget run without the app
-  (`home_widget_background.dart`, in home_widget's background engine; while the app runs, the app does
+- The other buttons, a profile picked in the widget and the subscription's update run without the app
+  (`home_widget_background.dart`, in an engine of the widget's own, `WidgetTapWorker`; while the app runs, the app does
   them: the tap goes to its isolate's port, `homeWidgetAppPortName`, whenever native
   `HomeWidgetHandler` says the app's engine is attached, `appEngineRunning`, however busy that isolate
-  is; a name left by an engine Android destroyed is dropped then). The background engine lives on
-  with the process after a tap: home_widget gives no way to release it. They read the preferences again, change the setting and, while connected, send the new options to
+  is; a name left by an engine Android destroyed is dropped then). The work lasts until the
+  app is done: Android cuts an app in the background off the network after 5 s. The background engine
+  lives on with the process, for the next tap. They read the preferences again, change the setting and, while connected, send the new options to
   the core and reload it as the app does (`hotReloadCore`; a restart is waited for on the core's
   status, `restartAndConfirm`, since its answer is not the outcome). A tap opens the app instead when the app must
   ask or warn first (`widgetTogglesNeedingApp`, or the VPN permission), or when the engine cannot reach the
@@ -109,8 +110,8 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   unblocker turned on before its provider's terms (WARP, Psiphon) were agreed to opens the app on their
   dialog (`chainTermsNeededFor`); an agree turns it on, a decline leaves it off. Switching between VPN and
   proxy only while connected moves the connection to the other service: the app reconnects while its UI
-  runs, `BoxService.move` does it otherwise. The subscription's update opens the app: the app's own core
-  downloads it, and the background engine cannot set that core up on Android.
+  runs, `BoxService.move` does it otherwise. The subscription's update sets up the
+  app's own core for the download and closes it after; while connected, it goes through the connection.
 - Store listing for IzzyOnDroid (the F-Droid-compatible repository that ships the signed APK of the
   GitHub release): `fastlane/metadata/android/<locale>/` (`title.txt`, `short_description.txt` of at
   most 80 characters, `full_description.txt`, `images/`, and `changelogs/<versionCode>.txt`, where

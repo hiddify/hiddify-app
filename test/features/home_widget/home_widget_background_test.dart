@@ -8,6 +8,7 @@ import 'package:hiddify/features/home_widget/home_widget_sync.dart';
 
 void main() {
   final uri = Uri.parse('hiddify://widget/toggle/mode');
+  const short = Duration(milliseconds: 100);
   late ReceivePort app;
 
   setUp(() {
@@ -27,12 +28,12 @@ void main() {
     final received = Completer<Object?>();
     // an app that never answers in time: nothing is read from it here
     app.listen(received.complete);
-    expect(await handToApp(uri, appEngineRuns: () async => true), isTrue);
-    expect(await received.future, [uri.toString(), null]);
+    expect(await handToApp(uri, appEngineRuns: () async => true, timeout: short), isTrue);
+    expect(await received.future, [uri.toString(), isA<SendPort>()]);
     expect(IsolateNameServer.lookupPortByName(homeWidgetAppPortName), app.sendPort);
   });
 
-  // iOS suspends the app when the intent returns: the hand-off lasts until the app is done.
+  // The system keeps the app awake only for the tap: the hand-off lasts until the app is done.
   test('waiting for the app ends when the app says it is done', () async {
     var done = false;
     app.listen((message) async {
@@ -41,17 +42,17 @@ void main() {
       done = true;
       answer.send(null);
     });
-    expect(await handToApp(uri, appEngineRuns: () async => true, waitUntilDone: true), isTrue);
+    expect(await handToApp(uri, appEngineRuns: () async => true, timeout: const Duration(seconds: 10)), isTrue);
     expect(done, isTrue);
   });
 
   test("an app whose engine is gone does not get it, and its dead name goes", () async {
-    expect(await handToApp(uri, appEngineRuns: () async => false), isFalse);
+    expect(await handToApp(uri, appEngineRuns: () async => false, timeout: short), isFalse);
     expect(IsolateNameServer.lookupPortByName(homeWidgetAppPortName), isNull);
   });
 
   test('no app: the tap is done in the background', () async {
     IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
-    expect(await handToApp(uri, appEngineRuns: () async => true), isFalse);
+    expect(await handToApp(uri, appEngineRuns: () async => true, timeout: short), isFalse);
   });
 }

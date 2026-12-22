@@ -268,8 +268,8 @@ class BoxService(
                     platformInterface,
                 )
                 // the core trusts the client certificate stored in the base folder by itself
-                // the widget's background engine (home_widget) has no method channel to ask for
-                // the server certificate: it reads it beside the client identity. Only this core's:
+                // the widget's background engine (WidgetTapWorker) can not ask this core for the
+                // server certificate: it reads it beside the client identity. Only this core's:
                 // without it the widget sends its taps to the app (HomeWidget.coreReachable)
                 runCatching {
                     val serverCert = File(File(Settings.baseDir, "grpc"), "server.pem")

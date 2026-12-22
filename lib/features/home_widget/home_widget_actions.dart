@@ -14,6 +14,7 @@ import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_data_providers.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
+import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/utils.dart';
 
 final _log = appLogger('HomeWidgetActions');
@@ -179,15 +180,16 @@ Future<void> selectProfile(ProviderReader read, String id) async {
 const coreStartOptionsFile = 'core_start_options.json';
 
 /// The options the app connects [profile] with (ConnectionRepository), as the core takes them.
-Future<String> coreOptionsJson(ProviderReader read, ProfileEntity profile) async {
-  final options = await withChainProfileContentFrom(
-    read(
-      configOptionRepositoryProvider,
-    ).fullOptionsOverrided(profile.profileOverride()).getOrElse((l) => throw StateError('options: $l')),
-    read(profilePathResolverProvider),
-  );
-  return jsonEncode(options.toJson());
-}
+Future<String> coreOptionsJson(ProviderReader read, ProfileEntity profile) async =>
+    jsonEncode((await coreOptions(read, profile)).toJson());
+
+/// The options a connection to [profile] runs with.
+Future<SingboxConfigOption> coreOptions(ProviderReader read, ProfileEntity profile) => withChainProfileContentFrom(
+  read(
+    configOptionRepositoryProvider,
+  ).fullOptionsOverrided(profile.profileOverride()).getOrElse((l) => throw StateError('options: $l')),
+  read(profilePathResolverProvider),
+);
 
 /// Keeps [json] as the [coreStartOptionsFile], whole: the service never reads half of it.
 Future<void> writeCoreStartOptions(Directory baseDir, String json) async {

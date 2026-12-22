@@ -152,15 +152,6 @@
             </intent-filter>
         </activity>
 
-        <!-- home_widget: runs the widget's setting buttons and profile pick
-             without the app (HomeWidget.background, home_widget_background.dart) -->
-        <receiver
-            android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="es.antonborri.home_widget.action.BACKGROUND" />
-            </intent-filter>
-        </receiver>
         <!-- The home screen widget, in four sizes (HomeWidget.kt): 4x1, 2x2, 4x2 and 4x4. They
              update only when the app or the VPN service tells them to. -->
         <!-- 4x1 -->

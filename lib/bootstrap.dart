@@ -128,12 +128,12 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
 
   await _init("database", () => _openDatabase(container));
   // the widget's setting buttons, profile pick and subscription update run without the app
-  // (home_widget_background), with this build's env
+  // (home_widget_background), with this build's env. Android starts them itself (WidgetTapWorker)
   if (PlatformUtils.isAndroid || PlatformUtils.isIOS) {
     await _safeInit("widget background", () async {
       await useHomeWidgetAppGroup();
       await HomeWidget.saveWidgetData<String>(homeWidgetEnvKey, env.name);
-      await HomeWidget.registerInteractivityCallback(homeWidgetBackgroundCallback);
+      if (PlatformUtils.isIOS) await HomeWidget.registerInteractivityCallback(homeWidgetBackgroundCallback);
     });
   }
 

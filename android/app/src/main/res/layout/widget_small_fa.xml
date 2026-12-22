@@ -31,6 +31,7 @@
 
         <ProgressBar
             android:id="@+id/widget_profile_updating"
+            android:clickable="true"
             android:background="@drawable/widget_update_chip"
             android:layout_width="22dp"
             android:layout_height="22dp"

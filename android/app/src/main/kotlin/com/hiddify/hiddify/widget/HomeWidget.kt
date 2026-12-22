@@ -36,8 +36,6 @@ import com.hiddify.hiddify.bg.KillSwitch
 import com.hiddify.hiddify.constant.Action
 import com.hiddify.hiddify.constant.ServiceMode
 import com.hiddify.hiddify.constant.Status
-import es.antonborri.home_widget.HomeWidgetBackgroundIntent
-import es.antonborri.home_widget.HomeWidgetPlugin
 import java.util.concurrent.TimeUnit
 import org.json.JSONObject
 import java.io.File
@@ -57,13 +55,7 @@ import java.security.SecureRandom
  */
 open class HiddifyWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        withPatch(context) { HomeWidget.update(context, manager, ids) }
-    }
-
-    /** Takes in what a tap that ran without the app saved ([HomeWidget.applyPatch]), then [redraw]s. */
-    private fun withPatch(context: Context, redraw: () -> Unit) {
-        HomeWidget.applyPatch(context)
-        redraw()
+        HomeWidget.update(context, manager, ids)
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
@@ -72,13 +64,8 @@ open class HiddifyWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        // home_widget's update after a tap that ran without the app (home_widget_background.dart
-        // _redraw) names this provider's widgets alone: none when only other sizes are on the home
-        // screen, and Android then calls no onUpdate. Every size is redrawn with the tap's change.
-        if (intent.action == AppWidgetManager.ACTION_APPWIDGET_UPDATE &&
-            intent.getBooleanExtra(HomeWidgetPlugin.TRIGGERED_FROM_HOME_WIDGET, false)
-        ) {
-            withPatch(context) { HomeWidget.refresh(context) }
+        if (intent.action == HomeWidget.ACTION_TAP) {
+            intent.dataString?.let { HomeWidget.tap(context, it) }
             return
         }
         if (intent.action == HomeWidget.ACTION_ARM_STOP) {
@@ -245,6 +232,8 @@ object HomeWidget {
     /** The 4x4's profile list: open it, close it, and a profile picked in it (its id the data's last segment). */
     internal const val ACTION_PICK_OPEN = "com.hiddify.app.widget.PICK_OPEN"
     internal const val ACTION_PICK_CLOSE = "com.hiddify.app.widget.PICK_CLOSE"
+    /** A tap that runs without the app ([background]); its link is the intent's data. */
+    internal const val ACTION_TAP = "com.hiddify.app.widget.TAP"
     internal const val ACTION_PICKED = "com.hiddify.app.widget.PICKED"
     /** Whether a 4x4 shows its profile list, by its id. */
     private const val KEY_PICKING = "picking_"
@@ -294,15 +283,12 @@ object HomeWidget {
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /**
-     * home_widget runs each background tap as WorkManager work. WorkManager turns its
+     * Each tap without the app is WorkManager work ([WidgetTapWorker]). WorkManager turns its
      * RescheduleReceiver on while work is left and off once none is (2.11's
      * UnfinishedWorkListener), and each turn changes the package: Android then draws every widget
      * of it from its bare layout until the provider draws it again, so the widget blinked on each
      * tap. One work that never comes due keeps work left, so the receiver is never turned and the
      * package never changes: the blink's cause does not happen, rather than being covered.
-     *
-     * The cause is a widget's tap going through WorkManager at all. Goes when home_widget runs
-     * taps without it (its direct mode, ABausG/home_widget#406, not released yet).
      */
     internal fun keepWorkPending(context: Context) {
         runCatching {
@@ -315,15 +301,32 @@ object HomeWidget {
     }
 
     /**
-     * Merges the keys the widget's background tap saved through home_widget ("snapshotPatch" in
-     * its preferences, home_widget_background.dart) into the snapshot, so the widget shows the new
-     * state before the app runs again: a null removes a key.
+     * A tap for [WidgetTapWorker]. The subscription's update shows at once, before the engine is
+     * up, and more taps meanwhile start no second one.
      */
-    internal fun applyPatch(context: Context) {
-        val hw = context.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE)
-        val patch = hw.getString("snapshotPatch", null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return
-        hw.edit().remove("snapshotPatch").apply()
-        merge(context, patch.keys().asSequence().associateWith { patch.opt(it) })
+    internal fun tap(context: Context, link: String) {
+        if (link == UPDATE_LINK) {
+            if (load(context).updating) return
+            patchSnapshot(context, """{"updating":true,"updateResult":null}""")
+        }
+        WidgetTapWorker.enqueue(context, link)
+    }
+
+    /** The work of [tap] ended, however it did: the update's button does not turn on. */
+    internal fun tapDone(context: Context, link: String) {
+        if (link == UPDATE_LINK && load(context).updating) patchSnapshot(context, """{"updating":null}""")
+    }
+
+    private const val UPDATE_LINK = "hiddify://widget/update"
+
+    /**
+     * Shows what a tap that runs without the app changed (home_widget_background.dart _redraw):
+     * [patch] has the snapshot's changed keys, a null removes one.
+     */
+    internal fun patchSnapshot(context: Context, patch: String) {
+        val keys = JSONObject(patch)
+        merge(context, keys.keys().asSequence().associateWith { keys.opt(it) })
+        refresh(context)
     }
 
     /**
@@ -925,6 +928,7 @@ object HomeWidget {
         val canUpdate = s.profile != null && s.remote
         val result = s.updateResult.takeIf { canUpdate && !s.updating }
         v.setViewVisibility(R.id.widget_profile_update, if (canUpdate && !s.updating && result == null) View.VISIBLE else View.GONE)
+        // the ring takes taps and does nothing (clickable), or they opened the profile picker behind it
         v.setViewVisibility(R.id.widget_profile_updating, if (canUpdate && s.updating) View.VISIBLE else View.GONE)
         // then a check or an error, as the app's profile tile
         v.setViewVisibility(R.id.widget_profile_update_result, if (result != null) View.VISIBLE else View.GONE)
@@ -1008,7 +1012,7 @@ object HomeWidget {
 
         // taps: the Hi button connects or disconnects; the profile opens the 4x4's own list in its
         // place, else the widget's profile picker over the home screen (the list needs Android 12),
-        // and its update button updates the subscription in the app; the proxy opens its list there
+        // and its update button updates the subscription; the proxy opens its list in the app
         v.setOnClickPendingIntent(root, link(context, "home", 1))
         v.setOnClickPendingIntent(R.id.widget_hi_tap, if (s.profile == null) link(context, "add", 2) else toggleIntent(context, s))
         v.setOnClickPendingIntent(
@@ -1023,9 +1027,7 @@ object HomeWidget {
         // the proxies page of the app: a group's proxies, their pings and the chain are more than a
         // widget or its dialog shows well
         v.setOnClickPendingIntent(R.id.widget_proxy_card, link(context, "proxies", 4))
-        // in the app: the app's own core downloads it, and home_widget's background engine can not
-        // set that core up (it has no MethodHandler, as iOS gives it in AppDelegate)
-        if (canUpdate) v.setOnClickPendingIntent(R.id.widget_profile_update, link(context, "update", 8))
+        if (canUpdate) v.setOnClickPendingIntent(R.id.widget_profile_update, background(context, s, "update"))
         return v
     }
 
@@ -1068,17 +1070,19 @@ object HomeWidget {
     )
 
     /**
-     * A tap that the app's Dart code runs without the app's UI, in home_widget's background engine
-     * (home_widget_background.dart), or in the app when it runs. Only this app can send it: the
-     * receiver is not exported, so it needs no [linkToken]. The app opens for it when that engine
-     * can not do it: the running core is out of its reach, or the app has not run since an update
-     * from a version that did not register its callback (home_widget then drops the tap).
+     * A tap that the app's Dart code runs without the app's UI ([WidgetTapWorker]), or in the app
+     * when it runs. Only this app can send it: the receiver is not exported, so it needs no
+     * [linkToken]. The app opens for it when the running core is out of that engine's reach.
      */
     private fun background(context: Context, s: WidgetState, action: String): PendingIntent =
-        if ((s.running && !coreReachable()) || HomeWidgetPlugin.getHandle(context) == 0L) {
+        if (s.running && !coreReachable()) {
             link(context, action, 7)
         } else {
-            HomeWidgetBackgroundIntent.getBroadcast(context, Uri.parse("hiddify://widget/$action"))
+            PendingIntent.getBroadcast(
+                context, 13,
+                Intent(ACTION_TAP, Uri.parse("hiddify://widget/$action"), context, HiddifyWidgetProvider::class.java),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
         }
 
     /**
