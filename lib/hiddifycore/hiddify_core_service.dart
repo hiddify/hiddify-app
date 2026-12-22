@@ -1102,13 +1102,13 @@ class HiddifyCoreService with InfraLogger {
   /// stream. It is opened again while the tunnel stays up, since the core may not listen yet, or
   /// the client may be replaced.
   void _followCoreWhilePlatformStarted() {
-    if (_coreInfoSubscription != null) return;
+    if (_platformStatus is! CoreStarted || _coreInfoSubscription != null) return;
     late final StreamSubscription<CoreInfoResponse> subscription;
     void retry() {
       // a stream that was replaced or stopped on purpose must not clear the one that replaced it
       if (!identical(_coreInfoSubscription, subscription)) return;
       _coreInfoSubscription = null;
-      if (_platformStatus is CoreStarted) Future.delayed(const Duration(seconds: 1), _followCoreWhilePlatformStarted);
+      Future.delayed(const Duration(seconds: 1), _followCoreWhilePlatformStarted);
     }
 
     _coreInfoSubscription = subscription = core.bgClient
@@ -1263,6 +1263,15 @@ class HiddifyCoreService with InfraLogger {
       config_log_level.LogLevel.fatal => LogLevel.FATAL,
       config_log_level.LogLevel.panic => LogLevel.FATAL,
     };
+  }
+
+  /// Ends what listens to the core. The widget's engine outlives the service it used for a tap
+  /// (home_widget_background): each one left a status stream open to the running connection.
+  Future<void> dispose() async {
+    _platformStatus = const CoreStatus.stopped();
+    _stopFollowingCore();
+    await stopListenSingle('');
+    await core.dispose();
   }
 
   Future<void> closeFront() => _inFrontOrder(_closeFront);
