@@ -216,9 +216,7 @@ struct WidgetButtonsIntent: WidgetConfigurationIntent {
     }
 }
 
-/// The timeline of a widget with its buttons. As HiddifyProvider; an update's outcome
-/// leaves after a while by a second one, as on Android, also when the app was suspended before it
-/// took it back.
+/// The timeline of a widget with its buttons, else as [HiddifyProvider].
 @available(iOS 17.0, *)
 struct HiddifyIntentProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> HiddifyEntry {
@@ -251,6 +249,7 @@ extension WidgetData {
         // the app makes the VPN configuration at its first connection
         data.connectsInApp = managers?.isEmpty == true || !WidgetShared.startsActiveProfile
         data.coreUnreachable = data.running && !WidgetShared.coreReachable
+        data.updatingSince = WidgetShared.updatingSince
         return data
     }
 
@@ -261,19 +260,23 @@ extension WidgetData {
 }
 
 extension HiddifyEntry {
-    /// The entries for [data]: an update's outcome goes after two seconds (UPDATE_RESULT_MS), an
-    /// armed stop at the end of its window ([WidgetShared.stopArmedUntil]).
+    /// The entries for [data]: one now, and one when each thing that shows for a while alone ends,
+    /// also with the app suspended: an update that never ended ([WidgetShared.updateLimit]), its
+    /// outcome, an armed stop ([WidgetShared.stopArmedUntil]).
     static func timeline(_ data: WidgetData, armedUntil: Date? = nil) -> [HiddifyEntry] {
         let now = Date()
-        let resultUntil = data.snapshot.updateResult != nil ? now.addingTimeInterval(2) : nil
-        let armedUntil = data.running && data.snapshot.holdToStop == true ? armedUntil : nil
+        let updatingUntil = data.updatingSince?.addingTimeInterval(WidgetShared.updateLimit)
+        let resultUntil = data.snapshot.updateResult != nil ? WidgetShared.updateResultUntil : nil
+        let armedUntil = data.up && data.snapshot.holdToStop == true ? armedUntil : nil
         func at(_ date: Date) -> HiddifyEntry {
+            func before(_ end: Date?) -> Bool { end.map { date < $0 } ?? false }
             var shown = data
-            if let resultUntil, date >= resultUntil { shown.snapshot.updateResult = nil }
-            shown.armed = armedUntil.map { date < $0 } ?? false
+            if !before(updatingUntil) { shown.snapshot.updating = nil }
+            if !before(resultUntil) { shown.snapshot.updateResult = nil }
+            shown.armed = before(armedUntil)
             return HiddifyEntry(date: date, data: shown)
         }
-        return ([now] + [resultUntil, armedUntil].compactMap { $0 }.sorted()).map(at)
+        return ([now] + [updatingUntil, resultUntil, armedUntil].compactMap { $0 }.filter { $0 > now }.sorted()).map(at)
     }
 }
 

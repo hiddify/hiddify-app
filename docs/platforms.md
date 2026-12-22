@@ -150,7 +150,9 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   update. While the app runs they are handed to it as on Android (`appEngineRunning`, kept by
   `WidgetAppEngineMark`), and the intent waits until the app is done, since iOS suspends it right after.
   update. The update runs on after the intent returns, since iOS redraws a widget only then, so the widget
-  shows its ring meanwhile. A tap that must ask first opens the app (`WidgetOpenIntent`), which takes the
+  shows its ring meanwhile. The ring ends as failed when iOS gives the app no more time or the Dart code did
+  not run (`AppDelegate`), and after `WidgetShared.updateLimit` when the app's process ended with it; a tap on
+  it does nothing. A tap that must ask first opens the app (`WidgetOpenIntent`), which takes the
   link from the App Group (`takeOpenLink`, `runOpenedWidgetLink`): the profile picker (over the home page),
   the kill switch, proxy mode, a chain whose terms are not agreed to. The buttons under the 4x4 are chosen
   in the widget's settings (`WidgetButtonsIntent`). With hold-to-stop, a first tap that would stop

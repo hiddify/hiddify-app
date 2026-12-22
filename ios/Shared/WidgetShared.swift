@@ -104,6 +104,8 @@ public enum WidgetShared {
     private static let openLinkAtKey = "widget.openLinkAt"
     private static let pickingKey = "widget.picking"
     private static let stopArmedAtKey = "widget.stopArmedAt"
+    private static let updatingAtKey = "widget.updatingAt"
+    private static let updateResultAtKey = "widget.updateResultAt"
     /// How long a first tap on the Hi button keeps the stop armed, as on Android (STOP_WINDOW_MS).
     public static let stopWindow: TimeInterval = 5
 
@@ -138,7 +140,30 @@ public enum WidgetShared {
         if last.running, next.running || next.status == "connecting", let id = next.profileId, id != last.profileId {
             saveStartedProfile(id)
         }
+        if next.updating == true, last.updating != true { defaults.set(Date(), forKey: updatingAtKey) }
+        if let result = next.updateResult, result != last.updateResult { defaults.set(Date(), forKey: updateResultAtKey) }
         reload()
+    }
+
+    /// Longer than an update runs: one still under way then ended with the app's process.
+    public static let updateLimit: TimeInterval = 60
+
+    /// Since when the subscription's update runs; nil when none does.
+    public static var updatingSince: Date? {
+        guard load().updating == true, let at = defaults?.object(forKey: updatingAtKey) as? Date else { return nil }
+        return at.addingTimeInterval(updateLimit) > Date() ? at : nil
+    }
+
+    /// Until when an update's outcome shows: about as long as on Android (two seconds), and the
+    /// time iOS may take to draw it.
+    public static var updateResultUntil: Date? {
+        (defaults?.object(forKey: updateResultAtKey) as? Date)?.addingTimeInterval(4)
+    }
+
+    /// Whether the running app does the update a widget button asked for at [start]: its snapshots
+    /// say when it ends.
+    public static func appUpdates(since start: Date) -> Bool {
+        load().updating == true && (defaults?.double(forKey: snapshotAtKey) ?? 0) > start.timeIntervalSince1970
     }
 
     /// Whether the large widget shows the profile list in its place (Android's 4x4 does too): opened

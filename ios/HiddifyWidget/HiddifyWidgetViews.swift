@@ -26,6 +26,8 @@ struct WidgetData {
     var connectsInApp = false
     /// The running core can not be told of a change without the app: the buttons open the app.
     var coreUnreachable = false
+    /// Since when the subscription's update runs, for its ring ([WidgetShared.updatingSince]).
+    var updatingSince: Date?
 
     /// off, connecting, disconnecting, waiting, error, on
     var status: String { snapshot.status ?? "off" }
@@ -548,8 +550,9 @@ struct UpdateDisc: View {
                 // animation of its own, but a timer's progress the system moves: a ring that fills
                 // around the disc while the app updates, until the outcome replaces it
                 if data.snapshot.updating == true, #available(iOS 16, macOS 13, *) {
-                    let start = Date()
-                    ProgressView(timerInterval: start...start.addingTimeInterval(20), countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() })
+                    // full after the half minute iOS gives an update
+                    let start = data.updatingSince ?? Date()
+                    ProgressView(timerInterval: start...start.addingTimeInterval(30), countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() })
                         .progressViewStyle(.circular)
                         .tint(Palette.primary(scheme))
                         .frame(width: size, height: size)
