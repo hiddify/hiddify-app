@@ -1,5 +1,5 @@
-// The widget's taps that run without the app: home_widget starts a Flutter engine of its own in
-// the background and runs [homeWidgetBackgroundCallback] in it.
+// The widget's taps that run without the app, in a Flutter engine of their own in the background:
+// Android's is WidgetTapWorker's ([homeWidgetBackground]), iOS's is home_widget's.
 //
 // For now, and why: the profiles, the settings and the rules on what a change needs are Dart's
 // (drift, shared preferences, the notifiers). So the widget asks Dart for them, and Dart sends
@@ -12,13 +12,8 @@
 // change while connected that restarts the VPN service), which then belong to the core, and the
 // snapshot's keys (home_widget_sync.dart), which the native widget reads.
 //
-// The engine is not destroyed after a tap: home_widget 0.11 keeps it in a private static of
-// HomeWidgetBackgroundWorker, reused for the next tap, and destroys it only when it fails to start
-// one. Its worker returns as soon as it has posted the tap to Dart, before the tap is done, so
-// nothing native knows when the work ends; destroying the engine from the app (by reflection) could
-// end a tap half done, and the plugin would then post the next tap to a destroyed engine. So it
-// lives on with the process (some tens of MB), until home_widget offers a way to release it.
-
+// The engine is not destroyed after a tap: it is kept for the next one, which then needs no start.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -48,15 +43,14 @@ import 'package:hiddify/hiddifycore/core_interface/mtls_channel_cred.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore_service.pbgrpc.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
+import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart' show ProviderListenable;
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// The key under which bootstrap saves the app's [Environment] for [homeWidgetBackgroundCallback].
 const homeWidgetEnvKey = 'env';
-
-/// The widget's update goes to one provider: the native side redraws every size.
-const _provider = 'com.hiddify.hiddify.widget.HiddifyWidgetProvider';
 
 /// The app's widget channel (android HomeWidgetHandler, ios WidgetMethodHandler).
 const _widgetChannel = MethodChannel('com.hiddify.app/widget');
@@ -72,10 +66,20 @@ Future<void> useHomeWidgetAppGroup() async {
 /// The actions a widget tap runs without the app (see [runWidgetAction]).
 const _actions = {'toggle', 'update', 'profile'};
 
-/// A widget tap that home_widget runs in a Flutter engine without UI, so the app does not open
-/// (android widget/HomeWidget.kt; ios WidgetActionIntent, which iOS runs in the app's process): a
-/// setting's button, the subscription's update, or a profile picked in the widget. While the app
-/// runs, the tap goes to it ([homeWidgetAppPortName]) and the app does it as its own button does.
+/// Where Android's engine for the taps starts (android WidgetTapWorker.kt), which waits for the
+/// end of each.
+@pragma('vm:entry-point')
+void homeWidgetBackground() {
+  WidgetsFlutterBinding.ensureInitialized();
+  const taps = MethodChannel('com.hiddify.app/widget_tap');
+  taps.setMethodCallHandler((call) => homeWidgetBackgroundCallback(Uri.tryParse(call.arguments as String)));
+  unawaited(taps.invokeMethod<void>('ready'));
+}
+
+/// A widget tap that runs in a Flutter engine without UI, so the app does not open (android
+/// widget/HomeWidget.kt; ios WidgetActionIntent, which iOS runs in the app's process): a setting's
+/// button, a profile picked in the widget, or the subscription's update. While the app runs, the
+/// tap goes to it ([homeWidgetAppPortName]) and the app does it as its own button does.
 /// Otherwise it is done here, the widget redrawn at once, and a running core gets the new options
 /// and reloads, as the app does when they change.
 @pragma('vm:entry-point')
@@ -93,10 +97,18 @@ Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
   final container = ProviderContainer(overrides: [environmentProvider.overrideWithValue(env)]);
   try {
     debugPrint('widget ${uri.path}: ${await _run(container, uri)}');
+    // an app that started meanwhile read the settings from before this change: it does it too (the
+    // tap says the state it asks for). An update it would only download again
+    if (uri.pathSegments.first != 'update') await _handToApp(uri);
   } catch (e) {
     debugPrint('widget ${uri.path} failed: $e');
   } finally {
     container.dispose();
+  }
+  if (uri.pathSegments.first == 'update' && Platform.isAndroid) {
+    // the outcome shows as long as in the app (UpdateProfileNotifier). iOS ends it in its timeline
+    await Future<void>.delayed(const Duration(seconds: 2));
+    await _redraw({'updateResult': null});
   }
 }
 
@@ -107,21 +119,21 @@ Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
 /// second this waited, its name was dropped for good, and every later tap ran here too, beside the
 /// running app (two database writers, two reloads of the core).
 ///
-/// iOS suspends the app as soon as the intent returns, so there it waits until the app says the tap
-/// is done, within the intent's half minute. Work that takes longer (a slow subscription update) goes
-/// on in the app after that: the tap is the app's either way, never run twice.
+/// It waits until the app says the tap is done, as the system keeps the app awake only for that long:
+/// iOS suspends it as soon as the intent returns, within its half minute, and Android cuts an app in
+/// the background off the network after 5 s, so a subscription's update left servers out. Work that
+/// takes longer goes on in the app after that: the tap is the app's either way, never run twice.
 Future<bool> _handToApp(Uri uri) => handToApp(
   uri,
-  waitUntilDone: Platform.isIOS,
-  appEngineRuns: () async => await HomeWidget.getWidgetData<bool>(homeWidgetAppEngineKey, defaultValue: false) == true,
+  timeout: Duration(seconds: Platform.isIOS ? 25 : 120),
+  appEngineRuns: _appEngineRuns,
 );
 
+Future<bool> _appEngineRuns() async =>
+    await HomeWidget.getWidgetData<bool>(homeWidgetAppEngineKey, defaultValue: false) == true;
+
 @visibleForTesting
-Future<bool> handToApp(
-  Uri uri, {
-  required Future<bool> Function() appEngineRuns,
-  bool waitUntilDone = false,
-}) async {
+Future<bool> handToApp(Uri uri, {required Future<bool> Function() appEngineRuns, required Duration timeout}) async {
   final app = IsolateNameServer.lookupPortByName(homeWidgetAppPortName);
   if (app == null) return false;
   if (!await appEngineRuns()) {
@@ -133,18 +145,25 @@ Future<bool> handToApp(
     return false;
   }
   // the app's isolate does it when it gets to it, however busy it is now
-  if (!waitUntilDone) {
-    app.send([uri.toString(), null]);
-    return true;
-  }
   final done = ReceivePort();
   try {
     app.send([uri.toString(), done.sendPort]);
-    await done.first.timeout(const Duration(seconds: 25), onTimeout: () => null);
+    await done.first.timeout(timeout, onTimeout: () => null);
   } finally {
     done.close();
   }
   return true;
+}
+
+Future<void> _queue = Future.value();
+
+/// A tap starts while an earlier one still runs. Two at once each sent the core the
+/// options as they had read them, and the later one undid the other's change: one at a time.
+@visibleForTesting
+Future<T> oneAtATime<T>(Future<T> Function() change) {
+  final done = _queue.then((_) => change());
+  _queue = done.then((_) {}, onError: (_) {});
+  return done;
 }
 
 /// Does what [uri] asks and says what was done. Riverpod pauses a provider nobody listens to, so
@@ -153,19 +172,74 @@ Future<String> _run(ProviderContainer container, Uri uri) async {
   Future<T> listened<T>(ProviderListenable<Future<T>> provider) => container.listen(provider, (_, _) {}).read();
 
   final dirs = await listened(appDirectoriesProvider.future);
-  // SharedPreferences keeps the values in memory, once per isolate, and this engine lives on after
-  // a tap: the app may have changed them since the last one. Read as they are now, or a tap acts
-  // on old settings and sends them to a running core, undoing the user's change.
-  await (await listened(sharedPreferencesProvider.future)).reload();
+  final prefs = await listened(sharedPreferencesProvider.future);
   // the options and the profiles read it as a value
   await listened(appInfoProvider.future);
   final t = await listened(translationsProvider.future);
-  final ports = await MobileCorePorts.load(dirs.baseDir);
+  final action = uri.pathSegments.first;
+  // as in [_change]: the settings as they are now
+  if (action == 'update') await prefs.reload();
+  // the download can take long, and holds no other tap up
+  if (action == 'update' && !await _updateSubscription(container, listened, dirs.baseDir, t)) return 'not updated';
+  return oneAtATime(() => _change(container, listened, dirs.baseDir, prefs, t, uri));
+}
+
+/// Downloads the active profile's subscription, the widget showing it turn and then how it went;
+/// whether there is something new for the core.
+Future<bool> _updateSubscription(
+  ProviderContainer container,
+  Future<T> Function<T>(ProviderListenable<Future<T>>) listened,
+  Directory baseDir,
+  TranslationsEn t,
+) async {
+  final profile = await listened(activeProfileProvider.future);
+  if (profile is! RemoteProfileEntity) return false;
+  await _redraw({'updating': true, 'updateResult': null});
+  final core = container.read(hiddifyCoreServiceProvider);
+  var updated = false;
+  try {
+    // through the connection when there is one, as in the app: the server may be blocked without it
+    final ports = await MobileCorePorts.load(baseDir);
+    core.followed = await _isPortOpen(ports.back) ? await coreOptions(container.read, profile) : null;
+    final repo = await listened(profileRepositoryProvider.future);
+    // unattended, as a bulk update: a server that asks for a password is answered in the app
+    final result = await repo.upsertRemote(profile.url, profileId: profile.id).run();
+    if (result.getLeft().toNullable() case final failure?) debugPrint('widget update failed: $failure');
+    updated = result.isRight();
+    final now = (await repo.getById(profile.id).run()).toNullable() ?? profile;
+    await _redraw({
+      ...widgetProfileKeys(t, _profileOf(now)),
+      'profiles': widgetProfileList(t, await listened(profilesNotifierProvider.future)),
+    });
+  } finally {
+    // whatever went wrong, the button does not turn for ever
+    await _redraw({'updating': null, 'updateResult': updated ? 'ok' : 'failed'});
+    // the app's own core ran for the download alone, unless the app started meanwhile and uses it:
+    // its engine is there before it sets the core up, its port only after
+    if (!await _appEngineRuns()) await core.closeFront();
+  }
+  return updated;
+}
+
+/// Makes the change [uri] asks for, redraws the widget, and gives a running core the new options.
+Future<String> _change(
+  ProviderContainer container,
+  Future<T> Function<T>(ProviderListenable<Future<T>>) listened,
+  Directory baseDir,
+  SharedPreferences prefs,
+  TranslationsEn t,
+  Uri uri,
+) async {
+  // SharedPreferences keeps the values in memory, once per isolate, and this engine lives on after
+  // a tap: the app may have changed them since the last one. Read as they are now, or a tap acts
+  // on old settings and sends them to a running core, undoing the user's change.
+  await prefs.reload();
+  final ports = await MobileCorePorts.load(baseDir);
   final running = await _isPortOpen(ports.back);
   // what a change sends to the running core with: when it can not be had, nothing is changed, so
   // the widget never shows a change the connection did not get (the widget sends such taps to the
   // app: android HomeWidget.coreReachable)
-  final credentials = running ? await _credentials(dirs.baseDir) : null;
+  final credentials = running ? await _credentials(baseDir) : null;
 
   switch (uri.pathSegments.first) {
     case 'toggle':
@@ -177,28 +251,14 @@ Future<String> _run(ProviderContainer container, Uri uri) async {
       if (toggle == QuickToggle.bypassApps) await listened(appBasedRoutingProvider.future);
       await applyToggleLink(container.read, uri);
       await _redraw({...widgetToggleKeys(container.read), ..._chainKeys(container, t, running: running)});
-    case 'update':
-      final profile = await listened(activeProfileProvider.future);
-      if (profile is! RemoteProfileEntity) return 'no subscription';
-      await _redraw({'updating': true});
-      final repo = await listened(profileRepositoryProvider.future);
-      // unattended, as a bulk update: a server that asks for a password is answered in the app
-      final updated = await repo.upsertRemote(profile.url, profileId: profile.id).run();
-      final now = (await repo.getById(profile.id).run()).toNullable() ?? profile;
-      await _redraw({
-        'updating': null,
-        'updateResult': updated.isRight() ? 'ok' : 'failed',
-        ...widgetProfileKeys(t, _profileOf(now)),
-        'profiles': widgetProfileList(t, await listened(profilesNotifierProvider.future)),
-      });
-      if (updated.getLeft().toNullable() case final failure?) return 'update failed: $failure';
     case 'profile':
       final id = uri.pathSegments.elementAtOrNull(1);
       if (id == null || id.isEmpty) return 'no profile';
-      await selectProfile(container.read, id);
       final repo = await listened(profileRepositoryProvider.future);
+      // first: picking one deleted since would leave no profile active
       final profile = (await repo.getById(id).run()).toNullable();
       if (profile == null) return 'no such profile';
+      await selectProfile(container.read, id);
       await _redraw({
         ...widgetProfileKeys(t, _profileOf(profile)),
         'profiles': widgetProfileList(t, await listened(profilesNotifierProvider.future)),
@@ -212,8 +272,8 @@ Future<String> _run(ProviderContainer container, Uri uri) async {
       .timeout(const Duration(seconds: 8));
   if (profile == null) return 'saved, no active profile';
   final options = await coreOptionsJson(container.read, profile);
-  // the widget's connect starts the core without the app: the service sends it these first
-  await writeCoreStartOptions(dirs.baseDir, options);
+  // the widget's connect starts the core without the app: Android's service sends it these first
+  if (Platform.isAndroid) await writeCoreStartOptions(baseDir, options);
   if (!running) return 'saved, the next connection takes it';
   final toggle = QuickToggle.fromKey(uri.pathSegments.elementAtOrNull(1) ?? '');
   // Android: VPN and proxy only are two services: the running one moves the connection itself,
@@ -257,7 +317,8 @@ Future<String> _reloadCore(
     options: ChannelOptions(credentials: credentials),
   );
   try {
-    final client = CoreClient(channel);
+    // a core that does not answer holds up the taps after this one no longer than this
+    final client = CoreClient(channel, options: CallOptions(timeout: const Duration(seconds: 20)));
     final changed = await client.changeHiddifySettings(ChangeHiddifySettingsRequest(hiddifySettingsJson: options));
     if (changed.messageType != MessageType.EMPTY) {
       throw StateError('options: ${changed.messageType} ${changed.message}');
@@ -266,8 +327,9 @@ Future<String> _reloadCore(
       return 'reloaded';
     }
     // the answer is not the outcome: the restart's start can still fail, reported on the status
+    // (it has a limit of its own: a large profile starts slower than the calls above answer)
     final restarted = await restartAndConfirm(
-      client,
+      CoreClient(channel),
       coreStartRequest(path, profile.name, disableMemoryLimit, delayStart: true),
     );
     if (restarted.coreState == CoreStates.STOPPED || restarted.messageType != MessageType.EMPTY) {
@@ -280,37 +342,21 @@ Future<String> _reloadCore(
 }
 
 /// Redraws the widget at once with [keys] of its snapshot, before the core follows: the native
-/// side merges them in (HomeWidget.applyPatch; a null removes a key) when home_widget asks the
-/// widget to update. The app sends its whole snapshot again when it next runs.
-Future<void> _redraw(Map<String, Object?> keys) async {
-  // iOS merges them into its store at once (WidgetShared.patchSnapshot)
-  if (Platform.isIOS) return _widgetChannel.invokeMethod<void>('patch', jsonEncode(keys));
-  await HomeWidget.saveWidgetData<String>('snapshotPatch', jsonEncode(keys));
-  await HomeWidget.updateWidget(qualifiedAndroidName: _provider);
-}
+/// side merges them in (patchSnapshot in android HomeWidget and ios WidgetShared; a null removes a
+/// key). The app sends its whole snapshot again when it next runs.
+Future<void> _redraw(Map<String, Object?> keys) => _widgetChannel.invokeMethod<void>('patch', jsonEncode(keys));
 
 /// As the app's own client (core_interface_mobile): mutual TLS when the core asks for it, with the
-/// server certificate BoxService leaves beside the client identity, since this engine has no
-/// method channel to ask for it. iOS asks the core for it, as the app does: the app registers its
-/// method handler on this engine too (AppDelegate).
+/// server certificate the VPN service leaves beside the client identity (android BoxService, ios
+/// ExtensionProvider): this engine can not ask the core that runs in the service for it.
 Future<ChannelCredentials> _credentials(Directory baseDir) async {
   final identityDir = Directory('${baseDir.path}/grpc');
   if (!await identityDir.exists()) return const ChannelCredentials.insecure();
   final identity = await GrpcClientIdentity.loadOrCreate(identityDir);
-  final Uint8List serverPem;
-  if (Platform.isIOS) {
-    final key = await const MethodChannel(
-      'com.hiddify.app/method',
-    ).invokeMethod<Uint8List>('get_grpc_server_public_key');
-    if (key == null || key.isEmpty) throw StateError('empty gRPC server certificate');
-    serverPem = key;
-  } else {
-    final serverCert = File('${identityDir.path}/server.pem');
-    if (!await serverCert.exists()) throw StateError('the running core left no server certificate');
-    serverPem = await serverCert.readAsBytes();
-  }
+  final serverCert = File('${identityDir.path}/server.pem');
+  if (!await serverCert.exists()) throw StateError('the running core left no server certificate');
   return MTLSChannelCredentials.fromPem(
-    serverCertificatePem: serverPem,
+    serverCertificatePem: await serverCert.readAsBytes(),
     clientCertificatePem: identity.certificatePem,
     clientPrivateKeyPem: identity.privateKeyPem,
   );

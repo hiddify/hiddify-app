@@ -25,6 +25,7 @@
 		03E392D22ADDF1F4000ADF15 /* ExtensionPlatformInterface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E392D12ADDF1F4000ADF15 /* ExtensionPlatformInterface.swift */; };
 		03E392D42ADDF262000ADF15 /* Extension+RunBlocking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03E392D32ADDF262000ADF15 /* Extension+RunBlocking.swift */; };
 		A11CE0000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A11CE0000000000000000002 /* Assets.xcassets */; };
+		A11CE0000000000000000003 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A11CE0000000000000000004 /* Localizable.xcstrings */; };
 		053EA7779D04FD5D9ECA619A /* Shabnam.ttf in Resources */ = {isa = PBXBuildFile; fileRef = ACB69F3816167B6DA665749A /* Shabnam.ttf */; };
 		0736958B2B3AC96D007249BE /* Bundle+Properties.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0736958A2B3AC96D007249BE /* Bundle+Properties.swift */; };
 		0736958F2B3B8048007249BE /* PlatformMethodHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0736958E2B3B8047007249BE /* PlatformMethodHandler.swift */; };
@@ -190,6 +191,7 @@
 		A11F1512294A618700263BE2 /* mtls_client.crt */ = {isa = PBXFileReference; lastKnownFileType = text; path = mtls_client.crt; sourceTree = "<group>"; };
 		A11F1513294A618700263BE3 /* mtls_client.p12 */ = {isa = PBXFileReference; lastKnownFileType = file; path = mtls_client.p12; sourceTree = "<group>"; };
 		A11CE0000000000000000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A11CE0000000000000000004 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		ACB69F3816167B6DA665749A /* Shabnam.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = Shabnam.ttf; sourceTree = "<group>"; };
 		AFB1F7CC796AACFE229D1F89 /* HiddifyWidgetViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HiddifyWidgetViews.swift; sourceTree = "<group>"; };
 		B12D089C9529CC6B13D0D593 /* Profile.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Profile.xcconfig; path = Flutter/Profile.xcconfig; sourceTree = "<group>"; };
@@ -327,6 +329,7 @@
 				E81F9936D5BA58DC801DBD4F /* HiddifyWidget.entitlements */,
 				ACB69F3816167B6DA665749A /* Shabnam.ttf */,
 				A11CE0000000000000000002 /* Assets.xcassets */,
+				A11CE0000000000000000004 /* Localizable.xcstrings */,
 			);
 			name = HiddifyWidget;
 			path = HiddifyWidget;
@@ -647,6 +650,7 @@
 			files = (
 				053EA7779D04FD5D9ECA619A /* Shabnam.ttf in Resources */,
 				A11CE0000000000000000001 /* Assets.xcassets in Resources */,
+				A11CE0000000000000000003 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

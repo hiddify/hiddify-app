@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<!-- The Hiddify mark as a custom SF Symbol (filled, on): Control Center draws only symbols. -->
+<!-- The Hiddify mark, filled: the Control Center toggle while connected. -->
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">
  <g id="Notes">
   <text id="template-version" x="0" y="0">Template v.3.0</text>

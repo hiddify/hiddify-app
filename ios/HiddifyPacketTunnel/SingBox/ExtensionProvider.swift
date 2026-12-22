@@ -110,6 +110,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         } catch {
             throw startupError("(packet-tunnel) error: setup service: \(error.localizedDescription)")
         }
+        saveServerCertificate(useMtls: useMtls)
         // The core tells the tunnel when it stops by itself (a start, stop or reload that failed):
         // only the app saw that before, and with the app closed (an on-demand start, the Settings
         // switch) the tunnel stayed up, taking the device's traffic with no core behind it.
@@ -134,6 +135,21 @@ open class ExtensionProvider: NEPacketTunnelProvider {
             return
         }
         writeMessage("(packet-tunnel) gRPC server ready on port \(grpcServiceModePort), waiting for the app to start the core")
+    }
+
+    /// Leaves the core's certificate beside the app's identity, as Android's BoxService does: a widget
+    /// button runs the app's code without the app's own core, which has nothing to ask it from
+    /// (home_widget_background.dart). Only this core's: without it the widget's buttons open the
+    /// app (WidgetShared.coreReachable).
+    private func saveServerCertificate(useMtls: Bool) {
+        let file = FilePath.sharedDirectory.appendingPathComponent("grpc/server.pem")
+        try? FileManager.default.removeItem(at: file)
+        guard useMtls else { return }
+        do {
+            try HiddifyCore.getServerPublicKey().write(to: file, options: .atomic)
+        } catch {
+            logError("(packet-tunnel) server certificate not written: \(error.localizedDescription)")
+        }
     }
 
     private func createRequiredDirectories() throws {
@@ -313,6 +329,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         logError("FATAL: \(message); \(Self.describeMemory())")
         // the extension ends the tunnel itself, a stop: stopTunnel is not called for it
         finishRunRecord()
+        WidgetShared.saveServiceStatus("stopped")
         cancelTunnelWithError(NSError(domain: "ExtensionProvider", code: 0, userInfo: [NSLocalizedDescriptionKey: message]))
     }
 

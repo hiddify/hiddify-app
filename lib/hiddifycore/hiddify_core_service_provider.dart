@@ -8,6 +8,6 @@ part 'hiddify_core_service_provider.g.dart';
 @Riverpod(keepAlive: true)
 HiddifyCoreService hiddifyCoreService(Ref ref) {
   final service = HiddifyCoreService(ref);
-  ref.onDispose(() => unawaited(service.core.dispose()));
+  ref.onDispose(() => unawaited(service.dispose()));
   return service;
 }

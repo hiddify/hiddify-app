@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import NetworkExtension
 #if canImport(WidgetKit)
 import WidgetKit
 #endif
@@ -32,8 +33,6 @@ public struct WidgetSnapshot: Codable, Equatable {
     /// The buttons that open the app instead of acting without it (widgetTogglesNeedingApp).
     public var needsApp: [String]?
     public var proxy: String?
-    /// The proxy is the one of the last connection: the core does not run now.
-    public var proxyStale: Bool?
     public var group: String?
     public var type: String?
     public var flag: String?
@@ -50,20 +49,33 @@ public struct WidgetSnapshot: Codable, Equatable {
     public var chain: String?
     public var chainText: String?
     public var chainState: String?
-    /// The hop's row on the proxy card: its name ("Extra security"), half hidden IP and flag.
+    /// The hop's name alone ("Extra security"), on the large widget's proxy card.
     public var chainName: String?
-    public var chainIp: String?
-    public var chainFlag: String?
     public var l: [String: String]?
 
     public init() {}
+
+    /// The core is up, with or without a working ping.
+    public var running: Bool { ["on", "waiting", "error"].contains(status) }
+
+    /// Puts [status] in the place of the app's, without what the app said of the connection then.
+    mutating func endConnection(status: String) {
+        self.status = status
+        statusText = nil
+        ping = nil
+        proxy = nil
+        group = nil
+        type = nil
+        flag = nil
+        insecure = nil
+        chainState = nil
+    }
 }
 
 /// A profile of the widget's list, as the app's profile card shows it (widgetProfileList).
 public struct WidgetProfile: Codable, Equatable, Identifiable {
     public var id: String
     public var name: String
-    public var remote: Bool?
     public var usage: Double?
     public var usageText: String?
     public var remainText: String?
@@ -84,10 +96,15 @@ public enum WidgetShared {
     private static let snapshotAtKey = "widget.snapshotAt"
     private static let serviceKey = "widget.service"
     private static let serviceAtKey = "widget.serviceAt"
+    private static let stoppedAtKey = "widget.stoppedAt"
+    private static let startedProfileKey = "widget.startedProfile"
+    private static let alwaysOnKey = "widget.alwaysOn"
     private static let openLinkKey = "widget.openLink"
     private static let openLinkAtKey = "widget.openLinkAt"
     private static let pickingKey = "widget.picking"
     private static let stopArmedAtKey = "widget.stopArmedAt"
+    private static let updatingAtKey = "widget.updatingAt"
+    private static let updateResultAtKey = "widget.updateResultAt"
     /// How long a first tap on the Hi button keeps the stop armed, as on Android (STOP_WINDOW_MS).
     public static let stopWindow: TimeInterval = 5
 
@@ -95,39 +112,57 @@ public enum WidgetShared {
 
     /// Stores the app's snapshot.
     public static func saveSnapshot(_ json: String) {
-        guard let defaults, let data = json.data(using: .utf8),
-              var next = try? JSONDecoder().decode(WidgetSnapshot.self, from: data) else { return }
-        // while the core does not run the app sends no proxy: the last one is kept, marked, so the
-        // widget still says which proxy connects next, while the profile is the same
-        if next.proxy == nil, let last = loadSnapshot(defaults), last.proxy != nil, last.profile == next.profile {
-            next.proxy = last.proxy
-            next.group = last.group
-            next.type = last.type
-            next.flag = last.flag
-            next.insecure = last.insecure
-            next.proxyStale = true
-        }
-        guard let stored = try? JSONEncoder().encode(next) else { return }
-        defaults.set(stored, forKey: snapshotKey)
-        defaults.set(Date().timeIntervalSince1970, forKey: snapshotAtKey)
-        reload()
+        store(Data(json.utf8), at: Date())
     }
 
     /// Merges [json]'s keys into the stored snapshot (a null removes one) and reloads the widget:
     /// a widget button that ran without the app's UI shows its outcome before the app sends its
-    /// whole snapshot again.
+    /// whole snapshot again. The snapshot keeps its time: its status is as old as it was, and the
+    /// tunnel's, when that changed after it, still counts.
     public static func patchSnapshot(_ json: String) {
         guard let defaults, let patch = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any] else { return }
         var stored = defaults.data(forKey: snapshotKey).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
         for (key, value) in patch {
             stored[key] = value is NSNull ? nil : value
         }
-        guard let merged = try? JSONSerialization.data(withJSONObject: stored),
-              let next = try? JSONDecoder().decode(WidgetSnapshot.self, from: merged),
-              let data = try? JSONEncoder().encode(next) else { return }
-        defaults.set(data, forKey: snapshotKey)
-        defaults.set(Date().timeIntervalSince1970, forKey: snapshotAtKey)
+        guard let merged = try? JSONSerialization.data(withJSONObject: stored) else { return }
+        store(merged, at: nil)
+    }
+
+    private static func store(_ snapshot: Data, at time: Date?) {
+        guard let defaults, (try? JSONDecoder().decode(WidgetSnapshot.self, from: snapshot)) != nil else { return }
+        let last = load()
+        defaults.set(snapshot, forKey: snapshotKey)
+        if let time { defaults.set(time.timeIntervalSince1970, forKey: snapshotAtKey) }
+        // a profile picked while the core runs: it restarts with that one
+        let next = load()
+        if last.running, next.running || next.status == "connecting", let id = next.profileId, id != last.profileId {
+            saveStartedProfile(id)
+        }
+        if next.updating == true, last.updating != true { defaults.set(Date(), forKey: updatingAtKey) }
+        if let result = next.updateResult, result != last.updateResult { defaults.set(Date(), forKey: updateResultAtKey) }
         reload()
+    }
+
+    /// Longer than an update runs: one still under way then ended with the app's process.
+    public static let updateLimit: TimeInterval = 60
+
+    /// Since when the subscription's update runs; nil when none does.
+    public static var updatingSince: Date? {
+        guard load().updating == true, let at = defaults?.object(forKey: updatingAtKey) as? Date else { return nil }
+        return at.addingTimeInterval(updateLimit) > Date() ? at : nil
+    }
+
+    /// Until when an update's outcome shows: about as long as on Android (two seconds), and the
+    /// time iOS may take to draw it.
+    public static var updateResultUntil: Date? {
+        (defaults?.object(forKey: updateResultAtKey) as? Date)?.addingTimeInterval(4)
+    }
+
+    /// Whether the running app does the update a widget button asked for at [start]: its snapshots
+    /// say when it ends.
+    public static func appUpdates(since start: Date) -> Bool {
+        load().updating == true && (defaults?.double(forKey: snapshotAtKey) ?? 0) > start.timeIntervalSince1970
     }
 
     /// Whether the large widget shows the profile list in its place (Android's 4x4 does too): opened
@@ -175,42 +210,101 @@ public enum WidgetShared {
     /// Posted in the app's process when a widget button left a link for it.
     public static let openLinkNotification = Notification.Name("hiddify.widget.openLink")
 
+    // MARK: What a start from the widget needs
+
+    /// The profile the core was last started with: a start without the app starts that one again.
+    public static func saveStartedProfile(_ id: String) {
+        defaults?.set(id, forKey: startedProfileKey)
+    }
+
+    /// As above, from the path of its config, which is named by the profile's id.
+    public static func saveStartedProfile(config path: String) {
+        saveStartedProfile(URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent)
+    }
+
+    public static var knowsStartedProfile: Bool { defaults?.string(forKey: startedProfileKey) != nil }
+
+    /// Whether a start without the app starts the active profile: not after another one was picked
+    /// while the VPN was off. The app then connects, as on Android (HomeWidget.toggleIntent).
+    public static var startsActiveProfile: Bool {
+        guard let id = load().profileId else { return false }
+        return id == defaults?.string(forKey: startedProfileKey)
+    }
+
+    /// The app's Always-on setting: a stop turns the VPN's On-Demand off, and the next start turns
+    /// it on again.
+    public static var alwaysOn: Bool {
+        get { defaults?.bool(forKey: alwaysOnKey) ?? false }
+        set { defaults?.set(newValue, forKey: alwaysOnKey) }
+    }
+
+    /// Whether the app's code can send a change to the running core without the app's UI: with
+    /// mutual TLS it needs the certificate the tunnel leaves (ExtensionProvider). Without it the
+    /// widget's buttons open the app, as on Android (HomeWidget.coreReachable).
+    public static var coreReachable: Bool {
+        let folder = FilePath.sharedDirectory.appendingPathComponent("grpc", isDirectory: true)
+        func has(_ file: String) -> Bool { FileManager.default.fileExists(atPath: folder.appendingPathComponent(file).path) }
+        return !has("client.crt") || has("server.pem")
+    }
+
+    // MARK: Status
+
     /// The packet tunnel's status: "started", "stopped", and "connecting" or "disconnecting" from
     /// the widget's own tap until the tunnel answers. The widget follows it while the app does not
     /// run, as when the VPN is turned off in Settings or stops by itself.
     public static func saveServiceStatus(_ status: String) {
-        guard let defaults, defaults.string(forKey: serviceKey) != status else { return }
-        defaults.set(status, forKey: serviceKey)
-        defaults.set(Date().timeIntervalSince1970, forKey: serviceAtKey)
+        setServiceStatus(status)
         reload()
     }
 
-    /// The app's snapshot, with the tunnel's status when that changed after it.
+    private static func setServiceStatus(_ status: String) {
+        let now = Date().timeIntervalSince1970
+        defaults?.set(status, forKey: serviceKey)
+        defaults?.set(now, forKey: serviceAtKey)
+        if status == "stopped" { defaults?.set(now, forKey: stoppedAtKey) }
+    }
+
+    /// How long "connecting" and "disconnecting" are believed without an answer ([follow]).
+    public static let answerWindow: TimeInterval = 30
+
+    /// Corrects the status by whether the tunnel really is [up], as iOS says when the widget is
+    /// drawn: nothing writes a status when iOS ends the tunnel's process, or never starts it. No
+    /// reload: the widget is being drawn.
+    public static func follow(up: Bool) {
+        guard let defaults else { return }
+        let wrong = switch phase(load().status) {
+        case .stopped: up
+        case .running: !up
+        case .starting, .stopping:
+            Date().timeIntervalSince1970 - max(defaults.double(forKey: snapshotAtKey), defaults.double(forKey: serviceAtKey)) > answerWindow
+        }
+        if wrong { setServiceStatus(up ? "started" : "stopped") }
+    }
+
+    /// The app's snapshot, with the tunnel's status when that changed after it. The one place that
+    /// decides what the widget shows as the status.
     public static func load() -> WidgetSnapshot {
         guard let defaults else { return WidgetSnapshot() }
-        var snapshot = loadSnapshot(defaults) ?? WidgetSnapshot()
-        if let service = defaults.string(forKey: serviceKey),
-           defaults.double(forKey: serviceAtKey) > defaults.double(forKey: snapshotAtKey) {
-            let running = ["on", "waiting", "error", "connecting"].contains(snapshot.status ?? "off")
-            let shown: String? = switch service {
-            case "stopped" where running: "off"
-            case "started" where !running: "on"
-            case "connecting" where !running: "connecting"
-            case "disconnecting" where running: "disconnecting"
-            default: nil
-            }
-            if let shown {
-                snapshot.status = shown
-                snapshot.statusText = snapshot.l?[shown]
-                snapshot.ping = nil
-            }
+        var snapshot = defaults.data(forKey: snapshotKey).flatMap { try? JSONDecoder().decode(WidgetSnapshot.self, from: $0) } ?? WidgetSnapshot()
+        let snapshotAt = defaults.double(forKey: snapshotAtKey)
+        // the tunnel stopped after the snapshot: its connection is over, also when a new one is up
+        if defaults.double(forKey: stoppedAtKey) > snapshotAt { snapshot.endConnection(status: "off") }
+        if let service = defaults.string(forKey: serviceKey), defaults.double(forKey: serviceAtKey) > snapshotAt {
+            let status = service == "started" ? "on" : service == "stopped" ? "off" : service
+            if phase(status) != phase(snapshot.status) { snapshot.endConnection(status: status) }
         }
         return snapshot
     }
 
-    private static func loadSnapshot(_ defaults: UserDefaults) -> WidgetSnapshot? {
-        guard let data = defaults.data(forKey: snapshotKey) else { return nil }
-        return try? JSONDecoder().decode(WidgetSnapshot.self, from: data)
+    private enum Phase { case stopped, starting, running, stopping }
+
+    private static func phase(_ status: String?) -> Phase {
+        switch status ?? "off" {
+        case "off": return .stopped
+        case "connecting": return .starting
+        case "disconnecting": return .stopping
+        default: return .running
+        }
     }
 
     private static func reload() {
@@ -225,5 +319,20 @@ public enum WidgetShared {
         }
         #endif
         #endif
+    }
+}
+
+extension NEVPNManager {
+    /// Always-on is iOS On-Demand with a rule that connects on any network.
+    func setOnDemand(_ on: Bool) {
+        if on {
+            let rule = NEOnDemandRuleConnect()
+            rule.interfaceTypeMatch = .any
+            rule.probeURL = URL(string: "http://captive.apple.com")
+            onDemandRules = [rule]
+        } else {
+            onDemandRules = []
+        }
+        isOnDemandEnabled = on
     }
 }

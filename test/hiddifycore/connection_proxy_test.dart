@@ -113,6 +113,17 @@ void main() {
     expect(checked.isRight(), isTrue);
     expect(service.connectionRoute, (proxy: 'socks5://127.0.0.1:12334', vpn: false));
   });
+
+  // The widget's background engine sends no connection options: it says what the connection runs
+  // with. On iOS its service hears "connected" as soon as the core is set up, so every download
+  // after the first one (a second try, a link in the subscription) left the connection.
+  test('the route the widget follows stays once the status says connected', () {
+    final service = container.read(Provider((ref) => HiddifyCoreService(ref, core: _Core())));
+    service.followed = base.copyWith(enableTun: true);
+    expect(service.connectionRoute, (proxy: '', vpn: true));
+    service.statusController.add(const CoreStatus.started());
+    expect(service.connectionRoute, (proxy: '', vpn: true));
+  });
 }
 
 class _NoRules extends RulesNotifier {

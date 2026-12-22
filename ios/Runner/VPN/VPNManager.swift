@@ -102,6 +102,11 @@ class VPNManager: ObservableObject {
 #else
         // guard !loaded else { return }
         loaded = true
+        WidgetShared.alwaysOn = VPNConfig.shared.alwaysOn
+        // a connection made before the widget kept it
+        if !WidgetShared.knowsStartedProfile, !VPNConfig.shared.activeConfigPath.isEmpty {
+            WidgetShared.saveStartedProfile(config: VPNConfig.shared.activeConfigPath)
+        }
         do {
             try await loadVPNPreference()
         } catch {
@@ -136,7 +141,7 @@ class VPNManager: ObservableObject {
     
     private func enableVPNManager() async throws {
         manager.isEnabled = true
-        applyOnDemand(VPNConfig.shared.alwaysOn)
+        manager.setOnDemand(VPNConfig.shared.alwaysOn)
         applyKillSwitch()
 
         do {
@@ -184,28 +189,17 @@ class VPNManager: ObservableObject {
         }
     }
 
-    /// Always-on is iOS On-Demand with a rule that connects on any network. It is turned on
-    /// only by connect, and disconnect() turns it off, so the system never brings the tunnel
-    /// back after the user stopped it.
-    private func applyOnDemand(_ on: Bool) {
-        if on {
-            let rule = NEOnDemandRuleConnect()
-            rule.interfaceTypeMatch = .any
-            rule.probeURL = URL(string: "http://captive.apple.com")
-            manager.onDemandRules = [rule]
-        } else {
-            manager.onDemandRules = []
-        }
-        manager.isOnDemandEnabled = on
-    }
-
+    /// Always-on is On-Demand (NEVPNManager.setOnDemand). It is turned on only by connect, and
+    /// disconnect() turns it off, so the system never brings the tunnel back after the user
+    /// stopped it. The widget's own connect and disconnect do the same (WidgetVPN).
     func setAlwaysOn(_ on: Bool) async {
         VPNConfig.shared.alwaysOn = on
+        WidgetShared.alwaysOn = on
         guard loaded, manager.isOnDemandEnabled != on else { return }
         // Turning it on while disconnected waits for the next connect: On-Demand would
         // start the tunnel right away, without the user asking to connect.
         if on && state != .connected && state != .connecting && state != .reasserting { return }
-        applyOnDemand(on)
+        manager.setOnDemand(on)
         do {
             try await manager.saveToPreferences()
         } catch {
@@ -318,9 +312,7 @@ class VPNManager: ObservableObject {
         stopSimulatorCore(done: done)
 #else
         if manager.isOnDemandEnabled {
-            manager.isOnDemandEnabled = false
-            manager.onDemandRules = []
-            
+            manager.setOnDemand(false)
             manager.saveToPreferences { error in
                 if let error = error {
                     print("save error:", error)

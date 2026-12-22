@@ -35,14 +35,17 @@ public struct WidgetActionIntent: AppIntent {
     /// app at launch (AppDelegate), nil in the widget.
     @MainActor public static var start: ((String) -> Void)?
 
-    public func perform() async throws -> some IntentResult {
+    /// On the main thread, as the app's own writes to the snapshot: two at once lost one.
+    @MainActor public func perform() async throws -> some IntentResult {
         // a profile picked in the large widget's list closes it at once; the app redraws the rest
         if link.contains("/widget/profile/") { WidgetShared.setPicking(false) }
         // iOS redraws the widget only once this returns: the update, which takes a while, runs on
         // after it, so the widget shows it under way (the app keeps itself alive for it, AppDelegate)
-        if link.contains("/widget/update"), let start = await Self.start {
+        if link.contains("/widget/update"), let start = Self.start {
+            // a second tap on the ring: the update runs already
+            if WidgetShared.updatingSince != nil { return .result() }
             WidgetShared.patchSnapshot(#"{"updating":true,"updateResult":null}"#)
-            await start(link)
+            start(link)
             return .result()
         }
         await Self.run?(link)
@@ -71,6 +74,8 @@ public struct WidgetOpenIntent: AppIntent {
     }
 
     public func perform() async throws -> some IntentResult {
+        // a profile picked in the large widget's list closes it, as in WidgetActionIntent
+        if link.contains("/widget/profile/") { WidgetShared.setPicking(false) }
         WidgetShared.saveOpenLink(link)
         return .result()
     }

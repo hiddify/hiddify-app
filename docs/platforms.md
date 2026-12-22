@@ -90,17 +90,20 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   from the size the launcher reports. Change `room` with the layouts (`res/layout/widget_*.xml`; their `_fa`
   copies come from `tool/gen_widget_fa_layouts.py`).
 - The widget shows the app's snapshot (`lib/features/home_widget/home_widget_sync.dart`), with the service's
-  status when that is newer. Its Hi button starts and stops the service without the app. Before the core
+  status when that is newer. A stop takes the connection's keys (server, ping) out of the snapshot, and a
+  change made without the app leaves its time as it was, or an old status would win. Its Hi button starts and stops the service without the app. Before the core
   starts, `BoxService` sends it the options the app wrote last (`core_start_options.json`), so a connection
   from the widget has the current settings. The service starts only what the core last ran: after a profile
   was picked while disconnected, the Hi button opens the app to connect, since the core's start without the
   app takes only a path and would keep it without the profile's name and the memory limit setting.
 - The other buttons, a profile picked in the widget and the subscription's update run without the app
-  (`home_widget_background.dart`, in home_widget's background engine; while the app runs, the app does
+  (`home_widget_background.dart`, in an engine of the widget's own, `WidgetTapWorker`; while the app runs, the app does
   them: the tap goes to its isolate's port, `homeWidgetAppPortName`, whenever native
   `HomeWidgetHandler` says the app's engine is attached, `appEngineRunning`, however busy that isolate
-  is; a name left by an engine Android destroyed is dropped then). The background engine lives on
-  with the process after a tap: home_widget gives no way to release it. They read the preferences again, change the setting and, while connected, send the new options to
+  is; a name left by an engine Android destroyed is dropped then). The work lasts until the
+  app is done: Android cuts an app in the background off the network after 5 s. The background engine
+  lives on with the process, for the next tap. An update the app itself ran ends with its UI, and
+  `HomeWidget.onAppGone` takes its ring off. The taps read the preferences again, change the setting and, while connected, send the new options to
   the core and reload it as the app does (`hotReloadCore`; a restart is waited for on the core's
   status, `restartAndConfirm`, since its answer is not the outcome). A tap opens the app instead when the app must
   ask or warn first (`widgetTogglesNeedingApp`, or the VPN permission), or when the engine cannot reach the
@@ -108,7 +111,8 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   unblocker turned on before its provider's terms (WARP, Psiphon) were agreed to opens the app on their
   dialog (`chainTermsNeededFor`); an agree turns it on, a decline leaves it off. Switching between VPN and
   proxy only while connected moves the connection to the other service: the app reconnects while its UI
-  runs, `BoxService.move` does it otherwise.
+  runs, `BoxService.move` does it otherwise. The subscription's update sets up the
+  app's own core for the download and closes it after; while connected, it goes through the connection.
 - Store listing for IzzyOnDroid (the F-Droid-compatible repository that ships the signed APK of the
   GitHub release): `fastlane/metadata/android/<locale>/` (`title.txt`, `short_description.txt` of at
   most 80 characters, `full_description.txt`, `images/`, and `changelogs/<versionCode>.txt`, where
@@ -129,9 +133,12 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   it waits for the app's `Start`.
 - The widget extension (`ios/HiddifyWidget/HiddifyWidget.swift`) starts and stops the saved VPN
   profile itself through `WidgetVPN`: the home screen widget's Hi button (`ToggleVPNIntent`, iOS 17)
-  and the Control Center toggle `HiddifyControl` (`SetVPNIntent`, iOS 18). Both need the VPN profile
-  the app makes at its first connection; until then they do nothing. `WidgetShared.reload` refreshes
-  the widget and the toggle whenever the app or the tunnel writes its status. CI checks that both
+  and the Control Center toggle `HiddifyControl` (`SetVPNIntent`, iOS 18). Both start the
+  profile the core was last started with (`WidgetShared.startedProfile`). When the active one is another,
+  or the app has not made the VPN profile yet, the Hi button opens the app to connect and the toggle stays
+  off: before iOS 26 a control's intent opens the app always or never. A start turns On-Demand on again when Always-on is
+  set (`WidgetShared.alwaysOn`). `WidgetShared.reload` refreshes the widget and the toggle whenever the
+  app or the tunnel writes its status. CI checks that both
   intents are in the extension's App Intents metadata (`verify_ios_widget_intents.py`). The toggle's
   icon is the Hiddify mark, outlined when off (`hiddify.mark`) and filled when on (`hiddify.mark.fill`), custom SF Symbols in the widget's `Assets.xcassets`
   (Control Center draws only symbols: an image asset shows as a dashed question mark, and a drawn
@@ -142,13 +149,27 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   screen runs the app's Dart code in the background (`WidgetActionIntent`, `HomeWidgetBackgroundWorker`):
   settings, a profile picked in the 4x4's list (`WidgetPickIntent` opens and closes it), the subscription
   update. While the app runs they are handed to it as on Android (`appEngineRunning`, kept by
-  `WidgetAppEngineMark`), and the intent waits until the app is done, since iOS suspends it right after.
-  update. The update runs on after the intent returns, since iOS redraws a widget only then, so the widget
-  shows its ring meanwhile. A tap that must ask first opens the app (`WidgetOpenIntent`), which takes the
+  `WidgetAppEngineMark`; cleared at each launch, as a killed app leaves it behind), and the intent waits
+  until the app is done, since iOS suspends it right after.
+  The update alone runs on after the intent returns, since iOS redraws a widget only then, so the widget
+  shows its ring meanwhile. The ring ends as failed when iOS gives the app no more time or the Dart code did
+  not run (`AppDelegate`), and after `WidgetShared.updateLimit` when the app's process ended with it; a tap on
+  it does nothing. A tap that must ask first opens the app (`WidgetOpenIntent`), which takes the
   link from the App Group (`takeOpenLink`, `runOpenedWidgetLink`): the profile picker (over the home page),
   the kill switch, proxy mode, a chain whose terms are not agreed to. The buttons under the 4x4 are chosen
-  in the widget's settings (`WidgetButtonsIntent`). With hold-to-stop, a first Hi tap while connected asks
-  for a second within 5 s (`WidgetShared.armStop`).
+  in the widget's settings (`WidgetButtonsIntent`). With hold-to-stop, a first tap that would stop
+  only asks for a second within 5 s (`WidgetVPN.set`, `WidgetShared.armStop`): the Hi button's while connected or
+  connecting, and the Control Center toggle's, which stays on.
+- The faces fit the height iOS gives them (`FittedHiButton`, `LargeFace`): an iPhone SE's and an iPad mini's are
+  lower. The gallery, Edit Widget and two VoiceOver texts come from `ios/HiddifyWidget/Localizable.xcstrings`, as iOS
+  asks for them without the app; each string's comment is its key in `assets/translations`: change both.
+- `WidgetShared.load` alone decides the status shown: the app's snapshot, or the tunnel's status when that is
+  newer and says something else, without the old connection's proxy and ping. A patch from a widget button
+  keeps the snapshot's time. Each time the widget is drawn, `WidgetShared.follow` corrects the status by the
+  tunnel's real one, since nothing writes "stopped" when iOS ends the extension; "connecting" and
+  "disconnecting" get 30 s first.
+- The extension leaves the core's certificate in `grpc/server.pem`, for a widget button that runs without the
+  app's own core. While connected without it, the widget's buttons open the app (`WidgetShared.coreReachable`).
 - Known limits: a connect from the widget while the app is closed starts the tunnel with the settings the
   app last saved, and shows no ping until the app runs again. Both need the core to export them to the
   tunnel. The 4x2 leaves an active chain to the badge on the Hi button.

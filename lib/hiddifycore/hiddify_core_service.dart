@@ -65,12 +65,20 @@ class HiddifyCoreService with InfraLogger {
   /// The options last sent to the core, which the connection runs with: they tell its mode and port.
   SingboxConfigOption? _sentOptions;
 
+  /// What the connection runs with, told by the widget's background engine (home_widget_background):
+  /// it does not start the connection, so [_sentOptions] is null there, and hears its status on iOS
+  /// alone (once the core is set up); its downloads go through the connection too.
+  /// Null when not connected.
+  SingboxConfigOption? followed;
+
   /// How the core's downloads reach the connection while it runs, which they try first
   /// (FetchUrlRequest.proxy and .vpn): where the user's other apps go, the names looked up by the
   /// connection, not by this device (#2905). [noConnectionRoute] when not connected.
   ConnectionRoute get connectionRoute => switch (statusController.valueOrNull) {
-    CoreStarted() || CoreWaiting() || CoreNoAvailableProxies() || CoreHotReloading() => connectionRouteOf(_sentOptions),
-    _ => noConnectionRoute,
+    CoreStarted() || CoreWaiting() || CoreNoAvailableProxies() || CoreHotReloading() => connectionRouteOf(
+      _sentOptions ?? followed,
+    ),
+    _ => connectionRouteOf(followed),
   };
 
   // Counts the stops the app sent, so a start knows when a stop came after it.
@@ -1097,13 +1105,13 @@ class HiddifyCoreService with InfraLogger {
   /// stream. It is opened again while the tunnel stays up, since the core may not listen yet, or
   /// the client may be replaced.
   void _followCoreWhilePlatformStarted() {
-    if (_coreInfoSubscription != null) return;
+    if (_platformStatus is! CoreStarted || _coreInfoSubscription != null) return;
     late final StreamSubscription<CoreInfoResponse> subscription;
     void retry() {
       // a stream that was replaced or stopped on purpose must not clear the one that replaced it
       if (!identical(_coreInfoSubscription, subscription)) return;
       _coreInfoSubscription = null;
-      if (_platformStatus is CoreStarted) Future.delayed(const Duration(seconds: 1), _followCoreWhilePlatformStarted);
+      Future.delayed(const Duration(seconds: 1), _followCoreWhilePlatformStarted);
     }
 
     _coreInfoSubscription = subscription = core.bgClient
@@ -1258,6 +1266,15 @@ class HiddifyCoreService with InfraLogger {
       config_log_level.LogLevel.fatal => LogLevel.FATAL,
       config_log_level.LogLevel.panic => LogLevel.FATAL,
     };
+  }
+
+  /// Ends what listens to the core. The widget's engine outlives the service it used for a tap
+  /// (home_widget_background): each one left a status stream open to the running connection.
+  Future<void> dispose() async {
+    _platformStatus = const CoreStatus.stopped();
+    _stopFollowingCore();
+    await stopListenSingle('');
+    await core.dispose();
   }
 
   Future<void> closeFront() => _inFrontOrder(_closeFront);
