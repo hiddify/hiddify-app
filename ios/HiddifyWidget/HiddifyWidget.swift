@@ -305,10 +305,12 @@ struct HiddifyControl: ControlWidget {
             ControlWidgetToggle("Hiddify", isOn: isOn, action: SetVPNIntent()) { on in
                 // the app's own words, in its language, once it has sent a snapshot
                 let data = WidgetData(snapshot: WidgetShared.load())
-                // outline when off, filled when on, as the pictures of the task
+                // Control Center draws only symbols: the mark outlined while off, filled while on,
+                // white as the system's own controls
                 Label(data.label(on ? "on" : "off"), image: on ? "hiddify.mark.fill" : "hiddify.mark")
                     .controlWidgetStatus(Self.status(data, on))
             }
+            .tint(.white)
         }
         .displayName("Hiddify")
         .description("Connects or disconnects the Hiddify VPN.")
