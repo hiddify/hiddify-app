@@ -52,6 +52,8 @@ offered as a report on the next start; a report is a diagnostics zip built by th
 2. The report is built by the core's `ExportDiagnostics` (crash reports, logs, the sanitized config;
    the sensitive part encrypted, see [diagnostics-encryption.md](diagnostics-encryption.md)) plus
    the app's own part (`app_diagnostics.dart`).
+   Of each log it holds the last 4000 lines (of a core crash that began before them, its first
+   lines too), and the core keeps the whole zip under 10 MB by shortening its files.
 3. It is sent to Sentry, or shared by the user.
 
 A trace session sets the level to trace for 10 minutes. The core is also given `log-level-until` and
