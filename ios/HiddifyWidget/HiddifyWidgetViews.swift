@@ -22,6 +22,8 @@ struct WidgetData {
     var picking = false
     /// A first tap armed the kill switch's hold-to-stop: the next one stops ([WidgetShared.stopArmedUntil]).
     var armed = false
+    /// A start without the app can not connect the active profile: the Hi button opens the app for it.
+    var connectsInApp = false
 
     /// off, connecting, disconnecting, waiting, error, on
     var status: String { snapshot.status ?? "off" }
@@ -388,7 +390,8 @@ struct WidgetAction<Label: View>: View {
 }
 
 /// The Hi button's tap target. From iOS 17 it connects or disconnects in the widget itself
-/// (ToggleVPNIntent) and the app stays closed; before, and with no profile yet, it opens the app.
+/// (ToggleVPNIntent) and the app stays closed; before, with no profile yet, and when only the app
+/// can connect the active one, it opens the app.
 struct WidgetToggle<Label: View>: View {
     let data: WidgetData
     @ViewBuilder let label: () -> Label
@@ -397,7 +400,9 @@ struct WidgetToggle<Label: View>: View {
         #if WIDGET_RENDER
         label()
         #else
-        if #available(iOS 17.0, *), data.profile != nil {
+        if #available(iOS 17.0, *), data.profile != nil, data.connectsInApp, !data.running, !data.busy {
+            WidgetAction(link: data.toggleURL.absoluteString, opensApp: true, label: label)
+        } else if #available(iOS 17.0, *), data.profile != nil {
             // no invalidatableContent() on the label: on iOS 26 a tap on content so marked is not
             // the button's, it falls through to the face's widgetURL and opens the app. The tap
             // still shows at once: the intent writes "connecting" or "disconnecting" and reloads.

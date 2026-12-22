@@ -247,7 +247,10 @@ extension WidgetData {
         case .disconnected, .invalid: WidgetShared.follow(up: false)
         default: break // on its way, or iOS did not say
         }
-        return WidgetData(snapshot: WidgetShared.load(), buttons: buttons, picking: picking)
+        var data = WidgetData(snapshot: WidgetShared.load(), buttons: buttons, picking: picking)
+        // the app makes the VPN configuration at its first connection
+        data.connectsInApp = managers?.isEmpty == true || !WidgetShared.startsActiveProfile
+        return data
     }
 
     /// Looks again when a connect or disconnect should have been answered.
@@ -389,17 +392,21 @@ enum WidgetVPN {
             WidgetShared.saveServiceStatus("disconnecting")
             // on-demand (always on) would start it again at once: the app's disconnect turns it off too
             if manager.isOnDemandEnabled {
-                manager.isOnDemandEnabled = false
-                manager.onDemandRules = []
+                manager.setOnDemand(false)
                 try? await manager.saveToPreferences()
             }
             manager.connection.stopVPNTunnel()
             return
         }
+        // it would connect the profile of the last start, not the one the widget shows: the Hi button
+        // opens the app then; a control can not before iOS 26, and stays off
+        guard WidgetShared.startsActiveProfile else { return }
         WidgetShared.saveServiceStatus("connecting")
         do {
-            if !manager.isEnabled {
+            let alwaysOn = WidgetShared.alwaysOn && !manager.isOnDemandEnabled
+            if !manager.isEnabled || alwaysOn {
                 manager.isEnabled = true
+                if alwaysOn { manager.setOnDemand(true) }
                 try await manager.saveToPreferences()
                 try await manager.loadFromPreferences()
             }

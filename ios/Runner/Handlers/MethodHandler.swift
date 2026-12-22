@@ -113,7 +113,8 @@ public class MethodHandler: NSObject, FlutterPlugin {
                 VPNConfig.shared.activeConfigPath = path
                 VPNConfig.shared.activeProfileName = name
                 VPNConfig.shared.grpcServiceModePort=grpcPort
-                
+                WidgetShared.saveStartedProfile(config: path)
+
                 do {
                     try await VPNManager.shared.setup()
                     try await VPNManager.shared.connect(

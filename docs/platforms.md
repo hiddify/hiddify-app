@@ -132,8 +132,11 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   it waits for the app's `Start`.
 - The widget extension (`ios/HiddifyWidget/HiddifyWidget.swift`) starts and stops the saved VPN
   profile itself through `WidgetVPN`: the home screen widget's Hi button (`ToggleVPNIntent`, iOS 17)
-  and the Control Center toggle `HiddifyControl` (`SetVPNIntent`, iOS 18). Both need the VPN profile
-  the app makes at its first connection; until then they do nothing. `WidgetShared.reload` refreshes the widget and the toggle whenever the
+  and the Control Center toggle `HiddifyControl` (`SetVPNIntent`, iOS 18). Both start the
+  profile the core was last started with (`WidgetShared.startedProfile`). When the active one is another,
+  or the app has not made the VPN profile yet, the Hi button opens the app to connect and the toggle stays
+  off: before iOS 26 a control's intent opens the app always or never. A start turns On-Demand on again when Always-on is
+  set (`WidgetShared.alwaysOn`). `WidgetShared.reload` refreshes the widget and the toggle whenever the
   app or the tunnel writes its status. CI checks that both
   intents are in the extension's App Intents metadata (`verify_ios_widget_intents.py`). The toggle's
   icon is the Hiddify mark, outlined when off (`hiddify.mark`) and filled when on (`hiddify.mark.fill`), custom SF Symbols in the widget's `Assets.xcassets`

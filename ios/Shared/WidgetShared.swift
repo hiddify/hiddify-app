@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import NetworkExtension
 #if canImport(WidgetKit)
 import WidgetKit
 #endif
@@ -97,6 +98,8 @@ public enum WidgetShared {
     private static let serviceKey = "widget.service"
     private static let serviceAtKey = "widget.serviceAt"
     private static let stoppedAtKey = "widget.stoppedAt"
+    private static let startedProfileKey = "widget.startedProfile"
+    private static let alwaysOnKey = "widget.alwaysOn"
     private static let openLinkKey = "widget.openLink"
     private static let openLinkAtKey = "widget.openLinkAt"
     private static let pickingKey = "widget.picking"
@@ -127,8 +130,14 @@ public enum WidgetShared {
 
     private static func store(_ snapshot: Data, at time: Date?) {
         guard let defaults, (try? JSONDecoder().decode(WidgetSnapshot.self, from: snapshot)) != nil else { return }
+        let last = load()
         defaults.set(snapshot, forKey: snapshotKey)
         if let time { defaults.set(time.timeIntervalSince1970, forKey: snapshotAtKey) }
+        // a profile picked while the core runs: it restarts with that one
+        let next = load()
+        if last.running, next.running || next.status == "connecting", let id = next.profileId, id != last.profileId {
+            saveStartedProfile(id)
+        }
         reload()
     }
 
@@ -176,6 +185,36 @@ public enum WidgetShared {
 
     /// Posted in the app's process when a widget button left a link for it.
     public static let openLinkNotification = Notification.Name("hiddify.widget.openLink")
+
+    // MARK: What a start from the widget needs
+
+    /// The profile the core was last started with: a start without the app starts that one again.
+    public static func saveStartedProfile(_ id: String) {
+        defaults?.set(id, forKey: startedProfileKey)
+    }
+
+    /// As above, from the path of its config, which is named by the profile's id.
+    public static func saveStartedProfile(config path: String) {
+        saveStartedProfile(URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent)
+    }
+
+    public static var knowsStartedProfile: Bool { defaults?.string(forKey: startedProfileKey) != nil }
+
+    /// Whether a start without the app starts the active profile: not after another one was picked
+    /// while the VPN was off. The app then connects, as on Android (HomeWidget.toggleIntent).
+    public static var startsActiveProfile: Bool {
+        guard let id = load().profileId else { return false }
+        return id == defaults?.string(forKey: startedProfileKey)
+    }
+
+    /// The app's Always-on setting: a stop turns the VPN's On-Demand off, and the next start turns
+    /// it on again.
+    public static var alwaysOn: Bool {
+        get { defaults?.bool(forKey: alwaysOnKey) ?? false }
+        set { defaults?.set(newValue, forKey: alwaysOnKey) }
+    }
+
+    // MARK: Status
 
     /// The packet tunnel's status: "started", "stopped", and "connecting" or "disconnecting" from
     /// the widget's own tap until the tunnel answers. The widget follows it while the app does not
@@ -247,5 +286,20 @@ public enum WidgetShared {
         }
         #endif
         #endif
+    }
+}
+
+extension NEVPNManager {
+    /// Always-on is iOS On-Demand with a rule that connects on any network.
+    func setOnDemand(_ on: Bool) {
+        if on {
+            let rule = NEOnDemandRuleConnect()
+            rule.interfaceTypeMatch = .any
+            rule.probeURL = URL(string: "http://captive.apple.com")
+            onDemandRules = [rule]
+        } else {
+            onDemandRules = []
+        }
+        isOnDemandEnabled = on
     }
 }
