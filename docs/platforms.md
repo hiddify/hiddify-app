@@ -65,6 +65,12 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   put up after the core went down is kept in the native-only `kill_switch_blocked` preference: when
   Android ends the process and restarts the service, `BoxService.restoreBlock` puts it up again
   (`StartCommand.restoresBlock`), instead of stopping as a restart after the user's stop does.
+- The app draws with OpenGL, not Vulkan: `EnableImpeller` is `false` in `AndroidManifest.xml`, which
+  makes Flutter draw with Skia. With Vulkan, Flutter can free a picture after the engine's graphics
+  device is gone when the window closes, and the GPU driver aborts the process, which here still
+  carries the VPN (#2812, Mali and Adreno). Remove it with the first stable Flutter that has
+  flutter/flutter#196902 (3.50.3 does not). `ImpellerBackend=opengles` is no substitute: the engine
+  reads it in debug and profile builds only.
 - Android has no `reset`, `set_kill_switch`, `set_always_on` or `setup_vpn`; those are iOS methods.
 - The home screen widget (`widget/HomeWidget.kt`) comes in four sizes, one provider each (`WidgetSize`:
   the 4x1 bar, 2x2, 4x2 and 4x4), and each resizes to the others. It draws one of their layouts in several
