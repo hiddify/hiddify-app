@@ -14,6 +14,7 @@ import 'package:hiddify/features/app_based_routing/model/pkg_flag.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_based_routing_notifier.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_list_notifier.dart';
 import 'package:hiddify/features/app_based_routing/overview/auto_selection_notifier.dart';
+import 'package:hiddify/features/kill_switch/widget/kill_switch_controls.dart';
 import 'package:hiddify/features/proxy/active/ip_widget.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/route_rules/widget/rule_tile.dart';
@@ -515,6 +516,25 @@ class _AutoSelectionIssue extends StatelessWidget {
 }
 
 /// Options for every rule, so they head the rules and can't be moved.
+/// The kill switch page's push switch, here too, as it is a routing choice (hiddify-app #3011).
+class _ApplePushOption extends ConsumerWidget {
+  const _ApplePushOption();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final k = ref.watch(translationsProvider).requireValue.pages.killSwitch;
+    final killSwitch = ref.watch(ConfigOptions.killSwitch);
+    final applePush = ref.watch(ConfigOptions.killSwitchApplePush);
+    return SwitchListTile.adaptive(
+      title: Text(k.applePush),
+      subtitle: Text(killSwitch ? k.applePushSubtitle : '${k.applePushSubtitle} ${k.applePushTurnsOn}'),
+      value: killSwitch && applePush,
+      // the container's: the page may be gone by the time the user answers the kill switch warning
+      onChanged: (value) => setKillSwitchApplePush(ProviderScope.containerOf(context, listen: false).read, value),
+    );
+  }
+}
+
 class _PinnedOptions extends ConsumerWidget {
   const _PinnedOptions();
 
@@ -583,6 +603,7 @@ class _PinnedOptions extends ConsumerWidget {
           value: ref.watch(ConfigOptions.blockQuic),
           onChanged: ref.read(ConfigOptions.blockQuic.notifier).update,
         ),
+        if (PlatformUtils.isIOS) ...[divider, const _ApplePushOption()],
         if (PlatformUtils.isAndroid) ...[
           divider,
           _MenuOption(

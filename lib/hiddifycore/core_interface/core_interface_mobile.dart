@@ -24,10 +24,10 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
   bool get killSwitchBySystem => PlatformUtils.isIOS;
 
   @override
-  Future<void> killSwitchChanged({required bool on, required bool allowLan}) async {
+  Future<void> killSwitchChanged({required bool on, required bool allowLan, required bool applePush}) async {
     if (!PlatformUtils.isIOS) return;
     try {
-      await methodChannel.invokeMethod<void>('set_kill_switch', {'on': on, 'allowLan': allowLan});
+      await methodChannel.invokeMethod<void>('set_kill_switch', {'on': on, 'allowLan': allowLan, 'applePush': applePush});
     } catch (error) {
       loggy.warning('kill switch: the VPN profile was not updated: $error');
     }

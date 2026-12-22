@@ -12,5 +12,6 @@ ConfigOptionRepository configOptionRepository(Ref ref) {
     getConfigOptions: () => ref.read(ConfigOptions.singboxConfigOptions),
     killSwitch: () => ref.read(ConfigOptions.killSwitch),
     killSwitchCustomRouting: () => ref.read(ConfigOptions.killSwitchCustomRouting),
+    killSwitchApplePush: () => ref.read(ConfigOptions.killSwitchApplePush),
   );
 }

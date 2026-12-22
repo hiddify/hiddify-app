@@ -129,6 +129,12 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   app last saved, and shows no ping until the app runs again. Both need the core to export them to the
   tunnel. The 4x2 leaves an active chain to the badge on the Hi button.
 - `VPNManager` owns the VPN profile: the kill switch is `includeAllNetworks`, always-on is On-Demand.
+- iOS keeps APNs out of an `includeAllNetworks` tunnel (`excludeAPNs`, on by default, iOS 16.4+). "Push
+  notifications through the VPN" (`kill-switch-apple-push`, off by default; on the kill switch page and in the
+  routing options, where turning it on turns the kill switch on too) turns that off, and
+  `ConfigOptionRepository.withKillSwitch` puts two proxy rules for `push.apple.com` and port
+  5223 on Apple's push ranges ahead of the routing list. It does nothing with the kill switch off, and the
+  VPN profile change takes effect on the next connect.
 - The extension has a tight memory limit. The app closes its front core when it goes to the
   background (`closeFront`) and sets it up again on return; do not open extra channels to the
   extension.

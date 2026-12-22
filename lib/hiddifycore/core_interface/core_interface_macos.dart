@@ -539,7 +539,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
   }
 
   @override
-  Future<void> killSwitchChanged({required bool on, required bool allowLan}) async {
+  Future<void> killSwitchChanged({required bool on, required bool allowLan, required bool applePush}) async {
     if (!hasVpnProfile) return;
     try {
       await _methods.invokeMethod<void>('setKillSwitch', {'on': on, 'allowLan': allowLan});

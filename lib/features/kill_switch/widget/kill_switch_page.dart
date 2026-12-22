@@ -59,7 +59,7 @@ class KillSwitchPage extends ConsumerWidget {
       required String title,
       required String subtitle,
       required bool value,
-      required ValueChanged<bool> onChanged,
+      required ValueChanged<bool>? onChanged,
     }) => SwitchListTile.adaptive(
       secondary: Icon(icon),
       title: Text(title),
@@ -106,6 +106,15 @@ class KillSwitchPage extends ConsumerWidget {
             value: ref.watch(ConfigOptions.killSwitchAllowLan),
             onChanged: (value) => setKillSwitchAllowLan(ref, value),
           ),
+          // iOS keeps them out of the tunnel unless the kill switch takes in all networks
+          if (PlatformUtils.isIOS)
+            option(
+              icon: Icons.notifications_active_rounded,
+              title: k.applePush,
+              subtitle: k.applePushSubtitle,
+              value: ref.watch(ConfigOptions.killSwitchApplePush),
+              onChanged: on ? (value) => setKillSwitchApplePush(ref.read, value) : null,
+            ),
           option(
             icon: Icons.alt_route_rounded,
             title: k.customRouting,

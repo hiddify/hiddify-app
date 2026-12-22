@@ -190,7 +190,8 @@ class CoreInterface {
 
   /// Tells the VPN profile that the kill switch changed (Apple: includeAllNetworks), so turning it
   /// off lets the traffic out also while the tunnel is down, not only from the next connect.
-  Future<void> killSwitchChanged({required bool on, required bool allowLan}) async {}
+  /// On iOS, [applePush] also takes Apple's push notifications into the tunnel.
+  Future<void> killSwitchChanged({required bool on, required bool allowLan, required bool applePush}) async {}
 
   /// Where the command line (`HiddifyCli app ...`) reaches [fgClient]: its address and the
   /// certificate it presents. The command line presents the client identity kept on disk under the

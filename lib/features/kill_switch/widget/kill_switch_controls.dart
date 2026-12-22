@@ -54,6 +54,21 @@ Future<void> setKillSwitchAllowLan(WidgetRef ref, bool allow) async {
   await _systemFollows(ref.read);
 }
 
+/// Sends Apple's push notifications through the VPN, or not (iOS). It works only with the kill
+/// switch, so turning it on while that is off turns the kill switch on, after its warning.
+Future<void> setKillSwitchApplePush(ProviderReader read, bool on) async {
+  final applePush = read(ConfigOptions.killSwitchApplePush.notifier);
+  final before = read(ConfigOptions.killSwitchApplePush);
+  // before the kill switch, so a running connection takes both in one change
+  await applePush.update(on);
+  if (on && !read(ConfigOptions.killSwitch)) {
+    await setKillSwitchWith(read, true);
+    if (!read(ConfigOptions.killSwitch)) await applePush.update(before);
+  } else {
+    await _systemFollows(read);
+  }
+}
+
 /// Lets the user's routing (the region and its bypass rule) apply under the kill switch, after the
 /// user has read that the sites it sends direct see their own IP, or not.
 Future<void> setKillSwitchCustomRouting(WidgetRef ref, bool on) async {
@@ -71,9 +86,11 @@ Future<void> setKillSwitchCustomRouting(WidgetRef ref, bool on) async {
 
 /// Apple's VPN profile follows the kill switch at once (includeAllNetworks), so a tunnel that is
 /// down stops holding the traffic back as soon as the user turns it off.
-Future<void> _systemFollows(ProviderReader read) => read(
-  hiddifyCoreServiceProvider,
-).core.killSwitchChanged(on: read(ConfigOptions.killSwitch), allowLan: read(ConfigOptions.killSwitchAllowLan));
+Future<void> _systemFollows(ProviderReader read) => read(hiddifyCoreServiceProvider).core.killSwitchChanged(
+  on: read(ConfigOptions.killSwitch),
+  allowLan: read(ConfigOptions.killSwitchAllowLan),
+  applePush: read(ConfigOptions.killSwitchApplePush),
+);
 
 /// Removes the firewall rule, with the administrator prompt if the service does not answer; when
 /// even that fails (the prompt cancelled, the service down), offers to try again until the user

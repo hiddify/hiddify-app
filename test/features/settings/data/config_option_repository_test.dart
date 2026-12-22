@@ -85,6 +85,31 @@ void main() {
       expect(names, [BuiltinRule.bypassLan.key, BuiltinRule.bypassRegion.key, 'mine']);
     });
 
+    List<Object?> ruleNames(Map<String, dynamic> out) => [
+      for (final rule in (out['route-rule'] as Map)['rules'] as List) (rule as Map)['name'],
+    ];
+    const push = ['builtin:applePushDomains', 'builtin:applePushAddresses'];
+
+    test('Apple push takes the proxy ahead of every rule, once', () {
+      final once = ConfigOptionRepository.withKillSwitch(options(), applePush: true);
+      final out = ConfigOptionRepository.withKillSwitch(once, applePush: true);
+      expect(ruleNames(out), [...push, BuiltinRule.bypassLan.key, 'mine']);
+      for (final rule in ((out['route-rule'] as Map)['rules'] as List).take(2)) {
+        expect((rule as Map)['outbound'], 'proxy');
+      }
+    });
+
+    test('Apple push with custom routing and with an empty rule list', () {
+      final custom = ConfigOptionRepository.withKillSwitch(options(), customRouting: true, applePush: true);
+      expect(ruleNames(custom), [...push, BuiltinRule.bypassLan.key, BuiltinRule.bypassRegion.key, 'mine']);
+      expect(custom['region'], 'ir');
+      final empty = ConfigOptionRepository.withKillSwitch({
+        ...options(),
+        'route-rule': <String, dynamic>{},
+      }, applePush: true);
+      expect(ruleNames(empty), push);
+    });
+
     test('router mode stays a VPN for the network', () {
       final out = ConfigOptionRepository.withKillSwitch(options(router: true));
       expect(out['router-mode'], true);

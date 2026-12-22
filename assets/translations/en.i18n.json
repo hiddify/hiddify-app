@@ -1848,6 +1848,9 @@
       "firewallCheck": "Check",
       "allowLan": "Allow local network",
       "allowLanSubtitle": "Printers, a NAS and your router still work while traffic is blocked.",
+      "applePush": "Push notifications through the VPN",
+      "applePushSubtitle": "Apple notifications use the proxy and stop if it's down. iOS 16.4 or later. Reconnect to apply.",
+      "applePushTurnsOn": "Turns on the kill switch.",
       "customRouting": "Custom routing",
       "customRoutingSubtitle": "Your region and routing rules apply as without the kill switch. Sites sent direct see your own IP.",
       "customRoutingWarning": {

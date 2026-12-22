@@ -163,7 +163,8 @@ public class MethodHandler: NSObject, FlutterPlugin {
             Task {
                 await VPNManager.shared.setKillSwitch(
                     on: args?["on"] as? Bool ?? false,
-                    allowLan: args?["allowLan"] as? Bool ?? true
+                    allowLan: args?["allowLan"] as? Bool ?? true,
+                    applePush: args?["applePush"] as? Bool ?? false
                 )
                 await mainResult(true)
             }

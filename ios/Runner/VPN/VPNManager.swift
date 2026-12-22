@@ -133,28 +133,33 @@ class VPNManager: ObservableObject {
     /// The kill switch, the way Apple provides one to a VPN app: with includeAllNetworks, iOS sends
     /// all traffic into the tunnel and drops it while the tunnel is down, until the user
     /// disconnects; excludeLocalNetworks lets the local network through when the user allows it.
+    /// iOS still leaves Apple's push notifications (APNs) out, unless excludeAPNs is off (16.4+).
     /// The settings are the app's own (ConfigOptions.killSwitch*), which Flutter's
     /// shared_preferences keeps in the standard user defaults with a "flutter." prefix.
     private func applyKillSwitch() {
         let defaults = UserDefaults.standard
         applyKillSwitch(
             on: defaults.object(forKey: "flutter.kill-switch") as? Bool ?? false,
-            allowLan: defaults.object(forKey: "flutter.kill-switch-allow-lan") as? Bool ?? true
+            allowLan: defaults.object(forKey: "flutter.kill-switch-allow-lan") as? Bool ?? true,
+            applePush: defaults.object(forKey: "flutter.kill-switch-apple-push") as? Bool ?? false
         )
     }
 
-    private func applyKillSwitch(on: Bool, allowLan: Bool) {
+    private func applyKillSwitch(on: Bool, allowLan: Bool, applePush: Bool) {
         guard let proto = manager.protocolConfiguration else { return }
         proto.includeAllNetworks = on
         proto.excludeLocalNetworks = on && allowLan
+        if #available(iOS 16.4, *) {
+            proto.excludeAPNs = !(on && applePush)
+        }
     }
 
     /// The user turned the kill switch on or off: the saved profile follows at once. Off, iOS stops
     /// holding the traffic back for a tunnel that is down (a crashed extension that On-Demand keeps
     /// trying to bring back), instead of only from the next connect.
-    func setKillSwitch(on: Bool, allowLan: Bool) async {
+    func setKillSwitch(on: Bool, allowLan: Bool, applePush: Bool) async {
         guard loaded else { return }
-        applyKillSwitch(on: on, allowLan: allowLan)
+        applyKillSwitch(on: on, allowLan: allowLan, applePush: applePush)
         do {
             try await manager.saveToPreferences()
         } catch {

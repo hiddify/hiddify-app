@@ -88,7 +88,8 @@ only when the new options differ from the previous ones and from what was last s
 - Native code also reads some preference keys: on Android, `service-mode`, `kill-switch`,
   `kill-switch-allow-lan`, `kill-switch-hold`, `per_app_proxy_*`, `started_by_user`,
   `disable_memory_limit`, `dynamic_notification` and others (`constant/SettingsKey.kt`); on iOS,
-  `kill-switch` and `kill-switch-allow-lan` (`VPNManager.swift`). Renaming such a key breaks the
+  `kill-switch`, `kill-switch-allow-lan` and
+  `kill-switch-apple-push` (`VPNManager.swift`). Renaming such a key breaks the
   native side.
 - Export is `SingboxConfigOption.toJson()`; import walks the `preferences` map. A key in one and
   not the other does not round-trip.
