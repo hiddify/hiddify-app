@@ -111,22 +111,20 @@ class ConfigEditor extends HookConsumerWidget {
     void remove(ConfigItemKind kind, int index) {
       final removed = doc.removeAt(kind, index);
       commit();
-      final messenger = ScaffoldMessenger.of(context);
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            content: Text(s.removed(name: removed['tag'] as String? ?? removed['type'] as String? ?? '')),
-            action: SnackBarAction(
+      ref
+          .read(inAppNotificationControllerProvider)
+          .showInfoToast(
+            s.removed(name: removed['tag'] as String? ?? removed['type'] as String? ?? ''),
+            action: (
               label: t.common.undo,
               onPressed: () {
+                // the toast shows above every page, so it can outlive the editor
+                if (!context.mounted) return;
                 doc.insert(kind, index, removed);
                 commit();
               },
             ),
-          ),
-        );
+          );
     }
 
     /// Adds the proxies of [text], links from a QR code or the clipboard, as the core reads them.
@@ -242,22 +240,21 @@ class ConfigEditor extends HookConsumerWidget {
       final removed = doc.removeProblems(problems, chosen);
       if (removed == 0) return;
       commit();
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            behavior: SnackBarBehavior.floating,
-            content: Text(s.cleanUp.removed(count: removed)),
-            action: SnackBarAction(
+      ref
+          .read(inAppNotificationControllerProvider)
+          .showInfoToast(
+            s.cleanUp.removed(count: removed),
+            action: (
               label: t.common.undo,
               onPressed: () {
+                // as in [remove]
+                if (!context.mounted) return;
                 document.value = before;
                 edits.value++;
                 onChanged(before.encode());
               },
             ),
-          ),
-        );
+          );
     }
 
     final cleanUpAsked = useRef(false);

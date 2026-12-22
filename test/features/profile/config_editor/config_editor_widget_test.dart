@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/features/profile/config_editor/config_editor_data.dart';
 import 'package:hiddify/features/profile/config_editor/model/config_schema.dart';
 import 'package:hiddify/features/profile/config_editor/model/field_docs.dart';
@@ -29,7 +30,7 @@ void main() {
           translationsProvider.overrideWith((ref) => AppLocale.en.buildSync()),
           configEditorDataProvider.overrideWith((ref) => data),
         ],
-        child: MaterialApp(home: child),
+        child: MaterialApp(scaffoldMessengerKey: appScaffoldMessengerKey, home: child),
       ),
     );
     await tester.pumpAndSettle();
@@ -288,6 +289,70 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('my-vless copy'), findsOneWidget);
     expect(((jsonDecode(changed!) as Map<String, dynamic>)['outbounds'] as List).length, 3);
+  });
+
+  // the first proxy, through its menu
+  Future<void> removeFirst(WidgetTester tester) async {
+    await tester.tap(find.byIcon(Icons.more_vert_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsOneWidget);
+  }
+
+  testWidgets('the undo of a removed proxy brings it back, and closes by itself', (tester) async {
+    await pump(tester, Scaffold(body: ConfigEditor(json: jsonEncode(config), onChanged: (_) {})));
+    await removeFirst(tester);
+    expect(find.text('my-vless'), findsNothing);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('my-vless'), findsOneWidget);
+
+    await removeFirst(tester);
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsNothing);
+    expect(find.text('my-vless'), findsNothing);
+  });
+
+  testWidgets('the undo of "Clean up" closes by itself', (tester) async {
+    await pump(tester, Scaffold(body: ConfigEditor(json: jsonEncode(config), onChanged: (_) {})));
+    await tester.tap(find.byTooltip('Clean up proxies'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Insecure (1)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove 1 proxy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 9));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsNothing);
+    expect(find.text('plain'), findsNothing);
+  });
+
+  testWidgets('an undo pressed after the editor is gone changes nothing', (tester) async {
+    var changes = 0;
+    late StateSetter rebuild;
+    var open = true;
+    await pump(
+      tester,
+      Scaffold(
+        body: StatefulBuilder(
+          builder: (context, setState) {
+            rebuild = setState;
+            return open ? ConfigEditor(json: jsonEncode(config), onChanged: (_) => changes++) : const SizedBox();
+          },
+        ),
+      ),
+    );
+    await removeFirst(tester);
+    expect(changes, 1);
+    rebuild(() => open = false);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(changes, 1);
   });
 
   testWidgets('opened from the profile menu, it asks what to clean up at once', (tester) async {

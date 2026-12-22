@@ -189,7 +189,8 @@ in Explorer) take the same way, after a confirmation that lists their names
   members and its `default` follow a removed copy to the first one, a member or `default` whose proxy
   goes is dropped, and a group never loses its last member: its first one stays. Duplicates
   and unreadable ones are picked at first, insecure ones only by the user. Each card also marks a
-  duplicate and an unreadable item.
+  duplicate and an unreadable item. The undo here and after deleting one proxy is a toast of
+  `InAppNotificationController`, which closes by itself; a plain `SnackBar` with a button never does.
   The same is in the profile's menu (`ProfileActionsMenu`, "Clean up proxies"): it opens the profile
   page with `?cleanUp=1` (`ProfileDetailsPage.cleanUp` -> `ConfigEditor.openCleanUp`), which asks once
   per opening of the page (the page keeps that, since a change to the profile can build the editor anew);
