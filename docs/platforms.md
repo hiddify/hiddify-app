@@ -233,10 +233,13 @@ the submodule with `make build-ios-libs`.
   admin prompt (`_prepareAdminBgService`, `CoreInterfaceDesktopTun._ensureAdminBgAndAttach`). An app the
   user runs elevated has its VPN in its own engine, except with the kill switch's firewall on, which
   only the service keeps: then it uses the service, without a prompt.
-- On Windows the service runs from the app's folder only when that is in Program Files; the portable
-  and Store apps' runs from a copy in `Program Files\Hiddify VPN Service`. `app.path` in the service's
-  data folder names the app it belongs to: with that program gone for a minute and no VPN running, the
-  service removes the firewall rule and itself (hiddify-core `adminbgservice/app_removed.go`).
+- On Windows the service runs from the app's folder only when a user cannot change that: Program Files
+  and the Store's `WindowsApps`. The portable app's runs from a copy in
+  `Program Files\Hiddify VPN Service`; signing is no way around it, as Windows starts a service without
+  a look at its signature. `app.path` in the service's data folder names the app it belongs to: with
+  that program gone for a minute and no VPN running, the service removes the firewall rule and itself
+  (hiddify-core `adminbgservice/app_removed.go`). The Store app has no copy to do that from: only a
+  service that still runs after the removal can.
 - The root service cannot set the user's system proxy; the app's own core does it
   (`_applyServiceSystemProxy`) and must restore it on stop, service loss and engine crash.
 - The kill switch is a firewall rule held by the service (macOS too, in builds with the tunnel
