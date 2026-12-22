@@ -26,9 +26,10 @@ final _hiddenPreference = RegExp(
 );
 
 /// A value that holds a secret under a name [_hiddenPreference] does not know: JSON with a field for
-/// one, a private key in PEM, or a key of 32 bytes or more in base64. All of it is hidden.
+/// one, a private key in PEM, or a key of 32 bytes or more in base64. All of it is hidden. The lengths
+/// and the lookbehind keep a long value from taking seconds (see `scrubReportText`).
 final _secretValue = RegExp(
-  r'''["'][^"']*(password|secret|token|license|private|psk|[-_]key)[^"']*["']\s*:|PRIVATE KEY-----|[A-Za-z0-9+/]{42,}=''',
+  r'''["'][^"']{0,64}(password|secret|token|license|private|psk|[-_]key)[^"']{0,64}["']\s*:|PRIVATE KEY-----|(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{42,}=''',
   caseSensitive: false,
 );
 

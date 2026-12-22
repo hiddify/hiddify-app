@@ -66,10 +66,13 @@ void main() {
     await preferences.setString('some-old-setting', '{"privateKey":"short"}');
     await preferences.setString('another-old-setting', key);
     await preferences.setStringList('an-old-list', ['x', key]);
+    await preferences.setString('a-long-setting', 'QUJD' * 10000); // took 19 seconds
     await preferences.setString('service-mode', 'vpn');
     await preferences.setString('hotkeys', '{"key":"F5"}');
     await preferences.setString('tls-fragment-size', '5-10');
+    final watch = Stopwatch()..start();
     final info = await collectAppDiagnostics(container.read(Provider((ref) => ref)));
+    expect(watch.elapsed, lessThan(const Duration(seconds: 12)));
     final settings = info['settings']! as Map<String, Object?>;
     expect(jsonEncode(settings), isNot(anyOf(contains(key), contains('Ab1c'), contains('abcd'), contains('short'))));
     expect(settings['warp-wireguard-config'], '<set>');

@@ -2,6 +2,11 @@
 /// scrubbing (hiddify-core/hiddify-sing-box/experimental/libbox/h_report_sanitize.go), for the
 /// report the app writes alone when its core cannot be set up ([writeReadableReport]). Every other
 /// report is scrubbed by the core as it zips it. A change to one is made to the other.
+///
+/// Dart's expressions backtrack, Go's do not: one that may start anywhere in a long run of the
+/// characters it repeats takes time with the square of the run's length (34 seconds for 40 KB of
+/// base64). So such a pattern starts only where its run does, with a lookbehind, or repeats a limited
+/// number of times.
 String scrubReportText(String text) {
   var scrubbed = text;
   for (final (pattern, replace) in _scrubbers) {
@@ -22,12 +27,9 @@ final _scrubbers = <(RegExp, String Function(Match))>[
   // URLs keep their scheme and host, not their path and query, which can hold tokens
   (RegExp(r'''\b(https?|wss?)://([^/\s"'<>?#]+)[^\s"'<>]*''', caseSensitive: false), (m) => '${m[1]}://<host>'),
   (RegExp(r'\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b', caseSensitive: false), (_) => '<uuid>'),
-  (RegExp(r'\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b', caseSensitive: false), (_) => '<email>'),
+  (RegExp(r'(?<![a-z0-9._%+-])[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b', caseSensitive: false), (_) => '<email>'),
   // private keys in PEM, their line breaks written out or escaped, also when the text ends in one
-  (
-    RegExp(r'-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)'),
-    (_) => '<key>',
-  ),
+  (RegExp(r'-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)'), (_) => '<key>'),
   // secrets written as key=value, "key": "value", or \"key\":\"value\" in JSON kept as a JSON
   // string, however deep: the WARP configs in the settings gave their private keys away (#3023)
   (
@@ -38,14 +40,14 @@ final _scrubbers = <(RegExp, String Function(Match))>[
     (m) => '${m[1]}${m[2]}${m[3]}<redacted>',
   ),
   // what still looks like a key of 32 bytes or more in base64, whatever it is called
-  (RegExp('[A-Za-z0-9+/]{42,}={1,2}'), (_) => '<key>'),
+  (RegExp('(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{42,}={1,2}'), (_) => '<key>'),
   (RegExp(r'\b(?:\d{1,3}\.){3}\d{1,3}\b'), (_) => '<ipv4>'),
   // MAC addresses, as the BSSID of a Wi-Fi network, before IPv6, whose candidates they look like
   (RegExp(r'\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b', caseSensitive: false), (_) => '<mac>'),
 ];
 
 /// Text that may be an IPv6 address; [_scrubIPv6] keeps only real ones, so a time (10:01:22) stays.
-final _ipv6Candidate = RegExp('[0-9a-f:]*:[0-9a-f:]*:[0-9a-f:]*(?:%[0-9a-z._-]+)?', caseSensitive: false);
+final _ipv6Candidate = RegExp('(?<![0-9a-f:])[0-9a-f:]*:[0-9a-f:]*:[0-9a-f:]*(?:%[0-9a-z._-]+)?', caseSensitive: false);
 
 String _scrubIPv6(String text) {
   final out = StringBuffer();
@@ -100,7 +102,7 @@ String _trimSingleColons(String text) {
 /// [_scrubDomains] keeps only those with a known top-level domain, so a file name
 /// (configuration.json) or a call in a trace (ref.read) stays.
 final _domainCandidate = RegExp(
-  r'\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,24})\b\.?',
+  r'\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.){1,126}([a-z]{2,24})\b\.?',
   caseSensitive: false,
 );
 

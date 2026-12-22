@@ -73,4 +73,13 @@ void main() {
       'monkey=1 keyboard: us, key_share x25519': 'monkey=1 keyboard: us, key_share x25519',
     });
   });
+
+  // 40 KB of base64 took 34 seconds, on the app's main isolate
+  test('a long run of the same kind of characters takes no time', () {
+    for (final unit in ['QUJD', 'ab12', 'QU-_', 'a.b-', '1:', r'\', '-----BEGIN PRIVATE KEY-----']) {
+      final watch = Stopwatch()..start();
+      scrubReportText('key ${unit * 10000}');
+      expect(watch.elapsed, lessThan(const Duration(seconds: 3)), reason: unit);
+    }
+  });
 }
