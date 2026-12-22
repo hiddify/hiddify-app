@@ -23,7 +23,8 @@ diagnostics-<time>/
   app/                     readable: the app's own exceptions with their stack traces
   sensitive.encrypted.age  age-encrypted zip of:
     config.json            the running config, servers and keys removed
-    logs/                  box.log and the cores' stderr (data/stderr<mode>.log)
+    logs/                  box.log, the logs of the runs before it (box-<time>.log) and the
+                           cores' stderr (data/stderr<mode>.log)
     oom_reports/ power_reports/
     app/                   the app's logs, description.txt, the full app-info.json,
                            the background core's own zip

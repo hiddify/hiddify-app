@@ -42,7 +42,10 @@ offered as a report on the next start; a report is a diagnostics zip built by th
   Android, where both cores share the process).
 - The level is fixed when the stream is opened. The listeners are opened again on setup, start,
   managed reload and client changes.
-- The core also writes `data/box.log` in the working directory; its crashes are archived as
+- The core also writes `data/box.log` in the working directory: each run its own, with the last three
+  runs before it zipped next to it (`box-<UTC time>.zip`), all together under 10 MB. The core sets it
+  (`setLog` in hiddify-core `v2/config/builder.go`), sing-box rotates
+  (`hiddify-sing-box/docs/hiddify/features/log-rotation.en.md`). Its crashes are archived as
   `crash_reports/<time>/go.log`.
 
 ## Reports
@@ -52,8 +55,8 @@ offered as a report on the next start; a report is a diagnostics zip built by th
 2. The report is built by the core's `ExportDiagnostics` (crash reports, logs, the sanitized config;
    the sensitive part encrypted, see [diagnostics-encryption.md](diagnostics-encryption.md)) plus
    the app's own part (`app_diagnostics.dart`).
-   Of each log it holds the last 4000 lines (of a core crash that began before them, its first
-   lines too), and the core keeps the whole zip under 10 MB by shortening its files.
+   Of each core log, the earlier runs' among them, it holds the last 2 MB (of a crash log the first),
+   and the core keeps the whole zip under 10 MB by taking less of each file when it must.
 3. It is sent to Sentry, or shared by the user.
 
 A trace session sets the level to trace for 10 minutes. The core is also given `log-level-until` and
