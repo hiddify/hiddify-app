@@ -24,8 +24,7 @@ class WidgetProfileActivity : Activity() {
         for (p in state.profiles) {
             column.addView(profileCard(state, p, active = p.id == state.profileId).apply {
                 findViewById<android.view.View>(R.id.widget_item).setOnClickListener {
-                    // the app stays closed (HomeWidget.background)
-                    if (p.id != state.profileId) HomeWidget.background(this@WidgetProfileActivity, "profile/${android.net.Uri.encode(p.id)}").send()
+                    HomeWidget.pickProfile(this@WidgetProfileActivity, p.id)
                     finish()
                 }
             })

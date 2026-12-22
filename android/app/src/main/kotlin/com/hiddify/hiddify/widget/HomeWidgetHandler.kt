@@ -23,6 +23,7 @@ class HomeWidgetHandler(private val activity: android.app.Activity) : FlutterPlu
         appEngineAttached(binding.applicationContext, -1)
         channel?.setMethodCallHandler(null)
         channel = null
+        context?.let { HomeWidget.onAppGone(it) }
         context = null
     }
 

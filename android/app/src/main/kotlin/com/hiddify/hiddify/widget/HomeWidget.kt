@@ -10,6 +10,8 @@ import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.graphics.Typeface
 import android.text.SpannableString
@@ -61,10 +63,8 @@ open class HiddifyWidgetProvider : AppWidgetProvider() {
 
     /** Takes in what a tap that ran without the app saved ([HomeWidget.applyPatch]), then [redraw]s. */
     private fun withPatch(context: Context, redraw: () -> Unit) {
-        val patched = HomeWidget.applyPatch(context)
+        HomeWidget.applyPatch(context)
         redraw()
-        // an update's outcome shows for a while, as in the app, also when no app runs to take it back
-        if (patched?.get("updateResult") != null) HomeWidget.clearUpdateResult(context, goAsync())
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
@@ -83,7 +83,7 @@ open class HiddifyWidgetProvider : AppWidgetProvider() {
             return
         }
         if (intent.action == HomeWidget.ACTION_ARM_STOP) {
-            HomeWidget.armStop(context, goAsync())
+            HomeWidget.armStop(context.applicationContext)
             return
         }
         // the 4x4's own profile list: opened by its card, closed by its button or a pick
@@ -93,7 +93,7 @@ open class HiddifyWidgetProvider : AppWidgetProvider() {
             HomeWidget.ACTION_PICK_CLOSE -> return HomeWidget.picking(context, id, false)
             HomeWidget.ACTION_PICKED -> {
                 HomeWidget.picking(context, id, false)
-                intent.data?.lastPathSegment?.let { HomeWidget.background(context, "profile/${Uri.encode(it)}").send() }
+                intent.data?.lastPathSegment?.let { HomeWidget.pickProfile(context, it) }
                 return
             }
         }
@@ -149,8 +149,7 @@ internal data class WidgetProfile(
 internal class WidgetState(private val json: JSONObject, val status: String, val statusText: String, val ping: Int?) {
     val running = status == "on" || status == "waiting" || status == "error"
     val profile: String? = json.text("profile")
-    // the proxy only while the core runs: the snapshot may still hold the last connection's, from
-    // before the VPN service said it stopped (onServiceStatus), and the next one may pick another
+    // the proxy only while the core runs: a connection that is starting may pick another
     val proxy: String? = json.text("proxy")?.takeIf { running }
     val group: String? = json.text("group")?.takeIf { running }
     val type: String? = json.text("type")?.takeIf { running }
@@ -167,9 +166,8 @@ internal class WidgetState(private val json: JSONObject, val status: String, val
     /** The app shows Persian in Shabnam: the widget does too. */
     val fa: Boolean = json.optBoolean("fa")
     /**
-     * The buttons ([WidgetAction.key]) that open the app instead of acting without it: what asks
-     * the user first, and what changes the VPN service itself while it runs
-     * (home_widget_actions.dart widgetTogglesNeedingApp).
+     * The buttons ([WidgetAction.key]) that open the app instead of acting without it, as it asks
+     * the user first (home_widget_actions.dart widgetTogglesNeedingApp).
      */
     val needsApp: Set<String> = json.optJSONArray("needsApp")?.let { a -> (0 until a.length()).map { a.optString(it) }.toSet() } ?: emptySet()
     /** The chain hop: "extra" or "unblocker", null when off; its name and mode, and its state. */
@@ -236,8 +234,6 @@ private fun JSONObject.text(key: String): String? = optString(key, "").takeIf { 
 object HomeWidget {
     private const val PREFS = "hiddify_widget"
     private const val KEY_SNAPSHOT = "snapshot"
-    /** As long as UpdateProfileNotifier keeps an update's outcome. */
-    private const val UPDATE_RESULT_MS = 2000L
     private const val KEY_SNAPSHOT_AT = "snapshot_at"
     private const val KEY_SERVICE = "service"
     private const val KEY_SERVICE_AT = "service_at"
@@ -326,36 +322,24 @@ object HomeWidget {
      * its preferences, home_widget_background.dart) into the snapshot, so the widget shows the new
      * state before the app runs again: a null removes a key.
      */
-    internal fun applyPatch(context: Context): Map<String, Any?>? {
+    internal fun applyPatch(context: Context) {
         val hw = context.getSharedPreferences("HomeWidgetPreferences", Context.MODE_PRIVATE)
-        val patch = hw.getString("snapshotPatch", null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        val patch = hw.getString("snapshotPatch", null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return
         hw.edit().remove("snapshotPatch").apply()
-        val keys = patch.keys().asSequence().associateWith { patch.opt(it) }
-        merge(context, keys)
-        return keys
+        merge(context, patch.keys().asSequence().associateWith { patch.opt(it) })
     }
 
-    /** Takes an update's outcome off the widget after [UPDATE_RESULT_MS], as the app's tile does. */
-    internal fun clearUpdateResult(context: Context, pending: android.content.BroadcastReceiver.PendingResult) {
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-            patchSnapshot(context, mapOf("updateResult" to null))
-            pending.finish()
-        }, UPDATE_RESULT_MS)
-    }
-
-    /** Merges [keys] into the snapshot (a null removes one) and redraws the widgets. */
-    internal fun patchSnapshot(context: Context, keys: Map<String, Any?>) {
-        merge(context, keys)
-        refresh(context)
-    }
-
+    /**
+     * Merges [keys] into the snapshot (a null removes one). They say nothing of the connection, so
+     * the snapshot keeps its time: a service status that came after it still counts ([load]).
+     */
     private fun merge(context: Context, keys: Map<String, Any?>) {
         val prefs = prefs(context)
         val json = prefs.getString(KEY_SNAPSHOT, null)?.let { runCatching { JSONObject(it) }.getOrNull() } ?: JSONObject()
         for ((key, value) in keys) {
             if (value == null || value == JSONObject.NULL) json.remove(key) else json.put(key, value)
         }
-        prefs.edit().putString(KEY_SNAPSHOT, json.toString()).putLong(KEY_SNAPSHOT_AT, System.currentTimeMillis()).apply()
+        prefs.edit().putString(KEY_SNAPSHOT, json.toString()).apply()
     }
 
     /**
@@ -382,8 +366,10 @@ object HomeWidget {
      * when Android ended the process, the last snapshot and service status still said connecting
      * or connected, and the widget showed it (and its Hi button tried to stop what was not there)
      * until the app opened. A service that starts in this process reports its own status after.
+     * An update that ran in the last process ended with it.
      */
     internal fun onProcessStart(context: Context) {
+        merge(context, STOPPED + mapOf("updating" to null, "updateResult" to null))
         prefs(context).edit().putString(KEY_SERVICE, Status.Stopped.name).putLong(KEY_SERVICE_AT, System.currentTimeMillis()).commit()
         refresh(context)
     }
@@ -392,7 +378,24 @@ object HomeWidget {
     fun onServiceStatus(context: Context, status: Status) {
         val prefs = prefs(context)
         if (prefs.getString(KEY_SERVICE, null) == status.name) return
+        if (status == Status.Stopped) merge(context, STOPPED)
         prefs.edit().putString(KEY_SERVICE, status.name).putLong(KEY_SERVICE_AT, System.currentTimeMillis()).apply()
+        refresh(context)
+    }
+
+    /**
+     * What a stop leaves of the connection in the snapshot: nothing. The next one can start without
+     * the app, and showed the last one's server and ping as its own.
+     */
+    private val STOPPED = mapOf("status" to "off") +
+        listOf("statusText", "ping", "proxy", "group", "type", "flag", "insecure", "chainState").associateWith { null }
+
+    /**
+     * The app's UI ended, so no snapshot follows: what the service last said counts from now on. A
+     * snapshot from before the connection was up kept the widget on "Connecting".
+     */
+    internal fun onAppGone(context: Context) {
+        prefs(context).edit().putLong(KEY_SERVICE_AT, System.currentTimeMillis()).apply()
         refresh(context)
     }
 
@@ -401,13 +404,12 @@ object HomeWidget {
      * stop: a widget has no long press, so a second tap within [STOP_WINDOW_MS] is its hold. The
      * widget says "Tap again to stop" until the window ends, then goes back by itself.
      */
-    internal fun armStop(context: Context, pending: android.content.BroadcastReceiver.PendingResult) {
-        prefs(context).edit().putLong(KEY_STOP_ARMED_AT, SystemClock.elapsedRealtime()).commit()
+    internal fun armStop(context: Context) {
+        prefs(context).edit().putLong(KEY_STOP_ARMED_AT, SystemClock.elapsedRealtime()).apply()
         refresh(context)
-        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-            refresh(context)
-            pending.finish()
-        }, STOP_WINDOW_MS + 200)
+        // not with the broadcast held open (goAsync): Android gives a process its next broadcast only
+        // once the last one ends, so the second tap waited for the whole window
+        Handler(Looper.getMainLooper()).postDelayed({ refresh(context) }, STOP_WINDOW_MS + 200)
     }
 
     private fun stopArmed(context: Context): Boolean {
@@ -795,7 +797,7 @@ object HomeWidget {
             // says, or the VPN permission a connection moving to VPN mode needs
             else -> "toggle/${action.key}/${if (on) "off" else "on"}".let {
                 val vpnAsked = action == WidgetAction.Mode && on && s.running && VpnService.prepare(context) != null
-                if (action.key in s.needsApp || vpnAsked) link(context, it, requestCode) else background(context, it)
+                if (action.key in s.needsApp || vpnAsked) link(context, it, requestCode) else background(context, s, it)
             }
         }
         v.setOnClickPendingIntent(R.id.widget_action, tap)
@@ -875,7 +877,7 @@ object HomeWidget {
             }
         }
         // hold-to-stop armed by a first tap: the state says what the second does, the mark turns red
-        val armed = s.running && KillSwitch.holdToStop && stopArmed(context)
+        val armed = (s.running || s.busy) && KillSwitch.holdToStop && stopArmed(context)
         val statusText = if (armed) s.label(context, "tapAgain", R.string.widget_tap_again) else s.statusText
         if (armed) v.setInt(R.id.widget_hi, "setColorFilter", COLOR_HI_ERROR)
         v.setTextViewText(R.id.widget_status, statusText)
@@ -1020,7 +1022,7 @@ object HomeWidget {
 
         // taps: the Hi button connects or disconnects; the profile opens the 4x4's own list in its
         // place, else the widget's profile picker over the home screen (the list needs Android 12),
-        // and its update button updates the subscription; the proxy opens its list in the app
+        // and its update button updates the subscription in the app; the proxy opens its list there
         v.setOnClickPendingIntent(root, link(context, "home", 1))
         v.setOnClickPendingIntent(R.id.widget_hi_tap, if (s.profile == null) link(context, "add", 2) else toggleIntent(context, s))
         v.setOnClickPendingIntent(
@@ -1035,7 +1037,9 @@ object HomeWidget {
         // the proxies page of the app: a group's proxies, their pings and the chain are more than a
         // widget or its dialog shows well
         v.setOnClickPendingIntent(R.id.widget_proxy_card, link(context, "proxies", 4))
-        if (canUpdate) v.setOnClickPendingIntent(R.id.widget_profile_update, background(context, "update"))
+        // in the app: the app's own core downloads it, and home_widget's background engine can not
+        // set that core up (it has no MethodHandler, as iOS gives it in AppDelegate)
+        if (canUpdate) v.setOnClickPendingIntent(R.id.widget_profile_update, link(context, "update", 8))
         return v
     }
 
@@ -1060,8 +1064,6 @@ object HomeWidget {
         return "$group · $server"
     }
 
-
-
     /** "86 ms", the number bold and the unit smaller, as the app's pill. */
     private fun pingText(ping: Int): CharSequence {
         val number = ping.toString()
@@ -1080,12 +1082,23 @@ object HomeWidget {
     )
 
     /**
+     * Makes profile [id] the active one, picked in the widget's list or its dialog. The one that is
+     * active already is left alone: a running core reloaded for it.
+     */
+    internal fun pickProfile(context: Context, id: String) {
+        val state = load(context)
+        if (id != state.profileId) background(context, state, "profile/${Uri.encode(id)}").send()
+    }
+
+    /**
      * A tap that the app's Dart code runs without the app's UI, in home_widget's background engine
      * (home_widget_background.dart), or in the app when it runs. Only this app can send it: the
-     * receiver is not exported, so it needs no [linkToken].
+     * receiver is not exported, so it needs no [linkToken]. The app opens for it when that engine
+     * can not do it: the running core is out of its reach, or the app has not run since an update
+     * from a version that did not register its callback (home_widget then drops the tap).
      */
-    internal fun background(context: Context, action: String): PendingIntent =
-        if (load(context).running && !coreReachable()) {
+    private fun background(context: Context, s: WidgetState, action: String): PendingIntent =
+        if ((s.running && !coreReachable()) || HomeWidgetPlugin.getHandle(context) == 0L) {
             link(context, action, 7)
         } else {
             HomeWidgetBackgroundIntent.getBroadcast(context, Uri.parse("hiddify://widget/$action"))
@@ -1113,8 +1126,8 @@ object HomeWidget {
      * service answered, so Android refused the foreground start from the background and the tap
      * did nothing. A widget tap may start a foreground service.
      *
-     * The app opens only for what needs its UI: the VPN permission not yet given, or stopping
-     * with the kill switch's hold-to-stop.
+     * The app opens only for what needs its UI: the VPN permission not yet given, or a profile the
+     * core has not run yet.
      */
     private fun toggleIntent(context: Context, s: WidgetState): PendingIntent {
         if (s.running || s.busy) {

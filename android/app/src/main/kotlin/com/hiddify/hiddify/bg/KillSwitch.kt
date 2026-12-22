@@ -9,8 +9,9 @@ import com.hiddify.hiddify.Settings
 
 /**
  * The kill switch (Settings.killSwitch): with it on, the VPN stops only from the app, by holding
- * its connect button. The quick settings tile, the notification's Stop and the home screen widget
- * open the app instead, which says how to stop (lib/features/home_widget/home_widget_links.dart).
+ * its connect button, or by tapping the home screen widget's twice (HomeWidget.armStop). The quick
+ * settings tile and the notification's Stop open the app instead, which says how to stop
+ * (lib/features/home_widget/home_widget_links.dart).
  *
  * While the core starts, and after it stops by itself (a crash, a failed start or reload), the
  * service keeps a TUN that takes every app's traffic and drops it ([block]), so nothing goes out
@@ -19,7 +20,7 @@ import com.hiddify.hiddify.Settings
 object KillSwitch {
     val on: Boolean get() = Settings.killSwitch
 
-    /** The tile, the notification and the widget open the app instead of stopping. */
+    /** The tile and the notification open the app instead of stopping; the widget takes two taps. */
     val holdToStop: Boolean get() = Settings.killSwitch && Settings.killSwitchHold
 
     fun openAppIntent(context: Context): Intent =
