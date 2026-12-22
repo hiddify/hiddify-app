@@ -1338,6 +1338,12 @@
     "errorDetails": "Détails de l’erreur",
     "reconnect": "Reconnecter",
     "reconnectMsg": "Reconnexion pour appliquer les modifications…",
+    "forwarding": {
+      "title": "Le transfert IP de Windows bloque le VPN",
+      "message": "Il est activé sur « ${adapter} ». Le désactiver arrête le point d’accès sans fil mobile et le partage Internet sur cette carte. Hiddify le réactive à la déconnexion.",
+      "turnOff": "Désactiver",
+      "failed": "Impossible de désactiver le transfert IP. Désactivez le point d’accès sans fil mobile dans les Paramètres Windows, puis réessayez."
+    },
     "health": {
       "title": "Vérification de la connexion",
       "allGood": "Votre trafic passe",

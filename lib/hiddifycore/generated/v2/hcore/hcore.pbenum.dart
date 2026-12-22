@@ -78,6 +78,11 @@ class MessageType extends $pb.ProtobufEnum {
   /// unchanged, restart it to apply the config
   static const MessageType HOT_RELOAD_FAILED = MessageType._(15, _omitEnumNames ? '' : 'HOT_RELOAD_FAILED');
 
+  /// With NO_AVAILABLE_PROXIES, on Windows in VPN mode: IPv4 forwarding is on for the network adapter
+  /// the core's connections leave by (its name is the message), so Windows sends them back into the
+  /// VPN. DisableEgressForwarding turns it off.
+  static const MessageType EGRESS_FORWARDING_ON = MessageType._(16, _omitEnumNames ? '' : 'EGRESS_FORWARDING_ON');
+
   static const $core.List<MessageType> values = <MessageType>[
     EMPTY,
     EMPTY_CONFIGURATION,
@@ -95,9 +100,10 @@ class MessageType extends $pb.ProtobufEnum {
     ERROR_READING_CONFIG,
     ERROR_EXTENSION,
     HOT_RELOAD_FAILED,
+    EGRESS_FORWARDING_ON,
   ];
 
-  static final $core.List<MessageType?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 15);
+  static final $core.List<MessageType?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 16);
   static MessageType? valueOf($core.int value) => value < 0 || value >= _byValue.length ? null : _byValue[value];
 
   const MessageType._(super.value, super.name);

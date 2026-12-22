@@ -1338,6 +1338,12 @@
     "errorDetails": "Detalhes do erro",
     "reconnect": "Reconectar",
     "reconnectMsg": "Reconectando para aplicar as alterações…",
+    "forwarding": {
+      "title": "O encaminhamento de IP do Windows bloqueia a VPN",
+      "message": "Ele está ativado em “${adapter}”. Ao desativá-lo, o hotspot móvel e o compartilhamento de internet nesse adaptador param. O Hiddify o ativa novamente quando você se desconecta.",
+      "turnOff": "Desativar",
+      "failed": "Não foi possível desativar o encaminhamento de IP. Desative o hotspot móvel nas Configurações do Windows e tente novamente."
+    },
     "health": {
       "title": "Verificação da conexão",
       "allGood": "Seu tráfego está passando",

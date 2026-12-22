@@ -12,8 +12,9 @@ sealed class ConnectionStatus with _$ConnectionStatus {
   const factory ConnectionStatus.connecting() = Connecting;
   // the core is up but no ping works yet
   const factory ConnectionStatus.waiting() = Waiting;
-  // every proxy was tested and timed out; the core is up and it is not an error
-  const factory ConnectionStatus.noAvailableProxies() = NoAvailableProxies;
+  // every proxy was tested and timed out; the core is up and it is not an error. forwardingAdapter:
+  // see CoreStatus.noAvailableProxies
+  const factory ConnectionStatus.noAvailableProxies({String? forwardingAdapter}) = NoAvailableProxies;
   const factory ConnectionStatus.connected() = Connected;
   const factory ConnectionStatus.disconnecting() = Disconnecting;
   // the running core is applying a new config; the connection stays up

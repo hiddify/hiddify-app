@@ -1336,6 +1336,12 @@
     "errorDetails": "Detail kesalahan",
     "reconnect": "Sambungkan kembali",
     "reconnectMsg": "Menyambungkan kembali untuk menerapkan perubahan…",
+    "forwarding": {
+      "title": "Penerusan IP di Windows memblokir VPN",
+      "message": "Fitur ini aktif untuk “${adapter}”. Mematikannya akan menghentikan hotspot seluler dan berbagi internet di adaptor itu. Hiddify menyalakannya lagi saat Anda memutuskan koneksi.",
+      "turnOff": "Matikan",
+      "failed": "Tidak dapat mematikan penerusan IP. Matikan hotspot seluler di Pengaturan Windows, lalu coba lagi."
+    },
     "health": {
       "title": "Pemeriksaan koneksi",
       "allGood": "Lalu lintas Anda tersambung",

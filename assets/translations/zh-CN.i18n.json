@@ -1378,6 +1378,12 @@
     "errorDetails": "错误详情",
     "reconnect": "重新连接",
     "reconnectMsg": "正在重新连接以应用更改…",
+    "forwarding": {
+      "title": "Windows 的 IP 转发阻断了 VPN",
+      "message": "“${adapter}”已开启 IP 转发。关闭后，该网卡上的移动热点和 Internet 共享会停止。断开连接时，Hiddify 会重新开启它。",
+      "turnOff": "关闭",
+      "failed": "无法关闭 IP 转发。请在 Windows 设置中关闭移动热点，然后重试。"
+    },
     "health": {
       "title": "连接检查",
       "allGood": "流量畅通",

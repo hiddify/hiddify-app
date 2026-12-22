@@ -89,7 +89,7 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
         CoreStopped() => Disconnected(event.getCoreAlert()),
         CoreStarting() => const Connecting(),
         CoreWaiting() => const Waiting(),
-        CoreNoAvailableProxies() => const NoAvailableProxies(),
+        CoreNoAvailableProxies(:final forwardingAdapter) => NoAvailableProxies(forwardingAdapter: forwardingAdapter),
         CoreStarted() => const Connected(),
         CoreStopping() => const Disconnecting(),
         CoreHotReloading() => const HotReloading(),

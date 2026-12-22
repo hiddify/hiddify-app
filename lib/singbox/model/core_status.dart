@@ -13,8 +13,9 @@ sealed class CoreStatus with _$CoreStatus {
   const factory CoreStatus.starting() = CoreStarting;
   // the core is up but no ping works yet; a positive ping makes it started
   const factory CoreStatus.waiting() = CoreWaiting;
-  // every proxy was tested and timed out; not an error
-  const factory CoreStatus.noAvailableProxies() = CoreNoAvailableProxies;
+  // every proxy was tested and timed out; not an error. forwardingAdapter: the Windows network adapter
+  // whose IPv4 forwarding sends the core's own connections back into the VPN, when that is why
+  const factory CoreStatus.noAvailableProxies({String? forwardingAdapter}) = CoreNoAvailableProxies;
   const factory CoreStatus.started() = CoreStarted;
   const factory CoreStatus.stopping() = CoreStopping;
   // the running core applies a new config; the connection stays up
@@ -79,7 +80,9 @@ sealed class CoreStatus with _$CoreStatus {
       case CoreStates.WAITING:
         return const CoreWaiting();
       case CoreStates.NO_AVAILABLE_PROXIES:
-        return const CoreNoAvailableProxies();
+        return CoreNoAvailableProxies(
+          forwardingAdapter: event.messageType == MessageType.EGRESS_FORWARDING_ON ? event.message : null,
+        );
       case CoreStates.STARTED:
         return const CoreStarted();
       case CoreStates.STOPPING:

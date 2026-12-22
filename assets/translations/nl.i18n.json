@@ -1284,6 +1284,12 @@
     "errorDetails": "Foutdetails",
     "reconnect": "Opnieuw verbinden",
     "reconnectMsg": "Opnieuw verbinden om wijzigingen toe te passen…",
+    "forwarding": {
+      "title": "IP-doorsturen in Windows blokkeert de VPN",
+      "message": "Het staat aan voor “${adapter}”. Als je het uitschakelt, stoppen de mobiele hotspot en het delen van internet daarop. Hiddify zet het weer aan als je de verbinding verbreekt.",
+      "turnOff": "Uitschakelen",
+      "failed": "IP-doorsturen kon niet worden uitgeschakeld. Schakel de mobiele hotspot uit in de Windows-instellingen en probeer het opnieuw."
+    },
     "health": {
       "title": "Verbindingscontrole",
       "allGood": "Je verkeer komt door",

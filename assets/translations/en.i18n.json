@@ -2475,6 +2475,12 @@
     "reconnectMsg": "Reconnecting to apply changes…",
     "linkConnectAsk": "A link asks Hiddify to connect. Connect now?",
     "linkDisconnectAsk": "A link asks Hiddify to disconnect. Disconnect now?",
+    "forwarding": {
+      "title": "IP forwarding in Windows blocks the VPN",
+      "message": "It is on for “${adapter}”. Turning it off stops Mobile hotspot and internet sharing on it. Hiddify turns it back on when you disconnect.",
+      "turnOff": "Turn off",
+      "failed": "Couldn’t turn off IP forwarding. Turn off Mobile hotspot in Windows Settings, then try again."
+    },
     "health": {
       "title": "Connection check",
       "allGood": "Your traffic gets through",

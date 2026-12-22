@@ -1284,6 +1284,12 @@
     "errorDetails": "Fehlerdetails",
     "reconnect": "Neu verbinden",
     "reconnectMsg": "Verbindung wird neu aufgebaut, um Änderungen anzuwenden …",
+    "forwarding": {
+      "title": "IP-Weiterleitung in Windows blockiert das VPN",
+      "message": "Sie ist für „${adapter}“ eingeschaltet. Wenn Sie sie ausschalten, enden dort der mobile Hotspot und die Internetfreigabe. Hiddify schaltet sie beim Trennen wieder ein.",
+      "turnOff": "Ausschalten",
+      "failed": "Die IP-Weiterleitung konnte nicht ausgeschaltet werden. Schalten Sie den mobilen Hotspot in den Windows-Einstellungen aus und versuchen Sie es erneut."
+    },
     "health": {
       "title": "Verbindungsprüfung",
       "allGood": "Ihr Datenverkehr kommt durch",

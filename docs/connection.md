@@ -70,6 +70,16 @@ core's `CoreStatus` to `ConnectionStatus`. Its source is `HiddifyCoreService.wat
 `serviceRunningProvider` is true for Connected, Waiting, NoAvailableProxies and HotReloading. The
 server list, the stats and the settings reconnect depend on it.
 
+### IP forwarding on Windows
+
+With IPv4 forwarding on for the network adapter (Mobile hotspot, internet sharing, Routing and Remote
+Access), Windows sends the core's own connections back into the VPN and no server answers. The core
+then reports `NO_AVAILABLE_PROXIES` with `EGRESS_FORWARDING_ON` and the adapter's name, which becomes
+`NoAvailableProxies(forwardingAdapter)`. `ForwardingCard` on the home page says so, and its button calls
+`HiddifyCoreService.disableEgressForwarding`: the core turns forwarding off on that adapter, tests the
+servers again, and turns it back on when it stops, or at its next start if it was killed. The app never
+turns it off without the button, since that can end the user's hotspot.
+
 ## Reconnect
 
 - **Settings changed while connected:** see [settings.md](settings.md).

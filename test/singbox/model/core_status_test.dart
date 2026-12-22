@@ -37,5 +37,13 @@ void main() {
       expect(status, isA<CoreNoAvailableProxies>());
       expect(status.getCoreAlert(), isNull);
     });
+
+    test("forwarding on the network adapter is told with it, and only then", () {
+      CoreStatus of(MessageType type) => CoreStatus.fromCoreInfo(
+        CoreInfoResponse(coreState: CoreStates.NO_AVAILABLE_PROXIES, messageType: type, message: "Wi-Fi"),
+      );
+      expect(of(MessageType.EGRESS_FORWARDING_ON), const CoreStatus.noAvailableProxies(forwardingAdapter: "Wi-Fi"));
+      expect(of(MessageType.EMPTY), const CoreStatus.noAvailableProxies());
+    });
   });
 }

@@ -1338,6 +1338,12 @@
     "errorDetails": "Detalles del error",
     "reconnect": "Reconectar",
     "reconnectMsg": "Reconectando para aplicar los cambios…",
+    "forwarding": {
+      "title": "El reenvío de IP de Windows bloquea la VPN",
+      "message": "Está activado en «${adapter}». Al desactivarlo, se detienen la zona con cobertura inalámbrica móvil y el uso compartido de Internet en él. Hiddify lo vuelve a activar al desconectarte.",
+      "turnOff": "Desactivar",
+      "failed": "No se pudo desactivar el reenvío de IP. Desactiva la zona con cobertura inalámbrica móvil en la Configuración de Windows e inténtalo de nuevo."
+    },
     "health": {
       "title": "Comprobación de conexión",
       "allGood": "Tu tráfico pasa",

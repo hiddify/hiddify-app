@@ -1284,6 +1284,12 @@
     "errorDetails": "Xətanın təfərrüatları",
     "reconnect": "Yenidən qoşul",
     "reconnectMsg": "Dəyişiklikləri tətbiq etmək üçün yenidən qoşulur…",
+    "forwarding": {
+      "title": "Windows-da IP yönləndirmə VPN-i bloklayır",
+      "message": "“${adapter}” üçün aktivdir. Söndürsəniz, onun üzərindəki mobil hotspot və internet paylaşımı dayanır. Bağlantını kəsəndə Hiddify onu yenidən yandırır.",
+      "turnOff": "Söndür",
+      "failed": "IP yönləndirməni söndürmək olmadı. Windows parametrlərində mobil hotspotu söndürün və yenidən cəhd edin."
+    },
     "health": {
       "title": "Bağlantı yoxlaması",
       "allGood": "Trafikiniz keçir",

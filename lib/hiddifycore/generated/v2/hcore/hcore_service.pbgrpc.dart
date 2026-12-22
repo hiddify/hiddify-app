@@ -436,6 +436,17 @@ class CoreClient extends $grpc.Client {
     return $createUnaryCall(_$getCoreVersion, request, options: options);
   }
 
+  /// Turns IPv4 forwarding off on the adapter EGRESS_FORWARDING_ON named, until the core stops, then
+  /// tests the proxies again. It ends a mobile hotspot or a shared connection on that adapter, so the
+  /// app calls it only when the user asks. Needs the administrator rights a VPN core has. A failure is
+  /// a response with code FAILED, not a gRPC error.
+  $grpc.ResponseFuture<$1.Response> disableEgressForwarding(
+    $1.Empty request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$disableEgressForwarding, request, options: options);
+  }
+
   // method descriptors
 
   static final _$start = $grpc.ClientMethod<$0.StartRequest, $0.CoreInfoResponse>(
@@ -565,6 +576,8 @@ class CoreClient extends $grpc.Client {
       ($0.AppControlRequest value) => value.writeToBuffer(), $0.AppControlResponse.fromBuffer);
   static final _$getCoreVersion = $grpc.ClientMethod<$1.Empty, $0.CoreVersionResponse>(
       '/hcore.Core/GetCoreVersion', ($1.Empty value) => value.writeToBuffer(), $0.CoreVersionResponse.fromBuffer);
+  static final _$disableEgressForwarding = $grpc.ClientMethod<$1.Empty, $1.Response>(
+      '/hcore.Core/DisableEgressForwarding', ($1.Empty value) => value.writeToBuffer(), $1.Response.fromBuffer);
 }
 
 @$pb.GrpcServiceName('hcore.Core')
@@ -878,6 +891,13 @@ abstract class CoreServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) => $1.Empty.fromBuffer(value),
         ($0.CoreVersionResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$1.Empty, $1.Response>(
+        'DisableEgressForwarding',
+        disableEgressForwarding_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $1.Empty.fromBuffer(value),
+        ($1.Response value) => value.writeToBuffer()));
   }
 
   $async.Future<$0.CoreInfoResponse> start_Pre($grpc.ServiceCall $call, $async.Future<$0.StartRequest> $request) async {
@@ -1207,4 +1227,11 @@ abstract class CoreServiceBase extends $grpc.Service {
   }
 
   $async.Future<$0.CoreVersionResponse> getCoreVersion($grpc.ServiceCall call, $1.Empty request);
+
+  $async.Future<$1.Response> disableEgressForwarding_Pre(
+      $grpc.ServiceCall $call, $async.Future<$1.Empty> $request) async {
+    return disableEgressForwarding($call, await $request);
+  }
+
+  $async.Future<$1.Response> disableEgressForwarding($grpc.ServiceCall call, $1.Empty request);
 }

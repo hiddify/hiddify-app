@@ -1338,6 +1338,12 @@
     "errorDetails": "Hata ayrıntıları",
     "reconnect": "Yeniden bağlan",
     "reconnectMsg": "Değişiklikleri uygulamak için yeniden bağlanılıyor…",
+    "forwarding": {
+      "title": "Windows’taki IP iletme VPN’i engelliyor",
+      "message": "“${adapter}” için açık. Kapatırsanız bu bağdaştırıcıdaki mobil etkin nokta ve internet paylaşımı durur. Bağlantıyı kestiğinizde Hiddify yeniden açar.",
+      "turnOff": "Kapat",
+      "failed": "IP iletme kapatılamadı. Windows Ayarları’nda mobil etkin noktayı kapatıp yeniden deneyin."
+    },
     "health": {
       "title": "Bağlantı kontrolü",
       "allGood": "Trafiğiniz geçiyor",

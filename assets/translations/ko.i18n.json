@@ -1284,6 +1284,12 @@
     "errorDetails": "오류 세부 정보",
     "reconnect": "다시 연결",
     "reconnectMsg": "변경 사항을 적용하기 위해 다시 연결하는 중…",
+    "forwarding": {
+      "title": "Windows의 IP 전달이 VPN을 막고 있습니다",
+      "message": "“${adapter}”에서 켜져 있습니다. 끄면 이 어댑터의 모바일 핫스폿과 인터넷 공유가 중지됩니다. 연결을 끊으면 Hiddify가 다시 켭니다.",
+      "turnOff": "끄기",
+      "failed": "IP 전달을 끄지 못했습니다. Windows 설정에서 모바일 핫스폿을 끈 다음 다시 시도하세요."
+    },
     "health": {
       "title": "연결 확인",
       "allGood": "트래픽이 정상적으로 전달됩니다",

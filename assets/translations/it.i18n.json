@@ -1284,6 +1284,12 @@
     "errorDetails": "Dettagli dell’errore",
     "reconnect": "Riconnetti",
     "reconnectMsg": "Riconnessione per applicare le modifiche…",
+    "forwarding": {
+      "title": "L’inoltro IP di Windows blocca la VPN",
+      "message": "È attivo per “${adapter}”. Disattivandolo si interrompono l’hotspot mobile e la condivisione Internet su quella scheda. Hiddify lo riattiva quando ti disconnetti.",
+      "turnOff": "Disattiva",
+      "failed": "Impossibile disattivare l’inoltro IP. Disattiva l’hotspot mobile nelle Impostazioni di Windows, poi riprova."
+    },
     "health": {
       "title": "Controllo della connessione",
       "allGood": "Il tuo traffico passa",

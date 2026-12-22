@@ -1284,6 +1284,12 @@
     "errorDetails": "Säwligiň jikme-jiklikleri",
     "reconnect": "Gaýtadan baglan",
     "reconnectMsg": "Üýtgeşmeleri ulanmak üçin gaýtadan baglanylýar…",
+    "forwarding": {
+      "title": "Windows-daky IP gönükdirme VPN-i petikleýär",
+      "message": "Ol “${adapter}” üçin açyk. Öçürseňiz, ondaky mobil hotspot we internet paýlaşmak togtaýar. Baglanyşygy keseniňizde Hiddify ony gaýtadan açýar.",
+      "turnOff": "Öçür",
+      "failed": "IP gönükdirmäni öçürip bolmady. Windows sazlamalarynda mobil hotspoty öçüriň we gaýtadan synanyşyň."
+    },
     "health": {
       "title": "Baglanyşyk barlagy",
       "allGood": "Trafigiňiz geçýär",

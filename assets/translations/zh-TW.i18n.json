@@ -1363,6 +1363,12 @@
     "errorDetails": "錯誤詳細資料",
     "reconnect": "重新連線",
     "reconnectMsg": "正在重新連線以套用變更…",
+    "forwarding": {
+      "title": "Windows 的 IP 轉送阻擋了 VPN",
+      "message": "「${adapter}」已開啟 IP 轉送。關閉後，該網路卡上的行動熱點和網際網路共用會停止。中斷連線時，Hiddify 會重新開啟它。",
+      "turnOff": "關閉",
+      "failed": "無法關閉 IP 轉送。請在 Windows 設定中關閉行動熱點，然後再試一次。"
+    },
     "health": {
       "title": "連線檢查",
       "allGood": "流量暢通",

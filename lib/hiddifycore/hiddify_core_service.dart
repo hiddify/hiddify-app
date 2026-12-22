@@ -841,6 +841,23 @@ class HiddifyCoreService with InfraLogger {
     });
   }
 
+  /// Turns IPv4 forwarding off on the adapter that keeps the VPN from working
+  /// (CoreStatus.noAvailableProxies), until the core stops. The core then tests the proxies again.
+  TaskEither<String, Unit> disableEgressForwarding() {
+    return TaskEither(() async {
+      try {
+        final res = await core.bgClient.disableEgressForwarding(
+          Empty(),
+          options: CallOptions(timeout: const Duration(seconds: 5)),
+        );
+        if (res.code != ResponseCode.OK) return left("${res.code} ${res.message}");
+        return right(unit);
+      } on GrpcError catch (e) {
+        return left(e.message ?? e.codeName);
+      }
+    });
+  }
+
   /// Checks, through [tag] (a proxy, or a group: the proxy it uses now), whether services such as
   /// ChatGPT, Netflix or Google Search work and where they place it. The whole report comes again
   /// as each service answers, the last one done; cancelling the subscription stops the checks.

@@ -1284,6 +1284,12 @@
     "errorDetails": "Xato tafsilotlari",
     "reconnect": "Qayta ulanish",
     "reconnectMsg": "O‘zgarishlarni qo‘llash uchun qayta ulanmoqda…",
+    "forwarding": {
+      "title": "Windows’dagi IP yo‘naltirish VPN’ni to‘sib qo‘ymoqda",
+      "message": "U “${adapter}” uchun yoqilgan. O‘chirsangiz, undagi mobil hotspot va internet ulashish to‘xtaydi. Uzilganingizda Hiddify uni qayta yoqadi.",
+      "turnOff": "O‘chirib qo‘yish",
+      "failed": "IP yo‘naltirishni o‘chirib bo‘lmadi. Windows sozlamalarida mobil hotspotni o‘chiring va qayta urinib ko‘ring."
+    },
     "health": {
       "title": "Ulanishni tekshirish",
       "allGood": "Trafigingiz o‘tmoqda",
