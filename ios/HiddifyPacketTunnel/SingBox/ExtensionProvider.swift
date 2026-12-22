@@ -313,6 +313,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         logError("FATAL: \(message); \(Self.describeMemory())")
         // the extension ends the tunnel itself, a stop: stopTunnel is not called for it
         finishRunRecord()
+        WidgetShared.saveServiceStatus("stopped")
         cancelTunnelWithError(NSError(domain: "ExtensionProvider", code: 0, userInfo: [NSLocalizedDescriptionKey: message]))
     }
 

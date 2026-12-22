@@ -2,9 +2,9 @@
 //  HiddifyWidget.swift
 //  HiddifyWidget
 //
-//  The home and lock screen widget: connection, ping, profile and proxy. Its timeline holds one
-//  entry and never asks for another: the app and the packet tunnel reload it when what it shows
-//  changes (WidgetShared), so it costs nothing while nothing changes.
+//  The home and lock screen widget: connection, ping, profile and proxy. The app and the packet
+//  tunnel reload it when what it shows changes (WidgetShared), so it costs nothing while nothing
+//  changes; only while it connects or disconnects does its timeline ask for another look.
 //
 
 import AppIntents
@@ -29,7 +29,10 @@ struct HiddifyProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<HiddifyEntry>) -> Void) {
-        completion(Timeline(entries: HiddifyEntry.timeline(WidgetData(snapshot: WidgetShared.load())), policy: .never))
+        Task {
+            let data = await WidgetData.current()
+            completion(Timeline(entries: HiddifyEntry.timeline(data), policy: data.reloadPolicy))
+        }
     }
 }
 
@@ -213,7 +216,7 @@ struct WidgetButtonsIntent: WidgetConfigurationIntent {
     }
 }
 
-/// The timeline of a widget with its buttons. One entry, as HiddifyProvider; an update's outcome
+/// The timeline of a widget with its buttons. As HiddifyProvider; an update's outcome
 /// leaves after a while by a second one, as on Android, also when the app was suspended before it
 /// took it back.
 @available(iOS 17.0, *)
@@ -228,10 +231,28 @@ struct HiddifyIntentProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: WidgetButtonsIntent, in context: Context) async -> Timeline<HiddifyEntry> {
-        let data = WidgetData(snapshot: WidgetShared.load(), buttons: configuration.buttons, picking: WidgetShared.picking)
+        let data = await WidgetData.current(buttons: configuration.buttons, picking: WidgetShared.picking)
         // the lock screen's faces open the app, so only the home screen's say a second tap stops
         let home = ![.accessoryCircular, .accessoryRectangular, .accessoryInline].contains(context.family)
-        return Timeline(entries: HiddifyEntry.timeline(data, armedUntil: home ? WidgetShared.stopArmedUntil : nil), policy: .never)
+        return Timeline(entries: HiddifyEntry.timeline(data, armedUntil: home ? WidgetShared.stopArmedUntil : nil), policy: data.reloadPolicy)
+    }
+}
+
+extension WidgetData {
+    /// What the widget shows now, its status corrected by the tunnel's own ([WidgetShared.follow]).
+    static func current(buttons: [String] = [], picking: Bool = false) async -> WidgetData {
+        let managers = try? await NETunnelProviderManager.loadAllFromPreferences()
+        switch managers.map({ $0.first?.connection.status ?? .invalid }) {
+        case .connected, .reasserting: WidgetShared.follow(up: true)
+        case .disconnected, .invalid: WidgetShared.follow(up: false)
+        default: break // on its way, or iOS did not say
+        }
+        return WidgetData(snapshot: WidgetShared.load(), buttons: buttons, picking: picking)
+    }
+
+    /// Looks again when a connect or disconnect should have been answered.
+    var reloadPolicy: TimelineReloadPolicy {
+        busy ? .after(Date().addingTimeInterval(WidgetShared.answerWindow + 1)) : .never
     }
 }
 
@@ -293,16 +314,9 @@ struct HiddifyControlProvider: ControlValueProvider {
 
     func currentValue() async throws -> Bool {
         // a tap's own "connecting" or "disconnecting" reloads the toggle before the tunnel answers:
-        // keep the asked value until the tunnel writes its own status
-        switch WidgetShared.load().status {
-        case "connecting": return true
-        case "disconnecting": return false
-        default: break
-        }
-        guard let manager = try await NETunnelProviderManager.loadAllFromPreferences().first else {
-            return false
-        }
-        return WidgetVPN.isRunning(manager)
+        // the asked value stays until then
+        let data = await WidgetData.current()
+        return data.running || data.status == "connecting"
     }
 }
 

@@ -133,8 +133,8 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
 - The widget extension (`ios/HiddifyWidget/HiddifyWidget.swift`) starts and stops the saved VPN
   profile itself through `WidgetVPN`: the home screen widget's Hi button (`ToggleVPNIntent`, iOS 17)
   and the Control Center toggle `HiddifyControl` (`SetVPNIntent`, iOS 18). Both need the VPN profile
-  the app makes at its first connection; until then they do nothing. `WidgetShared.reload` refreshes
-  the widget and the toggle whenever the app or the tunnel writes its status. CI checks that both
+  the app makes at its first connection; until then they do nothing. `WidgetShared.reload` refreshes the widget and the toggle whenever the
+  app or the tunnel writes its status. CI checks that both
   intents are in the extension's App Intents metadata (`verify_ios_widget_intents.py`). The toggle's
   icon is the Hiddify mark, outlined when off (`hiddify.mark`) and filled when on (`hiddify.mark.fill`), custom SF Symbols in the widget's `Assets.xcassets`
   (Control Center draws only symbols: an image asset shows as a dashed question mark, and a drawn
@@ -152,6 +152,11 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   the kill switch, proxy mode, a chain whose terms are not agreed to. The buttons under the 4x4 are chosen
   in the widget's settings (`WidgetButtonsIntent`). With hold-to-stop, a first Hi tap while connected asks
   for a second within 5 s (`WidgetShared.armStop`).
+- `WidgetShared.load` alone decides the status shown: the app's snapshot, or the tunnel's status when that is
+  newer and says something else, without the old connection's proxy and ping. A patch from a widget button
+  keeps the snapshot's time. Each time the widget is drawn, `WidgetShared.follow` corrects the status by the
+  tunnel's real one, since nothing writes "stopped" when iOS ends the extension; "connecting" and
+  "disconnecting" get 30 s first.
 - Known limits: a connect from the widget while the app is closed starts the tunnel with the settings the
   app last saved, and shows no ping until the app runs again. Both need the core to export them to the
   tunnel. The 4x2 leaves an active chain to the badge on the Hi button.

@@ -25,7 +25,7 @@ struct WidgetData {
 
     /// off, connecting, disconnecting, waiting, error, on
     var status: String { snapshot.status ?? "off" }
-    var running: Bool { ["on", "waiting", "error"].contains(status) }
+    var running: Bool { snapshot.running }
     var busy: Bool { status == "connecting" || status == "disconnecting" }
     var rtl: Bool { snapshot.rtl ?? false }
 
@@ -694,7 +694,7 @@ struct ProxyCard: View {
                 Text(data.proxy ?? "—")
                     .wfont(compact ? 14 : 15)
                     .foregroundColor(.primary)
-                    .opacity(data.proxy == nil || data.snapshot.proxyStale == true ? 0.55 : 1)
+                    .opacity(data.proxy == nil ? 0.55 : 1)
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
