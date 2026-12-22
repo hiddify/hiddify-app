@@ -487,6 +487,8 @@
         "enableAnalytics": "开启分析",
         "enableAnalyticsMsg": "从您的设备发送分析数据和崩溃报告，帮助改进应用",
         "dynamicNotification": "在通知中显示速度",
+        "externalControl": "允许其他应用控制",
+        "externalControlMsg": "快捷方式、Tasker 和其他应用可以连接和断开 VPN。关闭后，它们只会打开 Hiddify。",
         "hapticFeedback": "触觉反馈",
         "alwaysOnVpn": "始终开启 VPN",
         "actionAtClosing": "关闭窗口时",

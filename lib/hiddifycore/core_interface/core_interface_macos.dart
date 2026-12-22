@@ -8,6 +8,8 @@ import 'package:hiddify/core/model/directories.dart';
 import 'package:hiddify/core/model/environment.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface_desktop.dart';
+import 'package:hiddify/hiddifycore/core_interface/kill_switch_rule.dart';
+import 'package:hiddify/hiddifycore/core_interface/service_credentials.dart';
 import 'package:hiddify/hiddifycore/core_interface/vpn_config_snapshot.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/adminbgservice/admin_bg.pb.dart';
@@ -60,6 +62,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
   ClientChannel? _extensionChannel;
   int? _extensionPort;
   String? _extensionSecret;
+  String? _extensionCertificate;
   Directory? _workingDirectory;
   SingboxConfigOption? _options;
   bool _usingVPN = false;
@@ -214,7 +217,11 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
 
   /// Reuses the gRPC channel when port/secret are unchanged (avoids leaking TCP to :18020).
   void _attachExtensionClient(int controlPort, String secret) {
-    final sameEndpoint = _extensionPort == controlPort && _extensionSecret == secret;
+    // the tunnel service has a certificate; the extension has none: it is spoken to only while macOS
+    // says it is connected, and it is not when another program holds its port
+    final certificate = _tunnelServiceAvailable ? readServiceCertificate(_tunnelServiceDataDir) : null;
+    final sameEndpoint =
+        _extensionPort == controlPort && _extensionSecret == secret && _extensionCertificate == certificate;
     if (sameEndpoint && _extensionChannel != null) {
       if (bgClient == fgClient) {
         bgClient = CoreClient(_extensionChannel!, options: CallOptions(metadata: {'x-hiddify-secret': secret}));
@@ -225,13 +232,14 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
     final oldChannel = _extensionChannel;
     _extensionPort = controlPort;
     _extensionSecret = secret;
+    _extensionCertificate = certificate;
     _extensionChannel = ClientChannel(
       '127.0.0.1',
       port: controlPort,
-      options: const ChannelOptions(
-        credentials: ChannelCredentials.insecure(),
+      options: ChannelOptions(
+        credentials: serviceCredentials(certificate),
         // Drop idle sockets so a missed shutdown cannot leave ESTABLISHED forever.
-        idleTimeout: Duration(seconds: 10),
+        idleTimeout: const Duration(seconds: 10),
       ),
     );
     bgClient = CoreClient(_extensionChannel!, options: CallOptions(metadata: {'x-hiddify-secret': secret}));
@@ -537,7 +545,10 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
   @override
   Future<AdminBgResponse?> releaseKillSwitchFirewall({bool elevate = false}) async {
     final answer = await _askTunnelService((client) => client.releaseKillSwitch(Empty()));
-    if (answer != null || !elevate || !hasKillSwitchFirewall) return answer;
+    if (answer != null || !hasKillSwitchFirewall) return answer;
+    // no service, and none ever set the rule: nothing to ask an administrator for
+    if (killSwitchNeverSet(_tunnelServiceDataDir)) return AdminBgResponse(message: 'OK', killSwitchFirewall: false);
+    if (!elevate) return null;
     // launchd starts the tunnel service again after a crash; until it is back, the administrator
     // prompt removes the rule through the app's own command line
     // AppleScript quotes the program's path for the shell itself
@@ -579,7 +590,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
       own = ClientChannel(
         '127.0.0.1',
         port: _tunnelServicePort,
-        options: const ChannelOptions(credentials: ChannelCredentials.insecure()),
+        options: ChannelOptions(credentials: serviceCredentials(readServiceCertificate(_tunnelServiceDataDir))),
       );
       client = HiddifyAdminBGClient(own, options: CallOptions(metadata: {'x-hiddify-secret': secret}));
     }
@@ -594,7 +605,8 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
   }
 
   static const _tunnelServicePort = 18020;
-  static const _tunnelServiceSecretPath = '/Library/Application Support/Hiddify/AdminBgService/data/control.secret';
+  static const _tunnelServiceDataDir = '/Library/Application Support/Hiddify/AdminBgService/data';
+  static const _tunnelServiceSecretPath = '$_tunnelServiceDataDir/control.secret';
 
   @override
   Future<void> dispose() async {

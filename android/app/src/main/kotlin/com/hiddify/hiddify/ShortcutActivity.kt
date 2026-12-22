@@ -29,11 +29,18 @@ class ShortcutActivity : Activity(), ServiceConnection.Callback {
     override fun onCreate(savedInstanceState: Bundle?) {
         Application.initialize(this)
         super.onCreate(savedInstanceState)
+        if (intent.action == Intent.ACTION_CREATE_SHORTCUT) {
+            shortcutResult()
+            return
+        }
+        // Any app may start this exported activity, and Android does not say which one did: a user
+        // who does not want that turns it off, and all it does then is open the app.
+        if (!Settings.externalControl) {
+            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            finish()
+            return
+        }
         when (intent.action) {
-            Intent.ACTION_CREATE_SHORTCUT -> {
-                shortcutResult()
-                return
-            }
             ACTION_CONNECT -> {
                 // the service starts the core itself: no app UI is up to do it over gRPC
                 reportUsed("connect")

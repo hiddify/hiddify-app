@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -19,6 +20,9 @@ class _FakeCore implements HiddifyCoreService {
 
   final int compressedLength;
   final int? hiddenLength;
+
+  /// The core does not answer, or fails, when it is asked to seal with a password.
+  Completer<void>? sealing;
 
   @override
   Future<EncodifyEncodeResponse> encodifyEncode(
@@ -49,8 +53,10 @@ class _FakeCore implements HiddifyCoreService {
   final carriers = <String, String>{};
 
   @override
-  Future<ConfigEncryptResponse> configEncrypt(String content, {required String mode, String password = ''}) async =>
-      ConfigEncryptResponse(content: mode == 'open' ? 'ENV:$password:$content' : 'henc://$mode');
+  Future<ConfigEncryptResponse> configEncrypt(String content, {required String mode, String password = ''}) async {
+    if (password.isNotEmpty) await sealing?.future;
+    return ConfigEncryptResponse(content: mode == 'open' ? 'ENV:$password:$content' : 'henc://$mode');
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -147,6 +153,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(mode.openNoneHint), findsOneWidget);
     expect(find.text('full'), findsOneWidget, reason: 'the prefix is never shown');
+  });
+
+  // The text from before the password was set stayed, with its Copy and Send: it opens without it.
+  testWidgets('while a password is typed, sealed or refused, no text without it is left to copy', (tester) async {
+    for (final fails in [false, true]) {
+      final core = _FakeCore()..sealing = Completer();
+      await pump(
+        tester,
+        ShareProfileDialog(key: UniqueKey(), name: 'p', loadConfig: () async => config),
+        core: core,
+      );
+      await tester.tap(find.text(mode.openPassword));
+      await tester.pumpAndSettle(const Duration(milliseconds: 400));
+      expect(find.text('letters:ENV::$config'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'secret');
+      await tester.pump();
+      expect(find.text('letters:ENV::$config'), findsNothing, reason: 'still typing');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('letters:ENV::$config'), findsNothing, reason: 'being sealed');
+      fails ? core.sealing!.completeError('no') : core.sealing!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('letters:ENV::$config'), findsNothing);
+      expect(find.text('letters:ENV:secret:$config'), fails ? findsNothing : findsOneWidget);
+    }
   });
 
   testWidgets('the disguise is written in the picked language; one the core lacks is an error line, not a crash', (

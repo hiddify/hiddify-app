@@ -79,23 +79,25 @@ class ConfigEditor extends HookConsumerWidget {
         context,
         kind: kind,
         item: item,
-        otherTags: tagsExcept(item['tag'] as String?),
+        otherTags: tagsExcept(textOf(item['tag'])),
       );
       if (edited == null) return;
       doc.replace(kind, index, edited);
+      // the proxies that connect through this one follow its new name
+      if (textOf(edited['tag']) case final String tag when tag.isNotEmpty) doc.retarget(textOf(item['tag']) ?? '', tag);
       commit();
     }
 
     void duplicate(ConfigItemKind kind, int index) {
       final copy = deepCopy(doc.items(kind)[index])! as Map<String, dynamic>;
-      copy['tag'] = doc.uniqueTag(copy['tag'] as String? ?? copy['type'] as String? ?? 'proxy');
+      copy['tag'] = doc.uniqueTag(textOf(copy['tag']) ?? textOf(copy['type']) ?? 'proxy');
       doc.insert(kind, index + 1, copy);
       commit();
     }
 
     Future<void> share(ConfigItemKind kind, int index) async {
       final item = doc.items(kind)[index];
-      final name = baseTag(item['tag'] as String? ?? item['type'] as String? ?? 'proxy');
+      final name = baseTag(textOf(item['tag']) ?? textOf(item['type']) ?? 'proxy');
       final single = t.pages.proxies.single;
       await ref
           .read(dialogNotifierProvider.notifier)
@@ -110,17 +112,22 @@ class ConfigEditor extends HookConsumerWidget {
 
     void remove(ConfigItemKind kind, int index) {
       final removed = doc.removeAt(kind, index);
+      final name = textOf(removed['tag']) ?? textOf(removed['type']) ?? '';
+      final detached = doc.retarget(textOf(removed['tag']) ?? '', null);
       commit();
       ref
           .read(inAppNotificationControllerProvider)
           .showInfoToast(
-            s.removed(name: removed['tag'] as String? ?? removed['type'] as String? ?? ''),
+            detached.isEmpty ? s.removed(name: name) : s.removedDetour(name: name),
             action: (
               label: t.common.undo,
               onPressed: () {
                 // the toast shows above every page, so it can outlive the editor
                 if (!context.mounted) return;
                 doc.insert(kind, index, removed);
+                for (final restore in detached) {
+                  restore();
+                }
                 commit();
               },
             ),
@@ -426,9 +433,9 @@ class _ItemCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final s = t.pages.configEditor;
-    final type = item['type'] as String? ?? '';
+    final type = textOf(item['type']) ?? '';
     final info = docs.protocol(type);
-    final tag = item['tag'] as String?;
+    final tag = textOf(item['tag']);
     final address = serverAddress(item);
     final reason = insecureReason(item);
     return Padding(

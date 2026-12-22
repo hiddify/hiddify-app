@@ -80,6 +80,10 @@ object Settings {
     val killSwitchAllowLan: Boolean
         get() = preferences.getBoolean(SettingsKey.KILL_SWITCH_ALLOW_LAN, true)
 
+    /** Shortcuts and other apps connect and disconnect through ShortcutActivity; off, they only open the app. */
+    val externalControl: Boolean
+        get() = preferences.getBoolean(SettingsKey.EXTERNAL_CONTROL, true)
+
     /** Uses every network of the device at once (ConfigOptions.networkBonding, bg/BondedNetworks.kt). */
     val networkBonding: Boolean
         get() = preferences.getBoolean(SettingsKey.NETWORK_BONDING, false)

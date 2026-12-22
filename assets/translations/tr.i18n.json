@@ -461,6 +461,8 @@
         "enableAnalytics": "Analizi aç",
         "enableAnalyticsMsg": "Uygulamayı iyileştirmeye yardımcı olmak için cihazınızdan analiz ve kilitlenme raporları gönderin",
         "dynamicNotification": "Hızı bildirimde göster",
+        "externalControl": "Diğer uygulamalardan kontrol",
+        "externalControlMsg": "Kısayollar, Tasker ve diğer uygulamalar VPN’i bağlayıp kesebilir. Kapalıyken yalnızca Hiddify’ı açarlar.",
         "hapticFeedback": "Dokunsal geri bildirim",
         "alwaysOnVpn": "Her zaman açık VPN",
         "actionAtClosing": "Pencere kapatılırken",

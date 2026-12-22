@@ -163,6 +163,7 @@ const
   SERVICE_QUERY_STATUS = $0004;
   SERVICE_STOP = $0020;
   SERVICE_CONTROL_STOP = $0001;
+  SERVICE_STOPPED = $0001;
   DELETE_ACCESS = $10000;
 
 function OpenSCManager(lpMachineName, lpDatabaseName: string; dwDesiredAccess: DWORD): THandle;
@@ -171,6 +172,8 @@ function OpenService(hSCManager: THandle; lpServiceName: string; dwDesiredAccess
   external 'OpenServiceW@advapi32.dll stdcall';
 function ControlService(hService: THandle; dwControl: DWORD; var lpServiceStatus: TServiceStatus): Boolean;
   external 'ControlService@advapi32.dll stdcall';
+function QueryServiceStatus(hService: THandle; var lpServiceStatus: TServiceStatus): Boolean;
+  external 'QueryServiceStatus@advapi32.dll stdcall';
 function DeleteService(hService: THandle): Boolean;
   external 'DeleteService@advapi32.dll stdcall';
 function CloseServiceHandle(hSCObject: THandle): Boolean;
@@ -200,6 +203,66 @@ begin
   end;
 
   CloseServiceHandle(hSCM);
+end;
+
+// Whether the service is this install's: a portable copy registers the same name for itself. One
+// installed outside Program Files runs its service from a copy there, and the service notes the app
+// it is for (hiddify-core v2/hcore/adminbgservice/app_removed.go). A path not in ASCII is not read here:
+// the service then notices by itself, a minute after the uninstall.
+function ServiceRunsFromApp(const ServiceName: string): Boolean;
+var
+  ImagePath: string;
+  AppPath: AnsiString;
+begin
+  if LoadStringFromFile(ExpandConstant('{commonappdata}\Hiddify\AdminBgService\app.path'), AppPath)
+    and (Pos(Lowercase(AddBackslash(ExpandConstant('{app}'))), Lowercase(String(AppPath))) = 1) then
+  begin
+    Result := True;
+    Exit;
+  end;
+  Result := RegQueryStringValue(HKLM, 'SYSTEM\CurrentControlSet\Services\' + ServiceName, 'ImagePath', ImagePath)
+    and (Pos(Lowercase(AddBackslash(ExpandConstant('{app}'))), Lowercase(ImagePath)) > 0);
+end;
+
+procedure WaitServiceStopped(const ServiceName: string);
+var
+  hSCM, hService: THandle;
+  Status: TServiceStatus;
+  Waited: Integer;
+begin
+  hSCM := OpenSCManager('', '', SC_MANAGER_CONNECT);
+  if hSCM = 0 then
+    Exit;
+  hService := OpenService(hSCM, ServiceName, SERVICE_QUERY_STATUS);
+  if hService <> 0 then
+  begin
+    Waited := 0;
+    while (Waited < 20000) and QueryServiceStatus(hService, Status) and (Status.dwCurrentState <> SERVICE_STOPPED) do
+    begin
+      Sleep(250);
+      Waited := Waited + 250;
+    end;
+    CloseServiceHandle(hService);
+  end;
+  CloseServiceHandle(hSCM);
+end;
+
+// Only the uninstaller comes here; an update runs Setup over the installed copy and keeps the service.
+// Left registered, the service kept running as SYSTEM after the uninstall and locked its own file.
+// It is stopped and removed here and not by "admin_bgservice uninstall", which an older core may not
+// have. This runs before the files go and before [UninstallRun], which then removes the kill switch's
+// firewall itself if the service did not as it stopped.
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if (CurUninstallStep = usUninstall) and ServiceRunsFromApp('HiddifyAdminBG') then
+  begin
+    StopServiceByName('HiddifyAdminBG', False);
+    WaitServiceStopped('HiddifyAdminBG');
+    StopServiceByName('HiddifyAdminBG', True);
+    // the service's copy, when it has one
+    DelTree(ExpandConstant('{commonpf64}\Hiddify VPN Service'), True, True, True);
+    DeleteFile(ExpandConstant('{commonappdata}\Hiddify\AdminBgService\app.path'));
+  end;
 end;
 
 function InitializeSetup(): Boolean;

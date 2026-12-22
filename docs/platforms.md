@@ -51,6 +51,9 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   then sends `Start` over gRPC.
 - The Quick Settings tile (`bg/TileService.kt`), shortcuts and always-on start the core natively with
   the last start request; Dart is not involved.
+- `ShortcutActivity` is exported: launchers, Tasker and the like start it to connect, disconnect or toggle,
+  and Android does not say which app did. "Control from other apps" (`external_control`, on by default,
+  General) off makes it only open the app. The kill switch's hold-to-stop refuses a stop either way.
 - The service is sticky while it runs, also after a start that waits for a stop to end
   (`bg/StartCommand.kt`): when Android ends the process (low
   memory, a TV's memory cleaner), it starts the service again with no intent, and `BoxService`
@@ -225,9 +228,15 @@ the submodule with `make build-ios-libs`.
 
 ## Windows and Linux
 
-- The UI never runs elevated. VPN mode goes through the privileged service: the app asks the core
+- The UI needs no elevation. VPN mode goes through the privileged service: the app asks the core
   `NeedAdminBgService`, then streams `EnsureAdminBgService`, which installs or starts it with one
-  admin prompt (`_prepareAdminBgService`, `CoreInterfaceDesktopTun._ensureAdminBgAndAttach`).
+  admin prompt (`_prepareAdminBgService`, `CoreInterfaceDesktopTun._ensureAdminBgAndAttach`). An app the
+  user runs elevated has its VPN in its own engine, except with the kill switch's firewall on, which
+  only the service keeps: then it uses the service, without a prompt.
+- On Windows the service runs from the app's folder only when that is in Program Files; the portable
+  and Store apps' runs from a copy in `Program Files\Hiddify VPN Service`. `app.path` in the service's
+  data folder names the app it belongs to: with that program gone for a minute and no VPN running, the
+  service removes the firewall rule and itself (hiddify-core `adminbgservice/app_removed.go`).
 - The root service cannot set the user's system proxy; the app's own core does it
   (`_applyServiceSystemProxy`) and must restore it on stop, service loss and engine crash.
 - The kill switch is a firewall rule held by the service (macOS too, in builds with the tunnel

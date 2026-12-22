@@ -366,7 +366,7 @@ class _StealthShare extends HookConsumerWidget {
     final disguised = needEnvelope ? envelope : bare; // what the methods write
     final plain = sealed ? envelope : bare; // what normal shows
     final eager = disguised != null && disguised.length <= eagerEncodeChars;
-    final variants = useFuture(
+    final encoded = useFuture(
       useMemoized(
         () => disguised == null
             ? null
@@ -377,28 +377,37 @@ class _StealthShare extends HookConsumerWidget {
                 lang: o.lang,
                 picked: o.method,
                 carriers: carriers,
-              ),
+              ).then((variants) => (of: disguised, variants: variants)),
         // the picked method is a key: only its failure is an error, so a pick asks again
         [disguised, o.lang, o.method, carriersKey],
       ),
     );
+    // useFuture keeps its last data while the next is made, so the lengths of the other methods stay
+    // when one is picked. Only what was made of this very text is shown: the text from before a
+    // password was set opens without it, and must not be left there to copy or send.
+    final variants = disguised != null && encoded.data?.of == disguised ? encoded.data?.variants : null;
+    // a password still being typed is not in the text yet
+    final passwordPending = lockPassword != o.lockPassword || openSecret != o.openSecret;
     // normal needs no encoding: it shows even while the lengths of the other methods are counted
-    final text = o.method == null ? plain : variants.data?.texts[o.method];
+    final text = passwordPending
+        ? null
+        : o.method == null
+        ? plain
+        : variants?.texts[o.method];
     final error =
         locked.error ??
         (sealed || o.method != null ? opened.error : null) ??
-        (o.method == null ? null : variants.error ?? variants.data?.error);
+        (o.method == null ? null : encoded.error ?? variants?.error);
     final busy =
         !failed &&
         (source == null ||
             locked.connectionState == ConnectionState.waiting ||
             ((sealed || (o.method != null && needEnvelope)) && opened.connectionState == ConnectionState.waiting) ||
-            (o.method != null && variants.connectionState == ConnectionState.waiting) ||
-            lockPassword != o.lockPassword ||
-            openSecret != o.openSecret ||
+            (o.method != null && encoded.connectionState == ConnectionState.waiting) ||
+            passwordPending ||
             carriersKey != carriersNow);
     final lengths = {
-      for (final MapEntry(:key, :value) in (variants.data?.texts ?? const <String?, String>{}).entries)
+      for (final MapEntry(:key, :value) in (variants?.texts ?? const <String?, String>{}).entries)
         if (key != null) key: value.runes.length,
       null: ?plain?.runes.length,
     };
@@ -425,10 +434,10 @@ class _StealthShare extends HookConsumerWidget {
       if (fits(shown)) return shown;
       // of what the picked form holds: the sealed text for a disguise
       final base = o.method == null ? plain : disguised;
-      final shorter = [if (base != null) compact(base), ?variants.data?.texts[compressedMethod]].where(fits).toList()
+      final shorter = [if (base != null) compact(base), ?variants?.texts[compressedMethod]].where(fits).toList()
         ..sort((a, b) => utf8.encode(a).length.compareTo(utf8.encode(b).length));
       return shorter.firstOrNull;
-    }, [text, plain, disguised, variants.data]);
+    }, [text, plain, disguised, variants]);
     // said under the code when it is not the text shown (a JSON's indentation aside)
     final qrDiffers = qrData != null && text != null && qrData != text && !isJson;
     final rtl = o.method != null && o.lang == 'fa';

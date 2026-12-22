@@ -102,6 +102,20 @@ void main() {
     }
   });
 
+  // The app opened again, or its widget, on a VPN that was already up sent the core no options: the
+  // downloads went over the device's own network, which on Android is outside the VPN.
+  test('a connection this run of the app did not start has the route of the settings', () async {
+    final service = container.read(Provider((ref) => HiddifyCoreService(ref, core: _Core())));
+    expect(service.connectionRoute, noConnectionRoute);
+    service.statusController.add(const CoreStatus.started());
+    await container.read(ConfigOptions.serviceMode.notifier).update(ServiceMode.tun);
+    expect(service.connectionRoute, (proxy: '', vpn: true));
+    await container.read(ConfigOptions.serviceMode.notifier).update(ServiceMode.proxy);
+    expect(service.connectionRoute.proxy, startsWith('socks5://127.0.0.1:'));
+    service.statusController.add(const CoreStatus.stopped());
+    expect(service.connectionRoute, noConnectionRoute);
+  });
+
   test('the options a profile is only checked with do not move the route', () async {
     final service = container.read(Provider((ref) => HiddifyCoreService(ref, core: _Core())));
     final proxy = base.copyWith(enableTun: false);

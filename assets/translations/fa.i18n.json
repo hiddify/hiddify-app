@@ -769,6 +769,8 @@
         "enableAnalytics": "فعال‌سازی آمار",
         "enableAnalyticsMsg": "ارسال آمار و گزارش‌های خطا از دستگاه شما برای کمک به بهبود برنامه",
         "dynamicNotification": "نمایش سرعت در اعلان",
+        "externalControl": "کنترل از برنامه‌های دیگر",
+        "externalControlMsg": "میان‌برها، Tasker و برنامه‌های دیگر می‌توانند VPN را وصل و قطع کنند. اگر خاموش باشد، فقط هیدیفای را باز می‌کنند.",
         "hapticFeedback": "بازخورد لرزشی",
         "alwaysOnVpn": "VPN همیشه روشن",
         "actionAtClosing": "هنگام بستن پنجره",

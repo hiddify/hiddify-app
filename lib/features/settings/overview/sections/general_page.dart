@@ -39,6 +39,13 @@ class GeneralPage extends HookConsumerWidget {
               value: ref.watch(hapticServiceProvider),
               onChanged: ref.read(hapticServiceProvider.notifier).updatePreference,
             ),
+            SwitchListTile.adaptive(
+              title: Text(t.pages.settings.general.externalControl),
+              subtitle: Text(t.pages.settings.general.externalControlMsg),
+              secondary: const Icon(Icons.app_shortcut_rounded),
+              value: ref.watch(Preferences.externalControl),
+              onChanged: ref.read(Preferences.externalControl.notifier).update,
+            ),
           ],
           if (PlatformUtils.isIOS)
             SwitchListTile.adaptive(

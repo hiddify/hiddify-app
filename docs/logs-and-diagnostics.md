@@ -68,6 +68,8 @@ A trace session sets the level to trace for 10 minutes. The core is also given `
 ## Rules
 
 - Never log keys, passwords, full configs or profile links at INFO or above: logs are shared.
+- A new preference that holds a secret or names a network, server or app of the user goes in
+  `_hiddenPreference` (`app_diagnostics.dart`): the settings are in the unencrypted part of a report.
 - A failure the user sees is logged at warning or error with its cause, so a report explains it.
 - The system a report names (the log header, `metadata.json`, the GitHub issue form, the Telegram
   link) comes from `currentOsVersion` in `lib/utils/os_version.dart`, never from

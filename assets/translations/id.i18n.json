@@ -459,6 +459,8 @@
         "enableAnalytics": "Aktifkan analitik",
         "enableAnalyticsMsg": "Kirim analitik dan laporan kerusakan dari perangkat Anda untuk membantu meningkatkan aplikasi",
         "dynamicNotification": "Tampilkan kecepatan di notifikasi",
+        "externalControl": "Kontrol dari aplikasi lain",
+        "externalControlMsg": "Pintasan, Tasker, dan aplikasi lain dapat menghubungkan dan memutuskan VPN. Jika dimatikan, semuanya hanya membuka Hiddify.",
         "hapticFeedback": "Umpan balik haptik",
         "alwaysOnVpn": "VPN selalu aktif",
         "actionAtClosing": "Saat menutup jendela",

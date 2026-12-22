@@ -10,6 +10,7 @@ import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/model/directories.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/logger/crash/app_crash_store_io.dart';
+import 'package:hiddify/features/crash_report/data/app_diagnostics.dart';
 import 'package:hiddify/features/crash_report/data/diagnostics_exporter.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
@@ -43,6 +44,18 @@ void main() {
   tearDown(() {
     container.dispose();
     dir.deleteSync(recursive: true);
+  });
+
+  test("the settings in a report do not name the user's Wi-Fi networks or servers", () async {
+    final preferences = container.read(sharedPreferencesProvider).requireValue;
+    await preferences.setString('lan-sharing-trusted-wifi', 'Smith Family;ACME-Office');
+    await preferences.setString('github-proxy', 'https://me:pw@ghproxy.example');
+    await preferences.setBool('lan-sharing-trust-wired', true);
+    final info = await collectAppDiagnostics(container.read(Provider((ref) => ref)));
+    final settings = info['settings']! as Map<String, Object?>;
+    expect(settings['lan-sharing-trusted-wifi'], '<set>');
+    expect(settings['github-proxy'], '<set>');
+    expect(settings['lan-sharing-trust-wired'], isTrue);
   });
 
   test('a core that cannot be set up gives a readable report with why, not an error', () async {

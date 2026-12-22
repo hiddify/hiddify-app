@@ -5,6 +5,14 @@ import 'dart:typed_data';
 import 'package:basic_utils/basic_utils.dart';
 import 'package:grpc/grpc.dart';
 
+/// Whether [certificate], which a server presented, is the one in [pem].
+bool isCertificate(X509Certificate certificate, String pem) {
+  if (MTLSChannelCredentials._bytesEqual(certificate.der, MTLSChannelCredentials._pemToDer(pem))) return true;
+  // macOS sometimes encodes the presented certificate again, so its DER bytes differ
+  final presented = MTLSChannelCredentials._pemBody(certificate.pem);
+  return presented.isNotEmpty && presented == MTLSChannelCredentials._pemBody(pem);
+}
+
 /// mTLS credentials for the local hiddify-core gRPC server.
 ///
 /// Trusts only [serverCertificatePem] (pinned), presents a self-signed client

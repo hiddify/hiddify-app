@@ -176,6 +176,11 @@ in Explorer) take the same way, after a confirmation that lists their names
   built-in outbounds (`isEditableOutbound`), with a number on a tag that is taken. The profile
   changes when it is saved. On a remote profile the next update from the subscription replaces
   these edits, as it does every edit.
+- **Renaming or removing a proxy:** the `detour`s, group members and `default`s that name it follow the new
+  name, or go with it (`ConfigDocument.retarget`): a reference to no proxy fails the start of the whole
+  profile. The message of a removal says when others connected through it, and its undo restores them. The
+  JSON view keeps the last good value of a proxy while a field the form reads has the wrong type
+  (`wrongTypeField`).
 - **Sharing one proxy:** the ⋮ menu of a proxy in the config editor has "Share" (`singleProxyConfigOf`): the
   same dialog as the proxies page (copy JSON, QR, save), with that proxy alone and the proxies it dials through.
   A protected profile has no "Share" there (`ConfigEditor.canShare` from `ProfileLock.canShareConfig`), as on

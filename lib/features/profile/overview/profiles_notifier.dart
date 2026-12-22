@@ -182,8 +182,17 @@ class ProfilesNotifier extends _$ProfilesNotifier with AppLogger {
     }
   }
 
-  Future<void> _delete(ProfileEntity profile) async {
-    loggy.debug('deleting profile: ${profile.name}');
+  Future<void> _delete(ProfileEntity listed) async {
+    loggy.debug('deleting profile: ${listed.name}');
+
+    // As it is now: [listed] may be from a while ago (the summary of an update run), and which
+    // profile is active has changed since. Deleting by that would disconnect another profile's VPN,
+    // or leave the one deleted connected and none active.
+    final profile = (await _profilesRepo.getById(listed.id).run()).match((err) {
+      loggy.warning('failed to read the profile to delete', err);
+      throw err;
+    }, (profile) => profile);
+    if (profile == null) return; // deleted already
 
     if (profile.active) await ref.read(connectionNotifierProvider.notifier).abortConnection();
     await _profilesRepo

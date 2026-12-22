@@ -76,6 +76,23 @@ final appPortLeakTestServiceProvider = Provider.autoDispose<LeakTestService?>((r
   return LeakTestService(client);
 });
 
+/// Whether the app's own traffic goes around the connection: in VPN mode Android leaves the app out
+/// of its VPN, so what the app sends directly is the user's own network.
+final leakTestOutsideVpnProvider = Provider.autoDispose<bool>((ref) {
+  // the mode the connection runs in: with the kill switch, a proxy mode runs as the VPN
+  final mode = ref.watch(ConfigOptions.serviceMode).effective(killSwitch: ref.watch(ConfigOptions.killSwitch));
+  return PlatformUtils.isAndroid && mode != ServiceMode.proxy && mode != ServiceMode.systemProxy;
+});
+
+/// The leak test's requests through the connection, in every mode: each of its checks asks with this.
+final connectionLeakTestServiceProvider = Provider.autoDispose<LeakTestService>((ref) {
+  // typed: `??` would infer the second as nullable from the first
+  final LeakTestService service =
+      (ref.watch(leakTestOutsideVpnProvider) ? ref.watch(appPortLeakTestServiceProvider) : null) ??
+      ref.watch(leakTestServiceProvider);
+  return service;
+});
+
 final leakTestNotifierProvider = NotifierProvider.autoDispose<LeakTestNotifier, LeakTestState>(LeakTestNotifier.new);
 
 class LeakTestNotifier extends Notifier<LeakTestState> with AppLogger {
@@ -120,12 +137,8 @@ class LeakTestNotifier extends Notifier<LeakTestState> with AppLogger {
     // the mode the connection runs in: with the kill switch, a proxy mode runs as the VPN
     final mode = ref.read(ConfigOptions.serviceMode).effective(killSwitch: ref.read(ConfigOptions.killSwitch));
     final proxyMode = mode == ServiceMode.proxy || mode == ServiceMode.systemProxy;
-    // Android leaves the app's own traffic out of the VPN: what it sends directly is the user's own
-    // network, and only the app's own port takes it through the core
-    final outsideVpn = PlatformUtils.isAndroid && !proxyMode;
-    // typed: `??` would infer the second read as nullable from the first
-    final LeakTestService service =
-        (outsideVpn ? ref.read(appPortLeakTestServiceProvider) : null) ?? ref.read(leakTestServiceProvider);
+    final outsideVpn = ref.read(leakTestOutsideVpnProvider);
+    final service = ref.read(connectionLeakTestServiceProvider);
     final socks = outsideVpn ? await _testPort(service, cancel) : null;
     if (cancel.isCancelled) return;
     if (outsideVpn && socks == null) {
@@ -356,7 +369,7 @@ class TorrentLeakNotifier extends Notifier<TorrentLeakState> with AppLogger {
     final hash = state.hash;
     if (hash == null || _cancel != null) return;
     final cancel = _cancel = CancelToken();
-    final service = ref.read(leakTestServiceProvider);
+    final service = ref.read(connectionLeakTestServiceProvider);
     try {
       final found = await service.torrentPeers(hash, cancel);
       final report = ref.read(leakTestNotifierProvider).report;

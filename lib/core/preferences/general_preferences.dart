@@ -102,6 +102,11 @@ abstract class Preferences {
     mapTo: (value) => "${value.width},${value.height}",
   );
 
+  /// Android: the exported shortcut activity connects and disconnects, for launchers' shortcuts,
+  /// Tasker and other apps; off, it only opens the app. Android cannot tell who asked, so it is all
+  /// or none. Read natively (Settings.externalControl).
+  static final externalControl = PreferencesNotifier.create<bool, bool>("external_control", true);
+
   static final silentStart = PreferencesNotifier.create<bool, bool>("silent_start", false);
 
   /// Desktop: a hidden window keeps its Dock icon (macOS) or its taskbar button (Windows, Linux).

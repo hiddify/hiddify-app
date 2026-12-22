@@ -1161,7 +1161,7 @@ class VariantBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final variants = node.variants;
-    final current = value?['type'] as String?;
+    final current = textOf(value?['type']);
     final variant = current == null ? null : variants[current];
     final variantPath = [
       ...path.take(path.length - 1),

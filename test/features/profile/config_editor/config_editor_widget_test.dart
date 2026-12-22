@@ -102,6 +102,44 @@ void main() {
     expect(changed, contains('my-vless-2'));
   });
 
+  testWidgets('removing the proxy another one connects through says so, and its undo puts it back', (tester) async {
+    String? changed;
+    const chained = {
+      'outbounds': [
+        {'type': 'socks', 'tag': 'hop', 'server': '1.1.1.1', 'server_port': 1},
+        {'type': 'socks', 'tag': 'last', 'server': '2.2.2.2', 'server_port': 2, 'detour': 'hop'},
+      ],
+    };
+    await pump(tester, Scaffold(body: ConfigEditor(json: jsonEncode(chained), onChanged: (v) => changed = v)));
+    await tester.tap(find.byIcon(Icons.more_vert_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    expect(changed, isNot(contains('hop')));
+    expect(find.text('Removed hop. Proxies that connected through it now connect directly.'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect((jsonDecode(changed!) as Map)['outbounds'], chained['outbounds']);
+  });
+
+  testWidgets('a field with the wrong kind of value is an error under the JSON, not a broken page', (tester) async {
+    await pump(
+      tester,
+      const ProxyEditorPage(kind: ConfigItemKind.outbound, item: {'type': 'socks', 'tag': 'a'}, otherTags: []),
+    );
+    await tester.tap(find.byIcon(Icons.data_object_rounded));
+    await tester.pumpAndSettle();
+    for (final (text, field) in [
+      ('{"type": "socks", "tag": 5}', 'tag'),
+      ('{"type": "socks", "tag": "a", "tls": true}', 'tls'),
+    ]) {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('$field: Not a valid value.'), findsOneWidget);
+    }
+  });
+
   testWidgets("a protected profile's proxies can not be shared from the editor", (tester) async {
     Future<void> openMenu(bool canShare) async {
       await pump(

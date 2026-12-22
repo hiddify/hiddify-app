@@ -201,6 +201,66 @@ void main() {
     });
   });
 
+  group('references', () {
+    ConfigDocument doc() => ConfigDocument({
+      'outbounds': [
+        {'type': 'vless', 'tag': 'A'},
+        {'type': 'vless', 'tag': 'B', 'detour': 'A'},
+        {'type': 'selector', 'tag': 'G', 'outbounds': ['A', 'B'], 'default': 'A'},
+      ],
+      'endpoints': [
+        {'type': 'warp', 'tag': 'W', 'profile': {'detour': 'A'}},
+      ],
+    });
+
+    test('a rename takes every reference with it', () {
+      final d = doc();
+      d.replace(ConfigItemKind.outbound, 0, {'type': 'vless', 'tag': 'Home'});
+      expect(d.retarget('A', 'Home'), hasLength(3));
+      expect(d.items(ConfigItemKind.outbound)[1]['detour'], 'Home');
+      expect(d.items(ConfigItemKind.outbound)[2]['outbounds'], ['Home', 'B']);
+      expect(d.items(ConfigItemKind.outbound)[2]['default'], 'Home');
+      expect(d.items(ConfigItemKind.endpoint)[0]['profile'], {'detour': 'Home'});
+    });
+
+    test('a removal leaves no reference to the item, and its undo puts them back', () {
+      final d = doc();
+      final before = d.encode();
+      final removed = d.removeAt(ConfigItemKind.outbound, 0);
+      final undo = d.retarget('A', null);
+      expect(d.encode(), isNot(contains('"A"')));
+      expect(d.items(ConfigItemKind.outbound)[1]['outbounds'], ['B']);
+      d.insert(ConfigItemKind.outbound, 0, removed);
+      for (final restore in undo) {
+        restore();
+      }
+      expect(jsonDecode(d.encode()), jsonDecode(before));
+    });
+
+    test('another item with the same tag keeps the references', () {
+      final d = doc()..add(ConfigItemKind.outbound, {'type': 'trojan', 'tag': 'A'});
+      d.removeAt(ConfigItemKind.outbound, 0);
+      expect(d.retarget('A', null), isEmpty);
+      expect(d.items(ConfigItemKind.outbound)[0]['detour'], 'A');
+    });
+  });
+
+  test('a field with the wrong kind of value is named, and does not break the list', () {
+    for (final (item, field) in [
+      ({'type': 'vless', 'tag': 5}, 'tag'),
+      ({'type': 1}, 'type'),
+      ({'type': 'vless', 'tls': true}, 'tls'),
+      ({'type': 'vless', 'transport': 'ws'}, 'transport'),
+    ]) {
+      expect(wrongTypeField(item), field);
+      insecureReason(item);
+      ConfigProblems.of(ConfigDocument({'outbounds': [item]}));
+    }
+    expect(wrongTypeField({'type': 'vless', 'tag': 'a', 'tls': {'enabled': true}}), isNull);
+    insecureReason({'type': 'shadowsocks', 'method': 5});
+    insecureReason({'type': 'vless', 'encryption': 1});
+  });
+
   group('import', () {
     ConfigDocument existing() => ConfigDocument({
       'outbounds': [

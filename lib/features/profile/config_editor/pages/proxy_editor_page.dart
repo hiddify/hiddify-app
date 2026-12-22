@@ -63,9 +63,9 @@ class ProxyEditorPage extends HookConsumerWidget {
     }
 
     final docs = data.value?.docs ?? FieldDocs.empty;
-    final type = draft['type'] as String? ?? '';
+    final type = textOf(draft['type']) ?? '';
     final info = docs.protocol(type);
-    final title = isNew ? s.newItem(protocol: info.displayName) : (draft['tag'] as String? ?? s.editItem);
+    final title = isNew ? s.newItem(protocol: info.displayName) : (textOf(draft['tag']) ?? s.editItem);
 
     Future<void> close() async {
       if (!dirty.value || await _confirmDiscard(context, t)) {
@@ -193,7 +193,7 @@ class _ItemForm extends StatelessWidget {
     final top = {'type', 'tag', ...essentials, ...sections};
     final dial = properties.keys.where(dialFields.contains).toSet();
     final others = properties.keys.where((k) => !top.contains(k) && !dial.contains(k)).toSet();
-    final tag = item['tag'] as String?;
+    final tag = textOf(item['tag']);
     final tagTaken = tag != null && tag.isNotEmpty && otherTags.contains(tag);
     final reality = realityProtocols.contains(type) || (item['tls'] is Map && (item['tls'] as Map).containsKey('reality'));
     List<PathSegment> at(String key) => [(name: key, variant: null)];
@@ -473,6 +473,11 @@ class _ItemJson extends HookWidget {
                   final parsed = jsonDecode(text);
                   if (parsed is! Map<String, dynamic>) {
                     error.value = t.pages.configEditor.notAnObject;
+                    return;
+                  }
+                  // the form and the proxy list read these: the draft keeps its last good value
+                  if (wrongTypeField(parsed) case final field?) {
+                    error.value = '$field: ${t.pages.configEditor.invalidFormat}';
                     return;
                   }
                   error.value = null;

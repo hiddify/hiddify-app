@@ -28,6 +28,8 @@ DNS (#2905):
   the same process (Android, whose VPN leaves the app out), else directly, the TUN carrying the
   connection, with the name asked of the TUN's DNS (`config.TunDNSAddress`).
 
+The route is that of the options last sent to the core; when this run of the app sent none (the VPN was
+started from the tile, a shortcut or the widget, or before the app was closed), that of the settings.
 When that way gets no answer, the direct ways and their fallbacks follow.
 
 | Port | Who listens |
@@ -62,6 +64,13 @@ The privileged service (18020) is one per machine and is not moved. The CLI take
 The channels use mTLS: the app makes a client identity in `<baseDir>/grpc/`, the core trusts it, and
 the app trusts the core's public key (`grpc_client_identity.dart`, `mtls_channel_cred.dart`). On
 Android and iOS the existence of that folder is also how the native code knows which mode to use.
+
+The privileged service (18020, the AppImage's 18021) shows a certificate of its own, and the app speaks
+to no other (`service_credentials.dart`, hiddify-core `adminbgservice/certificate.go`): another program
+that took the port while the service was down would get the control secret and the profile. The installed
+service keeps it in its folder, `control.crt`, which only an administrator can write; the AppImage's
+makes one at each run and prints it with its ready line. The secret (`x-hiddify-secret`) is what tells
+the service that the app may use it. The macOS Network Extension's control port has the secret only.
 
 ## Files
 

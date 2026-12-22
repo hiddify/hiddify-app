@@ -32,6 +32,9 @@ class AppImageService {
   final Process _process;
   final String secret;
 
+  /// The certificate this run of the service serves with ([serviceCredentials]), PEM.
+  late final String certificate;
+
   /// Where the service listens.
   final int port;
   bool _exited = false;
@@ -45,15 +48,17 @@ class AppImageService {
   }
 
   /// Asks for administrator rights (pkexec, or sudo with a password dialog where pkexec is missing) and
-  /// starts the service; returns once it serves.
-  static Future<AppImageService> start(String appImage, int ownerPid) async {
+  /// starts the service; returns once it serves. With [asRoot] the app is root itself: it asks nobody.
+  static Future<AppImageService> start(String appImage, int ownerPid, {bool asRoot = false}) async {
     // chosen here: the service runs as root and cannot tell this app which port it took
     final port = await CorePorts.pick(preferredPort);
     final args = [appImage, 'HiddifyCli', 'core-service', '--listen', '127.0.0.1:$port', '--owner-pid', '$ownerPid'];
     final Process process;
     var viaSudo = false;
     Directory? askpassDir;
-    if (_which('pkexec') != null) {
+    if (asRoot) {
+      process = await Process.start(args.first, args.sublist(1));
+    } else if (_which('pkexec') != null) {
       process = await Process.start('pkexec', args);
     } else {
       if (_which('sudo') == null) throw VpnServiceFailure.noAdminPrompt;
@@ -73,8 +78,13 @@ class AppImageService {
 
     final ready = Completer<void>();
     process.stdout.transform(utf8.decoder).transform(const LineSplitter()).listen((line) {
-      if (!ready.isCompleted && line.trim() == _readyLine) {
-        ready.complete();
+      if (!ready.isCompleted && line.startsWith('$_readyLine ')) {
+        try {
+          service.certificate = utf8.decode(base64.decode(line.substring(_readyLine.length).trim()));
+          ready.complete();
+        } on FormatException catch (error) {
+          ready.completeError(StateError('The VPN service gave no certificate: $error'));
+        }
       } else if (!ready.isCompleted && line.startsWith(_errorPrefix)) {
         ready.completeError(StateError(line.substring(_errorPrefix.length)));
       } else if (line.isNotEmpty) {

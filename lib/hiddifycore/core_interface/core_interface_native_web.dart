@@ -7,7 +7,10 @@ import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 
 class CoreInterfaceDesktopTun extends CoreInterface {
   bool useAdminBgService = false;
+  bool get usesVpnService => false;
   Future<bool> Function(Future<void> work)? wrapAdminElevation;
+
+  Future<bool> isPrivileged() => Future.error(UnsupportedError('no admin service in the browser'));
 
   Future<NeedAdminBgServiceResponse> needAdminBgService({
     required String serviceMode,

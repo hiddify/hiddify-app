@@ -461,6 +461,8 @@
         "enableAnalytics": "Activar análisis",
         "enableAnalyticsMsg": "Envía análisis e informes de fallos desde tu dispositivo para ayudar a mejorar la aplicación",
         "dynamicNotification": "Mostrar velocidad en la notificación",
+        "externalControl": "Control desde otras apps",
+        "externalControlMsg": "Los accesos directos, Tasker y otras apps pueden conectar y desconectar la VPN. Si se desactiva, solo abren Hiddify.",
         "hapticFeedback": "Respuesta háptica",
         "alwaysOnVpn": "VPN siempre activa",
         "actionAtClosing": "Al cerrar la ventana",

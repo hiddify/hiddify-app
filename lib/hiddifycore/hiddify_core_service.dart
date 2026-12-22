@@ -63,6 +63,8 @@ class HiddifyCoreService with InfraLogger {
   OutboundGroupList latest = OutboundGroupList();
 
   /// The options last sent to the core, which the connection runs with: they tell its mode and port.
+  /// Null when this run of the app sent none: the connection was started from the tile, a shortcut
+  /// or the widget, or by the app before it was closed.
   SingboxConfigOption? _sentOptions;
 
   /// What the connection runs with, told by the widget's background engine (home_widget_background):
@@ -76,7 +78,9 @@ class HiddifyCoreService with InfraLogger {
   /// connection, not by this device (#2905). [noConnectionRoute] when not connected.
   ConnectionRoute get connectionRoute => switch (statusController.valueOrNull) {
     CoreStarted() || CoreWaiting() || CoreNoAvailableProxies() || CoreHotReloading() => connectionRouteOf(
-      _sentOptions ?? followed,
+      // the core runs with the settings: it starts from the last ones sent, and a change of them
+      // reaches a running core
+      _sentOptions ?? followed ?? ref.read(ConfigOptions.singboxConfigOptions),
     ),
     _ => connectionRouteOf(followed),
   };

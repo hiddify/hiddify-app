@@ -177,6 +177,10 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
         }
       case hcore.AdminBgServiceDecision.ADMIN_BG_SERVICE_ALREADY_CONNECTED:
         useAdminBg = true;
+      // an app that runs as administrator, for the kill switch's firewall: no prompt comes, and there
+      // is no other mode to offer
+      case hcore.AdminBgServiceDecision.ADMIN_BG_SERVICE_NEEDS_ADMIN when await core.isPrivileged():
+        useAdminBg = true;
       case hcore.AdminBgServiceDecision.ADMIN_BG_SERVICE_NEEDS_ADMIN:
         // Router mode turns the TUN on too, but its choice was made in settings: it has no system
         // proxy to fall back to, so the choice is not offered, only the prompt. VPN mode is offered
@@ -361,6 +365,17 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
           after != null &&
           _serviceMode(before) != _serviceMode(after)) {
         loggy.info("service mode changed from ${_serviceMode(before)} to ${_serviceMode(after)}, reconnecting");
+        return disconnect().flatMap((_) => connect(activeProfile, disableMemoryLimit));
+      }
+      // an app that runs as administrator has its VPN in its own engine, where nothing sets the kill
+      // switch's firewall: turned on now, it moves the VPN to the service
+      if (singbox.core case final CoreInterfaceDesktopTun core
+          when after != null &&
+              after.enableTun &&
+              after.killSwitch &&
+              after.killSwitchFirewall &&
+              !core.usesVpnService) {
+        loggy.info("the kill switch's firewall was turned on, reconnecting through the VPN service");
         return disconnect().flatMap((_) => connect(activeProfile, disableMemoryLimit));
       }
       // hot reload when possible, restart otherwise

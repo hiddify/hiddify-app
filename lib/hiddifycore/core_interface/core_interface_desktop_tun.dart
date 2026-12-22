@@ -7,6 +7,8 @@ import 'package:hiddify/hiddifycore/core_interface/admin_permission_refused.dart
 import 'package:hiddify/hiddifycore/core_interface/appimage_service.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface_desktop.dart';
+import 'package:hiddify/hiddifycore/core_interface/kill_switch_rule.dart';
+import 'package:hiddify/hiddifycore/core_interface/service_credentials.dart';
 import 'package:hiddify/hiddifycore/core_interface/service_watch.dart';
 import 'package:hiddify/hiddifycore/core_interface/vpn_config_snapshot.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
@@ -123,7 +125,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   Future<void> setOptions(SingboxConfigOption options) async {
     _options = options;
     // When admin_bgservice will own TUN, fg must not enable TUN; full settings go in Ensure.
-    final adminOwnsTun = useAdminBgService || (options.enableTun && !await _isPrivileged());
+    final adminOwnsTun = useAdminBgService || (options.enableTun && !await isPrivileged());
     final forFg = adminOwnsTun ? options.copyWith(enableTun: false) : options;
     final request = ChangeHiddifySettingsRequest(hiddifySettingsJson: jsonEncode(forFg.toJson()));
     _checkResponse(await fgClient.changeHiddifySettings(request));
@@ -176,8 +178,9 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
       return;
     }
 
-    // Already elevated: run TUN in this process. AppImage also cannot install a service.
-    if (await _isPrivileged()) {
+    // Already elevated: run TUN in this process, unless the kill switch's firewall is on, which only
+    // the service keeps (needAdminBgService).
+    if (!useAdminBgService && await isPrivileged()) {
       _status.add(const CoreStatus.starting());
       try {
         _usingAdminBg = false;
@@ -286,7 +289,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     if (secret.length < 32) {
       throw StateError('The VPN service secret is missing. Reinstall the VPN service.');
     }
-    await _attachService(_servicePort, secret, options);
+    await _attachService(_servicePort, secret, readServiceCertificate(_dataDir), options);
   }
 
   /// The AppImage's VPN: its own service, started as root through pkexec on the first connect and
@@ -302,14 +305,18 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     if (workingDirectory == null) throw StateError('Set up the core before starting VPN mode.');
     var service = _appImageService;
     if (service == null || !service.running) {
-      service = await AppImageService.start(Platform.environment['APPIMAGE']!, pid);
+      service = await AppImageService.start(
+        Platform.environment['APPIMAGE']!,
+        pid,
+        asRoot: await isPrivileged(),
+      );
       _appImageService = service;
     }
     final snapshot = await snapshotVpnConfiguration(path, workingDirectory);
     final channel = ClientChannel(
       '127.0.0.1',
       port: service.port,
-      options: const ChannelOptions(credentials: ChannelCredentials.insecure()),
+      options: ChannelOptions(credentials: serviceCredentials(service.certificate)),
     );
     try {
       await HiddifyAdminBGClient(channel, options: CallOptions(metadata: {'x-hiddify-secret': service.secret})).start(
@@ -326,19 +333,19 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     } finally {
       unawaited(channel.shutdown());
     }
-    await _attachService(service.port, service.secret, options);
+    await _attachService(service.port, service.secret, service.certificate, options);
   }
 
   /// Points the background client at a running VPN service, and hands its system proxy to this
   /// app's core.
-  Future<void> _attachService(int port, String secret, SingboxConfigOption options) async {
+  Future<void> _attachService(int port, String secret, String? certificate, SingboxConfigOption options) async {
     _secret = secret;
     _servicePortInUse = port;
     final old = _serviceChannel;
     _serviceChannel = ClientChannel(
       '127.0.0.1',
       port: port,
-      options: const ChannelOptions(credentials: ChannelCredentials.insecure()),
+      options: ChannelOptions(credentials: serviceCredentials(certificate)),
     );
     bgClient = CoreClient(_serviceChannel!, options: CallOptions(metadata: {'x-hiddify-secret': _secret}));
     if (old != null) unawaited(old.shutdown());
@@ -559,7 +566,11 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     _clientChanges.add(null);
   }
 
-  Future<bool> _isPrivileged() async {
+  /// Whether a VPN runs in the service, and not in this app's own engine.
+  bool get usesVpnService => _usingAdminBg;
+
+  /// Whether this app runs with administrator rights: nothing has to ask for them then.
+  Future<bool> isPrivileged() async {
     final cached = _privileged;
     if (cached != null) return cached;
     // The in-process core checks its own token (hutils.IsAdmin): no `id -u` or
@@ -667,7 +678,10 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   @override
   Future<AdminBgResponse?> releaseKillSwitchFirewall({bool elevate = false}) async {
     final answer = await _askService((client) => client.releaseKillSwitch(Empty()));
-    if (answer != null || !elevate) return answer;
+    if (answer != null) return answer;
+    // no service, and none ever set the rule: nothing to ask an administrator for
+    if (killSwitchNeverSet(_dataDir)) return AdminBgResponse(message: 'OK', killSwitchFirewall: false);
+    if (!elevate) return null;
     // The service does not answer: on Linux the administrator prompt removes the rule through the
     // command line (the AppImage's own image, whose service ended with the app before). Windows has
     // none without a PowerShell child, which antivirus scores against the app: its service starts
@@ -705,19 +719,22 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   Future<T> _onServiceChannel<T>(Future<T> Function(ClientChannel channel, CallOptions options) call) async {
     final int port;
     final String secret;
+    final String? certificate;
     if (_isAppImage) {
       final service = _appImageService;
       if (service == null || !service.running) throw StateError('the VPN service does not run');
       port = service.port;
       secret = service.secret;
+      certificate = service.certificate;
     } else {
       secret = (await File(_secretPath).readAsString()).trim();
+      certificate = readServiceCertificate(_dataDir);
       port = _servicePort;
     }
     final channel = ClientChannel(
       '127.0.0.1',
       port: port,
-      options: const ChannelOptions(credentials: ChannelCredentials.insecure()),
+      options: ChannelOptions(credentials: serviceCredentials(certificate)),
     );
     try {
       return await call(

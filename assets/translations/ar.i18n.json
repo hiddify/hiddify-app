@@ -477,6 +477,8 @@
         "enableAnalytics": "تفعيل التحليلات",
         "enableAnalyticsMsg": "إرسال بيانات التحليل وتقارير الأعطال من جهازك للمساعدة في تحسين التطبيق",
         "dynamicNotification": "عرض السرعة في الإشعار",
+        "externalControl": "التحكم من تطبيقات أخرى",
+        "externalControlMsg": "يمكن للاختصارات وTasker والتطبيقات الأخرى توصيل VPN وقطعه. عند الإيقاف، تفتح Hiddify فقط.",
         "hapticFeedback": "ردود الفعل اللمسية",
         "alwaysOnVpn": "VPN قيد التشغيل دائمًا",
         "actionAtClosing": "عند إغلاق النافذة",

@@ -19,6 +19,7 @@ import 'package:hiddify/features/connection/model/connection_failure.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/home/widget/eclipse_button_painter.dart';
+import 'package:hiddify/features/home/widget/key_hold.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/model/connection_health.dart';
@@ -513,21 +514,33 @@ class _ConnectionButton extends HookWidget {
                         onPointerDown: onHold == null ? null : (_) => hold.forward(),
                         onPointerUp: onHold == null ? null : (_) => hold.reverse(),
                         onPointerCancel: onHold == null ? null : (_) => hold.reverse(),
-                        child: Material(
-                          key: const ValueKey("home_connection_button"),
-                          shape: const CircleBorder(),
-                          color: Colors.transparent,
-                          clipBehavior: Clip.antiAlias,
-                          child: InkWell(
-                            onTap: onTap,
-                            // a hold is not also a tap when it is let go
-                            onLongPress: onHold == null ? null : () {},
-                            onFocusChange: (value) => focused.value = value,
-                            focusColor: Colors.transparent,
-                            hoverColor: Colors.black.withValues(alpha: .05),
-                            highlightColor: Colors.black.withValues(alpha: .06),
-                            splashColor: Colors.black.withValues(alpha: .08),
-                            child: useImage ? Padding(padding: const EdgeInsets.all(36), child: image.image()) : null,
+                        // a keyboard's or a TV remote's key holds it as a finger does
+                        child: KeyHold(
+                          enabled: onHold != null,
+                          onHoldStart: hold.forward,
+                          onHoldEnd: () {
+                            // let go before the ring filled: the tap's hint says to hold on
+                            if (hold.value == 0 && !hold.isAnimating) return;
+                            hold.reverse();
+                            onTap?.call();
+                          },
+                          onHoldCancel: hold.reverse,
+                          child: Material(
+                            key: const ValueKey("home_connection_button"),
+                            shape: const CircleBorder(),
+                            color: Colors.transparent,
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: onTap,
+                              // a hold is not also a tap when it is let go
+                              onLongPress: onHold == null ? null : () {},
+                              onFocusChange: (value) => focused.value = value,
+                              focusColor: Colors.transparent,
+                              hoverColor: Colors.black.withValues(alpha: .05),
+                              highlightColor: Colors.black.withValues(alpha: .06),
+                              splashColor: Colors.black.withValues(alpha: .08),
+                              child: useImage ? Padding(padding: const EdgeInsets.all(36), child: image.image()) : null,
+                            ),
                           ),
                         ),
                       ),
