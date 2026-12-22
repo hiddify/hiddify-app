@@ -10,6 +10,8 @@ import home_widget
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         setupFileManager()
+        // before the app's engine, which comes with the scene and marks itself
+        WidgetAppEngineMark.set(false)
         if #available(iOS 17.0, *) {
             // the widget's buttons run in an engine of their own (home_widget_background.dart): the
             // plugins, and the handlers it asks for its folders, the core's key and the widget

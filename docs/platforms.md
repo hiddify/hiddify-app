@@ -148,7 +148,8 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   screen runs the app's Dart code in the background (`WidgetActionIntent`, `HomeWidgetBackgroundWorker`):
   settings, a profile picked in the 4x4's list (`WidgetPickIntent` opens and closes it), the subscription
   update. While the app runs they are handed to it as on Android (`appEngineRunning`, kept by
-  `WidgetAppEngineMark`), and the intent waits until the app is done, since iOS suspends it right after.
+  `WidgetAppEngineMark`; cleared at each launch, as a killed app leaves it behind), and the intent waits
+  until the app is done, since iOS suspends it right after.
   The update alone runs on after the intent returns, since iOS redraws a widget only then, so the widget
   shows its ring meanwhile. The ring ends as failed when iOS gives the app no more time or the Dart code did
   not run (`AppDelegate`), and after `WidgetShared.updateLimit` when the app's process ended with it; a tap on
