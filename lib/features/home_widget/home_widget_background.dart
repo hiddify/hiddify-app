@@ -51,6 +51,7 @@ import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart' show ProviderListenable;
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// The key under which bootstrap saves the app's [Environment] for [homeWidgetBackgroundCallback].
 const homeWidgetEnvKey = 'env';
@@ -74,7 +75,8 @@ const _actions = {'toggle', 'update', 'profile'};
 
 /// A widget tap that home_widget runs in a Flutter engine without UI, so the app does not open
 /// (android widget/HomeWidget.kt; ios WidgetActionIntent, which iOS runs in the app's process): a
-/// setting's button, the subscription's update, or a profile picked in the widget. While the app
+/// setting's button, a profile picked in the widget, or the subscription's update (iOS alone:
+/// Android's engine can not set up the core that downloads it, so its app opens). While the app
 /// runs, the tap goes to it ([homeWidgetAppPortName]) and the app does it as its own button does.
 /// Otherwise it is done here, the widget redrawn at once, and a running core gets the new options
 /// and reloads, as the app does when they change.
@@ -93,6 +95,9 @@ Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
   final container = ProviderContainer(overrides: [environmentProvider.overrideWithValue(env)]);
   try {
     debugPrint('widget ${uri.path}: ${await _run(container, uri)}');
+    // an app that started meanwhile read the settings from before this change: it does it too (the
+    // tap says the state it asks for). An update it would only download again
+    if (uri.pathSegments.first != 'update') await _handToApp(uri);
   } catch (e) {
     debugPrint('widget ${uri.path} failed: $e');
   } finally {
@@ -147,25 +152,79 @@ Future<bool> handToApp(
   return true;
 }
 
+Future<void> _queue = Future.value();
+
+/// home_widget starts a tap while an earlier one still runs. Two at once each sent the core the
+/// options as they had read them, and the later one undid the other's change: one at a time.
+Future<T> _oneAtATime<T>(Future<T> Function() change) {
+  final done = _queue.then((_) => change());
+  _queue = done.then((_) {}, onError: (_) {});
+  return done;
+}
+
 /// Does what [uri] asks and says what was done. Riverpod pauses a provider nobody listens to, so
 /// each one is read through a listener, as bootstrap does.
 Future<String> _run(ProviderContainer container, Uri uri) async {
   Future<T> listened<T>(ProviderListenable<Future<T>> provider) => container.listen(provider, (_, _) {}).read();
 
   final dirs = await listened(appDirectoriesProvider.future);
-  // SharedPreferences keeps the values in memory, once per isolate, and this engine lives on after
-  // a tap: the app may have changed them since the last one. Read as they are now, or a tap acts
-  // on old settings and sends them to a running core, undoing the user's change.
-  await (await listened(sharedPreferencesProvider.future)).reload();
+  final prefs = await listened(sharedPreferencesProvider.future);
   // the options and the profiles read it as a value
   await listened(appInfoProvider.future);
   final t = await listened(translationsProvider.future);
-  final ports = await MobileCorePorts.load(dirs.baseDir);
+  final action = uri.pathSegments.first;
+  // the download can take long, and holds no other tap up
+  if (action == 'update' && !await _updateSubscription(listened, t)) return 'not updated';
+  return _oneAtATime(() => _change(container, listened, dirs.baseDir, prefs, t, uri));
+}
+
+/// Downloads the active profile's subscription, the widget showing it turn and then how it went;
+/// whether there is something new for the core.
+Future<bool> _updateSubscription(
+  Future<T> Function<T>(ProviderListenable<Future<T>>) listened,
+  TranslationsEn t,
+) async {
+  final profile = await listened(activeProfileProvider.future);
+  if (profile is! RemoteProfileEntity) return false;
+  await _redraw({'updating': true});
+  var updated = false;
+  try {
+    final repo = await listened(profileRepositoryProvider.future);
+    // unattended, as a bulk update: a server that asks for a password is answered in the app
+    final result = await repo.upsertRemote(profile.url, profileId: profile.id).run();
+    if (result.getLeft().toNullable() case final failure?) debugPrint('widget update failed: $failure');
+    updated = result.isRight();
+    final now = (await repo.getById(profile.id).run()).toNullable() ?? profile;
+    await _redraw({
+      ...widgetProfileKeys(t, _profileOf(now)),
+      'profiles': widgetProfileList(t, await listened(profilesNotifierProvider.future)),
+    });
+  } finally {
+    // whatever went wrong, the button does not turn for ever
+    await _redraw({'updating': null, 'updateResult': updated ? 'ok' : 'failed'});
+  }
+  return updated;
+}
+
+/// Makes the change [uri] asks for, redraws the widget, and gives a running core the new options.
+Future<String> _change(
+  ProviderContainer container,
+  Future<T> Function<T>(ProviderListenable<Future<T>>) listened,
+  Directory baseDir,
+  SharedPreferences prefs,
+  TranslationsEn t,
+  Uri uri,
+) async {
+  // SharedPreferences keeps the values in memory, once per isolate, and this engine lives on after
+  // a tap: the app may have changed them since the last one. Read as they are now, or a tap acts
+  // on old settings and sends them to a running core, undoing the user's change.
+  await prefs.reload();
+  final ports = await MobileCorePorts.load(baseDir);
   final running = await _isPortOpen(ports.back);
   // what a change sends to the running core with: when it can not be had, nothing is changed, so
   // the widget never shows a change the connection did not get (the widget sends such taps to the
   // app: android HomeWidget.coreReachable)
-  final credentials = running ? await _credentials(dirs.baseDir) : null;
+  final credentials = running ? await _credentials(baseDir) : null;
 
   switch (uri.pathSegments.first) {
     case 'toggle':
@@ -177,28 +236,14 @@ Future<String> _run(ProviderContainer container, Uri uri) async {
       if (toggle == QuickToggle.bypassApps) await listened(appBasedRoutingProvider.future);
       await applyToggleLink(container.read, uri);
       await _redraw({...widgetToggleKeys(container.read), ..._chainKeys(container, t, running: running)});
-    case 'update':
-      final profile = await listened(activeProfileProvider.future);
-      if (profile is! RemoteProfileEntity) return 'no subscription';
-      await _redraw({'updating': true});
-      final repo = await listened(profileRepositoryProvider.future);
-      // unattended, as a bulk update: a server that asks for a password is answered in the app
-      final updated = await repo.upsertRemote(profile.url, profileId: profile.id).run();
-      final now = (await repo.getById(profile.id).run()).toNullable() ?? profile;
-      await _redraw({
-        'updating': null,
-        'updateResult': updated.isRight() ? 'ok' : 'failed',
-        ...widgetProfileKeys(t, _profileOf(now)),
-        'profiles': widgetProfileList(t, await listened(profilesNotifierProvider.future)),
-      });
-      if (updated.getLeft().toNullable() case final failure?) return 'update failed: $failure';
     case 'profile':
       final id = uri.pathSegments.elementAtOrNull(1);
       if (id == null || id.isEmpty) return 'no profile';
-      await selectProfile(container.read, id);
       final repo = await listened(profileRepositoryProvider.future);
+      // first: picking one deleted since would leave no profile active
       final profile = (await repo.getById(id).run()).toNullable();
       if (profile == null) return 'no such profile';
+      await selectProfile(container.read, id);
       await _redraw({
         ...widgetProfileKeys(t, _profileOf(profile)),
         'profiles': widgetProfileList(t, await listened(profilesNotifierProvider.future)),
@@ -212,8 +257,8 @@ Future<String> _run(ProviderContainer container, Uri uri) async {
       .timeout(const Duration(seconds: 8));
   if (profile == null) return 'saved, no active profile';
   final options = await coreOptionsJson(container.read, profile);
-  // the widget's connect starts the core without the app: the service sends it these first
-  await writeCoreStartOptions(dirs.baseDir, options);
+  // the widget's connect starts the core without the app: Android's service sends it these first
+  if (Platform.isAndroid) await writeCoreStartOptions(baseDir, options);
   if (!running) return 'saved, the next connection takes it';
   final toggle = QuickToggle.fromKey(uri.pathSegments.elementAtOrNull(1) ?? '');
   // Android: VPN and proxy only are two services: the running one moves the connection itself,
@@ -257,7 +302,8 @@ Future<String> _reloadCore(
     options: ChannelOptions(credentials: credentials),
   );
   try {
-    final client = CoreClient(channel);
+    // a core that does not answer holds up the taps after this one no longer than this
+    final client = CoreClient(channel, options: CallOptions(timeout: const Duration(seconds: 20)));
     final changed = await client.changeHiddifySettings(ChangeHiddifySettingsRequest(hiddifySettingsJson: options));
     if (changed.messageType != MessageType.EMPTY) {
       throw StateError('options: ${changed.messageType} ${changed.message}');
@@ -281,11 +327,14 @@ Future<String> _reloadCore(
 
 /// Redraws the widget at once with [keys] of its snapshot, before the core follows: the native
 /// side merges them in (HomeWidget.applyPatch; a null removes a key) when home_widget asks the
-/// widget to update. The app sends its whole snapshot again when it next runs.
+/// widget to update. Keys it has not taken in yet stay, or a tap right after another lost them.
+/// The app sends its whole snapshot again when it next runs.
 Future<void> _redraw(Map<String, Object?> keys) async {
   // iOS merges them into its store at once (WidgetShared.patchSnapshot)
   if (Platform.isIOS) return _widgetChannel.invokeMethod<void>('patch', jsonEncode(keys));
-  await HomeWidget.saveWidgetData<String>('snapshotPatch', jsonEncode(keys));
+  final waiting = await HomeWidget.getWidgetData<String>('snapshotPatch');
+  final patch = {if (waiting != null) ...jsonDecode(waiting) as Map<String, Object?>, ...keys};
+  await HomeWidget.saveWidgetData<String>('snapshotPatch', jsonEncode(patch));
   await HomeWidget.updateWidget(qualifiedAndroidName: _provider);
 }
 
