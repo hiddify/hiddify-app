@@ -60,7 +60,6 @@ struct HiddifyWidgetView: View {
         let data = entry.data
         switch family {
         case .systemSmall:
-            // the whole 2x2 is one tap before iOS 17; from 17 the Hi button connects by itself
             SmallFace(data: data).widgetURL(data.smallFaceURL)
         case .systemMedium:
             MediumFace(data: data).widgetURL(data.homeURL)

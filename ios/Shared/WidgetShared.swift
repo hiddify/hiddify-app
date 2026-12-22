@@ -76,7 +76,6 @@ public struct WidgetSnapshot: Codable, Equatable {
 public struct WidgetProfile: Codable, Equatable, Identifiable {
     public var id: String
     public var name: String
-    public var remote: Bool?
     public var usage: Double?
     public var usageText: String?
     public var remainText: String?

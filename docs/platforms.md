@@ -158,7 +158,8 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   in the widget's settings (`WidgetButtonsIntent`). With hold-to-stop, a first tap that would stop
   only asks for a second within 5 s (`WidgetVPN.set`, `WidgetShared.armStop`): the Hi button's while connected or
   connecting, and the Control Center toggle's, which stays on.
-- The gallery, Edit Widget and two VoiceOver texts come from `ios/HiddifyWidget/Localizable.xcstrings`, as iOS
+- The faces fit the height iOS gives them (`FittedHiButton`, `LargeFace`): an iPhone SE's and an iPad mini's are
+  lower. The gallery, Edit Widget and two VoiceOver texts come from `ios/HiddifyWidget/Localizable.xcstrings`, as iOS
   asks for them without the app; each string's comment is its key in `assets/translations`: change both.
 - `WidgetShared.load` alone decides the status shown: the app's snapshot, or the tunnel's status when that is
   newer and says something else, without the old connection's proxy and ping. A patch from a widget button
