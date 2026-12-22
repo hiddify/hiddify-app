@@ -1158,6 +1158,8 @@
       "notEncrypted": "Les journaux ne sont pas chiffrés",
       "title": "Hiddify a planté la dernière fois",
       "msg": "Envoyez un rapport pour qu'on corrige ça. Les journaux sont joints.",
+      "closedByDeviceTitle": "Votre appareil a fermé Hiddify",
+      "closedByDeviceMsg": "Le VPN s’est arrêté, mais l’application n’a pas planté. Pour qu’il reste actif, désactivez l’économie de batterie pour Hiddify et autorisez le démarrage automatique si votre téléphone propose ce réglage.",
       "sendHiddify": "Envoyer à Hiddify",
       "sendHiddifyMsg": "L'app envoie elle-même le rapport",
       "sent": "Rapport envoyé. Merci !",

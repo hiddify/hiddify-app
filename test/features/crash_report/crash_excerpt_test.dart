@@ -180,4 +180,33 @@ void main() {
     expect(appCrashFiles(working), hasLength(10));
     expect(appCrashFiles(working).last.readAsStringSync(), 'error 14');
   });
+
+  test('a run the device ended to save memory or battery is no crash (#3009)', () {
+    final directory = Directory(p.join(working.path, appCrashDirectory))..createSync();
+    final report = CrashReport(
+      name: '2026-12-21T12-18-29',
+      source: 'unclean_exits',
+      isCrash: true,
+      crashedAt: '2026-12-21T12:18:29Z',
+    );
+    // nothing recorded (Android 10 and older, desktop): it may have crashed
+    expect(closedByDevice(working, report), isFalse);
+
+    final exit = File(p.join(directory.path, '2026-12-21T12-18-37-756-exit.txt'));
+    bool closed(int reason, [int status = 0]) {
+      exit.writeAsStringSync('Android ended the app\n\nreason: $reason\nstatus: $status\n');
+      return closedByDevice(working, report);
+    }
+
+    expect(closed(13), isTrue); // OneKeyClean
+    expect(closed(10), isTrue); // force stop, or cleared from recent apps
+    expect(closed(3), isTrue); // low memory
+    expect(closed(2, 9), isTrue); // SIGKILL
+    expect(closed(2, 6), isFalse); // SIGABRT
+    expect(closed(1, 2), isFalse); // the app ended itself: a Go panic
+    expect(closed(16), isFalse); // updated: battery settings are not the cause
+
+    exit.renameSync(p.join(directory.path, '2026-12-21T12-18-37-756-native.txt'));
+    expect(closedByDevice(working, report), isFalse);
+  });
 }

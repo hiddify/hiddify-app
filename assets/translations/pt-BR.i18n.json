@@ -1158,6 +1158,8 @@
       "notEncrypted": "Os logs não estão criptografados",
       "title": "O Hiddify fechou inesperadamente da última vez",
       "msg": "Envie um relatório para corrigirmos. Os logs vão junto.",
+      "closedByDeviceTitle": "Seu dispositivo fechou o Hiddify",
+      "closedByDeviceMsg": "A VPN parou, mas não foi uma falha do app. Para mantê-la ativa, desative a economia de bateria para o Hiddify e permita a inicialização automática, se o celular tiver essa opção.",
       "sendHiddify": "Enviar para o Hiddify",
       "sendHiddifyMsg": "O app envia o relatório sozinho",
       "sent": "Relatório enviado. Obrigado!",

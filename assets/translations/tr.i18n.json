@@ -1158,6 +1158,8 @@
       "notEncrypted": "Günlükler şifrelenmedi",
       "title": "Hiddify geçen sefer çöktü",
       "msg": "Düzeltebilmemiz için rapor gönderin. Günlükler de eklenir.",
+      "closedByDeviceTitle": "Cihazınız Hiddify’ı kapattı",
+      "closedByDeviceMsg": "VPN durdu, ancak bu bir çökme değildi. Açık kalması için Hiddify’da pil tasarrufunu kapatın ve telefonunuzda varsa otomatik başlatmaya izin verin.",
       "sendHiddify": "Hiddify'a gönder",
       "sendHiddifyMsg": "Uygulama raporu kendisi yükler",
       "sent": "Rapor gönderildi. Teşekkürler!",

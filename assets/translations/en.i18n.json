@@ -2266,6 +2266,8 @@
       "notEncrypted": "Logs are not encrypted",
       "title": "Hiddify crashed last time",
       "msg": "Send a report so we can fix it. The logs come along.",
+      "closedByDeviceTitle": "Your device closed Hiddify",
+      "closedByDeviceMsg": "The VPN stopped, but this was not a crash. To keep it on, turn off battery saving for Hiddify, and allow autostart if your phone has that setting.",
       "sendHiddify": "Send to Hiddify",
       "sendHiddifyMsg": "The app uploads the report itself",
       "sent": "Report sent. Thank you!",

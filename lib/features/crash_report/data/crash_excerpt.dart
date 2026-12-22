@@ -88,6 +88,25 @@ CrashExcerpt? readCrashExcerpt(Directory workingDir, CrashReport report) {
   }
 }
 
+/// Android's reasons (ApplicationExitInfo) for a process the device ended to save memory or
+/// battery, or that was cleared from recent apps: low memory, excessive resource use, a force stop,
+/// a phone maker's cleaner (other), the freezer. A kill by signal counts with SIGKILL only.
+const _deviceKillReasons = {3, 9, 10, 13, 14};
+const _signaled = 2;
+const _sigKill = 9;
+
+/// Whether the run of an unclean_exits [report] ended because the device closed the app, which is no
+/// crash of it: the report is worded for that (#3009). False when Android recorded nothing.
+bool closedByDevice(Directory workingDir, CrashReport report) {
+  if (report.source != 'unclean_exits') return false;
+  final exit = _exitOf(workingDir, report);
+  if (exit == null || _kind(exit.file) != 'exit') return false;
+  int? field(String name) =>
+      int.tryParse(RegExp('^$name: (\\d+)\$', multiLine: true).firstMatch(exit.text)?.group(1) ?? '');
+  final reason = field('reason');
+  return _deviceKillReasons.contains(reason) || (reason == _signaled && field('status') == _sigKill);
+}
+
 /// What Android recorded about how the run of an unclean_exits [report] ended (AppCrashRecorder.kt):
 /// the first app crash file written between its last heartbeat and the next run's start. The
 /// process ended once in between, so what Android recorded there is that end. Null on Android 10

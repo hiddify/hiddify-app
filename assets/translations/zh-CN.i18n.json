@@ -1198,6 +1198,8 @@
       "notEncrypted": "日志未加密",
       "title": "Hiddify 上次崩溃了",
       "msg": "发送报告，帮我们修复问题。日志会一并附上。",
+      "closedByDeviceTitle": "设备关闭了 Hiddify",
+      "closedByDeviceMsg": "VPN 已停止，但这并非应用崩溃。要使其保持开启，请为 Hiddify 关闭省电限制；如果手机有自启动设置，请允许自启动。",
       "sendHiddify": "发送给 Hiddify",
       "sendHiddifyMsg": "应用会自行上传报告",
       "sent": "报告已发送。谢谢！",

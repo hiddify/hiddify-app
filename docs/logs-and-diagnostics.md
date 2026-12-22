@@ -44,6 +44,9 @@ offered as a report on the next start; a report is a diagnostics zip built by th
 
 1. `CrashReportNotifier.checkOnStart` merges the app's crashes with the core's
    (`ListCrashReports`) and offers each one once.
+   A run that ended without a stop, and that Android says the device ended (memory, a cleaner,
+   battery saving, cleared from recent apps), is no crash: the dialog says the device closed the
+   app (`closedByDevice` in `crash_excerpt.dart`).
 2. The report is built by the core's `ExportDiagnostics` (crash reports, logs, the sanitized config;
    the sensitive part encrypted, see [diagnostics-encryption.md](diagnostics-encryption.md)) plus
    the app's own part (`app_diagnostics.dart`).

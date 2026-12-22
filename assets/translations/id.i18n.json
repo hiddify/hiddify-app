@@ -1156,6 +1156,8 @@
       "notEncrypted": "Log tidak terenkripsi",
       "title": "Hiddify mengalami crash terakhir kali",
       "msg": "Kirim laporan agar kami bisa memperbaikinya. Log ikut terkirim.",
+      "closedByDeviceTitle": "Perangkat Anda menutup Hiddify",
+      "closedByDeviceMsg": "VPN berhenti, tetapi ini bukan crash. Agar tetap aktif, matikan penghemat baterai untuk Hiddify, dan izinkan mulai otomatis jika ponsel Anda memiliki setelan itu.",
       "sendHiddify": "Kirim ke Hiddify",
       "sendHiddifyMsg": "Aplikasi mengunggah laporan sendiri",
       "sent": "Laporan terkirim. Terima kasih!",
