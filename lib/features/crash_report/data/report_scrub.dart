@@ -23,14 +23,22 @@ final _scrubbers = <(RegExp, String Function(Match))>[
   (RegExp(r'''\b(https?|wss?)://([^/\s"'<>?#]+)[^\s"'<>]*''', caseSensitive: false), (m) => '${m[1]}://<host>'),
   (RegExp(r'\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b', caseSensitive: false), (_) => '<uuid>'),
   (RegExp(r'\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b', caseSensitive: false), (_) => '<email>'),
-  // secrets written as key=value or "key": "value"
+  // private keys in PEM, their line breaks written out or escaped, also when the text ends in one
+  (
+    RegExp(r'-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)'),
+    (_) => '<key>',
+  ),
+  // secrets written as key=value, "key": "value", or \"key\":\"value\" in JSON kept as a JSON
+  // string, however deep: the WARP configs in the settings gave their private keys away (#3023)
   (
     RegExp(
-      r'''\b(password|passwd|token|auth[_-]?token|secret|private[_-]?key|preshared[_-]?key|psk|key|cookie|license|uuid)(["']?\s*[:=]\s*["']?)[^\s"',;&]+''',
+      r'''(\b|_)(password|passwd|token|auth[_-]?token|secret|private[_-]?key|pre[_-]?shared[_-]?key|psk|key|cookie|license|uuid|client[_-]?id)((?:\\*["'])?\s*[:=]\s*(?:\\*["'])?)(?:\\+[^\s"'\\]|[^\s"',;&\\])+''',
       caseSensitive: false,
     ),
-    (m) => '${m[1]}${m[2]}<redacted>',
+    (m) => '${m[1]}${m[2]}${m[3]}<redacted>',
   ),
+  // what still looks like a key of 32 bytes or more in base64, whatever it is called
+  (RegExp('[A-Za-z0-9+/]{42,}={1,2}'), (_) => '<key>'),
   (RegExp(r'\b(?:\d{1,3}\.){3}\d{1,3}\b'), (_) => '<ipv4>'),
   // MAC addresses, as the BSSID of a Wi-Fi network, before IPv6, whose candidates they look like
   (RegExp(r'\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b', caseSensitive: false), (_) => '<mac>'),

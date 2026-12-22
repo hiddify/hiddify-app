@@ -58,6 +58,27 @@ void main() {
     expect(settings['lan-sharing-trust-wired'], isTrue);
   });
 
+  test('the settings in a report hold no key, also under a name the app does not know (#3023)', () async {
+    const key = 'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWY=';
+    final preferences = container.read(sharedPreferencesProvider).requireValue;
+    await preferences.setString('warp-wireguard-config', '{"private-key":"$key","client-id":"Ab1c"}');
+    await preferences.setString('extra-security-warp-license-key', 'abcd');
+    await preferences.setString('some-old-setting', '{"privateKey":"short"}');
+    await preferences.setString('another-old-setting', key);
+    await preferences.setStringList('an-old-list', ['x', key]);
+    await preferences.setString('service-mode', 'vpn');
+    await preferences.setString('hotkeys', '{"key":"F5"}');
+    await preferences.setString('tls-fragment-size', '5-10');
+    final info = await collectAppDiagnostics(container.read(Provider((ref) => ref)));
+    final settings = info['settings']! as Map<String, Object?>;
+    expect(jsonEncode(settings), isNot(anyOf(contains(key), contains('Ab1c'), contains('abcd'), contains('short'))));
+    expect(settings['warp-wireguard-config'], '<set>');
+    expect(settings['an-old-list'], '<2 entries>');
+    expect(settings['service-mode'], 'vpn');
+    expect(settings['hotkeys'], '{"key":"F5"}');
+    expect(settings['tls-fragment-size'], '5-10');
+  });
+
   test('a core that cannot be set up gives a readable report with why, not an error', () async {
     File('${dir.path}/$appCrashDirectory/2026-12-13T23-14-00-000-dart.txt')
       ..createSync(recursive: true)

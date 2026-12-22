@@ -53,4 +53,24 @@ void main() {
       '"token": "abc"': '"token": "<redacted>"',
     });
   });
+
+  test('keys in JSON kept as a JSON string, and anything that looks like a key, are hidden (#3023)', () {
+    const key = 'QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVphYmNkZWY=';
+    expectScrubbed({
+      r'"warp": "{\"private-key\":\"'
+              '$key'
+              r'\",\"mtu\":1280,\"client-id\":\"Ab1c\"}"':
+          r'"warp": "{\"private-key\":\"<redacted>\",\"mtu\":1280,\"client-id\":\"<redacted>\"}"',
+      r'{\\\"private_key\\\": \\\"ab\\/cd\\\", \\\"mtu\\\": 1}':
+          r'{\\\"private_key\\\": \\\"<redacted>\\\", \\\"mtu\\\": 1}',
+      '"access_token": "abc", "app_proxy_secret":"x"': '"access_token": "<redacted>", "app_proxy_secret":"<redacted>"',
+      'pre_shared_key=abc': 'pre_shared_key=<redacted>',
+      r'password=a\b; next': 'password=<redacted>; next',
+      'peer $key failed': 'peer <key> failed',
+      'a: ["$key"]': 'a: ["<key>"]',
+      '-----BEGIN PRIVATE KEY-----\nQUJD\n-----END PRIVATE KEY-----\nnext': '<key>\nnext',
+      r'"-----BEGIN EC PRIVATE KEY-----\nQUJD': '"<key>',
+      'monkey=1 keyboard: us, key_share x25519': 'monkey=1 keyboard: us, key_share x25519',
+    });
+  });
 }

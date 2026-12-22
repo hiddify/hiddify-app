@@ -17,9 +17,19 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// Preferences whose value is a secret or names the user's own apps, networks or servers: the report
 /// says only whether they are set (or how many entries a list has), never what they hold.
+/// Names of older versions count too: their values stay on the device (`warp-wireguard-config`, #3023).
 final _hiddenPreference = RegExp(
   'password|secret|license|token|pairing|clean-ip|report-draft|subscription_hwid|per_app_proxy_(include|exclude)_list|'
-  'trusted-wifi|allowed-ips|exclude-ranges|github-proxy',
+  'trusted-wifi|allowed-ips|exclude-ranges|github-proxy|wireguard-config|private|psk|cookie|credential|account-id|'
+  r'client-id|(^|[-_.])key($|[-_.])',
+  caseSensitive: false,
+);
+
+/// A value that holds a secret under a name [_hiddenPreference] does not know: JSON with a field for
+/// one, a private key in PEM, or a key of 32 bytes or more in base64. All of it is hidden.
+final _secretValue = RegExp(
+  r'''["'][^"']*(password|secret|token|license|private|psk|[-_]key)[^"']*["']\s*:|PRIVATE KEY-----|[A-Za-z0-9+/]{42,}=''',
+  caseSensitive: false,
 );
 
 /// A longer value (a rule list, a JSON blob) is cut, so one preference cannot crowd out the logs.
@@ -189,7 +199,14 @@ Map<String, Object?> _settings(Ref ref) {
 }
 
 Object? _preferenceValue(String key, Object? value) {
-  if (_hiddenPreference.hasMatch(key)) {
+  final hidden =
+      _hiddenPreference.hasMatch(key) ||
+      switch (value) {
+        final String text => _secretValue.hasMatch(text),
+        final List<Object?> list => list.any((e) => _secretValue.hasMatch('$e')),
+        _ => false,
+      };
+  if (hidden) {
     return switch (value) {
       null => null,
       final List<Object?> list => '<${list.length} entries>',

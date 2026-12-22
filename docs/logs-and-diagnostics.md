@@ -70,6 +70,11 @@ A trace session sets the level to trace for 10 minutes. The core is also given `
 - Never log keys, passwords, full configs or profile links at INFO or above: logs are shared.
 - A new preference that holds a secret or names a network, server or app of the user goes in
   `_hiddenPreference` (`app_diagnostics.dart`): the settings are in the unencrypted part of a report.
+- Two more layers catch what that list misses: a setting whose value holds a secret (JSON with a field
+  for one, a private key, 32 bytes or more in base64) is hidden whatever its name, and the scrubbing of
+  every text file hides secrets also in JSON kept as a JSON string (`\"private-key\":\"…\"`). The
+  scrubbing exists twice, in the core (`h_report_sanitize.go`) and in the app (`report_scrub.dart`):
+  change both, and their tests.
 - A failure the user sees is logged at warning or error with its cause, so a report explains it.
 - The system a report names (the log header, `metadata.json`, the GitHub issue form, the Telegram
   link) comes from `currentOsVersion` in `lib/utils/os_version.dart`, never from
