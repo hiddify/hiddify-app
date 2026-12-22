@@ -164,8 +164,8 @@ void _toConsole(LogRecord r) {
 /// The file exists to survive a crash, and everything quieter than an error is
 /// already somewhere better: the page reads the in-memory ring, and the engine
 /// keeps its own complete log in data/box.log. Narrowing it to errors is also
-/// what lets the file stay unbounded — it grows by the handful, not by the
-/// thousand.
+/// what lets a small file span many runs — it grows by the handful, not by the
+/// thousand, and the sink cuts it to its newest part when it is full.
 void _toFile(LogRecord r) {
   if (r.level < Level.SEVERE) return;
   writeLogLine(formatRecord(r));

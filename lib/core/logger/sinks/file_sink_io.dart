@@ -1,32 +1,39 @@
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 String? _path;
+var _size = 0;
 
 bool get isLogFileOpen => _path != null;
 
-/// A file past this size is cut to its newest [_keepSize] bytes when it opens.
+/// A file that would pass this size is cut to its newest [_keepSize] bytes.
 const _maxSize = 1024 * 1024;
 const _keepSize = 256 * 1024;
 
 /// Opens by creating the file and proving it is writable, so a bad path is
 /// known now rather than silently swallowed at the first error worth recording.
 ///
-/// It spans runs, so it is cut back to its newest part at the start of one
-/// once it grows past [_maxSize]: on a phone too, where it is kept for the
-/// run a crash ended.
+/// It spans runs, for the one a crash ended, and never grows past [_maxSize].
 void openLogFile(String path) {
   try {
     final file = File(path);
     file.parent.createSync(recursive: true);
-    if (file.existsSync() && file.lengthSync() > _maxSize) {
-      final bytes = file.readAsBytesSync();
-      file.writeAsBytesSync(bytes.sublist(bytes.length - _keepSize));
-    }
     file.writeAsStringSync('', mode: FileMode.append);
+    _size = file.lengthSync();
+    if (_size > _maxSize) _cut(file);
     _path = path;
   } catch (_) {
     _path = null;
   }
+}
+
+/// Keeps the newest part of [file], from a whole line.
+void _cut(File file) {
+  final bytes = file.readAsBytesSync();
+  final start = bytes.length > _keepSize ? bytes.indexOf(0x0A, bytes.length - _keepSize) + 1 : 0;
+  file.writeAsBytesSync(Uint8List.sublistView(bytes, start));
+  _size = bytes.length - start;
 }
 
 /// Written straight through, no batching.
@@ -39,7 +46,11 @@ void writeLogLine(String line) {
   if (path == null) return;
 
   try {
-    File(path).writeAsStringSync('$line\n', mode: FileMode.append);
+    final bytes = utf8.encode('$line\n');
+    final file = File(path);
+    if (_size + bytes.length > _maxSize) _cut(file);
+    file.writeAsBytesSync(bytes, mode: FileMode.append);
+    _size += bytes.length;
   } catch (_) {
     // A log file that cannot be written must never take the app down.
   }

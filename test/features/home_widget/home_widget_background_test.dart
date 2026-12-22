@@ -1,0 +1,57 @@
+import 'dart:async';
+import 'dart:isolate';
+import 'dart:ui' show IsolateNameServer;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/features/home_widget/home_widget_background.dart';
+import 'package:hiddify/features/home_widget/home_widget_sync.dart';
+
+void main() {
+  final uri = Uri.parse('hiddify://widget/toggle/mode');
+  late ReceivePort app;
+
+  setUp(() {
+    app = ReceivePort();
+    IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
+    IsolateNameServer.registerPortWithName(app.sendPort, homeWidgetAppPortName);
+  });
+
+  tearDown(() {
+    app.close();
+    IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
+  });
+
+  // A busy UI isolate answered after the second the hand-off waited: the app's name was dropped for
+  // good and every later tap ran in the background engine beside the running app.
+  test('a running app gets the tap however long its isolate takes, and keeps its name', () async {
+    final received = Completer<Object?>();
+    // an app that never answers in time: nothing is read from it here
+    app.listen(received.complete);
+    expect(await handToApp(uri, appEngineRuns: () async => true), isTrue);
+    expect(await received.future, [uri.toString(), null]);
+    expect(IsolateNameServer.lookupPortByName(homeWidgetAppPortName), app.sendPort);
+  });
+
+  // iOS suspends the app when the intent returns: the hand-off lasts until the app is done.
+  test('waiting for the app ends when the app says it is done', () async {
+    var done = false;
+    app.listen((message) async {
+      final answer = (message as List<Object?>)[1]! as SendPort;
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      done = true;
+      answer.send(null);
+    });
+    expect(await handToApp(uri, appEngineRuns: () async => true, waitUntilDone: true), isTrue);
+    expect(done, isTrue);
+  });
+
+  test("an app whose engine is gone does not get it, and its dead name goes", () async {
+    expect(await handToApp(uri, appEngineRuns: () async => false), isFalse);
+    expect(IsolateNameServer.lookupPortByName(homeWidgetAppPortName), isNull);
+  });
+
+  test('no app: the tap is done in the background', () async {
+    IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
+    expect(await handToApp(uri, appEngineRuns: () async => true), isFalse);
+  });
+}

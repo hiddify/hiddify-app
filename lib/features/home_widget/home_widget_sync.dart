@@ -281,8 +281,11 @@ String _remainingText(SubscriptionInfo sub, TranslationsEn t) {
 /// The name the app's isolate takes in [IsolateNameServer] while it runs, for the widget's taps.
 const homeWidgetAppPortName = 'hiddify.widget.app';
 
-/// iOS: the app's second answer to a widget tap, once it is done (the first, `true`, says it took it).
-const homeWidgetTapDone = 'done';
+/// home_widget's preference that is true while the app's Flutter engine is attached (android
+/// HomeWidgetHandler, ios WidgetAppEngineMark): a name in [IsolateNameServer] outlives an engine that
+/// went with its activity or scene, so the widget's background tap asks this before it hands a tap
+/// to the app.
+const homeWidgetAppEngineKey = 'appEngineRunning';
 
 final _log = appLogger('HomeWidgetSync');
 
@@ -325,26 +328,25 @@ final homeWidgetSyncProvider = Provider<void>((ref) {
   }, fireImmediately: true);
 
   // while the app runs, a widget button that runs without it (home_widget_background) hands its
-  // tap here, so the app's own settings, screen and connection follow it. The app says at once that
-  // it took the tap. iOS then says once more when it is done and the widget has the new state: the
-  // intent keeps the app awake until then, and iOS suspends it right after
+  // tap here, so the app's own settings, screen and connection follow it. On iOS the tap brings a
+  // port to answer on once it is done and the widget has the new state: the intent keeps the app
+  // awake until then, and iOS suspends it right after
   {
     final taps = ReceivePort();
     IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
     IsolateNameServer.registerPortWithName(taps.sendPort, homeWidgetAppPortName);
     taps.listen((message) async {
-      if (message case [final String link, final SendPort reply]) {
-        reply.send(true);
+      if (message case [final String link, final SendPort? done]) {
         try {
           await runWidgetAction(ref.read, Uri.parse(link));
         } catch (e) {
           _log.warning('widget tap', e);
         }
-        if (PlatformUtils.isIOS) {
+        if (done != null) {
           // the settings' providers follow on the next frames
           await Future<void>.delayed(const Duration(milliseconds: 300));
           flush();
-          reply.send(homeWidgetTapDone);
+          done.send(null);
         }
       }
     });

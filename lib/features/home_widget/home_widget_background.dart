@@ -11,7 +11,14 @@
 // in home_widget_actions.dart (what needs the app: terms not agreed, the kill switch's warning, a
 // change while connected that restarts the VPN service), which then belong to the core, and the
 // snapshot's keys (home_widget_sync.dart), which the native widget reads.
-import 'dart:async';
+//
+// The engine is not destroyed after a tap: home_widget 0.11 keeps it in a private static of
+// HomeWidgetBackgroundWorker, reused for the next tap, and destroys it only when it fails to start
+// one. Its worker returns as soon as it has posted the tap to Dart, before the tap is done, so
+// nothing native knows when the work ends; destroying the engine from the app (by reflection) could
+// end a tap half done, and the plugin would then post the next tap to a destroyed engine. So it
+// lives on with the process (some tens of MB), until home_widget offers a way to release it.
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -34,6 +41,7 @@ import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_ports.dart';
 import 'package:hiddify/hiddifycore/core_interface/grpc_client_identity.dart';
 import 'package:hiddify/hiddifycore/core_interface/mtls_channel_cred.dart';
@@ -92,33 +100,51 @@ Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
   }
 }
 
-/// Hands the tap to the app's own isolate when the app runs (home_widget_sync); false when no app
-/// answers in time. An app that ended without taking its name back leaves a port nobody reads: its
-/// name is dropped.
-Future<bool> _handToApp(Uri uri) async {
+/// Hands the tap to the app's own isolate when the app runs (home_widget_sync); false when it does
+/// not, and the tap is done here. Whether the app runs is told by the native side
+/// ([homeWidgetAppEngineKey], set while the app's Flutter engine is attached), not guessed from how
+/// soon its isolate answers: a busy UI isolate (a test of hundreds of proxies) took more than the
+/// second this waited, its name was dropped for good, and every later tap ran here too, beside the
+/// running app (two database writers, two reloads of the core).
+///
+/// iOS suspends the app as soon as the intent returns, so there it waits until the app says the tap
+/// is done, within the intent's half minute. Work that takes longer (a slow subscription update) goes
+/// on in the app after that: the tap is the app's either way, never run twice.
+Future<bool> _handToApp(Uri uri) => handToApp(
+  uri,
+  waitUntilDone: Platform.isIOS,
+  appEngineRuns: () async => await HomeWidget.getWidgetData<bool>(homeWidgetAppEngineKey, defaultValue: false) == true,
+);
+
+@visibleForTesting
+Future<bool> handToApp(
+  Uri uri, {
+  required Future<bool> Function() appEngineRuns,
+  bool waitUntilDone = false,
+}) async {
   final app = IsolateNameServer.lookupPortByName(homeWidgetAppPortName);
   if (app == null) return false;
-  final reply = ReceivePort();
-  final answers = StreamIterator<Object?>(reply);
-  try {
-    app.send([uri.toString(), reply.sendPort]);
-    // the app says at once that it took the tap; no answer means it is gone
-    final taken =
-        await answers.moveNext().timeout(const Duration(seconds: 1), onTimeout: () => false) &&
-        answers.current == true;
-    if (!taken) {
+  if (!await appEngineRuns()) {
+    // the app's engine went (Android with its activity, iOS with its scene) and the process lives
+    // on: the isolate ended without taking its name back, and nobody reads that port
+    if (IsolateNameServer.lookupPortByName(homeWidgetAppPortName) == app) {
       IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
-      return false;
     }
-    // iOS: the intent waits until the app is done (home_widget_sync), within its half minute. A
-    // slow subscription update goes on in the app after that: the tap is the app's, never run twice
-    if (Platform.isIOS) {
-      await answers.moveNext().timeout(const Duration(seconds: 25), onTimeout: () => false);
-    }
-    return true;
-  } finally {
-    reply.close();
+    return false;
   }
+  // the app's isolate does it when it gets to it, however busy it is now
+  if (!waitUntilDone) {
+    app.send([uri.toString(), null]);
+    return true;
+  }
+  final done = ReceivePort();
+  try {
+    app.send([uri.toString(), done.sendPort]);
+    await done.first.timeout(const Duration(seconds: 25), onTimeout: () => null);
+  } finally {
+    done.close();
+  }
+  return true;
 }
 
 /// Does what [uri] asks and says what was done. Riverpod pauses a provider nobody listens to, so
@@ -212,7 +238,7 @@ Map<String, Object?> _chainKeys(ProviderContainer container, TranslationsEn t, {
 
 /// Sends the running core the [options] and [profile], then reloads it as the app does
 /// (HiddifyCoreService.reload, with the same request and [hotReloadCore]): a restart when it can
-/// not reload, or when [restart]. The options go to the VPN service's core alone: the app's own
+/// not reload, or when [restart], waited for on the core's status ([restartAndConfirm]). The options go to the VPN service's core alone: the app's own
 /// core, which the app also sends them to, runs only with the app.
 Future<String> _reloadCore(
   ProviderContainer container,
@@ -239,7 +265,14 @@ Future<String> _reloadCore(
     if (!restart && await hotReloadCore(client, coreStartRequest(path, profile.name, disableMemoryLimit))) {
       return 'reloaded';
     }
-    await client.restart(coreStartRequest(path, profile.name, disableMemoryLimit, delayStart: true));
+    // the answer is not the outcome: the restart's start can still fail, reported on the status
+    final restarted = await restartAndConfirm(
+      client,
+      coreStartRequest(path, profile.name, disableMemoryLimit, delayStart: true),
+    );
+    if (restarted.coreState == CoreStates.STOPPED || restarted.messageType != MessageType.EMPTY) {
+      throw StateError('restart: ${restarted.messageType} ${restarted.message}');
+    }
     return 'restarted';
   } finally {
     await channel.shutdown();

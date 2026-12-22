@@ -275,5 +275,11 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- OpenGL instead of Vulkan, until the Flutter in use has flutter/flutter#196902: with Vulkan,
+             closing the app's window can abort the process, and the VPN with it (docs/platforms.md).
+             ImpellerBackend=opengles is ignored in release builds; this one is not. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="false" />
     </application>
 </manifest>

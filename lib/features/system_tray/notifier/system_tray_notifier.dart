@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
@@ -53,8 +55,42 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     // the profiles and the proxies of the submenus; a change the menu does not show (a ping) sets
     // no new menu, as [_shownMenu] tells
     ref.listen(profilesNotifierProvider, (_, _) => _refreshLogged());
-    ref.listen(proxiesOverviewNotifierProvider, (_, _) => _refreshLogged());
+    // The proxies are the whole proxy list, decoded and sorted each time the core sends it (about
+    // once a second while proxies are tested). Listened for good, it was kept for the app's whole
+    // run, also with the window hidden and the proxies page closed. Only Linux needs it so: its
+    // tray shows the menu set beforehand, with no event when it opens. Elsewhere the app opens the
+    // menu itself and loads the proxies then ([onTrayIconRightMouseDown]).
+    if (_proxiesFollowed) ref.listen(proxiesOverviewNotifierProvider, (_, _) => _refreshLogged());
     await _refresh();
+  }
+
+  /// Whether the menu follows the proxy list as it changes (see [build]).
+  static bool get _proxiesFollowed => PlatformUtils.isLinux;
+
+  /// The main group the menu's proxies submenu was made from: a proxy picked in the menu is picked
+  /// in that group.
+  OutboundGroup? _menuGroup;
+
+  /// Whether [_loadProxies] listens to the proxy list now.
+  bool _loadingProxies = false;
+
+  /// Loads the proxy list for the menu about to open, and sets the menu with it. The list is
+  /// listened to only meanwhile; the proxies notifier keeps it a little longer by itself.
+  Future<void> _loadProxies() async {
+    if (!(ref.read(connectionNotifierProvider).value?.isRunning ?? false)) return;
+    _loadingProxies = true;
+    final loaded = Completer<void>();
+    final subscription = ref.listen(proxiesOverviewNotifierProvider, (_, next) {
+      if (next.value != null && !loaded.isCompleted) loaded.complete();
+    }, fireImmediately: true);
+    try {
+      // the menu opens without the proxies rather than wait long for a list that does not come
+      await loaded.future.timeout(const Duration(seconds: 2), onTimeout: () {});
+      await _refresh();
+    } finally {
+      _loadingProxies = false;
+      subscription.close();
+    }
   }
 
   // One update at a time, in order: the tray calls are asynchronous. A change that comes while one
@@ -152,8 +188,13 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
       }
     }
     final profiles = ref.read(profilesNotifierProvider).value ?? const <ProfileEntity>[];
-    // the main group, not the one the proxies page switched to (a routing rule's)
-    final proxies = connection.isRunning ? ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup : null;
+    // the main group, not the one the proxies page switched to (a routing rule's); read only while
+    // the tray keeps the list (Linux, or a menu being opened): a read alone would start the whole
+    // list's stream for nothing
+    final proxies = connection.isRunning && (_proxiesFollowed || _loadingProxies)
+        ? ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup
+        : null;
+    _menuGroup = proxies;
     final menu = _trayMenu(connection, serviceMode, t, profiles: profiles, proxies: proxies);
     // what the menu says, which is all that tells two menus apart
     final menuText = _menuText(menu);
@@ -375,7 +416,7 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
       // a running connection follows the active profile (ConnectionNotifier)
       await selectProfile(ref.read, key.substring(_profilePrefix.length));
     } else if (key.startsWith(_proxyPrefix)) {
-      final group = ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup;
+      final group = _menuGroup;
       if (group == null) return;
       final refusal = await selectProxyFromDesktop(ref, group.tag, key.substring(_proxyPrefix.length));
       if (refusal != null) {
@@ -428,6 +469,7 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     // focus on the taskbar: the arrow keys moved between tray icons and closed the menu, and a
     // click elsewhere did not close it (#2570). tray_manager 0.5 activates the window only when
     // asked; later versions always do, but need a newer Flutter.
+    if (!_proxiesFollowed) await _loadProxies();
     // ignore: deprecated_member_use
     await trayManager.popUpContextMenu(bringAppToFront: PlatformUtils.isWindows);
   }

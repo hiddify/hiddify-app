@@ -11,12 +11,15 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.core.content.getSystemService
 import java.io.File
+import java.io.InputStream
 import java.io.PrintWriter
 import java.io.StringWriter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * The app's own crashes, written where the Dart side keeps its own (app_crash_store_io.dart):
@@ -49,7 +52,7 @@ object AppCrashRecorder {
     fun install(context: Context) {
         if (installed) return
         installed = true
-        val directory = directory(context) ?: return
+        val directory = directory(context) ?: return exitReasonsRecorded.countDown()
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {
@@ -68,11 +71,43 @@ object AppCrashRecorder {
             }
             previous?.uncaughtException(thread, error)
         }
-        try {
-            recordExitReasons(context, directory)
-        } catch (e: Throwable) {
-            Log.w(TAG, "reading the exit reasons failed", e)
+        // Off the main thread: install runs in Application.onCreate, at every start of the process,
+        // also the cold starts of the VPN service from the tile, the widget, boot and Android's
+        // restart, whose startForeground deadline counts from there. After a crash this reads and
+        // decodes a tombstone or an ANR trace, often megabytes with the core's hundreds of threads:
+        // up to seconds on the main thread. The crash dialog waits for it ([awaitExitReasons]).
+        Thread({
+            try {
+                recordExitReasons(context, directory)
+            } catch (e: Throwable) {
+                Log.w(TAG, "reading the exit reasons failed", e)
+            } finally {
+                exitReasonsRecorded.countDown()
+            }
+        }, "AppCrashRecorder").apply { isDaemon = true }.start()
+    }
+
+    /** Counted down once [install] has written the exit reasons of earlier runs, or has none. */
+    private val exitReasonsRecorded = CountDownLatch(1)
+
+    /**
+     * Waits, at most [timeoutMs], until the exit reasons of earlier runs are written to the crash
+     * files, which [install] does on a thread of its own: the crash dialog lists the files after
+     * it (PlatformSettingsHandler "app_crashes_recorded"), or the newest crash would only be offered
+     * at the next start. Whether they were. Never on the main thread.
+     */
+    fun awaitExitReasons(timeoutMs: Long): Boolean = exitReasonsRecorded.await(timeoutMs, TimeUnit.MILLISECONDS)
+
+    /** At most [max] bytes of [stream]: an ANR trace is kept to [MAX_TRACE], so no more is read. */
+    internal fun readAtMost(stream: InputStream, max: Int): ByteArray {
+        val buffer = ByteArray(max)
+        var size = 0
+        while (size < max) {
+            val read = stream.read(buffer, size, max - size)
+            if (read < 0) break
+            size += read
         }
+        return buffer.copyOf(size)
     }
 
     /** How earlier runs ended, each once: the newest one read is remembered. */
@@ -130,11 +165,11 @@ object AppCrashRecorder {
         // kept (TombstoneText). Without them a native crash says no more than "crash".
         try {
             exit.traceInputStream?.use { stream ->
-                val bytes = stream.readBytes()
                 when (kind) {
-                    "anr" -> text.append('\n').append(String(bytes, 0, minOf(bytes.size, MAX_TRACE)))
+                    "anr" -> text.append('\n').append(String(readAtMost(stream, MAX_TRACE)))
+                    // a protobuf: decoded whole
                     "native" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        text.append('\n').append(TombstoneText.format(bytes))
+                        text.append('\n').append(TombstoneText.format(stream.readBytes()))
                     }
                 }
             }
@@ -142,6 +177,26 @@ object AppCrashRecorder {
             text.append("\ntrace not readable: ").append(e.javaClass.simpleName).append('\n')
         }
         return text.toString()
+    }
+
+    /**
+     * The reason ([ApplicationExitInfo.getReason]) Android gives for the end of this app's last
+     * process before this one, or null when it has none or is older than Android 11, which keeps
+     * no exit reasons. One binder call for one record, no trace read: the service asks it on
+     * Android's sticky restart (StartCommand.isRestartAfterCrash).
+     */
+    fun lastExitReason(context: Context): Int? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        return try {
+            context.getSystemService<ActivityManager>()
+                ?.getHistoricalProcessExitReasons(context.packageName, 0, 2)
+                ?.filter { it.pid != Process.myPid() }
+                ?.maxByOrNull { it.timestamp }
+                ?.reason
+        } catch (e: Throwable) {
+            Log.w(TAG, "reading the last exit reason failed", e)
+            null
+        }
     }
 
     /**

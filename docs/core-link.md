@@ -68,7 +68,7 @@ Android and iOS the existence of that folder is also how the native code knows w
 | File | What it holds |
 |---|---|
 | `lib/hiddifycore/hiddify_core_service.dart` | `HiddifyCoreService`: every call, the status subject, start/stop/reload/restart, log listeners |
-| `lib/hiddifycore/core_interface/core_interface.dart` | `CoreInterface`: the platform contract and its capability getters (`managesLifecycle`, `managedStatus`, `clientChanges`, `coreSharesProcess`, …); `startOnceStopped`, `startAndConfirm` |
+| `lib/hiddifycore/core_interface/core_interface.dart` | `CoreInterface`: the platform contract and its capability getters (`managesLifecycle`, `managedStatus`, `clientChanges`, `coreSharesProcess`, …); `startOnceStopped`, `startAndConfirm`, `restartAndConfirm` |
 | `core_interface_wrapper.dart` | `getCoreInterface()`: Android and iOS → `CoreInterfaceMobile`, macOS → `CoreInterfaceMacOS`, Windows and Linux → `CoreInterfaceDesktopTun` |
 | `core_interface_mobile.dart` | method and event channels, the two mobile ports |
 | `core_ports.dart` | `CorePorts` (a usual port or a free one), `MobileCorePorts` (`grpc_ports.json`) |
@@ -97,7 +97,8 @@ setup goes straight to `_setup` and does not bump `coreRestartSignalProvider`.
 ## Rules
 
 - **A lifecycle reply is not the outcome.** The core answers `Start`, `Restart` and `HotReload` at
-  once and reports what happened on `CoreInfoListener`. Use `_startAndWait` or `startAndConfirm`.
+  once and reports what happened on `CoreInfoListener`. Use `_startAndWait`, `startAndConfirm`
+  or `restartAndConfirm`.
   A STOPPED seen before STARTING is the previous state, not a failure.
 - **Wrap every stream** with `cancelOnUnsubscribe`. An unread or paused gRPC stream fills the
   HTTP/2 window and stalls every call on the same channel.

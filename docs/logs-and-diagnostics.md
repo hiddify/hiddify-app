@@ -25,9 +25,14 @@ offered as a report on the next start; a report is a diagnostics zip built by th
 ## The app's log
 
 - Sinks: the console (DevTools, INFO and up by default); the ring, which the logs page reads;
-  `app.log` keeps SEVERE and up only, and is trimmed when it passes 1 MiB; Sentry when analytics is on.
+  `app.log` keeps SEVERE and up only, and never passes 1 MiB: it is cut to its newest 256 KiB; Sentry when analytics is on.
 - A class logs through a mixin: `class X with AppLogger { … loggy.warning(…) }`.
 - Uncaught errors are logged and written to `app_crashes/` (`recordAppCrash`).
+- Android writes its own there too (`AppCrashRecorder.kt`): uncaught Kotlin exceptions, and how earlier
+  runs ended (native crash, ANR, other exits). The exit reasons are read on a thread of their own at
+  process start, never on the main thread (a tombstone or ANR trace can take seconds, and a cold start
+  of the VPN service has a startForeground deadline); `checkOnStart` waits for them
+  (`app_crashes_recorded` on `com.hiddify.app/platform`) before it lists the files.
 
 ## The core's log
 
@@ -37,7 +42,10 @@ offered as a report on the next start; a report is a diagnostics zip built by th
   Android, where both cores share the process).
 - The level is fixed when the stream is opened. The listeners are opened again on setup, start,
   managed reload and client changes.
-- The core also writes `data/box.log` in the working directory; its crashes are archived as
+- The core also writes `data/box.log` in the working directory: each run its own, with the last three
+  runs before it zipped next to it (`box-<UTC time>.zip`), all together under 10 MB. The core sets it
+  (`setLog` in hiddify-core `v2/config/builder.go`), sing-box rotates
+  (`hiddify-sing-box/docs/hiddify/features/log-rotation.en.md`). Its crashes are archived as
   `crash_reports/<time>/go.log`.
 
 ## Reports
@@ -50,6 +58,8 @@ offered as a report on the next start; a report is a diagnostics zip built by th
 2. The report is built by the core's `ExportDiagnostics` (crash reports, logs, the sanitized config;
    the sensitive part encrypted, see [diagnostics-encryption.md](diagnostics-encryption.md)) plus
    the app's own part (`app_diagnostics.dart`).
+   Of each core log, the earlier runs' among them, it holds the last 2 MB (of a crash log the first),
+   and the core keeps the whole zip under 10 MB by taking less of each file when it must.
 3. It is sent to Sentry, or shared by the user.
 
 A trace session sets the level to trace for 10 minutes. The core is also given `log-level-until` and

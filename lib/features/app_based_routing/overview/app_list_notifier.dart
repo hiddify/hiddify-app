@@ -11,6 +11,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/features/app_based_routing/data/app_list_contribution.dart';
+import 'package:hiddify/features/app_based_routing/data/installed_packages.dart';
 import 'package:hiddify/features/app_based_routing/data/selected_data_provider.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_backup.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
@@ -36,13 +37,7 @@ class AppList extends _$AppList with AppLogger {
   @override
   Stream<Map<String, int>> build(AppProxyMode? mode) {
     if (mode == null) return Stream.value({});
-    final appsInfo = InstalledApps.getInstalledApps(
-      excludeSystemApps: false,
-      excludeNonLaunchableApps: false,
-      detectPlatformType: false,
-    );
-    return Stream.fromFuture(appsInfo).asyncExpand((appsInfo) {
-      final phonePkgs = appsInfo.map((e) => e.packageName).toSet();
+    return Stream.fromFuture(installedPackageNames()).asyncExpand((phonePkgs) {
       return ref.watch(appProxyDataSourceProvider).watchFilterForDisplay(phonePkgs: phonePkgs, mode: mode).map((
         entryList,
       ) {

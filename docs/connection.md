@@ -75,9 +75,13 @@ server list, the stats and the settings reconnect depend on it.
 - **Settings changed while connected:** see [settings.md](settings.md).
 - **Active profile changed:** `ConnectionNotifier` listens to `activeProfileProvider` and calls
   `reconnect`, which hot-reloads when running and disconnects when there is no profile.
-- **Desktop service lost:** `CoreInterfaceDesktopTun._watchService` checks the service every 2 s;
-  a loss is `Stopped(alert: serviceLost)`. The app reconnects once after 3 s, never with the kill
-  switch on and not twice in 10 minutes (`shouldReconnectAfterServiceLoss`).
+- **Desktop service lost:** `CoreInterfaceDesktopTun._watchService` checks the service every 2 s.
+  A check without an answer asks the service's port (`ServiceWatch`): one that refuses connections
+  twice in a row is a service that ended; one that takes them is a slow service, which is kept for
+  10 checks (about a minute) before it counts as hung, since stopping it would end a VPN that works.
+  A loss is `Stopped(alert: serviceLost)`, shown as "The VPN service stopped" (#2718). The app does
+  not connect again by itself: a service that crashed or hung is a bug of the service or the core,
+  and an automatic reconnect would hide it (see AGENTS.md). The user connects again.
 - **Startup on desktop:** `restoreConnectionOnStartup` connects again when the user had connected
   (`startedByUser`): three tries, 0, 3 and 6 s apart, and only the last failure is shown.
 - On mobile the VPN outlives the app; on the next launch `setup` reads its status from the platform.

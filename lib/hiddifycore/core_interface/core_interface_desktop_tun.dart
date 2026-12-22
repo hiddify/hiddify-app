@@ -7,6 +7,7 @@ import 'package:hiddify/hiddifycore/core_interface/admin_permission_refused.dart
 import 'package:hiddify/hiddifycore/core_interface/appimage_service.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface_desktop.dart';
+import 'package:hiddify/hiddifycore/core_interface/service_watch.dart';
 import 'package:hiddify/hiddifycore/core_interface/vpn_config_snapshot.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/adminbgservice/admin_bg.pb.dart';
@@ -51,7 +52,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   AppImageService? _appImageService;
   // checks, while a VPN runs in the service, that the service and its engine still run
   Timer? _serviceWatch;
-  int _serviceMisses = 0;
+  ServiceWatch _serviceHealth = ServiceWatch();
   bool _checkingService = false;
 
   /// When true, start via admin_bgservice even in proxy mode (Mode C prefer-admin).
@@ -350,7 +351,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   /// app would show it connected with no VPN at all. Its status is asked every few seconds.
   void _watchService() {
     _serviceWatch?.cancel();
-    _serviceMisses = 0;
+    _serviceHealth = ServiceWatch();
     _serviceWatch = Timer.periodic(const Duration(seconds: 2), (_) => unawaited(_checkService()));
   }
 
@@ -368,14 +369,18 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
         channel,
         options: CallOptions(metadata: {'x-hiddify-secret': _secret}),
       ).status(Empty()).timeout(const Duration(seconds: 5));
-      _serviceMisses = 0;
+      _serviceHealth.answered();
       // the service answers without an engine: it was restarted (systemd, Windows), and took the
       // VPN down with the process
       if (status.message == 'stopped') await _serviceLost('The VPN service restarted, and the VPN stopped with it.');
     } catch (error) {
-      // the service answers its status at once, even during a reload: two misses in a row is a
-      // service that is gone, or hung with its engine maybe still routing, which is stopped
-      if (++_serviceMisses >= 2) await _serviceLost('The VPN service stopped unexpectedly.', stopEngine: true);
+      final lost = _serviceHealth.missed(portOpen: await ServiceWatch.portOpen(_servicePortInUse));
+      if (lost == null) {
+        loggy.info('the VPN service did not answer a check: $error');
+        return;
+      }
+      // hung, its engine may still route: it is stopped
+      await _serviceLost(lost, stopEngine: true);
     } finally {
       _checkingService = false;
     }

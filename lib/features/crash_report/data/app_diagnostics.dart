@@ -10,6 +10,7 @@ import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
+import 'package:hiddify/hiddifycore/grpc_stream_cancel.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/os_version.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -136,6 +137,7 @@ Future<List<Map<String, Object?>>> _proxies(Ref ref) async {
   final core = ref.read(hiddifyCoreServiceProvider).core;
   final groups = await core.bgClient
       .outboundsInfo(Empty(), options: CallOptions(timeout: const Duration(seconds: 3)))
+      .cancelOnUnsubscribe
       .first;
   return [
     for (final group in groups.items)

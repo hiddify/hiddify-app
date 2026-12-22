@@ -4,12 +4,12 @@ import 'package:hiddify/core/model/region.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/features/app_based_routing/data/auto_selection_repository.dart';
 import 'package:hiddify/features/app_based_routing/data/auto_selection_repository_provider.dart';
+import 'package:hiddify/features/app_based_routing/data/installed_packages.dart';
 import 'package:hiddify/features/app_based_routing/data/selected_data_provider.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/app_based_routing/overview/auto_selection_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/utils/utils.dart';
-import 'package:installed_apps/installed_apps.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app_based_routing_notifier.g.dart';
@@ -30,11 +30,7 @@ class AppBasedRouting extends _$AppBasedRouting with AppLogger {
   @override
   Future<void> build() async {
     ref.listen(ConfigOptions.region, (_, _) => _onRegionChanged());
-    _phonePkgs = InstalledApps.getInstalledApps(
-      excludeSystemApps: false,
-      excludeNonLaunchableApps: false,
-      detectPlatformType: false,
-    ).then((apps) => apps.map((e) => e.packageName).toSet());
+    _phonePkgs = installedPackageNames();
     final phonePkgs = await _phonePkgs;
     // apps installed since the list was applied
     await ref.read(appProxyDataSourceProvider).matchAutoPatterns(phonePkgs: phonePkgs);

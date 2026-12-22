@@ -6,6 +6,7 @@ import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/adminbgservice/admin_bg.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore_service.pbgrpc.dart';
+import 'package:hiddify/hiddifycore/grpc_stream_cancel.dart';
 import 'package:hiddify/singbox/model/core_status.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 
@@ -41,9 +42,12 @@ Future<CoreInfoResponse> startAndConfirm(
 }) async {
   final outcome = Completer<CoreInfoResponse>();
   var starting = false;
-  // listened to before the start: its STARTING and its outcome may come before Start's answer
+  // listened to before the start: its STARTING and its outcome may come before Start's answer.
+  // cancelOnUnsubscribe: the wait can end (Start's answer is the outcome) before the call's HTTP/2
+  // stream is open, and a plain cancel then left the call open and unread, stalling the channel.
   final statuses = client
       .coreInfoListener(Empty())
+      .cancelOnUnsubscribe
       .listen(
         (info) {
           if (outcome.isCompleted) return;
@@ -74,6 +78,64 @@ Future<CoreInfoResponse> startAndConfirm(
       );
   try {
     final response = await startOnceStopped(client, request, patience: patience);
+    if (response.messageType != MessageType.EMPTY) return response;
+    return await outcome.future.timeout(timeout);
+  } finally {
+    unawaited(statuses.cancel());
+  }
+}
+
+/// Restarts the core through [client] and returns how the restart ended. The core answers Restart
+/// at once (STOPPING) and reports the outcome only on its status stream: STOPPING, STOPPED, then
+/// STARTING and STARTED, or STOPPED with the reason. Taken from the answer alone, a restart whose
+/// start failed was a reload that worked, with no core behind it. The answer is returned when it is
+/// already the outcome (a refusal); otherwise the status that ends the restart's start, within
+/// [timeout]. Everything before its STARTING (the state the listener is told first, the stop) is
+/// not the outcome.
+Future<CoreInfoResponse> restartAndConfirm(
+  CoreClient client,
+  StartRequest request, {
+  Duration timeout = const Duration(minutes: 2),
+}) async {
+  final listening = Completer<void>();
+  final outcome = Completer<CoreInfoResponse>();
+  var starting = false;
+  final statuses = client
+      .coreInfoListener(Empty())
+      .cancelOnUnsubscribe
+      .listen(
+        (info) {
+          // the core tells a new listener its state first, once it has subscribed it: the restart
+          // is sent after that, so none of its states is missed
+          if (!listening.isCompleted) return listening.complete();
+          if (outcome.isCompleted) return;
+          switch (info.coreState) {
+            case CoreStates.STARTING:
+              starting = true;
+            case CoreStates.STARTED || CoreStates.WAITING || CoreStates.NO_AVAILABLE_PROXIES when starting:
+              outcome.complete(info);
+            case CoreStates.STOPPED when starting:
+              outcome.complete(
+                info.messageType == MessageType.EMPTY
+                    ? CoreInfoResponse(
+                        coreState: CoreStates.STOPPED,
+                        messageType: MessageType.INSTANCE_NOT_STARTED,
+                        message: info.message.isEmpty ? 'the core stopped while it restarted' : info.message,
+                      )
+                    : info,
+              );
+            default:
+          }
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          if (!listening.isCompleted) return listening.completeError(error, stackTrace);
+          if (!outcome.isCompleted) outcome.completeError(error, stackTrace);
+        },
+        cancelOnError: true,
+      );
+  try {
+    await listening.future.timeout(timeout);
+    final response = await client.restart(request);
     if (response.messageType != MessageType.EMPTY) return response;
     return await outcome.future.timeout(timeout);
   } finally {

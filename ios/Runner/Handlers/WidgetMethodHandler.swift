@@ -58,3 +58,26 @@ public class WidgetMethodHandler: NSObject, FlutterPlugin {
         }
     }
 }
+
+/// Keeps home_widget's preference `appEngineRunning` true while the app's own Flutter engine lives.
+/// The name the app's isolate takes for the widget's taps outlives an engine iOS destroyed with its
+/// scene, so the widget's background tap (home_widget_background.dart, homeWidgetAppEngineKey) asks
+/// this before it hands a tap to the app. Registered on the app's engine only.
+public class WidgetAppEngineMark: NSObject, FlutterPlugin {
+
+    public static let name = "\(Bundle.main.serviceIdentifier)/widget-app-engine"
+
+    public static func register(with registrar: FlutterPluginRegistrar) {
+        // published, so that the engine tells it when it goes (detachFromEngine)
+        registrar.publish(WidgetAppEngineMark())
+        set(true)
+    }
+
+    public func detachFromEngine(for registrar: FlutterPluginRegistrar) {
+        Self.set(false)
+    }
+
+    private static func set(_ running: Bool) {
+        UserDefaults(suiteName: FilePath.groupName)?.set(running, forKey: "appEngineRunning")
+    }
+}

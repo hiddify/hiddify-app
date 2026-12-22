@@ -42,6 +42,10 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
 - Channels: `com.hiddify.app/method` (`setup`, `start`, `stop`, `restart`,
   `get_grpc_server_public_key`), the event channels `com.hiddify.app/service.status` and
   `service.alerts`, and `com.hiddify.app/platform` (installed apps, battery optimization, TV, …).
+- Installed apps: what runs by itself (App-based routing, at launch and at every return to the app)
+  asks for package names only (`installedPackageNames`). An app's label or icon is read from its
+  package, and Android keeps every package opened for that mapped for a while: about 190 MB on an
+  emulator with only the system's apps. Only a page that shows the names uses `InstalledApps`.
 - Start: the method handler stores the paths, `MainActivity` asks for the VPN (and notification)
   permission, the foreground service starts, `BoxService` sets up the background core, and Dart
   then sends `Start` over gRPC.
@@ -52,7 +56,12 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   memory, a TV's memory cleaner), it starts the service again with no intent, and `BoxService`
   starts the core with the last start request, as for always-on. Android TV has no always-on
   setting, so this is what brings its VPN back. A restart after the user stopped (the
-  `started_by_user` preference is false) runs nothing.
+  `started_by_user` preference is false) runs nothing. Neither does a restart after the process
+  crashed (Android 11+: the last exit reason is `REASON_CRASH_NATIVE` or `REASON_CRASH`,
+  `AppCrashRecorder.lastExitReason`, `StartCommand.isRestartAfterCrash`): the same start would
+  crash again in the background, over and over. The VPN stays stopped (with the kill switch on, the
+  block comes back) and the crash is offered when the app opens. Below Android 11 there is no exit
+  reason, so a restart always starts the core.
 - The status goes from `BoxService` through AIDL (`IServiceCallback`) to `MainActivity` and the event
   channels. Alerts cross AIDL as enum ordinals: never reorder `constant/Alert.kt`.
 - Per-app proxy: `VPNService` reads the `per_app_proxy_*` preferences itself.
@@ -60,6 +69,12 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   put up after the core went down is kept in the native-only `kill_switch_blocked` preference: when
   Android ends the process and restarts the service, `BoxService.restoreBlock` puts it up again
   (`StartCommand.restoresBlock`), instead of stopping as a restart after the user's stop does.
+- The app draws with OpenGL, not Vulkan: `EnableImpeller` is `false` in `AndroidManifest.xml`, which
+  makes Flutter draw with Skia. With Vulkan, Flutter can free a picture after the engine's graphics
+  device is gone when the window closes, and the GPU driver aborts the process, which here still
+  carries the VPN (#2812, Mali and Adreno). Remove it with the first stable Flutter that has
+  flutter/flutter#196902 (3.50.3 does not). `ImpellerBackend=opengles` is no substitute: the engine
+  reads it in debug and profile builds only.
 - Android has no `reset`, `set_kill_switch`, `set_always_on` or `setup_vpn`; those are iOS methods.
 - The home screen widget (`widget/HomeWidget.kt`) comes in four sizes, one provider each (`WidgetSize`:
   the 4x1 bar, 2x2, 4x2 and 4x4), and each resizes to the others. It draws one of their layouts in several
@@ -79,8 +94,12 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   app takes only a path and would keep it without the profile's name and the memory limit setting.
 - The other buttons, a profile picked in the widget and the subscription's update run without the app
   (`home_widget_background.dart`, in home_widget's background engine; while the app runs, the app does
-  them). They read the preferences again, change the setting and, while connected, send the new options to
-  the core and reload it as the app does (`hotReloadCore`). A tap opens the app instead when the app must
+  them: the tap goes to its isolate's port, `homeWidgetAppPortName`, whenever native
+  `HomeWidgetHandler` says the app's engine is attached, `appEngineRunning`, however busy that isolate
+  is; a name left by an engine Android destroyed is dropped then). The background engine lives on
+  with the process after a tap: home_widget gives no way to release it. They read the preferences again, change the setting and, while connected, send the new options to
+  the core and reload it as the app does (`hotReloadCore`; a restart is waited for on the core's
+  status, `restartAndConfirm`, since its answer is not the outcome). A tap opens the app instead when the app must
   ask or warn first (`widgetTogglesNeedingApp`, or the VPN permission), or when the engine cannot reach the
   running core (`HomeWidget.coreReachable`: `BoxService` left no `server.pem`). Extra security or the
   unblocker turned on before its provider's terms (WARP, Psiphon) were agreed to opens the app on their
@@ -119,6 +138,8 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   the App Group (`WidgetShared`, key `widget.snapshot`, from `home_widget_sync.dart`). A tap that needs no
   screen runs the app's Dart code in the background (`WidgetActionIntent`, `HomeWidgetBackgroundWorker`):
   settings, a profile picked in the 4x4's list (`WidgetPickIntent` opens and closes it), the subscription
+  update. While the app runs they are handed to it as on Android (`appEngineRunning`, kept by
+  `WidgetAppEngineMark`), and the intent waits until the app is done, since iOS suspends it right after.
   update. The update runs on after the intent returns, since iOS redraws a widget only then, so the widget
   shows its ring meanwhile. A tap that must ask first opens the app (`WidgetOpenIntent`), which takes the
   link from the App Group (`takeOpenLink`, `runOpenedWidgetLink`): the profile picker (over the home page),
