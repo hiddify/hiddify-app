@@ -261,7 +261,8 @@ extension WidgetData {
 extension HiddifyEntry {
     /// The entries for [data]: one now, and one when each thing that shows for a while alone ends,
     /// also with the app suspended: an update that never ended ([WidgetShared.updateLimit]), its
-    /// outcome, an armed stop ([WidgetShared.stopArmedUntil]).
+    /// outcome, an armed stop ([WidgetShared.stopArmedUntil]). While an update runs also one each
+    /// second: from each to the next the update's arrows turn once ([UpdateDisc]).
     static func timeline(_ data: WidgetData, armedUntil: Date? = nil) -> [HiddifyEntry] {
         let now = Date()
         let updatingUntil = data.updatingSince?.addingTimeInterval(WidgetShared.updateLimit)
@@ -273,9 +274,13 @@ extension HiddifyEntry {
             if !before(updatingUntil) { shown.snapshot.updating = nil }
             if !before(resultUntil) { shown.snapshot.updateResult = nil }
             shown.armed = before(armedUntil)
+            if shown.snapshot.updating == true, let since = data.updatingSince {
+                shown.updateTurns = Int(date.timeIntervalSince(since)) + 1
+            }
             return HiddifyEntry(date: date, data: shown)
         }
-        return ([now] + [updatingUntil, resultUntil, armedUntil].compactMap { $0 }.filter { $0 > now }.sorted()).map(at)
+        let turns = updatingUntil.map { Array(stride(from: now.addingTimeInterval(1), to: $0, by: 1)) } ?? []
+        return ([now] + (turns + [updatingUntil, resultUntil, armedUntil].compactMap { $0 }).filter { $0 > now }.sorted()).map(at)
     }
 }
 

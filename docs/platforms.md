@@ -160,7 +160,8 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   `WidgetAppEngineMark`; cleared at each launch, as a killed app leaves it behind), and the intent waits
   until the app is done, since iOS suspends it right after.
   The update runs on after the intent returns, since iOS redraws a widget only then, so the widget
-  shows its ring meanwhile. The ring ends as failed when iOS gives the app no more time or the Dart code did
+  turns its arrows meanwhile: one timeline entry a second, each a turn further, as a widget runs no animation
+  of its own. They end as failed when iOS gives the app no more time or the Dart code did
   not run (`AppDelegate`), and after `WidgetShared.updateLimit` when the app's process ended with it; a tap on
   it does nothing. A tap that must ask first opens the app (`WidgetOpenIntent`), which takes the
   link from the App Group (`takeOpenLink`, `runOpenedWidgetLink`): the profile picker (over the home page),

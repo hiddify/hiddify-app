@@ -49,7 +49,7 @@ import home_widget
                     while updates, task != .invalid, WidgetShared.appUpdates(since: started) {
                         try? await Task.sleep(nanoseconds: 500_000_000)
                     }
-                    // Dart ends the ring itself: still there, its code did not run, as after an update
+                    // Dart ends the update itself: still there, its code did not run, as after an update
                     // of the app that was not opened since
                     if WidgetShared.load().updating == true, !WidgetShared.appUpdates(since: started) { fail() }
                     end()

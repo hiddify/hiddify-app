@@ -26,8 +26,10 @@ struct WidgetData {
     var connectsInApp = false
     /// The running core can not be told of a change without the app: the buttons open the app.
     var coreUnreachable = false
-    /// Since when the subscription's update runs, for its ring ([WidgetShared.updatingSince]).
+    /// Since when the subscription's update runs, for its turning arrows ([WidgetShared.updatingSince]).
     var updatingSince: Date?
+    /// How often the update's arrows have turned once this entry's turn ends (HiddifyEntry.timeline).
+    var updateTurns = 0
 
     /// off, connecting, disconnecting, waiting, error, on
     var status: String { snapshot.status ?? "off" }
@@ -578,15 +580,16 @@ struct PingPill: View {
 }
 
 /// The subscription's update, a disc before the profile's name as the app's button before it: its
-/// arrows on the light tint; ringed while the app updates it (a widget draws no turning), then a
-/// check or an error for as long as the app's profile tile shows the outcome.
+/// arrows on the light tint, turning while the app updates it, then a check or an error for as long
+/// as the app's profile tile shows the outcome.
 struct UpdateDisc: View {
     let data: WidgetData
     let size: CGFloat
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let result = data.snapshot.updating == true ? nil : data.snapshot.updateResult
+        let updating = data.snapshot.updating == true
+        let result = updating ? nil : data.snapshot.updateResult
         WidgetAction(link: data.updateURL.absoluteString, opensApp: data.coreUnreachable) {
             ZStack {
                 Circle().fill(result == "ok" ? Palette.updateOk(scheme) : result == "failed" ? Palette.updateFailed(scheme) : Palette.actionOn(scheme))
@@ -594,39 +597,24 @@ struct UpdateDisc: View {
                     Image(systemName: result == "ok" ? "checkmark" : "exclamationmark")
                         .font(.system(size: size * 0.5, weight: .semibold))
                         .foregroundColor(result == "ok" ? Palette.good : Palette.bad)
-                } else if data.snapshot.updating != true {
+                        .transition(.scale(scale: 0.3).combined(with: .opacity))
+                } else {
                     // Android's sync arrows run against the clock (widget_sync): mirrored, as SF's run with it
                     Image(systemName: "arrow.triangle.2.circlepath")
                         .font(.system(size: size * 0.5, weight: .semibold))
                         .foregroundColor(Palette.primary(scheme))
                         .scaleEffect(x: -1, y: 1)
+                        // a widget runs no animation of its own, only the change from one entry of
+                        // its timeline to the next: there is one each second, a turn further
+                        .rotationEffect(.degrees(-360 * Double(data.updateTurns)))
+                        .animation(updating ? .linear(duration: 1) : nil, value: data.updateTurns)
+                        .transition(.scale(scale: 0.3).combined(with: .opacity))
                 }
             }
             .frame(width: size, height: size)
-            .overlay {
-                // Android turns the arrows until the outcome (widget_syncing); a widget runs no
-                // animation of its own, but a timer's progress the system moves: a ring that fills
-                // around the disc while the app updates, until the outcome replaces it
-                #if WIDGET_RENDER
-                // an image has no timer's progress: how it looks a third of the way
-                if data.snapshot.updating == true {
-                    Circle().trim(from: 0, to: 0.33).rotation(.degrees(-90))
-                        .stroke(Palette.primary(scheme), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                }
-                #else
-                if data.snapshot.updating == true, #available(iOS 16, macOS 13, *) {
-                    // full after the half minute iOS gives an update
-                    let start = data.updatingSince ?? Date()
-                    ProgressView(timerInterval: start...start.addingTimeInterval(30), countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() })
-                        .progressViewStyle(.circular)
-                        .tint(Palette.primary(scheme))
-                        .frame(width: size, height: size)
-                }
-                #endif
-            }
         }
         .accessibilityLabel(data.label("a_update"))
-        .accessibilityValue(data.snapshot.updating == true ? String(localized: "Updating…")
+        .accessibilityValue(updating ? String(localized: "Updating…")
             : result == "failed" ? String(localized: "Failed to update profile") : "")
     }
 }
