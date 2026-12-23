@@ -26,7 +26,10 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
       if (!serviceRunning || previous == null) return;
       // Read on every change: a hot reload keeps the status connected, so this
       // notifier is not rebuilt, and a snapshot taken in build would go stale.
-      final serviceSingboxOptions = ref.read(connectionRepositoryProvider).configOptionsSnapshot;
+      // Null when the app did not start this connection (a widget or the system did, or it outlived
+      // the app): it runs with the settings from before this change. Taken as a change of everything,
+      // every setting reconnected it.
+      final serviceSingboxOptions = ref.read(connectionRepositoryProvider).configOptionsSnapshot ?? previous;
       if (next != previous && next != serviceSingboxOptions) {
         if (_lastUpdate == null || DateTime.now().difference(_lastUpdate!) > const Duration(milliseconds: 100)) {
           _lastUpdate = DateTime.now();
@@ -34,9 +37,9 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
           // between it and VPN mode, the same TUN, is a reconnect too, never a hot reload; and so is
           // combining connections: Android asks for mobile data as its service starts
           final connection = ref.read(connectionNotifierProvider.notifier);
-          if (serviceSingboxOptions?.enableTun != next.enableTun ||
-              serviceSingboxOptions?.routerMode != next.routerMode ||
-              serviceSingboxOptions?.combineNetworks != next.combineNetworks) {
+          if (serviceSingboxOptions.enableTun != next.enableTun ||
+              serviceSingboxOptions.routerMode != next.routerMode ||
+              serviceSingboxOptions.combineNetworks != next.combineNetworks) {
             loggy.debug("tun, router mode or combine networks changed, reconnecting");
             await connection.following(() async {
               await connection.toggleConnection();
