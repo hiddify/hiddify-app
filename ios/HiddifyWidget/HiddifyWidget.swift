@@ -393,6 +393,9 @@ enum WidgetVPN {
         let running = isRunning(manager)
         let start = on ?? !running
         if start == running { return }
+        // a second tap on the button while it stopped: iOS runs it once the first is done, and it would
+        // turn the VPN on again
+        if on == nil, start, WidgetShared.justStopped { return }
         // the kill switch's hold-to-stop: a widget has no long press, so a first tap on a running
         // widget arms the stop and a second one in its window stops, as on Android
         let armed = WidgetShared.stopArmedUntil != nil
@@ -409,6 +412,7 @@ enum WidgetVPN {
                 try? await manager.saveToPreferences()
             }
             manager.connection.stopVPNTunnel()
+            await answer(of: manager.connection, start: false)
             return
         }
         // it would connect the profile of the last start, not the one the widget shows: the Hi button
@@ -424,9 +428,28 @@ enum WidgetVPN {
                 try await manager.loadFromPreferences()
             }
             try manager.connection.startVPNTunnel()
+            await answer(of: manager.connection, start: true)
         } catch {
             WidgetShared.saveServiceStatus("stopped")
             throw error
+        }
+    }
+
+    /// Waits a moment for the tunnel to go up or down, and says so. iOS draws the widget again for
+    /// free only when the tap's intent ends; the tunnel's own reload counts against the widget's daily
+    /// budget, and with none left the widget would stay at "Connecting…".
+    private static func answer(of connection: NEVPNConnection, start: Bool) async {
+        var began = false
+        for _ in 0..<40 {
+            switch connection.status {
+            case .connected:
+                if start { return WidgetShared.saveServiceStatus("started") }
+            case .disconnected, .invalid:
+                // when starting: not under way yet, or it failed
+                if !start || began { return WidgetShared.saveServiceStatus("stopped") }
+            default: began = true
+            }
+            try? await Task.sleep(nanoseconds: 100_000_000)
         }
     }
 }

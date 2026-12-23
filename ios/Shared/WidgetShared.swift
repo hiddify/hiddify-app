@@ -264,6 +264,11 @@ public enum WidgetShared {
         if status == "stopped" { defaults?.set(now, forKey: stoppedAtKey) }
     }
 
+    /// Whether the tunnel stopped within the last second.
+    public static var justStopped: Bool {
+        Date().timeIntervalSince1970 - (defaults?.double(forKey: stoppedAtKey) ?? 0) < 1
+    }
+
     /// How long "connecting" and "disconnecting" are believed without an answer ([follow]).
     public static let answerWindow: TimeInterval = 30
 
