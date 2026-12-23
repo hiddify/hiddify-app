@@ -6,6 +6,7 @@ import 'package:hiddify/core/model/environment.dart';
 import 'package:hiddify/core/utils/exception_handler.dart';
 import 'package:hiddify/features/app_update/data/github_release_parser.dart';
 import 'package:hiddify/features/app_update/model/app_update_failure.dart';
+import 'package:hiddify/features/app_update/model/release_order.dart';
 import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/utils.dart';
@@ -57,5 +58,5 @@ class AppUpdateRepositoryImpl with ExceptionHandler, InfraLogger implements AppU
     }, AppUpdateFailure.unexpected);
   }
 
-  static Version _version(RemoteVersionEntity release) => Version.parse(release.version);
+  static Version _version(RemoteVersionEntity release) => releaseOrder(release.version, release.suffix);
 }

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/model/environment.dart';
 import 'package:hiddify/features/app_update/data/github_release_parser.dart';
 import 'package:hiddify/features/app_update/model/install_kind.dart';
+import 'package:hiddify/features/app_update/model/release_order.dart';
 import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
 
 Map<String, dynamic> _release(
@@ -47,6 +48,18 @@ void main() {
       expect(dev.flavor, Environment.dev);
       expect(dev.version, '5.5.0');
       expect(GithubReleaseParser.parse(_release('v5.4.0+540'))!.buildNumber, '540');
+    });
+
+    test('.bN is a beta of the version, older than its release', () {
+      final beta = GithubReleaseParser.parse(_release('v6.3.0.b1'))!;
+      expect((beta.version, beta.suffix, beta.preRelease), ('6.3.0', 'b1', true));
+      expect(beta.presentVersion, '6.3.0.b1');
+
+      final order = [('6.2.9', ''), ('6.3.0', 'b1'), ('6.3.0', 'b2'), ('6.3.0', 'b10'), ('6.3.0', ''), ('6.3.1', 'b1')];
+      for (var i = 1; i < order.length; i++) {
+        final (older, newer) = (order[i - 1], order[i]);
+        expect(releaseOrder(newer.$1, newer.$2) > releaseOrder(older.$1, older.$2), isTrue, reason: '$newer > $older');
+      }
     });
 
     test('that is no version, or a draft, is no release', () {

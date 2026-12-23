@@ -1,5 +1,5 @@
 # A version tag: tests, builds every platform and publishes the GitHub release of the tag, the
-# `draft` release, TestFlight and Google Play (open testing for .dev tags, production for releases). See build.yml.
+# `draft` release, TestFlight and Google Play (open testing for .bN and .dev tags, production for releases). See build.yml.
 name: Release
 
 on:
@@ -23,5 +23,5 @@ jobs:
     with:
       upload-artifact: true
       tag-name: ${{ github.ref_name }}
-      # v5.5.6.dev is a dev build, v5.5.6 a prod one.
-      channel: ${{ endsWith(github.ref_name, 'dev') && 'dev' || 'prod' }}
+      # v5.5.6.b1 (a beta of 5.5.6) and v5.5.6.dev are dev builds, v5.5.6 a prod one.
+      channel: ${{ (contains(github.ref_name, '.b') || endsWith(github.ref_name, 'dev')) && 'dev' || 'prod' }}

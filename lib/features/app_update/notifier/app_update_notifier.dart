@@ -6,12 +6,12 @@ import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/utils/preferences_utils.dart';
 import 'package:hiddify/features/app_update/data/app_update_data_providers.dart';
 import 'package:hiddify/features/app_update/model/app_update_failure.dart';
+import 'package:hiddify/features/app_update/model/release_order.dart';
 import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
 import 'package:hiddify/features/app_update/notifier/app_update_state.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:upgrader/upgrader.dart';
-import 'package:version/version.dart';
 
 part 'app_update_notifier.g.dart';
 
@@ -63,17 +63,17 @@ class AppUpdateNotifier extends _$AppUpdateNotifier with AppLogger {
           },
           (remote) {
             try {
-              final latestVersion = Version.parse(remote.version);
-              final currentVersion = Version.parse(appInfo.version);
+              final latestVersion = releaseOrder(remote.version, remote.suffix);
+              final currentVersion = releaseOrder(appInfo.version, appInfo.beta);
               if (latestVersion > currentVersion) {
-                if (remote.version == _ignoreReleasePref.read()) {
-                  loggy.debug("ignored release [${remote.version}]");
+                if (remote.fullVersion == _ignoreReleasePref.read()) {
+                  loggy.debug("ignored release [${remote.fullVersion}]");
                   return state = AppUpdateStateIgnored(remote);
                 }
                 loggy.debug("new version available: $remote");
                 return state = AppUpdateState.available(remote);
               }
-              loggy.info("already using latest version[$currentVersion], remote: [${remote.version}]");
+              loggy.info("already using latest version[$currentVersion], remote: [${remote.fullVersion}]");
               return state = const AppUpdateState.notAvailable();
             } catch (error, stackTrace) {
               loggy.warning("error parsing versions", error, stackTrace);
@@ -105,8 +105,8 @@ class AppUpdateNotifier extends _$AppUpdateNotifier with AppLogger {
   }
 
   Future<void> ignoreRelease(RemoteVersionEntity version) async {
-    loggy.debug("ignoring release [${version.version}]");
-    await _ignoreReleasePref.write(version.version);
+    loggy.debug("ignoring release [${version.fullVersion}]");
+    await _ignoreReleasePref.write(version.fullVersion);
     state = AppUpdateStateIgnored(version);
   }
 }

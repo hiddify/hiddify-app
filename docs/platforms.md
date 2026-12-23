@@ -187,6 +187,21 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   background (`closeFront`) and sets it up again on return; do not open extra channels to the
   extension.
 
+### Betas and TestFlight
+
+TestFlight reviews the first build of a version in full, which takes long; a later build of the same
+version may skip that. So the betas of a version carry its number from the start:
+
+- The tags `v6.3.0.b1`, `v6.3.0.b2`, … and then `v6.3.0` (`make release` asks for the version) all
+  build the version 6.3.0. Only the build number rises, by itself (`next-build-number`).
+- The app shows `6.3.0.b1`: the Makefile takes `b1` from the tag (`APP_BETA`) and passes it as the
+  `beta` define (`Environment.beta`, `AppInfoEntity.fullVersion`). TestFlight and the system's
+  settings show 6.3.0 and the build number.
+- A beta is a dev build: Google Play's open testing, no F-Droid, the core of the draft release.
+  hiddify-core's CI makes that draft only by hand: run it there before tagging a beta.
+- Outside a store, `releaseOrder` tells the updater that 6.3.0.b1 < 6.3.0.b2 < 6.3.0.
+- Once the App Store approves 6.3.0 it takes no more builds: the next beta needs a new version, `v6.3.1.b1`.
+
 ### iOS Simulator
 
 The simulator runs no Network Extension, so there the app runs the connection as a proxy, with no
