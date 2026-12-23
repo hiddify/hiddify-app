@@ -753,6 +753,7 @@
           "system": "النظام",
           "gvisor": "gVisor"
         },
+        "tunNotWithKillSwitch": "لا يعمل «النظام» و«مختلط» مع مفتاح الإيقاف (Kill switch)",
         "mixedPort": "منفذ الوكيل (SOCKS5/4، HTTP)",
         "tproxyPort": "منفذ البروكسي الشفاف",
         "directPort": "منفذ مباشر",

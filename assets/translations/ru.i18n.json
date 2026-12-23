@@ -1285,6 +1285,7 @@
           "system": "Системная",
           "gvisor": "gVisor"
         },
+        "tunNotWithKillSwitch": "«Системная» и «Смешанная» не работают с Kill switch",
         "mixedPort": "Порт прокси (SOCKS5/4, HTTP)",
         "tproxyPort": "Порт прозрачного прокси",
         "directPort": "Локальный порт direct",

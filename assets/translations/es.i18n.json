@@ -716,6 +716,7 @@
           "system": "Sistema",
           "gvisor": "gVisor"
         },
+        "tunNotWithKillSwitch": "Sistema y Mixto no funcionan con el kill switch",
         "mixedPort": "Puerto del proxy (SOCKS5/4, HTTP)",
         "tproxyPort": "Puerto de proxy transparente",
         "directPort": "Puerto directo",

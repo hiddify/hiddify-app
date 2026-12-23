@@ -716,6 +716,7 @@
           "system": "Sistem",
           "gvisor": "gVisor"
         },
+        "tunNotWithKillSwitch": "Sistem ve Karışık, kill switch ile çalışmaz",
         "mixedPort": "Proxy portu (SOCKS5/4, HTTP)",
         "tproxyPort": "Şeffaf proxy portu",
         "directPort": "Direct portu",

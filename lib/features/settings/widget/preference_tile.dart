@@ -99,6 +99,7 @@ class ChoicePreferenceWidget<T> extends HookConsumerWidget {
     this.validateInput,
     this.autoUpdate = true,
     this.onChanged,
+    this.note,
   });
 
   final T selected;
@@ -112,11 +113,15 @@ class ChoicePreferenceWidget<T> extends HookConsumerWidget {
   final bool Function(String value)? validateInput;
   final bool autoUpdate;
   final ValueChanged<T>? onChanged;
+
+  /// A line under the choice, such as why some choices are not offered.
+  final String? note;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ListTile(
       title: Text(title),
-      subtitle: Text(presentChoice(selected)),
+      subtitle: Text([presentChoice(selected), ?note].join('\n')),
       leading: icon != null ? Icon(icon) : null,
       trailing: showFlag ? flagByTitle(presentChoice(selected), size: 40) : null,
       enabled: enabled,

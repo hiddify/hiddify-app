@@ -1255,6 +1255,7 @@
           "system": "System",
           "gvisor": "gVisor"
         },
+        "tunNotWithKillSwitch": "System and Mixed don't work with the kill switch",
         "mixedPort": "Proxy port (SOCKS5/4, HTTP)",
         "tproxyPort": "Transparent proxy port",
         "directPort": "Direct port",

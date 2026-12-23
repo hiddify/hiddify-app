@@ -62,6 +62,12 @@ is stored with `!` before it (`TunExcludedRange`). Tailscale's ranges are offere
 on ones go to the core as `route-exclude-address`, which ignores them behind the kill switch and on
 a Linux TUN without auto redirect.
 
+Under Apple's kill switch (`CoreInterface.killSwitchBySystem`: iOS, and macOS with a VPN profile) the
+System and Mixed TUN implementations cannot run. `TunImplementationTile` then offers only the other
+two and says why; a stored System or Mixed stays stored and comes back when the kill switch is off.
+The core runs its default stack in their place (hiddify-core `fitAppleKillSwitch`), also for a start
+from the widget or On-Demand.
+
 ## A change while connected
 
 `ConfigOptionNotifier` listens to `singboxConfigOptions`. It acts only while the service runs, and

@@ -1255,6 +1255,7 @@
           "system": "سیستم",
           "gvisor": "gVisor"
         },
+        "tunNotWithKillSwitch": "«سیستم» و «ترکیبی» با کیل‌سوییچ کار نمی‌کنند",
         "mixedPort": "پورت پروکسی (SOCKS5/4، HTTP)",
         "tproxyPort": "پورت پروکسی شفاف",
         "directPort": "پورت مستقیم",

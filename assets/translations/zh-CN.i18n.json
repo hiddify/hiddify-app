@@ -745,6 +745,7 @@
           "system": "系统",
           "gvisor": "gVisor"
         },
+        "tunNotWithKillSwitch": "“系统”和“混合”无法与 Kill switch 一起使用",
         "mixedPort": "代理端口(SOCKS5/4、HTTP)",
         "tproxyPort": "透明代理端口",
         "directPort": "本地直连端口",

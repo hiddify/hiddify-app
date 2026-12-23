@@ -714,6 +714,7 @@
           "system": "Sistem",
           "gvisor": "gVisor"
         },
+        "tunNotWithKillSwitch": "Sistem dan Campuran tidak berfungsi dengan kill switch",
         "mixedPort": "Port proksi (SOCKS5/4, HTTP)",
         "tproxyPort": "Port proxy transparan",
         "directPort": "Port langsung",
