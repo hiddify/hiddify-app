@@ -150,24 +150,29 @@ struct HiddifyWidgetBundle: WidgetBundle {
 
 // MARK: - Profile list
 
-/// Opens or closes the large widget's profile list ([WidgetShared.picking]), in the widget itself:
-/// the app is not needed for it.
+/// Opens the profile list in the widgets of one size ([WidgetShared.picking]), turns its page, or
+/// closes it, in the widget itself: the app is not needed for it.
 @available(iOS 17.0, *)
 struct WidgetPickIntent: AppIntent {
     static var title: LocalizedStringResource = "Profile list"
     static var isDiscoverable = false
 
-    @Parameter(title: "Open")
-    var open: Bool
+    /// The size whose widgets show the list; none closes it.
+    @Parameter(title: "Size")
+    var size: String?
+    /// The page turned to; none opens the list at the active profile's.
+    @Parameter(title: "Page")
+    var page: Int?
 
     init() {}
 
-    init(open: Bool) {
-        self.open = open
+    init(size: String?, page: Int? = nil) {
+        self.size = size
+        self.page = page
     }
 
     func perform() async throws -> some IntentResult {
-        WidgetShared.setPicking(open)
+        WidgetShared.setPicking(size, page: page)
         return .result()
     }
 }
@@ -223,16 +228,22 @@ struct HiddifyIntentProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: WidgetButtonsIntent, in context: Context) async -> HiddifyEntry {
-        let data = WidgetData(snapshot: WidgetShared.load(), buttons: configuration.buttons, picking: WidgetShared.picking)
+        let data = WidgetData(snapshot: WidgetShared.load(), buttons: configuration.buttons, picking: context.family.picking)
         return HiddifyEntry(date: Date(), data: context.isPreview && data.snapshot.l == nil ? .sample : data)
     }
 
     func timeline(for configuration: WidgetButtonsIntent, in context: Context) async -> Timeline<HiddifyEntry> {
-        let data = await WidgetData.current(buttons: configuration.buttons, picking: WidgetShared.picking)
+        let data = await WidgetData.current(buttons: configuration.buttons, picking: context.family.picking)
         // the lock screen's faces open the app, so only the home screen's say a second tap stops
         let home = ![.accessoryCircular, .accessoryRectangular, .accessoryInline].contains(context.family)
-        return Timeline(entries: HiddifyEntry.timeline(data, armedUntil: home ? WidgetShared.stopArmedUntil : nil), policy: data.reloadPolicy)
+        let entries = HiddifyEntry.timeline(data, armedUntil: home ? WidgetShared.stopArmedUntil : nil, turns: home && data.showsUpdate)
+        return Timeline(entries: entries, policy: data.reloadPolicy)
     }
+}
+
+private extension WidgetFamily {
+    /// Whether the widgets of this size show the profile list ([WidgetPick] names the size so).
+    var picking: Bool { WidgetShared.picking == "\(self)" }
 }
 
 extension WidgetData {
@@ -245,6 +256,7 @@ extension WidgetData {
         default: break // on its way, or iOS did not say
         }
         var data = WidgetData(snapshot: WidgetShared.load(), buttons: buttons, picking: picking)
+        data.pickingPage = WidgetShared.pickingPage
         // the app makes the VPN configuration at its first connection
         data.connectsInApp = managers?.isEmpty == true || !WidgetShared.startsActiveProfile
         data.coreUnreachable = data.running && !WidgetShared.coreReachable
@@ -261,8 +273,9 @@ extension WidgetData {
 extension HiddifyEntry {
     /// The entries for [data]: one now, and one when each thing that shows for a while alone ends,
     /// also with the app suspended: an update that never ended ([WidgetShared.updateLimit]), its
-    /// outcome, an armed stop ([WidgetShared.stopArmedUntil]).
-    static func timeline(_ data: WidgetData, armedUntil: Date? = nil) -> [HiddifyEntry] {
+    /// outcome, an armed stop ([WidgetShared.stopArmedUntil]). While an update runs also one each
+    /// second, where its arrows show ([turns]): from each to the next they turn once ([UpdateDisc]).
+    static func timeline(_ data: WidgetData, armedUntil: Date? = nil, turns: Bool = false) -> [HiddifyEntry] {
         let now = Date()
         let updatingUntil = data.updatingSince?.addingTimeInterval(WidgetShared.updateLimit)
         let resultUntil = data.snapshot.updateResult != nil ? WidgetShared.updateResultUntil : nil
@@ -273,9 +286,14 @@ extension HiddifyEntry {
             if !before(updatingUntil) { shown.snapshot.updating = nil }
             if !before(resultUntil) { shown.snapshot.updateResult = nil }
             shown.armed = before(armedUntil)
+            if shown.snapshot.updating == true, let since = data.updatingSince {
+                shown.updateTurns = Int(date.timeIntervalSince(since)) + 1
+            }
             return HiddifyEntry(date: date, data: shown)
         }
-        return ([now] + [updatingUntil, resultUntil, armedUntil].compactMap { $0 }.filter { $0 > now }.sorted()).map(at)
+        let left = turns ? updatingUntil.map { max(0, Int($0.timeIntervalSince(now))) } ?? 0 : 0
+        let turning = (0..<left).map { now.addingTimeInterval(TimeInterval($0 + 1)) }
+        return ([now] + (turning + [updatingUntil, resultUntil, armedUntil].compactMap { $0 }).filter { $0 > now }.sorted()).map(at)
     }
 }
 
@@ -305,19 +323,19 @@ struct HiddifyControl: ControlWidget {
             ControlWidgetToggle("Hiddify", isOn: isOn, action: SetVPNIntent()) { on in
                 // the app's own words, in its language, once it has sent a snapshot
                 let data = WidgetData(snapshot: WidgetShared.load())
-                // Control Center draws only symbols: the mark outlined while off, filled while on,
-                // white as the system's own controls
-                Label(data.label(on ? "on" : "off"), image: on ? "hiddify.mark.fill" : "hiddify.mark")
+                // Control Center draws only symbols: as the system's flashlight, the filled mark, white
+                // while off and in the tint while on
+                Label(data.label(on ? "on" : "off"), image: "hiddify.mark.fill")
                     .controlWidgetStatus(Self.status(data, on))
             }
-            .tint(.white)
+            .tint(Palette.brand)
         }
         .displayName("Hiddify")
         .description("Connects or disconnects the Hiddify VPN.")
     }
 
     /// What Control Center says for a moment as a tap turns the toggle [on] or off: also why the
-    /// toggle then goes back ([WidgetVPN.set]).
+    /// toggle then goes back ([WidgetVPN.tapped]).
     private static func status(_ data: WidgetData, _ on: Bool) -> String {
         if on { return data.label(WidgetShared.startsActiveProfile ? "on" : "openApp") }
         return data.label(data.snapshot.holdToStop == true && WidgetShared.stopArmedUntil == nil ? "tapAgain" : "off")
@@ -332,101 +350,5 @@ struct HiddifyControlProvider: ControlValueProvider {
         // a tap's own "connecting" or "disconnecting" reloads the toggle before the tunnel answers:
         // the asked value stays until then
         await WidgetData.current().up
-    }
-}
-
-/// The Control Center toggle's action: turns the tunnel on or off, as the toggle asks.
-@available(iOS 18.0, *)
-struct SetVPNIntent: SetValueIntent {
-    static var title: LocalizedStringResource = "Turn Hiddify on or off"
-    static var description = IntentDescription("Connects or disconnects the Hiddify VPN.")
-    static var openAppWhenRun = false
-    static var isDiscoverable = false
-
-    @Parameter(title: "Connected")
-    var value: Bool
-
-    init() {}
-
-    func perform() async throws -> some IntentResult {
-        try await WidgetVPN.set(on: value)
-        return .result()
-    }
-}
-
-// MARK: - Connect and disconnect from the widget
-
-/// The Hi button's tap: starts or stops the packet tunnel from the widget itself, without opening
-/// the app. What it does follows the tunnel's real state, not the widget's last picture of it.
-@available(iOS 17.0, *)
-struct ToggleVPNIntent: AppIntent {
-    static var title: LocalizedStringResource = "Connect or disconnect"
-    static var description = IntentDescription("Starts or stops the Hiddify VPN.")
-    static var openAppWhenRun = false
-    static var isDiscoverable = false
-
-    func perform() async throws -> some IntentResult {
-        try await WidgetVPN.set(on: nil)
-        return .result()
-    }
-}
-
-/// Starts or stops the packet tunnel from the widget extension (the Hi button, the Control Center
-/// toggle). Started this way the tunnel gets no options and starts the core from the app's last
-/// request (ExtensionProvider), as when the VPN is turned on in Settings.
-enum WidgetVPN {
-    static func isRunning(_ manager: NETunnelProviderManager) -> Bool {
-        switch manager.connection.status {
-        case .connected, .connecting, .reasserting: return true
-        default: return false
-        }
-    }
-
-    /// Turns the tunnel [on] or off; nil turns it the other way from how it is now.
-    static func set(on: Bool?) async throws {
-        // the app makes the VPN configuration at its first connection; until then only it can
-        guard let manager = try await NETunnelProviderManager.loadAllFromPreferences().first else {
-            return
-        }
-        // on its way down: a tap turned it on again
-        if manager.connection.status == .disconnecting { return }
-        let running = isRunning(manager)
-        let start = on ?? !running
-        if start == running { return }
-        // the kill switch's hold-to-stop: a widget has no long press, so a first tap on a running
-        // widget arms the stop and a second one in its window stops, as on Android
-        let armed = WidgetShared.stopArmedUntil != nil
-        if !start, !armed, WidgetShared.load().holdToStop == true {
-            WidgetShared.armStop(true)
-            return
-        }
-        if armed { WidgetShared.armStop(false) }
-        if !start {
-            WidgetShared.saveServiceStatus("disconnecting")
-            // on-demand (always on) would start it again at once: the app's disconnect turns it off too
-            if manager.isOnDemandEnabled {
-                manager.setOnDemand(false)
-                try? await manager.saveToPreferences()
-            }
-            manager.connection.stopVPNTunnel()
-            return
-        }
-        // it would connect the profile of the last start, not the one the widget shows: the Hi button
-        // opens the app then; a control can not before iOS 26, and stays off
-        guard WidgetShared.startsActiveProfile else { return }
-        WidgetShared.saveServiceStatus("connecting")
-        do {
-            let alwaysOn = WidgetShared.alwaysOn && !manager.isOnDemandEnabled
-            if !manager.isEnabled || alwaysOn {
-                manager.isEnabled = true
-                if alwaysOn { manager.setOnDemand(true) }
-                try await manager.saveToPreferences()
-                try await manager.loadFromPreferences()
-            }
-            try manager.connection.startVPNTunnel()
-        } catch {
-            WidgetShared.saveServiceStatus("stopped")
-            throw error
-        }
     }
 }

@@ -26,28 +26,37 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
       if (!serviceRunning || previous == null) return;
       // Read on every change: a hot reload keeps the status connected, so this
       // notifier is not rebuilt, and a snapshot taken in build would go stale.
-      final serviceSingboxOptions = ref.read(connectionRepositoryProvider).configOptionsSnapshot;
+      // Null when the app did not start this connection (a widget or the system did, or it outlived
+      // the app). The settings before this change stand in for the ones it runs with, so only this
+      // change counts: null taken as a change of everything, every setting reconnected it. They can
+      // differ: a start without the app uses what the core was last sent (iOS), not a setting changed
+      // while disconnected. The reload below sends all the settings, so that one is applied now too,
+      // and the core refuses to hot reload a changed TUN: HiddifyCoreService.reload then restarts it.
+      final serviceSingboxOptions = ref.read(connectionRepositoryProvider).configOptionsSnapshot ?? previous;
       if (next != previous && next != serviceSingboxOptions) {
         if (_lastUpdate == null || DateTime.now().difference(_lastUpdate!) > const Duration(milliseconds: 100)) {
           _lastUpdate = DateTime.now();
           // router mode readies the system (IP forwarding) only when the core starts, so a change
           // between it and VPN mode, the same TUN, is a reconnect too, never a hot reload; and so is
           // combining connections: Android asks for mobile data as its service starts
-          if (serviceSingboxOptions?.enableTun != next.enableTun ||
-              serviceSingboxOptions?.routerMode != next.routerMode ||
-              serviceSingboxOptions?.combineNetworks != next.combineNetworks) {
+          final connection = ref.read(connectionNotifierProvider.notifier);
+          if (serviceSingboxOptions.enableTun != next.enableTun ||
+              serviceSingboxOptions.routerMode != next.routerMode ||
+              serviceSingboxOptions.combineNetworks != next.combineNetworks) {
             loggy.debug("tun, router mode or combine networks changed, reconnecting");
-            final connection = ref.read(connectionNotifierProvider.notifier);
-            await connection.toggleConnection();
-            // The first toggle returns when the stop is sent; the status becomes Disconnected a
-            // little later, through the status stream. A toggle before that finds Disconnecting
-            // and does nothing, so the connection never came back: on Windows and Linux, where
-            // the stop also tears down the admin service, VPN ↔ proxy modes always lost that race.
-            await _untilDisconnected();
-            await connection.toggleConnection();
+            await connection.following(() async {
+              await connection.toggleConnection();
+              // The first toggle returns when the stop is sent; the status becomes Disconnected a
+              // little later, through the status stream. A toggle before that finds Disconnecting
+              // and does nothing, so the connection never came back: on Windows and Linux, where
+              // the stop also tears down the admin service, VPN ↔ proxy modes always lost that race.
+              await _untilDisconnected();
+              await connection.toggleConnection();
+            });
           } else {
-            final activeProfile = await ref.read(activeProfileProvider.future);
-            return await ref.read(connectionNotifierProvider.notifier).reconnect(activeProfile);
+            return await connection.following(
+              () async => connection.reconnect(await ref.read(activeProfileProvider.future)),
+            );
           }
           state = const AsyncData(false);
         }

@@ -18,16 +18,20 @@ struct WidgetData {
     var snapshot: WidgetSnapshot
     /// The buttons under the large widget, by their key, as the user picked them in Edit Widget.
     var buttons: [String] = []
-    /// The large widget shows the profile list in its place ([WidgetShared.picking]).
+    /// The widget shows the profile list in its place ([WidgetShared.picking]).
     var picking = false
+    /// The page of that list, once turned; nil opens it at the active profile's.
+    var pickingPage: Int?
     /// A first tap armed the kill switch's hold-to-stop: the next one stops ([WidgetShared.stopArmedUntil]).
     var armed = false
     /// A start without the app can not connect the active profile: the Hi button opens the app for it.
     var connectsInApp = false
     /// The running core can not be told of a change without the app: the buttons open the app.
     var coreUnreachable = false
-    /// Since when the subscription's update runs, for its ring ([WidgetShared.updatingSince]).
+    /// Since when the subscription's update runs, for its turning arrows ([WidgetShared.updatingSince]).
     var updatingSince: Date?
+    /// How often the update's arrows have turned once this entry's turn ends (HiddifyEntry.timeline).
+    var updateTurns = 0
 
     /// off, connecting, disconnecting, waiting, error, on
     var status: String { snapshot.status ?? "off" }
@@ -47,6 +51,8 @@ struct WidgetData {
 
     var profile: String? { snapshot.profile }
     var proxy: String? { snapshot.proxy }
+    /// The app's profiles, for the list.
+    var profiles: [WidgetProfile] { snapshot.profiles ?? [] }
 
     /// Whether the setting the button [key] turns on or off is on, as the app last said.
     func isOn(_ key: String) -> Bool { snapshot.toggles?[key] ?? false }
@@ -64,6 +70,9 @@ struct WidgetData {
         guard #available(iOS 17.0, *) else { return false }
         return profile != nil && snapshot.remote == true
     }
+
+    /// The face shows the update button: not while the profile list is in its place.
+    var showsUpdate: Bool { canUpdate && !(picking && !profiles.isEmpty) }
 
     /// The 2x2's line under the state, as Android's compactProxyLine: the group, then the server.
     var compactProxyLine: String? {
@@ -320,18 +329,58 @@ struct WidgetLink<Label: View>: View {
     }
 }
 
-/// Opens or closes the large widget's profile list in the widget (WidgetPickIntent). From iOS 17;
-/// before, it draws [label] alone.
+/// The widget's empty room, which opens the app. iOS gives a tap beside a widget's buttons to the
+/// nearest of them, not to the widget's own link (widgetURL): around the Hi button it connected or
+/// disconnected.
+struct OpenArea: View {
+    let data: WidgetData
+
+    var body: some View {
+        WidgetLink(destination: data.homeURL) { Color.clear.contentShape(Rectangle()) }
+            .accessibilityHidden(true)
+    }
+}
+
+private struct ButtonBounds: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>?
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
+extension View {
+    /// The button in the middle of the width, with an [OpenArea] on each side of it.
+    func betweenOpenAreas(_ data: WidgetData) -> some View {
+        anchorPreference(key: ButtonBounds.self, value: .bounds) { $0 }
+            .frame(maxWidth: .infinity)
+            .overlayPreferenceValue(ButtonBounds.self) { anchor in
+                GeometryReader { geo in
+                    if let anchor {
+                        HStack(spacing: 0) {
+                            OpenArea(data: data)
+                            Spacer(minLength: 0).frame(width: geo[anchor].width)
+                            OpenArea(data: data)
+                        }
+                    }
+                }
+            }
+    }
+}
+
+/// Opens the widget's own profile list, turned to [page], or closes it (WidgetPickIntent). From
+/// iOS 17; before, it draws [label] alone.
 struct WidgetPick<Label: View>: View {
     let open: Bool
+    var page: Int?
     @ViewBuilder let label: () -> Label
+    @Environment(\.widgetFamily) private var family
 
     var body: some View {
         #if WIDGET_RENDER
         label()
         #else
         if #available(iOS 17.0, *) {
-            Button(intent: WidgetPickIntent(open: open)) { label() }.buttonStyle(.plain)
+            Button(intent: WidgetPickIntent(size: open ? "\(family)" : nil, page: page)) { label() }.buttonStyle(.plain)
         } else {
             label()
         }
@@ -339,44 +388,67 @@ struct WidgetPick<Label: View>: View {
     }
 }
 
-/// The profile card with its taps: the card opens the large widget's own profile list, as on
-/// Android, while there is a profile to pick; else, in the 4x2 and before iOS 17, the app's (or
-/// adding one). Its update disc is a button of its own laid over the card where the card leaves it
-/// room: a widget's button nested in another does nothing, and the tap then opens the app.
+/// Opens the widget's own profile list while there is a profile to pick: a widget floats no dialog.
+/// Else, before iOS 17, and in the 2x2, too small for a list, the app's (or adding one).
+struct ProfilePick<Label: View>: View {
+    let data: WidgetData
+    var inApp = false
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        if #available(iOS 17.0, *) {
+            if !inApp, data.profile != nil, !data.profiles.isEmpty {
+                WidgetPick(open: true, label: label)
+            } else {
+                WidgetAction(link: data.profilesURL.absoluteString, opensApp: true, label: label)
+            }
+        } else {
+            WidgetLink(destination: data.profilesURL, label: label)
+        }
+    }
+}
+
+/// The profile card with its taps: the card opens the profile list ([ProfilePick]), and its update
+/// disc is a button of its own. The card itself is only drawn, and the taps are laid over it side by
+/// side: a widget's button nested in another does nothing, and on iOS 27 one laid over another loses
+/// its taps to the one below.
 struct ProfileOpener: View {
     let data: WidgetData
-    var picks = false
     var compact = false
     var fill = false
 
     var body: some View {
-        opener
+        ProfileCard(data: data, compact: compact, fill: fill)
+            .accessibilityHidden(true)
             .overlayPreferenceValue(DiscBounds.self) { anchor in
                 GeometryReader { geo in
                     if let anchor {
-                        let bounds = geo[anchor]
-                        UpdateDisc(data: data, size: bounds.width).position(x: bounds.midX, y: bounds.midY)
+                        let disc = geo[anchor]
+                        // right to left the disc is at the card's right, and the bounds count from the left
+                        let start = min(disc.minX, geo.size.width - disc.maxX)
+                        HStack(spacing: 0) {
+                            VStack(spacing: 0) {
+                                UpdateDisc(data: data, size: disc.width)
+                                    .padding(.leading, start)
+                                    .padding(.top, disc.minY)
+                                opener.accessibilityHidden(true)
+                            }
+                            .frame(width: start + disc.width)
+                            opener
+                        }
+                    } else {
+                        opener
                     }
                 }
-                // the bounds count from the left: right to left, position counts from the right
-                .environment(\.layoutDirection, .leftToRight)
             }
     }
 
-    @ViewBuilder private var opener: some View {
-        if canPick {
-            WidgetPick(open: true) { ProfileCard(data: data, compact: compact, fill: fill) }
-        } else if #available(iOS 17.0, *) {
-            // the app's profile picker, as the 2x2's: one path, tested from a closed app
-            WidgetAction(link: data.profilesURL.absoluteString, opensApp: true) { ProfileCard(data: data, compact: compact, fill: fill) }
-        } else {
-            WidgetLink(destination: data.profilesURL) { ProfileCard(data: data, compact: compact, fill: fill) }
+    private var opener: some View {
+        ProfilePick(data: data) {
+            Color.clear.contentShape(Rectangle())
+                .accessibilityElement()
+                .accessibilityLabel(ProfileCard.spoken(data))
         }
-    }
-
-    private var canPick: Bool {
-        guard picks, #available(iOS 17.0, *) else { return false }
-        return data.profile != nil && !(data.snapshot.profiles ?? []).isEmpty
     }
 }
 
@@ -557,15 +629,16 @@ struct PingPill: View {
 }
 
 /// The subscription's update, a disc before the profile's name as the app's button before it: its
-/// arrows on the light tint; ringed while the app updates it (a widget draws no turning), then a
-/// check or an error for as long as the app's profile tile shows the outcome.
+/// arrows on the light tint, turning while the app updates it, then a check or an error for as long
+/// as the app's profile tile shows the outcome.
 struct UpdateDisc: View {
     let data: WidgetData
     let size: CGFloat
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let result = data.snapshot.updating == true ? nil : data.snapshot.updateResult
+        let updating = data.snapshot.updating == true
+        let result = updating ? nil : data.snapshot.updateResult
         WidgetAction(link: data.updateURL.absoluteString, opensApp: data.coreUnreachable) {
             ZStack {
                 Circle().fill(result == "ok" ? Palette.updateOk(scheme) : result == "failed" ? Palette.updateFailed(scheme) : Palette.actionOn(scheme))
@@ -573,39 +646,24 @@ struct UpdateDisc: View {
                     Image(systemName: result == "ok" ? "checkmark" : "exclamationmark")
                         .font(.system(size: size * 0.5, weight: .semibold))
                         .foregroundColor(result == "ok" ? Palette.good : Palette.bad)
-                } else if data.snapshot.updating != true {
+                        .transition(.scale(scale: 0.3).combined(with: .opacity))
+                } else {
                     // Android's sync arrows run against the clock (widget_sync): mirrored, as SF's run with it
                     Image(systemName: "arrow.triangle.2.circlepath")
                         .font(.system(size: size * 0.5, weight: .semibold))
                         .foregroundColor(Palette.primary(scheme))
                         .scaleEffect(x: -1, y: 1)
+                        // a widget runs no animation of its own, only the change from one entry of
+                        // its timeline to the next: there is one each second, a turn further
+                        .rotationEffect(.degrees(-360 * Double(data.updateTurns)))
+                        .animation(updating ? .linear(duration: 1) : nil, value: data.updateTurns)
+                        .transition(.scale(scale: 0.3).combined(with: .opacity))
                 }
             }
             .frame(width: size, height: size)
-            .overlay {
-                // Android turns the arrows until the outcome (widget_syncing); a widget runs no
-                // animation of its own, but a timer's progress the system moves: a ring that fills
-                // around the disc while the app updates, until the outcome replaces it
-                #if WIDGET_RENDER
-                // an image has no timer's progress: how it looks a third of the way
-                if data.snapshot.updating == true {
-                    Circle().trim(from: 0, to: 0.33).rotation(.degrees(-90))
-                        .stroke(Palette.primary(scheme), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                }
-                #else
-                if data.snapshot.updating == true, #available(iOS 16, macOS 13, *) {
-                    // full after the half minute iOS gives an update
-                    let start = data.updatingSince ?? Date()
-                    ProgressView(timerInterval: start...start.addingTimeInterval(30), countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() })
-                        .progressViewStyle(.circular)
-                        .tint(Palette.primary(scheme))
-                        .frame(width: size, height: size)
-                }
-                #endif
-            }
         }
         .accessibilityLabel(data.label("a_update"))
-        .accessibilityValue(data.snapshot.updating == true ? String(localized: "Updating…")
+        .accessibilityValue(updating ? String(localized: "Updating…")
             : result == "failed" ? String(localized: "Failed to update profile") : "")
     }
 }
@@ -629,7 +687,7 @@ struct ProfileCard: View {
                         .frame(width: 18, height: 18)
                         .padding(.trailing, 6)
                 } else if data.canUpdate {
-                    // ProfileOpener lays the disc's button here
+                    // ProfileOpener lays the disc here
                     Color.clear
                         .frame(width: compact ? 24 : 28, height: compact ? 24 : 28)
                         .anchorPreference(key: DiscBounds.self, value: .bounds) { $0 }
@@ -678,9 +736,12 @@ struct ProfileCard: View {
         .padding(.vertical, compact ? 7 : 10)
         .frame(maxWidth: .infinity, maxHeight: fill ? .infinity : nil, alignment: .leading)
         .widgetCard(scheme)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(["\(data.label("profile")): \(data.profile ?? data.label("addProfile"))", data.snapshot.usageText, data.snapshot.remainText]
-            .compactMap { $0 }.joined(separator: ", "))
+    }
+
+    /// What VoiceOver says for the card.
+    static func spoken(_ data: WidgetData) -> String {
+        ["\(data.label("profile")): \(data.profile ?? data.label("addProfile"))", data.snapshot.usageText, data.snapshot.remainText]
+            .compactMap { $0 }.joined(separator: ", ")
     }
 }
 
@@ -837,9 +898,9 @@ struct SmallFace: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
+                OpenArea(data: data)
                 if data.canUpdate { UpdateDisc(data: data, size: 22).padding(.trailing, 3) }
-                // opens the app's profile picker: a widget floats no dialog, as Android's does
-                WidgetAction(link: data.profilesURL.absoluteString, opensApp: true) {
+                ProfilePick(data: data, inApp: true) {
                     HStack(spacing: 0) {
                         Text(data.profile ?? data.label("addProfile"))
                             .wfont(12, .medium)
@@ -851,9 +912,12 @@ struct SmallFace: View {
                     }
                     .contentShape(Rectangle())
                 }
+                .layoutPriority(1)
+                OpenArea(data: data)
             }
+            .fixedSize(horizontal: false, vertical: true)
             .foregroundColor(.primary)
-            Spacer(minLength: 4)
+            OpenArea(data: data).frame(minHeight: 4)
             WidgetToggle(data: data) {
                 // Android's 2x2: the button 64, its state 4 under it; the room left is shared
                 // evenly over and under them, so neither the top nor the bottom is crowded
@@ -869,16 +933,20 @@ struct SmallFace: View {
                     }
                 }
             }
-            .layoutPriority(1)
             .accessibilityLabel(data.spokenHi)
+            .betweenOpenAreas(data)
+            .layoutPriority(1)
             if !data.armed, let line = data.compactProxyLine {
-                Text(line)
-                    .wfont(11)
-                    .foregroundColor(Palette.secondary(scheme))
-                    .lineLimit(1)
-                    .padding(.top, 3)
+                WidgetLink(destination: data.homeURL) {
+                    Text(line)
+                        .wfont(11)
+                        .foregroundColor(Palette.secondary(scheme))
+                        .lineLimit(1)
+                        .padding(.top, 3)
+                        .frame(maxWidth: .infinity)
+                }
             }
-            Spacer(minLength: 0)
+            OpenArea(data: data)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // a little of the margin, for the Hi button at its full size over the ping and the proxy
@@ -892,20 +960,33 @@ struct MediumFace: View {
     let data: WidgetData
 
     var body: some View {
+        if data.picking, !data.profiles.isEmpty {
+            GeometryReader { geo in ProfileList(data: data, height: geo.size.height, compact: true) }
+        } else {
+            home
+        }
+    }
+
+    private var home: some View {
         HStack(spacing: 12) {
-            WidgetToggle(data: data) {
-                VStack(spacing: 6) {
-                    HiButton(look: data.look, size: 70, chain: data)
-                    if data.showsPing {
-                        PingPill(data: data, compact: true)
-                    } else {
-                        StatusText(data: data, size: 13)
+            VStack(spacing: 0) {
+                OpenArea(data: data)
+                WidgetToggle(data: data) {
+                    VStack(spacing: 6) {
+                        HiButton(look: data.look, size: 70, chain: data)
+                        if data.showsPing {
+                            PingPill(data: data, compact: true)
+                        } else {
+                            StatusText(data: data, size: 13)
+                        }
                     }
                 }
-                .frame(width: 104)
-                .frame(maxHeight: .infinity)
+                .accessibilityLabel(data.spokenHi)
+                .betweenOpenAreas(data)
+                .layoutPriority(1)
+                OpenArea(data: data)
             }
-            .accessibilityLabel(data.spokenHi)
+            .frame(width: 104)
             VStack(spacing: 8) {
                 ProfileOpener(data: data, compact: true, fill: true)
                 WidgetLink(destination: data.proxiesURL) {
@@ -924,7 +1005,7 @@ struct LargeFace: View {
 
     var body: some View {
         GeometryReader { geo in
-            if data.picking, !(data.snapshot.profiles ?? []).isEmpty {
+            if data.picking, !data.profiles.isEmpty {
                 ProfileList(data: data, height: geo.size.height)
             } else {
                 home(height: geo.size.height)
@@ -936,8 +1017,8 @@ struct LargeFace: View {
         let rows = ButtonRow.rows(data)
         VStack(spacing: 0) {
             // two rows of buttons on a small iPhone or an iPad take room from the profile's card too
-            ProfileOpener(data: data, picks: true, compact: rows > 1 && height < 300)
-            Spacer(minLength: 6)
+            ProfileOpener(data: data, compact: rows > 1 && height < 300)
+            OpenArea(data: data).frame(minHeight: 6)
             WidgetToggle(data: data) {
                 VStack(spacing: rows == 0 ? 8 : 5) {
                     FittedHiButton(data: data, size: rows == 0 ? 100 : rows == 1 ? 80 : 68)
@@ -948,9 +1029,10 @@ struct LargeFace: View {
                     }
                 }
             }
-            .layoutPriority(1)
             .accessibilityLabel(data.spokenHi)
-            Spacer(minLength: 6)
+            .betweenOpenAreas(data)
+            .layoutPriority(1)
+            OpenArea(data: data).frame(minHeight: 6)
             WidgetLink(destination: data.proxiesURL) { ProxyCard(data: data) }
             if rows > 0 {
                 ButtonRow(data: data).padding(.top, 8)
@@ -961,6 +1043,7 @@ struct LargeFace: View {
 
 /// The buttons the user picked, as on Android: each lit in its setting's color while that is on,
 /// then the button that opens the app; at most five in a row, shared out evenly over the rows.
+/// They narrow where the row has no room for five: wider than the cards, it pushed all to one side.
 struct ButtonRow: View {
     let data: WidgetData
     @Environment(\.colorScheme) private var scheme
@@ -1013,7 +1096,7 @@ struct ButtonRow: View {
                 }
             }
             .foregroundColor(color)
-            .frame(width: 58, height: height)
+            .frame(maxWidth: 58).frame(height: height)
             .background(
                 RoundedRectangle(cornerRadius: height / 2, style: .continuous)
                     .fill(on ? (tinted ? Color(white: 0.35) : Palette.track(scheme)) : Palette.card(scheme))
@@ -1032,7 +1115,7 @@ struct ButtonRow: View {
             Image(systemName: "arrow.up.forward.square")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundColor(tinted ? .white : scheme == .dark ? Color(hex: 0x1B2678) : .white)
-                .frame(width: 58, height: height)
+                .frame(maxWidth: 58).frame(height: height)
                 .background(Capsule().fill(tinted ? Color(white: 0.35) : Palette.primary(scheme)))
         }
         .accessibilityLabel(data.label("openApp"))
@@ -1111,69 +1194,118 @@ struct InlineFace: View {
 
 // MARK: - Profile list
 
-/// The large widget as the profile list (Android's 4x4 too): its title and close button, then the
-/// profiles as the app lists them, each as its card, the active one outlined; a tap makes it the
-/// active one without the app. A widget does not scroll: the first ones that fit, and a button to
-/// the app's list when there are more.
+/// The 4x2 or the 4x4 as the profile list (Android's too): its title and close button, then the
+/// profiles as the app lists them, each as its card, in the 4x2 with its name alone, the active one
+/// outlined; a tap makes it the active one without the app. A widget does not scroll: the list
+/// comes in pages, turned by the buttons at the top, and opens at the active profile's. The 4x2 has
+/// two columns when one does not hold them all.
 struct ProfileList: View {
     let data: WidgetData
     /// The widget's own, in points: a small iPhone's is lower.
     let height: CGFloat
+    /// The 4x2: lower cards, without the subscription's use, and room for two side by side.
+    var compact = false
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.widgetPersian) private var persian
 
-    /// The title over the cards with the space under it, and each card's height with its use or without.
-    private static let title: CGFloat = 38
-    private static func height(_ profile: WidgetProfile) -> CGFloat { profile.usageText == nil ? 32 : 60 }
+    /// The title over the cards with the space under it, and each card's height with its use or without:
+    /// Shabnam's lines are higher than the system font's.
+    private var title: CGFloat { compact ? 26 : 38 }
+    private var spacing: CGFloat { compact ? 4 : 6 }
+    private func height(_ profile: WidgetProfile) -> CGFloat {
+        if compact { return Self.lowest }
+        return profile.usageText == nil ? (persian ? 37 : 32) : (persian ? 66 : 60)
+    }
+    /// The least height of the 4x2's cards.
+    private static let lowest: CGFloat = 27
+    /// The 4x2's cards share the room left, so a full page ends at the widget's margin.
+    private var cardHeight: CGFloat {
+        let rows = max(1, ((height - title + spacing) / (Self.lowest + spacing)).rounded(.down))
+        return min(36, (height - title + spacing) / rows - spacing)
+    }
 
     var body: some View {
-        let profiles = data.snapshot.profiles ?? []
-        let shown = Self.shown(profiles, active: data.snapshot.profileId, room: height - Self.title)
-        VStack(spacing: 6) {
-            HStack(spacing: 8) {
-                Text(data.label("profile")).wfont(16, .semibold).foregroundColor(.primary)
-                Spacer(minLength: 4)
-                if profiles.count > shown.count {
-                    WidgetLink(destination: data.profilesURL) { round("ellipsis") }
-                        .accessibilityLabel(data.label("profile"))
+        let single = pages(columns: 1)
+        let columns = compact && single.count > 1 ? 2 : 1
+        let pages = columns == 1 ? single : pages(columns: columns)
+        let own = pages.firstIndex { $0.contains { $0.contains { $0.id == data.snapshot.profileId } } }
+        let page = min(max(data.pickingPage ?? own ?? 0, 0), pages.count - 1)
+        VStack(spacing: spacing) {
+            header(page: page, of: pages.count)
+                .padding(.bottom, compact ? 0 : 2)
+            ForEach(Array(pages[page].enumerated()), id: \.offset) { _, row in
+                HStack(spacing: spacing + 2) {
+                    ForEach(row) { profile in
+                        WidgetAction(link: "hiddify://widget/profile/\(Self.escape(profile.id))", opensApp: data.coreUnreachable) {
+                            ProfileRow(profile: profile, active: profile.id == data.snapshot.profileId, compact: compact ? cardHeight : nil)
+                        }
+                    }
+                    // the last row's empty place
+                    if row.count < columns { OpenArea(data: data).frame(height: cardHeight) }
                 }
-                WidgetPick(open: false) { round("xmark") }
-                    .accessibilityLabel(data.label("close"))
             }
-            .padding(.bottom, 2)
-            ForEach(shown) { profile in
-                WidgetAction(link: "hiddify://widget/profile/\(Self.escape(profile.id))", opensApp: data.coreUnreachable) {
-                    ProfileRow(profile: profile, active: profile.id == data.snapshot.profileId)
-                }
-            }
-            Spacer(minLength: 0)
+            OpenArea(data: data)
         }
+    }
+
+    /// The title with the pages' buttons beside it when there are more than one, and the close
+    /// button at the end, away from them.
+    private func header(page: Int, of count: Int) -> some View {
+        HStack(spacing: 8) {
+            Text(data.label("profile")).wfont(compact ? 13 : 16, .semibold).lineLimit(1).foregroundColor(.primary)
+            if count > 1 {
+                HStack(spacing: 6) {
+                    turn("chevron.backward", to: page - 1, of: count)
+                    Text(verbatim: "\(page + 1) / \(count)")
+                        .wfont(compact ? 12 : 14, .medium)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .fixedSize()
+                        .environment(\.layoutDirection, .leftToRight)
+                        .foregroundColor(Palette.secondary(scheme))
+                        .frame(minWidth: compact ? 28 : 34)
+                    turn("chevron.forward", to: page + 1, of: count)
+                }
+                .padding(.leading, compact ? 2 : 4)
+            }
+            Spacer(minLength: 4)
+            WidgetPick(open: false) { round("xmark") }
+                .accessibilityLabel(data.label("close"))
+        }
+    }
+
+    /// A page's button. Faded where there is no page, and then it stays at its own: without a button
+    /// there, iOS gave the tap to the nearest one.
+    private func turn(_ symbol: String, to page: Int, of count: Int) -> some View {
+        let shown = min(max(page, 0), count - 1)
+        return WidgetPick(open: true, page: shown) { round(symbol).opacity(page == shown ? 1 : 0.35) }
+            .accessibilityLabel(Text(verbatim: "\(shown + 1) / \(count)"))
     }
 
     private func round(_ symbol: String) -> some View {
         Image(systemName: symbol)
-            .wfont(13, .semibold)
+            .wfont(compact ? 10 : 13, .semibold)
             .foregroundColor(.primary)
-            .frame(width: 30, height: 30)
+            .frame(width: compact ? 22 : 30, height: compact ? 22 : 30)
             .background(Circle().fill(Palette.track(scheme)))
     }
 
-    /// The first ones that fit, with the active one in the last place when it comes later.
-    static func shown(_ profiles: [WidgetProfile], active: String?, room: CGFloat) -> [WidgetProfile] {
-        func fit(_ list: [WidgetProfile]) -> Bool {
-            list.reduce(0) { $0 + height($1) } + CGFloat(max(list.count - 1, 0)) * 6 <= room
-        }
-        var shown: [WidgetProfile] = []
-        for profile in profiles {
-            guard fit(shown + [profile]) else { break }
-            shown.append(profile)
-        }
-        if let active = profiles.first(where: { $0.id == active }), !shown.contains(where: { $0.id == active.id }) {
-            while !shown.isEmpty, !fit(shown + [active]) {
-                shown.removeLast()
+    /// The pages of the list, each the rows of [columns] cards that fit under the title.
+    private func pages(columns: Int) -> [[[WidgetProfile]]] {
+        let profiles = data.profiles
+        let rows = stride(from: 0, to: profiles.count, by: columns).map { Array(profiles[$0..<min($0 + columns, profiles.count)]) }
+        var pages: [[[WidgetProfile]]] = [[]]
+        var left = height - title
+        for row in rows {
+            let needed = row.map(height).max() ?? 0
+            if needed > left, pages.last?.isEmpty == false {
+                pages.append([])
+                left = height - title
             }
-            shown.append(active)
+            pages[pages.count - 1].append(row)
+            left -= needed + spacing
         }
-        return shown
+        return pages
     }
 
     /// The id as one segment of the link, as Android's Uri.encode.
@@ -1186,16 +1318,18 @@ struct ProfileList: View {
 struct ProfileRow: View {
     let profile: WidgetProfile
     let active: Bool
+    /// The height of a card with the name alone; nil for the whole card.
+    var compact: CGFloat?
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let warn = profile.subWarn ?? false
         VStack(alignment: .leading, spacing: 5) {
             Text(profile.name)
-                .wfont(14, .medium)
+                .wfont(compact != nil ? 13 : 14, .medium)
                 .foregroundColor(.primary)
                 .lineLimit(1)
-            if let usageText = profile.usageText {
+            if compact == nil, let usageText = profile.usageText {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Palette.track(scheme))
@@ -1218,9 +1352,9 @@ struct ProfileRow: View {
                 .lineLimit(1)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, compact != nil ? 10 : 12)
+        .padding(.vertical, compact != nil ? 0 : 8)
+        .frame(maxWidth: .infinity, minHeight: compact, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Palette.surface(scheme)))
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)

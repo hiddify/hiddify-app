@@ -68,6 +68,12 @@ a Linux TUN without auto redirect.
 only when the new options differ from the previous ones and from what was last sent
 (`ConnectionRepository.configOptionsSnapshot`).
 
+A connection the app did not start (the iOS widget or Control Center, On-Demand, a VPN that outlived the
+app) has no snapshot. The new options are then compared with the ones before the change, so only what the
+user just changed decides between the two ways below. A setting changed while disconnected may not run yet
+there, as on iOS such a start uses what the core was last sent. The reload sends all the options, so it is
+applied then too; when it changes the TUN the core refuses the hot reload and is restarted.
+
 - A change of `enable-tun`, `router-mode` or `network-bonding`: a full stop, wait for Disconnected (at most 15 s),
   and start again.
 - Anything else: `ConnectionNotifier.reconnect` → `HiddifyCoreService.reload`, a hot reload, with a

@@ -22,6 +22,7 @@ import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -277,6 +278,19 @@ const homeWidgetAppPortName = 'hiddify.widget.app';
 /// to the app.
 const homeWidgetAppEngineKey = 'appEngineRunning';
 
+/// iOS: the widget's Hi button or the Control Center toggle turned the VPN on or off (ios
+/// WidgetVPN.tellApp). The app has nothing to do but follow it: it stays awake until it knows the
+/// server and its ping, which its snapshot then brings to the widget, and closes its own core.
+const homeWidgetSwitched = 'switched';
+
+/// Whether a widget's tap waits before it does anything. An app that iOS just started for the tap
+/// first hears whether it is connected: a change made before that is not followed by the connection.
+/// Nor is one made while it connects, so iOS waits for that too: it redraws the widget only when the
+/// tap ends. Android redraws it as soon as the setting changes: there the wait would show nothing for
+/// seconds, as if the button were stuck, so the change is made at once, as in the app.
+@visibleForTesting
+bool widgetTapWaits(ConnectionStatus? status, {required bool iOS}) => status == null || (iOS && status is Connecting);
+
 final _log = appLogger('HomeWidgetSync');
 
 /// Hands each new [homeWidgetSnapshotProvider] to the home screen widgets. The first change
@@ -317,25 +331,79 @@ final homeWidgetSyncProvider = Provider<void>((ref) {
     }
   }, fireImmediately: true);
 
+  // whether the app is on the screen. iOS also starts it in the background, for a widget's tap, and
+  // calls it inactive there: only resumed tells the two apart
+  var shown = WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+
+  ConnectionStatus? status() => ref.read(connectionNotifierProvider).value;
+
+  // whether the connection is on its way, or up with its server not told yet
+  bool settling() => switch (status()) {
+    Connecting() || HotReloading() || Waiting() || Disconnecting() => true,
+    Connected() => ref.read(activeProxyCardProvider) == null,
+    _ => false,
+  };
+
+  // at most 5 s: the widget shows nothing new until the tap ends
+  Future<void> whileIt(bool Function() goesOn, {int seconds = 5}) async {
+    for (var i = 0; i < seconds * 10 && goesOn(); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+  }
+
+  // does what a widget's tap asks, and ends once the connection has followed it
+  Future<void> tapped(Uri tap) async {
+    await whileIt(() => widgetTapWaits(status(), iOS: PlatformUtils.isIOS));
+    try {
+      await runWidgetAction(ref.read, tap);
+    } catch (e) {
+      _log.warning('widget tap', e);
+    }
+    // the settings' providers follow on the next frames
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    flush();
+    // and the connection after them. Then how it went: iOS suspends the app when the tap ends, so
+    // the widget would stay at "connecting" until the app is opened
+    await ref.read(connectionNotifierProvider.notifier).followed();
+    await whileIt(settling);
+    // this tap has ended for the widget: it shows each snapshot sent until the app sleeps
+    if (tap.pathSegments.firstOrNull == homeWidgetSwitched) {
+      await whileIt(
+        () => status()?.isRunning == true && (ref.read(activeProxyNotifierProvider).value?.urlTestDelay ?? 0) <= 0,
+        seconds: 10,
+      );
+    }
+    flush();
+  }
+
   // while the app runs, a widget button that runs without it (home_widget_background) hands its
   // tap here, so the app's own settings, screen and connection follow it. The tap brings a
   // port to answer on once it is done and the widget has the new state: the system keeps the app
   // awake for the tap until then
   {
     final taps = ReceivePort();
+    var running = 0;
     IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
     IsolateNameServer.registerPortWithName(taps.sendPort, homeWidgetAppPortName);
     taps.listen((message) async {
       if (message case [final String link, final SendPort done]) {
+        running++;
         try {
-          await runWidgetAction(ref.read, Uri.parse(link));
+          await tapped(Uri.parse(link));
         } catch (e) {
           _log.warning('widget tap', e);
+        } finally {
+          running--;
         }
-        // the settings' providers follow on the next frames
-        await Future<void>.delayed(const Duration(milliseconds: 300));
-        flush();
-        done.send(null);
+        try {
+          // in the background the app's own core is closed (App.onPause), and what the tap needed
+          // set it up again. Left open, iOS takes its port away with the app suspended, and the app
+          // then can not reach it until it is started anew. The last tap closes it: another may
+          // still use it
+          if (!shown && running == 0) await ref.read(hiddifyCoreServiceProvider).closeFront();
+        } finally {
+          done.send(null);
+        }
       }
     });
     ref.onDispose(() {
@@ -390,7 +458,16 @@ final homeWidgetSyncProvider = Provider<void>((ref) {
   }
 
   // what is waiting goes out before the app is hidden, where iOS suspends it
-  final lifecycle = AppLifecycleListener(onHide: flush, onResume: () => unawaited(takeOpenLink()));
+  final lifecycle = AppLifecycleListener(
+    onHide: () {
+      shown = false;
+      flush();
+    },
+    onResume: () {
+      shown = true;
+      unawaited(takeOpenLink());
+    },
+  );
   ref.onDispose(() {
     timer?.cancel();
     lifecycle.dispose();
