@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/core/theme/app_theme.dart';
+import 'package:hiddify/core/theme/app_theme_mode.dart';
 import 'package:hiddify/features/profile/details/json_editor.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,4 +39,108 @@ void main() {
     await tester.pump(const Duration(milliseconds: 501));
     expect(edited, updated);
   });
+
+  final appTheme = AppTheme(AppThemeMode.system, null);
+  for (final (name, theme) in [('light', appTheme.lightTheme(null)), ('dark', appTheme.darkTheme(null))]) {
+    testWidgets('the header and the search field are readable in the $name theme', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: JsonEditor(json: '{"key": "value"}', onChanged: (_) {}),
+          ),
+        ),
+      );
+
+      final search = find.byType(EditableText);
+      final searchBox = tester.widget<ColoredBox>(
+        find.ancestor(of: search, matching: find.byType(ColoredBox)).first,
+      );
+      expect(_contrast(tester.widget<EditableText>(search).style.color!, searchBox.color), greaterThan(4.5));
+
+      final title = find.text('Config Editor:  ');
+      final header = tester.widget<DecoratedBox>(
+        find.ancestor(of: title, matching: find.byType(DecoratedBox)).first,
+      );
+      final titleColor = DefaultTextStyle.of(tester.element(title)).style.color!;
+      expect(_contrast(titleColor, (header.decoration as BoxDecoration).color!), greaterThan(4.5));
+    });
+  }
+
+  testWidgets('the text editor opens from the phone header after a search', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 800);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: JsonEditor(json: '{"key": "value"}', onChanged: (_) {}),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), 'key');
+    await tester.pump(const Duration(milliseconds: 501));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Change editor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byTooltip('Format').hitTestable(), findsOneWidget);
+    expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text, contains('"key": "value"'));
+  });
+
+  testWidgets('a choice in the editor menu counts when the screen widened while it was open', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 800);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: JsonEditor(json: '{"key": "value"}', onChanged: (_) {}),
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip('Change editor'));
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(900, 400);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Format'), findsOneWidget);
+  });
+
+  testWidgets('on a phone the search has its own row, and keeps its text when the screen widens', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 800);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: JsonEditor(json: '{"key": "value"}', onChanged: (_) {}),
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byType(EditableText), 'key');
+    await tester.pump(const Duration(milliseconds: 501));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('1 results'), findsOneWidget);
+    for (final tooltip in ['Next', 'Previous', 'Expand All', 'Collapse All', 'Copy']) {
+      expect(find.byTooltip(tooltip).hitTestable(), findsOneWidget, reason: tooltip);
+    }
+
+    tester.view.physicalSize = const Size(900, 400);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text, 'key');
+    expect(tester.getCenter(find.byTooltip('Next')).dy, tester.getCenter(find.byTooltip('Copy')).dy);
+  });
+}
+
+/// The WCAG contrast ratio of two opaque colors.
+double _contrast(Color a, Color b) {
+  final (x, y) = (a.computeLuminance(), b.computeLuminance());
+  return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
 }

@@ -19,6 +19,10 @@ const _popupMenuHeight = 30.0;
 const _popupMenuItemPadding = 20.0;
 const _textSpacer = SizedBox(width: 5);
 const _newKey = "new_key_added";
+
+/// The least width at which the header's controls and the search fit in one row.
+const _wideHeaderWidth = 600.0;
+
 // the glyph's triangle is about 10 px wide at size 24, so it overflows the empty sides of its box
 const _downArrow = SizedBox(
   width: _expandIconWidth,
@@ -528,12 +532,14 @@ class _JsonEditorState extends State<JsonEditor> {
   Timer? _timer;
   Timer? _searchTimer;
   late dynamic _data;
-  late final _themeColor = widget.themeColor ?? Theme.of(context).primaryColor;
   late Editors _editor = widget.editors.first;
   bool _onError = false;
   bool? allExpanded;
   late final _controller = TextEditingController()..text = _stringifyData(_data, 0, true);
   late final _scrollController = ScrollController();
+
+  /// Keeps the typed search when the field moves between the header's rows.
+  final _searchFieldKey = GlobalKey();
   final _matchedKeys = <String, bool>{};
   final _matchedKeysLocation = <List>[];
   int? _focusedKey;
@@ -766,13 +772,128 @@ class _JsonEditorState extends State<JsonEditor> {
     super.dispose();
   }
 
+  /// The header's controls: in one row, or with the search in a second row where one is too narrow.
+  Widget _buildHeader(BuildContext context, BoxConstraints constraints) {
+    final searchable = _editor == Editors.tree;
+    final narrow = constraints.maxWidth < _wideHeaderWidth;
+    final results = _results == null ? null : Text("$_results results");
+    final searchField = _SearchField(onSearch, onSearchAction, key: _searchFieldKey, expand: narrow);
+    final controls = Row(
+      children: [
+        Expanded(
+          child: Row(
+            children: [
+              const Flexible(child: Text('Config Editor:  ', maxLines: 1, overflow: TextOverflow.ellipsis)),
+              if (!widget.hideEditorsMenuButton)
+                PopupMenuButton<Editors>(
+                  initialValue: _editor,
+                  tooltip: 'Change editor',
+                  padding: EdgeInsets.zero,
+                  onSelected: (value) {
+                    if (value == Editors.text) {
+                      _controller.text = _stringifyData(_data, 0, true);
+                    }
+                    setState(() {
+                      _editor = value;
+                    });
+                  },
+                  position: PopupMenuPosition.under,
+                  enabled: widget.editors.length > 1,
+                  constraints: const BoxConstraints(minWidth: 50, maxWidth: 150),
+                  itemBuilder: (context) {
+                    return <PopupMenuEntry<Editors>>[
+                      PopupMenuItem<Editors>(
+                        height: _popupMenuHeight,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        enabled: widget.editors.contains(Editors.tree),
+                        value: Editors.tree,
+                        child: const Text("Tree"),
+                      ),
+                      PopupMenuItem<Editors>(
+                        height: _popupMenuHeight,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        enabled: widget.editors.contains(Editors.text),
+                        value: Editors.text,
+                        child: const Text("Text"),
+                      ),
+                    ];
+                  },
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(_editor.name, style: const TextStyle(fontSize: 16)),
+                      const Icon(Icons.arrow_drop_down, size: 20),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 20),
+        if (searchable) ...[
+          if (!narrow) ...[
+            if (results != null) ...[results, const SizedBox(width: 5)],
+            searchField,
+            const SizedBox(width: 20),
+          ],
+          InkWell(
+            onTap: () {
+              _expandedObjects[["config"].toString()] = true;
+              expandAllObjects(_data, ["config"]);
+              setState(() {});
+            },
+            child: const Tooltip(message: 'Expand All', child: Icon(Icons.expand, size: 20)),
+          ),
+          const SizedBox(width: 20),
+          InkWell(
+            onTap: () {
+              _expandedObjects.clear();
+              setState(() {});
+            },
+            child: const Tooltip(message: 'Collapse All', child: Icon(Icons.compress, size: 20)),
+          ),
+        ] else
+          InkWell(
+            onTap: () {
+              _controller.text = _stringifyData(_data, 0, true);
+            },
+            child: const Tooltip(message: 'Format', child: Icon(Icons.format_align_left, size: 20)),
+          ),
+        const SizedBox(width: 20),
+        InkWell(
+          onTap: copyData,
+          child: const Tooltip(message: 'Copy', child: Icon(Icons.copy, size: 20)),
+        ),
+        if (widget.actions.isNotEmpty) const SizedBox(width: 20),
+        ...widget.actions,
+      ],
+    );
+    // Always a column, so the controls keep their state (an open menu) when the width changes.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        controls,
+        if (narrow && searchable) ...[
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(child: searchField),
+              if (results != null) ...[const SizedBox(width: 10), results],
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Directionality(
       textDirection: TextDirection.ltr,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border.all(width: _onError ? 2 : 1, color: _onError ? Colors.red : _themeColor),
+          border: Border.all(width: _onError ? 2 : 1, color: _onError ? Colors.red : widget.themeColor ?? scheme.outlineVariant),
         ),
         child: SizedBox(
           child: Column(
@@ -780,96 +901,12 @@ class _JsonEditorState extends State<JsonEditor> {
             children: [
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: _themeColor,
+                  color: widget.themeColor ?? scheme.surfaceContainerHigh,
                   border: _onError ? const Border(bottom: BorderSide(color: Colors.red, width: 2)) : null,
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
-                  child: Row(
-                    children: [
-                      const Text('Config Editor:  '),
-                      if (!widget.hideEditorsMenuButton)
-                        PopupMenuButton<Editors>(
-                          initialValue: _editor,
-                          tooltip: 'Change editor',
-                          padding: EdgeInsets.zero,
-                          onSelected: (value) {
-                            if (value == Editors.text) {
-                              _controller.text = _stringifyData(_data, 0, true);
-                            }
-                            setState(() {
-                              _editor = value;
-                            });
-                          },
-                          position: PopupMenuPosition.under,
-                          enabled: widget.editors.length > 1,
-                          constraints: const BoxConstraints(minWidth: 50, maxWidth: 150),
-                          itemBuilder: (context) {
-                            return <PopupMenuEntry<Editors>>[
-                              PopupMenuItem<Editors>(
-                                height: _popupMenuHeight,
-                                padding: const EdgeInsets.symmetric(horizontal: 12),
-                                enabled: widget.editors.contains(Editors.tree),
-                                value: Editors.tree,
-                                child: const Text("Tree"),
-                              ),
-                              PopupMenuItem<Editors>(
-                                height: _popupMenuHeight,
-                                padding: const EdgeInsets.symmetric(horizontal: 12),
-                                enabled: widget.editors.contains(Editors.text),
-                                value: Editors.text,
-                                child: const Text("Text"),
-                              ),
-                            ];
-                          },
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(_editor.name, style: const TextStyle(fontSize: 16)),
-                              const Icon(Icons.arrow_drop_down, size: 20),
-                            ],
-                          ),
-                        ),
-                      const Spacer(),
-                      if (_editor == Editors.text) ...[
-                        const SizedBox(width: 20),
-                        InkWell(
-                          onTap: () {
-                            _controller.text = _stringifyData(_data, 0, true);
-                          },
-                          child: const Tooltip(message: 'Format', child: Icon(Icons.format_align_left, size: 20)),
-                        ),
-                      ] else ...[
-                        const SizedBox(width: 20),
-                        if (_results != null) ...[Text("$_results results"), const SizedBox(width: 5)],
-                        _SearchField(onSearch, onSearchAction),
-                        const SizedBox(width: 20),
-                        InkWell(
-                          onTap: () {
-                            _expandedObjects[["config"].toString()] = true;
-                            expandAllObjects(_data, ["config"]);
-                            setState(() {});
-                          },
-                          child: const Tooltip(message: 'Expand All', child: Icon(Icons.expand, size: 20)),
-                        ),
-                        const SizedBox(width: 20),
-                        InkWell(
-                          onTap: () {
-                            _expandedObjects.clear();
-                            setState(() {});
-                          },
-                          child: const Tooltip(message: 'Collapse All', child: Icon(Icons.compress, size: 20)),
-                        ),
-                      ],
-                      const SizedBox(width: 20),
-                      InkWell(
-                        onTap: copyData,
-                        child: const Tooltip(message: 'Copy', child: Icon(Icons.copy, size: 20)),
-                      ),
-                      if (widget.actions.isNotEmpty) const SizedBox(width: 20),
-                      ...widget.actions,
-                    ],
-                  ),
+                  child: LayoutBuilder(builder: _buildHeader),
                 ),
               ),
               if (_editor == Editors.tree)
@@ -1640,36 +1677,41 @@ class _SearchField extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final ValueChanged<_SearchActions> onAction;
 
-  const _SearchField(this.onChanged, this.onAction);
+  /// Whether the field takes all the width it is given.
+  final bool expand;
+
+  const _SearchField(this.onChanged, this.onAction, {super.key, required this.expand});
 
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: Theme.of(context).searchBarTheme.backgroundColor?.resolve({}) ?? Colors.black,
+      color: Theme.of(context).colorScheme.surface,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(width: 2),
           const Icon(Icons.search, size: 20),
           const SizedBox(width: 5),
-          TextField(
-            onChanged: onChanged,
-            autocorrect: false,
-            autofocus: true,
-            cursorWidth: 1,
-            style: const TextStyle(fontFamily: _codeFont),
-            cursorHeight: 12,
-            decoration: InputDecoration(
-              hintText: "Search",
-              hintStyle: Theme.of(context).textTheme.bodySmall,
-              constraints: const BoxConstraints(maxWidth: 100),
-              border: InputBorder.none,
-              // fillColor: Colors.transparent,
-              // filled: true,
-              isDense: true,
-              contentPadding: const EdgeInsets.all(3),
-              focusedBorder: InputBorder.none,
-              // hoverColor: Colors.transparent,
+          Flexible(
+            child: TextField(
+              onChanged: onChanged,
+              autocorrect: false,
+              autofocus: true,
+              cursorWidth: 1,
+              style: const TextStyle(fontFamily: _codeFont),
+              cursorHeight: 12,
+              decoration: InputDecoration(
+                hintText: "Search",
+                hintStyle: Theme.of(context).textTheme.bodySmall,
+                constraints: BoxConstraints(maxWidth: expand ? double.infinity : 100),
+                border: InputBorder.none,
+                // fillColor: Colors.transparent,
+                // filled: true,
+                isDense: true,
+                contentPadding: const EdgeInsets.all(3),
+                focusedBorder: InputBorder.none,
+                // hoverColor: Colors.transparent,
+              ),
             ),
           ),
           const SizedBox(width: 5),
