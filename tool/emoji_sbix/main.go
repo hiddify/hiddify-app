@@ -193,7 +193,9 @@ func readStrikes(cblc, cbdt []byte) (strikes []strike, err error) {
 }
 
 // buildSbix makes an sbix table (version 1, flags: bit 0 set as the spec asks, no outlines drawn)
-// with one strike per CBLC strike. originOffset is the bottom-left corner of the image.
+// with one strike per CBLC strike. originOffset is zero: for a glyph with contours it counts from the
+// bottom-left corner of the glyph's box (OpenType spec, 'sbix'), not from the baseline, and buildGlyf
+// already puts that corner at the image's. The bearings here too would lower the flag twice.
 func buildSbix(strikes []strike, numGlyphs int) []byte {
 	var b bytes.Buffer
 	w16 := func(v int) { binary.Write(&b, binary.BigEndian, uint16(v)) }
@@ -220,8 +222,8 @@ func buildSbix(strikes []strike, numGlyphs int) []byte {
 			if !ok {
 				continue
 			}
-			binary.Write(&glyphs, binary.BigEndian, int16(g.bearingX))
-			binary.Write(&glyphs, binary.BigEndian, int16(g.bearingY-g.height))
+			binary.Write(&glyphs, binary.BigEndian, int16(0)) // originOffsetX
+			binary.Write(&glyphs, binary.BigEndian, int16(0)) // originOffsetY
 			glyphs.WriteString("png ")
 			glyphs.Write(g.png)
 		}
