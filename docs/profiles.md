@@ -168,6 +168,10 @@ in Explorer) take the same way, after a confirmation that lists their names
   automatic (both reconnect the active profile), without downloading again; a filter that leaves no proxy runs them all. Saving a changed filter
   of the active profile reconnects (`ProfileDetailsNotifier._applyFilter`). A name pattern is a
   regular expression without case (Go RE2 in the core), or plain text when it is not a valid one.
+- **Searching the proxies of a profile:** while the search of the config editor is open, the details
+  page hides its settings, so the results get the whole page above a phone's keyboard
+  (`ConfigEditor.searching`, which the page owns). The settings stay in the tree: what was typed in
+  them is kept, and a save they refuse (an empty name) closes the search to show the error.
 - **Adding proxies to a profile:** "Add proxy" in the config editor (`ConfigEditor`) takes proxy
   links from a QR code (not on desktop or a TV) or the clipboard, or opens the protocol picker. The
   links go to the core's `Parse` as content (`HiddifyCoreService.parseContent`, nothing is saved;

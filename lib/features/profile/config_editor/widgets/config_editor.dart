@@ -36,6 +36,7 @@ class ConfigEditor extends HookConsumerWidget {
     this.openCleanUp = false,
     this.onCleanUpAsked,
     this.canShare = true,
+    this.searching,
   });
 
   /// The config as it was when the editor opened; later changes come from the editor itself.
@@ -54,6 +55,10 @@ class ConfigEditor extends HookConsumerWidget {
   /// whose provider did not let its proxies be shared or copied.
   final bool canShare;
 
+  /// Whether the search is open, for a page that needs it too, to give the results its room. The editor opens
+  /// and closes it, and keeps it itself when the page gives none.
+  final ValueNotifier<bool>? searching;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
@@ -61,7 +66,8 @@ class ConfigEditor extends HookConsumerWidget {
     final data = ref.watch(configEditorDataProvider);
     final document = useState(useMemoized(() => ConfigDocument.tryParse(json) ?? ConfigDocument.empty()));
     final query = useState('');
-    final searching = useState(false);
+    final ownSearching = useState(false);
+    final searching = useListenable(this.searching ?? ownSearching);
     final edits = useState(0);
     final doc = document.value;
     final docs = data.value?.docs ?? FieldDocs.empty;
@@ -323,7 +329,8 @@ class ConfigEditor extends HookConsumerWidget {
                           style: theme.textTheme.titleMedium,
                         ),
                 ),
-                if (total > 4)
+                // an open search can always be closed, also when removals left few proxies
+                if (total > 4 || searching.value)
                   IconButton(
                     tooltip: s.search,
                     icon: Icon(searching.value ? Icons.close_rounded : Icons.search_rounded),
@@ -355,6 +362,8 @@ class ConfigEditor extends HookConsumerWidget {
               ),
               _ when total == 0 => _EmptyState(onAdd: add, t: t),
               _ => ListView(
+                // scrolling the results gives them the keyboard's room too
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
                 children: [
                   for (final kind in ConfigItemKind.values)

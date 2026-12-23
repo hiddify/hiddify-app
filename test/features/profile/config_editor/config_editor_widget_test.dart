@@ -472,4 +472,25 @@ void main() {
     expect(find.text('Add proxy'), findsOneWidget);
     expect(find.text('p1'), findsOneWidget);
   });
+
+  testWidgets('an open search can be closed after removals left few proxies (#3034)', (tester) async {
+    final five = {
+      'outbounds': [
+        for (var i = 0; i < 5; i++) {'type': 'socks', 'tag': 'p$i', 'server': '5.6.7.$i', 'server_port': 1080},
+      ],
+    };
+    await pump(tester, Scaffold(body: ConfigEditor(json: jsonEncode(five), onChanged: (_) {})));
+    await tester.tap(find.byIcon(Icons.search_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.more_vert_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    expect(find.text('p0'), findsNothing);
+    expect(find.text('Add proxy'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.close_rounded).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Add proxy'), findsOneWidget);
+  });
 }
