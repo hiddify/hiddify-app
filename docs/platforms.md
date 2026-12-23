@@ -166,7 +166,8 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   it does nothing. A tap that must ask first opens the app (`WidgetOpenIntent`), which takes the
   link from the App Group (`takeOpenLink`, `runOpenedWidgetLink`): the profile picker (over the home page),
   the kill switch, proxy mode, a chain whose terms are not agreed to. The buttons under the 4x4 are chosen
-  in the widget's settings (`WidgetButtonsIntent`). With hold-to-stop, a first tap that would stop
+  in the widget's settings (`WidgetButtonsIntent`). The empty room opens the app through `OpenArea`: iOS gives a tap
+  beside a widget's buttons to the nearest one, not to `widgetURL`. With hold-to-stop, a first tap that would stop
   only asks for a second within 5 s (`WidgetVPN.tapped`, `WidgetShared.armStop`): the Hi button's while connected or
   connecting, and the Control Center toggle's, which stays on.
 - The faces fit the height iOS gives them (`FittedHiButton`, `LargeFace`): an iPhone SE's and an iPad mini's are

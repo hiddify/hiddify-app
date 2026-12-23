@@ -322,8 +322,46 @@ struct WidgetLink<Label: View>: View {
     }
 }
 
-/// Opens or closes the large widget's profile list in the widget (WidgetPickIntent). From iOS 17;
-/// before, it draws [label] alone.
+/// The widget's empty room, which opens the app. iOS gives a tap beside a widget's buttons to the
+/// nearest of them, not to the widget's own link (widgetURL): around the Hi button it connected or
+/// disconnected.
+struct OpenArea: View {
+    let data: WidgetData
+
+    var body: some View {
+        WidgetLink(destination: data.homeURL) { Color.clear.contentShape(Rectangle()) }
+            .accessibilityHidden(true)
+    }
+}
+
+private struct ButtonBounds: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>?
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
+extension View {
+    /// The button in the middle of the width, with an [OpenArea] on each side of it.
+    func betweenOpenAreas(_ data: WidgetData) -> some View {
+        anchorPreference(key: ButtonBounds.self, value: .bounds) { $0 }
+            .frame(maxWidth: .infinity)
+            .overlayPreferenceValue(ButtonBounds.self) { anchor in
+                GeometryReader { geo in
+                    if let anchor {
+                        HStack(spacing: 0) {
+                            OpenArea(data: data)
+                            Spacer(minLength: 0).frame(width: geo[anchor].width)
+                            OpenArea(data: data)
+                        }
+                    }
+                }
+            }
+    }
+}
+
+/// Opens or closes the widget's own profile list (WidgetPickIntent). From iOS 17; before, it draws
+/// [label] alone.
 struct WidgetPick<Label: View>: View {
     let open: Bool
     @ViewBuilder let label: () -> Label
@@ -849,6 +887,7 @@ struct SmallFace: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
+                OpenArea(data: data)
                 if data.canUpdate { UpdateDisc(data: data, size: 22).padding(.trailing, 3) }
                 // opens the app's profile picker: a widget floats no dialog, as Android's does
                 WidgetAction(link: data.profilesURL.absoluteString, opensApp: true) {
@@ -863,9 +902,12 @@ struct SmallFace: View {
                     }
                     .contentShape(Rectangle())
                 }
+                .layoutPriority(1)
+                OpenArea(data: data)
             }
+            .fixedSize(horizontal: false, vertical: true)
             .foregroundColor(.primary)
-            Spacer(minLength: 4)
+            OpenArea(data: data).frame(minHeight: 4)
             WidgetToggle(data: data) {
                 // Android's 2x2: the button 64, its state 4 under it; the room left is shared
                 // evenly over and under them, so neither the top nor the bottom is crowded
@@ -881,16 +923,20 @@ struct SmallFace: View {
                     }
                 }
             }
-            .layoutPriority(1)
             .accessibilityLabel(data.spokenHi)
+            .betweenOpenAreas(data)
+            .layoutPriority(1)
             if !data.armed, let line = data.compactProxyLine {
-                Text(line)
-                    .wfont(11)
-                    .foregroundColor(Palette.secondary(scheme))
-                    .lineLimit(1)
-                    .padding(.top, 3)
+                WidgetLink(destination: data.homeURL) {
+                    Text(line)
+                        .wfont(11)
+                        .foregroundColor(Palette.secondary(scheme))
+                        .lineLimit(1)
+                        .padding(.top, 3)
+                        .frame(maxWidth: .infinity)
+                }
             }
-            Spacer(minLength: 0)
+            OpenArea(data: data)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // a little of the margin, for the Hi button at its full size over the ping and the proxy
@@ -905,19 +951,24 @@ struct MediumFace: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            WidgetToggle(data: data) {
-                VStack(spacing: 6) {
-                    HiButton(look: data.look, size: 70, chain: data)
-                    if data.showsPing {
-                        PingPill(data: data, compact: true)
-                    } else {
-                        StatusText(data: data, size: 13)
+            VStack(spacing: 0) {
+                OpenArea(data: data)
+                WidgetToggle(data: data) {
+                    VStack(spacing: 6) {
+                        HiButton(look: data.look, size: 70, chain: data)
+                        if data.showsPing {
+                            PingPill(data: data, compact: true)
+                        } else {
+                            StatusText(data: data, size: 13)
+                        }
                     }
                 }
-                .frame(width: 104)
-                .frame(maxHeight: .infinity)
+                .accessibilityLabel(data.spokenHi)
+                .betweenOpenAreas(data)
+                .layoutPriority(1)
+                OpenArea(data: data)
             }
-            .accessibilityLabel(data.spokenHi)
+            .frame(width: 104)
             VStack(spacing: 8) {
                 ProfileOpener(data: data, compact: true, fill: true)
                 WidgetLink(destination: data.proxiesURL) {
@@ -960,9 +1011,10 @@ struct LargeFace: View {
                     }
                 }
             }
-            .layoutPriority(1)
             .accessibilityLabel(data.spokenHi)
-            Spacer(minLength: 6)
+            .betweenOpenAreas(data)
+            .layoutPriority(1)
+            OpenArea(data: data).frame(minHeight: 6)
             WidgetLink(destination: data.proxiesURL) { ProxyCard(data: data) }
             if rows > 0 {
                 ButtonRow(data: data).padding(.top, 8)
