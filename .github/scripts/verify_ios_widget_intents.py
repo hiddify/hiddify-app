@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Fail when the home screen widget ships without the App Intents metadata of its intents.
 
-From iOS 17 the widget's Hi button runs ToggleVPNIntent in the widget extension, and from iOS 18
-the Control Center toggle runs SetVPNIntent there. iOS finds an intent only through the extension's
+From iOS 17 the widget's Hi button runs ToggleVPNIntent, and from iOS 18 the Control Center toggle
+runs SetVPNIntent. iOS finds an intent only through the extension's
 Metadata.appintents, which Xcode writes at build time. Without it the button does nothing and the
 tap goes to the widget's URL, which opens the app (#2832); the build itself still succeeds, so only
 this check sees it.

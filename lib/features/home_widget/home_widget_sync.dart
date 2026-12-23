@@ -278,6 +278,11 @@ const homeWidgetAppPortName = 'hiddify.widget.app';
 /// to the app.
 const homeWidgetAppEngineKey = 'appEngineRunning';
 
+/// iOS: the widget's Hi button or the Control Center toggle turned the VPN on or off (ios
+/// WidgetVPN.tellApp). The app has nothing to do but follow it: it stays awake until it knows the
+/// server and its ping, which its snapshot then brings to the widget, and closes its own core.
+const homeWidgetSwitched = 'switched';
+
 final _log = appLogger('HomeWidgetSync');
 
 /// Hands each new [homeWidgetSnapshotProvider] to the home screen widgets. The first change
@@ -332,8 +337,8 @@ final homeWidgetSyncProvider = Provider<void>((ref) {
   };
 
   // at most 5 s: the widget shows nothing new until the tap ends
-  Future<void> whileIt(bool Function() goesOn) async {
-    for (var i = 0; i < 50 && goesOn(); i++) {
+  Future<void> whileIt(bool Function() goesOn, {int seconds = 5}) async {
+    for (var i = 0; i < seconds * 10 && goesOn(); i++) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
   }
@@ -355,6 +360,13 @@ final homeWidgetSyncProvider = Provider<void>((ref) {
     // the widget would stay at "connecting" until the app is opened
     await ref.read(connectionNotifierProvider.notifier).followed();
     await whileIt(settling);
+    // this tap has ended for the widget: it shows each snapshot sent until the app sleeps
+    if (tap.pathSegments.firstOrNull == homeWidgetSwitched) {
+      await whileIt(
+        () => status()?.isRunning == true && (ref.read(activeProxyNotifierProvider).value?.urlTestDelay ?? 0) <= 0,
+        seconds: 10,
+      );
+    }
     flush();
   }
 

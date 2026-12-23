@@ -134,9 +134,12 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   `stop()`.
 - The extension starts its own core when iOS starts it (On-Demand, Settings, the widget); otherwise
   it waits for the app's `Start`.
-- The widget extension (`ios/HiddifyWidget/HiddifyWidget.swift`) starts and stops the saved VPN
-  profile itself through `WidgetVPN`: the home screen widget's Hi button (`ToggleVPNIntent`, iOS 17)
-  and the Control Center toggle `HiddifyControl` (`SetVPNIntent`, iOS 18). Both start the
+- `WidgetVPN` (`ios/Shared/WidgetIntents.swift`) starts and stops the saved VPN profile without the app's
+  screen: for the home screen widget's Hi button (`ToggleVPNIntent`, iOS 17) and the Control Center toggle
+  `HiddifyControl` (`SetVPNIntent`, iOS 18). iOS runs both intents in the app's process, in the background
+  (`ForegroundContinuableIntent`). After each the app stays awake for a moment (`WidgetVPN.tellApp`,
+  `homeWidgetSwitched`): it sends the widget the server the core uses, and closes its own core, which would
+  be dead once iOS suspended the app. Both start the
   profile the core was last started with (`WidgetShared.startedProfile`). When the active one is another,
   or the app has not made the VPN profile yet, the Hi button opens the app to connect and the toggle stays
   off: before iOS 26 a control's intent opens the app always or never. A start turns On-Demand on again when Always-on is
@@ -156,14 +159,14 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   update. While the app runs they are handed to it as on Android (`appEngineRunning`, kept by
   `WidgetAppEngineMark`; cleared at each launch, as a killed app leaves it behind), and the intent waits
   until the app is done, since iOS suspends it right after.
-  The update alone runs on after the intent returns, since iOS redraws a widget only then, so the widget
+  The update runs on after the intent returns, since iOS redraws a widget only then, so the widget
   shows its ring meanwhile. The ring ends as failed when iOS gives the app no more time or the Dart code did
   not run (`AppDelegate`), and after `WidgetShared.updateLimit` when the app's process ended with it; a tap on
   it does nothing. A tap that must ask first opens the app (`WidgetOpenIntent`), which takes the
   link from the App Group (`takeOpenLink`, `runOpenedWidgetLink`): the profile picker (over the home page),
   the kill switch, proxy mode, a chain whose terms are not agreed to. The buttons under the 4x4 are chosen
   in the widget's settings (`WidgetButtonsIntent`). With hold-to-stop, a first tap that would stop
-  only asks for a second within 5 s (`WidgetVPN.set`, `WidgetShared.armStop`): the Hi button's while connected or
+  only asks for a second within 5 s (`WidgetVPN.tapped`, `WidgetShared.armStop`): the Hi button's while connected or
   connecting, and the Control Center toggle's, which stays on.
 - The faces fit the height iOS gives them (`FittedHiButton`, `LargeFace`): an iPhone SE's and an iPad mini's are
   lower. The gallery, Edit Widget and two VoiceOver texts come from `ios/HiddifyWidget/Localizable.xcstrings`, as iOS

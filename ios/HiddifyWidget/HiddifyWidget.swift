@@ -317,7 +317,7 @@ struct HiddifyControl: ControlWidget {
     }
 
     /// What Control Center says for a moment as a tap turns the toggle [on] or off: also why the
-    /// toggle then goes back ([WidgetVPN.set]).
+    /// toggle then goes back ([WidgetVPN.tapped]).
     private static func status(_ data: WidgetData, _ on: Bool) -> String {
         if on { return data.label(WidgetShared.startsActiveProfile ? "on" : "openApp") }
         return data.label(data.snapshot.holdToStop == true && WidgetShared.stopArmedUntil == nil ? "tapAgain" : "off")
@@ -332,124 +332,5 @@ struct HiddifyControlProvider: ControlValueProvider {
         // a tap's own "connecting" or "disconnecting" reloads the toggle before the tunnel answers:
         // the asked value stays until then
         await WidgetData.current().up
-    }
-}
-
-/// The Control Center toggle's action: turns the tunnel on or off, as the toggle asks.
-@available(iOS 18.0, *)
-struct SetVPNIntent: SetValueIntent {
-    static var title: LocalizedStringResource = "Turn Hiddify on or off"
-    static var description = IntentDescription("Connects or disconnects the Hiddify VPN.")
-    static var openAppWhenRun = false
-    static var isDiscoverable = false
-
-    @Parameter(title: "Connected")
-    var value: Bool
-
-    init() {}
-
-    func perform() async throws -> some IntentResult {
-        try await WidgetVPN.set(on: value)
-        return .result()
-    }
-}
-
-// MARK: - Connect and disconnect from the widget
-
-/// The Hi button's tap: starts or stops the packet tunnel from the widget itself, without opening
-/// the app. What it does follows the tunnel's real state, not the widget's last picture of it.
-@available(iOS 17.0, *)
-struct ToggleVPNIntent: AppIntent {
-    static var title: LocalizedStringResource = "Connect or disconnect"
-    static var description = IntentDescription("Starts or stops the Hiddify VPN.")
-    static var openAppWhenRun = false
-    static var isDiscoverable = false
-
-    func perform() async throws -> some IntentResult {
-        try await WidgetVPN.set(on: nil)
-        return .result()
-    }
-}
-
-/// Starts or stops the packet tunnel from the widget extension (the Hi button, the Control Center
-/// toggle). Started this way the tunnel gets no options and starts the core from the app's last
-/// request (ExtensionProvider), as when the VPN is turned on in Settings.
-enum WidgetVPN {
-    static func isRunning(_ manager: NETunnelProviderManager) -> Bool {
-        switch manager.connection.status {
-        case .connected, .connecting, .reasserting: return true
-        default: return false
-        }
-    }
-
-    /// Turns the tunnel [on] or off; nil turns it the other way from how it is now.
-    static func set(on: Bool?) async throws {
-        // the app makes the VPN configuration at its first connection; until then only it can
-        guard let manager = try await NETunnelProviderManager.loadAllFromPreferences().first else {
-            return
-        }
-        // on its way down: a tap turned it on again
-        if manager.connection.status == .disconnecting { return }
-        let running = isRunning(manager)
-        let start = on ?? !running
-        if start == running { return }
-        // a second tap on the button while it stopped: iOS runs it once the first is done, and it would
-        // turn the VPN on again
-        if on == nil, start, WidgetShared.justStopped { return }
-        // the kill switch's hold-to-stop: a widget has no long press, so a first tap on a running
-        // widget arms the stop and a second one in its window stops, as on Android
-        let armed = WidgetShared.stopArmedUntil != nil
-        if !start, !armed, WidgetShared.load().holdToStop == true {
-            WidgetShared.armStop(true)
-            return
-        }
-        if armed { WidgetShared.armStop(false) }
-        if !start {
-            WidgetShared.saveServiceStatus("disconnecting")
-            // on-demand (always on) would start it again at once: the app's disconnect turns it off too
-            if manager.isOnDemandEnabled {
-                manager.setOnDemand(false)
-                try? await manager.saveToPreferences()
-            }
-            manager.connection.stopVPNTunnel()
-            await answer(of: manager.connection, start: false)
-            return
-        }
-        // it would connect the profile of the last start, not the one the widget shows: the Hi button
-        // opens the app then; a control can not before iOS 26, and stays off
-        guard WidgetShared.startsActiveProfile else { return }
-        WidgetShared.saveServiceStatus("connecting")
-        do {
-            let alwaysOn = WidgetShared.alwaysOn && !manager.isOnDemandEnabled
-            if !manager.isEnabled || alwaysOn {
-                manager.isEnabled = true
-                if alwaysOn { manager.setOnDemand(true) }
-                try await manager.saveToPreferences()
-                try await manager.loadFromPreferences()
-            }
-            try manager.connection.startVPNTunnel()
-            await answer(of: manager.connection, start: true)
-        } catch {
-            WidgetShared.saveServiceStatus("stopped")
-            throw error
-        }
-    }
-
-    /// Waits a moment for the tunnel to go up or down, and says so. iOS draws the widget again for
-    /// free only when the tap's intent ends; the tunnel's own reload counts against the widget's daily
-    /// budget, and with none left the widget would stay at "Connecting…".
-    private static func answer(of connection: NEVPNConnection, start: Bool) async {
-        var began = false
-        for _ in 0..<40 {
-            switch connection.status {
-            case .connected:
-                if start { return WidgetShared.saveServiceStatus("started") }
-            case .disconnected, .invalid:
-                // when starting: not under way yet, or it failed
-                if !start || began { return WidgetShared.saveServiceStatus("stopped") }
-            default: began = true
-            }
-            try? await Task.sleep(nanoseconds: 100_000_000)
-        }
     }
 }

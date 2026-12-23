@@ -63,8 +63,8 @@ Future<void> useHomeWidgetAppGroup() async {
   if (group != null) await HomeWidget.setAppGroupId(group);
 }
 
-/// The actions a widget tap runs without the app (see [runWidgetAction]).
-const _actions = {'toggle', 'update', 'profile'};
+/// The actions a widget tap runs without the app (see [runWidgetAction]), and [homeWidgetSwitched].
+const _actions = {'toggle', 'update', 'profile', homeWidgetSwitched};
 
 /// Where Android's engine for the taps starts (android WidgetTapWorker.kt), which waits for the
 /// end of each.
@@ -88,6 +88,14 @@ Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
   if (!_actions.contains(uri.pathSegments.firstOrNull)) return;
   WidgetsFlutterBinding.ensureInitialized();
   await useHomeWidgetAppGroup();
+  if (uri.pathSegments.first == homeWidgetSwitched) {
+    // only the app follows the connection: iOS starts it with this engine, sometimes a moment later
+    final waited = Stopwatch()..start();
+    while (!await _handToApp(uri) && waited.elapsed < const Duration(seconds: 10)) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    return;
+  }
   if (await _handToApp(uri)) return;
 
   final env = Environment.values.byName(
