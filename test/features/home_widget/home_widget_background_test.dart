@@ -51,6 +51,16 @@ void main() {
     expect(IsolateNameServer.lookupPortByName(homeWidgetAppPortName), isNull);
   });
 
+  // iOS starts the app with the process it starts for the tap: both acted on it, and the app's own
+  // core stayed open as iOS suspended it.
+  test('an app that is still starting gets the tap once it has its name', () async {
+    IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
+    app.listen((message) => ((message as List<Object?>)[1]! as SendPort).send(null));
+    Timer(short, () => IsolateNameServer.registerPortWithName(app.sendPort, homeWidgetAppPortName));
+    const wait = Duration(seconds: 10);
+    expect(await handToApp(uri, appEngineRuns: () async => true, timeout: wait, starting: wait), isTrue);
+  });
+
   test('no app: the tap is done in the background', () async {
     IsolateNameServer.removePortNameMapping(homeWidgetAppPortName);
     expect(await handToApp(uri, appEngineRuns: () async => true, timeout: short), isFalse);

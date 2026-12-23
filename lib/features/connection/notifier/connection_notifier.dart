@@ -103,7 +103,7 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
       if (previous == null) return;
       final shouldReconnect = next == null || previous.id != next.id;
       if (shouldReconnect) {
-        await reconnect(next);
+        await following(() => reconnect(next));
       }
     });
     // Do not watch coreRestartSignal here. A mid-connect client switch (macOS stop-before-start)
@@ -129,6 +129,24 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
   }
 
   ConnectionRepository get _connectionRepo => ref.read(connectionRepositoryProvider);
+
+  final _following = <Future<void>>{};
+
+  /// Runs [change], what the connection does to follow a changed setting or active profile.
+  Future<void> following(Future<void> Function() change) async {
+    final done = change();
+    _following.add(done);
+    try {
+      await done;
+    } finally {
+      _following.remove(done);
+    }
+  }
+
+  /// Completes once the connection has followed every change so far. A widget's tap waits for it in
+  /// the background: iOS suspends the app when the tap ends, and a reconnect cut there stayed
+  /// disconnected.
+  Future<void> followed() => Future.wait([for (final change in _following) change.catchError((_) {})]);
 
   Future<void> mayConnect() async {
     if (state case AsyncData(:final value)) {

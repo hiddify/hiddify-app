@@ -98,8 +98,9 @@ Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
   try {
     debugPrint('widget ${uri.path}: ${await _run(container, uri)}');
     // an app that started meanwhile read the settings from before this change: it does it too (the
-    // tap says the state it asks for). An update it would only download again
-    if (uri.pathSegments.first != 'update') await _handToApp(uri);
+    // tap says the state it asks for). An update it would only download again: it is told that the
+    // tap is done, and closes its own core, which it set up as it started (home_widget_sync)
+    await _handToApp(uri.pathSegments.first == 'update' ? Uri.parse('hiddify://widget/done') : uri);
   } catch (e) {
     debugPrint('widget ${uri.path} failed: $e');
   } finally {
@@ -126,6 +127,9 @@ Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
 Future<bool> _handToApp(Uri uri) => handToApp(
   uri,
   timeout: Duration(seconds: Platform.isIOS ? 25 : 120),
+  // iOS starts the app itself, in the background, with the process it starts for the tap: a moment
+  // later the app takes its name. Android's mark can be left from a process that is gone
+  starting: Duration(seconds: Platform.isIOS ? 3 : 0),
   appEngineRuns: _appEngineRuns,
 );
 
@@ -133,8 +137,18 @@ Future<bool> _appEngineRuns() async =>
     await HomeWidget.getWidgetData<bool>(homeWidgetAppEngineKey, defaultValue: false) == true;
 
 @visibleForTesting
-Future<bool> handToApp(Uri uri, {required Future<bool> Function() appEngineRuns, required Duration timeout}) async {
-  final app = IsolateNameServer.lookupPortByName(homeWidgetAppPortName);
+Future<bool> handToApp(
+  Uri uri, {
+  required Future<bool> Function() appEngineRuns,
+  required Duration timeout,
+  Duration starting = Duration.zero,
+}) async {
+  var app = IsolateNameServer.lookupPortByName(homeWidgetAppPortName);
+  final waited = Stopwatch()..start();
+  while (app == null && waited.elapsed < starting && await appEngineRuns()) {
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    app = IsolateNameServer.lookupPortByName(homeWidgetAppPortName);
+  }
   if (app == null) return false;
   if (!await appEngineRuns()) {
     // the app's engine went (Android with its activity, iOS with its scene) and the process lives
