@@ -22,7 +22,15 @@ final class SingBox {
         let proxyPort: Int
 
         init(_ values: [String: Any]) throws {
-            guard let content = values["configContent"] as? String, !content.isEmpty,
+            // The app compresses the profile and its resources, as macOS limits the size of a saved VPN
+            // configuration; the profile is then Data. One saved by an older app is a plain String.
+            var resources = values["resources"] as? [String: Data] ?? [:]
+            var savedContent = values["configContent"] as? String
+            if let compressed = values["configContent"] as? Data {
+                savedContent = String(data: try Self.decompress(compressed), encoding: .utf8)
+                resources = try resources.mapValues { try Self.decompress($0) }
+            }
+            guard let content = savedContent, !content.isEmpty,
                   let settings = values["settingsJSON"] as? String,
                   let secret = values["secret"] as? String, secret.count >= 32,
                   let port = values["port"] as? NSNumber else {
@@ -34,10 +42,15 @@ final class SingBox {
             self.secret = secret
             self.port = port.int32Value
             self.disableMemoryLimit = values["disableMemoryLimit"] as? Bool ?? false
-            self.resources = values["resources"] as? [String: Data] ?? [:]
+            self.resources = resources
             self.proxyOnly = values["proxyOnly"] as? Bool ?? false
             let settingsObject = (try? JSONSerialization.jsonObject(with: Data(settings.utf8))) as? [String: Any]
             self.proxyPort = (settingsObject?["mixed-port"] as? NSNumber)?.intValue ?? 12334
+        }
+
+        /// The reverse of the app's compress: an empty file is saved as it is.
+        private static func decompress(_ data: Data) throws -> Data {
+            try data.isEmpty ? data : (data as NSData).decompressed(using: .zlib) as Data
         }
     }
 

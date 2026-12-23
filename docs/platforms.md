@@ -251,6 +251,11 @@ the submodule with `make build-ios-libs`.
 - A system extension activates only from `/Applications`. `make macos-run-dev` installs a dev build
   there. Debug builds use the tunnel service.
 - A Network Extension VPN survives the app's exit (`persistsAfterAppExit`).
+- The extension starts from the VPN profile saved in macOS, so it works with the app closed. macOS
+  refuses to save a profile's configuration over 512 KB. The config and its local files are therefore
+  compressed (`MacOSVPNController.storeProfile`) and unpacked in `SingBox.Configuration`, which still
+  reads the plain text an older app saved. `save` keeps the format the profile has: after an app update,
+  the installed system extension stays the old one until the next connect.
 - Builds without a Developer ID run the VPN in the root tunnel service, which also holds the kill
   switch's pf rule. `CoreInterfaceMacOS` knows such a build from its bundle
   (`Contents/Resources/TunnelService/install-tunnel-service.sh`, `bundlesTunnelService`), before
