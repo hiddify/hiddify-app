@@ -67,14 +67,20 @@ not send. Any browser on the network can also open the address and send through 
 2. `ProfileParser.addRemote` or `updateRemote` downloads into `configs/<id>.tmp.json`:
    the core's `FetchUrl` (a Chrome TLS fingerprint), which tries its ways in turn: while connected the
    connection first (`HiddifyCoreService.connectionRoute`, see [core-link.md](core-link.md)),
-   then directly, then the fallbacks; at most `downloadAttempts` (2) rounds. Lines that are themselves subscription links are fetched too.
+   then directly, then the fallbacks; at most `downloadAttempts` (2) rounds. An answer with fewer than 3
+   usable proxies, none, or a refusal (4xx, but 401, 407 and 429) makes the core ask again as
+   `fallbackUserAgents` (Happ, mihomo, v2rayNG; `FetchUrlRequest.other_user_agents`), all at once, and keep the
+   answer with the most usable proxies; the first one stays on a tie. Entries that only carry a message (on
+   `0.0.0.0`, `127.0.0.1` or port 1) do not count. Not for GitHub, and not when the user set a user agent in the
+   settings. Lines that are themselves subscription links are fetched too.
 3. Headers are read from the HTTP response and from `#key: value` lines at the top of the body
    (`populateHeaders`, only `allowedProfileHeaders`). They give the name (`profile-title`, …),
    `subscription-userinfo` (traffic and expiry), `profile-update-interval` (hours, 1–8760) and
    profile overrides (`fragment`, `keep-top`, `extra-security`, `block-quic`).
 4. `validateConfig`: sends the options with this profile's overrides (`changeOptions`), then asks
    the core to `Parse` the temporary file. **The core writes `configs/<id>.json`.** A parse error
-   becomes `ProfileFailure.invalidConfig`, shown with what was received.
+   becomes `ProfileFailure.invalidConfig`, shown with what was received. A config without a proxy server
+   is such an error too, so an update that came empty leaves the stored config as it was.
    Links the core can not read next to others it can are left out of the profile: `Parse` tells how many
    and why the first (`skipped_links`, `skipped_reason`), `onSkipped` carries it to `AddProfileNotifier` and
    `UpdateProfileNotifier`, and the toast of an add or a single update says so. A background or bulk update

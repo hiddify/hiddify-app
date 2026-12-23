@@ -46,10 +46,10 @@ jobs:
           if (-not $env:MSSTORE_PRODUCT_ID) { throw 'The MSSTORE_PRODUCT_ID secret is not set' }
           $tag = $env:INPUT_TAG
           if (-not $tag) {
-            # Newest prod (non-dev) release whose MSIX is not the Store-signed one yet.
+            # Newest prod release (vX.Y.Z, no .bN or .dev) whose MSIX is not the Store-signed one yet.
             # Older ones are skipped: the Store only serves the version that is live now.
             $releases = gh release list --limit 15 --exclude-drafts --json tagName,createdAt | ConvertFrom-Json
-            $latest = $releases | Where-Object { $_.tagName -match '^v\d+\.\d+\.\d+' -and $_.tagName -notmatch 'dev$' } |
+            $latest = $releases | Where-Object { $_.tagName -match '^v\d+\.\d+\.\d+$' } |
               Sort-Object createdAt -Descending | Select-Object -First 1
             if ($latest) {
               $msix = (gh api "repos/${{ github.repository }}/releases/tags/$($latest.tagName)" | ConvertFrom-Json).assets |

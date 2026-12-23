@@ -1,7 +1,13 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/core/app_info/app_info_provider.dart';
+import 'package:hiddify/core/model/app_info_entity.dart';
+import 'package:hiddify/core/model/environment.dart';
+import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/features/profile/data/subscription_identity.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   // the panel ignores an x-hwid outside this pattern, as if none was sent
@@ -55,4 +61,50 @@ void main() {
       expect(isValidUserAgent(userAgent), isTrue, reason: userAgent);
     }
   });
+
+  group('the other clients a subscription is asked for as (hiddify-app#3030)', () {
+    Future<SubscriptionIdentity> identity(Map<String, Object> stored) async {
+      SharedPreferences.setMockInitialValues(stored);
+      final preferences = await SharedPreferences.getInstance();
+      final container = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWith((ref) => preferences),
+          appInfoProvider.overrideWith(_AppInfo.new),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(sharedPreferencesProvider.future);
+      await container.read(appInfoProvider.future);
+      return container.read(subscriptionIdentityProvider);
+    }
+
+    test('are sent with the user agent of the app, with a device id or without', () async {
+      for (final sendHwid in [true, false]) {
+        final sent = await identity({'subscription_send_hwid': sendHwid});
+        expect(sent.userAgent, startsWith('HiddifyNext/'));
+        expect(sent.otherUserAgents, fallbackUserAgents);
+        expect(sent.hwidBase != null, sendHwid);
+      }
+      expect(commonUserAgents, containsAll(fallbackUserAgents));
+    });
+
+    test('are none when the user chose the user agent', () async {
+      final sent = await identity({'subscription_user_agent': 'Custom/2'});
+      expect(sent.userAgent, 'Custom/2');
+      expect(sent.otherUserAgents, isEmpty);
+    });
+  });
+}
+
+class _AppInfo extends AppInfo {
+  @override
+  Future<AppInfoEntity> build() async => const AppInfoEntity(
+    name: 'Hiddify',
+    version: '1.0.0',
+    buildNumber: '1',
+    release: Release.general,
+    operatingSystem: 'linux',
+    operatingSystemVersion: '1',
+    environment: Environment.dev,
+  );
 }

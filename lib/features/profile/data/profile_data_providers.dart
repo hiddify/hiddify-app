@@ -44,6 +44,7 @@ ProfileParser profileParser(Ref ref) {
     coreFetch: (url, identity, {required cancel}) => core.fetchUrl(
       url,
       userAgent: identity.userAgent,
+      otherUserAgents: identity.otherUserAgents,
       headers: identity.headersFor(url),
       timeout: const Duration(seconds: 30),
       cancel: cancel,

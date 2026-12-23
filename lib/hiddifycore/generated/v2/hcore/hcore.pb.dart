@@ -4345,6 +4345,7 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
     $core.String? githubProxy,
     $core.String? proxy,
     $core.bool? vpn,
+    $core.Iterable<$core.String>? otherUserAgents,
   }) {
     final result = create();
     if (url != null) result.url = url;
@@ -4354,6 +4355,7 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
     if (githubProxy != null) result.githubProxy = githubProxy;
     if (proxy != null) result.proxy = proxy;
     if (vpn != null) result.vpn = vpn;
+    if (otherUserAgents != null) result.otherUserAgents.addAll(otherUserAgents);
     return result;
   }
 
@@ -4374,6 +4376,7 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
     ..aOS(5, _omitFieldNames ? '' : 'githubProxy')
     ..aOS(6, _omitFieldNames ? '' : 'proxy')
     ..aOB(7, _omitFieldNames ? '' : 'vpn')
+    ..pPS(8, _omitFieldNames ? '' : 'otherUserAgents')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -4467,6 +4470,12 @@ class FetchUrlRequest extends $pb.GeneratedMessage {
   $core.bool hasVpn() => $_has(6);
   @$pb.TagNumber(7)
   void clearVpn() => $_clearField(7);
+
+  /// For a subscription: other clients to ask as when the answer to user_agent has fewer than 3
+  /// usable proxies, none, or is refused (4xx, but 401, 407 and 429). The answer with the most usable
+  /// proxies is returned, that of user_agent on a tie. Empty to ask as user_agent only.
+  @$pb.TagNumber(8)
+  $pb.PbList<$core.String> get otherUserAgents => $_getList(7);
 }
 
 class HttpHeader extends $pb.GeneratedMessage {

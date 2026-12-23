@@ -26,6 +26,7 @@ abstract class GithubReleaseParser {
     ];
     return RemoteVersionEntity(
       version: match.group(1)!,
+      suffix: suffix,
       buildNumber: match.group(3) ?? '',
       releaseTag: fullTag,
       // the release workflow uploads every release as a GitHub pre-release and it is promoted to
