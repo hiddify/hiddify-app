@@ -72,7 +72,8 @@ abstract class Preferences {
   static final lastSeenCrashReport = PreferencesNotifier.create<String, String>("last_seen_crash_report", "");
 
   /// When that report's crash happened (RFC 3339, UTC): a crash from before it is not offered
-  /// either, so an older report never comes back once a newer one was offered (#2852).
+  /// either, so an older report never comes back once a newer one was offered (#2852). The first
+  /// start of a new version sets it to its own time: older crashes are the old version's (#3037).
   static final lastSeenCrashAt = PreferencesNotifier.create<String, String>("last_seen_crash_at", "");
 
   /// The app version that last looked at the crash reports: a crash from an older version is dropped.

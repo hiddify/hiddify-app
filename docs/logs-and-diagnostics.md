@@ -52,6 +52,8 @@ offered as a report on the next start; a report is a diagnostics zip built by th
 
 1. `CrashReportNotifier.checkOnStart` merges the app's crashes with the core's
    (`ListCrashReports`) and offers each one once.
+   The first start of a new version sets `Preferences.lastSeenCrashAt` to its own time, so what ended
+   before it (such as the old version's run, when the app is updated while connected) is never offered.
    A run that ended without a stop, and that Android says the device ended (memory, a cleaner,
    battery saving, cleared from recent apps), is no crash: the dialog says the device closed the
    app (`closedByDevice` in `crash_excerpt.dart`).
