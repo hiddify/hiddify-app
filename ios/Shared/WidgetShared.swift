@@ -70,6 +70,20 @@ public struct WidgetSnapshot: Codable, Equatable {
         insecure = nil
         chainState = nil
     }
+
+    /// Connected or on the way to it: the next tap on the Hi button stops.
+    var up: Bool { running || status == "connecting" }
+
+    /// Makes this what the widget shows the moment the Hi button is tapped, before the tunnel answers,
+    /// as WidgetVPN then does. Returns whether the tap only arms the kill switch's hold-to-stop;
+    /// [armed] says that the tap before it did.
+    mutating func tap(armed: Bool) -> Bool {
+        // on its way down: a tap does nothing
+        if status == "disconnecting" { return false }
+        if up, holdToStop == true, !armed { return true }
+        endConnection(status: up ? "disconnecting" : "connecting")
+        return false
+    }
 }
 
 /// A profile of the widget's list, as the app's profile card shows it (widgetProfileList).

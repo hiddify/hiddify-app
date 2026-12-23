@@ -38,8 +38,15 @@ struct WidgetData {
     var running: Bool { snapshot.running }
     var busy: Bool { status == "connecting" || status == "disconnecting" }
     /// Connected or on the way to it: the next tap stops.
-    var up: Bool { running || status == "connecting" }
+    var up: Bool { snapshot.up }
     var rtl: Bool { snapshot.rtl ?? false }
+
+    /// What shows the moment the Hi button is tapped ([WidgetToggle]).
+    var tapped: WidgetData {
+        var next = self
+        next.armed = next.snapshot.tap(armed: armed)
+        return next
+    }
 
     func label(_ key: String) -> String { snapshot.l?[key] ?? Self.defaultLabels[key] ?? key }
 
@@ -487,26 +494,40 @@ struct WidgetAction<Label: View>: View {
 
 /// The Hi button's tap target. From iOS 17 it connects or disconnects in the widget itself
 /// (ToggleVPNIntent) and the app stays closed; before, with no profile yet, and when only the app
-/// can connect the active one, it opens the app.
+/// can connect the active one, it opens the app. [label] draws the data it is given.
 struct WidgetToggle<Label: View>: View {
     let data: WidgetData
-    @ViewBuilder let label: () -> Label
+    @ViewBuilder let label: (WidgetData) -> Label
 
     var body: some View {
         #if WIDGET_RENDER
-        label()
+        label(data)
         #else
         if #available(iOS 17.0, *), data.profile != nil, data.connectsInApp, !data.running, !data.busy {
-            WidgetAction(link: data.toggleURL.absoluteString, opensApp: true, label: label)
+            WidgetAction(link: data.toggleURL.absoluteString, opensApp: true) { label(data) }
         } else if #available(iOS 17.0, *), data.profile != nil {
-            // no invalidatableContent() on the label: on iOS 26 a tap on content so marked is not
-            // the button's, it falls through to the face's widgetURL and opens the app. The tap
-            // shows once the tunnel answered it (WidgetVPN.answer).
-            Button(intent: ToggleVPNIntent()) { label() }.buttonStyle(.plain)
+            // a Toggle, not a Button: iOS redraws the widget only when the tap ends, up to 20 s later
+            // (WidgetVPN.answer), but draws a toggle's two states ahead and shows the other at once.
+            // No invalidatableContent() on the label: on iOS 26 a tap on content so marked is not
+            // the button's, it falls through to the face's widgetURL and opens the app.
+            Toggle(isOn: data.up, intent: ToggleVPNIntent()) { label(data) }
+                .toggleStyle(TappedStyle(data: data, label: label))
         } else {
-            Link(destination: data.toggleURL, label: label)
+            Link(destination: data.toggleURL) { label(data) }
         }
         #endif
+    }
+}
+
+/// Draws [WidgetToggle]'s label as it is, and as it is once tapped: iOS then turns the toggle the
+/// other way than the widget's data has it.
+@available(iOS 17.0, *)
+private struct TappedStyle<Label: View>: ToggleStyle {
+    let data: WidgetData
+    let label: (WidgetData) -> Label
+
+    func makeBody(configuration: Configuration) -> some View {
+        label(configuration.isOn == data.up ? data : data.tapped)
     }
 }
 
@@ -918,7 +939,7 @@ struct SmallFace: View {
             .fixedSize(horizontal: false, vertical: true)
             .foregroundColor(.primary)
             OpenArea(data: data).frame(minHeight: 4)
-            WidgetToggle(data: data) {
+            WidgetToggle(data: data) { data in
                 // Android's 2x2: the button 64, its state 4 under it; the room left is shared
                 // evenly over and under them, so neither the top nor the bottom is crowded
                 VStack(spacing: 4) {
@@ -971,7 +992,7 @@ struct MediumFace: View {
         HStack(spacing: 12) {
             VStack(spacing: 0) {
                 OpenArea(data: data)
-                WidgetToggle(data: data) {
+                WidgetToggle(data: data) { data in
                     VStack(spacing: 6) {
                         HiButton(look: data.look, size: 70, chain: data)
                         if data.showsPing {
@@ -1019,7 +1040,7 @@ struct LargeFace: View {
             // two rows of buttons on a small iPhone or an iPad take room from the profile's card too
             ProfileOpener(data: data, compact: rows > 1 && height < 300)
             OpenArea(data: data).frame(minHeight: 6)
-            WidgetToggle(data: data) {
+            WidgetToggle(data: data) { data in
                 VStack(spacing: rows == 0 ? 8 : 5) {
                     FittedHiButton(data: data, size: rows == 0 ? 100 : rows == 1 ? 80 : 68)
                     if data.showsPing {

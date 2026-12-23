@@ -141,7 +141,9 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   `homeWidgetSwitched`): it sends the widget the server the core uses, and closes its own core, which would
   be dead once iOS suspended the app. A tap waits up to 20 s for the tunnel (`WidgetVPN.answerLimit`): iOS
   redraws the widget for free only when the tap ends, and may put a later redraw off by a quarter of an
-  hour. A second tap made meanwhile runs after the first: one on the Hi button within a second of the
+  hour. Until then the Hi button shows what the tap asked for ("Connecting…", "Disconnecting…", "Tap again
+  to stop"): it is a `Toggle`, whose two states iOS draws ahead (`WidgetToggle`, `WidgetSnapshot.tap`). A
+  second tap can not cancel the first: iOS runs it after, and one on the Hi button within a second of the
   first one's end does nothing (`WidgetVPN.switchedAt`), or it would undo it. Both start the
   profile the core was last started with (`WidgetShared.startedProfile`). When the active one is another,
   or the app has not made the VPN profile yet, the Hi button opens the app to connect and the toggle stays
