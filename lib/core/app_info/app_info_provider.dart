@@ -21,6 +21,7 @@ class AppInfo extends _$AppInfo {
     return AppInfoEntity(
       name: packageInfo.appName,
       version: packageInfo.version,
+      beta: Environment.beta,
       buildNumber: packageInfo.buildNumber,
       release: Release.read(),
       operatingSystem: kIsWeb ? "web" : Platform.operatingSystem,

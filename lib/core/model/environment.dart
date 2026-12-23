@@ -18,6 +18,10 @@ enum Environment {
   // space would need quotes there); empty without it
   static final commitDate = const String.fromEnvironment("commit_date").replaceAll("_", " ");
 
+  // "b1" in the first beta of a version, built from the tag v6.3.0.b1 (the Makefile sets it); empty
+  // in every other build. The bundle's version is 6.3.0 in both
+  static const beta = String.fromEnvironment("beta");
+
   // This environment variable is set in the 'windows-release-zip' command
   static const isPortable = bool.fromEnvironment("portable");
 }

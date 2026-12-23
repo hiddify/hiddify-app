@@ -9,6 +9,9 @@ abstract class RemoteVersionEntity with _$RemoteVersionEntity {
 
   const factory RemoteVersionEntity({
     required String version,
+
+    /// What follows the version in the tag: "b1" in v6.3.0.b1; empty in a release.
+    @Default('') String suffix,
     required String buildNumber,
     required String releaseTag,
     required bool preRelease,
@@ -21,7 +24,10 @@ abstract class RemoteVersionEntity with _$RemoteVersionEntity {
     String? changelog,
   }) = _RemoteVersionEntity;
 
-  String get presentVersion => flavor == Environment.prod ? version : "$version ${flavor.name}";
+  /// The version with its suffix: 6.3.0.b1.
+  String get fullVersion => suffix.isEmpty ? version : "$version.$suffix";
+
+  String get presentVersion => flavor == Environment.prod ? fullVersion : "$version ${flavor.name}";
 
   /// The asset named [name], if the release has it.
   ReleaseAsset? asset(String name) => assets.where((e) => e.name == name).firstOrNull;

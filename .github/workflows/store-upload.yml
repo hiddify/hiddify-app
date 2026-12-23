@@ -56,7 +56,7 @@ jobs:
           case "$workflow" in
             .github/workflows/release.yml)
               tag="$ref"
-              if [[ "$ref" == *dev ]]; then channel=dev; else channel=prod; fi ;;
+              if [[ "$ref" == *.b* || "$ref" == *dev ]]; then channel=dev; else channel=prod; fi ;;
             *) tag=draft; channel=dev ;;
           esac
           echo "Run $RUN_ID: $workflow on $ref - tag $tag, channel $channel"
