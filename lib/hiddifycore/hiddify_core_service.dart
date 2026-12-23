@@ -267,11 +267,14 @@ class HiddifyCoreService with InfraLogger {
   /// here: when the direct download gets no answer, the core tries a file on GitHub on jsDelivr
   /// and then through the user's GitHub proxy, and any other https URL again with its TLS
   /// ClientHello fragmented (`FetchUrlResponse.via` tells which way it came).
+  /// A subscription that comes with few proxies or none is asked for as [otherUserAgents] too, and the
+  /// answer with the most is returned.
   Future<FetchUrlResponse> fetchUrl(
     String url, {
     required String userAgent,
     required Duration timeout,
     Map<String, String> headers = const {},
+    List<String> otherUserAgents = const [],
     Future<void>? cancel,
   }) => _whileTransferring(() async {
     final front = _front();
@@ -285,6 +288,7 @@ class HiddifyCoreService with InfraLogger {
       FetchUrlRequest(
         url: url,
         userAgent: userAgent,
+        otherUserAgents: otherUserAgents,
         timeoutMs: timeout.inMilliseconds,
         headers: [for (final MapEntry(:key, :value) in headers.entries) HttpHeader(name: key, value: value)],
         githubProxy: ref.read(ConfigOptions.githubProxy).trim(),

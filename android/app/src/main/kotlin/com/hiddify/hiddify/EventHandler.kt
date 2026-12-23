@@ -30,10 +30,10 @@ class EventHandler : FlutterPlugin {
             override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
                 statusObserver = Observer {
                     Log.d(TAG, "new status: $it")
-                    val map = listOf(
-                        Pair("status", it.name)
-                    )
-                        .toMap()
+                    val map = mutableMapOf<String, Any>("status" to it.name)
+                    // a service started without the app may have moved its core to another port;
+                    // only once it is up: before, this may be the port of the run before
+                    if (it == Status.Started) map["grpcPort"] = Settings.grpcServiceModePort
                     events?.success(map)
                 }
                 MainActivity.instance.serviceStatus.observeForever(statusObserver!!)

@@ -104,10 +104,13 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref.read(crashReportNotifierProvider.notifier).checkOnStart();
       });
-      // outside a store, a new release is offered once a day, a while after the start
-      final updateCheck = Timer(const Duration(seconds: 20), () async {
-        final release = await ref.read(appUpdateNotifierProvider.notifier).checkOnStart();
-        if (release == null) return;
+      // outside a store, a new release is looked for a while after the start and then while the app
+      // runs (a desktop app can stay in the tray for weeks); each is offered once per run
+      String? offeredRelease;
+      Future<void> offerUpdate() async {
+        final release = await ref.read(appUpdateNotifierProvider.notifier).autoCheck();
+        if (release == null || release.fullVersion == offeredRelease) return;
+        offeredRelease = release.fullVersion;
         await ref
             .read(dialogNotifierProvider.notifier)
             .showNewVersion(
@@ -115,7 +118,10 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
               newVersion: release,
               canIgnore: true,
             );
-      });
+      }
+
+      final updateCheck = Timer(const Duration(seconds: 20), offerUpdate);
+      final updateChecks = Timer.periodic(const Duration(hours: 1), (_) => offerUpdate());
       // the Telegram channel is offered a few days after the first use, then once a month,
       // some minutes into a run so it does not meet the update or crash report dialogs
       final telegramOffer = Timer(_telegramOfferDelay, () async {
@@ -133,6 +139,7 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
         await ref.read(dialogNotifierProvider.notifier).showTelegramChannel();
       });
       return () {
+        updateChecks.cancel();
         updateCheck.cancel();
         telegramOffer.cancel();
       };

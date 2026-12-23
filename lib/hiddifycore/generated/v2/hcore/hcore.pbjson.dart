@@ -1269,6 +1269,7 @@ const FetchUrlRequest$json = {
     {'1': 'github_proxy', '3': 5, '4': 1, '5': 9, '10': 'githubProxy'},
     {'1': 'proxy', '3': 6, '4': 1, '5': 9, '10': 'proxy'},
     {'1': 'vpn', '3': 7, '4': 1, '5': 8, '10': 'vpn'},
+    {'1': 'other_user_agents', '3': 8, '4': 3, '5': 9, '10': 'otherUserAgents'},
   ],
 };
 
@@ -1277,7 +1278,8 @@ final $typed_data.Uint8List fetchUrlRequestDescriptor =
     $convert.base64Decode('Cg9GZXRjaFVybFJlcXVlc3QSEAoDdXJsGAEgASgJUgN1cmwSHQoKdXNlcl9hZ2VudBgCIAEoCV'
         'IJdXNlckFnZW50Eh0KCnRpbWVvdXRfbXMYAyABKAVSCXRpbWVvdXRNcxIrCgdoZWFkZXJzGAQg'
         'AygLMhEuaGNvcmUuSHR0cEhlYWRlclIHaGVhZGVycxIhCgxnaXRodWJfcHJveHkYBSABKAlSC2'
-        'dpdGh1YlByb3h5EhQKBXByb3h5GAYgASgJUgVwcm94eRIQCgN2cG4YByABKAhSA3Zwbg==');
+        'dpdGh1YlByb3h5EhQKBXByb3h5GAYgASgJUgVwcm94eRIQCgN2cG4YByABKAhSA3ZwbhIqChFv'
+        'dGhlcl91c2VyX2FnZW50cxgIIAMoCVIPb3RoZXJVc2VyQWdlbnRz');
 
 @$core.Deprecated('Use httpHeaderDescriptor instead')
 const HttpHeader$json = {

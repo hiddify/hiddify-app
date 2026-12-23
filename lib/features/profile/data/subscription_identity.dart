@@ -14,9 +14,18 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 /// (https://docs.rw/features/hwid-device-limit). Nothing else about the device is sent.
 @immutable
 class SubscriptionIdentity {
-  const SubscriptionIdentity({required this.userAgent, this.hwidBase, this.hwidPerHost = true});
+  const SubscriptionIdentity({
+    required this.userAgent,
+    this.otherUserAgents = const [],
+    this.hwidBase,
+    this.hwidPerHost = true,
+  });
 
   final String userAgent;
+
+  /// The clients the core asks as too when [userAgent] gets few proxies or none, to keep the answer
+  /// with the most: a panel may not know this app. None when the user chose the user agent.
+  final List<String> otherUserAgents;
 
   /// The device id the user set or the app made; null when the user turned it off.
   final String? hwidBase;
@@ -85,6 +94,10 @@ const commonUserAgents = [
   'Shadowrocket/2070',
 ];
 
+/// The clients a subscription is asked for as when the app's own user agent gets few proxies or none, one
+/// for each format a panel may give: Xray or links, Clash YAML, links. Of [commonUserAgents].
+const fallbackUserAgents = ['Happ/3.6.0', 'mihomo/1.19.12', 'v2rayNG/1.10.16'];
+
 /// The longest user agent and device id the settings take.
 const maxSubscriptionHeaderLength = 256;
 
@@ -113,9 +126,13 @@ String hwidForHost(String base, String host) =>
 final subscriptionIdentityProvider = Provider<SubscriptionIdentity>((ref) {
   final custom = ref.watch(SubscriptionPreferences.userAgent).trim();
   final userAgent = custom.isNotEmpty ? custom : ref.watch(appInfoProvider).requireValue.userAgent;
-  if (!ref.watch(SubscriptionPreferences.sendHwid)) return SubscriptionIdentity(userAgent: userAgent);
+  final otherUserAgents = custom.isNotEmpty ? const <String>[] : fallbackUserAgents;
+  if (!ref.watch(SubscriptionPreferences.sendHwid)) {
+    return SubscriptionIdentity(userAgent: userAgent, otherUserAgents: otherUserAgents);
+  }
   return SubscriptionIdentity(
     userAgent: userAgent,
+    otherUserAgents: otherUserAgents,
     hwidBase: ref.watch(SubscriptionPreferences.hwid),
     hwidPerHost: ref.watch(SubscriptionPreferences.uniqueHwid),
   );

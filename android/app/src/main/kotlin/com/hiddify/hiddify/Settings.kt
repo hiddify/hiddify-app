@@ -3,6 +3,7 @@ package com.hiddify.hiddify
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Base64
+import com.hiddify.hiddify.bg.CorePorts
 import com.hiddify.hiddify.bg.ProxyService
 import com.hiddify.hiddify.bg.VPNService
 import com.hiddify.hiddify.constant.PerAppProxyMode
@@ -84,9 +85,9 @@ object Settings {
     val externalControl: Boolean
         get() = preferences.getBoolean(SettingsKey.EXTERNAL_CONTROL, true)
 
-    /** Uses every network of the device at once (ConfigOptions.networkBonding, bg/BondedNetworks.kt). */
-    val networkBonding: Boolean
-        get() = preferences.getBoolean(SettingsKey.NETWORK_BONDING, false)
+    /** Uses every network of the device at once (ConfigOptions.combineNetworks, bg/CombinedNetworks.kt). */
+    val combineNetworks: Boolean
+        get() = preferences.getBoolean(SettingsKey.COMBINE_NETWORKS, false)
 
     /** Calls [onOff] once the kill switch is turned off; the returned listener must be kept and unwatched. */
     fun watchKillSwitchOff(onOff: () -> Unit): SharedPreferences.OnSharedPreferenceChangeListener =
@@ -204,10 +205,11 @@ object Settings {
 
 
 
-    // the VPN core's port the app chose last (17079, or a free one: lib/hiddifycore/core_interface/core_ports.dart);
+    // the VPN core's port the app chose last (17079, or a free one: lib/hiddifycore/core_interface/core_ports.dart),
+    // or the service, for a start without the app (bg/CorePorts.kt);
     // before any start, the usual one: 17078 is the app's own core, in this same process
     var grpcServiceModePort: Int
-        get() = preferences.getInt(SettingsKey.GRPC_PORT, 17079)!!
+        get() = preferences.getInt(SettingsKey.GRPC_PORT, CorePorts.DEFAULT_BACK)
         set(value) = preferences.edit().putInt(SettingsKey.GRPC_PORT, value).apply()
 
 

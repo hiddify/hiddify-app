@@ -225,6 +225,20 @@ class BoxService(
     /// Mode last passed to the core setup for the VPN gRPC server (2 mTLS / 4 insecure).
     private var grpcSetupMode: Int = 4
 
+    /**
+     * A start without the app: nothing else moves the core off a port another program holds. Only
+     * before a new start: in a reload the port is held by this service's own core. The app, if it
+     * runs, learns the port with the Started status (EventHandler).
+     */
+    private fun moveOffTakenPort() {
+        val saved = Settings.grpcServiceModePort
+        val port = CorePorts.pick(saved)
+        if (port == saved) return
+        Log.i(TAG, "port $saved is taken by another program; using $port")
+        Settings.grpcServiceModePort = port
+        CorePorts.save(File(Settings.baseDir), port)
+    }
+
     /** Why a start failed: the alert the app shows. */
     private class StartFailure(val alert: Alert, val message: String?)
 
@@ -258,7 +272,7 @@ class BoxService(
             }
 
             DefaultNetworkMonitor.start()
-            BondedNetworks.start()
+            CombinedNetworks.start()
             activePlatformInterface = platformInterface
             // 2 = GRPC_BACKGROUND (mTLS), 4 = GRPC_BACKGROUND_INSECURE. Must match the core close.
             grpcSetupMode = if (GrpcClientProvider.usesMutualTls) 2 else 4
@@ -476,7 +490,7 @@ class BoxService(
         }
         Log.i(TAG, "core closed in ${System.currentTimeMillis() - closeStart}ms")
         // after the core: until it is closed it may still ask for the default network
-        BondedNetworks.stop()
+        CombinedNetworks.stop()
         DefaultNetworkMonitor.stop()
         withContext(Dispatchers.Main) {
             if (failure != null) {
@@ -616,6 +630,7 @@ class BoxService(
             if (KillSwitch.on && service is VPNService) service.blockAll()
             initialize()
             startedCore = startCore
+            if (startCore) moveOffTakenPort()
             startService(startCore)?.let { teardown(it) }
         }
         return StartCommand.forStart(Status.Stopped)

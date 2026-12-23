@@ -16,7 +16,7 @@ void main() {
     final preferences = await container.read(sharedPreferencesProvider.future);
     expect(container.read(ConfigOptions.singboxConfigOptions).toJson()['network-bonding'], isFalse);
 
-    await container.read(ConfigOptions.networkBonding.notifier).update(true);
+    await container.read(ConfigOptions.combineNetworks.notifier).update(true);
     expect(container.read(ConfigOptions.singboxConfigOptions).toJson()['network-bonding'], isTrue);
     expect(preferences.getBool('network-bonding'), isTrue);
     expect(ConfigOptions.preferences.containsKey('network-bonding'), isTrue);

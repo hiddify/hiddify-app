@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/binary"
+	"math"
 	"os"
 	"testing"
 )
@@ -39,6 +40,8 @@ func TestSbixMatchesCBDT(t *testing.T) {
 		t.Fatal(err)
 	}
 	sbix := find(tables, "sbix")
+	glyf, loca := find(tables, "glyf"), find(tables, "loca")
+	upem := float64(binary.BigEndian.Uint16(find(tables, "head")[18:]))
 	numGlyphs := int(binary.BigEndian.Uint16(find(tables, "maxp")[4:]))
 	u32 := func(b []byte, o int) int { return int(binary.BigEndian.Uint32(b[o:])) }
 	if got := u32(sbix, 4); got != len(strikes) {
@@ -63,9 +66,13 @@ func TestSbixMatchesCBDT(t *testing.T) {
 			if string(d[4:8]) != "png " || !bytes.Equal(d[8:], g.png) {
 				t.Fatalf("glyph %d: sbix PNG differs from CBDT", gid)
 			}
-			x, y := int(int16(binary.BigEndian.Uint16(d))), int(int16(binary.BigEndian.Uint16(d[2:])))
-			if x != g.bearingX || y != g.bearingY-g.height {
-				t.Fatalf("glyph %d: origin (%d,%d)", gid, x, y)
+			// Core Text places the image's bottom-left corner at the glyph box's (xMin, yMin) plus originOffset
+			box := glyf[u32(loca, 4*gid):]
+			i16 := func(b []byte, o int) float64 { return float64(int16(binary.BigEndian.Uint16(b[o:]))) }
+			x := i16(box, 2)*float64(st.ppem)/upem + i16(d, 0)
+			y := i16(box, 4)*float64(st.ppem)/upem + i16(d, 2)
+			if math.Abs(x-float64(g.bearingX)) > 0.5 || math.Abs(y-float64(g.bearingY-g.height)) > 0.5 {
+				t.Fatalf("glyph %d: drawn at (%.1f,%.1f), CBDT has it at (%d,%d)", gid, x, y, g.bearingX, g.bearingY-g.height)
 			}
 		}
 	}
