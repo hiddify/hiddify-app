@@ -150,24 +150,29 @@ struct HiddifyWidgetBundle: WidgetBundle {
 
 // MARK: - Profile list
 
-/// Opens or closes the large widget's profile list ([WidgetShared.picking]), in the widget itself:
-/// the app is not needed for it.
+/// Opens the profile list in the widgets of one size ([WidgetShared.picking]), turns its page, or
+/// closes it, in the widget itself: the app is not needed for it.
 @available(iOS 17.0, *)
 struct WidgetPickIntent: AppIntent {
     static var title: LocalizedStringResource = "Profile list"
     static var isDiscoverable = false
 
-    @Parameter(title: "Open")
-    var open: Bool
+    /// The size whose widgets show the list; none closes it.
+    @Parameter(title: "Size")
+    var size: String?
+    /// The page turned to; none opens the list at the active profile's.
+    @Parameter(title: "Page")
+    var page: Int?
 
     init() {}
 
-    init(open: Bool) {
-        self.open = open
+    init(size: String?, page: Int? = nil) {
+        self.size = size
+        self.page = page
     }
 
     func perform() async throws -> some IntentResult {
-        WidgetShared.setPicking(open)
+        WidgetShared.setPicking(size, page: page)
         return .result()
     }
 }
@@ -223,16 +228,21 @@ struct HiddifyIntentProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: WidgetButtonsIntent, in context: Context) async -> HiddifyEntry {
-        let data = WidgetData(snapshot: WidgetShared.load(), buttons: configuration.buttons, picking: WidgetShared.picking)
+        let data = WidgetData(snapshot: WidgetShared.load(), buttons: configuration.buttons, picking: context.family.picking)
         return HiddifyEntry(date: Date(), data: context.isPreview && data.snapshot.l == nil ? .sample : data)
     }
 
     func timeline(for configuration: WidgetButtonsIntent, in context: Context) async -> Timeline<HiddifyEntry> {
-        let data = await WidgetData.current(buttons: configuration.buttons, picking: WidgetShared.picking)
+        let data = await WidgetData.current(buttons: configuration.buttons, picking: context.family.picking)
         // the lock screen's faces open the app, so only the home screen's say a second tap stops
         let home = ![.accessoryCircular, .accessoryRectangular, .accessoryInline].contains(context.family)
         return Timeline(entries: HiddifyEntry.timeline(data, armedUntil: home ? WidgetShared.stopArmedUntil : nil), policy: data.reloadPolicy)
     }
+}
+
+private extension WidgetFamily {
+    /// Whether the widgets of this size show the profile list ([WidgetPick] names the size so).
+    var picking: Bool { WidgetShared.picking == "\(self)" }
 }
 
 extension WidgetData {
@@ -245,6 +255,7 @@ extension WidgetData {
         default: break // on its way, or iOS did not say
         }
         var data = WidgetData(snapshot: WidgetShared.load(), buttons: buttons, picking: picking)
+        data.pickingPage = WidgetShared.pickingPage
         // the app makes the VPN configuration at its first connection
         data.connectsInApp = managers?.isEmpty == true || !WidgetShared.startsActiveProfile
         data.coreUnreachable = data.running && !WidgetShared.coreReachable

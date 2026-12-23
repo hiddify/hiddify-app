@@ -155,8 +155,9 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   `MediumFace`, the large face; `ProfileCard`, `ProxyCard`, `Palette`). The app writes what it shows into
   the App Group (`WidgetShared`, key `widget.snapshot`, from `home_widget_sync.dart`). A tap that needs no
   screen runs the app's Dart code in the background (`WidgetActionIntent`, `HomeWidgetBackgroundWorker`):
-  settings, a profile picked in the 4x4's list (`WidgetPickIntent` opens and closes it), the subscription
-  update. While the app runs they are handed to it as on Android (`appEngineRunning`, kept by
+  settings, a profile picked in the widget's list, the subscription update. The list comes in pages, as a
+  widget shows no dialog and does not scroll: `WidgetPickIntent` opens it, turns its pages and closes it.
+  The 2x2, too small for it, opens the app's. While the app runs they are handed to it as on Android (`appEngineRunning`, kept by
   `WidgetAppEngineMark`; cleared at each launch, as a killed app leaves it behind), and the intent waits
   until the app is done, since iOS suspends it right after.
   The update runs on after the intent returns, since iOS redraws a widget only then, so the widget
