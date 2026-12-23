@@ -35,8 +35,6 @@ class ConfigEditor extends HookConsumerWidget {
     required this.json,
     required this.onChanged,
     this.padding = EdgeInsets.zero,
-    this.openCleanUp = false,
-    this.onCleanUpAsked,
     this.canShare = true,
     this.searching,
     this.userOverride,
@@ -46,13 +44,6 @@ class ConfigEditor extends HookConsumerWidget {
   final String json;
   final ValueChanged<String> onChanged;
   final EdgeInsetsGeometry padding;
-
-  /// Asks once, as soon as the schema is loaded, which duplicate, insecure or unreadable proxies to remove
-  /// ("Clean up proxies" in the profile's menu).
-  final bool openCleanUp;
-
-  /// Called when that question is shown, so the page asks no more if it builds the editor again.
-  final VoidCallback? onCleanUpAsked;
 
   /// Whether a proxy may be shared from its menu: not for a protected profile (ProfileLock.canShareConfig),
   /// whose provider did not let its proxies be shared or copied.
@@ -246,50 +237,6 @@ class ConfigEditor extends HookConsumerWidget {
     final problems = useMemoized(() => ConfigProblems.of(doc, schema: schema), [doc, edits.value, schema]);
     final filter = useMemoized(() => filterProfile(doc, userOverride), [doc, edits.value, userOverride]);
 
-    /// Removes the duplicate, insecure or unreadable proxies the user picks, with an undo.
-    Future<void> cleanUp() async {
-      if (problems.isEmpty) {
-        ref.read(inAppNotificationControllerProvider).showInfoToast(s.cleanUp.nothing);
-        return;
-      }
-      final chosen = await showDialog<Set<ConfigProblem>>(
-        context: context,
-        builder: (_) => _CleanUpDialog(problems: problems, t: t),
-      );
-      if (chosen == null || chosen.isEmpty || !context.mounted) return;
-      final before = ConfigDocument(doc.root);
-      final removed = doc.removeProblems(problems, chosen);
-      if (removed == 0) return;
-      commit();
-      ref
-          .read(inAppNotificationControllerProvider)
-          .showInfoToast(
-            s.cleanUp.removed(count: removed),
-            action: (
-              label: t.common.undo,
-              onPressed: () {
-                // as in [remove]
-                if (!context.mounted) return;
-                document.value = before;
-                edits.value++;
-                onChanged(before.encode());
-              },
-            ),
-          );
-    }
-
-    final cleanUpAsked = useRef(false);
-    useEffect(() {
-      if (openCleanUp && !cleanUpAsked.value && data.hasValue) {
-        cleanUpAsked.value = true;
-        onCleanUpAsked?.call();
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (context.mounted) unawaited(cleanUp());
-        });
-      }
-      return null;
-    }, [data.hasValue]);
-
     bool matches(Map<String, dynamic> item) {
       final q = query.value.trim().toLowerCase();
       if (q.isEmpty) return true;
@@ -350,12 +297,6 @@ class ConfigEditor extends HookConsumerWidget {
                 // While searching, the field takes the row: beside these buttons a phone left
                 // it a few pixels and the typed text could not be seen (#2997).
                 if (!searching.value) ...[
-                  if (total > 1)
-                    IconButton(
-                      tooltip: s.cleanUp.title,
-                      icon: const Icon(Icons.cleaning_services_outlined),
-                      onPressed: cleanUp,
-                    ),
                   IconButton(tooltip: s.editAsJson, icon: const Icon(Icons.data_object_rounded), onPressed: editJson),
                   const Gap(4),
                   FilledButton.tonalIcon(onPressed: add, icon: const Icon(Icons.add_rounded), label: Text(s.addProxy)),
@@ -643,63 +584,6 @@ class _ItemCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Which of the duplicate, insecure and unreadable proxies to remove, each with its count; pops with the
-/// ones picked. Duplicates and unreadable ones are picked at first; insecure ones only when the user says so,
-/// since they may still be the only ones that work.
-class _CleanUpDialog extends HookWidget {
-  const _CleanUpDialog({required this.problems, required this.t});
-
-  final ConfigProblems problems;
-  final Translations t;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = t.pages.configEditor.cleanUp;
-    final chosen = useState({
-      for (final p in const [ConfigProblem.duplicate, ConfigProblem.unreadable])
-        if (problems.of(p).isNotEmpty) p,
-    });
-    final count = {for (final p in chosen.value) ...problems.of(p)}.length;
-    Widget option(ConfigProblem problem, IconData icon, String title, String hint) {
-      final n = problems.of(problem).length;
-      return CheckboxListTile(
-        contentPadding: EdgeInsets.zero,
-        secondary: Icon(icon),
-        title: Text('$title ($n)'),
-        subtitle: Text(hint),
-        value: chosen.value.contains(problem),
-        onChanged: n == 0
-            ? null
-            : (v) => chosen.value = {...chosen.value.where((p) => p != problem), if (v ?? false) problem},
-      );
-    }
-
-    return AlertDialog(
-      title: Text(s.title),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            option(ConfigProblem.duplicate, Icons.copy_all_rounded, s.duplicates, s.duplicatesHint),
-            option(ConfigProblem.insecure, Icons.lock_open_rounded, s.insecure, s.insecureHint),
-            option(ConfigProblem.unreadable, Icons.error_outline_rounded, s.unreadable, s.unreadableHint),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
-        ),
-        FilledButton(
-          onPressed: count == 0 ? null : () => Navigator.of(context).pop(chosen.value),
-          child: Text(s.remove(count: count)),
-        ),
-      ],
     );
   }
 }

@@ -3,18 +3,26 @@ import 'package:hiddify/features/profile/config_editor/model/config_schema.dart'
 import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart' show countryOf;
-import 'package:hiddify/features/proxy/keep_top/keep_top.dart' show isUserProxy;
+import 'package:hiddify/features/proxy/keep_top/keep_top.dart' show isUserProxy, proxySecurity, proxyTransport;
 
 /// What a profile's filter does to the proxies of its config: the ones it leaves out, of [total] proxies.
 /// With [noneLeft] its rules leave no proxy, so the core runs them all and nothing is left out.
 typedef ProfileFilterResult = ({Set<ConfigItemRef> dropped, int total, bool noneLeft});
 
 /// The proxies of [doc] the filter in [userOverride] leaves out. The core decides it, each time it builds the
-/// config; these are its rules (hiddify-core config.FilteredProxies and KeepOnlyProxies), so the editor can
-/// show what the filter does to a list that keeps every proxy. A change there is made here too.
+/// config; these are its rules (hiddify-core config.FilteredProxies, ChosenProxies and KindProxies, in hcore's
+/// order), so the editor can show what KeepTopDialog's choices do to a list that keeps every proxy. A change
+/// there is made here too. What only the running core knows is not in it: how many are the fastest, their
+/// pings, and the regions kept by the country of their IP (`keepTopCountries`).
 ProfileFilterResult filterProfile(ConfigDocument doc, UserOverride? userOverride) {
   final rules = ProfileParser.filterOverride(userOverride);
-  if (rules.isEmpty) return (dropped: const {}, total: 0, noneLeft: false);
+  Set<String> kinds(List<String>? values) => {for (final value in values ?? const <String>[]) value.trim().toLowerCase()};
+  final kindProtocols = kinds(userOverride?.keepTopProtocols);
+  final transports = kinds(userOverride?.keepTopTransports);
+  final security = kinds(userOverride?.keepTopSecurity);
+  final ofKind = kindProtocols.isNotEmpty || transports.isNotEmpty || security.isNotEmpty;
+  final byHand = userOverride?.keepTags ?? const <String>[];
+  if (rules.isEmpty && !ofKind && byHand.isEmpty) return (dropped: const {}, total: 0, noneLeft: false);
   List<String> list(String key) => (rules[key] as List<String>?) ?? const [];
   Set<String> lower(String key) => {for (final value in list(key)) value.trim().toLowerCase()};
   Set<String> upper(String key) => {for (final value in list(key)) value.trim().toUpperCase()};
@@ -42,41 +50,67 @@ ProfileFilterResult filterProfile(ConfigDocument doc, UserOverride? userOverride
   }
 
   final proxies = <ConfigItemRef, String>{};
+  final items = <ConfigItemRef, Map<String, dynamic>>{};
   final byTag = <String, List<Map<String, dynamic>>>{};
-  final needed = <String>{};
+  final fit = <String>{};
   for (final kind in ConfigItemKind.values) {
     for (final (index, item) in doc.items(kind).indexed) {
       final tag = textOf(item['tag']) ?? '';
       byTag.putIfAbsent(tag, () => []).add(item);
       if (!isUserProxy(tag, textOf(item['type']) ?? '')) continue;
       proxies[(kind: kind, index: index)] = tag;
-      if (stays(tag, item)) needed.add(tag);
+      items[(kind: kind, index: index)] = item;
+      if (stays(tag, item)) fit.add(tag);
     }
   }
-  if (needed.isEmpty) return (dropped: const {}, total: proxies.length, noneLeft: proxies.isNotEmpty);
 
-  // a proxy that one kept goes through stays too, and the ones it goes through itself
-  final open = needed.toList();
-  void addDetours(Object? value) {
-    if (value is List) value.forEach(addDetours);
-    if (value is! Map) return;
-    for (final key in const ['detour', 'handshake_detour']) {
-      if (value[key] case final String tag when tag.isNotEmpty && needed.add(tag)) open.add(tag);
+  // [tags], and the proxies they go through, which stay too
+  Set<String> withDetours(Set<String> tags) {
+    final needed = {...tags};
+    final open = tags.toList();
+    void addDetours(Object? value) {
+      if (value is List) value.forEach(addDetours);
+      if (value is! Map) return;
+      for (final key in const ['detour', 'handshake_detour']) {
+        if (value[key] case final String tag when tag.isNotEmpty && needed.add(tag)) open.add(tag);
+      }
+      value.values.forEach(addDetours);
     }
-    value.values.forEach(addDetours);
+
+    while (open.isNotEmpty) {
+      byTag[open.removeLast()]?.forEach(addDetours);
+    }
+    return needed;
   }
 
-  while (open.isNotEmpty) {
-    byTag[open.removeLast()]?.forEach(addDetours);
-  }
-  return (
-    dropped: {
+  // each step works on what the one before left, and one that leaves none is not applied
+  var left = fit.isEmpty ? proxies.values.toSet() : withDetours(fit);
+  var noneLeft = fit.isEmpty;
+  final chosen = byHand.toSet().intersection(proxies.values.toSet()).intersection(left);
+  if (chosen.isNotEmpty) {
+    // the ones picked by hand run whatever their kind
+    left = withDetours(chosen);
+  } else if (ofKind) {
+    final matching = {
       for (final MapEntry(key: ref, value: tag) in proxies.entries)
-        if (!needed.contains(tag)) ref,
-    },
-    total: proxies.length,
-    noneLeft: false,
-  );
+        if (items[ref]! case final item
+            when left.contains(tag) &&
+                (kindProtocols.isEmpty || kindProtocols.contains((textOf(item['type']) ?? '').toLowerCase())) &&
+                (transports.isEmpty || transports.contains(proxyTransport(item))) &&
+                (security.isEmpty || security.contains(proxySecurity(item))))
+          tag,
+    };
+    if (matching.isEmpty) {
+      noneLeft = true;
+    } else {
+      left = withDetours(matching);
+    }
+  }
+  final dropped = {
+    for (final MapEntry(key: ref, value: tag) in proxies.entries)
+      if (!left.contains(tag)) ref,
+  };
+  return (dropped: dropped, total: proxies.length, noneLeft: noneLeft && dropped.isEmpty && proxies.isNotEmpty);
 }
 
 /// What Go's regular expressions (RE2) refuse and Dart's take: looking around and back references.

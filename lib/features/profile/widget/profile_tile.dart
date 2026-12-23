@@ -18,6 +18,7 @@ import 'package:hiddify/features/profile/model/profile_protection.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/profile/protection/unlock_profile.dart';
+import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hiddify/features/proxy/widget/server_upgrade.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -451,20 +452,16 @@ class ProfileActionsMenu extends HookConsumerWidget {
             context.goNamed('profileDetails', pathParameters: {'id': profile.id});
           },
         ),
-      // the profile page, asking at once which duplicate, insecure or unreadable proxies to remove
-      if (lock?.canEdit ?? false)
-        AdaptiveMenuItem(
-          leadingIcon: const Icon(Icons.cleaning_services_outlined),
-          title: t.pages.configEditor.cleanUp.title,
-          onTap: () {
-            if (Breakpoint(context).isMobile()) context.pop();
-            context.goNamed(
-              'profileDetails',
-              pathParameters: {'id': profile.id},
-              queryParameters: {'cleanUp': '1'},
-            );
-          },
-        ),
+      // which of its proxies run, without opening or choosing the profile
+      AdaptiveMenuItem(
+        leadingIcon: const Icon(Icons.filter_alt_outlined),
+        title: t.pages.proxies.filter.title,
+        onTap: () {
+          final keepTop = ref.read(keepTopNotifierProvider.notifier);
+          if (Breakpoint(context).isMobile()) context.pop();
+          keepTop.choose(profile);
+        },
+      ),
       if (lock != null && lock.content != ProfileProtection.none)
         AdaptiveMenuItem(
           leadingIcon: const Icon(Icons.lock_open_rounded),

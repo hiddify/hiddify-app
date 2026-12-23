@@ -209,4 +209,34 @@ void main() {
     exit.renameSync(p.join(directory.path, '2026-12-21T12-18-37-756-native.txt'));
     expect(closedByDevice(working, report), isFalse);
   });
+
+  test('a run ended by an update of the app or another change made on purpose (#3024)', () {
+    final directory = Directory(p.join(working.path, appCrashDirectory))..createSync();
+    final report = CrashReport(
+      name: '2026-12-23T00-29-56',
+      source: 'unclean_exits',
+      isCrash: true,
+      crashedAt: '2026-12-23T00:29:56Z',
+    );
+    expect(endedOnPurpose(working, report), isFalse);
+
+    final exit = File(p.join(directory.path, '2026-12-23T00-30-06-088-exit.txt'));
+    bool ended(int reason, [String description = 'x']) {
+      exit.writeAsStringSync('Android ended the app (app.hiddify.com: $description)\n\nreason: $reason\nstatus: 0\n');
+      return endedOnPurpose(working, report);
+    }
+
+    expect(ended(16, 'stop app.hiddify.com due to killDueToPackageUpdate'), isTrue);
+    expect(ended(10, 'stop app.hiddify.com due to installPackageLI'), isTrue); // Android 11 to 13
+    expect(ended(8), isTrue); // a permission changed
+    expect(ended(11), isTrue); // the Android user stopped
+    expect(ended(15), isTrue); // the app disabled
+    expect(ended(10, 'stop app.hiddify.com due to from pid 1234'), isFalse); // force stopped
+    expect(ended(3), isFalse); // low memory
+    expect(ended(1), isFalse); // the app ended itself: a Go panic
+
+    ended(16);
+    exit.renameSync(p.join(directory.path, '2026-12-23T00-30-06-088-native.txt'));
+    expect(endedOnPurpose(working, report), isFalse);
+  });
 }

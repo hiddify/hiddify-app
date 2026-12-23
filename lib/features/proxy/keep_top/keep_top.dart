@@ -11,8 +11,8 @@ import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart';
-import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/utils.dart';
@@ -23,7 +23,8 @@ part 'keep_top.g.dart';
 // Keep top: of a profile with many proxies, the core runs only the fastest few, picked by their
 // first pings, and stops the others (hiddify-core v2/hcore/keep_top.go). How many is the profile's
 // `keep-top`: the user's choice in its user override, else the subscription's `keep-top` header,
-// else [keepTopDefault]; -1 runs them all. The user changes it from the end of the proxy list.
+// else [keepTopDefault]; -1 runs them all. The user changes it, with the rest of the filter,
+// in one dialog (KeepTopDialog).
 
 /// A profile with more proxies than this is big: the keep top card shows even when all run.
 const bigProfileProxies = 50;
@@ -264,6 +265,15 @@ extension KeepTopProfile on ProfileEntity {
   /// Whether only proxies of some protocols, transports or security run.
   bool get keepsKinds => keepTopProtocols.isNotEmpty || keepTopTransports.isNotEmpty || keepTopSecurity.isNotEmpty;
 
+  /// Whether anything but the count says which of its proxies run: the user's picks, the ping limit,
+  /// or a kind, region or name kept or left out.
+  bool get filters =>
+      keepTags.isNotEmpty ||
+      keepsKinds ||
+      keepTopMaxPing > 0 ||
+      (userOverride?.keepTopCountries ?? const []).isNotEmpty ||
+      ProfileParser.filterOverride(userOverride).isNotEmpty;
+
   /// Whether the proxy list offers keep top for its [total] proxies: a big profile, or one whose
   /// keep top was chosen, by the user or the subscription, even "all", so it can be changed back.
   bool offersKeepTop(int total) =>
@@ -289,32 +299,33 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
   @override
   void build() {}
 
-  /// Saves [keepTop] as the user's choice for [profile] (-1 for all its proxies), in place of the
-  /// proxies the user chose before, with whether a [quick] test picks them and whether the pick
-  /// ends once [keepTop] answer ([firstFound]) (each unchanged when null), and applies it at once
-  /// when the profile is connected.
-  Future<void> set(ProfileEntity profile, int keepTop, {bool? quick, bool? firstFound, List<String>? countries}) {
-    final override = profile.userOverride ?? const UserOverride();
-    return _save(
-      profile,
-      override.copyWith(
-        keepTop: keepTop,
-        keepTags: null,
-        keepTopQuick: quick ?? override.keepTopQuick,
-        keepTopFirstFound: firstFound ?? override.keepTopFirstFound,
-        keepTopCountries: countries ?? override.keepTopCountries,
-      ),
-    );
+  /// Every save, one after the other: a picker that puts back what it woke must not overwrite the
+  /// choice saved right after it.
+  Future<void> _last = Future.value();
+
+  Future<void> _inOrder(Future<void> Function() write) {
+    final done = _last.then((_) => write());
+    _last = done.catchError((Object e, StackTrace st) => loggy.warning('could not apply keep top', e, st));
+    return done;
   }
+
+  /// Keeps the proxies of any region in [profile] again, at once.
+  Future<void> anyRegion(ProfileEntity profile) =>
+      _save(profile, (profile.userOverride ?? const UserOverride()).copyWith(keepTopCountries: null));
+
+  /// The profile whose proxies the core runs now.
+  Future<bool> _isActive(ProfileEntity profile) async => (await ref.read(activeProfileProvider.future))?.id == profile.id;
 
   /// The countries of [profile]'s proxies, with how many each has: where a running proxy's IP
   /// is, else the flag in its name. The most proxies first, then in [preferredCountries]' order.
   Future<List<(String, int)>> countries(ProfileEntity profile) async {
     final proxies = await readProfileProxies(ref.read(profilePathResolverProvider).file(profile.id));
     final live = {
-      // the main group: a routing rule's group, if the proxies page shows one, has only some proxies
-      for (final e in ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup?.items ?? const <OutboundInfo>[])
-        e.tag: e,
+      // the main group: a routing rule's group, if the proxies page shows one, has only some proxies.
+      // Another profile's proxies say nothing of these
+      if (await _isActive(profile))
+        for (final e in ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup?.items ?? const <OutboundInfo>[])
+          e.tag: e,
     };
     final counts = <String, int>{};
     for (final proxy in proxies) {
@@ -334,41 +345,6 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
     );
   }
 
-  /// Saves the [protocols] and [transports] of [profile]'s proxies that run, and only them (any
-  /// when empty), and applies them at once when the profile is connected.
-  Future<void> setKinds(ProfileEntity profile, {required List<String> protocols, required List<String> transports}) =>
-      _save(
-        profile,
-        (profile.userOverride ?? const UserOverride()).copyWith(
-          keepTopProtocols: protocols,
-          keepTopTransports: transports,
-        ),
-      );
-
-  /// Saves the proxies filter of [profile]: the ping limit ([maxPing] milliseconds, 0 for none), the
-  /// [protocols] and the [security] of the proxies that run (any when empty), and whether the insecure
-  /// ones are dropped ([dropInsecure]), in one change, applied at once when the profile is connected:
-  /// the core runs only those, and keep top rests the slower ones.
-  Future<void> setFilter(
-    ProfileEntity profile, {
-    required int maxPing,
-    required List<String> protocols,
-    required List<String> security,
-    required bool dropInsecure,
-  }) => _save(
-    profile,
-    (profile.userOverride ?? const UserOverride()).copyWith(
-      keepTopMaxPing: maxPing > 0 ? maxPing : null,
-      keepTopProtocols: protocols,
-      keepTopSecurity: security,
-      dropInsecure: dropInsecure ? true : null,
-    ),
-  );
-
-  /// The protocols and transports of [profile]'s proxies, with how many each has.
-  Future<ProxyKinds> kinds(ProfileEntity profile) async =>
-      kindsOf(await readProfileProxies(ref.read(profilePathResolverProvider).file(profile.id)));
-
   /// Keeps the proxy [tag] of [profile] loaded whatever its ping ([keep]), or leaves it to keep
   /// top again, and applies it at once when the profile is connected: the core takes it without
   /// a restart.
@@ -378,65 +354,64 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
     return _save(profile, (profile.userOverride ?? const UserOverride()).copyWith(keepTopPinned: pinned.toList()));
   }
 
-  /// Saves [tags] as the proxies of [profile] that run, and only them, and applies them at once
-  /// when the profile is connected.
-  Future<void> setTags(ProfileEntity profile, List<String> tags) =>
-      _save(profile, (profile.userOverride ?? const UserOverride()).copyWith(keepTags: tags));
+  Future<void> _save(ProfileEntity profile, UserOverride override) => _inOrder(() => _write(profile, override));
 
-  Future<void> _save(ProfileEntity profile, UserOverride override) async {
+  Future<void> _write(ProfileEntity profile, UserOverride override) async {
     final updated = profile.copyWith(userOverride: override);
     final saved = await ref.read(profileRepositoryProvider).requireValue.setUserOverride(profile.id, override).run();
     if (saved.isLeft()) {
       loggy.warning('could not save keep top for the profile: $saved');
       return;
     }
-    final active = await ref.read(activeProfileProvider.future);
-    if (active?.id == profile.id) await ref.read(connectionNotifierProvider.notifier).reconnect(updated);
+    if (await _isActive(profile)) await ref.read(connectionNotifierProvider.notifier).reconnect(updated);
   }
 
-  /// Asks how many of [profile]'s [count] proxies run, the fastest, or which ones, and applies the
-  /// answer; one already running stays chosen. Nothing changes when the dialog is dismissed.
-  Future<void> choose(ProfileEntity profile, int count) async {
-    final current = profile.keepTop;
-    final choice = await ref
-        .read(dialogNotifierProvider.notifier)
-        .showKeepTop(
-          count: count,
-          keep: current == keepTopAnswering || (current > 0 && current < count) ? current : keepTopDefault,
-          quick: profile.userOverride?.keepTopQuick ?? true,
-          firstFound: profile.userOverride?.keepTopFirstFound ?? false,
-          countries: profile.userOverride?.keepTopCountries ?? const [],
-          available: await countries(profile),
-        );
-    if (choice == null) return;
-    if (choice.keep == KeepTopDialog.pickByHand) {
-      await pick(profile);
-    } else {
-      await set(
-        profile,
-        choice.keep,
-        quick: choice.quick,
-        firstFound: choice.firstFound,
-        countries: choice.countries,
+  /// Shows [KeepTopDialog] for [profile], saves its answer in one change, and applies it at once when
+  /// the profile is connected. Nothing changes when the dialog is dismissed.
+  Future<void> choose(ProfileEntity profile) async {
+    final edited = await edit(profile);
+    if (edited == null || edited == (profile.userOverride ?? const UserOverride())) return;
+    await _save(profile, edited);
+  }
+
+  /// Shows [KeepTopDialog] for [profile], connected or not, and gives its override with the answer,
+  /// not saved; null when dismissed.
+  Future<UserOverride?> edit(ProfileEntity profile) async => ref
+      .read(dialogNotifierProvider.notifier)
+      .showKeepTop(
+        profile: profile,
+        proxies: await readProfileProxies(ref.read(profilePathResolverProvider).file(profile.id)),
+        regions: await countries(profile),
+        currentPing: await _currentPing(profile),
       );
-    }
+
+  /// The ping of the proxy in use, in milliseconds; null when [profile] is not the one connected, or
+  /// its proxy has not answered.
+  Future<int?> _currentPing(ProfileEntity profile) async {
+    if (!await _isActive(profile)) return null;
+    final ping = ref.read(mainOutboundsNotifierProvider).value?.items.firstOrNull?.items.firstOrNull?.urlTestDelay;
+    return ping != null && ConnectionConst.isValidDelay(ping) ? ping : null;
   }
 
-  /// Asks which of [profile]'s proxies run, and applies them; false when dismissed.
-  Future<bool> pick(ProfileEntity profile) async {
-    final proxies = await readProfileProxies(ref.read(profilePathResolverProvider).file(profile.id));
-    if (proxies.isEmpty) return false;
-    final chosen = await ref.read(dialogNotifierProvider.notifier).showKeepTags(profile: profile, proxies: proxies);
-    if (chosen == null || chosen.isEmpty) return false;
-    await setTags(profile, chosen);
-    return true;
-  }
+  /// What the profiles whose proxies [wakeAll] runs had saved.
+  final _woken = <String, UserOverride>{};
 
-  /// Runs all of [profile]'s proxies for a while, so the paused ones can be pinged and tested
-  /// while the user chooses; [restore] puts the user's choice back.
-  Future<void> wakeAll(ProfileEntity profile) =>
-      _save(profile, (profile.userOverride ?? const UserOverride()).copyWith(keepTop: -1, keepTags: null));
+  /// Runs all the proxies of the profile [id] for a while, so the paused ones can be pinged and tested
+  /// while the user chooses; [restore] puts back what was saved.
+  Future<void> wakeAll(String id) => _inOrder(() async {
+    final profile = await _saved(id);
+    if (profile == null) return;
+    final override = _woken.putIfAbsent(id, () => profile.userOverride ?? const UserOverride());
+    await _write(profile, override.copyWith(keepTop: -1, keepTags: null));
+  });
 
-  /// Puts back the choice [profile] had, after [wakeAll].
-  Future<void> restore(ProfileEntity profile) => _save(profile, profile.userOverride ?? const UserOverride());
+  /// Puts back what the profile [id] had saved, after [wakeAll].
+  Future<void> restore(String id) => _inOrder(() async {
+    final override = _woken.remove(id);
+    final profile = override == null ? null : await _saved(id);
+    if (profile != null) await _write(profile, override!);
+  });
+
+  Future<ProfileEntity?> _saved(String id) async =>
+      (await ref.read(profileRepositoryProvider).requireValue.getById(id).run()).getOrElse((_) => null);
 }

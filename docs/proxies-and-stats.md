@@ -56,7 +56,7 @@ hiddify-sing-box.
   `SpeedTestQueuedIcon` in `upload_speed.dart`) and `upload_testing` / `download_testing` once it is
   measured (a spinner). A queued test counts as busy: a tap does not ask for it again, and the
   keep-tags dialog waits for it to end.
-- **Keep top:** `KeepTopNotifier.choose` shows `KeepTopDialog` and saves the choice in the
+- **Keep top:** `KeepTopNotifier.choose` shows `KeepTopDialog` (see Filter) and saves the choice in the
   profile's `UserOverride`; `ProfileParser.profileOverride` sends it as `keep-top`,
   `keep-top-quick` (on unless turned off), `keep-top-first-found` (off unless turned on: the pick
   ends once `firstFoundCount(keep)` = max(2 × keep, min(20, 4 × keep)) proxies answer and keeps the
@@ -64,7 +64,7 @@ hiddify-sing-box.
   `keep-top-countries`. A subscription can set only `keep-top`. The core keeps the fastest in use
   and remembers the pings across restarts (hiddify-sing-box `keep_top`).
   The keep top footer shows for a profile of more than `bigProfileProxies` (50) proxies, or one
-  whose keep top or filter was chosen; its dialog opens from the filter button (see Filter).
+  whose keep top or filter was chosen; its button and its chips open the same dialog.
 - **Deep search, service check, clear speed tests:** `StartDeepSearch`, `CheckServices` (a stream),
   `ClearSpeedTests`.
 
@@ -82,24 +82,32 @@ cards and the side bar show it.
 
 ## Filter
 
-The proxies page has one filter button (`ProxiesFilterAction`, `keep_top/proxies_filter_dialog.dart`).
-It used to be two: the keep top button and a filter that only hid rows, while keep top went on
-running the slow and the other proxies (L43). Now the filter is the profile's and the core applies
-it: what it leaves out does not run. `ProxiesFilterDialog` changes nothing until OK, then
-`KeepTopNotifier.setFilter` saves it in one change of the profile's `UserOverride`, and a connected
-profile reconnects (a hot reload).
+Which proxies of a profile run is set in one dialog, `KeepTopDialog` (`keep_top/keep_top_dialog.dart`):
+how many (keep top) and every filter together. Do not add another place that sets one of them. It opens
+from the proxies page (`ProxiesFilterAction`, the keep top card), the profile page
+(`ProfileFilterSection`, one tile with `keepTopSummary`) and the profile's menu
+(`ProfileActionsMenu`), so also for a profile that is not the active one: it reads the profile's
+config, and only the active profile has pings and looked-up countries.
 
+The dialog changes nothing until OK, then pops the profile's `UserOverride` with only what the user
+touched changed (a count from the subscription's header is not made the user's own).
+`KeepTopNotifier.choose` saves it in one change and a connected profile reconnects (a hot reload);
+`KeepTopNotifier.edit` only returns it, for the profile page, which saves it with its Save button.
+
+- How many: `keepTop`, or `keepTags` picked by hand (`KeepTagsDialog`). With picks by hand the ping,
+  protocol, transport and region sections are hidden: the core does not look at them then. The picker
+  wakes every proxy of the active profile while it is open (`wakeAll`) and always puts back what was
+  saved (`restore`); saves run one after the other.
 - Highest ping: `keepTopMaxPing`, sent as `keep-top-max-ping` (ms); the core sets sing-box
   `keep_top.max_delay`. A slower proxy rests like one that does not answer, and another takes its
-  place; it shows under "at rest". With keep top on "all", it keeps every proxy fast enough.
-- Protocol: `keepTopProtocols` (`keep-top-protocols`, sing-box types, from the profile's config,
-  `profileProxyList`), several at once. `REALITY` is `keepTopSecurity` = `[reality]`
-  (`keep-top-security`, hiddify-core `ProxySecurity`; `ProfileProxy.security` reads it from the
-  config). The others are dropped from the config; none left, they all run.
-- Hide insecure: the profile filter's `dropInsecure` (`drop-insecure`, see profiles.md).
-- Hide invalid: the list's own (`ProxiesFilter`, preference `proxies_filter_hide_invalid`): a
-  config the core could not read never answers, and keep top rests it already. Applied in the page
-  (`ProxiesFilter.apply`), since the notifier sorts the core's list in place. Groups and the
-  selected proxy always stay.
-- "How many to keep running" opens the keep top dialog (`KeepTopNotifier.choose`).
-- The button is lit while any of these, or keep top, leaves proxies out.
+  place. The limits offered are five steps around the ping of the proxy in use (`pingLimits`), fixed
+  while the dialog is open; the limit saved is always among them. The saved limit never moves by itself.
+- Protocol and region: only the ticked ones (`keepTopProtocols`, `keepTopCountries`) or all but them
+  (`dropProtocols`, `dropCountries`). `keepProtocols` and `keepCountries` of older versions are still
+  read, and move to the keep top ones when the user changes them.
+- Transports: `keepTopTransports`; `REALITY` is `keepTopSecurity` = `[reality]`.
+- Hide: insecure (`dropInsecure`), duplicates (`dropDuplicates`), and invalid, the list's own
+  (`ProxiesFilter`, preference `proxies_filter_hide_invalid`, for every profile): a config the core could
+  not read never answers, and keep top rests it already. Groups and the selected proxy always stay.
+- More options: name patterns (`keepNames`, `dropNames`), quick test, stop at the first working.
+- The filter button is lit while any of these, or keep top, leaves proxies out.

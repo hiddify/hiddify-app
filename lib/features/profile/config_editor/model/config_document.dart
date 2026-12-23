@@ -453,21 +453,17 @@ const tlsRequiredProtocols = {
 /// The transports the wizard offers, in its order; a protocol gets the ones its schema has.
 const wizardTransports = ['ws', 'grpc', 'httpupgrade', 'xhttp', 'http', 'quic'];
 
-/// What the editor's "Clean up" can remove.
-enum ConfigProblem { duplicate, insecure, unreadable }
-
 /// The place of an item in a [ConfigDocument].
 typedef ConfigItemRef = ({ConfigItemKind kind, int index});
 
-/// The proxies of a config that repeat another, that are not secure, or that cannot be read. Groups and the
+/// The proxies of a config that repeat another, or that cannot be read. Groups and the
 /// built-in outbounds are never in it (see [isEditableOutbound]).
 class ConfigProblems {
-  ConfigProblems._(this.duplicates, this.insecure, this.unreadable);
+  ConfigProblems._(this.duplicates, this.unreadable);
 
   /// Reads [doc]; with [schema], a protocol the core does not know makes an item unreadable.
   factory ConfigProblems.of(ConfigDocument doc, {ConfigSchema? schema}) {
     final duplicates = <ConfigItemRef, String>{};
-    final insecure = <ConfigItemRef>{};
     final unreadable = <ConfigItemRef>{};
     final seen = <String, String>{};
     for (final kind in ConfigItemKind.values) {
@@ -490,24 +486,14 @@ class ConfigProblems {
         } else {
           seen[key] = tag;
         }
-        if (insecureReason(raw) != null) insecure.add(ref);
       }
     }
-    return ConfigProblems._(duplicates, insecure, unreadable);
+    return ConfigProblems._(duplicates, unreadable);
   }
 
   /// Each item that repeats an earlier one, with the tag of the first of them, which stays.
   final Map<ConfigItemRef, String> duplicates;
-  final Set<ConfigItemRef> insecure;
   final Set<ConfigItemRef> unreadable;
-
-  Set<ConfigItemRef> of(ConfigProblem problem) => switch (problem) {
-    ConfigProblem.duplicate => duplicates.keys.toSet(),
-    ConfigProblem.insecure => insecure,
-    ConfigProblem.unreadable => unreadable,
-  };
-
-  bool get isEmpty => duplicates.isEmpty && insecure.isEmpty && unreadable.isEmpty;
 }
 
 /// What makes two items the same proxy: every field but the name (`tag`), whatever the order of the keys. Two
@@ -521,95 +507,3 @@ Object? _sorted(Object? value) => switch (value) {
   final List<dynamic> list => [for (final v in list) _sorted(v)],
   _ => value,
 };
-
-extension ConfigDocumentCleanup on ConfigDocument {
-  /// Removes the items of [problems] in [chosen], and gives the number removed. An item that one kept uses as
-  /// its `detour` stays, unless it is a duplicate: the detour then names the first of its copies. Groups lose
-  /// the members removed, and a removed copy becomes the first of its copies; a group never loses its last
-  /// member: the first one then stays. A group's `default` follows the same rule, or is dropped when it goes.
-  int removeProblems(ConfigProblems problems, Set<ConfigProblem> chosen) {
-    final remove = {for (final problem in chosen) ...problems.of(problem)};
-    if (remove.isEmpty) return 0;
-    Map<String, dynamic>? at(ConfigItemRef ref) => switch ((root[ref.kind.key] as List?)?[ref.index]) {
-      final Map<String, dynamic> item => item,
-      _ => null,
-    };
-    final owner = <String, ConfigItemRef>{};
-    for (final kind in ConfigItemKind.values) {
-      for (final (index, raw) in ((root[kind.key] as List?) ?? const []).indexed) {
-        if (raw case {'tag': final String tag} when tag.isNotEmpty) owner.putIfAbsent(tag, () => (kind: kind, index: index));
-      }
-    }
-    final all = [
-      for (final kind in ConfigItemKind.values)
-        for (var i = 0; i < ((root[kind.key] as List?)?.length ?? 0); i++) (kind: kind, index: i),
-    ];
-    // a removed duplicate's tag -> the tag of the copy that stays
-    String follow(String tag) {
-      final ref = owner[tag];
-      if (ref != null && remove.contains(ref)) {
-        if (problems.duplicates[ref] case final String first when first.isNotEmpty && first != tag) return first;
-      }
-      return tag;
-    }
-
-    bool removed(String tag) => switch (owner[tag]) {
-      final ConfigItemRef ref => remove.contains(ref),
-      null => false,
-    };
-    // where a reference to [tag] points after the clean-up, or null when what it can point at goes
-    String? resolve(String tag) {
-      final to = follow(tag);
-      return removed(to) ? null : to;
-    }
-
-    // keeps the item a reference to [tag] ends at; true when it was to be removed
-    bool keep(String tag) {
-      final target = owner[follow(tag)];
-      return target != null && remove.remove(target);
-    }
-
-    // a kept item keeps its detour, and a group at least one member
-    for (var changed = true; changed;) {
-      changed = false;
-      for (final ref in all) {
-        if (remove.contains(ref)) continue;
-        final item = at(ref);
-        if (item == null) continue;
-        if (item['detour'] case final String detour when detour.isNotEmpty && resolve(detour) == null) {
-          if (keep(detour)) changed = true;
-        }
-        if (item['outbounds'] case final List<dynamic> members) {
-          final tags = members.whereType<String>().toList();
-          if (tags.isNotEmpty && tags.every((m) => resolve(m) == null) && keep(tags.first)) changed = true;
-        }
-      }
-    }
-    for (final ref in all) {
-      if (remove.contains(ref)) continue;
-      final item = at(ref);
-      if (item == null) continue;
-      if (item['detour'] case final String detour when removed(detour)) item['detour'] = resolve(detour);
-      if (item['outbounds'] case final List<dynamic> members) {
-        item['outbounds'] = <dynamic>{
-          for (final m in members)
-            if (m is! String)
-              m
-            else if (resolve(m) case final String to)
-              to,
-        }.toList();
-      }
-      if (item['default'] case final String preferred when removed(preferred)) {
-        if (resolve(preferred) case final String to) {
-          item['default'] = to;
-        } else {
-          item.remove('default');
-        }
-      }
-    }
-    for (final ref in remove.toList()..sort((a, b) => b.index.compareTo(a.index))) {
-      (root[ref.kind.key] as List).removeAt(ref.index);
-    }
-    return remove.length;
-  }
-}

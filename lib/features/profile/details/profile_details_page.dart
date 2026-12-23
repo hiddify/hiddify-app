@@ -15,12 +15,9 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
-  const ProfileDetailsPage({super.key, required this.id, this.cleanUp = false});
+  const ProfileDetailsPage({super.key, required this.id});
 
   final String id;
-
-  /// Opened from "Clean up proxies" in the profile's menu: the editor asks what to remove at once.
-  final bool cleanUp;
 
   String _genSliderText(Translations t, int sliderValue) {
     if (sliderValue == 0) {
@@ -39,8 +36,6 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
     final t = ref.watch(translationsProvider).requireValue;
     final formKey = useMemoized(() => GlobalKey<FormState>());
     final provider = profileDetailsNotifierProvider(id);
-    // "Clean up proxies" asks once per opening of the page, not each time the editor is built again
-    final cleanUpPending = useRef(cleanUp);
     // the search in the editor is open: the details give their room to its results
     final searching = useState(false);
     // the lock as last read: a change to the profile (its name, a filter) reads it again, and the editor
@@ -110,6 +105,8 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                           child: Form(
                             key: formKey,
                             child: Column(
+                              // the URL stood in the middle: a block narrower than the page starts at its edge
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -142,6 +139,11 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                         const Gap(4),
                                         SelectableText(
                                           url,
+                                          // read left to right in every language, at the side its label is on
+                                          textDirection: TextDirection.ltr,
+                                          textAlign: Directionality.of(context) == TextDirection.rtl
+                                              ? TextAlign.right
+                                              : TextAlign.left,
                                           style: theme.textTheme.bodySmall!.copyWith(
                                             color: theme.colorScheme.onSurfaceVariant,
                                           ),
@@ -155,6 +157,12 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                     subtitle: Text(t.pages.profiles.protection.fieldsMsg),
                                     dense: true,
                                   ),
+                                const Divider(indent: 16, endIndent: 16),
+                                // above the update settings, so it is in sight on a phone without a scroll
+                                ProfileFilterSection(
+                                  profile: data.profile,
+                                  onChanged: ref.read(provider.notifier).setUserOverride,
+                                ),
                                 const Divider(indent: 16, endIndent: 16),
                                 if (data.profile case RemoteProfileEntity(:final options)) ...[
                                   SwitchListTile.adaptive(
@@ -223,12 +231,6 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                   ),
                                   const Divider(indent: 16, endIndent: 16),
                                 ],
-                                ProfileFilterSection(
-                                  profileId: id,
-                                  userOverride: userOverride,
-                                  onChanged: ref.read(profileDetailsNotifierProvider(id).notifier).setUserOverride,
-                                ),
-                                const Divider(indent: 16, endIndent: 16),
                                 if (PlatformUtils.isWindows || PlatformUtils.isLinux)
                                   ListTile(
                                     title: Text(t.pages.profileDetails.form.adminPreference),
@@ -339,8 +341,6 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                               // the proxies as a list, each edited in a form built from the core's schema
                               ? ConfigEditor(
                                   json: config.text,
-                                  openCleanUp: cleanUpPending.value,
-                                  onCleanUpAsked: () => cleanUpPending.value = false,
                                   canShare: lock.canShareConfig,
                                   searching: searching,
                                   userOverride: data.profile.userOverride,

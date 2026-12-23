@@ -342,32 +342,16 @@ void main() {
     expect(((draft?['tls'] as Map)['utls'] as Map)['fingerprint'], 'chrome');
   });
 
-  testWidgets('"Clean up" removes the duplicates it picks first, and undo brings them back', (tester) async {
+  testWidgets('a repeated proxy is marked; which ones run is not set here', (tester) async {
     final copy = {...(config['outbounds']! as List<dynamic>)[0] as Map<String, dynamic>, 'tag': 'my-vless copy'};
     final json = jsonEncode({
       ...config,
       'outbounds': [...config['outbounds']! as List<dynamic>, copy],
     });
-    String? changed;
-    await pump(tester, Scaffold(body: ConfigEditor(json: json, onChanged: (v) => changed = v)));
-    expect(find.text('my-vless copy'), findsOneWidget);
+    await pump(tester, Scaffold(body: ConfigEditor(json: json, onChanged: (_) {})));
     expect(find.byTooltip('Same as “my-vless”'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('Clean up proxies'));
-    await tester.pumpAndSettle();
-    expect(find.text('Duplicates (1)'), findsOneWidget);
-    expect(find.text('Insecure (1)'), findsOneWidget);
-    expect(find.text('Unreadable (0)'), findsOneWidget);
-    await tester.tap(find.text('Remove 1 proxy'));
-    await tester.pumpAndSettle();
-    expect(find.text('my-vless copy'), findsNothing);
-    expect(find.text('plain'), findsOneWidget);
-    expect(((jsonDecode(changed!) as Map<String, dynamic>)['outbounds'] as List).length, 2);
-
-    await tester.tap(find.text('Undo'));
-    await tester.pumpAndSettle();
-    expect(find.text('my-vless copy'), findsOneWidget);
-    expect(((jsonDecode(changed!) as Map<String, dynamic>)['outbounds'] as List).length, 3);
+    expect(find.byTooltip('Filter proxies'), findsNothing);
+    expect(find.byIcon(Icons.cleaning_services_outlined), findsNothing);
   });
 
   // the first proxy, through its menu
@@ -394,21 +378,6 @@ void main() {
     expect(find.text('my-vless'), findsNothing);
   });
 
-  testWidgets('the undo of "Clean up" closes by itself', (tester) async {
-    await pump(tester, Scaffold(body: ConfigEditor(json: jsonEncode(config), onChanged: (_) {})));
-    await tester.tap(find.byTooltip('Clean up proxies'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Insecure (1)'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Remove 1 proxy'));
-    await tester.pumpAndSettle();
-    expect(find.text('Undo'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 9));
-    await tester.pumpAndSettle();
-    expect(find.text('Undo'), findsNothing);
-    expect(find.text('plain'), findsNothing);
-  });
-
   testWidgets('an undo pressed after the editor is gone changes nothing', (tester) async {
     var changes = 0;
     late StateSetter rebuild;
@@ -432,47 +401,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(changes, 1);
-  });
-
-  testWidgets('opened from the profile menu, it asks what to clean up at once', (tester) async {
-    await pump(tester, Scaffold(body: ConfigEditor(json: jsonEncode(config), onChanged: (_) {}, openCleanUp: true)));
-    expect(find.text('Insecure (1)'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(find.text('Insecure (1)'), findsNothing);
-    expect(find.text('plain'), findsOneWidget);
-  });
-
-  testWidgets('asked once, it does not ask again when the page builds the editor anew', (tester) async {
-    // as the profile page does: it keeps whether the question is still to come, and a change to the
-    // profile can build a new editor
-    var pending = true;
-    var generation = 0;
-    late StateSetter rebuild;
-    await pump(
-      tester,
-      Scaffold(
-        body: StatefulBuilder(
-          builder: (context, setState) {
-            rebuild = setState;
-            return ConfigEditor(
-              key: ValueKey(generation),
-              json: jsonEncode(config),
-              onChanged: (_) {},
-              openCleanUp: pending,
-              onCleanUpAsked: () => pending = false,
-            );
-          },
-        ),
-      ),
-    );
-    expect(find.text('Insecure (1)'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    rebuild(() => generation++);
-    await tester.pumpAndSettle();
-    expect(find.text('Insecure (1)'), findsNothing);
-    expect(find.text('plain'), findsOneWidget);
   });
 
   testWidgets('on a phone, the search field takes the row so the typed text is visible (#2997)', (tester) async {

@@ -7,6 +7,7 @@ import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/keep_top/country_names.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
@@ -104,7 +105,7 @@ String flagOf(String code) => String.fromCharCodes(code.codeUnits.map((c) => c -
 /// Which of [profile]'s [proxies] run, chosen on a list like the proxy page's: their ping and
 /// speeds, sorted and filtered by country, protocol and status, and tested one, the chosen, the
 /// fastest or all at once. Proxies keep top paused can be run for the while, and go back to how
-/// they were when the picker is dismissed. Pops the chosen tags in the profile's order.
+/// they were when the picker closes. Pops the chosen tags in the profile's order.
 class KeepTagsDialog extends HookConsumerWidget {
   const KeepTagsDialog({super.key, required this.profile, required this.proxies});
 
@@ -161,7 +162,9 @@ class KeepTagsDialog extends HookConsumerWidget {
     // what the core knows of the proxies it runs: ping, speeds
     // the main group, with every proxy, even while the proxies page shows a routing rule's group
     ref.watch(proxiesOverviewNotifierProvider);
-    final group = ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup;
+    // it is the active profile's: another profile's proxies are chosen without pings
+    final active = ref.watch(activeProfileProvider).value?.id == profile.id;
+    final group = active ? ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup : null;
     final live = {
       for (final e in group?.items ?? const <OutboundInfo>[])
         if (!e.isGroup) e.tag: e,
@@ -401,7 +404,7 @@ class KeepTagsDialog extends HookConsumerWidget {
 
     Future<void> wake() async {
       woke.value = true;
-      await ref.read(keepTopNotifierProvider.notifier).wakeAll(profile);
+      await ref.read(keepTopNotifierProvider.notifier).wakeAll(profile.id);
     }
 
     final pausedCount = connected ? tags.where(paused).length : 0;
@@ -415,10 +418,10 @@ class KeepTagsDialog extends HookConsumerWidget {
     String groupLabel(String group) => countryGroups[group]!.map(flagOf).join('  ');
 
     return PopScope(
-      // dismissed: the proxies run as they did before the picker woke them
+      // the proxies run as they did before the picker woke them; what was chosen is saved by the caller
       onPopInvokedWithResult: (didPop, result) {
-        if (didPop && result == null && woke.value) {
-          unawaited(ref.read(keepTopNotifierProvider.notifier).restore(profile));
+        if (didPop && woke.value) {
+          unawaited(ref.read(keepTopNotifierProvider.notifier).restore(profile.id));
         }
       },
       child: Dialog(

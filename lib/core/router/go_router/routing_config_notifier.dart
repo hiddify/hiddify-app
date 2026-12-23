@@ -176,7 +176,6 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                           state.pageKey,
                           ProfileDetailsPage(
                             id: state.pathParameters['id']!,
-                            cleanUp: state.uri.queryParameters['cleanUp'] == '1',
                           ),
                         ),
                       ),
@@ -200,7 +199,6 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                           state.pageKey,
                           ProfileDetailsPage(
                             id: state.pathParameters['id']!,
-                            cleanUp: state.uri.queryParameters['cleanUp'] == '1',
                           ),
                         ),
                       ),

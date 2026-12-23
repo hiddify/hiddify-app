@@ -38,6 +38,44 @@ void main() {
     });
   }
 
+  // hiddify-core config.ChosenProxies and KindProxies, after the filter's rules: what KeepTopDialog keeps the
+  // protocols, the transports, REALITY and the ones picked by hand in
+  test('the kinds kept and the ones picked by hand, of what the other rules leave', () {
+    Map<String, dynamic> proxy(String tag, {String type = 'vless', String? transport, bool reality = false, String? detour}) => {
+      'type': type,
+      'tag': tag,
+      'tls': {
+        'enabled': true,
+        if (reality) 'reality': {'enabled': true},
+      },
+      if (transport != null) 'transport': {'type': transport},
+      'detour': ?detour,
+    };
+    final doc = ConfigDocument({
+      'outbounds': [
+        proxy('entry', type: 'trojan'),
+        proxy('reality', reality: true, detour: 'entry'),
+        proxy('reality ws', reality: true, transport: 'ws'),
+        proxy('tls ws', transport: 'ws'),
+      ],
+    });
+    List<Object?> dropped(UserOverride override) => [
+      for (final ref in filterProfile(doc, override).dropped) doc.items(ref.kind)[ref.index]['tag'],
+    ];
+    expect(dropped(const UserOverride(keepTopProtocols: ['trojan'])), ['reality', 'reality ws', 'tls ws']);
+    expect(dropped(const UserOverride(keepTopSecurity: ['reality'])), ['tls ws']);
+    expect(dropped(const UserOverride(keepTopTransports: ['ws'])), ['entry', 'reality']);
+    expect(dropped(const UserOverride(keepTopSecurity: ['reality'], dropNames: ['ws'])), ['reality ws', 'tls ws']);
+    // none of the kind is left: that rule is not applied, the others are
+    expect(dropped(const UserOverride(keepTopSecurity: ['reality'], dropNames: ['^reality'])), ['reality', 'reality ws']);
+    expect(filterProfile(doc, const UserOverride(keepTopTransports: ['grpc'])).noneLeft, isTrue);
+    // picked by hand, they run whatever their kind is, while any is still there
+    expect(dropped(const UserOverride(keepTopSecurity: ['reality'], keepTags: ['tls ws'])), ['entry', 'reality', 'reality ws']);
+    expect(dropped(const UserOverride(keepTopSecurity: ['reality'], keepTags: ['gone'])), ['tls ws']);
+    // only the running core knows the fastest, their pings and where their IPs are
+    expect(dropped(const UserOverride(keepTop: 1, keepTopMaxPing: 100, keepTopCountries: ['DE'])), isEmpty);
+  });
+
   test('insecure as the core tells it: MASQUE, WARP over it and Sudoku', () {
     const unverified = {'insecure': true};
     expect(insecureReason({'type': 'masque', 'tls': unverified}), 'tls_insecure');
