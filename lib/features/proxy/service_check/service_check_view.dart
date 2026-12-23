@@ -27,7 +27,11 @@ ServiceBrand serviceBrand(Translations t, String id) {
     'grok' => (name: 'Grok', icon: Icons.bolt_rounded, color: const Color(0xFF8E8E93)),
     'copilot' => (name: 'Copilot', icon: Icons.assistant_outlined, color: const Color(0xFF7B61FF)),
     'antigravity' => (name: 'Antigravity', icon: Icons.rocket_launch_outlined, color: const Color(0xFF34A853)),
-    'notebooklm' => (name: 'NotebookLM', icon: Icons.menu_book_outlined, color: const Color(0xFF4285F4)),
+    'notebooklm' => (
+      name: 'Gemini Notebook (NotebookLM)',
+      icon: Icons.menu_book_outlined,
+      color: const Color(0xFF4285F4),
+    ),
     'qwen' => (name: 'Qwen', icon: Icons.forum_outlined, color: const Color(0xFF615CED)),
     'meta_ai' => (name: 'Meta AI (Muse)', icon: Icons.all_inclusive_rounded, color: const Color(0xFF0668E1)),
     'netflix' => (name: 'Netflix', icon: Icons.movie_outlined, color: const Color(0xFFE50914)),

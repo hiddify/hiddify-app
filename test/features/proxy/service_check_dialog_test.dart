@@ -144,6 +144,26 @@ void main() {
     expect(find.text(sheet.noAnswer), findsOneWidget);
   });
 
+  testWidgets("NotebookLM is listed by Google's new name and its old one", (tester) async {
+    await show(tester);
+    reports.add(
+      ServiceCheckReport(
+        tag: 'proxy',
+        done: true,
+        results: [
+          _result(
+            'notebooklm',
+            ServiceCategory.SERVICE_CATEGORY_AI,
+            ServiceStatus.SERVICE_STATUS_AVAILABLE,
+            region: 'DE',
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Gemini Notebook (NotebookLM)'), findsOneWidget);
+  });
+
   test("a service the app does not know yet is told in the core's words", () async {
     final t = await AppLocale.en.build();
     final result = ServiceCheckResult(id: 'new_service', about: 'Opens example.com.');
