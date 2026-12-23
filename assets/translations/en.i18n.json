@@ -139,6 +139,8 @@
         "title": "Filter proxies",
         "subtitle": "Only matching proxies run. Slower ones rest.",
         "maxPing": "Highest ping (ms)",
+        "currentPing": "Current proxy: $ping ms",
+        "more": "More options",
         "protocol": "Protocol",
         "any": "Any",
         "clear": "Clear",
@@ -667,20 +669,11 @@
         "adminPreferenceReset": "Ask each time about administrator permission"
       },
       "filter": {
-        "title": "Filter",
-        "subtitle": "Applies after each subscription update",
         "keepNames": "Only names matching",
         "dropNames": "Remove names matching",
         "namesHint": "One per line: text or a regular expression",
-        "protocols": "Protocols",
-        "countries": "Countries (by the flag in the name)",
         "onlyThese": "Only these",
         "removeThese": "Remove these",
-        "onlyTheseHint": "Only the ticked ones stay. Everything else is removed.",
-        "removeTheseHint": "The ticked ones are removed. Everything else stays.",
-        "dropInsecure": "Remove insecure proxies",
-        "dropDuplicates": "Remove duplicates",
-        "dropDuplicatesHint": "The same proxy under another name",
         "noneLeft": "If the filter leaves no proxy, all of them are used."
       }
     },
@@ -750,23 +743,9 @@
         "other": "$count proxies added"
       },
       "cleanUp": {
-        "title": "Clean up proxies",
         "duplicates": "Duplicates",
-        "duplicatesHint": "Same settings as an earlier proxy, under another name. The first one stays.",
         "duplicateOf": "Same as “$name”",
-        "insecure": "Insecure",
-        "insecureHint": "Anyone on the way can read or change their traffic",
-        "unreadable": "Unreadable",
-        "unreadableHint": "No protocol, or one this app doesn’t know",
-        "nothing": "No duplicate, insecure or unreadable proxies",
-        "remove(plural, param=count)": {
-          "one": "Remove $count proxy",
-          "other": "Remove $count proxies"
-        },
-        "removed(plural, param=count)": {
-          "one": "$count proxy removed",
-          "other": "$count proxies removed"
-        }
+        "unreadableHint": "No protocol, or one this app doesn’t know"
       },
       "category": {
         "popular": "Popular",

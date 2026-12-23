@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
@@ -10,308 +9,11 @@ import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/keep_top/country_names.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
+import 'package:hiddify/features/proxy/keep_top/keep_top_dialog.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// The proxies as dots: the running ones lit, the paused ones dim, and how many more there are.
-/// The lit ones light up one after the other.
-class KeepTopDots extends HookWidget {
-  const KeepTopDots({super.key, required this.running, required this.total});
-
-  final int running;
-  final int total;
-
-  static const _shown = 16;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = Theme.of(context).colorScheme;
-    final controller = useAnimationController(duration: const Duration(milliseconds: 1100));
-    useEffect(() {
-      controller.forward();
-      return null;
-    }, const []);
-    final shown = min(total, _shown);
-    final lit = min(running, shown);
-    final more = total - shown;
-    return Directionality(
-      // the count reads after the dots in every language
-      textDirection: TextDirection.ltr,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < shown; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2.5),
-              child: i < lit
-                  ? AnimatedBuilder(
-                      animation: controller,
-                      builder: (context, _) {
-                        final v = Interval(
-                          i / shown * 0.6,
-                          i / shown * 0.6 + 0.4,
-                          curve: Curves.easeOutBack,
-                        ).transform(controller.value);
-                        return _Dot(
-                          color: Color.lerp(s.outlineVariant, s.primary, v.clamp(0, 1))!,
-                          scale: 0.6 + 0.4 * v,
-                          glow: s.primary.withValues(alpha: .45 * v.clamp(0, 1)),
-                        );
-                      },
-                    )
-                  : _Dot(color: s.outlineVariant.withValues(alpha: 0.6), scale: 0.8),
-            ),
-          if (more > 0) ...[
-            const Gap(6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-              decoration: BoxDecoration(
-                color: s.onSurface.withValues(alpha: .07),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '+$more',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: s.onSurfaceVariant,
-                  letterSpacing: .3,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// A dot; a change of its look, when how many run changes, animates.
-class _Dot extends StatelessWidget {
-  const _Dot({required this.color, required this.scale, this.glow});
-
-  final Color color;
-  final double scale;
-
-  /// The halo of a running proxy.
-  final Color? glow;
-
-  static const _change = Duration(milliseconds: 220);
-
-  @override
-  Widget build(BuildContext context) => AnimatedScale(
-    scale: scale,
-    duration: _change,
-    child: AnimatedContainer(
-      duration: _change,
-      width: 10,
-      height: 10,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-        boxShadow: [if (glow case final glow?) BoxShadow(color: glow, blurRadius: 6, spreadRadius: .5)],
-      ),
-    ),
-  );
-}
-
-/// What the keep top dialog answers: how many run, the fastest (-1 for all of them, or
-/// [KeepTopDialog.pickByHand]), whether they are picked by a quick test, and whether the pick ends once
-/// that many answer.
-typedef KeepTopChoice = ({int keep, bool quick, bool firstFound, List<String> countries});
-
-/// Asks how many of a profile's [count] proxies run, the fastest, starting at [keep], and whether
-/// a quick test picks them, starting at [quick], and whether the pick ends once that many
-/// answer, starting at [firstFound]. Pops the choice: -1 to run them all,
-/// [keepTopAnswering] for the ones that answer, or [pickByHand] to choose them one by one.
-class KeepTopDialog extends HookConsumerWidget {
-  const KeepTopDialog({
-    super.key,
-    required this.count,
-    required this.keep,
-    this.quick = true,
-    this.firstFound = false,
-    this.countries = const [],
-    this.available = const [],
-  });
-
-  final int count;
-  final int keep;
-  final bool quick;
-  final bool firstFound;
-
-  /// The countries chosen to keep proxies of; none for any.
-  final List<String> countries;
-
-  /// The countries of the profile's proxies, with how many each has, in the order offered.
-  final List<(String, int)> available;
-
-  /// Popped when the user chooses the proxies that run themselves.
-  static const pickByHand = 0;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationsProvider).requireValue;
-    final text = t.dialogs.keepTop;
-    final theme = Theme.of(context);
-    final s = theme.colorScheme;
-    final chosen = useState(keep);
-    final quickTest = useState(quick);
-    final firstFoundTest = useState(firstFound);
-    final chosenCountries = useState(<String>{...countries});
-    final n = chosen.value;
-    // the counts the chevron offers, below the profile's proxy count
-    final counts = {..._keepCounts.where((c) => c < count), if (keep > 0 && keep < count) keep}.toList()..sort();
-    final button = switch (n) {
-      keepTopAnswering => text.keepAnswering,
-      < 0 => text.useAll(count: count),
-      _ => text.keep(keep: n),
-    };
-    Widget dots = KeepTopDots(key: ValueKey(n), running: n > 0 ? n : count, total: count);
-    if (n == keepTopAnswering && !MediaQuery.disableAnimationsOf(context)) {
-      // which ones answer is known once they are tested
-      dots = dots
-          .animate(onPlay: (c) => c.repeat())
-          .shimmer(duration: 1400.ms, color: s.primary.withValues(alpha: .6), angle: .4);
-    }
-    void done(int keep) =>
-        Navigator.of(context).pop((
-      keep: keep,
-      quick: quickTest.value,
-      firstFound: firstFoundTest.value,
-      countries: chosenCountries.value.toList(),
-    ));
-
-    return AlertDialog(
-      contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // what this is about
-              Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: s.primaryContainer),
-                    child: Icon(Icons.filter_alt_rounded, size: 22, color: s.onPrimaryContainer),
-                  ),
-                  const Gap(14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(text.title, style: theme.textTheme.titleLarge),
-                        const Gap(2),
-                        Text(
-                          text.subtitle(count: count),
-                          style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const Gap(24),
-              // what that answer runs
-              Row(
-                children: [
-                  Expanded(
-                    child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: dots),
-                  ),
-                  const Gap(12),
-                  Text(
-                    n > 0 ? '$n / $count' : (n == keepTopAnswering ? '? / $count' : '$count / $count'),
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: s.primary,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ],
-              ),
-              // how they are picked; nothing is picked when all of them run
-              AnimatedSize(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOutCubic,
-                child: n == -1
-                    ? const SizedBox(width: double.infinity)
-                    : Padding(
-                        padding: const EdgeInsets.only(top: 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _PickSwitch(
-                              icon: Icons.speed_rounded,
-                              title: text.quick,
-                              hint: text.quickHint,
-                              points: [
-                                (Icons.history_rounded, text.quickFirst),
-                                (Icons.flag_rounded, text.quickStop),
-                                (Icons.fiber_new_rounded, text.quickNew),
-                              ],
-                              value: quickTest.value,
-                              onChanged: (value) => quickTest.value = value,
-                            ),
-                            // ending at the first ones that answer needs a number of them
-                            if (n > 0) ...[
-                              const Gap(8),
-                              _PickSwitch(
-                                icon: Icons.bolt_rounded,
-                                title: text.firstFound,
-                                hint: text.firstFoundHint(keep: n, found: min(count, firstFoundCount(n))),
-                                points: [
-                                  (Icons.check_circle_rounded, text.firstFoundStop(keep: n, found: min(count, firstFoundCount(n)))),
-                                  (Icons.savings_rounded, text.firstFoundSaves),
-                                  (Icons.update_rounded, text.firstFoundLater),
-                                ],
-                                value: firstFoundTest.value,
-                                onChanged: (value) => firstFoundTest.value = value,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-              ),
-              const Gap(24),
-              // the TV remote's center button keeps them; the chevron picks how many
-              _KeepButton(
-                label: chosenCountries.value.isEmpty
-                    ? button
-                    : '$button  ${chosenCountries.value.map(flagOf).join(' ')}',
-                tooltip: text.howMany,
-                counts: counts,
-                extras: [(value: keepTopAnswering, label: text.answering), (value: -1, label: text.everyOne)],
-                // where they are: between "working" and "all"
-                beforeLastExtra: _CountryPill(
-                  available: available,
-                  chosen: chosenCountries.value,
-                  onChanged: (value) => chosenCountries.value = value,
-                ),
-                count: n,
-                onCount: (value) => chosen.value = value,
-                onKeep: () => done(n),
-                autofocus: true,
-                expand: true,
-              ),
-              const Gap(4),
-              TextButton.icon(
-                style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
-                onPressed: () => done(pickByHand),
-                icon: const Icon(Icons.checklist_rounded, size: 18),
-                label: Text(text.pickByHand),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// Under the proxies in use: the fold that shows, or hides, the [count] proxies keep top left at
 /// rest. They stay in the profile; a tap on one selects it, which loads it and tests it.
@@ -353,8 +55,7 @@ class RestingProxiesHeader extends ConsumerWidget {
 
 /// At the end of the proxies in use, of a big profile: how many of its proxies run, as one big
 /// figure over a bar, the facts about them as chips, and the button that changes how many run.
-/// The chips change what they say: the one of how many opens the counts, the one of where the
-/// countries.
+/// The button and the chips all open [KeepTopDialog], where all of it is set together.
 /// [listed] is how many proxies are in use now (the ones keep top left at rest are not),
 /// [picking] whether the core still looks for the fastest. With regions chosen, a line says when
 /// proxies of other regions answered faster, and offers to keep any region.
@@ -374,15 +75,6 @@ class KeepTopFooter extends HookConsumerWidget {
     final theme = Theme.of(context);
     final s = theme.colorScheme;
     final busy = useState(false);
-    final countMenu = useMemoized(MenuController.new);
-    final regionMenu = useMemoized(MenuController.new);
-    final kindMenu = useMemoized(MenuController.new);
-    // the protocols and transports ticked in the open menu: applied when it closes
-    final tickedKinds = useState<({Set<String> protocols, Set<String> transports})?>(null);
-    // the profile's countries, read when their menu opens
-    final available = useState(const <(String, int)>[]);
-    // the countries ticked in the open menu: applied when it closes
-    final ticked = useState<Set<String>?>(null);
     // "test again": each proxy asked for, with the time of its test then; it is done once that
     // time changed. One that never answers stops being waited for after _retestWait
     final retest = useState(const <String, int>{});
@@ -418,24 +110,7 @@ class KeepTopFooter extends HookConsumerWidget {
       }
     }
 
-    void choose() => apply((notifier) => notifier.choose(profile, total));
-
-    Future<void> setRegions(Set<String> value) async {
-      if (!setEquals(value, regions.toSet())) {
-        await apply((notifier) => notifier.set(profile, keepTop, countries: value.toList()));
-      }
-      if (context.mounted) ticked.value = null;
-    }
-
-    Future<void> setKinds(({Set<String> protocols, Set<String> transports}) value) async {
-      if (!setEquals(value.protocols, protocols.toSet()) || !setEquals(value.transports, transports.toSet())) {
-        await apply(
-          (notifier) =>
-              notifier.setKinds(profile, protocols: value.protocols.toList(), transports: value.transports.toList()),
-        );
-      }
-      if (context.mounted) tickedKinds.value = null;
-    }
+    void choose() => apply((notifier) => notifier.choose(profile));
 
     // the core goes through them a few at a time, and says while it does
     final picking = keeping && !chosen && this.picking;
@@ -449,59 +124,22 @@ class KeepTopFooter extends HookConsumerWidget {
     final warn = theme.brightness == Brightness.dark ? const Color(0xFFFFB74D) : const Color(0xFFB45309);
 
     final enabled = !busy.value;
-    // which ones run: a tap opens the counts, or the proxies picked by hand
-    final Widget mode;
-    if (chosen) {
-      mode = _Fact(
-        icon: Icons.checklist_rounded,
-        label: text.modeChosen,
-        onTap: enabled ? () => apply((notifier) => notifier.pick(profile)) : null,
-      );
-    } else {
-      void toggle() => countMenu.isOpen ? countMenu.close() : countMenu.open();
-      final onTap = enabled ? toggle : null;
-      mode = MenuAnchor(
-        controller: countMenu,
-        alignmentOffset: const Offset(0, 6),
-        style: MenuStyle(
-          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-          padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-        ),
-        menuChildren: [
-          _CountPicker(
-            title: t.dialogs.keepTop.howMany,
-            counts: {..._keepCounts.where((c) => c < total), if (keepTop > 0 && keepTop < total) keepTop}.toList()
-              ..sort(),
-            extras: [
-              (value: keepTopAnswering, label: t.dialogs.keepTop.answering),
-              (value: -1, label: t.dialogs.keepTop.everyOne),
-            ],
-            count: keepTop,
-            onCount: (n) {
-              countMenu.close();
-              if (n != keepTop) apply((notifier) => notifier.set(profile, n));
-            },
-          ),
-        ],
-        child: fewer
-            ? _Fact(
-                icon: Icons.error_outline_rounded,
-                label: text.onlyAnswer(keep: wanted, n: listed),
-                color: warn,
-                onTap: onTap,
-              )
-            : wanted > 0 && keeping
-            ? _Fact(
-                icon: Icons.bolt_rounded,
-                label: text.modeTop(keep: wanted),
-                onTap: onTap,
-              )
-            : answering
-            ? _Fact(icon: Icons.check_circle_outline_rounded, label: text.modeWorking, onTap: onTap)
-            : _Fact(icon: Icons.all_inclusive_rounded, label: t.dialogs.keepTop.everyOne, onTap: onTap),
-      );
-    }
-    final shownRegions = ticked.value ?? regions.toSet();
+    final onTap = enabled ? choose : null;
+    // which ones run
+    final mode = chosen
+        ? _Fact(icon: Icons.checklist_rounded, label: text.modeChosen, onTap: onTap)
+        : fewer
+        ? _Fact(
+            icon: Icons.error_outline_rounded,
+            label: text.onlyAnswer(keep: wanted, n: listed),
+            color: warn,
+            onTap: onTap,
+          )
+        : wanted > 0 && keeping
+        ? _Fact(icon: Icons.bolt_rounded, label: text.modeTop(keep: wanted), onTap: onTap)
+        : answering
+        ? _Fact(icon: Icons.check_circle_outline_rounded, label: text.modeWorking, onTap: onTap)
+        : _Fact(icon: Icons.all_inclusive_rounded, label: t.dialogs.keepTop.everyOne, onTap: onTap);
     // the regions keep the slower ones: proxies elsewhere answered faster
     final faster = chosen || picking ? 0 : fasterOutsideRegions(proxies, regions);
     // what the test found so far: how many answer, how many do not
@@ -526,60 +164,26 @@ class KeepTopFooter extends HookConsumerWidget {
       if (!started && context.mounted) retest.value = const {};
     }
 
-    final kinds = kindsOf(all);
-    final shownKinds = tickedKinds.value ?? (protocols: protocols.toSet(), transports: transports.toSet());
-
-    // each fact on a chip of its own: which ones run, and where they are
+    // each fact on a chip of its own: which ones run, where they are, how fast and of which kinds. Any
+    // of them opens the one dialog that sets them all
     final facts = [
       mode,
-      // where they are: a tap opens the countries; the ticked ones apply when the menu closes
-      if (!chosen)
-        _CountryPill(
-          controller: regionMenu,
-          available: available.value,
-          chosen: shownRegions,
-          onChanged: (value) {
-            ticked.value = value;
-            // "any region" closes the menu before it says so
-            if (!regionMenu.isOpen) setRegions(value);
-          },
-          onClose: () {
-            if (ticked.value case final value?) setRegions(value);
-          },
-          builder: (context, menu) => _Fact(
-            icon: Icons.public_rounded,
-            label: [t.dialogs.keepTop.region, ...shownRegions.map(flagOf)].join(' '),
-            onTap: enabled
-                ? () async {
-                    if (menu.isOpen) return menu.close();
-                    available.value = await ref.read(keepTopNotifierProvider.notifier).countries(profile);
-                    menu.open();
-                  }
-                : null,
-          ),
-        ),
-      // of which protocols and transports: a tap opens them; the ticked ones apply when it closes
-      if (!chosen && (kinds.protocols.length > 1 || kinds.transports.length > 1 || profile.keepsKinds))
-        _KindPill(
-          controller: kindMenu,
-          kinds: kinds,
-          chosen: shownKinds,
-          onChanged: (value) {
-            tickedKinds.value = value;
-            // "any protocol" closes the menu before it says so
-            if (!kindMenu.isOpen) setKinds(value);
-          },
-          onClose: () {
-            if (tickedKinds.value case final value?) setKinds(value);
-          },
-          builder: (context, menu) => _Fact(
+      if (!chosen) ...[
+        if (regions.isNotEmpty)
+          _Fact(icon: Icons.public_rounded, label: regions.map(flagOf).join(' '), onTap: onTap),
+        if (profile.keepTopMaxPing > 0)
+          _Fact(icon: Icons.speed_rounded, label: pingLimitText(profile.keepTopMaxPing), onTap: onTap),
+        if (profile.keepsKinds)
+          _Fact(
             icon: Icons.lan_outlined,
-            label: shownKinds.protocols.isEmpty && shownKinds.transports.isEmpty
-                ? t.dialogs.keepTop.kind
-                : [...shownKinds.protocols.map(protocolName), ...shownKinds.transports.map(transportName)].join(' · '),
-            onTap: enabled ? () => menu.isOpen ? menu.close() : menu.open() : null,
+            label: [
+              ...protocols.map(protocolName),
+              ...transports.map(transportName),
+              ...profile.keepTopSecurity.map((e) => e.toUpperCase()),
+            ].join(' · '),
+            onTap: onTap,
           ),
-        ),
+      ],
     ];
 
     const figures = [FontFeature.tabularFigures()];
@@ -683,7 +287,7 @@ class KeepTopFooter extends HookConsumerWidget {
             Wrap(spacing: 8, runSpacing: 8, children: facts),
             if (faster > 0) ...[
               const Gap(12),
-              _FasterElsewhere(n: faster, onAnyRegion: enabled ? () => setRegions(const {}) : null),
+              _FasterElsewhere(n: faster, onAnyRegion: enabled ? () => apply((notifier) => notifier.anyRegion(profile)) : null),
             ],
             if (paused > 0 && !picking) ...[
               const Gap(12),
@@ -972,196 +576,11 @@ class _Fact extends StatelessWidget {
 }
 
 /// The counts the keep top dialog offers, those below the profile's proxy count.
-const _keepCounts = [3, 5, 10, 20, 50, 100];
-
-/// "Keep the N fastest" as one pill: a tap keeps them; the round chevron at its end opens the counts
-/// to pick N from.
-class _KeepButton extends HookWidget {
-  const _KeepButton({
-    required this.label,
-    required this.tooltip,
-    required this.counts,
-    required this.count,
-    required this.onCount,
-    required this.onKeep,
-    this.extras = const [],
-    this.beforeLastExtra,
-    this.autofocus = false,
-    this.expand = false,
-  });
-
-  final String label;
-  final String tooltip;
-  final List<int> counts;
-
-  /// Choices that are not a count, under the counts: their value and label.
-  final List<({int value, String label})> extras;
-
-  /// What the menu shows among the choices that are not a count, before the last of them.
-  final Widget? beforeLastExtra;
-  final int count;
-  final ValueChanged<int> onCount;
-  final VoidCallback? onKeep;
-  final bool autofocus;
-
-  /// Fills the width it is given.
-  final bool expand;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final s = theme.colorScheme;
-    final menu = useMemoized(MenuController.new);
-    final enabled = onKeep != null;
-    final on = enabled ? s.onPrimary : s.onSurface.withValues(alpha: .38);
-    return MenuAnchor(
-      controller: menu,
-      alignmentOffset: const Offset(0, 6),
-      style: MenuStyle(
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-        padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-      ),
-      menuChildren: [
-        _CountPicker(
-          title: tooltip,
-          counts: counts,
-          extras: extras,
-          beforeLastExtra: beforeLastExtra,
-          count: count,
-          onCount: (n) {
-            onCount(n);
-            menu.close();
-          },
-        ),
-      ],
-      builder: (context, controller, _) => Material(
-        color: enabled ? s.primary : s.onSurface.withValues(alpha: .12),
-        shape: const StadiumBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          autofocus: autofocus,
-          onTap: onKeep,
-          child: SizedBox(
-            height: 40,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
-              child: Row(
-                mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-                children: [
-                  Icon(Icons.filter_alt_rounded, size: 18, color: on),
-                  const Gap(8),
-                  Flexible(
-                    fit: expand ? FlexFit.tight : FlexFit.loose,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: expand ? TextAlign.center : TextAlign.start,
-                      style: theme.textTheme.labelLarge?.copyWith(color: on, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  const Gap(8),
-                  // how many: a round chevron inside the pill
-                  Tooltip(
-                    message: tooltip,
-                    child: Material(
-                      color: on.withValues(alpha: .16),
-                      shape: const CircleBorder(),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: enabled ? () => controller.isOpen ? controller.close() : controller.open() : null,
-                        child: SizedBox.square(
-                          dimension: 32,
-                          child: Icon(Icons.expand_more_rounded, size: 20, color: on),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The counts "keep the fastest" offers, as round buttons in a row under [title]: the current one
-/// lit in the accent, a tap picks another.
-class _CountPicker extends StatelessWidget {
-  const _CountPicker({
-    required this.title,
-    required this.counts,
-    this.extras = const [],
-    this.beforeLastExtra,
-    required this.count,
-    required this.onCount,
-  });
-
-  final String title;
-  final List<int> counts;
-  final List<({int value, String label})> extras;
-  final Widget? beforeLastExtra;
-  final int count;
-  final ValueChanged<int> onCount;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final s = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.filter_alt_rounded, size: 16, color: s.primary),
-              const Gap(6),
-              Text(title, style: theme.textTheme.labelLarge?.copyWith(color: s.onSurfaceVariant)),
-            ],
-          ),
-          const Gap(12),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final (i, n) in counts.indexed) ...[
-                if (i > 0) const Gap(8),
-                _CountBubble(n: n, chosen: n == count, onTap: () => onCount(n)),
-              ],
-            ],
-          ),
-          if (extras.isNotEmpty) ...[
-            const Gap(10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final (i, extra) in extras.indexed) ...[
-                  if (i == extras.length - 1 && beforeLastExtra != null) beforeLastExtra!,
-                  ChoiceChip(
-                    label: Text(extra.label),
-                    selected: extra.value == count,
-                    showCheckmark: false,
-                    shape: const StadiumBorder(),
-                    onSelected: (_) => onCount(extra.value),
-                  ),
-                ],
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
+const keepCounts = [3, 5, 10, 20, 50, 100];
 
 /// One count of "keep the fastest": a circle, filled in the accent when chosen.
-class _CountBubble extends StatelessWidget {
-  const _CountBubble({required this.n, required this.chosen, required this.onTap});
+class KeepTopCountBubble extends StatelessWidget {
+  const KeepTopCountBubble({super.key, required this.n, required this.chosen, required this.onTap});
 
   final int n;
   final bool chosen;
@@ -1252,8 +671,9 @@ class KeepTopCountPill extends StatelessWidget {
 
 /// A way the pick runs, on or off: a row of the choice card. Its help button unfolds what it does,
 /// under it.
-class _PickSwitch extends HookConsumerWidget {
-  const _PickSwitch({
+class KeepTopPickSwitch extends HookConsumerWidget {
+  const KeepTopPickSwitch({
+    super.key,
     required this.icon,
     required this.title,
     required this.hint,
@@ -1367,91 +787,9 @@ class _PickSwitch extends HookConsumerWidget {
 /// or code. With the field empty, the chosen and the profile's own countries are listed, with how
 /// many proxies each has; any other can be found by typing, as the profile's are not all known
 /// before the proxies are tested.
-/// The protocols and transports of the profile's proxies, to tick the ones that run: [kinds]
-/// with how many proxies each has, and [chosen] ticked; none ticked is any.
-class _KindPill extends ConsumerWidget {
-  const _KindPill({
-    required this.kinds,
-    required this.chosen,
-    required this.onChanged,
-    required this.controller,
-    required this.onClose,
-    required this.builder,
-  });
-
-  final ProxyKinds kinds;
-  final ({Set<String> protocols, Set<String> transports}) chosen;
-  final ValueChanged<({Set<String> protocols, Set<String> transports})> onChanged;
-  final MenuController controller;
-  final VoidCallback onClose;
-  final Widget Function(BuildContext context, MenuController menu) builder;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(translationsProvider).requireValue;
-    final theme = Theme.of(context);
-    final s = theme.colorScheme;
-    final none = chosen.protocols.isEmpty && chosen.transports.isEmpty;
-    Set<String> flip(Set<String> set, String value, bool? checked) =>
-        checked ?? false ? {...set, value} : ({...set}..remove(value));
-    Widget count(int n) => Text(
-      '$n',
-      style: TextStyle(color: s.onSurfaceVariant, fontFeatures: const [FontFeature.tabularFigures()]),
-    );
-    Widget heading(String label) => Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 14, 4),
-      child: Text(label, style: theme.textTheme.labelMedium?.copyWith(color: s.primary)),
-    );
-    // a value the profile no longer has, still ticked, stays listed so it can be unticked
-    List<(String, int)> listed(List<(String, int)> available, Set<String> ticked) => [
-      ...available,
-      for (final value in ticked)
-        if (!available.any((e) => e.$1 == value)) (value, 0),
-    ];
-
-    return MenuAnchor(
-      controller: controller,
-      onClose: onClose,
-      alignmentOffset: const Offset(0, 4),
-      style: const MenuStyle(maximumSize: WidgetStatePropertyAll(Size(300, 420))),
-      menuChildren: [
-        MenuItemButton(
-          leadingIcon: Icon(Icons.lan_outlined, size: 20, color: none ? s.primary : null),
-          onPressed: () => onChanged((protocols: const {}, transports: const {})),
-          child: Text(t.dialogs.keepTop.anyKind),
-        ),
-        const Divider(height: 1),
-        heading(t.dialogs.keepTop.protocols),
-        for (final (protocol, n) in listed(kinds.protocols, chosen.protocols))
-          CheckboxMenuButton(
-            value: chosen.protocols.contains(protocol),
-            closeOnActivate: false,
-            onChanged: (checked) =>
-                onChanged((protocols: flip(chosen.protocols, protocol, checked), transports: chosen.transports)),
-            trailingIcon: count(n),
-            child: Text(protocolName(protocol), locale: latinName),
-          ),
-        if (kinds.transports.isNotEmpty || chosen.transports.isNotEmpty) ...[
-          const Divider(height: 1),
-          heading(t.dialogs.keepTop.transports),
-          for (final (transport, n) in listed(kinds.transports, chosen.transports))
-            CheckboxMenuButton(
-              value: chosen.transports.contains(transport),
-              closeOnActivate: false,
-              onChanged: (checked) =>
-                  onChanged((protocols: chosen.protocols, transports: flip(chosen.transports, transport, checked))),
-              trailingIcon: count(n),
-              child: Text(transportName(transport)),
-            ),
-        ],
-      ],
-      builder: (context, controller, _) => builder(context, controller),
-    );
-  }
-}
-
-class _CountryPill extends HookConsumerWidget {
-  const _CountryPill({
+class KeepTopCountryPill extends HookConsumerWidget {
+  const KeepTopCountryPill({
+    super.key,
     required this.available,
     required this.chosen,
     required this.onChanged,

@@ -4,13 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
-import 'package:hiddify/features/profile/details/profile_filter_section.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
+import 'package:hiddify/features/proxy/keep_top/keep_top_dialog.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
-import 'package:hiddify/features/proxy/keep_top/proxies_filter_dialog.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/proxy/widget/upload_speed.dart';
@@ -290,155 +289,6 @@ void main() {
     expect(UserOverride.fromStr(const UserOverride(keepTop: 10).toStr())!.keepTop, 10);
   });
 
-  Future<KeepTopChoice?> answer(
-    WidgetTester tester,
-    Future<void> Function() act, {
-    List<(String, int)> available = const [],
-  }) async {
-    KeepTopChoice? result;
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [translationsProvider.overrideWith((ref) => AppLocale.en.buildSync())],
-        child: MaterialApp(
-          home: Builder(
-            builder: (context) => TextButton(
-              onPressed: () async => result = await showDialog<KeepTopChoice>(
-                context: context,
-                builder: (_) => KeepTopDialog(count: 50, keep: 10, available: available),
-              ),
-              child: const Text('open'),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-    await act();
-    await tester.pumpAndSettle();
-    return result;
-  }
-
-  // the chevron of the keep button opens the counts
-  Future<void> openCounts(WidgetTester tester) async {
-    await tester.tap(find.byIcon(Icons.expand_more_rounded));
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets('the dialog keeps the count the user picks', (tester) async {
-    final result = await answer(tester, () async {
-      await openCounts(tester);
-      expect(find.text('20'), findsOneWidget);
-      expect(find.text('100'), findsNothing, reason: 'not more than the profile has');
-      await tester.tap(find.text('20'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Keep the 20 fastest'));
-    });
-    expect((result?.keep, result?.quick), (20, true));
-  });
-
-  testWidgets('the dialog can run them all', (tester) async {
-    final result = await answer(tester, () async {
-      await openCounts(tester);
-      await tester.tap(find.text('All'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Use all 50'));
-    });
-    expect((result?.keep, result?.quick), (-1, true));
-  });
-
-  testWidgets('the dialog can keep the ones that answer', (tester) async {
-    final result = await answer(tester, () async {
-      await openCounts(tester);
-      await tester.tap(find.text('Working'));
-      // its dots shimmer until the dialog closes
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.tap(find.text('Keep working ones'));
-    });
-    expect((result?.keep, result?.quick), (keepTopAnswering, true));
-  });
-
-  testWidgets('the dialog keeps the regions the user finds', (tester) async {
-    final result = await answer(tester, () async {
-      await openCounts(tester);
-      await tester.tap(find.text('Region'));
-      await tester.pumpAndSettle();
-      // the profile's own countries are listed at once, the most proxies first
-      expect(find.textContaining('Germany'), findsOneWidget);
-      await tester.tap(find.textContaining('Netherlands'));
-      await tester.pumpAndSettle();
-      // any other country by its name, or "uk"
-      final field = find.byType(TextField);
-      await tester.enterText(field, 'turk');
-      await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Turkey'));
-      await tester.pumpAndSettle();
-      await tester.enterText(field, 'uk');
-      await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('United Kingdom'));
-      await tester.pumpAndSettle();
-      // ticked again, it is off
-      await tester.enterText(field, '');
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.textContaining('Netherlands'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Netherlands'));
-      await tester.pumpAndSettle();
-      // the menus stayed open; closing them, the choice stays
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await tester.pumpAndSettle();
-      if (find.byType(TextField).evaluate().isNotEmpty) {
-        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-        await tester.pumpAndSettle();
-      }
-      await tester.tap(find.textContaining('Keep the 10 fastest'));
-    }, available: const [('DE', 12), ('FR', 7), ('NL', 4)]);
-    expect(result?.countries, unorderedEquals(['TR', 'GB']));
-  });
-
-  testWidgets('the dialog hands over to choosing by hand', (tester) async {
-    final result = await answer(tester, () async {
-      await tester.ensureVisible(find.text('Choose the proxies yourself'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Choose the proxies yourself'));
-    });
-    expect(result?.keep, KeepTopDialog.pickByHand);
-  });
-
-  testWidgets('the quick test can be turned off', (tester) async {
-    final result = await answer(tester, () async {
-      await tester.ensureVisible(find.text('Quick test'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Quick test'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Keep the 10 fastest'));
-    });
-    expect((result?.keep, result?.quick), (10, false));
-  });
-
-  testWidgets('the pick can end at the first ones that answer', (tester) async {
-    final result = await answer(tester, () async {
-      expect(find.text('Stops once 20 proxies work, keeps the 10 fastest'), findsOneWidget);
-      await tester.ensureVisible(find.text('Stop at the first working'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Stop at the first working'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Keep the 10 fastest'));
-    });
-    expect((result?.keep, result?.quick, result?.firstFound), (10, true, true));
-  });
-
-  testWidgets('ending at the first ones needs a count', (tester) async {
-    final result = await answer(tester, () async {
-      await openCounts(tester);
-      await tester.tap(find.text('Working'));
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Stop at the first working'), findsNothing);
-      await tester.tap(find.text('Keep working ones'));
-    });
-    expect((result?.keep, result?.firstFound), (keepTopAnswering, false));
-  });
-
   test('speeds read in Mbps: three decimals below 1, one below 10, none above', () {
     String mbps(double megabits) => formatMbps((megabits * 1e6 / 8).round());
     expect(mbps(.04), '0.040');
@@ -571,25 +421,6 @@ void main() {
   });
 }
 
-/// Keeps what the filter dialog applies, instead of saving it.
-class _RecordingKeepTop extends KeepTopNotifier {
-  final applied = <Map<String, Object>>[];
-
-  @override
-  Future<void> setFilter(
-    ProfileEntity profile, {
-    required int maxPing,
-    required List<String> protocols,
-    required List<String> security,
-    required bool dropInsecure,
-  }) async => applied.add({
-    'maxPing': maxPing,
-    'protocols': protocols,
-    'security': security,
-    'dropInsecure': dropInsecure,
-  });
-}
-
 class _ListFilter extends ProxiesFilterNotifier {
   @override
   ProxiesFilter build() => const ProxiesFilter();
@@ -598,29 +429,41 @@ class _ListFilter extends ProxiesFilterNotifier {
   Future<void> update(ProxiesFilter value) async => state = value;
 }
 
+const _dialogProxies = [
+  (tag: '🇩🇪 a', type: 'vless', transport: 'tcp', security: 'reality'),
+  (tag: '🇩🇪 b', type: 'vless', transport: 'ws', security: 'tls'),
+  (tag: '🇳🇱 c', type: 'trojan', transport: 'tcp', security: 'tls'),
+  (tag: 'd', type: 'trojan', transport: 'tcp', security: 'tls'),
+  (tag: 'e', type: 'trojan', transport: 'tcp', security: 'tls'),
+  (tag: 'f', type: 'trojan', transport: 'tcp', security: 'tls'),
+];
+
 void filterDialogTests() {
-  testWidgets('the one filter applies the ping limit, the protocols and REALITY to keep top, at once', (tester) async {
-    final keepTop = _RecordingKeepTop();
-    final profile = _profile(userOverride: const UserOverride(keepTopProtocols: ['trojan']));
+  /// Opens the dialog for a profile of [start], does [act], and gives what OK (or nothing) answered.
+  Future<UserOverride?> answer(
+    WidgetTester tester,
+    UserOverride? start,
+    Future<void> Function() act, {
+    int? ping,
+    String? header,
+  }) async {
+    UserOverride? result;
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           translationsProvider.overrideWith((ref) => AppLocale.en.buildSync()),
-          keepTopNotifierProvider.overrideWith(() => keepTop),
           proxiesFilterNotifierProvider.overrideWith(_ListFilter.new),
         ],
         child: MaterialApp(
           home: Builder(
             builder: (context) => TextButton(
-              onPressed: () => showDialog<void>(
+              onPressed: () async => result = await showDialog<UserOverride>(
                 context: context,
-                builder: (_) => ProxiesFilterDialog(
-                  profile: profile,
-                  proxies: const [
-                    (tag: 'a', type: 'vless', transport: 'tcp', security: 'reality'),
-                    (tag: 'b', type: 'vless', transport: 'ws', security: 'tls'),
-                    (tag: 'c', type: 'trojan', transport: 'tcp', security: 'tls'),
-                  ],
+                builder: (_) => KeepTopDialog(
+                  profile: _profile(userOverride: start, header: header),
+                  proxies: _dialogProxies,
+                  regions: const [('DE', 2), ('NL', 1)],
+                  currentPing: ping,
                 ),
               ),
               child: const Text('open'),
@@ -631,21 +474,108 @@ void filterDialogTests() {
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    expect(find.text('Only matching proxies run. Slower ones rest.'), findsOneWidget);
-    expect(tester.widget<Text>(find.text('VLESS')).locale, latinName, reason: 'a protocol name keeps its Latin digits');
-    for (final chip in ['≤ 300', 'VLESS', 'REALITY', 'Insecure']) {
-      await tester.ensureVisible(find.text(chip));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(chip));
-      await tester.pump();
-    }
-    expect(keepTop.applied, isEmpty, reason: 'nothing changes before OK');
-    await tester.tap(find.text('OK'));
+    await act();
     await tester.pumpAndSettle();
-    expect(keepTop.applied, hasLength(1));
-    expect(keepTop.applied.single['maxPing'], 300);
-    expect({...keepTop.applied.single['protocols']! as List<String>}, {'trojan', 'vless'});
-    expect(keepTop.applied.single['security'], ['reality']);
-    expect(keepTop.applied.single['dropInsecure'], isTrue);
+    if (find.text('OK').evaluate().isNotEmpty) await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    return result;
+  }
+
+  Future<void> tap(WidgetTester tester, String label) async {
+    await tester.ensureVisible(find.text(label));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label));
+    await tester.pumpAndSettle();
+  }
+
+  test('the ping limits follow the ping of the proxy in use', () {
+    expect(pingLimits(480), [200, 300, 500, 750, 1000]);
+    expect(pingLimits(90), [50, 75, 100, 150, 200]);
+    expect(pingLimits(1800), [1000, 1500, 2000, 3000, 5000]);
+    expect(pingLimits(20), [50, 75, 100, 150, 200]);
+    expect(pingLimits(9000), [1000, 1500, 2000, 3000, 5000]);
+    expect(pingLimits(null), [100, 200, 300, 500, 1000]);
+    expect(pingLimits(90, chosen: 1000), [50, 75, 100, 150, 200, 1000], reason: 'the limit set stays offered');
+  });
+
+  testWidgets('one dialog sets the count, the ping limit and the kinds, in one change', (tester) async {
+    final result = await answer(tester, const UserOverride(keepTopProtocols: ['trojan'], name: 'mine'), () async {
+      expect(find.text('Current proxy: 480 ms'), findsOneWidget);
+      expect(find.text('≤ 100'), findsNothing);
+      expect(tester.widget<Text>(find.text('VLESS')).locale, latinName, reason: 'a protocol name keeps its digits');
+      for (final chip in ['3', '≤ 750', 'VLESS', 'REALITY', 'Insecure', 'Duplicates']) {
+        await tap(tester, chip);
+      }
+    }, ping: 480);
+    expect(result?.name, 'mine');
+    expect(result?.keepTop, 3);
+    expect(result?.keepTopMaxPing, 750);
+    expect(result?.keepTopProtocols, unorderedEquals(['trojan', 'vless']));
+    expect(result?.keepTopSecurity, ['reality']);
+    expect(result?.dropInsecure, isTrue);
+    expect(result?.dropDuplicates, isTrue);
+  });
+
+  testWidgets("what was not touched stays: the subscription's count is not made the user's", (tester) async {
+    const start = UserOverride(keepProtocols: ['VLESS'], dropCountries: ['US'], dropNames: ['test']);
+    expect(await answer(tester, start, () async {}, header: '3'), start);
+    final result = await answer(tester, start, () => tap(tester, '≤ 300'), header: '3');
+    expect(result, start.copyWith(keepTopMaxPing: 300));
+  });
+
+  testWidgets('the ticked protocols can be left out instead', (tester) async {
+    final result = await answer(tester, const UserOverride(keepProtocols: ['trojan']), () => tap(tester, 'Remove these'));
+    expect(result?.dropProtocols, ['trojan']);
+    expect(result?.keepProtocols, isNull);
+    expect(result?.keepTopProtocols, isNull);
+  });
+
+  testWidgets('a count takes the place of the proxies picked by hand', (tester) async {
+    final result = await answer(tester, const UserOverride(keepTop: 3, keepTags: ['d', 'e']), () async {
+      expect(find.text('Your picks (2)'), findsOneWidget);
+      expect(find.text('Highest ping (ms)'), findsNothing, reason: 'the core runs the picks whatever their ping');
+      await tap(tester, '3');
+    });
+    expect(result, const UserOverride(keepTop: 3));
+  });
+
+  testWidgets('the regions are found by name', (tester) async {
+    final result = await answer(tester, null, () async {
+      await tester.ensureVisible(find.byIcon(Icons.arrow_drop_down_rounded));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.arrow_drop_down_rounded));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Germany'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, 'turk');
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Turkey'));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    });
+    expect(result?.keepTopCountries, ['TR']);
+  });
+
+  testWidgets('names, and how the fastest are picked, are under "More options"', (tester) async {
+    final result = await answer(tester, const UserOverride(keepTop: 3), () async {
+      expect(find.text('Quick test'), findsNothing);
+      await tap(tester, 'More options');
+      await tester.enterText(find.widgetWithText(TextField, 'Only names matching'), 'berlin\n\n[vip');
+      await tap(tester, 'Quick test');
+      await tap(tester, 'Stop at the first working');
+    });
+    expect(result?.keepNames, ['berlin', '[vip']);
+    expect((result?.keepTopQuick, result?.keepTopFirstFound), (false, true));
+  });
+
+  testWidgets('"Clear" takes the filter away and leaves the count', (tester) async {
+    const start = UserOverride(keepTop: 3, keepTopMaxPing: 300, dropProtocols: ['vless'], dropInsecure: true);
+    expect(await answer(tester, start, () => tap(tester, 'Clear')), const UserOverride(keepTop: 3));
+  });
+
+  testWidgets('Cancel changes nothing', (tester) async {
+    expect(await answer(tester, null, () async {
+      await tap(tester, '≤ 300');
+      await tap(tester, 'Cancel');
+    }), isNull);
   });
 }

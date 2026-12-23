@@ -6,81 +6,61 @@ import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+class _KeepTop extends KeepTopNotifier {
+  _KeepTop(this.answer);
+
+  final UserOverride? answer;
+  final asked = <ProfileEntity>[];
+
+  @override
+  Future<UserOverride?> edit(ProfileEntity profile) async {
+    asked.add(profile);
+    return answer;
+  }
+}
+
 void main() {
-  Future<List<UserOverride>> pump(WidgetTester tester, UserOverride start) async {
+  Future<(_KeepTop, List<UserOverride>)> pump(WidgetTester tester, UserOverride start, UserOverride? answer) async {
     final changes = <UserOverride>[];
+    final keepTop = _KeepTop(answer);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           translationsProvider.overrideWith((ref) => AppLocale.en.buildSync()),
-          profileProxyListProvider('p').overrideWith(
-            (ref) => Future.value(const <ProfileProxy>[
-              (tag: '🇩🇪 Berlin', type: 'vless', transport: 'tcp', security: null),
-              (tag: '🇺🇸 New York', type: 'trojan', transport: 'ws', security: null),
-              (tag: 'no flag', type: 'vless', transport: 'tcp', security: null),
-            ]),
-          ),
+          keepTopNotifierProvider.overrideWith(() => keepTop),
         ],
         child: MaterialApp(
           home: Scaffold(
-            body: SingleChildScrollView(
-              child: StatefulBuilder(
-                builder: (context, setState) => ProfileFilterSection(
-                  profileId: 'p',
-                  userOverride: changes.isEmpty ? start : changes.last,
-                  onChanged: (value) => setState(() => changes.add(value)),
-                ),
+            body: ProfileFilterSection(
+              // not the active one: its filter is set without connecting it
+              profile: ProfileEntity.local(
+                id: 'p',
+                active: false,
+                name: 'n',
+                lastUpdate: DateTime(2026),
+                userOverride: start,
               ),
+              onChanged: changes.add,
             ),
           ),
         ),
       ),
     );
+    await tester.tap(find.text('Change'));
     await tester.pumpAndSettle();
-    return changes;
+    return (keepTop, changes);
   }
 
-  Future<void> tap(WidgetTester tester, Finder finder) async {
-    await tester.ensureVisible(finder);
-    await tester.tap(finder);
-    await tester.pumpAndSettle();
-  }
-
-  testWidgets("offers the profile's protocols and countries, and the chosen ones it lost", (tester) async {
-    await pump(tester, const UserOverride(dropCountries: ['FR']));
-    expect(find.widgetWithText(FilterChip, 'VLESS'), findsOneWidget);
-    expect(find.widgetWithText(FilterChip, 'Trojan'), findsOneWidget);
-    expect(find.widgetWithText(FilterChip, '🇩🇪 DE'), findsOneWidget);
-    expect(find.widgetWithText(FilterChip, '🇺🇸 US'), findsOneWidget);
-    expect(find.widgetWithText(FilterChip, '🇫🇷 FR'), findsOneWidget);
+  testWidgets('says what runs, and hands the answer of the dialog to the page', (tester) async {
+    const start = UserOverride(keepTop: 10, keepTopMaxPing: 300, dropProtocols: ['trojan'], keepCountries: ['DE']);
+    final (keepTop, changes) = await pump(tester, start, start.copyWith(keepTop: 3));
+    expect(find.text('Top 10 · \u2066≤ 300 ms\u2069 · − Trojan · 🇩🇪'), findsOneWidget);
+    expect(keepTop.asked.single.userOverride, start);
+    expect(changes, [start.copyWith(keepTop: 3)]);
   });
 
-  testWidgets('the user sets each rule of the filter, to include or exclude', (tester) async {
-    final changes = await pump(tester, const UserOverride(keepTop: 5));
-    await tester.enterText(find.byType(TextFormField).first, 'berlin\n\n[vip');
-    await tester.pump();
-    await tester.enterText(find.byType(TextFormField).at(1), 'test');
-    await tester.pump();
-    // protocols: remove is the default; countries: only these
-    await tap(tester, find.widgetWithText(FilterChip, 'Trojan'));
-    await tap(tester, find.text('Only these').last);
-    await tap(tester, find.widgetWithText(FilterChip, '🇩🇪 DE'));
-    await tap(tester, find.byType(Switch).first);
-    await tap(tester, find.byType(Switch).last);
-    final last = changes.last;
-    expect(last.keepTop, 5);
-    expect(last.keepNames, ['berlin', '[vip']);
-    expect(last.dropNames, ['test']);
-    expect(last.dropProtocols, ['trojan']);
-    expect(last.keepProtocols ?? const <String>[], isEmpty);
-    expect(last.keepCountries, ['DE']);
-    expect(last.dropCountries ?? const <String>[], isEmpty);
-    expect(last.dropInsecure, isTrue);
-    expect(last.dropDuplicates, isTrue);
-
-    // switching moves the ticked ones to the other list
-    await tap(tester, find.text('Only these').first);
-    expect(changes.last.keepProtocols, ['trojan']);
-    expect(changes.last.dropProtocols, isEmpty);
+  testWidgets('a dismissed dialog, or one with nothing changed, changes nothing', (tester) async {
+    expect((await pump(tester, const UserOverride(keepTop: 5), null)).$2, isEmpty);
+    expect((await pump(tester, const UserOverride(keepTop: 5), const UserOverride(keepTop: 5))).$2, isEmpty);
   });
 }

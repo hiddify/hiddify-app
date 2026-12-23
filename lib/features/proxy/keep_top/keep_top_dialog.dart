@@ -1,0 +1,527 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:gap/gap.dart';
+import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart';
+import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
+import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
+import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+// Which proxies of a profile run is set in one place, KeepTopDialog: how many, the ping limit, the
+// protocols, the regions, the names, and which kinds are left out. The proxies page, the profile
+// page and the profile's menu all open it (KeepTopNotifier.choose and edit). Only "invalid" is the
+// list's own (ProxiesFilter): those configs never answer, and keep top rests them already.
+
+/// The security keep top keeps for "REALITY only" (hiddify-core config.ProxySecurity).
+const realitySecurity = 'reality';
+
+/// The ping limits there are to offer, in milliseconds.
+const _pingSteps = [50, 75, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000];
+
+/// The ping limits offered when the ping of the proxy in use is [current] milliseconds: the first
+/// step it fits in, with two tighter and two looser ones. Without a ping, a spread of them. [chosen],
+/// the limit set now (0 for none), is always among them.
+List<int> pingLimits(int? current, {int chosen = 0}) {
+  final Iterable<int> offered;
+  if (current == null) {
+    offered = const [100, 200, 300, 500, 1000];
+  } else {
+    final fits = _pingSteps.indexWhere((step) => step >= current);
+    final start = ((fits < 0 ? _pingSteps.length : fits) - 2).clamp(0, _pingSteps.length - 5);
+    offered = _pingSteps.skip(start).take(5);
+  }
+  return {...offered, if (chosen > 0) chosen}.toList()..sort();
+}
+
+/// The ping limit [ping] in a line of text, read left to right in a right-to-left one too.
+String pingLimitText(int ping) => '\u2066≤ $ping ms\u2069';
+
+/// The name patterns of a filter field: one a line, without blank lines.
+List<String> filterPatterns(String text) => [
+  for (final line in text.split('\n'))
+    if (line.trim().isNotEmpty) line.trim(),
+];
+
+/// In the proxy list's action bar: the one filter icon, lit while the profile runs only some of its
+/// proxies, by the filter or by keep top, or the list hides some.
+class ProxiesFilterAction extends ConsumerWidget {
+  const ProxiesFilterAction({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final profile = ref.watch(activeProfileProvider).value;
+    if (profile == null) return const SizedBox.shrink();
+    final all = ref.watch(profileProxyListProvider(profile.id)).value ?? const <ProfileProxy>[];
+    final keepTop = profile.keepTop;
+    final total = countOfKinds(all, profile.keepTopProtocols, profile.keepTopTransports, profile.keepTopSecurity);
+    final filtered =
+        profile.filters ||
+        keepTop == keepTopAnswering ||
+        (keepTop > 0 && total > keepTop) ||
+        ref.watch(proxiesFilterNotifierProvider).active;
+    return IconButton(
+      tooltip: t.pages.proxies.filter.title,
+      isSelected: filtered,
+      icon: const Icon(Icons.filter_alt_outlined),
+      selectedIcon: const Icon(Icons.filter_alt_rounded),
+      onPressed: () => ref.read(keepTopNotifierProvider.notifier).choose(profile),
+    );
+  }
+}
+
+/// Values to run only, or to leave out, of one kind (protocols, regions).
+typedef _Rule = ({bool only, Set<String> values});
+
+/// The rule of a kind the profile keeps in up to three lists: [top] and [kept] both say "only
+/// these", and [dropped] leaves some out.
+_Rule _ruleOf(List<String>? top, List<String>? kept, List<String>? dropped, String Function(String) normal) {
+  Set<String> set(List<String>? values) => {for (final v in values ?? const <String>[]) normal(v)};
+  final (a, b, out) = (set(top), set(kept), set(dropped));
+  final both = a.isEmpty || b.isEmpty ? {...a, ...b} : a.intersection(b);
+  final only = both.isEmpty ? a : both;
+  return only.isEmpty && out.isNotEmpty ? (only: false, values: out) : (only: true, values: only.difference(out));
+}
+
+bool _sameRule(_Rule a, _Rule b) => setEquals(a.values, b.values) && (a.values.isEmpty || a.only == b.only);
+
+/// Null for an empty list, as an override says "any".
+List<String>? _orNull(Iterable<String> values) => values.isEmpty ? null : values.toList();
+
+/// Which of [profile]'s [proxies] run, all of it in one dialog: how many, the ping limit (offered
+/// around [currentPing], the ping of the proxy in use), the protocols and transports, the regions
+/// ([regions]: the profile's, with how many proxies each has), the names, and leaving out insecure,
+/// duplicate and invalid ones. Pops the profile's override with the choices, for the caller to
+/// save in one change; null when dismissed. What the user did not touch stays as it was: a count
+/// from the subscription is not made the user's own.
+class KeepTopDialog extends HookConsumerWidget {
+  const KeepTopDialog({
+    super.key,
+    required this.profile,
+    required this.proxies,
+    this.regions = const [],
+    this.currentPing,
+  });
+
+  final ProfileEntity profile;
+  final List<ProfileProxy> proxies;
+  final List<(String, int)> regions;
+  final int? currentPing;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final text = t.pages.proxies.filter;
+    final keepText = t.dialogs.keepTop;
+    final names = t.pages.profileDetails.filter;
+    final theme = Theme.of(context);
+    final s = theme.colorScheme;
+    final o = profile.userOverride ?? const UserOverride();
+    final total = proxies.length;
+
+    final savedProtocols = _ruleOf(o.keepTopProtocols, o.keepProtocols, o.dropProtocols, (v) => v.toLowerCase());
+    final savedRegions = _ruleOf(o.keepTopCountries, o.keepCountries, o.dropCountries, (v) => v.toUpperCase());
+    final listFilter = ref.watch(proxiesFilterNotifierProvider);
+
+    final keep = useState(profile.keepTop);
+    final tags = useState(profile.keepTags);
+    final maxPing = useState(profile.keepTopMaxPing);
+    final protocols = useState(savedProtocols);
+    final transports = useState({...profile.keepTopTransports});
+    final reality = useState(profile.keepTopSecurity.contains(realitySecurity));
+    final region = useState(savedRegions);
+    final dropInsecure = useState(o.dropInsecure ?? false);
+    final dropDuplicates = useState(o.dropDuplicates ?? false);
+    final hideInvalid = useState(listFilter.hideInvalid);
+    final quick = useState(o.keepTopQuick ?? true);
+    final firstFound = useState(o.keepTopFirstFound ?? false);
+    final keepNames = useTextEditingController(text: (o.keepNames ?? const []).join('\n'));
+    final dropNames = useTextEditingController(text: (o.dropNames ?? const []).join('\n'));
+    useListenable(Listenable.merge([keepNames, dropNames]));
+
+    // the limits stay in place while the dialog is open, whatever the ping does meanwhile
+    final limits = useMemoized(() => pingLimits(currentPing, chosen: profile.keepTopMaxPing));
+    final kinds = useMemoized(() => kindsOf(proxies), [proxies]);
+    final hasReality = useMemoized(
+      () => profile.keepTopSecurity.contains(realitySecurity) || proxies.any((p) => p.security == realitySecurity),
+    );
+
+    // a count of as many proxies as there are, or more, runs them all
+    final n = keep.value > 0 && total > 0 && keep.value >= total ? -1 : keep.value;
+    final byHand = tags.value.isNotEmpty;
+    final counts = {...keepCounts.where((c) => total == 0 || c < total), if (n > 0) n}.toList()..sort();
+
+    final clear =
+        maxPing.value == 0 &&
+        protocols.value.values.isEmpty &&
+        transports.value.isEmpty &&
+        !reality.value &&
+        region.value.values.isEmpty &&
+        !dropInsecure.value &&
+        !dropDuplicates.value &&
+        !hideInvalid.value &&
+        keepNames.text.trim().isEmpty &&
+        dropNames.text.trim().isEmpty;
+
+    void setKeep(int value) {
+      keep.value = value;
+      tags.value = const [];
+    }
+
+    Future<void> pickByHand() async {
+      final chosen = await ref
+          .read(dialogNotifierProvider.notifier)
+          .showKeepTags(
+            profile: profile.copyWith(userOverride: o.copyWith(keepTags: tags.value)),
+            proxies: proxies,
+          );
+      if (chosen != null && chosen.isNotEmpty && context.mounted) tags.value = chosen;
+    }
+
+    void apply() {
+      var edited = o;
+      if (keep.value != profile.keepTop) edited = edited.copyWith(keepTop: keep.value);
+      if (!listEquals(tags.value, profile.keepTags)) {
+        // chosen by count again: that count is the user's own now, even the one it was before
+        edited = edited.copyWith(
+          keepTags: _orNull(tags.value),
+          keepTop: tags.value.isEmpty ? keep.value : edited.keepTop,
+        );
+      }
+      if (maxPing.value != profile.keepTopMaxPing) {
+        edited = edited.copyWith(keepTopMaxPing: maxPing.value > 0 ? maxPing.value : null);
+      }
+      if (protocols.value case (:final only, :final values) when !_sameRule(protocols.value, savedProtocols)) {
+        edited = edited.copyWith(
+          keepTopProtocols: only ? _orNull(values) : null,
+          keepProtocols: null,
+          dropProtocols: only ? null : _orNull(values),
+        );
+      }
+      if (!setEquals(transports.value, profile.keepTopTransports.toSet())) {
+        edited = edited.copyWith(keepTopTransports: _orNull(transports.value));
+      }
+      if (reality.value != profile.keepTopSecurity.contains(realitySecurity)) {
+        edited = edited.copyWith(keepTopSecurity: reality.value ? const [realitySecurity] : null);
+      }
+      if (region.value case (:final only, :final values) when !_sameRule(region.value, savedRegions)) {
+        edited = edited.copyWith(
+          keepTopCountries: only ? _orNull(values) : null,
+          keepCountries: null,
+          dropCountries: only ? null : _orNull(values),
+        );
+      }
+      if (dropInsecure.value != (o.dropInsecure ?? false)) {
+        edited = edited.copyWith(dropInsecure: dropInsecure.value ? true : null);
+      }
+      if (dropDuplicates.value != (o.dropDuplicates ?? false)) {
+        edited = edited.copyWith(dropDuplicates: dropDuplicates.value ? true : null);
+      }
+      if (quick.value != (o.keepTopQuick ?? true)) edited = edited.copyWith(keepTopQuick: quick.value);
+      if (firstFound.value != (o.keepTopFirstFound ?? false)) {
+        edited = edited.copyWith(keepTopFirstFound: firstFound.value);
+      }
+      final keepPatterns = filterPatterns(keepNames.text);
+      if (!listEquals(keepPatterns, o.keepNames ?? const [])) {
+        edited = edited.copyWith(keepNames: _orNull(keepPatterns));
+      }
+      final dropPatterns = filterPatterns(dropNames.text);
+      if (!listEquals(dropPatterns, o.dropNames ?? const [])) {
+        edited = edited.copyWith(dropNames: _orNull(dropPatterns));
+      }
+      if (hideInvalid.value != listFilter.hideInvalid) {
+        ref.read(proxiesFilterNotifierProvider.notifier).update(ProxiesFilter(hideInvalid: hideInvalid.value));
+      }
+      Navigator.of(context).pop(edited);
+    }
+
+    Widget section(String label, List<Widget> chips, {Widget? trailing}) => Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 12,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [Text(label, style: theme.textTheme.titleSmall), ?trailing],
+          ),
+          const Gap(8),
+          Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: chips),
+        ],
+      ),
+    );
+    Widget any(bool selected, VoidCallback onSelected) =>
+        ChoiceChip(label: Text(text.any), selected: selected, showCheckmark: false, onSelected: (_) => onSelected());
+    // whether the ticked ones run alone or are left out: asked once some are ticked
+    Widget? mode(ValueNotifier<_Rule> rule) => rule.value.values.isEmpty
+        ? null
+        : SegmentedButton<bool>(
+            showSelectedIcon: false,
+            style: const ButtonStyle(
+              visualDensity: VisualDensity(horizontal: -3, vertical: -3),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            segments: [
+              ButtonSegment(value: true, label: Text(names.onlyThese)),
+              ButtonSegment(value: false, label: Text(names.removeThese)),
+            ],
+            selected: {rule.value.only},
+            onSelectionChanged: (only) => rule.value = (only: only.first, values: rule.value.values),
+          );
+    Widget leaveOut(IconData icon, String label, ValueNotifier<bool> value) => FilterChip(
+      avatar: Icon(icon, size: 18),
+      // the checkmark drew over the icon; the selected colour already shows the state
+      showCheckmark: false,
+      label: Text(label),
+      selected: value.value,
+      onSelected: (on) => value.value = on,
+    );
+    Widget namesField(String label, TextEditingController controller) => Padding(
+      padding: const EdgeInsets.only(top: 12),
+      // one pattern a line: the field takes new lines, and a pattern may hold a comma
+      child: TextField(
+        controller: controller,
+        minLines: 1,
+        maxLines: 4,
+        keyboardType: TextInputType.multiline,
+        autocorrect: false,
+        decoration: InputDecoration(
+          isDense: true,
+          labelText: label,
+          hintText: names.namesHint,
+          hintStyle: theme.textTheme.bodySmall,
+        ),
+      ),
+    );
+
+    return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      title: Row(
+        children: [
+          Expanded(child: Text(text.title)),
+          if (total > 0) KeepTopCountPill(running: byHand ? tags.value.length : (n > 0 ? n : total), total: total),
+        ],
+      ),
+      content: SizedBox(
+        width: 440,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(text.subtitle, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
+              section(keepText.howMany, [
+                for (final c in counts)
+                  KeepTopCountBubble(n: c, chosen: !byHand && c == n, onTap: () => setKeep(c)),
+                for (final (value, label) in [(keepTopAnswering, keepText.answering), (-1, keepText.everyOne)])
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: !byHand && n == value,
+                    showCheckmark: false,
+                    onSelected: (_) => setKeep(value),
+                  ),
+                if (proxies.isNotEmpty)
+                  FilterChip(
+                    avatar: const Icon(Icons.checklist_rounded, size: 18),
+                    showCheckmark: false,
+                    label: Text(
+                      byHand ? '${t.pages.proxies.keepTop.modeChosen} (${tags.value.length})' : keepText.pickByHand,
+                    ),
+                    selected: byHand,
+                    onSelected: (_) => pickByHand(),
+                  ),
+              ]),
+              // the ones picked by hand run whatever their ping and kind: the core does not look at these
+              if (!byHand) ...[
+                section(
+                  text.maxPing,
+                  [
+                    any(maxPing.value == 0, () => maxPing.value = 0),
+                    for (final ping in limits)
+                      ChoiceChip(
+                        // the sign and the number in this order in every language
+                        label: Text('≤ $ping', textDirection: TextDirection.ltr),
+                        selected: maxPing.value == ping,
+                        showCheckmark: false,
+                        onSelected: (_) => maxPing.value = ping,
+                      ),
+                  ],
+                  trailing: currentPing == null
+                      ? null
+                      : Text(
+                          text.currentPing(ping: currentPing!),
+                          style: theme.textTheme.bodySmall?.copyWith(color: s.primary),
+                        ),
+                ),
+                section(text.protocol, [
+                  any(protocols.value.values.isEmpty, () => protocols.value = (only: true, values: const {})),
+                  // a protocol chosen stays offered even when the profile has none of it now
+                  for (final protocol in {for (final (p, _) in kinds.protocols) p, ...protocols.value.values})
+                    FilterChip(
+                      label: Text(protocolName(protocol), locale: latinName),
+                      selected: protocols.value.values.contains(protocol),
+                      showCheckmark: false,
+                      onSelected: (on) =>
+                          protocols.value = (only: protocols.value.only, values: _flip(protocols.value.values, protocol)),
+                    ),
+                ], trailing: mode(protocols)),
+                if (kinds.transports.length > 1 || transports.value.isNotEmpty || hasReality)
+                  section(keepText.transports, [
+                    any(transports.value.isEmpty && !reality.value, () {
+                      transports.value = const {};
+                      reality.value = false;
+                    }),
+                    for (final transport in {for (final (v, _) in kinds.transports) v, ...transports.value})
+                      FilterChip(
+                        label: Text(transportName(transport), locale: latinName),
+                        selected: transports.value.contains(transport),
+                        showCheckmark: false,
+                        onSelected: (_) => transports.value = _flip(transports.value, transport),
+                      ),
+                    if (hasReality)
+                      FilterChip(
+                        label: const Text('REALITY'),
+                        selected: reality.value,
+                        showCheckmark: false,
+                        onSelected: (on) => reality.value = on,
+                      ),
+                  ]),
+                section(keepText.region, [
+                  any(region.value.values.isEmpty, () => region.value = (only: true, values: const {})),
+                  KeepTopCountryPill(
+                    available: regions,
+                    chosen: region.value.values,
+                    onChanged: (values) => region.value = (only: region.value.only, values: values),
+                  ),
+                ], trailing: mode(region)),
+              ],
+              section(text.hide, [
+                leaveOut(Icons.lock_open_rounded, text.insecure, dropInsecure),
+                leaveOut(Icons.copy_all_rounded, t.pages.configEditor.cleanUp.duplicates, dropDuplicates),
+                leaveOut(Icons.error_outline_rounded, text.invalid, hideInvalid),
+              ]),
+              const Gap(12),
+              Theme(
+                data: theme.copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: const EdgeInsets.only(bottom: 8),
+                  title: Text(text.more, style: theme.textTheme.titleSmall),
+                  // names already set are not to be missed
+                  initiallyExpanded: (o.keepNames ?? const []).isNotEmpty || (o.dropNames ?? const []).isNotEmpty,
+                  children: [
+                    namesField(names.keepNames, keepNames),
+                    namesField(names.dropNames, dropNames),
+                    // how the fastest are picked; nothing is picked when all of them run
+                    if (!byHand && n != -1) ...[
+                      const Gap(12),
+                      KeepTopPickSwitch(
+                        icon: Icons.speed_rounded,
+                        title: keepText.quick,
+                        hint: keepText.quickHint,
+                        points: [
+                          (Icons.history_rounded, keepText.quickFirst),
+                          (Icons.flag_rounded, keepText.quickStop),
+                          (Icons.fiber_new_rounded, keepText.quickNew),
+                        ],
+                        value: quick.value,
+                        onChanged: (value) => quick.value = value,
+                      ),
+                    ],
+                    // ending at the first ones that answer needs a number of them
+                    if (!byHand && n > 0) ...[
+                      const Gap(8),
+                      KeepTopPickSwitch(
+                        icon: Icons.bolt_rounded,
+                        title: keepText.firstFound,
+                        hint: keepText.firstFoundHint(keep: n, found: _found(n, total)),
+                        points: [
+                          (Icons.check_circle_rounded, keepText.firstFoundStop(keep: n, found: _found(n, total))),
+                          (Icons.savings_rounded, keepText.firstFoundSaves),
+                          (Icons.update_rounded, keepText.firstFoundLater),
+                        ],
+                        value: firstFound.value,
+                        onChanged: (value) => firstFound.value = value,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Text(names.noneLeft, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: clear
+              ? null
+              : () {
+                  maxPing.value = 0;
+                  protocols.value = (only: true, values: const {});
+                  transports.value = const {};
+                  reality.value = false;
+                  region.value = (only: true, values: const {});
+                  dropInsecure.value = false;
+                  dropDuplicates.value = false;
+                  hideInvalid.value = false;
+                  keepNames.clear();
+                  dropNames.clear();
+                },
+          child: Text(text.clear),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        FilledButton(onPressed: apply, child: Text(MaterialLocalizations.of(context).okButtonLabel)),
+      ],
+    );
+  }
+}
+
+Set<String> _flip(Set<String> set, String value) =>
+    set.contains(value) ? ({...set}..remove(value)) : {...set, value};
+
+int _found(int keep, int total) {
+  final found = firstFoundCount(keep);
+  return total > 0 && found > total ? total : found;
+}
+
+/// What a profile's keep top and filter say, in a line: "Top 5 · ≤ 300 ms · VLESS · 🇩🇪".
+String keepTopSummary(Translations t, ProfileEntity profile) {
+  final o = profile.userOverride ?? const UserOverride();
+  final text = t.pages.proxies.keepTop;
+  final protocols = _ruleOf(o.keepTopProtocols, o.keepProtocols, o.dropProtocols, (v) => v.toLowerCase());
+  final regions = _ruleOf(o.keepTopCountries, o.keepCountries, o.dropCountries, (v) => v.toUpperCase());
+  String rule(_Rule rule, String Function(String) name, String separator) =>
+      '${rule.only ? '' : '− '}${rule.values.map(name).join(separator)}';
+  final byHand = profile.keepTags.isNotEmpty;
+  return [
+    if (byHand)
+      '${text.modeChosen} (${profile.keepTags.length})'
+    else
+      switch (profile.keepTop) {
+        keepTopAnswering => text.modeWorking,
+        < 0 => t.dialogs.keepTop.everyOne,
+        final n => text.modeTop(keep: n),
+      },
+    if (!byHand) ...[
+      if (profile.keepTopMaxPing > 0) pingLimitText(profile.keepTopMaxPing),
+      if (protocols.values.isNotEmpty) rule(protocols, protocolName, ', '),
+      if (profile.keepTopTransports.isNotEmpty) profile.keepTopTransports.map(transportName).join(', '),
+      if (profile.keepTopSecurity.contains(realitySecurity)) 'REALITY',
+      if (regions.values.isNotEmpty) rule(regions, flagOf, ' '),
+    ],
+    if (o.dropInsecure ?? false) '− ${t.pages.proxies.filter.insecure}',
+    if (o.dropDuplicates ?? false) '− ${t.pages.configEditor.cleanUp.duplicates}',
+    for (final name in o.keepNames ?? const <String>[]) '“$name”',
+    for (final name in o.dropNames ?? const <String>[]) '− “$name”',
+  ].join(' · ');
+}

@@ -8,7 +8,6 @@ import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/config_editor/model/config_document.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
-import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
 import 'package:hiddify/features/profile/details/profile_details_state.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
@@ -35,7 +34,7 @@ class ProfileDetailsNotifier extends _$ProfileDetailsNotifier with AppLogger {
       }
       return prof;
     });
-    _savedFilter = ProfileParser.filterOverride(prof.userOverride);
+    _savedOverride = prof.profileOverride();
     // The page opens at once with the profile; only the editor waits for the config.
     var disposed = false;
     ref.onDispose(() => disposed = true);
@@ -98,15 +97,16 @@ class ProfileDetailsNotifier extends _$ProfileDetailsNotifier with AppLogger {
     }
   }
 
-  /// The filter of the profile as last saved, to tell when a save changed it.
-  Map<String, dynamic> _savedFilter = const {};
+  /// What the profile makes the core do (keep top, its filter), as last saved, to tell when a save
+  /// changed it.
+  String _savedOverride = '';
 
-  /// Applies [profile]'s filter at once when it changed and the profile is the active one: the core
-  /// reads it each time it builds the config, which a save alone does not make it do.
+  /// Applies [profile]'s keep top and filter at once when they changed and the profile is the active
+  /// one: the core reads them each time it builds the config, which a save alone does not make it do.
   Future<void> _applyFilter(ProfileEntity profile) async {
-    final filter = ProfileParser.filterOverride(profile.userOverride);
-    if (jsonEncode(filter) == jsonEncode(_savedFilter)) return;
-    _savedFilter = filter;
+    final override = profile.profileOverride();
+    if (override == _savedOverride) return;
+    _savedOverride = override;
     final active = await ref.read(activeProfileProvider.future);
     if (active?.id == profile.id) await ref.read(connectionNotifierProvider.notifier).reconnect(profile);
   }

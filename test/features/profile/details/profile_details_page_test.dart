@@ -51,6 +51,23 @@ class _Notifications extends InAppNotificationController {
   void showSuccessToast(String message, {ToastAction? action}) => successes.add(message);
 }
 
+/// A remote profile, with a link shorter than the page.
+class _Remote extends _Details {
+  @override
+  Future<ProfileDetailsState> build(String id) async => ProfileDetailsState(
+    loadingState: const AsyncData(null),
+    profile: ProfileEntity.remote(
+      id: id,
+      active: false,
+      name: 'my profile',
+      url: 'https://example.com/sub',
+      lastUpdate: DateTime(2026),
+    ),
+    config: const AsyncLoading(),
+    isDetailsChanged: false,
+  );
+}
+
 /// The Save button of the profile details page (issue 2993): the page may be left while the save
 /// runs, and it must not use its `ref` when the save ends; the save's own toast or error dialog is the
 /// only message.
@@ -211,5 +228,16 @@ void main() {
       expect(find.text(t.pages.profileDetails.form.emptyName).hitTestable(), findsOneWidget);
       expect(find.text('Add proxy'), findsOneWidget);
     });
+  });
+
+  testWidgets('the URL starts where the name does, and there is one filter', (tester) async {
+    details = _Remote();
+    await show(tester);
+    final url = find.text('https://example.com/sub');
+    expect(tester.getTopLeft(url).dx, tester.getTopLeft(find.text(t.common.url)).dx);
+    // the page's opening transition is about to end
+    expect(tester.getTopLeft(url).dx, closeTo(16, 1));
+    expect(find.text(t.pages.proxies.filter.title), findsOneWidget);
+    expect(find.text(t.pages.profileDetails.filter.keepNames), findsNothing);
   });
 }

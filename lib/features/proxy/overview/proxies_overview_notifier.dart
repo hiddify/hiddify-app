@@ -68,7 +68,7 @@ class ProxiesSortNotifier extends _$ProxiesSortNotifier with AppLogger {
 
 /// What the proxies page leaves out of its list: when asked, the configs the core could not read.
 /// The rest of the filter (the ping limit, the protocols, REALITY only, the insecure ones) is the
-/// profile's, in keep top: the core runs only the proxies that fit it (KeepTopNotifier.setFilter).
+/// profile's, in keep top: the core runs only the proxies that fit it (KeepTopDialog).
 class ProxiesFilter {
   const ProxiesFilter({this.hideInvalid = false});
 
