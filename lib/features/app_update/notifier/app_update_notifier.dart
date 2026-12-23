@@ -90,18 +90,28 @@ class AppUpdateNotifier extends _$AppUpdateNotifier with AppLogger {
     defaultValue: 0,
   );
 
-  /// Outside a store, at most once a day and unless the user turned it off: the release this copy
-  /// can update to, when there is one the user did not ignore.
-  Future<RemoteVersionEntity?> checkOnStart() async {
+  /// How long an automatic check lasts. Betas follow each other within hours.
+  Duration get _checkEvery => ref.read(Preferences.betaUpdates) ? const Duration(hours: 6) : const Duration(days: 1);
+
+  /// Outside a store, at most once per [_checkEvery] and unless the user turned it off: the release
+  /// this copy can update to, when there is one the user did not ignore. The app calls it some time
+  /// after its start and then every hour. A check that failed does not count: the next call tries again.
+  Future<RemoteVersionEntity?> autoCheck() async {
     if (!ref.read(appInfoProvider).requireValue.release.allowCustomUpdateChecker) return null;
     if (!ref.read(Preferences.autoCheckUpdates)) return null;
     final now = DateTime.now().millisecondsSinceEpoch;
-    if (now - _lastCheckPref.read() < const Duration(days: 1).inMilliseconds) return null;
+    final last = _lastCheckPref.read();
+    if (now - last < _checkEvery.inMilliseconds) return null;
     await _lastCheckPref.write(now);
-    return switch (await check()) {
-      AppUpdateStateAvailable(:final versionInfo) => versionInfo,
-      _ => null,
-    };
+    switch (await check()) {
+      case AppUpdateStateAvailable(:final versionInfo):
+        return versionInfo;
+      case AppUpdateStateError():
+        await _lastCheckPref.write(last);
+        return null;
+      case _:
+        return null;
+    }
   }
 
   Future<void> ignoreRelease(RemoteVersionEntity version) async {

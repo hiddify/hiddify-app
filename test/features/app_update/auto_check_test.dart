@@ -37,21 +37,21 @@ void main() {
 
   test('offers a newer release once a day by default', () async {
     final container = await containerWith({});
-    final release = await container.read(appUpdateNotifierProvider.notifier).checkOnStart();
+    final release = await container.read(appUpdateNotifierProvider.notifier).autoCheck();
     expect(release?.version, '9.0.0');
     expect(releases.asked, 1);
   });
 
   test('does not look at all when the user turned it off', () async {
     final container = await containerWith({'flutter.auto_check_updates': false});
-    final release = await container.read(appUpdateNotifierProvider.notifier).checkOnStart();
+    final release = await container.read(appUpdateNotifierProvider.notifier).autoCheck();
     expect(release, isNull);
     expect(releases.asked, 0);
   });
 
   test('a beta is offered the release of its version', () async {
     final container = await containerWith({}, version: '9.0.0', beta: 'b2');
-    expect((await container.read(appUpdateNotifierProvider.notifier).checkOnStart())?.version, '9.0.0');
+    expect((await container.read(appUpdateNotifierProvider.notifier).autoCheck())?.version, '9.0.0');
   });
 
   test('a beta the user ignored does not hide the release', () async {
@@ -60,12 +60,35 @@ void main() {
       version: '9.0.0',
       beta: 'b1',
     );
-    expect((await container.read(appUpdateNotifierProvider.notifier).checkOnStart())?.version, '9.0.0');
+    expect((await container.read(appUpdateNotifierProvider.notifier).autoCheck())?.version, '9.0.0');
+  });
+
+  test('a day passes between checks, six hours on the beta channel', () async {
+    final sevenHoursAgo = DateTime.now().subtract(const Duration(hours: 7)).millisecondsSinceEpoch;
+    final stored = {'flutter.last_update_check': sevenHoursAgo};
+    var container = await containerWith(stored);
+    expect(await container.read(appUpdateNotifierProvider.notifier).autoCheck(), isNull);
+    expect(releases.asked, 0);
+
+    container = await containerWith({...stored, 'flutter.beta_updates': true});
+    final notifier = container.read(appUpdateNotifierProvider.notifier);
+    expect((await notifier.autoCheck())?.version, '9.0.0');
+    expect(await notifier.autoCheck(), isNull);
+    expect(releases.asked, 1);
+  });
+
+  test('a check that failed is tried again', () async {
+    final container = await containerWith({});
+    final notifier = container.read(appUpdateNotifierProvider.notifier);
+    releases.fails = true;
+    expect(await notifier.autoCheck(), isNull);
+    releases.fails = false;
+    expect((await notifier.autoCheck())?.version, '9.0.0');
   });
 
   test('the release is not offered to itself', () async {
     final container = await containerWith({}, version: '9.0.0');
-    expect(await container.read(appUpdateNotifierProvider.notifier).checkOnStart(), isNull);
+    expect(await container.read(appUpdateNotifierProvider.notifier).autoCheck(), isNull);
   });
 
   test('a check from About still runs when it is off', () async {
@@ -77,6 +100,7 @@ void main() {
 
 class _Releases implements AppUpdateRepository {
   int asked = 0;
+  bool fails = false;
 
   @override
   TaskEither<AppUpdateFailure, RemoteVersionEntity> getLatestVersion({
@@ -84,6 +108,7 @@ class _Releases implements AppUpdateRepository {
     Release release = Release.general,
   }) {
     asked++;
+    if (fails) return TaskEither.left(const AppUpdateFailure.unexpected());
     return TaskEither.right(
       RemoteVersionEntity(
         version: '9.0.0',
