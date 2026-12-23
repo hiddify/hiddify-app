@@ -341,8 +341,9 @@ struct WidgetPick<Label: View>: View {
 
 /// The profile card with its taps: the card opens the large widget's own profile list, as on
 /// Android, while there is a profile to pick; else, in the 4x2 and before iOS 17, the app's (or
-/// adding one). Its update disc is a button of its own laid over the card where the card leaves it
-/// room: a widget's button nested in another does nothing, and the tap then opens the app.
+/// adding one). Its update disc is a button of its own. The card itself is only drawn, and the taps
+/// are laid over it side by side: a widget's button nested in another does nothing, and on iOS 27
+/// one laid over another loses its taps to the one below.
 struct ProfileOpener: View {
     let data: WidgetData
     var picks = false
@@ -350,27 +351,47 @@ struct ProfileOpener: View {
     var fill = false
 
     var body: some View {
-        opener
+        ProfileCard(data: data, compact: compact, fill: fill)
+            .accessibilityHidden(true)
             .overlayPreferenceValue(DiscBounds.self) { anchor in
                 GeometryReader { geo in
                     if let anchor {
-                        let bounds = geo[anchor]
-                        UpdateDisc(data: data, size: bounds.width).position(x: bounds.midX, y: bounds.midY)
+                        let disc = geo[anchor]
+                        // right to left the disc is at the card's right, and the bounds count from the left
+                        let start = min(disc.minX, geo.size.width - disc.maxX)
+                        HStack(spacing: 0) {
+                            VStack(spacing: 0) {
+                                UpdateDisc(data: data, size: disc.width)
+                                    .padding(.leading, start)
+                                    .padding(.top, disc.minY)
+                                opener.accessibilityHidden(true)
+                            }
+                            .frame(width: start + disc.width)
+                            opener
+                        }
+                    } else {
+                        opener
                     }
                 }
-                // the bounds count from the left: right to left, position counts from the right
-                .environment(\.layoutDirection, .leftToRight)
             }
     }
 
-    @ViewBuilder private var opener: some View {
+    private var opener: some View {
+        opener {
+            Color.clear.contentShape(Rectangle())
+                .accessibilityElement()
+                .accessibilityLabel(ProfileCard.spoken(data))
+        }
+    }
+
+    @ViewBuilder private func opener<Label: View>(@ViewBuilder _ label: @escaping () -> Label) -> some View {
         if canPick {
-            WidgetPick(open: true) { ProfileCard(data: data, compact: compact, fill: fill) }
+            WidgetPick(open: true, label: label)
         } else if #available(iOS 17.0, *) {
             // the app's profile picker, as the 2x2's: one path, tested from a closed app
-            WidgetAction(link: data.profilesURL.absoluteString, opensApp: true) { ProfileCard(data: data, compact: compact, fill: fill) }
+            WidgetAction(link: data.profilesURL.absoluteString, opensApp: true, label: label)
         } else {
-            WidgetLink(destination: data.profilesURL) { ProfileCard(data: data, compact: compact, fill: fill) }
+            WidgetLink(destination: data.profilesURL, label: label)
         }
     }
 
@@ -629,7 +650,7 @@ struct ProfileCard: View {
                         .frame(width: 18, height: 18)
                         .padding(.trailing, 6)
                 } else if data.canUpdate {
-                    // ProfileOpener lays the disc's button here
+                    // ProfileOpener lays the disc here
                     Color.clear
                         .frame(width: compact ? 24 : 28, height: compact ? 24 : 28)
                         .anchorPreference(key: DiscBounds.self, value: .bounds) { $0 }
@@ -678,9 +699,12 @@ struct ProfileCard: View {
         .padding(.vertical, compact ? 7 : 10)
         .frame(maxWidth: .infinity, maxHeight: fill ? .infinity : nil, alignment: .leading)
         .widgetCard(scheme)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(["\(data.label("profile")): \(data.profile ?? data.label("addProfile"))", data.snapshot.usageText, data.snapshot.remainText]
-            .compactMap { $0 }.joined(separator: ", "))
+    }
+
+    /// What VoiceOver says for the card.
+    static func spoken(_ data: WidgetData) -> String {
+        ["\(data.label("profile")): \(data.profile ?? data.label("addProfile"))", data.snapshot.usageText, data.snapshot.remainText]
+            .compactMap { $0 }.joined(separator: ", ")
     }
 }
 
