@@ -215,21 +215,34 @@ enum WidgetVPN {
         }
     }
 
-    /// Waits a moment for the tunnel to go up or down, and says so. iOS draws the widget again for
-    /// free only when the tap's intent ends; the tunnel's own reload counts against the widget's daily
-    /// budget, and with none left the widget would stay at "Connecting…".
+    /// How long a tap waits for the tunnel to go up or down. A slow server or an old iPhone needs more
+    /// than a few seconds, and iOS ends an app's work in the background after about 30.
+    static let answerLimit: TimeInterval = 20
+
+    /// Waits for the tunnel to go up or down, and says so. iOS draws the widget again for free only
+    /// as the tap's intent ends. Any later reload, the tunnel's own too, counts against the widget's
+    /// daily budget, and iOS may put it off by a quarter of an hour: the widget stayed at
+    /// "Connecting…" with the VPN on (#3042).
     private static func answer(of connection: NEVPNConnection, start: Bool) async {
+        if let status = await answer(start: start, status: { connection.status }) { WidgetShared.saveServiceStatus(status) }
+    }
+
+    /// What the tunnel's [status] came to, nil when it did not within [limit] or iOS cancelled the tap.
+    static func answer(start: Bool, within limit: TimeInterval = answerLimit, status: () -> NEVPNStatus) async -> String? {
         var began = false
-        for _ in 0..<40 {
-            switch connection.status {
+        let end = Date().addingTimeInterval(limit)
+        while Date() < end {
+            switch status() {
             case .connected:
-                if start { return WidgetShared.saveServiceStatus("started") }
+                if start { return "started" }
             case .disconnected, .invalid:
                 // when starting: not under way yet, or it failed
-                if !start || began { return WidgetShared.saveServiceStatus("stopped") }
+                if !start || began { return "stopped" }
             default: began = true
             }
-            try? await Task.sleep(nanoseconds: 100_000_000)
+            // a cancelled task no longer sleeps: the loop would spin until [limit]
+            do { try await Task.sleep(nanoseconds: 100_000_000) } catch { return nil }
         }
+        return nil
     }
 }

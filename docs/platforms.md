@@ -139,9 +139,10 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   `HiddifyControl` (`SetVPNIntent`, iOS 18). iOS runs both intents in the app's process, in the background
   (`ForegroundContinuableIntent`). After each the app stays awake for a moment (`WidgetVPN.tellApp`,
   `homeWidgetSwitched`): it sends the widget the server the core uses, and closes its own core, which would
-  be dead once iOS suspended the app. A tap waits up to 4 s for the tunnel, and iOS runs a second tap made
-  meanwhile after it: one on the Hi button within a second of the first one's end does nothing
-  (`WidgetVPN.switchedAt`), or it would undo it. Both start the
+  be dead once iOS suspended the app. A tap waits up to 20 s for the tunnel (`WidgetVPN.answerLimit`): iOS
+  redraws the widget for free only when the tap ends, and may put a later redraw off by a quarter of an
+  hour. A second tap made meanwhile runs after the first: one on the Hi button within a second of the
+  first one's end does nothing (`WidgetVPN.switchedAt`), or it would undo it. Both start the
   profile the core was last started with (`WidgetShared.startedProfile`). When the active one is another,
   or the app has not made the VPN profile yet, the Hi button opens the app to connect and the toggle stays
   off: before iOS 26 a control's intent opens the app always or never. A start turns On-Demand on again when Always-on is
