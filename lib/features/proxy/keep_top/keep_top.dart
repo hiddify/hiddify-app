@@ -148,12 +148,17 @@ List<ProfileProxy> profileProxies(String config) {
       if (out is! Map) continue;
       final tag = out['tag'] as String? ?? '';
       final type = out['type'] as String? ?? '';
-      if (_notProxies.contains(type) || _builtInTags.contains(tag) || tag.contains('§hide§')) continue;
+      if (!isUserProxy(tag, type)) continue;
       proxies.add((tag: tag, type: type, transport: proxyTransport(out), security: proxySecurity(out)));
     }
   }
   return proxies;
 }
+
+/// Whether an outbound or endpoint of a config is a proxy the user can choose, as the core tells them
+/// (hiddify-core config.isUserProxy): not a group, a block or DNS outbound, or one the core adds itself.
+bool isUserProxy(String tag, String type) =>
+    !_notProxies.contains(type) && !_builtInTags.contains(tag) && !tag.contains('§hide§');
 
 const _notProxies = {'block', 'selector', 'urltest', 'custom', 'dns'};
 const _builtInTags = {'direct', 'bypass', 'block', 'select', 'lowest'};

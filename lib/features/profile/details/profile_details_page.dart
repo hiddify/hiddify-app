@@ -343,6 +343,7 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                   onCleanUpAsked: () => cleanUpPending.value = false,
                                   canShare: lock.canShareConfig,
                                   searching: searching,
+                                  userOverride: data.profile.userOverride,
                                   onChanged: (json) => ref.read(provider.notifier).setContent(json),
                                 )
                               : TextFormField(

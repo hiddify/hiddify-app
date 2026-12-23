@@ -381,7 +381,7 @@
       },
       "filter": {
         "title": "Filtre",
-        "subtitle": "Her abonelik güncellemesinden sonra uygulanır",
+        "subtitle": "Güncellemelerden sonra da hangi proxy'lerin kullanılacağını seçer. Diğerleri listede “Filtrelendi” işaretiyle kalır.",
         "keepNames": "Yalnızca eşleşen adlar",
         "dropNames": "Eşleşen adları kaldır",
         "namesHint": "Her satıra bir tane: metin veya düzenli ifade",
@@ -392,7 +392,10 @@
         "dropInsecure": "Güvensiz proxy'leri kaldır",
         "dropDuplicates": "Yinelenenleri kaldır",
         "dropDuplicatesHint": "Başka adla aynı proxy",
-        "noneLeft": "Filtre hiç proxy bırakmazsa hepsi kullanılır."
+        "noneLeft": "Filtre hiç proxy bırakmazsa hepsi kullanılır.",
+        "noneLeftNow": "Filtre hiç proxy bırakmıyor, bu yüzden hepsi kullanılıyor.",
+        "filteredOut": "Filtrelendi",
+        "filteredOutCount": "Filtrelenen: $count / $total. Bunlar profilde kalır ama kullanılmaz."
       }
     },
     "logs": {

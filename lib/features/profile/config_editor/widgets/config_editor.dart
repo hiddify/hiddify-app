@@ -12,11 +12,13 @@ import 'package:hiddify/features/profile/config_editor/config_editor_data.dart';
 import 'package:hiddify/features/profile/config_editor/model/config_document.dart';
 import 'package:hiddify/features/profile/config_editor/model/config_schema.dart';
 import 'package:hiddify/features/profile/config_editor/model/field_docs.dart';
+import 'package:hiddify/features/profile/config_editor/model/profile_filter.dart';
 import 'package:hiddify/features/profile/config_editor/pages/protocol_picker_page.dart';
 import 'package:hiddify/features/profile/config_editor/pages/proxy_editor_page.dart';
 import 'package:hiddify/features/profile/config_editor/pages/proxy_wizard_page.dart';
 import 'package:hiddify/features/profile/config_editor/widgets/protocol_avatar.dart';
 import 'package:hiddify/features/profile/details/json_editor.dart';
+import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/proxy/data/single_proxy_config.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
@@ -37,6 +39,7 @@ class ConfigEditor extends HookConsumerWidget {
     this.onCleanUpAsked,
     this.canShare = true,
     this.searching,
+    this.userOverride,
   });
 
   /// The config as it was when the editor opened; later changes come from the editor itself.
@@ -58,6 +61,10 @@ class ConfigEditor extends HookConsumerWidget {
   /// Whether the search is open, for a page that needs it too, to give the results its room. The editor opens
   /// and closes it, and keeps it itself when the page gives none.
   final ValueNotifier<bool>? searching;
+
+  /// The settings of the profile the config is of, whose filter leaves some of its proxies out when the core
+  /// runs it. The list still has them all, as it is what a save writes; those are marked.
+  final UserOverride? userOverride;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -237,6 +244,7 @@ class ConfigEditor extends HookConsumerWidget {
     // the search): it walks every proxy, which is slow for a profile with thousands of them
     final schema = data.value?.schema;
     final problems = useMemoized(() => ConfigProblems.of(doc, schema: schema), [doc, edits.value, schema]);
+    final filter = useMemoized(() => filterProfile(doc, userOverride), [doc, edits.value, userOverride]);
 
     /// Removes the duplicate, insecure or unreadable proxies the user picks, with an undo.
     Future<void> cleanUp() async {
@@ -366,6 +374,15 @@ class ConfigEditor extends HookConsumerWidget {
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
                 children: [
+                  if (filter.noneLeft || filter.dropped.isNotEmpty)
+                    _FilterNote(
+                      text: filter.noneLeft
+                          ? t.pages.profileDetails.filter.noneLeftNow
+                          : t.pages.profileDetails.filter.filteredOutCount(
+                              count: filter.dropped.length,
+                              total: filter.total,
+                            ),
+                    ),
                   for (final kind in ConfigItemKind.values)
                     if (doc.items(kind).isNotEmpty) ...[
                       if (doc.items(ConfigItemKind.endpoint).isNotEmpty)
@@ -385,6 +402,7 @@ class ConfigEditor extends HookConsumerWidget {
                             t: t,
                             duplicateOf: problems.duplicates[(kind: kind, index: i)],
                             unreadable: problems.unreadable.contains((kind: kind, index: i)),
+                            filteredOut: filter.dropped.contains((kind: kind, index: i)),
                             onTap: () => edit(kind, i),
                             onDuplicate: () => duplicate(kind, i),
                             onShare: canShare ? () => share(kind, i) : null,
@@ -407,6 +425,30 @@ class ConfigEditor extends HookConsumerWidget {
   }
 }
 
+/// Above the list: what the profile's filter does to it.
+class _FilterNote extends StatelessWidget {
+  const _FilterNote({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 8, 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.filter_alt_outlined, size: 16, color: color),
+          const Gap(8),
+          Expanded(child: Text(text, style: theme.textTheme.bodySmall?.copyWith(color: color))),
+        ],
+      ),
+    );
+  }
+}
+
 /// One proxy: its protocol, name, summary and server, with its actions; a swipe removes it.
 class _ItemCard extends StatelessWidget {
   const _ItemCard({
@@ -420,6 +462,7 @@ class _ItemCard extends StatelessWidget {
     required this.onRemove,
     this.duplicateOf,
     this.unreadable = false,
+    this.filteredOut = false,
   });
 
   final Map<String, dynamic> item;
@@ -429,6 +472,9 @@ class _ItemCard extends StatelessWidget {
 
   /// The core cannot read it: no protocol, or one it does not know.
   final bool unreadable;
+
+  /// The profile's filter leaves it out: the core does not run it.
+  final bool filteredOut;
   final FieldDocs docs;
   final Translations t;
   final VoidCallback onTap;
@@ -444,9 +490,11 @@ class _ItemCard extends StatelessWidget {
     final s = t.pages.configEditor;
     final type = textOf(item['type']) ?? '';
     final info = docs.protocol(type);
-    final tag = textOf(item['tag']);
+    // without the number that keeps tags apart, as the proxies page shows it
+    final name = baseTag(textOf(item['tag']) ?? '');
     final address = serverAddress(item);
     final reason = insecureReason(item);
+    final faded = filteredOut ? .5 : 1.0;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Dismissible(
@@ -472,63 +520,89 @@ class _ItemCard extends StatelessWidget {
               padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 4, 10),
               child: Row(
                 children: [
-                  ProtocolAvatar(type: type, label: info.displayName),
+                  Opacity(opacity: faded, child: ProtocolAvatar(type: type, label: info.displayName)),
                   const Gap(12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          tag == null || tag.isEmpty ? info.displayName : tag,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall,
-                        ),
-                        const Gap(2),
-                        Row(
-                          children: [
-                            if (unreadable) ...[
-                              Tooltip(
-                                message: s.cleanUp.unreadableHint,
-                                child: Icon(Icons.error_outline_rounded, size: 14, color: scheme.error),
-                              ),
-                              const Gap(4),
-                            ],
-                            if (duplicateOf case final String first) ...[
-                              Tooltip(
-                                message: s.cleanUp.duplicateOf(name: first),
-                                child: Icon(Icons.copy_all_rounded, size: 14, color: scheme.tertiary),
-                              ),
-                              const Gap(4),
-                            ],
-                            if (reason != null) ...[
-                              Tooltip(
-                                message: insecureReasonText(t, reason),
-                                child: Icon(Icons.lock_open_rounded, size: 14, color: scheme.error),
-                              ),
-                              const Gap(4),
-                            ],
-                            Flexible(
-                              child: Text(
-                                protocolSummary(item, docs),
+                        Opacity(
+                          opacity: faded,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name.isEmpty ? info.displayName : name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: reason != null ? scheme.error : scheme.onSurfaceVariant,
-                                ),
+                                style: theme.textTheme.titleSmall,
                               ),
-                            ),
-                          ],
+                              const Gap(2),
+                              Row(
+                                children: [
+                                  if (unreadable) ...[
+                                    Tooltip(
+                                      message: s.cleanUp.unreadableHint,
+                                      child: Icon(Icons.error_outline_rounded, size: 14, color: scheme.error),
+                                    ),
+                                    const Gap(4),
+                                  ],
+                                  if (duplicateOf case final String first) ...[
+                                    Tooltip(
+                                      message: s.cleanUp.duplicateOf(name: first),
+                                      child: Icon(Icons.copy_all_rounded, size: 14, color: scheme.tertiary),
+                                    ),
+                                    const Gap(4),
+                                  ],
+                                  if (reason != null) ...[
+                                    Tooltip(
+                                      message: insecureReasonText(t, reason),
+                                      child: Icon(Icons.lock_open_rounded, size: 14, color: scheme.error),
+                                    ),
+                                    const Gap(4),
+                                  ],
+                                  Flexible(
+                                    child: Text(
+                                      protocolSummary(item, docs),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodySmall?.copyWith(
+                                        color: reason != null ? scheme.error : scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (address != null)
+                                Text(
+                                  address,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: scheme.onSurfaceVariant.withValues(alpha: .8),
+                                    fontFamily: 'monospace',
+                                    fontFamilyFallback: const ['Menlo', 'Consolas'],
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
-                        if (address != null)
-                          Text(
-                            address,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: scheme.onSurfaceVariant.withValues(alpha: .8),
-                              fontFamily: 'monospace',
-                              fontFamilyFallback: const ['Menlo', 'Consolas'],
+                        if (filteredOut)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Row(
+                              children: [
+                                Icon(Icons.filter_alt_outlined, size: 14, color: scheme.onSurfaceVariant),
+                                const Gap(4),
+                                Flexible(
+                                  child: Text(
+                                    t.pages.profileDetails.filter.filteredOut,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                       ],

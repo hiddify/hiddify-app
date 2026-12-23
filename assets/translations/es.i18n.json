@@ -381,7 +381,7 @@
       },
       "filter": {
         "title": "Filtro",
-        "subtitle": "Se aplica tras cada actualización de la suscripción",
+        "subtitle": "Elige qué proxies se usan, también tras las actualizaciones. Los demás siguen en la lista, marcados como «Filtrado».",
         "keepNames": "Solo nombres que coincidan",
         "dropNames": "Quitar nombres que coincidan",
         "namesHint": "Uno por línea: texto o expresión regular",
@@ -392,7 +392,10 @@
         "dropInsecure": "Quitar proxies inseguros",
         "dropDuplicates": "Quitar duplicados",
         "dropDuplicatesHint": "El mismo proxy con otro nombre",
-        "noneLeft": "Si el filtro no deja ningún proxy, se usan todos."
+        "noneLeft": "Si el filtro no deja ningún proxy, se usan todos.",
+        "noneLeftNow": "El filtro no deja ningún proxy, así que se usan todos.",
+        "filteredOut": "Filtrado",
+        "filteredOutCount": "Filtrados: $count de $total. Siguen en el perfil, pero no se usan."
       }
     },
     "logs": {

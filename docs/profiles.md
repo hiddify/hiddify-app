@@ -168,6 +168,12 @@ in Explorer) take the same way, after a confirmation that lists their names
   automatic (both reconnect the active profile), without downloading again; a filter that leaves no proxy runs them all. Saving a changed filter
   of the active profile reconnects (`ProfileDetailsNotifier._applyFilter`). A name pattern is a
   regular expression without case (Go RE2 in the core), or plain text when it is not a valid one.
+  The file keeps every proxy, and so does the list of the config editor, which is what a save writes: the
+  list marks the ones the filter leaves out ("Filtered out") and says how many, as the filter is edited.
+  The app works that out itself (`filterProfile`), with the rules of `config.FilteredProxies` and
+  `config.KeepOnlyProxies`; a rule changed in the core is changed there too, with a case in
+  `test/features/profile/config_editor/profile_filter_cases.json`. The cards show a proxy's name without the
+  number that keeps tags apart (`name § 3`), as the proxies page does.
 - **Searching the proxies of a profile:** while the search of the config editor is open, the details
   page hides its settings, so the results get the whole page above a phone's keyboard
   (`ConfigEditor.searching`, which the page owns). The settings stay in the tree: what was typed in

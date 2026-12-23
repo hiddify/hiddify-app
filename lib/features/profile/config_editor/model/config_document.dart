@@ -237,19 +237,23 @@ String _withPort(String host, Object port) => host.contains(':') ? '[$host]:$por
 /// option.InsecureReason, so the editor marks what the proxy list will mark.
 String? insecureReason(Map<String, dynamic> item) {
   final tls = objectOf(item['tls']);
+  bool pinned(Map<String, dynamic> tls, String key) => switch (tls[key]) {
+    final String s => s.isNotEmpty,
+    final List<dynamic> l => l.isNotEmpty,
+    _ => false,
+  };
   String? tlsReason() {
     if (tls == null || tls['enabled'] != true) return 'plaintext';
     if (tls['reality'] case {'enabled': true}) return null;
-    bool pinned(String key) => switch (tls[key]) {
-      final String s => s.isNotEmpty,
-      final List<dynamic> l => l.isNotEmpty,
-      _ => false,
-    };
-    if (tls['insecure'] == true && !pinned('certificate_sha256') && !pinned('certificate_public_key_sha256')) {
+    if (tls['insecure'] == true && !pinned(tls, 'certificate_sha256') && !pinned(tls, 'certificate_public_key_sha256')) {
       return 'tls_insecure';
     }
     return null;
   }
+
+  // MASQUE is always TLS and has only one kind of pin
+  String? masqueReason(Map<String, dynamic>? tls) =>
+      tls != null && tls['insecure'] == true && !pinned(tls, 'certificate_public_key_sha256') ? 'tls_insecure' : null;
 
   String? cipherReason(Object? method) => switch ((textOf(method) ?? '').toLowerCase()) {
     '' || 'none' || 'plain' || 'dummy' => 'no_cipher',
@@ -278,6 +282,20 @@ String? insecureReason(Map<String, dynamic> item) {
       // always TLS; a pinned chain hash checks the server without a CA
       if ((textOf(item['pinned_certchain_sha256']) ?? '').isNotEmpty || tls == null) return null;
       return insecureReason({'type': 'trojan', 'tls': {...tls, 'enabled': true}});
+    case 'masque-client':
+      return tlsReason();
+    case 'masque':
+      return masqueReason(tls);
+    case 'warp':
+      return masqueReason(objectOf(objectOf(item['masque'])?['tls']));
+    case 'sudoku':
+      if ((textOf(item['aead_method']) ?? '').toLowerCase() != 'none') return null;
+      final mask = objectOf(item['http_mask']);
+      final maskTls = objectOf(mask?['tls']);
+      if (mask?['enabled'] == true && maskTls?['enabled'] == true) {
+        return insecureReason({'type': 'trojan', 'tls': maskTls});
+      }
+      return 'no_cipher';
     case 'masterdns':
       return switch ((textOf(item['encryption']) ?? '').trim().toLowerCase()) {
         'none' || '0' => 'no_cipher',

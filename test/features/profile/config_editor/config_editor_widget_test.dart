@@ -11,6 +11,7 @@ import 'package:hiddify/features/profile/config_editor/pages/protocol_picker_pag
 import 'package:hiddify/features/profile/config_editor/pages/proxy_editor_page.dart';
 import 'package:hiddify/features/profile/config_editor/pages/proxy_wizard_page.dart';
 import 'package:hiddify/features/profile/config_editor/widgets/config_editor.dart';
+import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,6 +78,46 @@ void main() {
       },
     ],
   };
+
+  testWidgets('marks the proxies the filter of the profile leaves out, and keeps them in the config', (tester) async {
+    String? changed;
+    const numbered = {
+      'outbounds': [
+        {'type': 'socks', 'tag': 'Days left: 30 § 0', 'server': '127.0.0.1', 'server_port': 80},
+        {'type': 'shadowsocks', 'tag': 'Main § 1', 'server': '1.2.3.4', 'server_port': 443, 'method': 'aes-128-gcm'},
+      ],
+    };
+    Future<void> show(UserOverride? userOverride) => pump(
+      tester,
+      Scaffold(
+        body: ConfigEditor(json: jsonEncode(numbered), userOverride: userOverride, onChanged: (v) => changed = v),
+      ),
+    );
+
+    await show(null);
+    expect(find.text('Filtered out'), findsNothing);
+    // the names are shown without the numbers that keep the tags apart
+    expect(find.text('Days left: 30'), findsOneWidget);
+    expect(find.text('Main'), findsOneWidget);
+
+    // the filter as it is typed, before a save
+    await show(const UserOverride(dropNames: ['days']));
+    expect(find.text('Filtered out'), findsOneWidget);
+    expect(find.textContaining('Filtered out: 1 of 2.'), findsOneWidget);
+    expect(find.text('Days left: 30'), findsOneWidget);
+
+    await show(const UserOverride(keepNames: ['nothing']));
+    expect(find.text('Filtered out'), findsNothing);
+    expect(find.text('The filter leaves no proxy, so all of them are used.'), findsOneWidget);
+
+    // a change of another proxy keeps the one left out, with its whole tag
+    await show(const UserOverride(dropNames: ['days']));
+    await tester.tap(find.byType(PopupMenuButton<VoidCallback>).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Duplicate'));
+    await tester.pumpAndSettle();
+    expect(changed, contains('Days left: 30 § 0'));
+  });
 
   testWidgets('lists the proxies with their summaries, and edits as JSON stays reachable', (tester) async {
     String? changed;

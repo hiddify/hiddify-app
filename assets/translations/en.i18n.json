@@ -668,7 +668,7 @@
       },
       "filter": {
         "title": "Filter",
-        "subtitle": "Applies after each subscription update",
+        "subtitle": "Chooses which proxies are used, also after updates. The others stay in the list, marked “Filtered out”.",
         "keepNames": "Only names matching",
         "dropNames": "Remove names matching",
         "namesHint": "One per line: text or a regular expression",
@@ -681,7 +681,10 @@
         "dropInsecure": "Remove insecure proxies",
         "dropDuplicates": "Remove duplicates",
         "dropDuplicatesHint": "The same proxy under another name",
-        "noneLeft": "If the filter leaves no proxy, all of them are used."
+        "noneLeft": "If the filter leaves no proxy, all of them are used.",
+        "noneLeftNow": "The filter leaves no proxy, so all of them are used.",
+        "filteredOut": "Filtered out",
+        "filteredOutCount": "Filtered out: $count of $total. These stay in the profile but aren’t used."
       }
     },
     "configEditor": {

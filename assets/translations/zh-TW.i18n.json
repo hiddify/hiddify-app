@@ -398,7 +398,7 @@
       },
       "filter": {
         "title": "篩選",
-        "subtitle": "每次訂閱更新後套用",
+        "subtitle": "選擇使用哪些代理，更新後仍然有效。其他代理保留在清單中，並標示為「已篩除」。",
         "keepNames": "僅保留相符的名稱",
         "dropNames": "移除相符的名稱",
         "namesHint": "每行一個：文字或正規表示式",
@@ -409,7 +409,10 @@
         "dropInsecure": "移除不安全的代理",
         "dropDuplicates": "移除重複項",
         "dropDuplicatesHint": "同一代理的不同名稱",
-        "noneLeft": "如果篩選後沒有剩下任何代理，則全部使用。"
+        "noneLeft": "如果篩選後沒有剩下任何代理，則全部使用。",
+        "noneLeftNow": "篩選後沒有剩下任何代理，因此全部使用。",
+        "filteredOut": "已篩除",
+        "filteredOutCount": "已篩除：$count/$total。它們保留在設定檔中，但不會使用。"
       }
     },
     "logs": {

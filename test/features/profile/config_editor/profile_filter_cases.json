@@ -1,0 +1,35 @@
+{
+  "config": {
+    "outbounds": [
+      {"type": "vless", "tag": "🦄 @Bot § 0", "server": "127.0.0.1", "server_port": 80, "uuid": "bf000d23-0752-40b4-affe-68f7707a9661"},
+      {"type": "vless", "tag": "📆 Days Remaining: 30 § 1", "server": "127.0.0.1", "server_port": 81, "uuid": "bf000d23-0752-40b4-affe-68f7707a9661"},
+      {"type": "vless", "tag": "🇩🇪 Main § 2", "server": "192.0.2.1", "server_port": 443, "uuid": "bf000d23-0752-40b4-affe-68f7707a9661", "tls": {"enabled": true, "server_name": "example.com"}},
+      {"type": "vless", "tag": "🇩🇪 Copy § 3", "server": "192.0.2.1", "server_port": 443, "uuid": "bf000d23-0752-40b4-affe-68f7707a9661", "tls": {"enabled": true, "server_name": "example.com"}},
+      {"type": "trojan", "tag": "🇳🇱 Entry-1 § 4", "server": "192.0.2.2", "server_port": 443, "password": "x", "tls": {"enabled": true, "insecure": true}},
+      {"type": "shadowsocks", "tag": "🇫🇷 [VIP] § 5", "server": "192.0.2.3", "server_port": 443, "method": "aes-128-gcm", "password": "x", "detour": "🇳🇱 Entry-1 § 4"},
+      {"type": "shadowsocks", "tag": "hidden §hide§", "server": "192.0.2.4", "server_port": 443, "method": "none", "password": "x"}
+    ],
+    "endpoints": [
+      {"type": "wireguard", "tag": "WG days", "address": ["10.0.0.2/32"], "private_key": "yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk=", "peers": [{"address": "192.0.2.9", "port": 51820, "public_key": "xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg=", "allowed_ips": ["0.0.0.0/0"]}]}
+    ]
+  },
+  "cases": [
+    {"name": "no rule", "filter": {}, "dropped": []},
+    {"name": "issue 3028", "filter": {"drop-names": ["days"], "keep-protocols": ["vless"], "drop-insecure": true}, "dropped": ["🦄 @Bot § 0", "📆 Days Remaining: 30 § 1", "🇳🇱 Entry-1 § 4", "🇫🇷 [VIP] § 5", "WG days"]},
+    {"name": "names to remove", "filter": {"drop-names": ["DAYS"]}, "dropped": ["📆 Days Remaining: 30 § 1", "WG days"]},
+    {"name": "a pattern sees the name without its number", "filter": {"drop-names": ["main$"]}, "dropped": ["🇩🇪 Main § 2"]},
+    {"name": "names to keep", "filter": {"keep-names": ["^WG", "main$|copy"]}, "dropped": ["🦄 @Bot § 0", "📆 Days Remaining: 30 § 1", "🇳🇱 Entry-1 § 4", "🇫🇷 [VIP] § 5"]},
+    {"name": "not a valid pattern", "filter": {"drop-names": ["[VIP"]}, "dropped": ["🇫🇷 [VIP] § 5"]},
+    {"name": "a pattern only Dart takes is plain text", "filter": {"drop-names": ["(?=days)", "bot"]}, "dropped": ["🦄 @Bot § 0"]},
+    {"name": "a needless escape", "filter": {"drop-names": ["remaining\\: \\d+", "copy"]}, "dropped": ["📆 Days Remaining: 30 § 1", "🇩🇪 Copy § 3"]},
+    {"name": "one character is a whole emoji", "filter": {"drop-names": ["^. @bot"]}, "dropped": ["🦄 @Bot § 0"]},
+    {"name": "protocols to remove", "filter": {"drop-protocols": ["vless"]}, "dropped": ["🦄 @Bot § 0", "📆 Days Remaining: 30 § 1", "🇩🇪 Main § 2", "🇩🇪 Copy § 3"]},
+    {"name": "a detour of a kept one stays", "filter": {"keep-protocols": ["shadowsocks"]}, "dropped": ["🦄 @Bot § 0", "📆 Days Remaining: 30 § 1", "🇩🇪 Main § 2", "🇩🇪 Copy § 3", "WG days"]},
+    {"name": "countries to remove", "filter": {"drop-countries": ["DE"]}, "dropped": ["🇩🇪 Main § 2", "🇩🇪 Copy § 3"]},
+    {"name": "countries to keep", "filter": {"keep-countries": ["DE"]}, "dropped": ["🦄 @Bot § 0", "📆 Days Remaining: 30 § 1", "🇳🇱 Entry-1 § 4", "🇫🇷 [VIP] § 5", "WG days"]},
+    {"name": "insecure", "filter": {"drop-insecure": true, "drop-names": ["vip"]}, "dropped": ["🦄 @Bot § 0", "📆 Days Remaining: 30 § 1", "🇳🇱 Entry-1 § 4", "🇫🇷 [VIP] § 5"]},
+    {"name": "duplicates", "filter": {"drop-duplicates": true}, "dropped": ["🇩🇪 Copy § 3"]},
+    {"name": "a copy of a removed one is no duplicate", "filter": {"drop-duplicates": true, "drop-names": ["main$"]}, "dropped": ["🇩🇪 Main § 2"]},
+    {"name": "none left", "filter": {"keep-names": ["nothing"]}, "dropped": [], "noneLeft": true}
+  ]
+}

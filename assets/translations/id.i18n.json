@@ -379,7 +379,7 @@
       },
       "filter": {
         "title": "Filter",
-        "subtitle": "Diterapkan setelah setiap pembaruan langganan",
+        "subtitle": "Memilih proxy yang dipakai, juga setelah pembaruan. Yang lain tetap ada di daftar dengan tanda “Tersaring”.",
         "keepNames": "Hanya nama yang cocok",
         "dropNames": "Hapus nama yang cocok",
         "namesHint": "Satu per baris: teks atau ekspresi reguler",
@@ -390,7 +390,10 @@
         "dropInsecure": "Hapus proxy yang tidak aman",
         "dropDuplicates": "Hapus duplikat",
         "dropDuplicatesHint": "Proxy yang sama dengan nama lain",
-        "noneLeft": "Jika filter tidak menyisakan proxy, semuanya dipakai."
+        "noneLeft": "Jika filter tidak menyisakan proxy, semuanya dipakai.",
+        "noneLeftNow": "Filter tidak menyisakan proxy, jadi semuanya dipakai.",
+        "filteredOut": "Tersaring",
+        "filteredOutCount": "Tersaring: $count dari $total. Tetap ada di profil, tetapi tidak dipakai."
       }
     },
     "logs": {
