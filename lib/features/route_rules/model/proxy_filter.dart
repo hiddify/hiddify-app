@@ -33,35 +33,70 @@ String? _unescape(String regex) {
   return out.toString();
 }
 
-/// A proxy filter as the editor shows it: a [mode] and the user's [text].
+/// The alternatives of [regex]: its parts between the `|` that are not escaped.
+List<String> _alternatives(String regex) {
+  final parts = <String>[];
+  var start = 0;
+  for (var i = 0; i < regex.length; i++) {
+    if (regex[i] == r'\') {
+      i++;
+    } else if (regex[i] == '|') {
+      parts.add(regex.substring(start, i));
+      start = i + 1;
+    }
+  }
+  return parts..add(regex.substring(start));
+}
+
+String? _unescapeExact(String regex) => regex.length > 2 && regex.startsWith('^') && regex.endsWith(r'$')
+    ? _unescape(regex.substring(1, regex.length - 1))
+    : null;
+
+/// A proxy filter as the editor shows it: a [mode] and the user's [texts]. A name passes when it
+/// contains, or is, any of them; with [ProxyFilterMode.regex] the one text is the expression.
 class ProxyFilter {
-  const ProxyFilter(this.mode, this.text);
+  const ProxyFilter(this.mode, this.texts);
 
   final ProxyFilterMode mode;
-  final String text;
+  final List<String> texts;
 
   /// The core's expression: empty for every proxy.
   String toRegex() {
-    final value = text.trim();
-    if (value.isEmpty) return '';
+    final values = [
+      for (final text in texts)
+        if (text.trim() case final value when value.isNotEmpty) value,
+    ];
     return switch (mode) {
       ProxyFilterMode.all => '',
-      ProxyFilterMode.contains => _escape(value),
-      ProxyFilterMode.exact => '^${_escape(value)}\$',
-      ProxyFilterMode.regex => value,
+      ProxyFilterMode.contains => values.map(_escape).join('|'),
+      ProxyFilterMode.exact => values.map((value) => '^${_escape(value)}\$').join('|'),
+      ProxyFilterMode.regex => values.firstOrNull ?? '',
     };
   }
+
+  /// Whether a proxy called [name] passes the [text] of this [mode], as the core compares them:
+  /// without regard to case. For the modes that take texts, not an expression.
+  static bool matches(ProxyFilterMode mode, String text, String name) => mode == ProxyFilterMode.exact
+      ? name.toLowerCase() == text.trim().toLowerCase()
+      : name.toLowerCase().contains(text.trim().toLowerCase());
 
   /// The editor's view of a saved expression: the simplest mode that writes it again.
   static ProxyFilter parse(String regex) {
     final value = regex.trim();
-    if (value.isEmpty) return const ProxyFilter(ProxyFilterMode.all, '');
-    if (value.length > 2 && value.startsWith('^') && value.endsWith(r'$') && !value.endsWith(r'\$')) {
-      final name = _unescape(value.substring(1, value.length - 1));
-      if (name != null && name.isNotEmpty) return ProxyFilter(ProxyFilterMode.exact, name);
+    if (value.isEmpty) return const ProxyFilter(ProxyFilterMode.all, []);
+    final parts = _alternatives(value);
+    for (final (mode, read) in [(ProxyFilterMode.exact, _unescapeExact), (ProxyFilterMode.contains, _unescape)]) {
+      final filter = ProxyFilter(mode, parts.map(read).nonNulls.toList());
+      // an expression the mode writes differently ("a||b", "a |b") does not mean the same
+      if (filter.texts.length == parts.length && filter.toRegex() == value) return filter;
     }
-    final text = _unescape(value);
-    if (text != null) return ProxyFilter(ProxyFilterMode.contains, text);
-    return ProxyFilter(ProxyFilterMode.regex, value);
+    return ProxyFilter(ProxyFilterMode.regex, [value]);
+  }
+
+  /// A saved expression in a few words, for the name of its group: its first texts, and how many
+  /// more there are.
+  static String shortName(String regex) {
+    final texts = parse(regex).texts;
+    return texts.length <= 2 ? texts.join(', ') : '${texts.take(2).join(', ')} +${texts.length - 2}';
   }
 }

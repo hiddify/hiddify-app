@@ -11,6 +11,7 @@ import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/proxy/widget/proxy_tile.dart';
+import 'package:hiddify/features/route_rules/model/proxy_filter.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -233,7 +234,9 @@ class _GroupSwitcher extends ConsumerWidget {
                           ? const Icon(Icons.link_rounded, size: 18)
                           : null,
                       label: Text(
-                        isRuleGroupTag(group.tag) || isChainProfileGroupTag(group.tag)
+                        isRuleGroupTag(group.tag)
+                            ? ProxyFilter.shortName(groupTagName(group.tag))
+                            : isChainProfileGroupTag(group.tag)
                             ? groupTagName(group.tag)
                             : t.pages.proxies.mainGroup,
                       ),
@@ -248,7 +251,7 @@ class _GroupSwitcher extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                t.pages.proxies.ruleGroupNote(filter: groupTagName(shown)),
+                t.pages.proxies.ruleGroupNote(filter: ProxyFilter.parse(groupTagName(shown)).texts.join(', ')),
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),
             ),

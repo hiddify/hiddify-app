@@ -52,6 +52,22 @@ the sing-box config from it. App-only preferences (window, language, intro, …)
    switch to the quick settings sheet ("Customize" there, key `combine` of
    `Preferences.quickSettingsItems`); it is not there by default.
 
+## Routing rules
+
+A rule whose outbound is the proxy can say which proxies it uses (`ProxyFilterEditor`, sent as the
+rule's `proxy_filter`, one regular expression that `ProxyFilter` writes and reads back). "Name contains"
+and "Name is" take any number of texts, each a chip: a tap puts it back in the field to edit, and a
+text still in the field counts too. They are written as alternatives (`de\.1|fr`, `^DE 1$|^FR$`), and
+an expression of that form opens as chips; any other opens as "Regex". The proxies page names the
+rule's group by the texts (`ProxyFilter.shortName`), as the core names it by the expression.
+
+"Choose proxies" (`RuleProxiesDialog`, opened by `DialogNotifier.showRuleProxies`) ticks names from
+`ruleProxiesProvider`: the proxies of the active profile's config or, when the app cannot read it (an
+encrypted profile), those of the running core. Proxies that share a name are one entry, as the core
+matches the text before the first `§` without regard to case. The rules serve every profile, so a text
+can match nothing in the active one: its chip has a warning, and when none matches the core uses the
+main proxy, and the editor says so.
+
 ## Inbound page
 
 `InboundOptionsPage` shows the TUN's own settings (strict route, auto redirect on Linux, excluded

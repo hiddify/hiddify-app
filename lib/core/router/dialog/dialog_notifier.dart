@@ -40,6 +40,8 @@ import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top_dialog.dart';
 import 'package:hiddify/features/proxy/widget/upload_test_dialog.dart';
 import 'package:hiddify/features/qr_image/widget/qr_codes_dialog.dart';
+import 'package:hiddify/features/route_rules/notifier/rule_proxies_provider.dart';
+import 'package:hiddify/features/route_rules/widget/rule_proxies_dialog.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
@@ -235,6 +237,11 @@ class DialogNotifier extends _$DialogNotifier {
   /// Which of [profile]'s [proxies] run, by their tags; null when dismissed.
   Future<List<String>?> showKeepTags({required ProfileEntity profile, required List<ProfileProxy> proxies}) async {
     return await _show<List<String>?>(KeepTagsDialog(profile: profile, proxies: proxies));
+  }
+
+  /// The ones of [proxies] a routing rule names, by their names; null when dismissed.
+  Future<List<String>?> showRuleProxies({required List<RuleProxy> proxies, required Iterable<String> selected}) async {
+    return await _show<List<String>?>(RuleProxiesDialog(proxies: proxies, selected: selected));
   }
 
   /// How a speed test of the proxy list runs, saved; true once saved. With [start], its button

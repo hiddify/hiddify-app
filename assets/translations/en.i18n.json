@@ -1020,6 +1020,11 @@
             "proxyFilterRegex": "Traffic of this rule goes only through the proxies whose name matches $text.",
             "proxyFilterGroup": "Upper and lower case are the same. They get a group of their own on the proxies page, or, when only one matches, the rule uses it directly; if none matches, the main proxy is used.",
             "proxyFilterHint": "All proxies. Or only those whose name matches, e.g. 🇩🇪|germany: they get a group of their own on the proxies page, or, when only one matches, the rule uses it directly",
+            "proxyFilterContainsAny": "Traffic of this rule goes only through the proxies whose name contains any of these.",
+            "proxyFilterExactAny": "Traffic of this rule goes only through the proxies with these names.",
+            "proxyFilterChoose": "Choose proxies",
+            "proxyFilterMissing": "No proxy of the active profile matches: $names",
+            "proxyFilterMissingAll": "No proxy of the active profile matches, so this rule uses the main proxy.",
             "validProxyFilter": "A valid regular expression, like 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Name",
