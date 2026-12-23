@@ -501,7 +501,7 @@ struct WidgetToggle<Label: View>: View {
         } else if #available(iOS 17.0, *), data.profile != nil {
             // no invalidatableContent() on the label: on iOS 26 a tap on content so marked is not
             // the button's, it falls through to the face's widgetURL and opens the app. The tap
-            // still shows at once: the intent writes "connecting" or "disconnecting" and reloads.
+            // shows once the tunnel answered it (WidgetVPN.answer).
             Button(intent: ToggleVPNIntent()) { label() }.buttonStyle(.plain)
         } else {
             Link(destination: data.toggleURL, label: label)
