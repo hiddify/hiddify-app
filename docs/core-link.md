@@ -49,11 +49,20 @@ instead of failing or talking to a core that is not its own (`CorePorts.pick` in
   `HIDDIFY_CORE_LISTEN <address>` line before `HIDDIFY_CORE_READY`.
 - Android, iOS: the two ports are kept in `<baseDir>/grpc_ports.json` (`MobileCorePorts`), because
   both cores outlive the Flutter engine. An open front port is the app's core only when this process
-  set it up (`frontPid`). The VPN core moves when its port is still open after the stop before a
-  start and the server there does not accept the app's credentials. The native side gets the port
-  with every `setup` and `start`; Android keeps the last one for the tile and always-on
-  (`Settings.grpcServiceModePort`), and the iOS extension reads `back` from the file when the
-  system starts it (On-Demand).
+  set it up (`frontPid`) and it accepts the app's credentials. The VPN core moves, in a setup while
+  stopped and before a start, when nothing can listen on its port and no server there accepts the
+  app's credentials. Whether a port is taken is tried by listening on it, never by connecting:
+  Android 17 drops loopback connections between apps and profiles, so a taken port looks closed.
+  The native side gets the port with every `setup` and `start`; Android keeps the last one for the
+  tile and always-on (`Settings.grpcServiceModePort`), and the iOS extension reads `back` from the
+  file when the system starts it (On-Demand).
+- Android, a start without the app (the tile, the widget, a shortcut, always-on): the service checks
+  the port itself (`bg/CorePorts.kt`), since a copy of Hiddify in the work profile shares the
+  loopback ports. A new port goes to `Settings`, to `grpc_ports.json`, and to the app with the
+  `Started` status (`grpcPort` in the event), which then replaces its background client.
+- The Clash API (16756 by default) moves to a free port too when its own is taken at a start; the
+  core does that (`v2/hcore/clash_port.go`) and logs the port. The local proxy port (12334) is not
+  moved: the user sets it, and gives it to other programs.
 - The core moves its gRPC server when `Setup` asks for another address than it listens on (a core
   that outlived the app's Dart side). `hcore.GrpcListenAddress` tells the address; port 0 takes a
   free one.
