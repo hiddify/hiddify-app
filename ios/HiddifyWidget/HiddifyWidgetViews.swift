@@ -985,6 +985,7 @@ struct LargeFace: View {
 
 /// The buttons the user picked, as on Android: each lit in its setting's color while that is on,
 /// then the button that opens the app; at most five in a row, shared out evenly over the rows.
+/// They narrow where the row has no room for five: wider than the cards, it pushed all to one side.
 struct ButtonRow: View {
     let data: WidgetData
     @Environment(\.colorScheme) private var scheme
@@ -1037,7 +1038,7 @@ struct ButtonRow: View {
                 }
             }
             .foregroundColor(color)
-            .frame(width: 58, height: height)
+            .frame(maxWidth: 58).frame(height: height)
             .background(
                 RoundedRectangle(cornerRadius: height / 2, style: .continuous)
                     .fill(on ? (tinted ? Color(white: 0.35) : Palette.track(scheme)) : Palette.card(scheme))
@@ -1056,7 +1057,7 @@ struct ButtonRow: View {
             Image(systemName: "arrow.up.forward.square")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundColor(tinted ? .white : scheme == .dark ? Color(hex: 0x1B2678) : .white)
-                .frame(width: 58, height: height)
+                .frame(maxWidth: 58).frame(height: height)
                 .background(Capsule().fill(tinted ? Color(white: 0.35) : Palette.primary(scheme)))
         }
         .accessibilityLabel(data.label("openApp"))
