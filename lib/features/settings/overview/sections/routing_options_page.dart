@@ -592,10 +592,10 @@ class _PinnedOptions extends ConsumerWidget {
         ),
         divider,
         SwitchListTile.adaptive(
-          title: Text(routing.networkBonding),
-          subtitle: Text(routing.networkBondingHint),
-          value: ref.watch(ConfigOptions.networkBonding),
-          onChanged: ref.read(ConfigOptions.networkBonding.notifier).update,
+          title: Text(routing.combineNetworks),
+          subtitle: Text(routing.combineNetworksHint),
+          value: ref.watch(ConfigOptions.combineNetworks),
+          onChanged: ref.read(ConfigOptions.combineNetworks.notifier).update,
         ),
         divider,
         SwitchListTile.adaptive(

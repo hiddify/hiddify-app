@@ -32,11 +32,11 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
           _lastUpdate = DateTime.now();
           // router mode readies the system (IP forwarding) only when the core starts, so a change
           // between it and VPN mode, the same TUN, is a reconnect too, never a hot reload; and so is
-          // network bonding: Android asks for mobile data as its service starts
+          // combining connections: Android asks for mobile data as its service starts
           if (serviceSingboxOptions?.enableTun != next.enableTun ||
               serviceSingboxOptions?.routerMode != next.routerMode ||
-              serviceSingboxOptions?.networkBonding != next.networkBonding) {
-            loggy.debug("tun, router mode or network bonding changed, reconnecting");
+              serviceSingboxOptions?.combineNetworks != next.combineNetworks) {
+            loggy.debug("tun, router mode or combine networks changed, reconnecting");
             final connection = ref.read(connectionNotifierProvider.notifier);
             await connection.toggleConnection();
             // The first toggle returns when the stop is sent; the status becomes Disconnected a

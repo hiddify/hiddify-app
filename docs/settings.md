@@ -44,11 +44,13 @@ the sing-box config from it. App-only preferences (window, language, intro, …)
    a rule "process names → Proxy" for a few apps on a desktop (#2979). The core then also drops its
    catch-all block-QUIC reject (a proxy rule keeps its own), and keeps the remote DNS as the DNS
    default. A profile cannot change it.
-7. `network-bonding` (off by default, `ConfigOptions.networkBonding`, "Combine internet connections" on the
+7. `network-bonding` (off by default, `ConfigOptions.combineNetworks`, "Combine internet connections" on the
    routing options page): the core spreads the TCP connections to the proxies over all the networks of
    the device (hiddify-sing-box `default_network_strategy: spread`); direct traffic and UDP proxies
    (Hysteria2, WARP, …) stay on the default network. A profile cannot change it, as it spends mobile
-   data. On Android `BondedNetworks` keeps mobile data up while Wi-Fi is on.
+   data. On Android `CombinedNetworks` keeps mobile data up while Wi-Fi is on. The user can add its
+   switch to the quick settings sheet ("Customize" there, key `combine` of
+   `Preferences.quickSettingsItems`); it is not there by default.
 
 ## Inbound page
 

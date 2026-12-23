@@ -79,7 +79,7 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   flutter/flutter#196902 (3.50.3 does not). `ImpellerBackend=opengles` is no substitute: the engine
   reads it in debug and profile builds only.
 - Android has no `reset`, `set_kill_switch`, `set_always_on` or `setup_vpn`; those are iOS methods.
-- While `network-bonding` is on, `bg/BondedNetworks.kt` requests mobile data, Wi-Fi and Ethernet for as long
+- While `network-bonding` is on, `bg/CombinedNetworks.kt` requests mobile data, Wi-Fi and Ethernet for as long
   as the service runs (Android turns mobile data off on Wi-Fi otherwise), and has the core read the
   networks again when one comes, goes or changes (`DefaultNetworkListener.refresh`).
 - The home screen widget (`widget/HomeWidget.kt`) comes in four sizes, one provider each (`WidgetSize`:

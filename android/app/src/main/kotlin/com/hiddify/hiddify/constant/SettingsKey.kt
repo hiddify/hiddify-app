@@ -7,7 +7,7 @@ object SettingsKey {
     const val KILL_SWITCH = "${KEY_PREFIX}kill-switch"
     const val KILL_SWITCH_ALLOW_LAN = "${KEY_PREFIX}kill-switch-allow-lan"
     const val KILL_SWITCH_HOLD = "${KEY_PREFIX}kill-switch-hold"
-    const val NETWORK_BONDING = "${KEY_PREFIX}network-bonding"
+    const val COMBINE_NETWORKS = "${KEY_PREFIX}network-bonding"
     const val EXTERNAL_CONTROL = "${KEY_PREFIX}external_control"
     const val ACTIVE_CONFIG_PATH = "${KEY_PREFIX}active_config_path"
     const val ACTIVE_PROFILE_NAME = "${KEY_PREFIX}active_profile_name"

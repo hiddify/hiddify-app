@@ -10,13 +10,13 @@ import com.hiddify.hiddify.Application
 import com.hiddify.hiddify.Settings
 
 /**
- * Keeps every network of the device up while network bonding (ConfigOptions.networkBonding) is on:
+ * Keeps every network of the device up while combining the internet connections (ConfigOptions.combineNetworks) is on:
  * Android turns mobile data off while Wi-Fi is connected, unless an app asks for it. The core spreads
  * its connections over the networks PlatformInterfaceWrapper.getInterfaces lists, so it is told
  * when one comes or goes.
  */
-object BondedNetworks {
-    private const val TAG = "BondedNetworks"
+object CombinedNetworks {
+    private const val TAG = "CombinedNetworks"
 
     private val transports = intArrayOf(
         NetworkCapabilities.TRANSPORT_CELLULAR,
@@ -29,7 +29,7 @@ object BondedNetworks {
     @Synchronized
     fun start() {
         stop()
-        if (!Settings.networkBonding) return
+        if (!Settings.combineNetworks) return
         for (transport in transports) {
             val request = NetworkRequest.Builder()
                 .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)

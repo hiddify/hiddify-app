@@ -40,9 +40,10 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     /// Where the traffic no routing rule matches goes (`default-outbound`): the proxy, or direct.
     @Default(DefaultOutbound.proxy) DefaultOutbound defaultOutbound,
 
-    /// Uses every network of the device at once (`network-bonding`): the core spreads the connections
-    /// to the proxies over Wi-Fi, mobile data and Ethernet.
-    @Default(false) bool networkBonding,
+    /// Uses every network of the device at once: the core spreads the connections to the proxies over
+    /// Wi-Fi, mobile data and Ethernet. `network-bonding` is the core's name for it.
+    // ignore: invalid_annotation_target
+    @JsonKey(name: 'network-bonding') @Default(false) bool combineNetworks,
     required IPv6Mode ipv6Mode,
     required String remoteDnsAddress,
     required DomainStrategy remoteDnsDomainStrategy,

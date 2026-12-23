@@ -85,9 +85,9 @@ object Settings {
     val externalControl: Boolean
         get() = preferences.getBoolean(SettingsKey.EXTERNAL_CONTROL, true)
 
-    /** Uses every network of the device at once (ConfigOptions.networkBonding, bg/BondedNetworks.kt). */
-    val networkBonding: Boolean
-        get() = preferences.getBoolean(SettingsKey.NETWORK_BONDING, false)
+    /** Uses every network of the device at once (ConfigOptions.combineNetworks, bg/CombinedNetworks.kt). */
+    val combineNetworks: Boolean
+        get() = preferences.getBoolean(SettingsKey.COMBINE_NETWORKS, false)
 
     /** Calls [onOff] once the kill switch is turned off; the returned listener must be kept and unwatched. */
     fun watchKillSwitchOff(onOff: () -> Unit): SharedPreferences.OnSharedPreferenceChangeListener =
