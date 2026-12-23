@@ -58,6 +58,7 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
             OpenVpnSettings("open_vpn_settings"),
             OpenFile("open_file"),
             AppCrashesRecorded("app_crashes_recorded"),
+            OpenAppSettings("open_app_settings"),
         }
     }
 
@@ -218,6 +219,21 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
                     val context = activity ?: Application.application
                     context.startActivity(
                         Intent(android.provider.Settings.ACTION_VPN_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                    true
+                }
+            }
+
+            // Android's own page for Hiddify: its battery limits, and on some phones its autostart. The
+            // maker's autostart page has another address on every brand, so it is not opened directly
+            Trigger.OpenAppSettings.method -> {
+                result.answerNow(call.method) {
+                    val context = activity ?: Application.application
+                    context.startActivity(
+                        Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:${Application.application.packageName}")
+                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
                     true
                 }

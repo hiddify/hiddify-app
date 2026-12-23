@@ -79,6 +79,10 @@ abstract class Preferences {
   /// The app version that last looked at the crash reports: a crash from an older version is dropped.
   static final crashReportsVersion = PreferencesNotifier.create<String, String>("crash_reports_version", "");
 
+  /// "Don't show again" on the dialog that says the device closed Hiddify: such an end of a run is
+  /// not shown any more; a crash still is.
+  static final hideClosedByDevice = PreferencesNotifier.create<bool, bool>("hide_closed_by_device", false);
+
   static final windowPosition = PreferencesNotifier.create<Offset?, String?>(
     "window_position",
     null,

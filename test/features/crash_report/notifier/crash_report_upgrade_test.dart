@@ -112,6 +112,43 @@ void main() {
       expect(await start(), isEmpty);
     });
   });
+
+  group('a run the device closed, once the user wants no more of them (#3051)', () {
+    late CrashReport closed;
+    late File exit;
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({
+        'intro_completed': true,
+        'crash_reports_version': '6.2.1+60201',
+        'hide_closed_by_device': true,
+      });
+      final time = DateTime.now().toUtc().subtract(const Duration(minutes: 1));
+      closed = endedAt(time);
+      reports = [closed];
+      final name = time.add(const Duration(seconds: 1)).toIso8601String().substring(0, 19).replaceAll(':', '-');
+      exit = File('${dir.path}/app_crashes/$name-088-exit.txt')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('The app was force stopped or cleared from recent apps\n\nreason: 10\nstatus: 0\n');
+    });
+
+    test('is not shown, also once the record of it is gone', () async {
+      expect(await start(), isEmpty);
+      exit.deleteSync();
+      expect(await start(), isEmpty);
+    });
+
+    test('is shown until then', () async {
+      SharedPreferences.setMockInitialValues({'intro_completed': true, 'crash_reports_version': '6.2.1+60201'});
+      expect(await start(), [closed.name]);
+    });
+
+    test('hides no crash from before it', () async {
+      final crash = endedAt(DateTime.now().subtract(const Duration(minutes: 5)));
+      reports = [crash, closed];
+      expect(await start(), [crash.name]);
+    });
+  });
 }
 
 class _Info extends AppInfo {

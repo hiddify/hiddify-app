@@ -17,6 +17,7 @@ import 'package:hiddify/features/crash_report/data/telegram_report_link.dart';
 import 'package:hiddify/features/crash_report/notifier/crash_report_notifier.dart';
 import 'package:hiddify/features/crash_report/notifier/report_draft_notifier.dart';
 import 'package:hiddify/features/crash_report/notifier/trace_session_notifier.dart';
+import 'package:hiddify/features/crash_report/widget/closed_by_device_dialog.dart';
 import 'package:hiddify/features/crash_report/widget/trace_session_view.dart';
 import 'package:hiddify/features/log/overview/logs_modals.dart';
 import 'package:hiddify/features/profile/add/phone_import/phone_import_notifier.dart';
@@ -65,16 +66,26 @@ final reportShareProvider = Provider<Future<bool> Function(File file)>(
 );
 
 /// Shown on the first run after a crash: send the diagnostics zip, or not now. Either way it is
-/// not shown again for the same crash.
-class CrashReportDialog extends ConsumerWidget {
+/// not shown again for the same crash. When the device closed the app a report fixes nothing: how to
+/// keep the app on comes first, and the report only when asked for (#3051).
+class CrashReportDialog extends ConsumerStatefulWidget {
   const CrashReportDialog({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CrashReportDialog> createState() => _CrashReportDialogState();
+}
+
+class _CrashReportDialogState extends ConsumerState<CrashReportDialog> {
+  /// Send a report was picked on [ClosedByDeviceDialog].
+  var _report = false;
+
+  @override
+  Widget build(BuildContext context) {
     final t = ref.watch(translationsProvider).requireValue;
     final crash = ref.read(crashReportNotifierProvider);
     final workingDir = ref.read(appDirectoriesProvider).requireValue.workingDir;
     final byDevice = crash != null && closedByDevice(workingDir, crash);
+    if (byDevice && !_report) return ClosedByDeviceDialog(onReport: () => setState(() => _report = true));
     return _ReportDialog(
       icon: byDevice ? Icons.power_off_outlined : Icons.bug_report_outlined,
       title: byDevice ? t.dialogs.crashReport.closedByDeviceTitle : t.dialogs.crashReport.title,
