@@ -115,13 +115,16 @@ class CrashReportNotifier extends Notifier<CrashReport?> {
   Future<void> _offer(List<CrashReport> reports) async {
     // one dialog at a time: a crash while it is open is offered after it, by the next check
     if (_offering) return;
+    // the end of a run by an update of the app is no crash: a real one from before it still is offered
+    final workingDir = ref.read(appDirectoriesProvider).requireValue.workingDir;
+    final onPurpose = reports.where((report) => endedOnPurpose(workingDir, report)).toSet();
     final newest = crashToOffer(
-      reports,
+      reports.where((report) => !onPurpose.contains(report)).toList(),
       now: DateTime.now().toUtc(),
       seenKey: ref.read(Preferences.lastSeenCrashReport),
       seenAt: ref.read(Preferences.lastSeenCrashAt),
     );
-    if (newest == null) return;
+    if (newest == null) return _markSeen(onPurpose);
     _log.info('new crash report ${newest.name} (${newest.source}), asking to send it');
     _logExcerpt(newest);
     _offering = true;
@@ -132,10 +135,23 @@ class CrashReportNotifier extends Notifier<CrashReport?> {
       // closed, and the same crash was offered at every start (#2852).
       await ref.read(Preferences.lastSeenCrashReport.notifier).update(_seenKey(newest));
       await ref.read(Preferences.lastSeenCrashAt.notifier).update(newest.crashedAt);
+      await _markSeen(onPurpose);
       await ref.read(dialogNotifierProvider.notifier).showCrashReport();
     } finally {
       state = null;
       _offering = false;
+    }
+  }
+
+  /// Moves [Preferences.lastSeenCrashAt] on to the newest of [reports], never back: only the last few of
+  /// Android's records are kept, and once the one that tells a run was ended on purpose is gone, its
+  /// report would look like a crash.
+  Future<void> _markSeen(Iterable<CrashReport> reports) async {
+    for (final report in reports) {
+      final time = DateTime.tryParse(report.crashedAt);
+      final seen = DateTime.tryParse(ref.read(Preferences.lastSeenCrashAt));
+      if (time == null || (seen != null && !time.isAfter(seen))) continue;
+      await ref.read(Preferences.lastSeenCrashAt.notifier).update(report.crashedAt);
     }
   }
 

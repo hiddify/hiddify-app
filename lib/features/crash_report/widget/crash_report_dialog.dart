@@ -29,8 +29,8 @@ import 'package:material_ui/material_ui.dart';
 
 final _log = appLogger('ReportDialog');
 
-/// Where a report goes. Telegram, email and GitHub go the same way up to the last steps: the zip is saved,
-/// then the place it goes to opens and the user attaches it there.
+/// Where a report goes. For email and GitHub the zip is saved, then the place it goes to opens and the
+/// user attaches it there. Telegram opens first: a bot takes a file only once it was started.
 enum ReportChannel {
   /// by the user's Telegram, to the issues bot, started with this device's details
   /// ([telegramReportLinkFor]): the recommended way, the team can answer there
@@ -49,6 +49,20 @@ enum ReportChannel {
   /// sensitive part leaves the app unencrypted.
   local,
 }
+
+const _reportMimeType = 'application/zip';
+
+/// Whether the report can be handed to another app here: a phone has a share sheet for it, a desktop
+/// none to speak of, and a TV passes the file to a phone by a QR code (saveFileAs).
+final reportCanShareProvider = Provider<bool>(
+  (ref) => !PlatformUtils.isDesktop && !(ref.watch(isAndroidTvProvider).value ?? false),
+);
+
+/// Opens the share sheet with the report: whether the user picked an app in it.
+final reportShareProvider = Provider<Future<bool> Function(File file)>(
+  (_) =>
+      (file) => UriUtils.tryShareFile(file.uri, mimeType: _reportMimeType),
+);
 
 /// Shown on the first run after a crash: send the diagnostics zip, or not now. Either way it is
 /// not shown again for the same crash.
@@ -157,8 +171,11 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
   Object? _error;
   _Upload? _upload;
 
-  /// The zip is kept where the user can attach it: the first step of every manual destination.
+  /// The zip is kept where the user can attach it.
   var _saved = false;
+
+  /// The zip was handed to Telegram from the share sheet.
+  var _sentToTelegram = false;
 
   /// The destinations whose bot, mail app or issue page the user opened.
   final _opened = <ReportChannel>{};
@@ -197,7 +214,9 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
   void _keepDraft() => unawaited(_draft.update(_description.text));
 
   /// The report left the device by one of the ways: its text is not a draft any more.
-  bool get _delivered => _upload == _Upload.sent || _saved || _opened.isNotEmpty;
+  /// Opening the bot alone sends nothing.
+  bool get _delivered =>
+      _upload == _Upload.sent || _saved || _sentToTelegram || _opened.any((c) => c != ReportChannel.telegram);
 
   @override
   void dispose() {
@@ -216,7 +235,9 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
       _error = null;
       _upload = null;
       _saved = false;
-      _opened.clear();
+      _sentToTelegram = false;
+      // the bot stays started, whatever the report says
+      _opened.removeWhere((channel) => channel != ReportChannel.telegram);
     });
     try {
       // the core encrypts the sensitive part to its own key; one whose key is not an age key
@@ -251,9 +272,35 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
   Future<void> _save(Translations t) async {
     final report = _report;
     if (report == null) return;
-    final saved = await saveFileAs(report.file, t: t, notifications: ref.read(inAppNotificationControllerProvider));
-    if (saved && mounted) setState(() => _saved = true);
+    final generation = _generation;
+    final saved = await saveFileAs(
+      report.file,
+      t: t,
+      notifications: ref.read(inAppNotificationControllerProvider),
+      saveOnPhone: true,
+      mimeType: _reportMimeType,
+    );
+    if (saved && mounted && generation == _generation) setState(() => _saved = true);
   }
+
+  /// A phone's share sheet: whether the user picked an app in it.
+  Future<bool> _share() async {
+    final report = _report;
+    if (report == null) return false;
+    final generation = _generation;
+    final shared = await ref.read(reportShareProvider)(report.file);
+    return shared && mounted && generation == _generation;
+  }
+
+  Future<void> _shareAnywhere() async {
+    if (await _share() && mounted) setState(() => _saved = true);
+  }
+
+  Future<void> _sendToTelegram() async {
+    if (await _share() && mounted) setState(() => _sentToTelegram = true);
+  }
+
+  bool get _canShare => ref.watch(reportCanShareProvider);
 
   /// The same report with the sensitive part in the clear, made only when asked for: to look
   /// inside it. It never leaves the device by the app.
@@ -264,7 +311,14 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
       final copy = await ref
           .read(diagnosticsExporterProvider)
           .export(description: _description.text, unencrypted: true);
-      await saveFileAs(copy.file, t: t, notifications: notifications);
+      // a phone's share sheet would send it to another app
+      await saveFileAs(
+        copy.file,
+        t: t,
+        notifications: notifications,
+        saveOnPhone: true,
+        mimeType: _reportMimeType,
+      );
     } catch (e, stack) {
       _log.error('preparing the unencrypted copy failed: $e', e, stack);
     }
@@ -558,37 +612,53 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
   /// Kept on this device: the report as it would be sent, and, when that one is encrypted, a copy
   /// in the clear to look inside.
   Widget _localSteps(Translations t) {
-    final s = t.dialogs.crashReport.steps;
-    final desktop = PlatformUtils.isDesktop;
-    final report = _report;
-    final encrypted = report?.encrypted ?? false;
-    return _StepTile(
+    final encrypted = _report?.encrypted ?? false;
+    return _saveStep(
+      t,
       number: 1,
-      title: s.save,
-      detail: desktop ? s.saveDesktopMsg : s.saveMobileMsg,
-      state: _saved
-          ? _StepState.done
-          : report != null
-          ? _StepState.active
-          : _StepState.waiting,
-      actions: [
-        (
-          label: desktop ? t.common.save : t.common.share,
-          icon: encrypted
-              ? Icons.lock_outline_rounded
-              : desktop
-              ? Icons.vertical_align_bottom_rounded
-              : Icons.share_rounded,
-          primary: report != null && !_saved,
-          run: report == null ? null : () => _save(t),
-        ),
+      reachable: true,
+      icon: encrypted ? Icons.lock_outline_rounded : null,
+      more: [
         if (encrypted)
           (
-            label: s.saveUnencryptedCopy,
+            label: t.dialogs.crashReport.steps.saveUnencryptedCopy,
             icon: Icons.lock_open_rounded,
             primary: false,
             run: () => _saveUnencrypted(t),
           ),
+      ],
+    );
+  }
+
+  /// The file kept on this device, or, on a phone, handed to another app.
+  Widget _saveStep(
+    Translations t, {
+    required int number,
+    required bool reachable,
+    IconData? icon,
+    List<_StepAction> more = const [],
+  }) {
+    final s = t.dialogs.crashReport.steps;
+    final ready = _report != null;
+    return _StepTile(
+      number: number,
+      title: s.save,
+      detail: s.saveMsg,
+      state: _saved
+          ? _StepState.done
+          : ready && reachable
+          ? _StepState.active
+          : _StepState.waiting,
+      actions: [
+        (
+          label: PlatformUtils.isDesktop ? t.common.save : s.download,
+          icon: icon ?? Icons.vertical_align_bottom_rounded,
+          primary: ready && reachable && !_saved,
+          run: ready ? () => _save(t) : null,
+        ),
+        if (_canShare)
+          (label: t.common.share, icon: Icons.share_rounded, primary: false, run: ready ? _shareAnywhere : null),
+        ...more,
       ],
     );
   }
@@ -648,12 +718,10 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
     );
   }
 
-  /// Save, open, attach: the same three steps for Telegram, email and GitHub, and only the last
-  /// two say where. A phone has no save dialog: its share sheet saves the file.
+  /// Save, open, attach for email and GitHub. For Telegram the bot opens first, as it takes a file only
+  /// once it was started; a phone then sends the file from the share sheet, in one step.
   List<Widget> _manualSteps(Translations t) {
     final s = t.dialogs.crashReport.steps;
-    final desktop = PlatformUtils.isDesktop;
-    final ready = _report != null;
     final channel = _channel;
     final opened = _opened.contains(channel);
 
@@ -690,30 +758,50 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
         ? _StepState.active
         : _StepState.waiting;
 
+    final openFirst = channel == ReportChannel.telegram;
+    final canOpen = openFirst || _saved;
+    final open = _StepTile(
+      number: openFirst ? 1 : 2,
+      title: openTitle,
+      detail: openDetail,
+      state: state(done: opened, reachable: canOpen),
+      actions: [
+        (label: openLabel, icon: openIcon, primary: canOpen && !opened, run: canOpen ? () => _open(channel, t) : null),
+      ],
+    );
+
+    if (openFirst && _canShare) {
+      final ready = _report != null;
+      return [
+        open,
+        _StepTile(
+          number: 2,
+          title: s.sendToBot,
+          detail: s.sendToBotMsg,
+          file: _report?.file.uri.pathSegments.last,
+          state: state(done: _sentToTelegram, reachable: ready && opened),
+          actions: [
+            (
+              label: s.sendTelegram,
+              icon: Icons.send_rounded,
+              primary: ready && opened && !_sentToTelegram,
+              run: ready && opened ? _sendToTelegram : null,
+            ),
+            (
+              label: s.download,
+              icon: Icons.vertical_align_bottom_rounded,
+              primary: false,
+              run: ready ? () => _save(t) : null,
+            ),
+          ],
+        ),
+      ];
+    }
+
     return [
-      _StepTile(
-        number: 1,
-        title: s.save,
-        detail: desktop ? s.saveDesktopMsg : s.saveMobileMsg,
-        state: state(done: _saved, reachable: ready),
-        actions: [
-          (
-            label: desktop ? t.common.save : t.common.share,
-            icon: desktop ? Icons.vertical_align_bottom_rounded : Icons.share_rounded,
-            primary: ready && !_saved,
-            run: ready ? () => _save(t) : null,
-          ),
-        ],
-      ),
-      _StepTile(
-        number: 2,
-        title: openTitle,
-        detail: openDetail,
-        state: state(done: opened, reachable: _saved),
-        actions: [
-          (label: openLabel, icon: openIcon, primary: _saved && !opened, run: _saved ? () => _open(channel, t) : null),
-        ],
-      ),
+      if (openFirst) open,
+      _saveStep(t, number: openFirst ? 2 : 1, reachable: !openFirst || opened),
+      if (!openFirst) open,
       _StepTile(
         number: 3,
         title: attachTitle,
@@ -897,27 +985,35 @@ class _DestinationTile extends StatelessWidget {
             if (badge case final badge?)
               Positioned(
                 top: -10,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(99),
-                    color: colors.primary,
-                    // a ring of the dialog's own color lifts the pill off the tile's border
-                    border: Border.all(color: colors.surfaceContainerHigh, width: 2),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.auto_awesome_rounded, size: 11, color: colors.onPrimary),
-                      const SizedBox(width: 4),
-                      Text(
-                        badge,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colors.onPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
+                // no wider than the tile: the dialog's scroll view clips what is
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(99),
+                        color: colors.primary,
+                        // a ring of the dialog's own color lifts the pill off the tile's border
+                        border: Border.all(color: colors.surfaceContainerHigh, width: 2),
                       ),
-                    ],
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.auto_awesome_rounded, size: 11, color: colors.onPrimary),
+                          const SizedBox(width: 4),
+                          Text(
+                            badge,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colors.onPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -1123,6 +1219,9 @@ class _Hint extends StatelessWidget {
 
 enum _StepState { waiting, active, working, done, failed }
 
+/// A step's button. [run] is null while an earlier step is still to do: the button shows, disabled.
+typedef _StepAction = ({String label, IconData icon, bool primary, Future<void> Function()? run});
+
 class _StepTile extends StatelessWidget {
   const _StepTile({
     required this.number,
@@ -1139,8 +1238,7 @@ class _StepTile extends StatelessWidget {
   final String? file;
   final _StepState state;
 
-  /// [run] is null while an earlier step is still to do: the button shows, disabled.
-  final List<({String label, IconData icon, bool primary, Future<void> Function()? run})> actions;
+  final List<_StepAction> actions;
 
   @override
   Widget build(BuildContext context) {

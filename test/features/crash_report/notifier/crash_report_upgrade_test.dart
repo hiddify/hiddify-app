@@ -82,6 +82,36 @@ void main() {
     expect(await start(), [crash.name]);
     expect(await start(), isEmpty);
   });
+
+  group('the same version installed again while connected (#3024)', () {
+    late CrashReport updated;
+    late File exit;
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({'intro_completed': true, 'crash_reports_version': '6.2.1+60201'});
+      final time = DateTime.now().toUtc().subtract(const Duration(minutes: 1));
+      updated = endedAt(time);
+      reports = [updated];
+      final name = time.add(const Duration(seconds: 1)).toIso8601String().substring(0, 19).replaceAll(':', '-');
+      exit = File('${dir.path}/app_crashes/$name-088-exit.txt')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('Android ended the app to update it (app.hiddify.com)\n\nreason: 16\nstatus: 0\n');
+    });
+
+    test('is no crash, also once the record of it is gone', () async {
+      expect(await start(), isEmpty);
+      exit.deleteSync();
+      expect(await start(), isEmpty);
+    });
+
+    test('hides no crash from before it', () async {
+      final crash = endedAt(DateTime.now().subtract(const Duration(minutes: 5)));
+      reports = [crash, updated];
+      expect(await start(), [crash.name]);
+      exit.deleteSync();
+      expect(await start(), isEmpty);
+    });
+  });
 }
 
 class _Info extends AppInfo {

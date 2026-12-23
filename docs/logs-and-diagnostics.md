@@ -57,12 +57,18 @@ offered as a report on the next start; a report is a diagnostics zip built by th
    A run that ended without a stop, and that Android says the device ended (memory, a cleaner,
    battery saving, cleared from recent apps), is no crash: the dialog says the device closed the
    app (`closedByDevice` in `crash_excerpt.dart`).
+   A run Android ended to update the app (the same version installed again too), or because a permission
+   was changed, the app was disabled or the Android user was stopped, is not offered at all
+   (`endedOnPurpose`).
 2. The report is built by the core's `ExportDiagnostics` (crash reports, logs, the sanitized config;
    the sensitive part encrypted, see [diagnostics-encryption.md](diagnostics-encryption.md)) plus
    the app's own part (`app_diagnostics.dart`).
    Of each core log, the earlier runs' among them, it holds the last 2 MB (of a crash log the first),
    and the core keeps the whole zip under 10 MB by taking less of each file when it must.
-3. It is sent to Sentry, or shared by the user.
+3. It is sent to Sentry, or by the user (`crash_report_dialog.dart`). For Telegram the bot is opened first, as it
+   takes a file only once it was started; a phone then sends the file from its share sheet or downloads it, a
+   desktop saves it to attach by hand. Email and GitHub save the file first. The unencrypted copy is only saved,
+   never shared.
 
 A trace session sets the level to trace for 10 minutes. The core is also given `log-level-until` and
 `log-level-after`, so it goes back by itself even when the app is closed.

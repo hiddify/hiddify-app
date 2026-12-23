@@ -95,17 +95,39 @@ const _deviceKillReasons = {3, 9, 10, 13, 14};
 const _signaled = 2;
 const _sigKill = 9;
 
+/// Android's reasons for a process it ended because of something done to the app or the device: a
+/// permission changed, the Android user stopped, the app disabled, the app updated (Android 14 on).
+const _endedOnPurposeReasons = {8, 11, 15, 16};
+
+/// Android 11 to 13 record an update as a force stop, told apart by the description only.
+const _forceStopped = 10;
+final _updateDescription = RegExp(r'due to installPackageLI\b');
+
 /// Whether the run of an unclean_exits [report] ended because the device closed the app, which is no
 /// crash of it: the report is worded for that (#3009). False when Android recorded nothing.
 bool closedByDevice(Directory workingDir, CrashReport report) {
   if (report.source != 'unclean_exits') return false;
   final exit = _exitOf(workingDir, report);
   if (exit == null || _kind(exit.file) != 'exit') return false;
-  int? field(String name) =>
-      int.tryParse(RegExp('^$name: (\\d+)\$', multiLine: true).firstMatch(exit.text)?.group(1) ?? '');
-  final reason = field('reason');
-  return _deviceKillReasons.contains(reason) || (reason == _signaled && field('status') == _sigKill);
+  final reason = _field(exit.text, 'reason');
+  return _deviceKillReasons.contains(reason) || (reason == _signaled && _field(exit.text, 'status') == _sigKill);
 }
+
+/// Whether the run of an unclean_exits [report] ended by an update of the app, or by another change
+/// the user or an administrator made that Android ends the process for. Nothing went wrong, so it is not
+/// offered as a report at all. The version cannot tell it: the same one may be installed again (#3024).
+bool endedOnPurpose(Directory workingDir, CrashReport report) {
+  if (report.source != 'unclean_exits') return false;
+  final exit = _exitOf(workingDir, report);
+  if (exit == null || _kind(exit.file) != 'exit') return false;
+  final reason = _field(exit.text, 'reason');
+  return _endedOnPurposeReasons.contains(reason) ||
+      (reason == _forceStopped && _updateDescription.hasMatch(exit.headline));
+}
+
+/// The number of a `name: number` line of an exit file (AppCrashRecorder.kt describe).
+int? _field(String text, String name) =>
+    int.tryParse(RegExp('^$name: (\\d+)\$', multiLine: true).firstMatch(text)?.group(1) ?? '');
 
 /// What Android recorded about how the run of an unclean_exits [report] ended (AppCrashRecorder.kt):
 /// the first app crash file written between its last heartbeat and the next run's start. The
