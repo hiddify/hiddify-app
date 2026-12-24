@@ -60,7 +60,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # One build number for the store builds of this run (Android, iOS, macOS), found here once
+      # One build number for all the builds of this run, found here once
       # so the platforms cannot disagree: one more than the highest number a store took.
       - name: Find the next build number
         id: build-number

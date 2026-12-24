@@ -16,7 +16,9 @@ typedef ProfileFilterResult = ({Set<ConfigItemRef> dropped, int total, bool none
 /// pings, and the regions kept by the country of their IP (`keepTopCountries`).
 ProfileFilterResult filterProfile(ConfigDocument doc, UserOverride? userOverride) {
   final rules = ProfileParser.filterOverride(userOverride);
-  Set<String> kinds(List<String>? values) => {for (final value in values ?? const <String>[]) value.trim().toLowerCase()};
+  Set<String> kinds(List<String>? values) => {
+    for (final value in values ?? const <String>[]) value.trim().toLowerCase(),
+  };
   final kindProtocols = kinds(userOverride?.keepTopProtocols);
   final transports = kinds(userOverride?.keepTopTransports);
   final security = kinds(userOverride?.keepTopSecurity);
@@ -116,6 +118,32 @@ ProfileFilterResult filterProfile(ConfigDocument doc, UserOverride? userOverride
 /// What Go's regular expressions (RE2) refuse and Dart's take: looking around and back references.
 final _notInGo = RegExp(r'\(\?<?[=!]|\\[1-9]');
 
+/// What Go takes and Dart does not know: the flag for no case (names are matched so anyway), one-letter
+/// classes without braces, and the POSIX classes, which are for ASCII only.
+final _onlyInGo = RegExp(r'^\(\?i\)|\\([pP])([A-Z])|\[:(\^?)([a-z]+):\]|\\.', dotAll: true);
+const _posixClasses = {
+  'alnum': '0-9A-Za-z',
+  'alpha': 'A-Za-z',
+  'ascii': r'\x00-\x7F',
+  'blank': r'\t ',
+  'cntrl': r'\x00-\x1F\x7F',
+  'digit': '0-9',
+  'graph': '!-~',
+  'lower': 'a-z',
+  'print': ' -~',
+  'punct': r'!-\/:-@\[-`\{-~',
+  'space': r'\t\n\v\f\r ',
+  'upper': 'A-Z',
+  'word': '0-9A-Za-z_',
+  'xdigit': '0-9A-Fa-f',
+};
+
+String _asInDart(String pattern) => pattern.replaceAllMapped(_onlyInGo, (match) {
+  if (match[1] != null) return '\\${match[1]}{${match[2]}}';
+  if (match[4] != null) return match[3]!.isEmpty ? _posixClasses[match[4]] ?? match[0]! : match[0]!;
+  return match[0] == '(?i)' ? '' : match[0]!;
+});
+
 /// Whether a name matches [pattern], without case: a regular expression, or plain text when it is not a valid
 /// one for the core.
 bool Function(String name) _namePattern(String pattern) {
@@ -123,7 +151,7 @@ bool Function(String name) _namePattern(String pattern) {
     // by whole characters, as Go does; Dart then refuses some needless escapes (`\-`) that Go takes
     for (final unicode in const [true, false]) {
       try {
-        return RegExp(pattern, caseSensitive: false, unicode: unicode).hasMatch;
+        return RegExp(_asInDart(pattern), caseSensitive: false, unicode: unicode).hasMatch;
       } on FormatException {
         continue;
       }

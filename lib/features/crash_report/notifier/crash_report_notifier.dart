@@ -88,7 +88,8 @@ class CrashReportNotifier extends Notifier<CrashReport?> {
   /// files are deleted; the core's are only skipped, as _offer ignores what is old.
   Future<void> _dropStaleCrashes(Directory workingDir) async {
     final info = await ref.read(appInfoProvider.future);
-    final version = '${info.version}+${info.buildNumber}';
+    // with its beta: two betas of a version may have the same build number
+    final version = '${info.fullVersion}+${info.buildNumber}';
     final upgraded = ref.read(Preferences.crashReportsVersion) != version;
     final now = DateTime.now().toUtc();
     for (final file in appCrashFiles(workingDir)) {
