@@ -9,8 +9,11 @@ class DefaultNetworkMonitorTest {
     private val updates = mutableListOf<Pair<String, Int>>()
     private val sleeps = mutableListOf<Long>()
 
-    private fun push(indexOf: (String) -> Int?) = DefaultNetworkMonitor.pushDefaultInterface(
-        "wlan0",
+    private fun push(
+        nameOf: () -> String? = { "wlan0" },
+        indexOf: (String) -> Int?,
+    ) = DefaultNetworkMonitor.pushDefaultInterface(
+        nameOf = nameOf,
         indexOf = indexOf,
         sleep = { sleeps += it },
         update = { name, index -> updates += name to index },
@@ -39,5 +42,13 @@ class DefaultNetworkMonitorTest {
         assertFalse(push { null })
         assertEquals(emptyList<Pair<String, Int>>(), updates)
         assertEquals(10, sleeps.size)
+    }
+
+    @Test
+    fun `a network without link properties yet is looked up again, then pushed once`() {
+        var calls = 0
+        assertTrue(push(nameOf = { if (++calls < 3) null else "wlan0" }) { 7 })
+        assertEquals(listOf("wlan0" to 7), updates)
+        assertEquals(listOf(100L, 100L), sleeps)
     }
 }
