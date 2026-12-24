@@ -212,6 +212,7 @@ version may skip that. So the betas of a version carry its number from the start
   settings show 6.3.0 and the build number.
 - A beta is a dev build: Google Play's open testing, no F-Droid, the core of the draft release.
   hiddify-core's CI makes that draft only by hand: run it there before tagging a beta.
+- On Windows a beta has an MSIX too, with a version of its own ([microsoft-store.md](microsoft-store.md)).
 - Outside a store, `releaseOrder` tells the updater that 6.3.0.b1 < 6.3.0.b2 < 6.3.0.
   `AppUpdateNotifier.autoCheck` looks for a new release after the start and while the app runs:
   once a day, every 6 hours with beta updates on (a beta build turns them on). TestFlight updates

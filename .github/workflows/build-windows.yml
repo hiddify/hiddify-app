@@ -186,6 +186,12 @@ jobs:
         env: *signing-env
         run: make windows-exe-release
 
+      - name: Give the MSIX of a beta its own version
+        if: inputs.release
+        shell: bash
+        # git may check the script out with CRLF here, which bash does not read
+        run: tr -d '\r' < windows/scripts/msix_beta_version.sh | bash -s -- "$GITHUB_REF_NAME"
+
       - name: Package the MSIX
         if: inputs.release
         env: *signing-env

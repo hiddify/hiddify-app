@@ -20,7 +20,10 @@ flowchart LR
 ## What happens on a release
 
 1. **Build.** The Windows job packs and signs the MSIX with the CI certificate. The
-   identity in `windows/packaging/msix/make_config.yaml` is never changed by CI. The
+   identity in `windows/packaging/msix/make_config.yaml` is never changed by CI. Of a
+   beta it changes the version (`windows/scripts/msix_beta_version.sh`): all betas of
+   6.3.0 would be 6.3.0.0, and Windows does not install one over another. `v6.3.0.b2`
+   is 6.2.65535.2: above the release before, and below 6.3.0.0. The
    build stops when the certificate Subject differs from that `publisher`.
 2. **CI-signed MSIX in the release.** The draft and the release carry the MSIX as
    CI built it. Windows only installs it on machines that trust the CI certificate,
