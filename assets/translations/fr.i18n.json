@@ -683,6 +683,8 @@
       "dns": {
         "title": "DNS",
         "remoteDns": "DNS distant",
+        "remoteDnsOnly": "Utiliser uniquement votre DNS distant",
+        "remoteDnsOnlySubtitle": "Aucun serveur DNS de secours n’est utilisé pour les sites passant par le proxy. Si le vôtre ne répond plus, ils ne s’ouvriront pas.",
         "remoteDnsDomainStrategy": "Stratégie de domaine DNS distant",
         "directDns": "Résolveur de serveur sortant (direct)",
         "directDnsDomainStrategy": "Stratégie de domaine sortant",

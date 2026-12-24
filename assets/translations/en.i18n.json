@@ -1216,6 +1216,8 @@
       "dns": {
         "title": "DNS",
         "remoteDns": "Remote DNS",
+        "remoteDnsOnly": "Use only your remote DNS",
+        "remoteDnsOnlySubtitle": "No backup DNS server is used for proxied sites. If yours stops answering, they won’t open.",
         "remoteDnsDomainStrategy": "Remote DNS domain strategy",
         "directDns": "Outbound server resolver (direct)",
         "directDnsDomainStrategy": "Outbound domain strategy",

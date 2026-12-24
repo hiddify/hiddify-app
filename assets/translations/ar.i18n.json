@@ -720,6 +720,8 @@
       "dns": {
         "title": "DNS",
         "remoteDns": "DNS البعيد",
+        "remoteDnsOnly": "استخدام DNS البعيد الخاص بك فقط",
+        "remoteDnsOnlySubtitle": "لا يُستخدم أي خادم DNS احتياطي للمواقع التي تمر عبر الوكيل. إذا توقف خادمك عن الاستجابة، فلن تُفتح هذه المواقع.",
         "remoteDnsDomainStrategy": "استراتيجية نطاق DNS البعيد",
         "directDns": "محلل خادم الصادر (مباشر)",
         "directDnsDomainStrategy": "استراتيجية النطاق الصادر",

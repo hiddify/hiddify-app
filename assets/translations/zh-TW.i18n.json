@@ -707,6 +707,8 @@
       "dns": {
         "title": "DNS",
         "remoteDns": "遠端 DNS",
+        "remoteDnsOnly": "僅使用您的遠端 DNS",
+        "remoteDnsOnlySubtitle": "經由代理存取的網站不使用備用 DNS 伺服器。如果您的 DNS 停止回應，這些網站將無法開啟。",
         "remoteDnsDomainStrategy": "遠端 DNS 網域策略",
         "directDns": "出站伺服器解析器（直連）",
         "directDnsDomainStrategy": "出站網域策略",

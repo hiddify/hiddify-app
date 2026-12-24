@@ -1216,6 +1216,8 @@
       "dns": {
         "title": "DNS",
         "remoteDns": "DNS اصلی (ریموت)",
+        "remoteDnsOnly": "فقط از DNS اصلی شما استفاده شود",
+        "remoteDnsOnlySubtitle": "برای سایت‌هایی که از پروکسی می‌گذرند، هیچ سرور DNS جایگزینی استفاده نمی‌شود. اگر DNS شما پاسخ ندهد، این سایت‌ها باز نمی‌شوند.",
         "remoteDnsDomainStrategy": "استراتژی دامنه DNS",
         "directDns": "DNS پروکسی‌ها (مستقیم)",
         "directDnsDomainStrategy": "استراتژی دامنه DNS مستقیم",

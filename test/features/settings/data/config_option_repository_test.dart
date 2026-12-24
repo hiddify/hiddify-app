@@ -49,6 +49,31 @@ void main() {
     });
   });
 
+  group('ConfigOptionRepository.keepOwnRemoteDnsOnly', () {
+    Map<String, dynamic> merge(bool only, Map<String, dynamic> override) {
+      final own = {'remote-dns-address': 'https://dns.own/abc123', 'remote-dns-only': only};
+      return ConfigOptionRepository.keepOwnRemoteDnsOnly(
+        own,
+        ProfileParser.applyProfileOverride({...own}, jsonEncode(override)),
+      );
+    }
+
+    test("while on, a profile's remote DNS is not applied (#3058)", () {
+      final merged = merge(true, {'remote-dns-address': 'https://dns.provider/dns-query'});
+      expect(merged['remote-dns-address'], 'https://dns.own/abc123');
+    });
+
+    test('while off, a profile sets the remote DNS as before', () {
+      final merged = merge(false, {'remote-dns-address': 'https://dns.provider/dns-query'});
+      expect(merged['remote-dns-address'], 'https://dns.provider/dns-query');
+    });
+
+    test('a profile does not turn it on or off', () {
+      expect(merge(true, {'remote-dns-only': false})['remote-dns-only'], isTrue);
+      expect(merge(false, {'remote-dns-only': true})['remote-dns-only'], isFalse);
+    });
+  });
+
   group('ConfigOptionRepository.withKillSwitch', () {
     Map<String, dynamic> options({bool router = false}) => {
       'enable-tun': false,

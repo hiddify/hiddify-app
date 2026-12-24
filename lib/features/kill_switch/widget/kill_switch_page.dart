@@ -38,7 +38,7 @@ class KillSwitchSection extends ConsumerWidget {
 }
 
 /// The kill switch and its options: the switch on a card that turns rose while on, how it protects,
-/// the firewall rule and its check (desktop), the local network, holding to stop, the quick
+/// the firewall rule and its check (desktop), the local network, the only DNS, holding to stop, the quick
 /// settings row, Android's Always-on VPN, and the leak test.
 class KillSwitchPage extends ConsumerWidget {
   const KillSwitchPage({super.key});
@@ -47,7 +47,9 @@ class KillSwitchPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final k = ref.watch(translationsProvider).requireValue.pages.killSwitch;
+    final pages = ref.watch(translationsProvider).requireValue.pages;
+    final k = pages.killSwitch;
+    final dns = pages.settings.dns;
     final on = ref.watch(ConfigOptions.killSwitch);
     final theme = Theme.of(context);
     // which kill switch this build has: Apple's own (iOS, the Network Extension and the Mac App
@@ -121,6 +123,14 @@ class KillSwitchPage extends ConsumerWidget {
             subtitle: k.customRoutingSubtitle,
             value: ref.watch(ConfigOptions.killSwitchCustomRouting),
             onChanged: (value) => setKillSwitchCustomRouting(ref, value),
+          ),
+          // the DNS page's own switch, also here: it works with the kill switch off too
+          option(
+            icon: Icons.dns_rounded,
+            title: dns.remoteDnsOnly,
+            subtitle: dns.remoteDnsOnlySubtitle,
+            value: ref.watch(ConfigOptions.remoteDnsOnly),
+            onChanged: ref.read(ConfigOptions.remoteDnsOnly.notifier).update,
           ),
           option(
             icon: Icons.touch_app_rounded,

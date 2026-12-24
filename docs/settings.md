@@ -51,6 +51,13 @@ the sing-box config from it. App-only preferences (window, language, intro, …)
    data. On Android `CombinedNetworks` keeps mobile data up while Wi-Fi is on. The user can add its
    switch to the quick settings sheet ("Customize" there, key `combine` of
    `Preferences.quickSettingsItems`); it is not there by default.
+8. `remote-dns-only` (off by default, `ConfigOptions.remoteDnsOnly`, "Use only your remote DNS" on the DNS
+   page and the kill switch page, one setting): the core's remote DNS group has only the server of
+   `remote-dns-address`. Without it the core adds fallbacks (the same host over TCP, UDP and TLS, a
+   public resolver, three DoH servers) and stays on the one that answers, so a filtering DNS such as
+   NextDNS over DoH can stop being used after one failure (#3058). With it, names do not resolve while
+   that server does not answer. The direct DNS keeps its fallbacks. A profile cannot change it, and its own
+   `remote-dns-address` is not applied while it is on.
 
 ## Routing rules
 

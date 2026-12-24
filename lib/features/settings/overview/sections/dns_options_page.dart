@@ -20,6 +20,13 @@ class DnsOptionsPage extends HookConsumerWidget {
             preferences: ref.watch(ConfigOptions.remoteDnsAddress.notifier),
             title: t.pages.settings.dns.remoteDns,
           ),
+          SwitchListTile.adaptive(
+            title: Text(t.pages.settings.dns.remoteDnsOnly),
+            subtitle: Text(t.pages.settings.dns.remoteDnsOnlySubtitle),
+            secondary: const Icon(Icons.dns_rounded),
+            value: ref.watch(ConfigOptions.remoteDnsOnly),
+            onChanged: ref.read(ConfigOptions.remoteDnsOnly.notifier).update,
+          ),
           ChoicePreferenceWidget(
             selected: ref.watch(ConfigOptions.remoteDnsDomainStrategy),
             preferences: ref.watch(ConfigOptions.remoteDnsDomainStrategy.notifier),

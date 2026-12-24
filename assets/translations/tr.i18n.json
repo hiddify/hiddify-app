@@ -683,6 +683,8 @@
       "dns": {
         "title": "DNS",
         "remoteDns": "Uzak DNS",
+        "remoteDnsOnly": "Yalnızca uzak DNS’inizi kullan",
+        "remoteDnsOnlySubtitle": "Proxy üzerinden açılan siteler için yedek DNS sunucusu kullanılmaz. Sizinki yanıt vermezse bu siteler açılmaz.",
         "remoteDnsDomainStrategy": "Uzak DNS alan adı stratejisi",
         "directDns": "Giden sunucu çözümleyicisi (doğrudan)",
         "directDnsDomainStrategy": "Giden alan adı stratejisi",

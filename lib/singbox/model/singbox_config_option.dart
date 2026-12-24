@@ -46,6 +46,9 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     @JsonKey(name: 'network-bonding') @Default(false) bool combineNetworks,
     required IPv6Mode ipv6Mode,
     required String remoteDnsAddress,
+
+    /// Only [remoteDnsAddress] answers, with no fallback server (`remote-dns-only`).
+    @Default(false) bool remoteDnsOnly,
     required DomainStrategy remoteDnsDomainStrategy,
     required String directDnsAddress,
     required DomainStrategy directDnsDomainStrategy,

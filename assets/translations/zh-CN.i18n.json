@@ -712,6 +712,8 @@
       "dns": {
         "title": "DNS",
         "remoteDns": "远程 DNS",
+        "remoteDnsOnly": "仅使用您的远程 DNS",
+        "remoteDnsOnlySubtitle": "经代理访问的网站不使用备用 DNS 服务器。如果您的 DNS 停止响应，这些网站将无法打开。",
         "remoteDnsDomainStrategy": "远程 DNS 域名策略",
         "directDns": "出站服务器解析器（直连）",
         "directDnsDomainStrategy": "出站域名策略",
