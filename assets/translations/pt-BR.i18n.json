@@ -212,7 +212,9 @@
         "cleared": "Limpos",
         "which": "Quais proxies",
         "shown": "Exibidos ($n)",
-        "chosen": "Escolhidos ($n)"
+        "chosen": "Escolhidos ($n)",
+        "parallel": "Proxies ao mesmo tempo",
+        "parallelNote": "Testar vários ao mesmo tempo é mais rápido, mas eles dividem sua internet e cada um mostra uma velocidade menor. Um de cada vez é o mais preciso."
       },
       "single": {
         "share": "Compartilhar",

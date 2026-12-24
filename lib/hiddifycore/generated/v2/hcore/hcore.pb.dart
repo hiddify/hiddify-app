@@ -3024,10 +3024,12 @@ class SpeedTestRequest extends $pb.GeneratedMessage {
   factory SpeedTestRequest({
     $core.String? tag,
     $fixnum.Int64? size,
+    $core.int? parallel,
   }) {
     final result = create();
     if (tag != null) result.tag = tag;
     if (size != null) result.size = size;
+    if (parallel != null) result.parallel = parallel;
     return result;
   }
 
@@ -3044,6 +3046,7 @@ class SpeedTestRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'tag')
     ..aInt64(2, _omitFieldNames ? '' : 'size')
+    ..aI(3, _omitFieldNames ? '' : 'parallel')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -3082,6 +3085,15 @@ class SpeedTestRequest extends $pb.GeneratedMessage {
   $core.bool hasSize() => $_has(1);
   @$pb.TagNumber(2)
   void clearSize() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get parallel => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set parallel($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasParallel() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearParallel() => $_clearField(3);
 }
 
 class GenerateWarpConfigRequest extends $pb.GeneratedMessage {

@@ -14,6 +14,9 @@ const uploadTestSizes = [1, 5, 10, 50];
 /// The bytes an upload test sends through each proxy, as the settings name.
 int uploadTestBytes(Ref ref) => ref.read(ConfigOptions.uploadTestSize).clamp(1, 50) << 20;
 
+/// How many proxies a speed test of the list can measure at once.
+const speedTestParallels = [1, 2, 3, 5];
+
 /// Asks how many megabytes an upload test sends through each proxy, and keeps the answer.
 Future<void> chooseUploadTestSize(WidgetRef ref) async {
   final t = ref.read(translationsProvider).requireValue;

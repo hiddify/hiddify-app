@@ -14,6 +14,7 @@ import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/proxy/widget/proxy_tile.dart';
 import 'package:hiddify/features/proxy/widget/upload_test_dialog.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,9 +29,9 @@ enum _Status { answering, paused }
 /// The quick filters that narrow the list; each kind of filter counts with the others in place.
 enum _Facet { status, protocol, transport, country }
 
-/// How many proxies the picker's speed test has the core test at a time, how long it waits for
-/// the core to say it tests one, and for the test to end.
-const _speedTestsAtOnce = 3;
+/// How many proxies the picker's speed test hands the core beside the ones measured at once (they
+/// connect meanwhile), how long it waits for the core to say it tests one, and for the test to end.
+const _speedTestsAhead = 2;
 const _speedTestSeen = Duration(seconds: 4);
 const _speedTestWait = Duration(minutes: 2);
 
@@ -316,6 +317,7 @@ class KeepTagsDialog extends HookConsumerWidget {
     Future<void> speedTestTags(List<String> targets) async {
       final run = ++speedRun.value;
       final notifier = ref.read(proxiesOverviewNotifierProvider.notifier);
+      final atOnce = ref.read(ConfigOptions.speedTestParallel).clamp(1, 10) + _speedTestsAhead;
       bool stopped() => speedRun.value != run;
       bool testing(String tag) {
         final proxy = liveNow.value[tag];
@@ -345,7 +347,7 @@ class KeepTagsDialog extends HookConsumerWidget {
         }
       }
 
-      await Future.wait([for (var i = 0; i < _speedTestsAtOnce; i++) worker()]);
+      await Future.wait([for (var i = 0; i < atOnce; i++) worker()]);
     }
 
     // a ping costs next to nothing: it runs at once on the proxies shown, the ones at rest too,

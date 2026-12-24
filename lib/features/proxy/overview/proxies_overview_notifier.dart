@@ -432,11 +432,12 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
   }
 
   /// Tests the upload speed of [tag], a proxy, or each proxy of a group, sending the megabytes the
-  /// settings name through each.
-  Future<void> uploadTest(String tag) async {
+  /// settings name through each. [parallel] are measured at once: alone unless a test of the list
+  /// says otherwise.
+  Future<void> uploadTest(String tag, {int parallel = 1}) async {
     final bytes = uploadTestBytes(ref);
     await ref.read(hapticServiceProvider.notifier).lightImpact();
-    await ref.read(proxyRepositoryProvider).uploadTest(tag, bytes).getOrElse((err) {
+    await ref.read(proxyRepositoryProvider).uploadTest(tag, bytes, parallel: parallel).getOrElse((err) {
       loggy.warning("error testing upload", err);
       final t = ref.read(translationsProvider).requireValue;
       ref.read(inAppNotificationControllerProvider).showErrorToast(t.pages.proxies.upload.failed);
@@ -446,10 +447,10 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
 
   /// Tests the download speed of [tag], a proxy, or each proxy of a group, receiving the megabytes
   /// the settings name through each.
-  Future<void> downloadTest(String tag) async {
+  Future<void> downloadTest(String tag, {int parallel = 1}) async {
     final bytes = uploadTestBytes(ref);
     await ref.read(hapticServiceProvider.notifier).lightImpact();
-    await ref.read(proxyRepositoryProvider).downloadTest(tag, bytes).getOrElse((err) {
+    await ref.read(proxyRepositoryProvider).downloadTest(tag, bytes, parallel: parallel).getOrElse((err) {
       loggy.warning("error testing download", err);
       final t = ref.read(translationsProvider).requireValue;
       ref.read(inAppNotificationControllerProvider).showErrorToast(t.pages.proxies.upload.failed);
@@ -481,15 +482,17 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
 
   /// Tests the speed of [tag], a proxy, or each proxy of a group, as the speed test is set:
   /// download, upload, or both; the core tests one proxy's two in turn, never at once.
+  /// It is one of a test of many: as many are measured at once as the settings say.
   Future<void> speedTest(String tag) async {
+    final parallel = ref.read(ConfigOptions.speedTestParallel).clamp(1, 10);
     switch (ref.read(ConfigOptions.speedTestDirection)) {
       case SpeedTestDirection.download:
-        await downloadTest(tag);
+        await downloadTest(tag, parallel: parallel);
       case SpeedTestDirection.upload:
-        await uploadTest(tag);
+        await uploadTest(tag, parallel: parallel);
       case SpeedTestDirection.both:
-        await downloadTest(tag);
-        await uploadTest(tag);
+        await downloadTest(tag, parallel: parallel);
+        await uploadTest(tag, parallel: parallel);
     }
   }
 

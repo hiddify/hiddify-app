@@ -212,7 +212,9 @@
         "cleared": "Effacés",
         "which": "Quels proxys",
         "shown": "Affichés ($n)",
-        "chosen": "Choisis ($n)"
+        "chosen": "Choisis ($n)",
+        "parallel": "Proxys à la fois",
+        "parallelNote": "Tester plusieurs proxys à la fois est plus rapide, mais ils partagent votre connexion internet et chacun affiche une vitesse plus basse. Un par un, c'est le plus précis."
       },
       "single": {
         "share": "Partager",

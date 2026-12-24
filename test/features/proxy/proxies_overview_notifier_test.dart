@@ -54,8 +54,12 @@ class _Repository implements ProxyRepository {
 
   final uploaded = <(String, int)>[];
 
+  /// How many at once each speed test asked for.
+  final parallels = <int>[];
+
   @override
-  TaskEither<ProxyFailure, Unit> uploadTest(String tag, int bytes) {
+  TaskEither<ProxyFailure, Unit> uploadTest(String tag, int bytes, {int parallel = 1}) {
+    parallels.add(parallel);
     uploaded.add((tag, bytes));
     return TaskEither.right(unit);
   }
@@ -79,7 +83,8 @@ class _Repository implements ProxyRepository {
   }
 
   @override
-  TaskEither<ProxyFailure, Unit> downloadTest(String tag, int bytes) {
+  TaskEither<ProxyFailure, Unit> downloadTest(String tag, int bytes, {int parallel = 1}) {
+    parallels.add(parallel);
     downloaded.add((tag, bytes));
     return TaskEither.right(unit);
   }
@@ -376,6 +381,22 @@ void main() {
     await tester.runAsync(() => container.read(ConfigOptions.uploadTestLimit.notifier).update(0));
     await notifier().speedTestAll();
     expect(repository.uploaded, [('select', 1 << 20)]);
+  });
+
+  testWidgets('a speed test of the list measures as many at once as it is set; one of a proxy, alone', (tester) async {
+    await open(tester);
+    await stream(tester, [proxy('a', 300), proxy('b', 100)]);
+    await notifier().speedTestAll();
+    expect(repository.parallels, [1]);
+    await tester.runAsync(() async {
+      await container.read(ConfigOptions.speedTestParallel.notifier).update(3);
+      await container.read(ConfigOptions.speedTestDirection.notifier).update(SpeedTestDirection.both);
+    });
+    await notifier().speedTestAll();
+    expect(repository.parallels, [1, 3, 3]);
+    await notifier().uploadTest('a');
+    await notifier().downloadTest('a');
+    expect(repository.parallels, [1, 3, 3, 1, 1]);
   });
 
   test('the fastest proxies are those that answered, by their ping', () {

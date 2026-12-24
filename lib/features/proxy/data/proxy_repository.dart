@@ -15,8 +15,11 @@ abstract interface class ProxyRepository {
 
   /// Tests the proxies [tags], a few at a time, also the ones keep top left at rest.
   TaskEither<ProxyFailure, Unit> urlTestProxies(List<String> tags);
-  TaskEither<ProxyFailure, Unit> uploadTest(String tag, int bytes);
-  TaskEither<ProxyFailure, Unit> downloadTest(String tag, int bytes);
+
+  /// Tests the upload speed of [tag], or of each proxy of a group; [parallel] is how many proxies
+  /// the core measures at once. More than one share the link, and each shows less than it can.
+  TaskEither<ProxyFailure, Unit> uploadTest(String tag, int bytes, {int parallel = 1});
+  TaskEither<ProxyFailure, Unit> downloadTest(String tag, int bytes, {int parallel = 1});
   TaskEither<ProxyFailure, Unit> clearSpeedTests();
 
   /// Forgets which proxies the user picked before (OutboundInfo.lastUse).
@@ -77,17 +80,17 @@ class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRep
   }
 
   @override
-  TaskEither<ProxyFailure, Unit> uploadTest(String tag, int bytes) {
+  TaskEither<ProxyFailure, Unit> uploadTest(String tag, int bytes, {int parallel = 1}) {
     return exceptionHandler(
-      () => singbox.speedTest(tag, bytes, download: false).mapLeft(ProxyUnexpectedFailure.new).run(),
+      () => singbox.speedTest(tag, bytes, download: false, parallel: parallel).mapLeft(ProxyUnexpectedFailure.new).run(),
       ProxyUnexpectedFailure.new,
     );
   }
 
   @override
-  TaskEither<ProxyFailure, Unit> downloadTest(String tag, int bytes) {
+  TaskEither<ProxyFailure, Unit> downloadTest(String tag, int bytes, {int parallel = 1}) {
     return exceptionHandler(
-      () => singbox.speedTest(tag, bytes, download: true).mapLeft(ProxyUnexpectedFailure.new).run(),
+      () => singbox.speedTest(tag, bytes, download: true, parallel: parallel).mapLeft(ProxyUnexpectedFailure.new).run(),
       ProxyUnexpectedFailure.new,
     );
   }

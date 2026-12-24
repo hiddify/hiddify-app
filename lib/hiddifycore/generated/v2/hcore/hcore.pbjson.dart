@@ -929,13 +929,14 @@ const SpeedTestRequest$json = {
   '2': [
     {'1': 'tag', '3': 1, '4': 1, '5': 9, '10': 'tag'},
     {'1': 'size', '3': 2, '4': 1, '5': 3, '10': 'size'},
+    {'1': 'parallel', '3': 3, '4': 1, '5': 5, '10': 'parallel'},
   ],
 };
 
 /// Descriptor for `SpeedTestRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List speedTestRequestDescriptor =
     $convert.base64Decode('ChBTcGVlZFRlc3RSZXF1ZXN0EhAKA3RhZxgBIAEoCVIDdGFnEhIKBHNpemUYAiABKANSBHNpem'
-        'U=');
+        'USGgoIcGFyYWxsZWwYAyABKAVSCHBhcmFsbGVs');
 
 @$core.Deprecated('Use generateWarpConfigRequestDescriptor instead')
 const GenerateWarpConfigRequest$json = {

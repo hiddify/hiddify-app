@@ -966,10 +966,10 @@ class HiddifyCoreService with InfraLogger {
   /// Measures the upload ([download] false) or download speed of [tag], a proxy or each proxy of a
   /// group, moving [bytes] through each; the speeds come with the proxies (upload_speed,
   /// download_speed). No tag: the proxy the selection uses.
-  TaskEither<String, Unit> speedTest(String tag, int bytes, {required bool download}) {
+  TaskEither<String, Unit> speedTest(String tag, int bytes, {required bool download, int parallel = 1}) {
     return TaskEither(() async {
       try {
-        final request = SpeedTestRequest(tag: tag, size: Int64(bytes));
+        final request = SpeedTestRequest(tag: tag, size: Int64(bytes), parallel: parallel);
         final res = await (download ? core.bgClient.downloadTest(request) : core.bgClient.uploadTest(request));
         if (res.code != ResponseCode.OK) return left("${res.code} ${res.message}");
         return right(unit);

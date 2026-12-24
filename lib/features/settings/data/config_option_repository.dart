@@ -324,6 +324,10 @@ abstract class ConfigOptions {
   /// How many proxies a speed test of the list tests, the fastest by their ping; 0 for all of them.
   static final uploadTestLimit = PreferencesNotifier.create<int, int>("upload-test-limit", 20);
 
+  /// How many proxies a speed test of the list measures at once. More end sooner, but share the
+  /// device's link, so each shows a lower speed than it has.
+  static final speedTestParallel = PreferencesNotifier.create<int, int>("speed-test-parallel", 1);
+
   /// Whether a speed test measures download or upload.
   static final speedTestDirection = PreferencesNotifier.create<SpeedTestDirection, String>(
     "speed-test-direction",
@@ -759,6 +763,7 @@ abstract class ConfigOptions {
     "transfer-check.download-bytes": realSpeedTestDownloadBytes,
     "upload-test-size": uploadTestSize,
     "upload-test-limit": uploadTestLimit,
+    "speed-test-parallel": speedTestParallel,
     "speed-test-direction": speedTestDirection,
     "clash-api-port": clashApiPort,
     "find-process": findProcess,

@@ -11,9 +11,9 @@ import 'package:material_ui/material_ui.dart';
 /// Which proxies a speed test from the proxy picker runs on.
 enum SpeedTestTarget { shown, chosen }
 
-/// How a speed test of the proxy list runs: download or upload, how much through each proxy, and
-/// how many of the fastest proxies; with the data that takes at a glance. Saves the choices and
-/// pops the proxies it runs on (always [SpeedTestTarget.shown] without [chosen]); the button starts
+/// How a speed test of the proxy list runs: download or upload, how much through each proxy, how
+/// many of the fastest proxies, and how many at once; with the data that takes at a glance. Saves
+/// the choices and pops the proxies it runs on (always [SpeedTestTarget.shown] without [chosen]); the button starts
 /// the test when [start], else saves. [count] is how many proxies the list shows, when known;
 /// [chosen], how many the user chose, offers to test those instead. Not [limited], it tests every
 /// one of them, and the limit, which it does not offer, stays as it is saved.
@@ -46,7 +46,9 @@ class SpeedTestDialog extends HookConsumerWidget {
     // a limit at or above what there is to test is all of it
     final effective = !limited || limit.value <= 0 || (count != null && limit.value >= count) ? 0 : limit.value;
 
+    final parallel = useState(ref.read(ConfigOptions.speedTestParallel));
     final sizes = {...uploadTestSizes, size.value}.toList()..sort();
+    final parallels = {...speedTestParallels, parallel.value}.toList()..sort();
     final limits = {..._limits, if (limit.value > 0) limit.value}.where((n) => count == null || n < count).toList()
       ..sort();
     final tested = effective > 0 ? effective : count;
@@ -59,6 +61,7 @@ class SpeedTestDialog extends HookConsumerWidget {
     Future<void> confirm() async {
       await ref.read(ConfigOptions.speedTestDirection.notifier).update(direction.value);
       await ref.read(ConfigOptions.uploadTestSize.notifier).update(size.value);
+      await ref.read(ConfigOptions.speedTestParallel.notifier).update(parallel.value);
       if (limited) await ref.read(ConfigOptions.uploadTestLimit.notifier).update(limit.value);
       if (context.mounted) Navigator.of(context).pop(target.value);
     }
@@ -155,6 +158,21 @@ class SpeedTestDialog extends HookConsumerWidget {
                   ),
                 ),
               ],
+              // of one proxy there is nothing to share the link with
+              if (tested == null || tested > 1) ...[
+                const Gap(10),
+                _Section(
+                  label: text.parallel,
+                  note: text.parallelNote,
+                  noteColor: parallel.value > 1 ? warn : null,
+                  child: SegmentedButton<int>(
+                    showSelectedIcon: false,
+                    segments: [for (final n in parallels) ButtonSegment(value: n, label: Text('$n'))],
+                    selected: {parallel.value},
+                    onSelectionChanged: (value) => parallel.value = value.first,
+                  ),
+                ),
+              ],
               const Gap(14),
               // the data it takes, at a glance
               AnimatedContainer(
@@ -246,10 +264,14 @@ class SpeedTestDialog extends HookConsumerWidget {
 
 /// One choice of the speed test, on a tinted card of its own.
 class _Section extends StatelessWidget {
-  const _Section({required this.label, required this.child, this.hint});
+  const _Section({required this.label, required this.child, this.hint, this.note, this.noteColor});
 
   final String label;
   final String? hint;
+
+  /// What the choice changes, in full, under it; [noteColor] when it applies to the one made.
+  final String? note;
+  final Color? noteColor;
   final Widget child;
 
   @override
@@ -278,6 +300,14 @@ class _Section extends StatelessWidget {
           ),
           const Gap(8),
           FittedBox(fit: BoxFit.scaleDown, child: child),
+          if (note case final note?) ...[
+            const Gap(8),
+            Text(
+              note,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(color: noteColor ?? s.onSurfaceVariant),
+            ),
+          ],
         ],
       ),
     );

@@ -51,11 +51,14 @@ hiddify-sing-box.
   fail it, and its sizes, when larger, are the ones the goal uses.
 - **URL test:** `ActiveProxyNotifier.urlTest` (once a second at most) → `UrlTest(tag)`.
 - **Speed test:** upload and download with an empty tag; the core picks the server. Of a group,
-  the core measures a few proxies at once and one proxy's two tests in turn: each row's
-  `OutboundInfo` says `upload_queued` / `download_queued` while its test waits (an hourglass,
+  the core measures as many proxies at once as `SpeedTestRequest.parallel` says and connects to two
+  more meanwhile. It is `ConfigOptions.speedTestParallel` (`speed-test-parallel`, 1 by default,
+  chosen in `SpeedTestDialog`) for a test of the list, and 1 for a test of one proxy: more end
+  sooner, but share the device's link, so each shows a lower speed. The core runs one
+  proxy's two tests in turn: each row's `OutboundInfo` says `upload_queued` / `download_queued` while its test waits (an hourglass,
   `SpeedTestQueuedIcon` in `upload_speed.dart`) and `upload_testing` / `download_testing` once it is
-  measured (a spinner). A queued test counts as busy: a tap does not ask for it again, and the
-  keep-tags dialog waits for it to end.
+  connected to or measured (a spinner). A queued test counts as busy: a tap does not ask for it
+  again, and the keep-tags dialog waits for it to end.
 - **Keep top:** `KeepTopNotifier.choose` shows `KeepTopDialog` (see Filter) and saves the choice in the
   profile's `UserOverride`; `ProfileParser.profileOverride` sends it as `keep-top`,
   `keep-top-quick` (on unless turned off), `keep-top-first-found` (off unless turned on: the pick
