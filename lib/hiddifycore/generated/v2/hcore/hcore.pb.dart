@@ -4849,6 +4849,7 @@ class ServiceCheckStep extends $pb.GeneratedMessage {
     $core.String? server,
     $core.Iterable<$core.String>? found,
     $core.String? excerpt,
+    $core.String? method,
   }) {
     final result = create();
     if (url != null) result.url = url;
@@ -4862,6 +4863,7 @@ class ServiceCheckStep extends $pb.GeneratedMessage {
     if (server != null) result.server = server;
     if (found != null) result.found.addAll(found);
     if (excerpt != null) result.excerpt = excerpt;
+    if (method != null) result.method = method;
     return result;
   }
 
@@ -4887,6 +4889,7 @@ class ServiceCheckStep extends $pb.GeneratedMessage {
     ..aOS(9, _omitFieldNames ? '' : 'server')
     ..pPS(10, _omitFieldNames ? '' : 'found')
     ..aOS(11, _omitFieldNames ? '' : 'excerpt')
+    ..aOS(12, _omitFieldNames ? '' : 'method')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -4994,6 +4997,15 @@ class ServiceCheckStep extends $pb.GeneratedMessage {
   $core.bool hasExcerpt() => $_has(10);
   @$pb.TagNumber(11)
   void clearExcerpt() => $_clearField(11);
+
+  @$pb.TagNumber(12)
+  $core.String get method => $_getSZ(11);
+  @$pb.TagNumber(12)
+  set method($core.String value) => $_setString(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasMethod() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearMethod() => $_clearField(12);
 }
 
 class ServiceCheckReport extends $pb.GeneratedMessage {

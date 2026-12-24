@@ -2172,7 +2172,9 @@
         "googlePlaces": "Google's own page takes this address for ${country}; Gemini goes by where the address is",
         "offeredFrom": "On sale from ${price}",
         "noPlan": "The page offers no plan and gives no reason",
-        "addressCountry": "The page tells no region; the country of the address decides"
+        "addressCountry": "The page tells no region; the country of the address decides",
+        "telegramAppsOnly": "The apps connect, but t.me does not open",
+        "telegramSiteOnly": "t.me opens, but Telegram's server does not answer the apps"
       },
       "sheet": {
         "howChecked": "How it is checked",
@@ -2202,6 +2204,7 @@
         "primeVideo": "Opens primevideo.com and reads the territory of the page, and whether it says the service is restricted there.",
         "tiktok": "Opens tiktok.com and reads the region of the page. When the page tells none, as the short page TikTok first serves some addresses does, the country of the address decides: TikTok is not offered in China, Hong Kong and India.",
         "discord": "Asks Discord's API where its apps connect: it answers without an account. Voice and video calls are not checked.",
+        "telegram": "Sends one of the servers Telegram's apps connect to the first message of a connection, which needs no account, and opens t.me. If only one of them answers, the result is Partly. Voice and video calls are not checked.",
         "googleSearch": "Searches Google: Google sends an address it takes for a bot to a CAPTCHA page, or refuses with \"too many requests\".",
         "wikipediaEditing": "Opens the edit page of Wikipedia's sandbox, which says when edits from the address are blocked, as Wikipedia blocks open proxies and hosting networks.",
         "steam": "Opens the Steam store and reads the country it shows prices for.",

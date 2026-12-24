@@ -1364,6 +1364,7 @@ const ServiceCheckStep$json = {
     {'1': 'server', '3': 9, '4': 1, '5': 9, '10': 'server'},
     {'1': 'found', '3': 10, '4': 3, '5': 9, '10': 'found'},
     {'1': 'excerpt', '3': 11, '4': 1, '5': 9, '10': 'excerpt'},
+    {'1': 'method', '3': 12, '4': 1, '5': 9, '10': 'method'},
   ],
 };
 
@@ -1374,7 +1375,7 @@ final $typed_data.Uint8List serviceCheckStepDescriptor =
         'Y3RzEh8KC2R1cmF0aW9uX21zGAUgASgDUgpkdXJhdGlvbk1zEhQKBWVycm9yGAYgASgJUgVlcn'
         'JvchISCgRzaXplGAcgASgDUgRzaXplEiEKDGNvbnRlbnRfdHlwZRgIIAEoCVILY29udGVudFR5'
         'cGUSFgoGc2VydmVyGAkgASgJUgZzZXJ2ZXISFAoFZm91bmQYCiADKAlSBWZvdW5kEhgKB2V4Y2'
-        'VycHQYCyABKAlSB2V4Y2VycHQ=');
+        'VycHQYCyABKAlSB2V4Y2VycHQSFgoGbWV0aG9kGAwgASgJUgZtZXRob2Q=');
 
 @$core.Deprecated('Use serviceCheckReportDescriptor instead')
 const ServiceCheckReport$json = {
