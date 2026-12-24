@@ -220,6 +220,9 @@ in Explorer) take the same way, after a confirmation that lists their names
   core imports an `sstp://user:pass@host:port?sni=&insecure=1&auth=mschapv2&mppe=1#name` link, and the app only
   lists it (`protocolCatalog` leaves it in "other", `essentialFields` asks for username, password, host and TLS,
   `sstp-server` is hidden). The picker shows it once `assets/config_editor/config_schema.json` is regenerated.
+- **IKEv2 links:** the core imports a `zedsecure://` link (the ZedSecure app's: base64url JSON with a name and one
+  server) of kind `ikev2` as an `ikev2-client`. Its other kinds, a secret encrypted for that app (`zsx:`) and a
+  certificate that is only in a phone's key store are refused with the reason.
 
 ## Rules and pitfalls
 
