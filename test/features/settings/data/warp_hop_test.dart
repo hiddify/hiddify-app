@@ -20,6 +20,7 @@ const _masqueKeys = {
   'udp-keepalive',
   'udp-initial-packet-size',
   'reconnect-delay',
+  'disable-connection-id',
   'tls-insecure',
   'tls-fragment',
   'tls-fragment-fallback-delay',

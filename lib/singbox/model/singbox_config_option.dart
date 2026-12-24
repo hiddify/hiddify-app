@@ -266,6 +266,8 @@ abstract class SingboxWarpMasqueOption with _$SingboxWarpMasqueOption {
     @Default(0) int udpKeepalive,
     @Default(0) int udpInitialPacketSize,
     @Default(0) int reconnectDelay,
+    // for a network that blocks QUIC with a connection ID; Cloudflare ends some connections without one
+    @Default(false) bool disableConnectionId,
     @Default(false) bool tlsInsecure,
     @Default(false) bool tlsFragment,
     // milliseconds

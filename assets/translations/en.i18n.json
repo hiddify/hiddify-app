@@ -1426,6 +1426,7 @@
             "keepalive": "UDP keepalive (s)",
             "packetSize": "Initial packet size",
             "reconnectDelay": "Reconnect delay (s)",
+            "disableConnectionId": "Turn off QUIC connection ID",
             "tlsInsecure": "Skip TLS verification",
             "fragment": "Fragment TLS",
             "fragmentDelay": "Fragment fallback delay (ms)",

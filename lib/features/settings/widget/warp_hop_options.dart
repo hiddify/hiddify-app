@@ -272,6 +272,12 @@ class _MasqueSection extends ConsumerWidget {
           masque.reconnectDelay,
           (v) => save(masque.copyWith(reconnectDelay: v)),
         ),
+        toggle(
+          text.disableConnectionId,
+          Icons.tag_rounded,
+          masque.disableConnectionId,
+          (v) => masque.copyWith(disableConnectionId: v),
+        ),
         toggle(text.tlsInsecure, Icons.lock_open_rounded, masque.tlsInsecure, (v) => masque.copyWith(tlsInsecure: v)),
         toggle(text.fragment, Icons.call_split_rounded, masque.tlsFragment, (v) => masque.copyWith(tlsFragment: v)),
         if (masque.tlsFragment)

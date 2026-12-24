@@ -1426,6 +1426,7 @@
             "keepalive": "نگه‌داشت UDP (ثانیه)",
             "packetSize": "اندازه‌ی بسته‌ی آغازین",
             "reconnectDelay": "درنگ اتصال دوباره (ثانیه)",
+            "disableConnectionId": "خاموش کردن شناسهٔ اتصال QUIC",
             "tlsInsecure": "رد شدن از بررسی TLS",
             "fragment": "قطعه‌قطعه کردن TLS",
             "fragmentDelay": "درنگ جایگزین قطعه‌سازی (میلی‌ثانیه)",
