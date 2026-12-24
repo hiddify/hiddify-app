@@ -5,7 +5,6 @@ import android.os.Build
 import android.os.Process
 import android.system.OsConstants
 import android.util.Log
-import androidx.annotation.RequiresApi
 import com.hiddify.core.AutoRedirectHandlerRef
 import com.hiddify.core.AutoRedirectSession
 import com.hiddify.core.BridgeOptions
@@ -23,6 +22,7 @@ import com.hiddify.core.PlatformUser
 import com.hiddify.core.ShellSession
 import com.hiddify.core.TunOptions
 import com.hiddify.core.WIFIState
+import com.hiddify.core.findConnectionOwnerUid
 import com.hiddify.hiddify.Application
 import java.net.Inet6Address
 import java.net.InetSocketAddress
@@ -43,7 +43,6 @@ interface PlatformInterfaceWrapper : PlatformInterface {
         error("invalid argument")
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
     override fun findConnectionOwner(
         ipProtocol: Int,
         sourceAddress: String,
@@ -53,11 +52,18 @@ interface PlatformInterfaceWrapper : PlatformInterface {
     ): ConnectionOwner {
         try {
             val uid =
-                Application.connectivity.getConnectionOwnerUid(
-                    ipProtocol,
-                    InetSocketAddress(sourceAddress, sourcePort),
-                    InetSocketAddress(destinationAddress, destinationPort),
-                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    Application.connectivity.getConnectionOwnerUid(
+                        ipProtocol,
+                        InetSocketAddress(sourceAddress, sourcePort),
+                        InetSocketAddress(destinationAddress, destinationPort),
+                    )
+                } else {
+                    // Android has no call for it before 10; there the core reads /proc/net itself
+                    findConnectionOwnerUid(
+                        ipProtocol, sourceAddress, sourcePort, destinationAddress, destinationPort,
+                    )
+                }
             val packages =
                 if (uid != Process.INVALID_UID) {
                     Application.packageManager.getPackagesForUid(uid)?.toList().orEmpty()
@@ -72,7 +78,7 @@ interface PlatformInterfaceWrapper : PlatformInterface {
                 androidPackageNames = packages,
             )
         } catch (e: Exception) {
-            Log.e("PlatformInterface", "getConnectionOwnerUid", e)
+            Log.e("PlatformInterface", "findConnectionOwner", e)
             throw e
         }
     }
