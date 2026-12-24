@@ -130,6 +130,9 @@ open class ExtensionProvider: NEPacketTunnelProvider {
             do {
                 try HiddifyCore.start("", "")
             } catch {
+                // iOS calls no stopTunnel for a tunnel that failed to start, and may keep the
+                // process: without this the core, its gRPC server and the screen observer stayed
+                stopService()
                 throw startupError("(packet-tunnel) error: start core: \(error.localizedDescription)")
             }
             return
