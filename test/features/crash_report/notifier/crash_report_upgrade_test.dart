@@ -72,6 +72,13 @@ void main() {
     expect(await start(), isEmpty);
   });
 
+  test('the next beta of a version is a new version, even with the same build number', () async {
+    SharedPreferences.setMockInitialValues({'intro_completed': true, 'crash_reports_version': '6.2.1.b1+60201'});
+    reports = [endedAt(DateTime.now().subtract(const Duration(seconds: 25)))];
+    expect(await start(), isEmpty);
+    expect(await start(), isEmpty);
+  });
+
   test('a crash after the first start of the new version is offered once', () async {
     reports = [endedAt(DateTime.now().subtract(const Duration(seconds: 25)))];
     expect(await start(), isEmpty);

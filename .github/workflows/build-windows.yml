@@ -23,7 +23,7 @@ on:
         type: boolean
         default: false
       build-number:
-        description: Unused here (the store builds take it); build.yml passes the same inputs to every platform.
+        description: The build number of the run (set-build-number); empty takes the next one.
         type: string
         default: ''
 
@@ -56,6 +56,13 @@ jobs:
         with:
           platform: windows
           generated-code: true
+
+      # The betas of a version are all x.y.z: the build number tells one from the next and from the release.
+      - name: Give the build the store build number
+        if: inputs.release
+        uses: ./.github/actions/set-build-number
+        with:
+          build: ${{ inputs.build-number }}
 
       - name: Configure code signing
         if: inputs.release
