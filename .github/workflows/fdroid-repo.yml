@@ -38,7 +38,7 @@ jobs:
           if [[ "$TAG" == draft ]]; then echo "::error::the draft release is not published to F-Droid"; exit 1; fi
           if [[ "$HAS_KEY" != true ]]; then echo "::warning::FDROID_KEYSTORE_B64 is not set: the F-Droid repo is not published"; fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: env.HAS_KEY == 'true'
         with:
           path: src
