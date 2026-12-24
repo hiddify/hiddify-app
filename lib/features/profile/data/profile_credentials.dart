@@ -189,6 +189,16 @@ abstract final class ProfileCredentials {
     return const JsonEncoder.withIndent('  ').convert(config);
   }
 
+  /// Whether the stored profiles [a] and [b] are the same config, whatever their spacing: the user
+  /// gave the answer the profile already had.
+  static bool sameConfig(String a, String b) {
+    try {
+      return jsonEncode(jsonDecode(a)) == jsonEncode(jsonDecode(b));
+    } on FormatException {
+      return a == b;
+    }
+  }
+
   /// The pin of [endpoint]'s type: SSTP's TLS pins by `certificate_sha256`, OpenVPN by `peer_fingerprint`.
   static String _pinKey(Map<String, dynamic> endpoint) => endpoint['type'] == 'sstp-client' ? 'certificate_sha256' : 'peer_fingerprint';
 

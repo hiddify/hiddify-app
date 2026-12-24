@@ -39,7 +39,11 @@ abstract interface class ConnectionRepository {
   /// (watchConnectionStatus keeps reporting it as connected).
   TaskEither<ConnectionFailure, Unit> connect(ProfileEntity activeProfile, bool disableMemoryLimit);
   TaskEither<ConnectionFailure, Unit> disconnect();
-  TaskEither<ConnectionFailure, Unit> reconnect(ProfileEntity activeProfile, bool disableMemoryLimit);
+  TaskEither<ConnectionFailure, Unit> reconnect(
+    ProfileEntity activeProfile,
+    bool disableMemoryLimit, {
+    bool restart = false,
+  });
 }
 
 class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements ConnectionRepository {
@@ -355,8 +359,14 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
   /// VPN, so a new service mode moves it. A hot reload would only change the core already running
   /// (proxy → VPN removed the system proxy and started no TUN), so the connection is stopped and
   /// made again, which also asks for admin consent.
+  ///
+  /// [restart] restarts the core instead of the hot reload (see `ConnectionNotifier.reconnect`).
   @override
-  TaskEither<ConnectionFailure, Unit> reconnect(ProfileEntity activeProfile, bool disableMemoryLimit) {
+  TaskEither<ConnectionFailure, Unit> reconnect(
+    ProfileEntity activeProfile,
+    bool disableMemoryLimit, {
+    bool restart = false,
+  }) {
     final before = _configOptionsSnapshot;
     return applyConfigOption(activeProfile).flatMap((_) {
       final after = _configOptionsSnapshot;
@@ -378,9 +388,11 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
         loggy.info("the kill switch's firewall was turned on, reconnecting through the VPN service");
         return disconnect().flatMap((_) => connect(activeProfile, disableMemoryLimit));
       }
+      final path = profilePathResolver.file(activeProfile.id).path;
       // hot reload when possible, restart otherwise
-      return singbox
-          .reload(profilePathResolver.file(activeProfile.id).path, activeProfile.name, disableMemoryLimit)
+      return (restart
+              ? singbox.restart(path, activeProfile.name, disableMemoryLimit)
+              : singbox.reload(path, activeProfile.name, disableMemoryLimit))
           .mapLeft(UnexpectedConnectionFailure.new);
     });
   }

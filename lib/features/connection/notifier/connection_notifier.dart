@@ -241,7 +241,9 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
     }
   }
 
-  Future<void> reconnect(ProfileEntity? profile) async {
+  /// [restart] restarts the core even when the profile builds the config it already runs: a hot reload
+  /// changes nothing then, and an OpenVPN client its server refused for good stays as it is.
+  Future<void> reconnect(ProfileEntity? profile, {bool restart = false}) async {
     if (state case AsyncData(:final value) when value.isRunning) {
       if (profile == null) {
         loggy.info("no active profile, disconnecting");
@@ -249,7 +251,8 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
       }
       loggy.info("active profile changed, reconnecting");
       await ref.read(Preferences.startedByUser.notifier).update(true);
-      await _connectionRepo.reconnect(profile, ref.read(Preferences.disableMemoryLimit)).mapLeft((err) async {
+      final disableMemoryLimit = ref.read(Preferences.disableMemoryLimit);
+      await _connectionRepo.reconnect(profile, disableMemoryLimit, restart: restart).mapLeft((err) async {
         loggy.warning("error reconnecting", err);
         state = AsyncError(err, StackTrace.current);
         await ref

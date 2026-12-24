@@ -164,6 +164,8 @@ in Explorer) take the same way, after a confirmation that lists their names
   proxies from shows in the core as `<tag> § 🔓 Unblocker · Profile` (`chainProfileMemberOf`). `OvpnPrompt`
   asks for it too, names that profile in the dialog, saves the answer in that profile under the endpoint's
   own tag, and reconnects the active profile, whose config the core builds with the hop's profile again.
+- **The same OpenVPN answer again:** it changes no config, and a hot reload of an unchanged config does nothing,
+  so `OvpnPrompt` restarts the core then (`ConnectionNotifier.reconnect(restart: true)`).
 - **Filter:** the profile settings (details) page has one tile (`ProfileFilterSection`) that opens
   `KeepTopDialog`, the one place for keep top and every filter (see
   [proxies-and-stats.md](proxies-and-stats.md#filter)); the profile's menu opens it too.

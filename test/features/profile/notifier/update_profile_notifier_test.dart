@@ -65,7 +65,7 @@ class _Connection extends ConnectionNotifier {
   Stream<ConnectionStatus> build() => Stream.value(const ConnectionStatus.connected());
 
   @override
-  Future<void> reconnect(ProfileEntity? profile) async => reconnected.add(profile);
+  Future<void> reconnect(ProfileEntity? profile, {bool restart = false}) async => reconnected.add(profile);
 }
 
 void main() {

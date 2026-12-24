@@ -47,9 +47,13 @@ class _Repo implements ConnectionRepository {
   TaskEither<ConnectionFailure, Unit> disconnect() => _call('disconnect');
 
   @override
-  TaskEither<ConnectionFailure, Unit> reconnect(ProfileEntity activeProfile, bool disableMemoryLimit) =>
+  TaskEither<ConnectionFailure, Unit> reconnect(
+    ProfileEntity activeProfile,
+    bool disableMemoryLimit, {
+    bool restart = false,
+  }) =>
       TaskEither(() async {
-        calls.add('reconnect');
+        calls.add(restart ? 'restart' : 'reconnect');
         await reconnected.future;
         return right(unit);
       });
@@ -118,5 +122,10 @@ void main() {
     repo.reconnected.complete();
     await wait;
     expect(repo.calls, ['reconnect']);
+
+    // the same OpenVPN credentials again build the config the core already runs (#3060)
+    final profile = await container.read(activeProfileProvider.future);
+    await container.read(connectionNotifierProvider.notifier).reconnect(profile, restart: true);
+    expect(repo.calls, ['reconnect', 'restart']);
   });
 }

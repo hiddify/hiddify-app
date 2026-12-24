@@ -145,6 +145,15 @@ void main() {
       expect(ProfileCredentials.ovpnJsonWithCredentials('not json', 'vpn', (username: 'u', password: 'p')), isNull);
     });
 
+    // #3060: the same answer changes no config, which a hot reload would then not apply
+    test('tells the same answer from a new one', () {
+      final json = ProfileCredentials.ovpnJsonWithCredentials(stored(), 'vpn', (username: 'u', password: 'p'))!;
+      String answer(String password) =>
+          ProfileCredentials.ovpnJsonWithCredentials(json, 'vpn', (username: 'u', password: password))!;
+      expect(ProfileCredentials.sameConfig(jsonEncode(jsonDecode(json)), answer('p')), isTrue);
+      expect(ProfileCredentials.sameConfig(json, answer('q')), isFalse);
+    });
+
     // #2989: an OpenVPN endpoint of the unblocker's profile shows in the core as
     // "<tag> § 🔓 Unblocker · Profile"; its credentials go in that profile, under its own tag
     test('the credentials of a chain hop proxy go in its endpoint by its own tag', () {

@@ -199,7 +199,10 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
     notification.showSuccessToast(c.saved);
     _saved.add(_key(proxy));
     // the active profile, also when the answer went in a hop's profile: the core reads that one
-    // again when it builds the active profile's config
-    await ref.read(connectionNotifierProvider.notifier).reconnect(active);
+    // again when it builds the active profile's config. The answer the profile already had changes
+    // no config, so only a restart makes the client that gave up try it again.
+    await ref
+        .read(connectionNotifierProvider.notifier)
+        .reconnect(active, restart: ProfileCredentials.sameConfig(json!, updated));
   }
 }
