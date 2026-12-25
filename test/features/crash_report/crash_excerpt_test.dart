@@ -151,6 +151,28 @@ void main() {
     expect(readCrashExcerpt(working, early)!.text, startsWith('The system ended the VPN service, or it crashed'));
   });
 
+  test('an end for memory on iOS says so, with the last numbers', () {
+    CrashReport ended(String name, String heartbeat) {
+      File(p.join(working.path, 'unclean_exits', name, 'heartbeat.json'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync(heartbeat);
+      return CrashReport(name: name, source: 'unclean_exits', isCrash: true, crashedAt: '2026-12-25T06:34:59Z');
+    }
+
+    final memory = ended(
+      '2026-12-25T06-34-59',
+      '{"up_seconds":97,"footprint_mb":48.1,"left_mb":1.8,"go_total_mb":37.9,"out_of_memory":true}',
+    );
+    expect(endedForMemory(working, memory), isTrue);
+    expect(
+      readCrashExcerpt(working, memory)!.headline,
+      'iOS ended the VPN for its memory (48.1 MB used, 1.8 MB left)',
+    );
+    final other = ended('2026-12-25T09-41-19', '{"up_seconds":3099,"footprint_mb":38.6,"left_mb":11.3}');
+    expect(endedForMemory(working, other), isFalse);
+    expect(readCrashExcerpt(working, other)!.headline, 'The VPN service ended without stopping');
+  });
+
   test("an unclean exit carries the run's last heartbeat", () {
     File(p.join(working.path, 'unclean_exits', '2026-12-06T09-00-00', 'heartbeat.json'))
       ..createSync(recursive: true)

@@ -86,10 +86,19 @@ class _CrashReportDialogState extends ConsumerState<CrashReportDialog> {
     final workingDir = ref.read(appDirectoriesProvider).requireValue.workingDir;
     final byDevice = crash != null && closedByDevice(workingDir, crash);
     if (byDevice && !_report) return ClosedByDeviceDialog(onReport: () => setState(() => _report = true));
+    final forMemory = crash != null && endedForMemory(workingDir, crash);
     return _ReportDialog(
       icon: byDevice ? Icons.power_off_outlined : Icons.bug_report_outlined,
-      title: byDevice ? t.dialogs.crashReport.closedByDeviceTitle : t.dialogs.crashReport.title,
-      msg: byDevice ? t.dialogs.crashReport.closedByDeviceMsg : t.dialogs.crashReport.msg,
+      title: switch ((byDevice, forMemory)) {
+        (true, _) => t.dialogs.crashReport.closedByDeviceTitle,
+        (_, true) => t.dialogs.crashReport.outOfMemoryTitle,
+        _ => t.dialogs.crashReport.title,
+      },
+      msg: switch ((byDevice, forMemory)) {
+        (true, _) => t.dialogs.crashReport.closedByDeviceMsg,
+        (_, true) => t.dialogs.crashReport.outOfMemoryMsg,
+        _ => t.dialogs.crashReport.msg,
+      },
       crashName: crash?.name,
       closedByDevice: byDevice,
       // the exception itself, for the user to see and for every way that can carry text

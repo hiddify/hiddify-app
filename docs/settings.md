@@ -108,8 +108,9 @@ applied then too; when it changes the TUN the core refuses the hot reload and is
 - A change of `enable-tun`, `router-mode` or `network-bonding`: a full stop, wait for Disconnected (at most 15 s),
   and start again.
 - Anything else: `ConnectionNotifier.reconnect` → `HiddifyCoreService.reload`, a hot reload, with a
-  restart when the core cannot hot-reload it. A hot reload that builds the running config changes
-  nothing. A macOS Network Extension is reloaded over its control port, and the new config is then
+  restart when the core cannot hot-reload it. In the iOS VPN, which has 50 MB, that is also the case for
+  another profile and for one of 128 KB or more: a hot reload keeps the old and the new config in
+  memory at once. A hot reload that builds the running config changes nothing. A macOS Network Extension is reloaded over its control port, and the new config is then
   saved in the VPN profile (`CoreInterfaceMacOS.reloadManaged`).
 - While disconnected nothing happens; the next connect sends the current options.
 
