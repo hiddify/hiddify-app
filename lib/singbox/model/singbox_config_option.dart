@@ -37,7 +37,7 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     /// What to do with the TUN connections no app owns (`unowned-tun`, Android).
     @Default(UnownedTun.off) UnownedTun unownedTun,
 
-    /// Where the traffic no routing rule matches goes (`default-outbound`): the proxy, or direct.
+    /// Where the traffic no routing rule matches goes (`default-outbound`): the proxy, direct, or blocked.
     @Default(DefaultOutbound.proxy) DefaultOutbound defaultOutbound,
 
     /// Uses every network of the device at once: the core spreads the connections to the proxies over

@@ -7,14 +7,12 @@ import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Where a connection to [query] would go: what DNS answers and through which DNS rules and
-/// servers, the route rule, and the proxies it goes through. The connections page's search box
-/// asks for it ([ConnectionsPage]); nothing here opens the site. The app box tests it again as
+/// Where a connection to the tested site ([RouteTestNotifier.target]) would go: what DNS answers and
+/// through which DNS rules and servers, the route rule, and the proxies it goes through. The
+/// connections page's search box asks for it ([ConnectionsPage]); nothing here opens the site. The app box tests it again as
 /// that program's connection, for the rules by app.
 class RouteTestCard extends HookConsumerWidget {
-  const RouteTestCard({super.key, required this.query});
-
-  final String query;
+  const RouteTestCard({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,6 +24,7 @@ class RouteTestCard extends HookConsumerWidget {
     final app = useTextEditingController();
     final result = ref.watch(routeTestNotifierProvider);
     if (result == null) return const SizedBox.shrink();
+    final query = ref.read(routeTestNotifierProvider.notifier).target;
 
     void retest() {
       if (result.isLoading) return;
@@ -86,6 +85,7 @@ class _RouteTestResult extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final r = t.pages.connections.routeTest;
+    final routing = t.pages.settings.routing;
     final theme = Theme.of(context);
     final error = theme.colorScheme.error;
 
@@ -125,7 +125,12 @@ class _RouteTestResult extends ConsumerWidget {
         ),
       (
         r.rule,
-        response.ruleIndex < 0 ? r.noRule : "[${response.ruleIndex}] ${response.rule} => ${response.action}",
+        response.ruleIndex < 0
+            ? r.noRule
+            // the last rule, with no condition: "Other traffic" set to Block (default-outbound)
+            : response.rule.isEmpty
+            ? "[${response.ruleIndex}] ${routing.defaultOutbound} => ${response.action}"
+            : "[${response.ruleIndex}] ${response.rule} => ${response.action}",
         null,
       ),
       if (hijack)

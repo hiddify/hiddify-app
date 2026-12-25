@@ -661,12 +661,14 @@
         "ipv6RouteTurnOnTitle": "Aktifkan IPv6?",
         "ipv6RouteTurnOn": "Aktifkan",
         "defaultOutbound": "Lalu lintas lain",
-        "defaultOutboundHelp": "Ke mana lalu lintas pergi saat tidak ada aturan di atas yang cocok.\n\nProxy mengirimnya lewat server Anda. Langsung mengirimnya tanpa proxy, jadi hanya lalu lintas yang dikirim aturan Anda ke proxy yang memakainya.\n\nUntuk memakai proxy hanya bagi beberapa aplikasi, tambahkan aturan dengan \"Keluar jika cocok\" diatur ke Proxy dan nama proses aplikasinya, lalu atur opsi ini ke Langsung. Nama tetap dicari lewat server Anda.",
+        "defaultOutboundHelp": "Ke mana lalu lintas pergi saat tidak ada aturan di atas yang cocok.\n\nProxy mengirimnya lewat server Anda. Langsung mengirimnya tanpa proxy, jadi hanya lalu lintas yang dikirim aturan Anda ke proxy yang memakainya. Blokir menolaknya, jadi hanya lalu lintas yang dikirim aturan Anda ke proxy atau langsung yang dapat terhubung.\n\nUntuk memakai proxy hanya bagi beberapa aplikasi, tambahkan aturan dengan \"Keluar jika cocok\" diatur ke Proxy dan nama proses aplikasinya, lalu atur opsi ini ke Langsung. Nama tetap dicari lewat server Anda.",
         "defaultOutboundModes": {
           "proxy": "Proxy",
           "direct": "Langsung",
+          "block": "Blokir",
           "proxyDescription": "Lalu lintas yang tidak cocok dengan aturan mana pun lewat proxy",
-          "directDescription": "Hanya lalu lintas yang dikirim aturan Anda ke proxy yang memakainya"
+          "directDescription": "Hanya lalu lintas yang dikirim aturan Anda ke proxy yang memakainya",
+          "blockDescription": "Lalu lintas yang tidak cocok dengan aturan mana pun diblokir"
         },
         "ipv6RouteHelp": "Sebagian besar proxy tidak punya IPv6 di sisi keluarnya.\n\nKoneksi yang tidak bisa dibawa proxy akan putus tepat setelah terbuka, dan peramban tidak pernah mencobanya lagi lewat IPv4, sehingga Google dan YouTube gagal dimuat.\n\nSaat aktif, setiap proxy diperiksa sekali saat tes koneksinya. IPv6 hanya dipakai lewat proxy yang mendukungnya; yang lain berjalan lewat IPv4 tanpa terasa.\n\nIPv6 selalu lewat di dalam VPN, tidak pernah di luarnya.",
         "ipv6Modes": {

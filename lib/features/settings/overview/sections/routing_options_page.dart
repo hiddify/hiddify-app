@@ -53,6 +53,12 @@ class RoutingOptionsPage extends HookConsumerWidget {
               final notifier = ref.read(rulesNotifierProvider.notifier);
               final options = t.pages.settings.routing.routeRule.options;
               return <PopupMenuEntry>[
+                // which rule a site matches, tested on the connections page (#3079)
+                PopupMenuItem(
+                  onTap: () => context.goNamed('routeTest'),
+                  child: Text(t.pages.connections.testRoute),
+                ),
+                const PopupMenuDivider(),
                 PopupMenuItem(onTap: notifier.importRulesFromClipboard, child: Text(options.import.clipboard)),
                 PopupMenuItem(onTap: notifier.importRulesFromJsonFile, child: Text(options.import.file)),
                 const PopupMenuDivider(),
@@ -630,7 +636,7 @@ class _PinnedOptions extends ConsumerWidget {
   }
 }
 
-/// Where the traffic no rule matches goes: the proxy, or direct so only the rules' traffic uses it.
+/// Where the traffic no rule matches goes: the proxy, direct so only the rules' traffic uses it, or blocked.
 class _DefaultOutboundOption extends ConsumerWidget {
   const _DefaultOutboundOption();
 

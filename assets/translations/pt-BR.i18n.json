@@ -663,12 +663,14 @@
         "ipv6RouteTurnOnTitle": "Ativar o IPv6?",
         "ipv6RouteTurnOn": "Ativar",
         "defaultOutbound": "Outro tráfego",
-        "defaultOutboundHelp": "Para onde vai o tráfego quando nenhuma regra acima corresponde a ele.\n\nProxy o envia pelo seu servidor. Direto o envia sem o proxy, então só usa o proxy o tráfego que suas regras enviam a ele.\n\nPara usar o proxy só em alguns apps, adicione uma regra com \"Saída se corresponder\" em Proxy e os nomes de processo dos apps, depois escolha Direto aqui. Os nomes continuam sendo consultados pelo seu servidor.",
+        "defaultOutboundHelp": "Para onde vai o tráfego quando nenhuma regra acima corresponde a ele.\n\nProxy o envia pelo seu servidor. Direto o envia sem o proxy, então só usa o proxy o tráfego que suas regras enviam a ele. Bloquear o recusa, então só se conecta o tráfego que suas regras enviam ao proxy ou direto.\n\nPara usar o proxy só em alguns apps, adicione uma regra com \"Saída se corresponder\" em Proxy e os nomes de processo dos apps, depois escolha Direto aqui. Os nomes continuam sendo consultados pelo seu servidor.",
         "defaultOutboundModes": {
           "proxy": "Proxy",
           "direct": "Direto",
+          "block": "Bloquear",
           "proxyDescription": "O tráfego que nenhuma regra pega passa pelo proxy",
-          "directDescription": "Só usa o proxy o tráfego que suas regras enviam a ele"
+          "directDescription": "Só usa o proxy o tráfego que suas regras enviam a ele",
+          "blockDescription": "O tráfego que nenhuma regra pega é bloqueado"
         },
         "ipv6RouteHelp": "A maioria dos proxies não tem IPv6 na saída.\n\nUma conexão que o proxy não consegue transportar falha logo depois de abrir, e os navegadores nunca tentam de novo por IPv4, então o Google e o YouTube não carregam.\n\nQuando ativado, cada proxy é verificado uma vez no teste de conexão. O IPv6 é usado só por um proxy que o suporta; todo o resto passa por IPv4, sem que você perceba.\n\nO IPv6 sempre passa por dentro da VPN, nunca por fora.",
         "ipv6Modes": {

@@ -38,12 +38,14 @@ the sing-box config from it. App-only preferences (window, language, intro, …)
    page): the core adds a rule after `hijack-dns` (reject, or route to direct) for TCP/UDP that enter `tun-in` with no
    owning app (an app left out of the VPN that binds its socket to the VPN network, #2927). A
    profile cannot change it.
-6. `default-outbound` (`proxy` or `direct`; `proxy` by default, `ConfigOptions.defaultOutbound`, the
+6. `default-outbound` (`proxy`, `direct` or `block`; `proxy` by default, `ConfigOptions.defaultOutbound`, the
    "Other traffic" choice under the rule list on the routing options page): the core's `route.final`.
    `direct` sends what no rule matches out directly, so only the rules' traffic uses the proxy, e.g.
    a rule "process names → Proxy" for a few apps on a desktop (#2979). The core then also drops its
    catch-all block-QUIC reject (a proxy rule keeps its own), and keeps the remote DNS as the DNS
-   default. A profile cannot change it.
+   default. `block` refuses what no rule matches (#3079): the core adds a last route rule with no
+   condition that rejects at once, and `route.final` stays the proxy, for the core's own requests.
+   Names are still resolved. A profile cannot change it.
 7. `network-bonding` (off by default, `ConfigOptions.combineNetworks`, "Combine internet connections" on the
    routing options page): the core spreads the TCP connections to the proxies over all the networks of
    the device (hiddify-sing-box `default_network_strategy: spread`); direct traffic and UDP proxies

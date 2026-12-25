@@ -58,10 +58,16 @@ class RouteTestNotifier extends _$RouteTestNotifier with AppLogger {
   @override
   AsyncValue<RouteTestResponse>? build() => null;
 
+  /// The site of the last test. Kept with its result, not in the page: the page can be open twice (from
+  /// home or the side menu, and from the routing options), and both show the same test.
+  String get target => _target;
+  String _target = '';
+
   /// Where a connection to [target] would go, from the program [process] when one is given.
   Future<void> test(String target, {String process = ''}) async {
     final trimmed = target.trim();
     if (trimmed.isEmpty) return;
+    _target = trimmed;
     state = const AsyncLoading();
     final Either<String, RouteTestResponse> result;
     try {

@@ -687,12 +687,14 @@
         "ipv6RouteTurnOnTitle": "開啟 IPv6？",
         "ipv6RouteTurnOn": "開啟",
         "defaultOutbound": "其他流量",
-        "defaultOutboundHelp": "上面的規則都不符合時，流量走向哪裡。\n\n代理：經過你的伺服器。直連：不經過代理，只有規則送往代理的流量才使用代理。\n\n如果只想讓幾個應用程式使用代理，請新增一條規則，把「符合時出站」設為代理並填入這些應用程式的處理程序名稱，然後把這裡設為直連。網域名稱仍透過你的伺服器解析。",
+        "defaultOutboundHelp": "上面的規則都不符合時，流量走向哪裡。\n\n代理：經過你的伺服器。直連：不經過代理，只有規則送往代理的流量才使用代理。攔截：拒絕連線，只有規則送往代理或直連的流量才能連線。\n\n如果只想讓幾個應用程式使用代理，請新增一條規則，把「符合時出站」設為代理並填入這些應用程式的處理程序名稱，然後把這裡設為直連。網域名稱仍透過你的伺服器解析。",
         "defaultOutboundModes": {
           "proxy": "代理",
           "direct": "直連",
+          "block": "攔截",
           "proxyDescription": "不符合任何規則的流量經過代理",
-          "directDescription": "只有規則送往代理的流量才使用代理"
+          "directDescription": "只有規則送往代理的流量才使用代理",
+          "blockDescription": "不符合任何規則的流量會被攔截"
         },
         "ipv6RouteHelp": "大多數代理的出口沒有 IPv6。\n\n代理無法承載的連線在開啟後就會中斷，而瀏覽器不會改用 IPv4 重試，因此 Google 和 YouTube 會載入失敗。\n\n開啟後，每個代理會在連線測試時檢查一次。只有支援 IPv6 的代理才會使用 IPv6，其餘一律在不知不覺中走 IPv4。\n\nIPv6 一律在 VPN 內傳送，絕不繞過 VPN。",
         "ipv6Modes": {
