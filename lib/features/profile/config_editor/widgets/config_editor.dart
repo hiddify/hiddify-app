@@ -13,6 +13,7 @@ import 'package:hiddify/features/profile/config_editor/model/config_document.dar
 import 'package:hiddify/features/profile/config_editor/model/config_schema.dart';
 import 'package:hiddify/features/profile/config_editor/model/field_docs.dart';
 import 'package:hiddify/features/profile/config_editor/model/profile_filter.dart';
+import 'package:hiddify/features/profile/config_editor/pages/aether_wizard_page.dart';
 import 'package:hiddify/features/profile/config_editor/pages/protocol_picker_page.dart';
 import 'package:hiddify/features/profile/config_editor/pages/proxy_editor_page.dart';
 import 'package:hiddify/features/profile/config_editor/pages/proxy_wizard_page.dart';
@@ -138,28 +139,64 @@ class ConfigEditor extends HookConsumerWidget {
           );
     }
 
-    /// Adds the proxies of [text], links from a QR code or the clipboard, as the core reads them.
-    Future<void> importLinks(String? text) async {
+    /// The config the core makes of [text], proxy links; null after a message when it makes none.
+    Future<String?> readLinks(String? text) async {
       final toast = ref.read(inAppNotificationControllerProvider);
       if (text == null || text.trim().isEmpty) {
         toast.showErrorToast(s.importEmpty);
-        return;
+        return null;
       }
       final result = await ref.read(hiddifyCoreServiceProvider).parseContent(text.trim()).run();
-      if (!context.mounted) return;
-      result.match((error) => toast.showErrorToast(s.importFailed(error: error)), (json) {
-        if (json == null) {
-          toast.showErrorToast(s.importProtected);
-          return;
-        }
-        final added = doc.importFrom(json);
-        if (added == 0) {
-          toast.showErrorToast(s.importEmpty);
-          return;
-        }
-        commit();
-        toast.showSuccessToast(s.imported(count: added));
-      });
+      if (!context.mounted) return null;
+      return result.match(
+        (error) {
+          toast.showErrorToast(s.importFailed(error: error));
+          return null;
+        },
+        (json) {
+          if (json == null) toast.showErrorToast(s.importProtected);
+          return json;
+        },
+      );
+    }
+
+    void addImported(String json) {
+      final toast = ref.read(inAppNotificationControllerProvider);
+      final added = doc.importFrom(json);
+      if (added == 0) {
+        toast.showErrorToast(s.importEmpty);
+        return;
+      }
+      commit();
+      toast.showSuccessToast(s.imported(count: added));
+    }
+
+    /// Adds the proxies of [text], links from a QR code or the clipboard, as the core reads them.
+    Future<void> importLinks(String? text) async {
+      if (await readLinks(text) case final String json) addImported(json);
+    }
+
+    /// Opens [draft] in the editor, where a new proxy gets its other options, and adds what comes back.
+    Future<void> addDraft(ConfigItemKind kind, Map<String, dynamic> draft) async {
+      final added = await ProxyEditorPage.open(context, kind: kind, item: draft, otherTags: doc.tags, isNew: true);
+      if (added == null) return;
+      doc.add(kind, added);
+      commit();
+    }
+
+    /// Aether's wizard makes a link, and the core the draft: one endpoint, or for a tunnel inside another two that
+    /// belong together, which are added as they are.
+    Future<void> addAether() async {
+      final link = await AetherWizardPage.open(context);
+      if (link == null || !context.mounted) return;
+      final json = await readLinks(link);
+      if (json == null || !context.mounted) return;
+      final read = ConfigDocument.empty()..importFrom(json);
+      final endpoints = read.items(ConfigItemKind.endpoint);
+      if (read.count != 1 || endpoints.isEmpty) return addImported(json);
+      final draft = endpoints.single;
+      draft['tag'] = doc.uniqueTag(baseTag(textOf(draft['tag']) ?? aetherType));
+      await addDraft(ConfigItemKind.endpoint, draft);
     }
 
     Future<void> addManually() async {
@@ -167,6 +204,7 @@ class ConfigEditor extends HookConsumerWidget {
       if (!context.mounted) return;
       final picked = await ProtocolPickerPage.open(context, editorData);
       if (picked == null || !context.mounted) return;
+      if (picked.type == aetherType) return addAether();
       final draft = await ProxyWizardPage.open(
         context,
         kind: picked.kind,
@@ -175,16 +213,7 @@ class ConfigEditor extends HookConsumerWidget {
         data: editorData,
       );
       if (draft == null || !context.mounted) return;
-      final added = await ProxyEditorPage.open(
-        context,
-        kind: picked.kind,
-        item: draft,
-        otherTags: doc.tags,
-        isNew: true,
-      );
-      if (added == null) return;
-      doc.add(picked.kind, added);
-      commit();
+      await addDraft(picked.kind, draft);
     }
 
     Future<void> add() async {

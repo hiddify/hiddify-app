@@ -32,13 +32,14 @@ class ProtocolPickerPage extends HookConsumerWidget {
       for (final kind in ConfigItemKind.values)
         for (final type in (kind == ConfigItemKind.outbound ? data.schema.outbounds : data.schema.endpoints).keys)
           if (!hiddenProtocols.contains(type)) (kind: kind, type: type),
+      (kind: ConfigItemKind.endpoint, type: aetherType),
     ];
     final q = query.value.trim().toLowerCase();
     bool matches(PickedProtocol p) {
       if (q.isEmpty) return true;
-      final info = docs.protocol(p.type);
+      final info = _describe(p, docs, t);
       return p.type.contains(q) ||
-          info.displayName.toLowerCase().contains(q) ||
+          info.name.toLowerCase().contains(q) ||
           (info.description?.toLowerCase().contains(q) ?? false);
     }
 
@@ -53,7 +54,7 @@ class ProtocolPickerPage extends HookConsumerWidget {
         final ai = order.indexOf(a.type);
         final bi = order.indexOf(b.type);
         if (ai != bi) return (ai < 0 ? 999 : ai).compareTo(bi < 0 ? 999 : bi);
-        return docs.protocol(a.type).displayName.compareTo(docs.protocol(b.type).displayName);
+        return _describe(a, docs, t).name.compareTo(_describe(b, docs, t).name);
       });
     }
     String categoryName(ProtocolCategory c) => switch (c) {
@@ -129,6 +130,16 @@ class ProtocolPickerPage extends HookConsumerWidget {
   }
 }
 
+/// The name and description of a tile: the core's docs describe its types, and Aether is not one.
+({String name, String? description}) _describe(PickedProtocol protocol, FieldDocs docs, Translations t) {
+  if (protocol.type == aetherType) {
+    final aether = t.pages.configEditor.aether;
+    return (name: aether.title, description: aether.hint);
+  }
+  final info = docs.protocol(protocol.type);
+  return (name: info.displayName, description: info.description);
+}
+
 class _ProtocolTile extends StatelessWidget {
   const _ProtocolTile({required this.protocol, required this.docs, required this.t});
 
@@ -140,7 +151,7 @@ class _ProtocolTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final info = docs.protocol(protocol.type);
+    final info = _describe(protocol, docs, t);
     return Material(
       color: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
@@ -155,14 +166,14 @@ class _ProtocolTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ProtocolAvatar(type: protocol.type, label: info.displayName),
+              ProtocolAvatar(type: protocol.type, label: info.name),
               const Gap(12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      info.displayName,
+                      info.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.titleSmall,
