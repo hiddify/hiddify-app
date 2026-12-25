@@ -1,5 +1,8 @@
 #include "my_application.h"
 
+#include <unistd.h>
+
+#include <cstdio>
 #include <cstring>
 
 // The tray (tray_manager) uses libayatana-appindicator3, which warns on every start that it is
@@ -17,5 +20,14 @@ static void drop_appindicator_deprecation(const gchar *domain, GLogLevelFlags le
 int main(int argc, char** argv) {
   g_log_set_handler("libayatana-appindicator", G_LOG_LEVEL_WARNING, drop_appindicator_deprecation, nullptr);
   g_autoptr(MyApplication) app = my_application_new();
-  return g_application_run(G_APPLICATION(app), argc, argv);
+  const int status = g_application_run(G_APPLICATION(app), argc, argv);
+  g_clear_object(&app);
+
+  // Threads outlive the main loop: the Go core's always, and Flutter's raster thread when something
+  // still holds the engine. exit() would run the destructors of the libraries they use: NVIDIA's EGL
+  // freed its state under a frame being drawn, and every quit could end in a segfault
+  // (hiddify-app#3083). By now the app has stopped the core and saved its state
+  // (WindowNotifier.exit), so only the buffered output is left to write.
+  fflush(nullptr);
+  _exit(status);
 }
