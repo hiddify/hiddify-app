@@ -7,6 +7,7 @@ import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/crash_report/data/crash_excerpt.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
@@ -23,7 +24,9 @@ final crashReportNotifierProvider = NotifierProvider<CrashReportNotifier, CrashR
 /// After a crash, the next run offers to send a report: the core archives what the crashed
 /// process wrote to stderr, the app keeps its own crashes in app_crashes/ (crash_excerpt.dart),
 /// and this shows the dialog once for the newest of them all. The name of the newest report the
-/// user has seen is kept, so a crash is offered once, whether the user sent it or not.
+/// user has seen is kept, so a crash is offered once, whether the user sent it or not. A run the
+/// device ended instead of the app (memory, a cleaner, the user swiping it away) is no crash: it is shown
+/// only with the kill switch on, when the user counts on the VPN to stay on.
 /// On desktop the app starts the core's process again when it crashes, so a crash there is also
 /// offered as soon as the core has come back, without waiting for the next run.
 class CrashReportNotifier extends Notifier<CrashReport?> {
@@ -116,10 +119,11 @@ class CrashReportNotifier extends Notifier<CrashReport?> {
   Future<void> _offer(List<CrashReport> reports) async {
     // one dialog at a time: a crash while it is open is offered after it, by the next check
     if (_offering) return;
-    // the end of a run by an update of the app is no crash, and the user may not want to hear that the
-    // device closed it: a real crash from before either still is offered
+    // What the device ended is no crash: neither an update of the app nor a run it closed is shown (#3051).
+    // With the kill switch on the user must know the VPN went off, unless they wanted no more of it.
+    // A real crash from before either still is offered.
     final workingDir = ref.read(appDirectoriesProvider).requireValue.workingDir;
-    final hideClosed = ref.read(Preferences.hideClosedByDevice);
+    final hideClosed = !ref.read(ConfigOptions.killSwitch) || ref.read(Preferences.hideClosedByDevice);
     final skipped = reports
         .where((report) => endedOnPurpose(workingDir, report) || (hideClosed && closedByDevice(workingDir, report)))
         .toSet();
@@ -150,18 +154,19 @@ class CrashReportNotifier extends Notifier<CrashReport?> {
 
   /// Moves [Preferences.lastSeenCrashAt] on to the newest of [reports], never back: only the last few of
   /// Android's records are kept, and once the one that tells how a run ended is gone, its
-  /// report would look like a crash.
+  /// report would look like a crash. Nothing is shown for them, so the log says how they ended.
   Future<void> _markSeen(Iterable<CrashReport> reports) async {
     for (final report in reports) {
       final time = DateTime.tryParse(report.crashedAt);
       final seen = DateTime.tryParse(ref.read(Preferences.lastSeenCrashAt));
       if (time == null || (seen != null && !time.isAfter(seen))) continue;
       await ref.read(Preferences.lastSeenCrashAt.notifier).update(report.crashedAt);
+      _logExcerpt(report);
     }
   }
 
-  /// What the offered report says, in the app's log too: the log goes with any later report, also
-  /// when the user does not send this one, and tells what ended the run (#2852).
+  /// What [report] says, in the app's log too: the log goes with any later report, also when this one
+  /// is not sent or not offered, and tells what ended the run (#2852).
   void _logExcerpt(CrashReport report) {
     try {
       final workingDir = ref.read(appDirectoriesProvider).requireValue.workingDir;

@@ -55,7 +55,9 @@ offered as a report on the next start; a report is a diagnostics zip built by th
    The first start of a new version sets `Preferences.lastSeenCrashAt` to its own time, so what ended
    before it (such as the old version's run, when the app is updated while connected) is never offered.
    A run that ended without a stop, and that Android says the device ended (memory, a cleaner,
-   battery saving, cleared from recent apps), is no crash (`closedByDevice` in `crash_excerpt.dart`):
+   battery saving, cleared from recent apps, a force stop), is no crash (`closedByDevice` in
+   `crash_excerpt.dart`): nothing is shown on the next start, only its reason goes in the app log.
+   With the kill switch on (`ConfigOptions.killSwitch`) the user counts on the VPN to stay on, so
    `ClosedByDeviceDialog` says the device closed the app and how to help keep it on (recent apps,
    battery optimization, autostart), with the report behind "Send a report". Its "Don't show again"
    (`Preferences.hideClosedByDevice`) hides only this kind of ending; a crash is still offered.
