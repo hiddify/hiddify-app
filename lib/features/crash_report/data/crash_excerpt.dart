@@ -61,6 +61,9 @@ CrashExcerpt? readCrashExcerpt(Directory workingDir, CrashReport report) {
         // heartbeat in the text: they are what tells a system kill from a crash (#2852).
         final exit = _exitOf(workingDir, report);
         final heartbeat = _heartbeatOf(workingDir, report);
+        // iOS says nothing when it ends the VPN for its memory: the core tells it by what was left
+        final forMemory = endedForMemory(workingDir, report);
+        final memory = _memoryOf(heartbeat);
         final text = [
           if (exit != null) ...[
             exit.text,
@@ -72,6 +75,8 @@ CrashExcerpt? readCrashExcerpt(Directory workingDir, CrashReport report) {
         return (
           headline: exit != null
               ? 'The VPN service ended without stopping: ${exit.headline}'
+              : forMemory
+              ? 'iOS ended the VPN for its memory$memory'
               : 'The VPN service ended without stopping',
           text: text.length > _maxText ? '${text.substring(0, _maxText)}\n…' : text,
         );
@@ -86,6 +91,21 @@ CrashExcerpt? readCrashExcerpt(Directory workingDir, CrashReport report) {
   } catch (_) {
     return null;
   }
+}
+
+/// Whether iOS most likely ended the run of an unclean_exits [report] for its memory (hcore heartbeat.go
+/// endedForMemory). It is a fault of ours, unlike [closedByDevice], so a report is asked for.
+bool endedForMemory(Directory workingDir, CrashReport report) {
+  if (report.source != 'unclean_exits') return false;
+  return _heartbeatOf(workingDir, report)?.contains('"out_of_memory":true') ?? false;
+}
+
+/// ` (48.1 MB used, 1.8 MB left)` of a [heartbeat], or ''.
+String _memoryOf(String? heartbeat) {
+  String? field(String name) => RegExp('"$name":([0-9.]+)').firstMatch(heartbeat ?? '')?.group(1);
+  final used = field('footprint_mb');
+  final left = field('left_mb');
+  return used == null || left == null ? '' : ' ($used MB used, $left MB left)';
 }
 
 /// Android's reasons (ApplicationExitInfo) for a process the device ended to save memory or

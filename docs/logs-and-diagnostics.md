@@ -64,6 +64,10 @@ offered as a report on the next start; a report is a diagnostics zip built by th
    A run Android ended to update the app (the same version installed again too), or because a permission
    was changed, the app was disabled or the Android user was stopped, is not offered at all
    (`endedOnPurpose`).
+   iOS ends the VPN over its memory limit without a word. The core tells it by the last numbers it wrote
+   (`endedForMemory` in `v2/hcore/heartbeat.go`), and the dialog says that iOS closed the VPN and asks for a report.
+   The app finds such an end also when the VPN did not start again (`archiveDeadRun`): the list then takes up to
+   15 seconds, in which a VPN that runs writes its next heartbeat.
 2. The report is built by the core's `ExportDiagnostics` (crash reports, logs, the sanitized config;
    the sensitive part encrypted, see [diagnostics-encryption.md](diagnostics-encryption.md)) plus
    the app's own part (`app_diagnostics.dart`).
