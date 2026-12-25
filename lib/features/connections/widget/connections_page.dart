@@ -24,8 +24,6 @@ class ConnectionsPage extends HookConsumerWidget {
     final c = t.pages.connections;
     final connections = ref.watch(connectionsNotifierProvider);
     final filter = useState('');
-    // the site the route test shows: what the box held when the test was asked for
-    final tested = useState('');
     final running = ref.watch(serviceRunningProvider);
     final routeTest = ref.watch(routeTestNotifierProvider);
     final list = connections.value;
@@ -35,7 +33,6 @@ class ConnectionsPage extends HookConsumerWidget {
     // one box both searches the connections and names a site to test the route of
     void testRoute() {
       if (!running || query.isEmpty || (routeTest?.isLoading ?? false)) return;
-      tested.value = query;
       ref.read(routeTestNotifierProvider.notifier).test(query);
     }
 
@@ -108,9 +105,9 @@ class ConnectionsPage extends HookConsumerWidget {
                   ),
                 ),
               if (running && routeTest != null)
-                SliverPadding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
-                  sliver: SliverToBoxAdapter(child: RouteTestCard(query: tested.value)),
+                const SliverPadding(
+                  padding: EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
+                  sliver: SliverToBoxAdapter(child: RouteTestCard()),
                 ),
               // iOS cannot tell which app opened a connection
               if (!PlatformUtils.isIOS)

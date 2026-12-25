@@ -42,6 +42,10 @@ hiddify-sing-box.
 - **Select:** `ProxiesOverviewNotifier.changeProxy(group, outbound)` → `SelectOutbound`. The row shows
   as selected at the tap, before the core answers, and stays until the next list arrives; a
   refused selection puts the previous one back unless a list sent meanwhile already says what runs.
+  A pick the core took is also kept in `Preferences.selectedProxies`, by group. On the desktop the
+  VPN service and the proxy engine are separate cores that each remember only their own picks, so
+  `MainOutboundsNotifier._applyPicks` selects the kept ones on the first list of each connection:
+  a pick holds in every service mode. One the profile does not have is skipped, and stays kept.
 - **Auto mode:** `DefaultProxy` (`lowest`, `stable`, …) is sent as the `default-proxy` option.
   `chooseAutoMode` also selects the `lowest` or `balance` group on the next list
   (`_applyPendingAutoMode`), because the core keeps the last manual selection across restarts.

@@ -40,6 +40,7 @@ class MainOutboundsNotifier extends _$MainOutboundsNotifier with AppLogger {
     if (serviceRunning != _lastServiceRunning) {
       _lastServiceRunning = serviceRunning;
       _wasConnectionValid = false;
+      _picksApplied = false;
       _resubscribeDelay = _minResubscribeDelay;
     }
     if (!serviceRunning) {
@@ -64,7 +65,7 @@ class MainOutboundsNotifier extends _$MainOutboundsNotifier with AppLogger {
           // the call fails; only a later one shows the stream really works.
           if (++received > 1) _resubscribeDelay = _minResubscribeDelay;
           _handleConnectionHaptic(_activeOf(list, ref.read(ConfigOptions.chainStatus)).urlTestDelay);
-          unawaited(_applyPendingAutoMode(list));
+          unawaited(_applyPicks(list));
         })
         .doOnDone(() {
           // gRPC ends the stream when its connection drops, e.g. once iOS suspends
@@ -90,12 +91,43 @@ class MainOutboundsNotifier extends _$MainOutboundsNotifier with AppLogger {
     if (state.value case final list?) await _applyPendingAutoMode(list);
   }
 
+  /// Whether this connection's core was given the user's picks ([Preferences.selectedProxies]).
+  bool _picksApplied = false;
+
+  /// Moves the groups of a new connection to the user's last picks. On the desktop the VPN service
+  /// and the proxy engine are separate cores with their own cache files, so a pick made in one
+  /// service mode was unknown to the core of another (#3078). Once per connection: later the core's
+  /// own selection is the newest.
+  Future<void> _applyPicks(OutboundGroupList list) async {
+    final first = !_picksApplied && list.items.isNotEmpty;
+    if (first) _picksApplied = true;
+    // an auto mode chosen while disconnected is newer than the main group's last pick
+    final autoMode = ref.read(Preferences.autoModeSelectPending);
+    await _applyPendingAutoMode(list);
+    if (!first || !PlatformUtils.isDesktop) return;
+    final picks = ref.read(Preferences.selectedProxies);
+    for (final group in list.items.skip(autoMode ? 1 : 0)) {
+      final pick = picks[group.tag];
+      if (!group.selectable || pick == null || pick == group.selected) continue;
+      await _proxyRepo.selectProxy(group.tag, pick).getOrElse((err) {
+        // another profile may not have that proxy: the core's own selection stays
+        loggy.info("group ${group.tag} not moved to its last pick", err);
+        return unit;
+      }).run();
+    }
+  }
+
   Future<void> _applyPendingAutoMode(OutboundGroupList list) async {
     if (!ref.read(Preferences.autoModeSelectPending)) return;
     final main = list.items.firstOrNull;
     if (main == null || main.tag.isEmpty) return;
     await ref.read(Preferences.autoModeSelectPending.notifier).update(false);
     final target = ref.read(ConfigOptions.defaultProxy).usesBalanceGroup ? balanceGroupTag : lowestGroupTag;
+    // the pick from now on, also when this core is already there and nothing is sent
+    await ref.read(Preferences.selectedProxies.notifier).update({
+      ...ref.read(Preferences.selectedProxies),
+      main.tag: target,
+    });
     if (main.selected == target) return;
     await _proxyRepo.selectProxy(main.tag, target).getOrElse((err) {
       // a profile of one server has neither group: there is nothing to pick

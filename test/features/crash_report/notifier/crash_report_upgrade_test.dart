@@ -20,6 +20,7 @@ import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/singbox/model/core_status.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:logging/logging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Updating the app while connected ends the old version's run without a stop, which the core
@@ -120,16 +121,12 @@ void main() {
     });
   });
 
-  group('a run the device closed, once the user wants no more of them (#3051)', () {
+  group('a run the device closed is no crash (#3051)', () {
     late CrashReport closed;
     late File exit;
 
     setUp(() {
-      SharedPreferences.setMockInitialValues({
-        'intro_completed': true,
-        'crash_reports_version': '6.2.1+60201',
-        'hide_closed_by_device': true,
-      });
+      SharedPreferences.setMockInitialValues({'intro_completed': true, 'crash_reports_version': '6.2.1+60201'});
       final time = DateTime.now().toUtc().subtract(const Duration(minutes: 1));
       closed = endedAt(time);
       reports = [closed];
@@ -141,19 +138,46 @@ void main() {
 
     test('is not shown, also once the record of it is gone', () async {
       expect(await start(), isEmpty);
+      expect(await start(), isEmpty);
       exit.deleteSync();
       expect(await start(), isEmpty);
     });
 
-    test('is shown until then', () async {
-      SharedPreferences.setMockInitialValues({'intro_completed': true, 'crash_reports_version': '6.2.1+60201'});
-      expect(await start(), [closed.name]);
+    group('with the kill switch on', () {
+      void prefs({required bool hidden}) => SharedPreferences.setMockInitialValues({
+        'intro_completed': true,
+        'crash_reports_version': '6.2.1+60201',
+        'kill-switch': true,
+        'hide_closed_by_device': hidden,
+      });
+
+      test('is shown, once', () async {
+        prefs(hidden: false);
+        expect(await start(), [closed.name]);
+        expect(await start(), isEmpty);
+      });
+
+      test('is not shown once the user wants no more of them', () async {
+        prefs(hidden: true);
+        expect(await start(), isEmpty);
+      });
+    });
+
+    test('leaves how it ended in the log, once', () async {
+      final logged = <String>[];
+      final subscription = Logger.root.onRecord.listen((record) => logged.add(record.message));
+      addTearDown(subscription.cancel);
+      await start();
+      await start();
+      expect(logged.where((message) => message.contains('The app was force stopped')), hasLength(1));
     });
 
     test('hides no crash from before it', () async {
       final crash = endedAt(DateTime.now().subtract(const Duration(minutes: 5)));
       reports = [crash, closed];
       expect(await start(), [crash.name]);
+      exit.deleteSync();
+      expect(await start(), isEmpty);
     });
   });
 }

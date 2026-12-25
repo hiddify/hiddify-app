@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:hiddify/core/logger/ring/log_ring.dart';
 import 'package:hiddify/core/model/region.dart';
@@ -47,6 +49,16 @@ abstract class Preferences {
   // Set when the user picks an auto mode, until the main group is moved to the mode's group: the
   // core keeps the main group's last pick over the mode, also across a restart (#2522).
   static final autoModeSelectPending = PreferencesNotifier.create<bool, bool>("auto_mode_select_pending", false);
+
+  /// The user's last pick in each selectable proxy group, by group tag. On the desktop each service
+  /// mode can run its own core (the VPN service, the proxy engine), and each core remembers only the
+  /// picks made in it: this one is shared by them all (#3078).
+  static final selectedProxies = PreferencesNotifier.create<Map<String, String>, String>(
+    "selected_proxies",
+    const {},
+    mapFrom: (value) => Map<String, String>.from(jsonDecode(value) as Map),
+    mapTo: jsonEncode,
+  );
 
   // Set once the system's own screen recording prompt was shown: it shows only once, so after that
   // the app explains where to turn the permission on.

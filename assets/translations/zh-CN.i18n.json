@@ -25,7 +25,7 @@
     "qrCode": "二维码",
     "free": "免费",
     "warp": "WARP",
-    "fragment": "Fragment",
+    "fragment": "分片",
     "help": "帮助",
     "save": "保存",
     "update": "更新",
@@ -44,6 +44,7 @@
     "hide": "隐藏",
     "exit": "退出",
     "reset": "重置",
+    "invalidValue": "不是有效的值",
     "done": "完成",
     "decline": "拒绝",
     "agree": "同意",
@@ -55,7 +56,7 @@
     "dashboard": "仪表盘",
     "disable": "关闭",
     "psiphon": "Psiphon",
-    "profile": "配置",
+    "profile": "配置文件",
     "configuration": "配置",
     "file": "文件",
     "interval": {
@@ -103,11 +104,52 @@
   "pages": {
     "home": {
       "title": "主页",
-      "quickSettings": "快速设置"
+      "quickSettings": "快速设置",
+      "quickSettingsEdit": "选择此面板显示的设置",
+      "quickSettingsCustomize": "自定义",
+      "quickSettingsEditDone": "完成",
+      "tapProfileToSwitch": "点按配置文件以切换"
+    },
+    "homeWidget": {
+      "openApp": "打开 Hiddify",
+      "tapAgainToStop": "再点一次以停止",
+      "actions": {
+        "update": "更新订阅",
+        "profile": "选择配置文件",
+        "extra": "额外安全",
+        "unblocker": "解锁器",
+        "ipv6": "IPv6",
+        "apps": "分应用路由",
+        "lan": "共享连接",
+        "killswitch": "断网保护",
+        "mode": "代理模式"
+      },
+      "config": {
+        "title": "小组件设置",
+        "buttons": "按钮",
+        "buttonsHint": "显示在小组件下方的一行",
+        "save": "保存",
+        "noProfiles": "打开一次 Hiddify，即可在此列出你的配置文件。"
+      }
     },
     "proxies": {
       "title": "代理",
       "sort": "排序代理",
+      "filter": {
+        "title": "筛选代理",
+        "subtitle": "仅运行匹配的代理，较慢的代理休眠。",
+        "maxPing": "最高延迟 (ms)",
+        "currentPing": "当前代理：$ping ms",
+        "more": "更多选项",
+        "protocol": "协议",
+        "any": "任意",
+        "clear": "清除",
+        "noMatch": "没有匹配筛选条件的代理",
+        "hide": "隐藏",
+        "insecure": "不安全",
+        "invalid": "无效"
+      },
+      "invalidConfig": "此配置有错误，无法连接",
       "testDelay": "测试延迟",
       "empty": "无可用代理",
       "connectToSeeProxies": "连接后可查看代理",
@@ -116,20 +158,36 @@
       "unknownIp": "未知 IP",
       "checkingIp": "正在检查 IP…",
       "switchFailed": "无法切换到此代理。请重试。",
+      "testFailed": "无法测试代理。请重试。",
       "notResponding": "无响应",
       "noneResponding": "所有代理均无响应",
+      "mainGroup": "主组",
+      "ruleGroupNote": "路由规则会把其站点交给此组：即名称匹配“${filter}”的代理。请选择一个，或让“最快”来选择。",
+      "deepSearch": {
+        "title": "继续搜索？",
+        "message": "${name} 花了一分钟寻找可用的通道（WARP 端点或 Psiphon 路线），但没有找到。深度搜索会不限时间地继续寻找，可能需要数小时，并消耗大量电量和 CPU。",
+        "start": "深度搜索",
+        "notNow": "以后再说",
+        "failed": "无法开始深度搜索。",
+        "regionTitle": "${region} 没有服务器？",
+        "regionMessage": "${name} 花了一分钟在 ${region} 寻找 Psiphon 服务器，但没有找到：此网络可能封锁了那里所有的服务器。如果选择任意国家，Psiphon 可以使用更多服务器，并通过 CDN 路由。深度搜索会不限时间地只在 ${region} 继续寻找，可能需要数小时，并消耗大量电量和 CPU。",
+        "anyRegion": "使用任意国家"
+      },
       "sortOptions": {
         "unsorted": "默认",
         "name": "按名称",
         "delay": "按延迟",
         "usage": "按用量",
         "upload": "按上传速度",
-        "download": "按下载速度"
+        "download": "按下载速度",
+        "lastUse": "按最近使用"
       },
       "ipInfo": {
         "address": "IP 地址",
         "country": "国家",
-        "organization": "组织"
+        "organization": "组织",
+        "serverCountry": "服务器国家",
+        "exitCountry": "出口国家"
       },
       "delay": {
         "result": "延迟：${delay}毫秒",
@@ -147,6 +205,16 @@
         "resting": "休眠中"
       },
       "signalStyle": "信号样式",
+      "usedBefore": "使用过",
+      "clearUsedMarks": "清除使用标记",
+      "clearUsedMarksFailed": "无法清除使用标记。请重试。",
+      "flag": {
+        "title": "旗帜显示",
+        "bubble": "出口，服务器在气泡中",
+        "both": "服务器和出口，分开显示",
+        "server": "服务器国家",
+        "exit": "出口国家"
+      },
       "keepTop": {
         "picking": "正在从 $count 个中寻找最快的 $keep 个…",
         "pickingBody": "所有代理测试一次后,只有最快的继续运行。",
@@ -189,7 +257,8 @@
         "test": "测试上传速度",
         "failed": "无法开始测速",
         "hint": "点按：上传速度 · 长按：下载速度",
-        "hintBoth": "点按：两个速度 · 长按：下载速度"
+        "hintBoth": "点按：两个速度 · 长按：下载速度",
+        "queued": "排队等待测试"
       },
       "speedTest": {
         "title": "测速",
@@ -229,13 +298,6 @@
         "savedAsProfile": "已复制到新配置文件“${name}”",
         "failed": "无法读取此代理的配置"
       },
-      "deepSearch": {
-        "title": "继续搜索？",
-        "message": "${name} 花了一分钟寻找可用的通道（WARP 端点或 Psiphon 路线），但没有找到。深度搜索会不限时间地继续寻找，可能需要数小时，并消耗大量电量和 CPU。",
-        "start": "深度搜索",
-        "notNow": "以后再说",
-        "failed": "无法开始深度搜索。"
-      },
       "insecure": {
         "badge": "不安全",
         "title": "此代理不安全",
@@ -245,6 +307,14 @@
         "tlsInsecure": "此代理以不安全模式使用 TLS，且没有固定证书：它接受任何证书，因此途中任何人都可以冒充服务器，读取或篡改您的流量。",
         "unknown": "核心将此代理标记为不安全（$reason）。",
         "advice": "使用 HTTPS 的网站仍受保护，但其他一切，包括 DNS 和您访问的网站，都可能被看到。请优先使用带 TLS、REALITY 或自身加密的代理，或向您的服务商索取安全的配置。"
+      },
+      "serverUpgrade": {
+        "badge": "服务器需要更新",
+        "title": "此服务器需要更新",
+        "realityClassicalKeyShare": "此 REALITY 服务器未响应当前版本 Hiddify 的握手，因此 Hiddify 会使用较旧、较小的握手方式连接它。这种回退是临时的，将于 ${date} 移除：之后除非服务器更新，否则将无法再通过 Hiddify 使用。",
+        "unknown": "此服务器依赖一种兼容模式（$id），该模式将于 ${date} 移除。",
+        "advice": "如果你运行此服务器，请把它的 Xray 核心更新到最新版本（在 3x-ui、Marzban 或你的面板中）。如果不是，请把这条消息发给你的服务商。",
+        "profile": "此配置文件中的一台服务器需要更新"
       }
     },
     "profiles": {
@@ -285,20 +355,62 @@
           "sentTitle": "已发送到电视",
           "sent": "现在在电视上按“导入”即可添加。你也可以在下方再发送一个链接。",
           "empty": "请先粘贴链接。",
-          "footer": "此页面仅在电视上打开“添加配置”时可用，且仅限你的局域网。"
+          "footer": "此页面仅在电视上打开“添加配置文件”时可用，且仅限你的局域网。"
+        }
+      },
+      "fromDevice": {
+        "button": "其他设备",
+        "title": "从其他设备添加",
+        "scan": "在装有 Hiddify 的手机上，从“分享 › 发送到其他设备”扫描此代码。也可以用任意手机的相机扫描，或在另一台设备的 Hiddify 或浏览器中输入下面的地址。",
+        "sameNetwork": "两台设备必须在同一个本地网络中。如果防火墙询问，请允许 Hiddify 访问专用网络。",
+        "noNetwork": "这台电脑不在本地网络中。请连接 Wi-Fi 或有线网络，以添加来自其他设备的链接。",
+        "locked": "尝试的错误代码太多，已锁定。关闭后重新打开即可获得新代码。",
+        "received": "已从其他设备接收",
+        "from": "来自 $address",
+        "page": {
+          "title": "发送到电脑上的 Hiddify",
+          "intro": "只需四步，就能为你的电脑添加订阅。",
+          "steps": {
+            "network": {
+              "title": "连接同一网络",
+              "body": "这台设备和电脑必须在同一个本地网络中，否则此页面无法访问电脑。"
+            },
+            "copy": {
+              "title": "复制你的链接",
+              "body": "从服务商处复制订阅链接，或任意代理链接、配置。"
+            },
+            "paste": {
+              "title": "在此粘贴",
+              "body": "点按下面的输入框，粘贴链接，然后点按“发送”。"
+            },
+            "confirm": {
+              "title": "在电脑上确认",
+              "body": "链接会显示在电脑上的 Hiddify 中。在那里点击导入。在确认之前不会添加任何内容。"
+            }
+          },
+          "label": "订阅链接",
+          "hint": "粘贴订阅链接或配置",
+          "send": "发送",
+          "sentTitle": "已发送到你的电脑",
+          "sent": "现在在电脑上点击导入即可添加。你可以在下面再发送一个链接。",
+          "empty": "请先粘贴链接。",
+          "footer": "此页面仅在电脑上的 Hiddify 打开“其他设备”时可用，且仅限本地网络。"
         }
       },
       "qrImage": {
         "button": "屏幕上的二维码",
         "found": {
+          "one": "找到 $n 个二维码",
           "other": "找到 $n 个二维码"
         },
         "add": {
-          "other": "添加 $n 个配置"
+          "one": "添加 $n 个配置文件",
+          "other": "添加 $n 个配置文件"
         },
         "noCode": "未找到二维码",
         "unreadable": "无法读取图片",
         "failed": "无法截取屏幕",
+        "unsupported": "此桌面环境不允许应用捕获屏幕。请将二维码保存为图片，然后用“文件”添加。",
         "permission": {
           "title": "允许屏幕录制",
           "message": "请在“系统设置”中开启 Hiddify。",
@@ -312,25 +424,152 @@
         "clipboardEmpty": "请先复制链接、配置或二维码图片",
         "fileEmpty": "此文件中没有配置或二维码"
       },
+      "duplicate": {
+        "title": "配置文件已存在",
+        "message": "“${name}”已在你的配置文件中。是使用该配置文件，还是将其副本添加为新配置文件？",
+        "useExisting": "使用现有",
+        "addCopy": "添加副本"
+      },
       "update": "更新配置文件",
       "viewAllProfiles": "查看所有配置文件",
       "activeProfileName": "当前配置文件：“${name}”",
       "nonActiveProfileName": "选择“${name}”作为当前配置文件",
+      "serverless": "无服务器",
+      "serverlessHint": "仅限无服务器：其代理直接连接网站，中间没有服务器。按 IP 封锁的网站无法访问。",
       "freeSubNotFound": "未找到免费订阅",
       "freeSubNotFoundForRegion": "未找到“${region}”地区的免费订阅",
       "failedToLoad": "加载失败",
       "updateSubscriptions": "更新订阅",
+      "credentials": {
+        "subscriptionTitle": "登录订阅",
+        "subscriptionMsg": "此链接的服务器要求用户名和密码。它们会保存在配置文件的链接中。",
+        "openvpnTitle": "登录 OpenVPN 服务器",
+        "openvpnMsg": "“${name}”要求用户名和密码。它们会保存在配置文件中。",
+        "sstpTitle": "登录 SSTP 服务器",
+        "wrong": "用户名或密码错误。请重试。",
+        "username": "用户名",
+        "trustTitle": "信任此服务器？",
+        "trustMsg": "“${name}”的证书并非由其配置文件中指定的机构签发。仅当你了解此服务器时才信任它，例如服务商提供了此指纹。此后该配置文件只接受这一张证书。",
+        "trustChangedMsg": "“${name}”的证书与你之前信任的不同。可能有人正在拦截连接。仅当服务商告知你证书已更换时才信任新证书。",
+        "fingerprint": "SHA-256 指纹",
+        "trust": "信任",
+        "saved": "已保存，正在重新连接",
+        "saveFailed": "无法保存到配置文件中"
+      },
+      "protection": {
+        "fullMsg": "此配置文件已由服务商加密。你可以用它连接，但无法查看、编辑或分享其配置。",
+        "fieldsMsg": "此配置文件的服务器、地址和密钥已加密。你可以更改其他设置。",
+        "cannotUnderstand": "我无法理解此链接。如果它是加密内容，请输入其密码。",
+        "wrongPassword": "密码错误。请重试。",
+        "password": "密码",
+        "showPassword": "显示密码",
+        "hidePassword": "隐藏密码",
+        "encryptedValue": "已加密",
+        "replace": "替换",
+        "unlock": "用密码解锁",
+        "unlockMsg": "输入服务商提供的解密密码，将此配置文件转换为普通配置文件。",
+        "unlocked": "此配置文件现在是普通配置文件",
+        "cannotOpen": "此版本的 Hiddify 无法打开为应用加密的配置。请使用官方版本。",
+        "notALinkOrConfig": "无法打开加密内容：${reason}",
+        "persian": "波斯语",
+        "english": "英语",
+        "lockPassword": "密码（可选）",
+        "length": "${chars} 个字符，${sms} 条短信",
+        "decryptionPassword": "解密密码（可选）",
+        "decryptionPasswordHint": "有了它（且仅有它）才能将配置恢复为普通配置",
+        "publicKey": "配置加密公钥",
+        "publicKeyMsg": "服务商用此密钥为 Hiddify 加密配置（HiddifyCli config encrypt）。"
+      },
+      "reorder": "拖动以重新排序",
       "share": {
         "title": "分享配置文件",
-        "scanHint": "在另一台设备上用 Hiddify 扫描，即可添加此配置文件",
-        "link": "订阅链接",
-        "config": "配置",
-        "configHint": "此配置文件运行时使用的完整 JSON，包含您的设置",
         "configFailed": "无法生成配置",
         "copy": "复制",
-        "shareFile": "分享",
-        "saveFile": "保存",
-        "tooLargeToCopy": "内容过大，无法放入剪贴板：请以文件形式分享或保存"
+        "tooLargeToCopy": "内容过大，无法放入剪贴板：请以文件形式分享或保存",
+        "toDevice": {
+          "button": "发送到其他设备",
+          "scanHint": "在另一台设备上打开 Hiddify，点按 + 添加配置文件：电视会直接显示代码，电脑会在“其他设备”下显示。然后扫描它。两台设备必须在同一网络中。",
+          "typeHint": "在另一台设备上打开 Hiddify，点按 + 添加配置文件，选择“其他设备”（电视会自动显示）。输入它显示的地址。两台设备必须在同一网络中。",
+          "typeLabel": "地址",
+          "send": "发送",
+          "sent": "已发送。请在另一台设备上按导入以添加。",
+          "notCode": "这不是 Hiddify 为此显示的地址。请在另一台设备上点按 + 添加配置文件以显示地址。",
+          "expired": "另一台设备在此地址不再接收链接。请检查地址，或在那边重新打开并使用新地址。",
+          "busy": "另一台设备等待的链接太多。请在那边的设备上导入或丢弃一些链接后再试。",
+          "unreachable": "无法连接到另一台设备。请确保两台设备在同一网络中，并且其防火墙允许 Hiddify。"
+        },
+        "mode": {
+          "lockStep": "锁定",
+          "lockStepHint": "为 Hiddify 应用加密",
+          "lockNone": "无",
+          "lockNoneHint": "任何人都能读取",
+          "lockFields": "重要部分",
+          "lockFieldsHint": "服务器、地址和密钥会被加密；其余部分仍可编辑",
+          "lockWhole": "全部",
+          "lockWholeHint": "全部加密；只有 Hiddify 能运行它",
+          "linkOnly": "只有链接被伪装：订阅的内容仍以明文来自其服务器",
+          "noLockEncrypted": "已加密：只能再伪装",
+          "disguiseStep": "伪装",
+          "disguiseStepHint": "让它看起来像普通文本",
+          "disguiseNone": "正常",
+          "disguiseNoneHint": "保持原样文本",
+          "methodNames": {
+            "letters": "字母",
+            "mini": "迷你",
+            "compact": "词语",
+            "sentence": "句子",
+            "stealth": "隐藏",
+            "zwc": "不可见",
+            "compressed": "压缩"
+          },
+          "methodHints": {
+            "letters": "该语言的字母和数字，最短",
+            "mini": "句子中的短代码",
+            "compact": "单词列表，便于朗读",
+            "sentence": "看起来自然的句子",
+            "stealth": "普通文本中的形近字母，仅适合少量字节",
+            "zwc": "普通文本中的不可见字符：仅适用于即时通讯，短信可能会将其剥离",
+            "compressed": "标准 gz:// 或 zstd:// 压缩；仅长文本时更短，且不伪装"
+          },
+          "addDecryptionPassword": "添加解密密码",
+          "openStep": "打开密码",
+          "openStepHint": "打开此文本所需",
+          "openNone": "无",
+          "openDevice": "设备 ID",
+          "openPassword": "密码",
+          "openNoneHint": "任何装有 Hiddify 的人都能打开",
+          "openNoneReadableHint": "任何装有 Hiddify 的人都能打开，且文本本身可读",
+          "openNoneDisguisedHint": "伪装文本始终为 Hiddify 应用加密：任何 Hiddify 都能打开",
+          "openDeviceHint": "Hiddify 只会在此 ID 的设备上自动打开；在其他设备上，该 ID 就是它的密码。粘贴接收方的 ID 可使其只能由对方打开。留空则只需要 Hiddify 应用。",
+          "openPasswordHint": "Hiddify 仅凭此密码才能打开。留空则只需要 Hiddify 应用。",
+          "deviceId": "设备 ID（HWID）",
+          "shareText": "发送文本",
+          "shareTextHint": "直接发送文本本身到即时通讯或短信",
+          "shareFile": "发送文件",
+          "shareFileHint": "作为附件发送 .${ext} 文件",
+          "saveDevice": "保存",
+          "saveDeviceHint": "在此设备上保存为 .${ext} 文件",
+          "tooLongForMethod": "此文本对它来说太长了",
+          "qrShortest": "原本太长，无法放入二维码：二维码会以其最短形式包含相同内容",
+          "miniBefore": "代码前的文本",
+          "miniAfter": "代码后的文本",
+          "miniHint": "代码位于两者之间。留空则使用现成的句子。",
+          "carrierTitle": "载体文本",
+          "carrierZwcHint": "可见的消息；数据不可见地藏在其中。留空则使用现成的文本。",
+          "carrierStealthHint": "普通文本，用形近字母承载数据；越长能容纳的越多。留空则使用现成的文本。",
+          "langTitle": "文本语言",
+          "langRu": "俄语",
+          "langZh": "中文",
+          "noGain": "没有收益",
+          "result": "可分享",
+          "chars": "${n} 个字符",
+          "sms": "${n} 条短信",
+          "smsUnsupported": "不支持短信：运营商可能会丢弃不可见字符。请通过即时通讯发送。",
+          "showAll": "点按查看完整文本",
+          "fullText": "完整文本",
+          "viewQr": "二维码",
+          "tooLongForQr": "太长，无法放入二维码：请复制、发送或保存它"
+        }
       },
       "msg": {
         "save": {
@@ -339,7 +578,8 @@
         "invalidUrl": "无效的 URL",
         "skippedLinks": "无法读取的配置：${count}\n${reason}",
         "add": {
-          "failure": "添加配置文件失败"
+          "failure": "添加配置文件失败",
+          "filesPartial": "已添加 ${added} 个\n${failed} 个失败：${names}"
         },
         "update": {
           "success": "配置文件已更新",
@@ -376,6 +616,38 @@
           "updateFailing": "更新持续失败",
           "updateFailingSince": "自 ${date} 起更新失败"
         }
+      },
+      "updateAll": {
+        "title": "正在更新订阅",
+        "doneTitle": "更新完成",
+        "preparing": "准备中…",
+        "progress": "第 ${done} 个，共 ${total} 个",
+        "background": "在后台继续",
+        "pill": "正在更新 ${done}/${total}",
+        "pillDone": "更新完成",
+        "waiting": "等待中",
+        "updating": "正在更新…",
+        "updated": "已更新",
+        "local(plural, param=count)": {
+          "one": "$count 个来自文件的配置文件没有可更新的链接",
+          "other": "$count 个来自文件的配置文件没有可更新的链接"
+        },
+        "stat": {
+          "updated": "已更新",
+          "files": "文件",
+          "failed": "失败"
+        },
+        "allGood": "所有订阅都是最新的",
+        "none": "没有可更新的订阅",
+        "stale": {
+          "title": "已连续失败超过 3 天",
+          "hint": "这些订阅已超过 3 天未能更新。要删除它们吗？",
+          "since": "自 ${date} 起失败",
+          "delete(plural, param=count)": {
+            "one": "删除 $count 个",
+            "other": "删除 $count 个"
+          }
+        }
       }
     },
     "profileDetails": {
@@ -408,6 +680,178 @@
         "noneLeftNow": "筛选后没有剩下任何代理，因此全部使用。",
         "filteredOut": "已筛除",
         "filteredOutCount": "已筛除：$count/$total。它们保留在配置文件中，但不会使用。"
+      }
+    },
+    "configEditor": {
+      "proxies": "代理",
+      "endpoints": "端点",
+      "addProxy": "添加代理",
+      "search": "搜索代理",
+      "editAsJson": "以 JSON 编辑",
+      "jsonTitle": "JSON 格式的配置",
+      "emptyTitle": "尚无代理",
+      "emptyBody": "选择一种协议，简短的向导会帮你设置服务器、传输和安全。之后你可以更改每个选项。",
+      "noMatch": "没有匹配“$query”的代理。",
+      "duplicate": "创建副本",
+      "remove": "移除",
+      "removed": "已移除 $name",
+      "removedDetour": "已移除 $name。原先通过它连接的代理现在会直接连接。",
+      "invalidJson": "不是有效的 JSON：$error",
+      "notAnObject": "配置必须是一个 JSON 对象。",
+      "unparsable": "此配置不是 JSON，因此以文本形式显示。",
+      "learnMore": "了解更多",
+      "docs": "文档",
+      "newItem": "新建 $protocol",
+      "editItem": "编辑代理",
+      "discardTitle": "放弃更改？",
+      "discardBody": "你对此代理的更改将会丢失。",
+      "general": "常规",
+      "security": "安全",
+      "transport": "传输",
+      "multiplex": "多路复用",
+      "otherOptions": "其他选项",
+      "connectionOptions": "连接选项",
+      "connectionOptionsHint": "核心如何到达服务器：经由另一个代理、某个网络接口、超时和分包技巧。",
+      "addOption": "添加选项",
+      "searchOptions": "搜索选项",
+      "required": "必填",
+      "invalidNumber": "请输入数字",
+      "outOfRange": "介于 $min 和 $max 之间",
+      "invalidFormat": "不是有效的值。",
+      "durationHint": "例如 30s、5m 或 1h",
+      "defaultValue": "默认",
+      "none": "无",
+      "kind": "类型",
+      "addItem": "添加",
+      "addEntry": "添加条目",
+      "addValueHint": "添加一个值",
+      "entryName": "名称",
+      "entryValue": "值",
+      "unknownProtocol": "核心不认识协议“$type”，因此以 JSON 形式编辑。",
+      "formView": "表单",
+      "jsonView": "JSON",
+      "tagTaken": "另一个代理已使用此名称。",
+      "loadFailed": "配置编辑器无法加载：$error",
+      "pickTitle": "添加代理",
+      "pickSubtitle": "选择你的服务器使用的协议。",
+      "pickSearch": "搜索协议",
+      "endpointBadge": "端点",
+      "addFromQr": "扫描二维码",
+      "addFromClipboard": "从剪贴板粘贴链接",
+      "addManually": "手动设置",
+      "addManuallyHint": "选择一种协议并填写服务器",
+      "importEmpty": "未找到代理链接。",
+      "importFailed": "无法读取链接：$error",
+      "importProtected": "受保护的配置文件不能添加到另一个配置文件。",
+      "imported(plural, param=count)": {
+        "one": "已添加 $count 个代理",
+        "other": "已添加 $count 个代理"
+      },
+      "cleanUp": {
+        "duplicates": "重复项",
+        "duplicateOf": "与“$name”相同",
+        "unreadableHint": "没有协议，或是本应用不认识的协议"
+      },
+      "category": {
+        "popular": "常用",
+        "wireguard": "WireGuard、WARP 和 MASQUE",
+        "unblock": "适用于严格网络",
+        "dnsTunnel": "DNS 隧道",
+        "other": "其他"
+      },
+      "wizard": {
+        "next": "下一步",
+        "back": "上一步",
+        "skip": "跳过",
+        "createDraft": "创建草稿",
+        "step": "第 $n 步，共 $total 步",
+        "missing": "请先填写带 * 的字段。",
+        "basicsTitle": "服务器",
+        "basicsSubtitle": "为此代理命名，并说明其服务器的位置。",
+        "nameLabel": "名称",
+        "nameHint": "显示在代理列表中。",
+        "credentialsTitle": "账户",
+        "credentialsSubtitle": "服务器允许你进入所需的凭据。由你的服务商提供。",
+        "transportTitle": "传输",
+        "transportSubtitle": "流量如何到达服务器。请选择服务器所使用的设置。",
+        "transportNone": "TCP",
+        "transportNoneHint": "直接走 TCP，上面不加任何东西。网络允许时最快。",
+        "transportWs": "看起来像网站的 WebSocket。可以穿过 Cloudflare 等 CDN。",
+        "transportGrpc": "看起来像基于 HTTP/2 的 gRPC。可以穿过支持 gRPC 的 CDN。",
+        "transportHttpupgrade": "普通的 HTTP 升级，比 WebSocket 更轻量。可以穿过大多数 CDN。",
+        "transportXhttp": "Xray 的 XHTTP：把流量拆分成普通的 HTTP 请求，很难与正常浏览区分。",
+        "transportHttp": "HTTP/2 流，中间没有 CDN。",
+        "transportQuic": "基于 UDP 的 QUIC。速度快，但部分网络会封锁 UDP。",
+        "securityTitle": "安全",
+        "securitySubtitle": "连接如何加密，以及它在网络中的样子。",
+        "securityNone": "无",
+        "securityNoneHint": "不使用 TLS。除非协议自身加密，否则途中的任何人都能读取流量。",
+        "securityTls": "TLS",
+        "securityTlsHint": "像任何 HTTPS 网站一样加密，并会校验服务器证书。",
+        "securityReality": "REALITY",
+        "securityRealityHint": "借用真实网站身份的 TLS。服务器无需域名或证书。",
+        "reviewTitle": "检查",
+        "reviewSubtitle": "草稿会在编辑器中打开，你可以在添加前更改每个选项。"
+      },
+      "manual": {
+        "title": "新建配置文件",
+        "entry": "用代理构建配置文件",
+        "entryHint": "通过向导和表单，逐个添加 VLESS、WireGuard、WARP 等代理。",
+        "subscriptionTitle": "订阅链接",
+        "nameHint": "例如：我的服务器",
+        "empty": "请先添加至少一个代理。"
+      },
+      "aether": {
+        "title": "Aether",
+        "hint": "免费的 Cloudflare WARP，按你的方式设置",
+        "protocol": "协议",
+        "protocolHint": "此代理如何到达 Cloudflare。选择两个协议时，第二个在第一个内部运行，隐藏效果更好，但速度更慢。",
+        "wireGuardHint": "速度快。部分网络会识别并封锁它。",
+        "masqueHint": "看起来像普通的网页流量。",
+        "transportSubtitle": "流量如何到达 Cloudflare。",
+        "http3Hint": "网络允许 UDP 通过时更快。",
+        "http2Hint": "适用于会限速或封锁 UDP 的网络。",
+        "exitCountry": "出口国家",
+        "exitCountryPsiphonHint": "Psiphon 从这个国家建立首次连接，之后流量直连。",
+        "exitCountryNat64Hint": "流量会经过这个国家的公共网关。它无法读取你的流量。",
+        "obfuscation": "混淆",
+        "obfuscationHint": "用额外的数据包隐藏连接的开头。“自动”会寻找能够通过的方式。",
+        "off": "关闭",
+        "endpointSubtitle": "此代理连接的 Cloudflare 地址。",
+        "endpointHint": "留空则自动扫描，或输入一个地址，例如 `162.159.198.2:443`。",
+        "scan": "扫描深度",
+        "scanHint": "要尝试多少个地址。“隐蔽”只会缓慢地尝试少量地址，以减少引起的注意。",
+        "scanFast": "快速",
+        "scanBalanced": "均衡",
+        "scanThorough": "彻底",
+        "scanStealth": "隐蔽",
+        "ipVersion": "IP 版本",
+        "reviewTwoSubtitle": "这会添加两个端点，一个在另一个内部。点按列表中的端点可更改其选项。",
+        "serverNameHint": "过滤系统看到的网站名称。多个名称用英文逗号 (,) 分隔。"
+      },
+      "jsonEditor": {
+        "title": "配置编辑器：",
+        "results": "$n 项结果",
+        "changeEditor": "切换编辑器",
+        "tree": "树形",
+        "text": "文本",
+        "expandAll": "全部展开",
+        "collapseAll": "全部折叠",
+        "format": "格式化",
+        "copy": "复制",
+        "select": "选择 $path",
+        "addObject": "添加新对象",
+        "insert": "插入",
+        "append": "追加",
+        "string": "字符串",
+        "number": "数字",
+        "boolean": "布尔值",
+        "object": "对象",
+        "list": "列表",
+        "delete": "删除",
+        "search": "搜索",
+        "next": "下一个",
+        "previous": "上一个"
       }
     },
     "logs": {
@@ -454,11 +898,25 @@
       "termsAndConditions": "条款与条件",
       "privacyPolicy": "隐私政策",
       "reportProblem": "报告问题",
-      "reportProblemMsg": "将日志和应用状态发送给开发者"
+      "reportProblemMsg": "将日志和应用状态发送给开发者",
+      "appCommit": "应用提交",
+      "coreVersion": "核心"
     },
     "settings": {
       "title": "设置",
       "resetTunnel": "重置 VPN 配置文件",
+      "hotkeys": {
+        "title": "键盘快捷键",
+        "toggleConnection": "连接或断开连接",
+        "cycleServiceMode": "切换到下一个服务模式",
+        "off": "关闭",
+        "failed": "无法注册：已被其他应用占用或此处不支持",
+        "failedLinux": "无法注册：已被其他应用占用或此处不支持（Wayland）。你可以改为在桌面环境的键盘设置中，将“HiddifyCli app toggle”绑定到快捷键。",
+        "recordMsg": "按住 Ctrl、Alt、Shift 或 ${meta} 并按下一个字母、数字、F1 到 F12 或空格。Esc 取消。",
+        "needModifier": "请同时按住 Ctrl、Alt、Shift 或 ${meta}",
+        "unsupportedKey": "无法使用此键：请选择字母、数字、F1 到 F12 或空格",
+        "inUse": "此快捷键已用于另一个操作"
+      },
       "options": {
         "import": {
           "clipboard": "从剪贴板导入选项",
@@ -471,6 +929,10 @@
           "allToFile": "导出所有选项到文件"
         },
         "reset": "重置选项"
+      },
+      "subscription": {
+        "title": "设备信息",
+        "subtitle": "用户代理、设备 ID 和配置加密密钥"
       },
       "general": {
         "title": "通用",
@@ -492,6 +954,9 @@
         "actionAtClosing": "关闭窗口时",
         "autoStart": "开机自启",
         "silentStart": "静默启动",
+        "keepInDock": "在 Dock 中保留",
+        "keepInTaskbar": "在任务栏中保留",
+        "keepInDockMsg": "窗口隐藏时图标仍会保留；点击图标可打开窗口",
         "ignoreBatteryOptimizations": "关闭电池优化",
         "ignoreBatteryOptimizationsMsg": "移除限制以获得最佳 VPN 性能",
         "memoryLimit": "内存限制",
@@ -500,9 +965,57 @@
         "clashApiPort": "Clash API 端口",
         "useSystemTlsEngine": "可用时使用系统 TLS",
         "useSystemTlsEngineMsg": "没有 TLS 指纹的连接，会在系统 TLS 通过本设备上的检查后，使用 macOS、iOS 或 Windows 的 TLS；否则看起来像 Chrome。",
+        "certificateStore": {
+          "title": "受信任的根证书",
+          "chrome": "Chrome 的列表（推荐）",
+          "mozilla": "Mozilla 的列表",
+          "system": "此设备的列表"
+        },
         "uploadTestSize": "上传测试大小",
         "megabytes": "$n MB",
-        "speedTest": "测速"
+        "speedTest": "测速",
+        "subscriptionUserAgent": "订阅用户代理",
+        "subscriptionUserAgentDefault": "默认：$userAgent",
+        "sendHwid": "发送设备 ID（HWID）",
+        "sendHwidMsg": "让服务商统计你的设备数量，适用于限制设备数的订阅",
+        "hwid": "设备 ID（HWID）",
+        "hwidMsg": "每个订阅域名都会基于它生成各自的 ID。可设置为任意值，或重置以生成新的随机 ID。",
+        "hwidAsIsMsg": "原样发送给每个订阅。可设置为任意值，例如另一个应用的 HWID，或重置以生成新的随机 ID。",
+        "uniqueHwid": "为每个服务商使用不同的设备 ID",
+        "uniqueHwidMsg": "两个服务商无法得知它们看到的是同一台设备。关闭后将原样发送下方的设备 ID。"
+      },
+      "autoSelect": {
+        "title": "自动选择",
+        "subtitle": "如何为你挑选服务器",
+        "goal": "目标",
+        "lowest": "最快",
+        "lowestDescription": "延迟最低的服务器；当有明显更快的服务器时切换",
+        "stable": "最稳定",
+        "stableDescription": "从一台快速的服务器开始，并一直使用它，直到它停止工作",
+        "spread": "分散",
+        "spreadDescription": "将应用和网站分散到三台优质的服务器上；每个网站保持使用同一台",
+        "firstAlive": "第一个可用",
+        "firstAliveDescription": "按配置文件的顺序，第一个能用的服务器",
+        "gaming": "游戏",
+        "gamingDescription": "延迟低且稳定：还会每分钟测试一次服务器的抖动",
+        "streaming": "流媒体",
+        "streamingDescription": "快速且稳定，很少更换服务器：还会测试服务器的抖动",
+        "speed": "最高速度",
+        "speedDescription": "下载最快的服务器，而不是延迟最低的：每次测试后，最快的服务器会逐个下载 512 KB 或更多。会消耗更多流量",
+        "checkInterval": "测试服务器的间隔",
+        "checkIntervalDefault": "$interval，此目标的默认值",
+        "jitterNote": "游戏和流媒体还会测量每台服务器的抖动，即延迟的波动幅度：每次测试会多发几个请求。",
+        "realSpeedTest": "用实际传输检查服务器",
+        "realSpeedTestDescription": "最快的服务器还必须完成一次上传和下载；未通过的服务器只有在其他都不可用时才会被使用",
+        "realSpeedTestWarning": "这会消耗大量流量：每次测试服务器后，下面的数据量会在多台服务器上往返。流量套餐有限时请避免使用。",
+        "realSpeedTestNoSize": "请选择上传或下载大小：两者都为“无”时不会进行测试。",
+        "realSpeedTestUpload": "上传大小",
+        "realSpeedTestDownload": "下载大小",
+        "realSpeedTestNone": "无",
+        "realSpeedTestKb": "$size KB",
+        "manualNote": "在代理页面手动选择的服务器会一直保留，直到你在这里再次选择目标。",
+        "balanceGroup": "自动",
+        "spreadNow": "多台服务器"
       },
       "routing": {
         "title": "路由",
@@ -543,6 +1056,30 @@
             "validDomainSuffixEx": ".com 或 .ir",
             "validDomainSuffix": "有效的“域名后缀”，例如\n@:pages.settings.routing.routeRule.rule.validDomainSuffixEx",
             "builtinReadOnly": "内置规则无法更改。请复制后编辑副本。",
+            "proxyFilterTitle": "哪些代理",
+            "proxyFilterModes": {
+              "all": "所有代理",
+              "contains": "名称包含",
+              "exact": "名称是",
+              "regex": "正则表达式"
+            },
+            "proxyFilterExample": {
+              "contains": "germany",
+              "exact": "Germany 1",
+              "regex": "🇩🇪|germany"
+            },
+            "proxyFilterAll": "此规则的流量可以使用配置文件中的所有代理。",
+            "proxyFilterContains": "此规则的流量只经过名称包含“$text”的代理。",
+            "proxyFilterExact": "此规则的流量只经过名为“$text”的代理。",
+            "proxyFilterRegex": "此规则的流量只经过名称匹配 $text 的代理。",
+            "proxyFilterGroup": "不区分大小写。它们会在代理页面中拥有自己的分组；若只匹配一个，规则会直接使用它；若都不匹配，则使用主代理。",
+            "proxyFilterHint": "所有代理。或仅匹配名称的代理，例如 🇩🇪|germany：它们会在代理页面中拥有自己的分组，若只匹配一个，规则会直接使用它",
+            "proxyFilterContainsAny": "此规则的流量只经过名称包含其中任意一项的代理。",
+            "proxyFilterExactAny": "此规则的流量只经过使用这些名称的代理。",
+            "proxyFilterChoose": "选择代理",
+            "proxyFilterMissing": "当前配置文件中没有匹配的代理：$names",
+            "proxyFilterMissingAll": "当前配置文件中没有匹配的代理，因此此规则使用主代理。",
+            "validProxyFilter": "有效的正则表达式，例如 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "名称",
               "outbound": "匹配时出站",
@@ -559,7 +1096,8 @@
               "domain": "域名",
               "domain_suffixe": "域名后缀",
               "domain_keyword": "域名关键词",
-              "domain_regex": "域名正则表达式"
+              "domain_regex": "域名正则表达式",
+              "proxy_filter": "代理筛选"
             },
             "outbound(map)": {
               "proxy": "代理",
@@ -632,6 +1170,11 @@
               "other": "已添加 $n 个"
             },
             "title": "分享您的更改",
+            "bot": {
+              "where": "把这些应用名称作为一个文件发送给我们的 Telegram 机器人 $bot。无需 GitHub 账号。请先打开机器人，然后发送文件，并在 Telegram 中选择该机器人。",
+              "open": "打开机器人",
+              "send": "发送文件"
+            },
             "action": "在 GitHub 上继续"
           },
           "options": {
@@ -691,14 +1234,6 @@
         "ipv6RouteHelpTitle": "为什么 IPv6 是关闭的？",
         "ipv6RouteTurnOnTitle": "开启 IPv6？",
         "ipv6RouteTurnOn": "开启",
-        "defaultOutbound": "其他流量",
-        "defaultOutboundHelp": "上面的规则都不匹配时，流量走向哪里。\n\n代理：经过你的服务器。直连：不经过代理，只有规则发往代理的流量才使用代理。\n\n如果只想让几个应用使用代理，请添加一条规则，把“匹配时出站”设为代理并填写这些应用的进程名，然后把这里设为直连。域名仍通过你的服务器解析。",
-        "defaultOutboundModes": {
-          "proxy": "代理",
-          "direct": "直连",
-          "proxyDescription": "不匹配任何规则的流量经过代理",
-          "directDescription": "只有规则发往代理的流量才使用代理"
-        },
         "ipv6RouteHelp": "大多数代理的出口没有 IPv6。\n\n代理无法承载的连接在建立后会立刻中断，而浏览器不会改用 IPv4 重试，因此 Google 和 YouTube 无法加载。\n\n开启后，每个代理会在连接测试时检查一次。只有支持 IPv6 的代理才会使用 IPv6；其余全部走 IPv4，您不会察觉。\n\nIPv6 始终在 VPN 内部传输，绝不绕过 VPN。",
         "ipv6Modes": {
           "ipv4Only": "关闭（仅 IPv4）",
@@ -707,6 +1242,29 @@
           "ipv4OnlyDescription": "应用只使用 IPv4。IPv6 会被立即拒绝。",
           "preferIpv4Description": "IPv4 优先。仅在经验证支持 IPv6 的代理上使用 IPv6。",
           "preferIpv6Description": "IPv6 优先，仅在经验证支持 IPv6 的代理上使用。"
+        },
+        "blockQuic": "封锁 QUIC",
+        "blockQuicHelp": "QUIC（HTTP/3）基于 UDP。当连接到你的服务器使用 TCP（例如 XHTTP、WebSocket 或 gRPC）时，其中的 QUIC 会很慢，应用会等待片刻才回退到 TCP。\n\n封锁 QUIC 会立即拒绝它，让应用马上使用 TCP。直连的流量仍保留其 QUIC。\n\n默认开启。需要 QUIC 的订阅可以通过 \"block-quic: false\" 响应头为其自己的服务器关闭它。",
+        "blockQuicHint": "应用立即使用 TCP；订阅可为其服务器关闭",
+        "unownedTun": "无应用的连接",
+        "unownedTunHelp": "被排除在 VPN 之外的应用仍可故意将其连接绑定到 VPN 网络。此时 Android 会报告该连接没有所属应用，它会经由你的服务器发出，从而向该应用暴露服务器地址。\n\n封锁会拒绝此类连接。绕过会让它们直连，不经过代理。仅适用于 Android 10 或更新版本；如果某些流量停止工作，请关闭它。",
+        "unownedTunModes": {
+          "off": "关闭",
+          "block": "封锁",
+          "bypass": "绕过",
+          "offDescription": "遵循通常的规则。",
+          "blockDescription": "拒绝 Android 无法追踪到应用的连接。",
+          "bypassDescription": "让 Android 无法追踪到应用的连接直连，不经过代理。"
+        },
+        "defaultOutbound": "其他流量",
+        "defaultOutboundHelp": "上面的规则都不匹配时，流量走向哪里。\n\n代理：经过你的服务器。直连：不经过代理，只有规则发往代理的流量才使用代理。拦截：拒绝连接，只有规则发往代理或直连的流量才能连接。\n\n如果只想让几个应用使用代理，请添加一条规则，把“匹配时出站”设为代理并填写这些应用的进程名，然后把这里设为直连。域名仍通过你的服务器解析。",
+        "defaultOutboundModes": {
+          "proxy": "代理",
+          "direct": "直连",
+          "block": "拦截",
+          "proxyDescription": "不匹配任何规则的流量经过代理",
+          "directDescription": "只有规则发往代理的流量才使用代理",
+          "blockDescription": "不匹配任何规则的流量会被拦截"
         }
       },
       "dns": {
@@ -742,6 +1300,17 @@
           "router": "路由器"
         },
         "strictRoute": "严格路由",
+        "autoRedirect": "自动重定向（nftables）",
+        "autoRedirectHint": "在 Linux 上路由更快。如果此设备上的其他 VPN（OpenVPN、WireGuard）无法访问其网络，请关闭它。",
+        "excludedRanges": {
+          "title": "排除的网段",
+          "none": "无：所有流量都经过 VPN",
+          "offByKillSwitch": "开启断网保护时关闭",
+          "hint": "这些地址会留在 VPN 之外，就像没有开启 VPN 一样：另一个 VPN 的服务器、Tailscale 的设备、你自己的某个网络。位于其中的代理、网站或 DNS 服务器也会走 VPN 之外。",
+          "tailscale": "Tailscale",
+          "addHint": "IP 或网段，例如 10.8.0.0/24",
+          "invalid": "不是 IP 地址或网段"
+        },
         "tunImplementation": "TUN 实现",
         "tunImplementations": {
           "sing15": "Sing 15",
@@ -749,12 +1318,17 @@
           "system": "系统",
           "gvisor": "gVisor"
         },
-        "tunNotWithKillSwitch": "“系统”和“混合”无法与 Kill switch 一起使用",
+        "tunNotWithKillSwitch": "“系统”和“混合”无法与断网保护一起使用",
         "mixedPort": "代理端口(SOCKS5/4、HTTP)",
         "tproxyPort": "透明代理端口",
         "directPort": "本地直连端口",
         "redirectPort": "重定向端口",
         "lanSharing": "安全 VPN 共享",
+        "lanAllowedIps": "允许的设备",
+        "lanAllowedIpsAll": "网络中的所有设备。用 IP 地址或网段限制，例如 192.168.1.20、192.168.1.0/24",
+        "lanTrustedWifi": "仅在这些 Wi-Fi 网络中共享",
+        "lanTrustedWifiAll": "所有网络。填写 Wi-Fi 名称（用 ; 分隔）可停止在其他网络中共享，例如公共 Wi-Fi",
+        "lanTrustWired": "也在有线网络中共享",
         "connectionSharing": "连接共享",
         "qrCode": "二维码",
         "closedInVpn": "VPN 模式下关闭,除非共享",
@@ -774,6 +1348,10 @@
         "otherPorts": "其他端口",
         "closedInVpnLocal": "VPN 模式下关闭"
       },
+      "advanced": {
+        "title": "高级",
+        "subtitle": "分析网络的工具"
+      },
       "tlsTricks": {
         "title": "TLS 技巧",
         "enable": "开启分片",
@@ -792,6 +1370,18 @@
         "padding": {
           "enable": "开启填充",
           "size": "填充大小"
+        },
+        "spoof": {
+          "sni": "SNI 欺骗（实验性）",
+          "off": "关闭",
+          "method": "SNI 欺骗方法",
+          "needsAdmin": "需要管理员（root）权限。连接时 Hiddify 会请求权限，除非你选择不使用它连接；没有权限时 SNI 欺骗保持关闭。",
+          "needsRoot": "需要 root 权限，而 Hiddify 在此设备上没有该权限：SNI 欺骗保持关闭。",
+          "needsVpnMode": "需要 root 权限，而 Hiddify 仅在 VPN 模式下拥有该权限：在代理模式下 SNI 欺骗保持关闭。",
+          "ttl": "SNI 欺骗 TTL",
+          "ttlDefault": "默认（8）",
+          "fakeTtlInfo": "fake-ttl 不需要 root 权限。伪造包会以较小的 TTL 发送，因此永远不会到达服务器：请把 TTL 设置得低于到服务器的跳数。如果连接失败，请把它调低。",
+          "useFakeTtl": "选择 fake-ttl 方法：它在这里无需 root 权限即可工作。其他方法需要 root，因此使用它们时 SNI 欺骗会保持关闭。"
         }
       },
       "chain": {
@@ -890,6 +1480,7 @@
             "keepalive": "UDP 保活 (s)",
             "packetSize": "初始数据包大小",
             "reconnectDelay": "重新连接延迟 (s)",
+            "disableConnectionId": "关闭 QUIC 连接 ID",
             "tlsInsecure": "跳过 TLS 验证",
             "fragment": "分片 TLS",
             "fragmentDelay": "分片回退延迟 (ms)",
@@ -907,6 +1498,18 @@
         },
         "psiphon": {
           "selectServerRegion": "选择服务器地区",
+          "protocolMode": "协议",
+          "protocolModes": {
+            "auto": "@:common.auto",
+            "direct": "直连 Psiphon 服务器",
+            "cdn": "CDN 前置",
+            "inproxy": "Conduit（in-proxy）"
+          },
+          "oslRootUrl": "混淆服务器列表（OSL）URL",
+          "beastMode": "野兽模式",
+          "beastModeMsg": "从一开始就全力搜索：同时尝试所有协议和更多服务器。会消耗更多电量和流量。",
+          "keepServer": "保持相同的 Psiphon 出口 IP",
+          "keepServerMsg": "重新连接后，会为上一个 Psiphon 服务器等待更久，以保持出口 IP 不变。订阅中的 Psiphon 同样适用。当该服务器不再可用时，重新连接会更慢。",
           "regions": {
             "auto": "@:common.auto",
             "at": "奥地利 (at)",
@@ -943,9 +1546,395 @@
           }
         },
         "profile": {
-          "selectProfile": "选择配置",
+          "selectProfile": "选择配置文件",
           "conduitPairingId": "Conduit 配对 ID"
         }
+      }
+    },
+    "filternet": {
+      "title": "分析 FilterNet",
+      "entrySubtitle": "关于你的网络及其过滤情况的完整报告，可用于留存或投诉",
+      "intro": "不经过 VPN，从此设备测试你的网络，并生成一份可在浏览器中打开、保存为 PDF 或随投诉一起发送的报告。大约需要一两分钟，测速时会下载一些测试文件。",
+      "checks": "它会检查 DNS（以及应答是否被伪造）、DNS over HTTPS、TLS、QUIC 和 DoQ、哪些网站按名称（SNI）被封锁、Fastly 及云服务商，并比较访问国内服务器与国外服务器的速度。据此区分是天线、调制解调器或 Wi-Fi 较弱，还是运营商在过滤，并建议哪些方式可能可以穿过。",
+      "privacy": "报告会隐藏你的 IP 地址。不会向任何地方发送任何内容：报告只保留在此设备上，直到你分享它。",
+      "credit": "由 FilterNet 制作",
+      "creditSubtitle": "作者 Aiden Azad (V7lthronyx)，以 MIT 许可证开源。点按查看项目。",
+      "disconnectFirst": "请先断开连接：VPN 开启时，测试会经过 VPN，无法说明你的网络情况。",
+      "start": "开始分析",
+      "again": "再次分析",
+      "stop": "停止",
+      "running": "正在分析：${percent}%",
+      "stages": {
+        "region": "正在准备",
+        "probes": "正在测试 DNS、TLS、QUIC 和被封锁的网站",
+        "speedtest": "正在比较国内与国际速度",
+        "analyze": "正在生成报告"
+      },
+      "done": "报告已就绪。",
+      "open": "打开报告",
+      "save": "保存",
+      "failed": "分析未能完成：${error}",
+      "noReport": "核心结束，但没有生成报告"
+    },
+    "networkCheck": {
+      "title": "网络检查",
+      "entry": "检查网络",
+      "intro": "不经过 VPN，从此设备测试你的网络允许哪些流量通过，并建议哪种代理可能能出去。只需几秒钟，大约建立十几个连接。",
+      "disconnectFirst": "请先断开连接：VPN 开启时，检查会经过 VPN，无法说明你的网络情况。",
+      "start": "检查",
+      "again": "再次检查",
+      "failed": "检查未能运行：${error}",
+      "answered": "${total} 项中有 ${ok} 项有应答",
+      "time": "${ms} ms",
+      "checks": {
+        "http": {
+          "title": "普通 HTTP",
+          "about": "向一个联网检查服务器发出的请求。登录页或过滤器可能会代替它应答。"
+        },
+        "systemDns": {
+          "title": "你的 DNS",
+          "about": "使用设备自身的 DNS 服务器解析域名，DNS 隧道就是这样到达其服务器的。"
+        },
+        "udpDns": {
+          "title": "基于 UDP 的公共 DNS",
+          "about": "向公共解析器查询一个域名。应答位于 10.10.34.x 说明被过滤器注入了。"
+        },
+        "tls": {
+          "title": "TLS（HTTPS）",
+          "about": "像 Chrome 那样与知名网站进行握手。大多数代理需要它。"
+        },
+        "quic": {
+          "title": "QUIC（UDP）",
+          "about": "与知名网站进行 QUIC 握手。基于 UDP 的协议需要它。"
+        },
+        "ipv6": {
+          "title": "IPv6",
+          "about": "连接到公共 IPv6 地址。"
+        }
+      },
+      "status": {
+        "checking": "检查中",
+        "ok": "可用",
+        "partial": "部分可用",
+        "failed": "被封锁"
+      },
+      "suggestion": {
+        "open": {
+          "title": "网络看起来是开放的",
+          "text": "TLS 可以到达测试的每个网站。任何协议都应该可用。"
+        },
+        "tls": {
+          "title": "使用基于 TLS 的代理",
+          "text": "TLS 只能到达部分网站。带 REALITY、位于 CDN 后面或使用 TLS 分片的代理应该可用。"
+        },
+        "udp": {
+          "title": "尝试基于 UDP 的协议",
+          "text": "TLS 被封锁，但 QUIC 可以通过。Hysteria2、TUIC、WireGuard 或 WARP 可能可用。"
+        },
+        "plain": {
+          "title": "尝试不带 TLS 的代理",
+          "text": "只有普通 HTTP 能出去。基于 WebSocket 或 80 端口 HTTP 的 VMess 或 VLESS（也许在 CDN 后面）可能可用。"
+        },
+        "dnsTunnel": {
+          "title": "使用 DNS 隧道",
+          "text": "只有 DNS 能出去。剩下的选择是 DNS 隧道（DNSTT、MasterDNS、Soar）：速度慢，但可能可用。"
+        },
+        "captive": {
+          "title": "登录网络",
+          "text": "网络的一个页面代替网站应答了。请打开浏览器登录，然后重新检查。"
+        },
+        "offline": {
+          "title": "什么都出不去",
+          "text": "没有任何检查得到应答。请确认设备已联网：网络现在可能封锁了一切。"
+        }
+      }
+    },
+    "leakTest": {
+      "title": "泄漏测试",
+      "entry": "检查是否存在泄漏",
+      "again": "再次测试",
+      "hero": {
+        "running": "正在检查你的连接…",
+        "progress": "已完成 ${done}/${total} 项检查",
+        "safe": "未发现泄漏",
+        "safeMsg": "网站看到的是你的代理，而不是你。",
+        "unsure": "有一项需要确认",
+        "unsureMsg": "有一个不在你代理范围内的服务器出现了。请看下面是否属于你。",
+        "leak": "你的连接存在泄漏",
+        "leakMsg": "网站可以看到你自己的网络。请看下面如何修复。",
+        "routing": "部分网站绕过了你的代理",
+        "routingMsg": "未发现泄漏，但你的路由设置会让部分网站直连。它们会看到你自己的地址。",
+        "unknown": "测试未完成",
+        "unknownMsg": "有测试服务器没有应答。请稍后重试。",
+        "disconnected": "连接后运行测试",
+        "disconnectedMsg": "此测试检查你连接时网站能了解到你的哪些信息。",
+        "waiting": "正在等待连接…",
+        "noTestPort": "测试无法访问此连接",
+        "noTestPortMsg": "Android 会把 Hiddify 自身留在 VPN 之外，因此测试会经过连接的一个私有端口，而它没有打开。请重新连接后再测试。"
+      },
+      "route": {
+        "you": "你",
+        "proxy": "代理",
+        "sites": "网站"
+      },
+      "identity": {
+        "title": "网站看到的信息",
+        "throughProxy": "你通过代理访问时的地址",
+        "withoutProxy": "你自己的地址",
+        "notFound": "无法得知",
+        "hint": "点按地址可显示，长按可复制。",
+        "region": "你所在的地区",
+        "regionFrom": "根据你的${sources}判断"
+      },
+      "kind": {
+        "proxy": "你的代理",
+        "publicDns": "公共 DNS",
+        "yours": "你的网络",
+        "other": "不是你的代理",
+        "yourCountry": "你的国家",
+        "configuredDns": "你的 DNS"
+      },
+      "source": {
+        "network": "移动网络",
+        "sim": "SIM 卡",
+        "timeZone": "时区",
+        "setting": "地区设置",
+        "language": "语言"
+      },
+      "dns": {
+        "title": "DNS",
+        "about": "DNS 把网站名称转换为地址。应答的人能看到你访问的每一个网站。",
+        "checking": "正在检查哪些服务器应答…",
+        "safe": "网站名称通过你的代理解析",
+        "unsure": "有代理之外的 DNS 服务器在应答",
+        "leak": "你自己的网络能看到你访问的网站",
+        "leakCountry": "你所在国家的 DNS 服务器能看到你访问的网站",
+        "unknown": "DNS 测试服务器没有应答",
+        "servers": "应答的服务器",
+        "unsureTip": "如果 ${org} 是你的网络服务商，那么你的 DNS 存在泄漏。如果不是，则是你的代理选择了此服务器，不会暴露你。",
+        "leakTipProxy": "在代理模式下，未设置为使用代理的应用会自己解析域名。VPN 模式会让每个应用的 DNS 都经过代理。",
+        "leakTipVpn": "域名在代理之外解析。请把远程 DNS 设置为公共服务器，例如 1.1.1.1。",
+        "notAnswered": "应答的不是你的 DNS 服务器",
+        "notAnsweredTip": "你的代理没有收到 ${server} 的应答，因此 Hiddify 询问了备用 DNS 服务器。你的查询仍然经过代理。请检查地址，或选择其他 DNS 服务器。",
+        "yourServer": "你的 DNS 服务器",
+        "answered": "通过你的代理应答你的查询",
+        "notAnsweredShort": "未应答：由备用服务器应答",
+        "notFound": "找不到它的地址"
+      },
+      "webrtc": {
+        "title": "WebRTC",
+        "about": "浏览器使用 WebRTC 进行通话。任何网站都可以向它询问你的地址，即使经过代理。",
+        "checking": "正在向 STUN 服务器询问你的地址…",
+        "safe": "WebRTC 只显示你代理的地址",
+        "blocked": "没有 UDP 能出去，因此 WebRTC 无法显示地址",
+        "blockedTip": "UDP 被封锁时，浏览器中的通话可能无法使用。",
+        "unsure": "WebRTC 显示了一个不是你代理的地址",
+        "leak": "WebRTC 显示了你自己的地址",
+        "leakCountry": "WebRTC 显示了位于你所在国家的地址",
+        "noAnswer": "无应答",
+        "unsureTip": "如果 ${org} 是你的网络服务商，那么 WebRTC 会暴露你。",
+        "leakTipProxy": "在代理模式下，UDP 不经过代理。请使用 VPN 模式，或在浏览器中关闭 WebRTC。",
+        "leakTipV6": "你的 IPv6 流量绕过了代理。请在路由设置中开启 IPv6，或在此设备上关闭 IPv6。",
+        "leakTipVpn": "UDP 绕过了代理。请在浏览器中关闭 WebRTC，或使用阻止 WebRTC 的扩展。"
+      },
+      "routing": {
+        "title": "路由",
+        "about": "路由规则可以让部分网站或应用直连，绕过代理。这些网站会看到你自己的地址，你的网络服务商也能看到你访问了哪些网站。",
+        "safe": "所有流量都经过你的代理",
+        "region": "${region} 的网站绕过了你的代理",
+        "rules": "你自己的规则让部分流量绕过了代理",
+        "both": "${region} 的网站和你自己的规则绕过了你的代理",
+        "regionTip": "${region} 的网站是直连的：它们会看到你自己的地址，你的网络服务商也能看到它们。如果它们也应该经过代理，请在路由设置中关闭地区规则。断网保护也会让它们经过代理。",
+        "rulesTip": "这些规则匹配到的内容都会直连，使用你自己的地址。请确认这是你想要的。",
+        "yourRules": "你的直连规则"
+      },
+      "browser": {
+        "title": "Cookie 与浏览器指纹",
+        "verdict": "取决于你的浏览器，而不是代理",
+        "about": "无论你的地址是什么，网站都可以通过 Cookie 和浏览器的细节来识别你。代理无法改变这一点，但你的浏览器可以。",
+        "tipPrivate": "对于不想与你关联的网站，请使用隐私窗口。",
+        "tipCookies": "阻止第三方 Cookie 并开启跟踪保护。",
+        "browsers": "抵抗指纹识别的浏览器",
+        "browsersAbout": "网站可以通过窗口大小、时区、操作系统、版本、字体，以及绘制画布和播放音频的方式区分你的浏览器。这些浏览器会用以下两种方式之一隐藏这些信息。",
+        "randomOrder": "以下按随机顺序列出，每次不同：没有哪个排在前面。",
+        "uniform": "看起来和所有人一样",
+        "randomized": "每个网站都不同",
+        "mullvad": "Mullvad Browser：每个用户的浏览器看起来都一样，具有标准的窗口大小（letterboxing）、UTC 时区、单一的操作系统和版本字符串，且没有画布、音频或字体痕迹。它与 Tor Project 合作开发，但不使用 Tor 网络；请配合你的代理使用。",
+        "tor": "Tor Browser：与 Mullvad Browser 相同的统一人群，但通过 Tor 网络。",
+        "librewolf": "LibreWolf：开启了指纹抵抗、letterboxing、UTC 时区并内置 uBlock Origin 的 Firefox。",
+        "brave": "Brave：阻止跟踪器，并针对每个网站更改它上报的画布、音频和字体值，让指纹无法跟随你。它会报告真实的窗口大小。",
+        "extensions": "扩展存在风险。每一个扩展都能读取你打开的页面、Cookie 和你输入的内容并将其发送出去；而且每添加一个扩展，浏览器就更容易被区分。请保留浏览器自带的扩展（Mullvad Browser 和 LibreWolf 中的 uBlock Origin），不要安装任何你不完全信任的扩展。",
+        "tipTest": "看看你的浏览器在网站眼中多么独特。",
+        "test": "测试你的浏览器"
+      },
+      "action": {
+        "useVpn": "使用 VPN 模式",
+        "dnsSettings": "DNS 设置",
+        "routingSettings": "路由设置"
+      },
+      "details": {
+        "network": "网络",
+        "range": "网段",
+        "place": "地点",
+        "timeZone": "时区",
+        "registered": "注册于 ${country}"
+      },
+      "ipv6": {
+        "title": "IPv4 与 IPv6",
+        "about": "许多网络在 IPv4 之外还承载 IPv6。如果代理只承载 IPv4，IPv6 流量就可能绕过它并显示你自己的地址。",
+        "checking": "正在通过 IPv4 和 IPv6 检查你的地址…",
+        "safe": "IPv6 流量经过你的代理",
+        "none": "没有 IPv6 能出去，因此不会泄漏",
+        "unsure": "IPv6 是从不是你代理的网络发出的",
+        "leak": "IPv6 绕过了你的代理",
+        "leakCountry": "IPv6 显示了位于你所在国家的地址",
+        "unknown": "IPv4 和 IPv6 测试服务器没有应答",
+        "unsureTip": "如果 ${org} 是你的网络服务商，那么你的 IPv6 流量绕过了代理。请在路由设置中开启 IPv6，或在此设备上关闭 IPv6。",
+        "leakTip": "你的 IPv6 流量绕过了代理。请在路由设置中开启 IPv6，或在此设备上关闭 IPv6。",
+        "noAnswer": "无法出去",
+        "preferred": "优先尝试",
+        "fallback": "回退"
+      },
+      "torrent": {
+        "title": "种子下载",
+        "about": "种子客户端会告诉跟踪器和节点可以联系到它的地址。即使你的浏览器没有绕过代理，它也可能绕过。",
+        "idle": "可选：测试你的种子客户端",
+        "waiting": "正在等待你的种子客户端…",
+        "safe": "你的种子客户端显示的是你代理的地址",
+        "unsure": "你的种子客户端显示了一个不是你代理的地址",
+        "leak": "你的种子客户端显示了你自己的地址",
+        "leakCountry": "你的种子客户端显示了位于你所在国家的地址",
+        "howTo": "将此磁力链接添加到你的种子客户端。它不会下载任何内容：它唯一的跟踪器 ipleak.net 会记录你的客户端宣告的地址。几秒钟内结果就会显示在这里。",
+        "start": "获取磁力链接",
+        "copy": "复制链接",
+        "open": "在种子应用中打开",
+        "port": "端口 ${port}",
+        "unsureTip": "如果 ${org} 是你的网络服务商，那么你的种子客户端绕过了代理。",
+        "leakTip": "你的种子客户端绕过了代理。请使用 VPN 模式，或把客户端的代理设置为 Hiddify 的本地代理。",
+        "noAnswer": "ipleak.net 没有应答。正在重试…"
+      },
+      "services": {
+        "title": "服务",
+        "about": "像浏览器一样，通过当前使用的代理询问每个服务是否可用，以及它认为你位于哪个国家。点按某个服务可查看检查方式。",
+        "running": "${total} 个中有 ${done} 个已应答",
+        "summary": "${total} 个中有 ${available} 个可用"
+      },
+      "more": {
+        "title": "网站还能看到什么",
+        "verdict": "取决于你的浏览器和设备",
+        "about": "除了你的地址，浏览器还会告诉网站你的时区和语言，并且可以请求你的位置。代理无法改变这些。",
+        "timeZone": "时区",
+        "languages": "语言",
+        "unknown": "未知",
+        "mismatch": "你的时区位于 ${country}，但你的地址在别处：网站可以判断你使用了代理。",
+        "tipLocation": "不要让浏览器使用你的位置，或设为每次询问。",
+        "test": "在 ipleak.net 进行完整检查"
+      },
+      "copied": "已复制",
+      "privacy": "此测试会询问 ipleak.net、bash.ws、ip.sb 以及 Google 和 Cloudflare 的 STUN 服务器。不会向 Hiddify 发送任何内容。"
+    },
+    "connections": {
+      "title": "连接",
+      "notRunning": "连接后可查看经过 VPN 的流量。",
+      "empty": "当前没有连接。",
+      "error": "无法读取连接：${message}",
+      "filter": "搜索连接，或输入一个网站以测试其路由",
+      "noMatch": "当前没有到 ${query} 的连接。测试它将走向何处：",
+      "testRoute": "测试路由",
+      "routeOf": "${query} 的路由",
+      "count": "${n} 个连接",
+      "close": "关闭连接",
+      "closeAll": "关闭所有连接",
+      "closeFailed": "无法关闭：${message}",
+      "finalRule": "无规则：最终出口",
+      "showPrograms": "显示程序名称",
+      "showProgramsMsg": "向系统询问每个连接是由哪个程序打开的。会多占用一点 CPU，并会重新连接。",
+      "routeTest": {
+        "title": "测试路由",
+        "subtitle": "某个网站会走向哪里？不会打开任何连接。",
+        "hint": "域名、IP 地址或链接",
+        "appHint": "来自应用（可选）：chrome、chrome.exe、firefox",
+        "appHintAndroid": "来自应用（可选）：com.android.chrome",
+        "test": "测试",
+        "dnsAnswer": "DNS 应答",
+        "dnsServers": "DNS 服务器",
+        "dnsRules": "DNS 规则",
+        "noDnsRule": "未匹配任何 DNS 规则：使用默认服务器",
+        "rule": "路由规则",
+        "noRule": "未匹配任何规则：最终出口",
+        "outbound": "经过",
+        "blocked": "已封锁",
+        "dnsHijack": "由应用自身的 DNS 应答",
+        "error": "无法测试：${message}",
+        "note": "假设请求中可以看到网站名称。实际连接可能不同，例如应用无法读取的连接。"
+      }
+    },
+    "killSwitch": {
+      "title": "断网保护（Kill switch）",
+      "subtitle": "即使 VPN 断开，也不会泄漏",
+      "on": "开启",
+      "off": "关闭",
+      "modeLocked": "断网保护会保持 VPN 模式",
+      "stopHint": "断网保护已开启。请按住按钮以停止，或在其设置中关闭断网保护。",
+      "holdToStop": "按住以停止",
+      "tipBlocks": "任何流量都无法绕过 VPN",
+      "tipHold": "按住连接按钮以停止",
+      "tipStrict": "VPN 模式、严格路由、不使用地区绕过",
+      "tipCustomRouting": "VPN 模式、严格路由、你的路由规则",
+      "heroOn": "你的流量只能通过 VPN 发出",
+      "heroOff": "开启后，任何流量都无法在 VPN 之外发出",
+      "how": {
+        "title": "它如何保护你",
+        "vpn": "在 VPN 模式下使用严格路由，因此每个应用都经过隧道。",
+        "region": "你所在地区的网站也会经过代理，而不是绕过它。",
+        "customRouting": "自定义路由已开启：你所在地区的网站以及路由规则设为直连的网站会绕过代理，看到你自己的 IP。",
+        "drop": "在 VPN 连接期间，以及 VPN 断开或 Hiddify 自行停止时，流量会被封锁，而不是直接发出。"
+      },
+      "options": "选项",
+      "firewall": "防火墙封锁",
+      "firewallSubtitle": "系统防火墙规则会封锁隧道之外的一切，即使核心崩溃也依然有效。",
+      "firewallStatus": "防火墙",
+      "firewallActive": "已生效：隧道之外的流量被封锁",
+      "firewallInactive": "未生效",
+      "firewallUnknown": "无法判断：连接一次以检查",
+      "firewallCheck": "检查",
+      "allowLan": "允许本地网络",
+      "allowLanSubtitle": "流量被封锁时，打印机、NAS 和路由器仍可使用。",
+      "applePush": "通过 VPN 推送通知",
+      "applePushSubtitle": "Apple 通知会使用代理，代理不可用时通知停止。需要 iOS 16.4 或更新版本。重新连接后生效。",
+      "applePushTurnsOn": "会开启断网保护。",
+      "customRouting": "自定义路由",
+      "customRoutingSubtitle": "你的地区和路由规则会像未开启断网保护时一样生效。设为直连的网站会看到你自己的 IP。",
+      "customRoutingWarning": {
+        "title": "开启自定义路由？",
+        "msg": "你所在地区的网站以及路由规则设为直连的网站会绕过代理。它们可能泄漏你的 IP：看到的是你自己的 IP 和网络，而不是 VPN 的。",
+        "confirm": "开启"
+      },
+      "hold": "按住以停止",
+      "holdSubtitle": "点按连接按钮、托盘、通知或快捷设置磁贴不会停止 VPN。",
+      "quick": "在快速设置中显示",
+      "quickSubtitle": "开启时始终显示在那里。",
+      "alwaysOn": "始终开启的 VPN",
+      "alwaysOnSubtitle": "同时请在 Android 设置中开启“在没有 VPN 的情况下屏蔽连接”，这样即使 Hiddify 未运行，流量也保持被封锁。",
+      "leakTest": "检查是否存在泄漏",
+      "leakTestSubtitle": "看看网站能了解到你的哪些信息",
+      "warning": {
+        "title": "开启断网保护？",
+        "intro": "Hiddify 会让每一个字节都留在 VPN 之内。这也意味着：",
+        "noInternet": "如果 VPN 断开或无法连接，在它重新连上或你关闭断网保护之前，你将无法上网。",
+        "vpnMode": "必须使用 VPN 模式，且在开启期间无法更改。",
+        "admin": "在这台电脑上，它会以管理员权限运行，以保持防火墙规则生效。",
+        "region": "你所在地区的网站也会经过代理：它们可能变慢，而且仅限本国访问的网站可能打不开。断网保护选项中的自定义路由可以让它们直连。",
+        "hold": "要断开连接，请按住连接按钮。",
+        "confirm": "开启",
+        "system": "Apple 的 VPN 会把所有流量送入隧道，并在隧道断开时予以封锁。无需防火墙规则或管理员权限。"
+      },
+      "bySystem": "由系统保持",
+      "bySystemSubtitle": "Apple 的 VPN 会把所有流量送入隧道，并在隧道断开时予以封锁。无需防火墙规则或管理员权限。",
+      "releaseFailed": {
+        "title": "防火墙仍然开启",
+        "msg": "Hiddify 无法移除断网保护的防火墙，因此你的网络可能仍被封锁。Hiddify 会在后台继续尝试。要现在重试吗？",
+        "retry": "重试"
       }
     }
   },
@@ -974,13 +1963,22 @@
       "remainingUnlimited": "无限制",
       "updatedJustNow": "刚刚更新",
       "updatedMinutesAgo(plural, param=n)": {
+        "one": "$n 分钟前更新",
         "other": "$n 分钟前更新"
       },
       "updatedHoursAgo(plural, param=n)": {
+        "one": "$n 小时前更新",
         "other": "$n 小时前更新"
       },
       "updatedDaysAgo(plural, param=n)": {
+        "one": "$n 天前更新",
         "other": "$n 天前更新"
+      },
+      "updatedShort": {
+        "now": "刚刚",
+        "minutes": "${n}分钟",
+        "hours": "${n}小时",
+        "days": "${n}天"
       },
       "remainingTrafficSemanticLabel": "已使用 ${consumed} / ${total} 流量",
       "remainingTraffic": "剩余流量",
@@ -995,7 +1993,8 @@
       "title": "排序方式",
       "sort": {
         "name": "按字母顺序",
-        "lastUpdate": "最近更新"
+        "lastUpdate": "最近更新",
+        "manual": "我的顺序"
       },
       "direction": {
         "newestFirst": "最新优先",
@@ -1050,8 +2049,12 @@
         }
       },
       "addProfileByDeepLinkWarning": {
-        "title": "添加配置？",
-        "message": "来自“${host}”的外部链接想要添加新配置。要导入吗？"
+        "title": "添加配置文件？",
+        "message": "来自“${host}”的外部链接想要添加新配置文件。要导入吗？"
+      },
+      "addProfileFromFilesWarning": {
+        "title": "从文件添加配置文件？",
+        "message": "这些文件是通过 Hiddify 打开的：\n${names}\n要将它们添加为配置文件吗？"
       },
       "importRouteRuleByDeepLinkWarning": {
         "title": "导入路由规则？",
@@ -1106,6 +2109,20 @@
           "cons": [
             "忽略系统代理的应用，如 Telegram、许多游戏和一些更新工具，不受保护。",
             "如果它们无法使用，请改用 VPN 模式。"
+          ]
+        },
+        "routerMode": "路由器模式",
+        "routerCovers": "这台电脑以及以它为网关的设备",
+        "useRouter": "使用路由器模式",
+        "helpRouter": {
+          "what": "适用于整个网络的 VPN 模式：Hiddify 还会转发以这台电脑为网关的手机、电视和电脑的流量，它们无需任何设置。",
+          "pros": [
+            "这台电脑后面的每台设备都会经过 Hiddify。",
+            "使用 nftables，速度快，并且对忽略代理的应用同样有效。"
+          ],
+          "cons": [
+            "和 VPN 模式一样需要管理员权限。",
+            "其他设备必须把这台电脑作为网关。"
           ]
         }
       },
@@ -1170,9 +2187,113 @@
       "country": "国家",
       "tapToTest": "点击测试",
       "error": "失败原因",
+      "realityRejected": "服务器不接受此应用：链接很可能已过期（其密钥、短 ID 或服务器名称已更改）。请向服务商重新获取链接，并检查设备的日期和时间是否正确。",
       "keepLoaded": "固定代理",
       "keepLoadedBody": "无论延迟多高，它都会和最快的代理一起保持加载并接受测试。",
-      "changeCountry": "更改国家"
+      "changeCountry": "更改国家",
+      "services": "服务"
+    },
+    "serviceCheck": {
+      "title": "服务检查",
+      "subtitle": "这些服务通过此代理是否可用，以及它们把它定位在哪里",
+      "checkAgain": "重新检查",
+      "request": "请求其他服务",
+      "failed": "检查无法运行：${error}",
+      "seenAs": "被视为 ${ip}",
+      "categories": {
+        "ai": "AI",
+        "streaming": "流媒体",
+        "social": "社交",
+        "ipReputation": "IP 信誉"
+      },
+      "status": {
+        "checking": "检查中…",
+        "available": "可用",
+        "partial": "部分可用",
+        "blocked": "被封锁",
+        "unknown": "未知",
+        "failed": "无应答"
+      },
+      "services": {
+        "googleSearch": "Google 搜索",
+        "wikipediaEditing": "Wikipedia 编辑",
+        "steam": "Steam 商店",
+        "ipType": "地址类型"
+      },
+      "details": {
+        "originalsOnly": "仅 Netflix 自制剧",
+        "captcha": "Google 要求进行人机验证",
+        "editingBlocked": "来自此地址的编辑被封锁",
+        "notOffered": "此地区不提供",
+        "challenge": "网站要求浏览器证明它是真人",
+        "googlePlaces": "Google 自己的页面将此地址视为 ${country}；Gemini 则根据地址所在位置判断",
+        "offeredFrom": "起售价 ${price}",
+        "noPlan": "页面没有提供任何套餐，也没有说明原因",
+        "addressCountry": "页面未标明地区；根据地址所在国家判断",
+        "telegramAppsOnly": "应用可以连接，但 t.me 打不开",
+        "telegramSiteOnly": "t.me 可以打开，但 Telegram 的服务器不响应应用"
+      },
+      "sheet": {
+        "howChecked": "检查方式",
+        "requests": "通过代理的请求",
+        "noRequests": "此次检查没有发出请求",
+        "noAnswer": "无应答",
+        "time": "${ms} ms",
+        "error": "无应答：${error}",
+        "redirects": "经过以下重定向",
+        "location": "重定向到",
+        "found": "结论依据",
+        "answer": "应答",
+        "copy": "复制详情",
+        "copied": "已复制",
+        "report": "报告错误结果"
+      },
+      "about": {
+        "chatgpt": "询问 OpenAI 的 API 该国是否受支持：在不提供 ChatGPT 的地方会回答 \"unsupported_country\"。国家/地区由 chatgpt.com 前面的 Cloudflare 对该地址的定位决定。",
+        "claude": "打开 claude.ai 但不跟随其重定向：在不提供 Claude 的地方，它会把访客送到“该地区不可用”页面。国家/地区由 claude.ai 前面的 Cloudflare 对该地址的定位决定。",
+        "gemini": "打开 gemini.google.com，页面必须正常应答且不要求人机验证；然后查询服务所看到的地址所在国家，并在 Google 提供 Gemini 的国家列表中查找。Google 自己的页面有时会把 VPN 出口当作其用户来源的国家；这会显示出来，但不作为判断依据。",
+        "grok": "打开 grok.com，读取 xAI 将该地址归属的国家，以及页面是否说明 Grok 在该地不可用。",
+        "copilot": "打开 copilot.microsoft.com，页面必须应答，并读取 Copilot 所共享服务的 Bing 将该地址归属的地区。",
+        "antigravity": "打开 antigravity.google，页面必须应答；然后查询服务所看到的地址所在国家，并在 Google 提供 Antigravity 的国家列表中查找。Antigravity 还会根据你的 Google 账号所在国家判断，而这是任何检查都看不到的。",
+        "netflix": "打开一部 Netflix 自制剧（只要提供 Netflix 的地方就有）和一部授权作品（只有当 Netflix 把该地址视为家庭网络时才提供）。国家/地区可以从 Netflix 重定向到的地址中看出。只检查自制剧：即“仅 Netflix 自制剧”。",
+        "youtubePremium": "打开 youtube.com/premium 并查找在售的套餐（其价格、试用按钮）。YouTube 只在它把该地址归属的地区销售 Premium，在其他地方会显示 \"Premium is not available in your country\"；页面上的“无广告”文字和国家信息在任何地方都有，因此不能单独作为依据。",
+        "spotify": "打开 spotify.com/premium 但不跟随其重定向，并读取它把访客送到的国家。",
+        "primeVideo": "打开 primevideo.com，读取页面的地区，以及页面是否说明该服务在该地区受限。",
+        "tiktok": "打开 tiktok.com 并读取页面上的地区。当页面没有标明时（TikTok 最初为某些地址提供的简短页面就是如此），则根据地址所在国家判断：TikTok 在中国、香港和印度不提供。",
+        "discord": "询问 Discord 的 API 其应用应连接到哪里：无需账号即可得到回答。不检查语音和视频通话。",
+        "telegram": "向 Telegram 应用所连接的某一台服务器发送建立连接的第一条消息（无需账号），并打开 t.me。如果只有其中一个应答，结果为“部分可用”。不检查语音和视频通话。",
+        "googleSearch": "搜索 Google：Google 若认为该地址来自机器人，会把它送到人机验证页面，或以 \"too many requests\" 拒绝。",
+        "wikipediaEditing": "打开 Wikipedia 沙盒的编辑页面，当该地址的编辑被封锁时页面会说明，因为 Wikipedia 会封锁开放代理和托管网络。",
+        "steam": "打开 Steam 商店并读取其显示价格所用的国家。",
+        "notebooklm": "打开 notebooklm.google.com，页面必须正常应答且不要求人机验证；然后查询服务所看到的地址所在国家，并在 Google 提供 NotebookLM 的国家列表（即 Gemini 网页应用的国家列表）中查找。NotebookLM 还会根据你的 Google 账号所在国家判断，而这是任何检查都看不到的。",
+        "qwen": "打开 chat.qwen.ai，页面必须应答，且不能拒绝该地址或提示 Qwen 在该地区不可用。Qwen 没有公布国家列表，因此没有其他依据；显示的国家来自该地址。",
+        "metaAi": "打开 meta.ai（Meta AI 应用及其 Muse 模型的网站），页面必须应答，且不能拒绝该地址或提示 Meta AI 在该地区不可用。Meta 在受制裁国家、俄罗斯和中国均不提供：在那里根据地址所在国家判断。",
+        "youtubeMusic": "打开 youtube.com/musicpremium 并查找在售的套餐（其价格、试用按钮），方式同 YouTube Premium。YouTube 只在它把该地址归属的地区销售 Music Premium，在其他地方会显示 \"Premium is not available in your country\"。",
+        "playstation": "打开 playstation.com 但不跟随其重定向。Sony 的网络会拒绝它不信任的地址（\"Access Denied\"），并把其他地址送到其所在国家的网站。PlayStation Network 在俄罗斯、白俄罗斯和受制裁国家不提供。",
+        "ipType": "询问 ipquery.io 服务所看到的地址在哪里，以及它是否属于数据中心、VPN、代理或 Tor（正是这些让网站拒绝它），并获取其风险评分和网络。当 ipquery.io 没有应答时，由 Cloudflare 告知国家。"
+      },
+      "address": {
+        "title": "服务所看到的地址",
+        "network": "网络",
+        "isp": "服务商",
+        "timeZone": "时区",
+        "coordinates": "坐标",
+        "risk": "风险评分",
+        "riskLow": "低",
+        "riskMedium": "中",
+        "riskHigh": "高",
+        "kinds": {
+          "residential": "住宅",
+          "datacenter": "数据中心",
+          "vpn": "VPN",
+          "proxy": "代理",
+          "tor": "Tor",
+          "mobile": "移动网络"
+        },
+        "source": "根据 ${source}",
+        "copy": "复制地址",
+        "copied": "地址已复制"
+      }
     },
     "windowClosing": {
       "askEachTime": "每次询问",
@@ -1280,8 +2401,7 @@
         "bannerMsg": "描述发生了什么，然后点击继续",
         "stop": "停止",
         "ended": "详细日志已结束。请从“报告问题”发送报告。"
-      },
-      "send": "发送报告"
+      }
     },
     "keepTop": {
       "title": "大型订阅",
@@ -1295,6 +2415,10 @@
       "pickByHand": "自己选择代理",
       "region": "地区",
       "anyRegion": "任意地区",
+      "kind": "协议",
+      "anyKind": "任意协议",
+      "protocols": "协议",
+      "transports": "传输方式",
       "keepAnswering": "保留有响应的",
       "keepingAnswering": "只运行有响应的",
       "answering": "有响应",
@@ -1304,7 +2428,12 @@
       "quickHelp": "它是做什么的？",
       "quickFirst": "上次最快的会先测试",
       "quickStop": "如果其余的以前较慢，测试会提前停止",
-      "quickNew": "新代理和一天未测试的代理总会被测试"
+      "quickNew": "新代理和一天未测试的代理总会被测试",
+      "firstFound": "找到第一个可用后停止",
+      "firstFoundHint": "当 $found 个代理可用时停止，并保留最快的 $keep 个",
+      "firstFoundStop": "一旦有 $found 个代理应答就停止测试；其中最快的 $keep 个会保留，其余不再测试",
+      "firstFoundSaves": "在代理很少可用的大型订阅上节省流量、电量和内存",
+      "firstFoundLater": "每小时会重新测试其余代理，更快的代理会取代其位置"
     },
     "keepTags": {
       "title": "选择代理",
@@ -1314,7 +2443,7 @@
       "none": "清除",
       "run": "使用这 $n 个",
       "sort": "排序",
-      "sortProfile": "配置顺序",
+      "sortProfile": "配置文件顺序",
       "sortPing": "延迟",
       "sortDownload": "下载",
       "sortUpload": "上传",
@@ -1334,6 +2463,8 @@
       "protocol": "协议",
       "country": "国家",
       "anyProtocol": "任意协议",
+      "transport": "传输方式",
+      "anyTransport": "任意传输方式",
       "anyCountry": "任意国家",
       "otherCountries": "其他"
     },
@@ -1381,6 +2512,19 @@
       "join": "加入频道"
     }
   },
+  "desktopControl": {
+    "profiles": "配置文件",
+    "proxies": "代理",
+    "moreProxies": "所有代理…",
+    "copyProxyCommand": "复制终端代理命令",
+    "shellPosix": "Bash / Zsh",
+    "shellPowershell": "PowerShell",
+    "shellCmd": "命令提示符",
+    "proxyCommandCopied": "已复制代理命令：请粘贴到终端中",
+    "localPortClosed": "VPN 模式下本地代理已关闭。要在终端中使用它，请在“本地代理”下开启“在 VPN 模式下保持开启”。",
+    "killSwitchKeepsVpn": "断网保护会保持 VPN 模式",
+    "noOtherMode": "没有其他模式可切换"
+  },
   "connection": {
     "tapToConnect": "点击连接",
     "connect": "连接",
@@ -1397,6 +2541,8 @@
     "errorDetails": "错误详情",
     "reconnect": "重新连接",
     "reconnectMsg": "正在重新连接以应用更改…",
+    "linkConnectAsk": "有链接请求 Hiddify 连接。要现在连接吗？",
+    "linkDisconnectAsk": "有链接请求 Hiddify 断开连接。要现在断开吗？",
     "forwarding": {
       "title": "Windows 的 IP 转发阻断了 VPN",
       "message": "“${adapter}”已开启 IP 转发。关闭后，该网卡上的移动热点和 Internet 共享会停止。断开连接时，Hiddify 会重新开启它。",
@@ -1442,7 +2588,32 @@
       "notFound": "未找到配置文件",
       "invalidConfig": "配置无效",
       "invalidUrl": "URL 无效",
-      "canceledByUser": "用户已取消"
+      "canceledByUser": "用户已取消",
+      "content": {
+        "empty": {
+          "title": "订阅为空",
+          "why": "VPN 服务商的服务器在该链接没有返回任何内容。"
+        },
+        "html": {
+          "title": "链接打开了一个网页",
+          "why": "VPN 服务商的服务器返回的是网页，而不是订阅。链接可能有误，或页面要求你登录。"
+        },
+        "unreadable": {
+          "title": "订阅中未找到服务器",
+          "why": "Hiddify 无法从收到的内容中读取任何服务器。"
+        },
+        "tips": [
+          "向你的 VPN 服务商重新获取链接并完整复制",
+          "该链接可能是为其他应用制作的：请向你的 VPN 服务商索取可在 Hiddify 中使用的链接"
+        ],
+        "received": "收到的内容",
+        "headers": "响应头",
+        "body": "内容",
+        "noHeaders": "没有响应头：内容是粘贴或打开的",
+        "truncated": "共 $total 字节，显示前 $shown 字节",
+        "copy": "复制收到的内容",
+        "reason": "原因"
+      }
     },
     "download": {
       "details": "详情",
@@ -1476,6 +2647,14 @@
         "tips": [
           "检查您是否复制了完整的链接",
           "向您的 VPN 提供商索取新链接：订阅可能已被删除"
+        ]
+      },
+      "authRequired": {
+        "title": "此链接需要用户名和密码",
+        "why": "此订阅的服务器要求你登录。",
+        "tips": [
+          "重新添加链接，并输入你的 VPN 服务商提供的用户名和密码",
+          "如果你没有这些信息，请联系你的 VPN 服务商"
         ]
       },
       "denied": {
@@ -1582,7 +2761,8 @@
       "unexpected": "意外失败",
       "missingVpnPermission": "缺少 VPN 权限",
       "missingNotificationPermission": "缺少通知权限",
-      "core": "核心错误"
+      "core": "核心错误",
+      "serviceLost": "VPN 服务已停止"
     },
     "singbox": {
       "serviceNotRunning": "服务未运行",

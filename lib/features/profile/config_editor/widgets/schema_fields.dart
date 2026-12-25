@@ -364,7 +364,8 @@ List<InlineSpan> codeSpans(String text, ThemeData theme) {
   ];
 }
 
-InputDecoration _inputDecoration(BuildContext context, {String? hint, String? error, Widget? suffix}) =>
+/// How every text field and menu of the editor looks.
+InputDecoration fieldDecoration(BuildContext context, {String? hint, String? error, Widget? suffix}) =>
     InputDecoration(
       isDense: true,
       hintText: hint,
@@ -463,7 +464,7 @@ class ScalarInput extends HookWidget {
       maxLines: long ? 4 : 1,
       keyboardType: _integer || _number ? TextInputType.number : TextInputType.text,
       inputFormatters: _integer ? [FilteringTextInputFormatter.allow(RegExp('[0-9-]'))] : null,
-      decoration: _inputDecoration(
+      decoration: fieldDecoration(
         context,
         hint: hint,
         error: error,
@@ -534,7 +535,7 @@ class EnumInput extends StatelessWidget {
     return DropdownButtonFormField<Object?>(
       initialValue: options.contains(value) ? value : null,
       isExpanded: true,
-      decoration: _inputDecoration(context),
+      decoration: fieldDecoration(context),
       items: [for (final option in options) DropdownMenuItem(value: option, child: Text(display(option)))],
       onChanged: onChanged,
     );
@@ -633,7 +634,7 @@ class ListInput extends HookWidget {
         TextField(
           controller: controller,
           keyboardType: element.kind == SchemaKind.string ? TextInputType.text : TextInputType.number,
-          decoration: _inputDecoration(
+          decoration: fieldDecoration(
             context,
             hint: t.pages.configEditor.addValueHint,
             suffix: Row(
@@ -698,7 +699,7 @@ class MapInput extends HookWidget {
                   flex: 2,
                   child: TextField(
                     controller: k,
-                    decoration: _inputDecoration(context, hint: s.entryName),
+                    decoration: fieldDecoration(context, hint: s.entryName),
                     onChanged: (_) => write(),
                   ),
                 ),
@@ -707,7 +708,7 @@ class MapInput extends HookWidget {
                   flex: 3,
                   child: TextField(
                     controller: v,
-                    decoration: _inputDecoration(context, hint: s.entryValue),
+                    decoration: fieldDecoration(context, hint: s.entryValue),
                     onChanged: (_) => write(),
                   ),
                 ),
@@ -759,7 +760,7 @@ class JsonInput extends HookWidget {
       minLines: 1,
       maxLines: 12,
       style: const TextStyle(fontFamily: 'monospace', fontFamilyFallback: ['Menlo', 'Consolas'], fontSize: 13),
-      decoration: _inputDecoration(context, hint: '{ }', error: error.value),
+      decoration: fieldDecoration(context, hint: '{ }', error: error.value),
       onChanged: (text) {
         if (text.trim().isEmpty) {
           error.value = null;
@@ -1046,7 +1047,7 @@ class _OptionPicker extends HookWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: TextField(
               autofocus: options.length > 8,
-              decoration: _inputDecoration(context, hint: searchHint).copyWith(prefixIcon: const Icon(Icons.search)),
+              decoration: fieldDecoration(context, hint: searchHint).copyWith(prefixIcon: const Icon(Icons.search)),
               onChanged: (v) => query.value = v,
             ),
           ),

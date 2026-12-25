@@ -683,6 +683,34 @@
       }
     },
     "configEditor": {
+      "aether": {
+        "title": "Aether",
+        "hint": "Free Cloudflare WARP, set up your way",
+        "protocol": "Protocol",
+        "protocolHint": "How this proxy reaches Cloudflare. With two, the second runs inside the first, which hides more but is slower.",
+        "wireGuardHint": "Fast. Some networks recognize and block it.",
+        "masqueHint": "Looks like ordinary web traffic.",
+        "transportSubtitle": "How the traffic travels to Cloudflare.",
+        "http3Hint": "Faster, when the network lets UDP through.",
+        "http2Hint": "For networks that slow down or block UDP.",
+        "exitCountry": "Exit country",
+        "exitCountryPsiphonHint": "Psiphon makes the first contact from this country, then traffic goes direct.",
+        "exitCountryNat64Hint": "Traffic goes through a public gateway in this country. It can’t read your traffic.",
+        "obfuscation": "Obfuscation",
+        "obfuscationHint": "Extra packets that hide the start of the connection. Auto looks for what gets through.",
+        "off": "Off",
+        "endpointSubtitle": "The Cloudflare address this proxy connects to.",
+        "endpointHint": "Leave it empty to scan for one, or enter one such as `162.159.198.2:443`.",
+        "scan": "Scan depth",
+        "scanHint": "How many addresses to try. Stealth tries a few, slowly, to draw less attention.",
+        "scanFast": "Fast",
+        "scanBalanced": "Balanced",
+        "scanThorough": "Thorough",
+        "scanStealth": "Stealth",
+        "ipVersion": "IP version",
+        "reviewTwoSubtitle": "This adds two endpoints, one inside the other. Tap one in the list to change its options.",
+        "serverNameHint": "The site name that filters see. Separate several with commas."
+      },
       "proxies": "Proxies",
       "endpoints": "Endpoints",
       "addProxy": "Add proxy",
@@ -800,6 +828,30 @@
         "subscriptionTitle": "Subscription link",
         "nameHint": "Such as My servers",
         "empty": "Add at least one proxy first."
+      },
+      "jsonEditor": {
+        "title": "Config Editor:  ",
+        "results": "$n results",
+        "changeEditor": "Change editor",
+        "tree": "Tree",
+        "text": "Text",
+        "expandAll": "Expand All",
+        "collapseAll": "Collapse All",
+        "format": "Format",
+        "copy": "Copy",
+        "select": "Select $path",
+        "addObject": "Add new object",
+        "insert": "Insert",
+        "append": "Append",
+        "string": "String",
+        "number": "Number",
+        "boolean": "Boolean",
+        "object": "Object",
+        "list": "List",
+        "delete": "Delete",
+        "search": "Search",
+        "next": "Next",
+        "previous": "Previous"
       }
     },
     "logs": {
@@ -1205,12 +1257,14 @@
           "bypassDescription": "Send connections Android cannot trace to an app direct, not through the proxy."
         },
         "defaultOutbound": "Other traffic",
-        "defaultOutboundHelp": "Where traffic goes when no rule above matches it.\n\nProxy sends it through your server. Direct sends it out without the proxy, so only the traffic your rules send to the proxy uses it.\n\nTo use the proxy for a few apps only, add a rule with \"Outbound if match\" set to Proxy and the apps' process names, then set this to Direct. Names are still looked up through your server.",
+        "defaultOutboundHelp": "Where traffic goes when no rule above matches it.\n\nProxy sends it through your server. Direct sends it out without the proxy, so only the traffic your rules send to the proxy uses it. Block refuses it, so only the traffic your rules send to the proxy or direct can connect.\n\nTo use the proxy for a few apps only, add a rule with \"Outbound if match\" set to Proxy and the apps' process names, then set this to Direct. Names are still looked up through your server.",
         "defaultOutboundModes": {
           "proxy": "Proxy",
           "direct": "Direct",
+          "block": "Block",
           "proxyDescription": "Traffic no rule matches goes through the proxy",
-          "directDescription": "Only traffic your rules send to the proxy uses it"
+          "directDescription": "Only traffic your rules send to the proxy uses it",
+          "blockDescription": "Traffic no rule matches is blocked"
         }
       },
       "dns": {

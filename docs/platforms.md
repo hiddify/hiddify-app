@@ -190,6 +190,10 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   app last saved, and shows no ping until the app runs again. Both need the core to export them to the
   tunnel. The 4x2 leaves an active chain to the badge on the Hi button.
 - `VPNManager` owns the VPN profile: the kill switch is `includeAllNetworks`, always-on is On-Demand.
+- `VPNManager` throws what goes wrong, and `MethodHandler` answers the app with its code: `VPN_PERMISSION` (the user, or a
+  restriction, did not let the app add its VPN profile), `SETUP_CONNECTION` or `RESET`. `CoreInterfaceMobile` shows
+  it as the reason that the core stopped. "Reset VPN profile" waits until iOS removed the profile, so a connect
+  after it makes a new one and iOS asks for permission again.
 - iOS keeps APNs out of an `includeAllNetworks` tunnel (`excludeAPNs`, on by default, iOS 16.4+). "Push
   notifications through the VPN" (`kill-switch-apple-push`, off by default; on the kill switch page and in the
   routing options, where turning it on turns the kill switch on too) turns that off, and
@@ -291,6 +295,9 @@ the submodule with `make build-ios-libs`.
   built the app. Never bundle a fixed copy (a plugin such as `vclibs`): code built with MSVC 14.40 or
   later crashes on its first `std::mutex` lock with an older `msvcp140.dll`, which Windows loads from
   the app's folder before the system's.
+- Linux: `linux/main.cc` ends the process with `_exit` once `g_application_run` returns, so no library
+  destructor runs while Flutter's and the Go core's threads still use the library (a segfault in NVIDIA's
+  EGL on quit). An `atexit` handler or a static destructor never runs: clean up before the window closes.
 - Linux: `linux/` (GTK runner, the `hotkeys` channel on X11, packaging). An AppImage cannot install a service, so
   `AppImageService` runs a root `core-service` with pkexec while the app runs.
   `linux/packaging/appimage/repackage.sh` writes the `X-AppImage-*` keys into the image's

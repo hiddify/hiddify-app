@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stop">停止</string>
+    <string name="quick_toggle">切换</string>
+    <string name="shortcut_connect">连接</string>
+    <string name="shortcut_disconnect">断开</string>
+    <string name="status_starting">正在连接…</string>
+    <string name="status_started">已连接</string>
+    <string name="status_blocked">断网保护：流量已被拦截，直到你重新连接</string>
+    <string name="mode_vpn">VPN</string>
+    <string name="mode_proxy">代理</string>
+    <string name="notification_channel_name">Hiddify 服务</string>
+    <string name="group_lowest">最快</string>
+    <string name="group_balance">自动</string>
+    <string name="widget_description">连接状态、延迟、配置文件和代理一目了然</string>
+    <string name="widget_off">点按连接</string>
+    <string name="widget_connecting">正在连接…</string>
+    <string name="widget_disconnecting">正在断开…</string>
+    <string name="widget_on">已连接</string>
+    <string name="widget_profile">配置文件</string>
+    <string name="widget_close">关闭</string>
+    <string name="widget_proxy">当前代理</string>
+    <string name="widget_connect">连接</string>
+    <string name="widget_disconnect">断开</string>
+    <string name="widget_timeout">超时</string>
+    <string name="widget_insecure">不安全</string>
+    <string name="widget_open_app">打开 Hiddify</string>
+    <string name="widget_tap_again">再点一次以停止</string>
+    <string name="widget_add_profile">添加配置文件</string>
+    <string name="widget_ping">延迟</string>
+    <string name="widget_a_update">更新订阅</string>
+    <string name="widget_a_profile">选择配置文件</string>
+    <string name="widget_a_extra">额外安全</string>
+    <string name="widget_a_unblocker">解锁器</string>
+    <string name="widget_a_ipv6">IPv6</string>
+    <string name="widget_a_apps">分应用路由</string>
+    <string name="widget_a_lan">共享连接</string>
+    <string name="widget_a_killswitch">断网保护</string>
+    <string name="widget_a_mode">代理模式</string>
+    <string name="widget_c_title">小组件设置</string>
+    <string name="widget_c_buttons">按钮</string>
+    <string name="widget_c_buttons_hint">显示在小组件下方的一行</string>
+    <string name="widget_c_save">保存</string>
+    <string name="widget_c_no_profiles">打开一次 Hiddify，即可在此列出你的配置文件。</string>
+</resources>

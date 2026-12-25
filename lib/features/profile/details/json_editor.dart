@@ -419,6 +419,103 @@ const Map<String, List<String>> possibleValues = {
   "config.endpoints.type": <String>["wireguard", "awg", "warp"],
 };
 
+/// The words the editor shows. An app in another language passes its own.
+class JsonEditorLabels {
+  const JsonEditorLabels({
+    required this.title,
+    required this.results,
+    required this.changeEditor,
+    required this.tree,
+    required this.text,
+    required this.expandAll,
+    required this.collapseAll,
+    required this.format,
+    required this.copy,
+    required this.select,
+    required this.addObject,
+    required this.insert,
+    required this.append,
+    required this.string,
+    required this.number,
+    required this.boolean,
+    required this.object,
+    required this.list,
+    required this.delete,
+    required this.search,
+    required this.next,
+    required this.previous,
+  });
+
+  final String title;
+  final String Function(int count) results;
+  final String changeEditor;
+  final String tree;
+  final String text;
+  final String expandAll;
+  final String collapseAll;
+  final String format;
+  final String copy;
+  final String Function(String path) select;
+  final String addObject;
+  final String insert;
+  final String append;
+  final String string;
+  final String number;
+  final String boolean;
+  final String object;
+  final String list;
+  final String delete;
+  final String search;
+  final String next;
+  final String previous;
+
+  /// The words the editor shipped with, for an app that shows it as it is.
+  static const english = JsonEditorLabels(
+    title: 'Config Editor:  ',
+    results: _englishResults,
+    changeEditor: 'Change editor',
+    tree: 'Tree',
+    text: 'Text',
+    expandAll: 'Expand All',
+    collapseAll: 'Collapse All',
+    format: 'Format',
+    copy: 'Copy',
+    select: _englishSelect,
+    addObject: 'Add new object',
+    insert: 'Insert',
+    append: 'Append',
+    string: 'String',
+    number: 'Number',
+    boolean: 'Boolean',
+    object: 'Object',
+    list: 'List',
+    delete: 'Delete',
+    search: 'Search',
+    next: 'Next',
+    previous: 'Previous',
+  );
+}
+
+String _englishResults(int count) => '$count results';
+
+String _englishSelect(String path) => 'Select $path';
+
+/// Gives [JsonEditorLabels] to the widgets under the editor's header and tree.
+class _LabelsScope extends InheritedWidget {
+  const _LabelsScope({required this.labels, required super.child});
+
+  final JsonEditorLabels labels;
+
+  static JsonEditorLabels of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<_LabelsScope>();
+    assert(scope != null, 'JsonEditorLabels are read below the JsonEditor');
+    return scope!.labels;
+  }
+
+  @override
+  bool updateShouldNotify(_LabelsScope oldWidget) => labels != oldWidget.labels;
+}
+
 /// Edit your JSON object with this Widget. Create, edit and format objects
 /// using this user friendly widget.
 class JsonEditor extends StatefulWidget {
@@ -452,6 +549,7 @@ class JsonEditor extends StatefulWidget {
     this.searchDuration = const Duration(milliseconds: 500),
     this.hideEditorsMenuButton = false,
     this.expandedObjects = const [],
+    this.labels = JsonEditorLabels.english,
   }) : assert(editors.length > 0, "editors list cannot be empty");
 
   /// JSON string to be edited.
@@ -520,9 +618,13 @@ class JsonEditor extends StatefulWidget {
   ///   ],
   ///   onChanged: (_) {},
   ///   json: jsonEncode(data),
+  ///   labels: JsonEditorLabels(...),
   /// )
   /// ```
   final List expandedObjects;
+
+  /// The words shown in the editor, in the app's language.
+  final JsonEditorLabels labels;
 
   @override
   State<JsonEditor> createState() => _JsonEditorState();
@@ -774,20 +876,21 @@ class _JsonEditorState extends State<JsonEditor> {
 
   /// The header's controls: in one row, or with the search in a second row where one is too narrow.
   Widget _buildHeader(BuildContext context, BoxConstraints constraints) {
+    final labels = _LabelsScope.of(context);
     final searchable = _editor == Editors.tree;
     final narrow = constraints.maxWidth < _wideHeaderWidth;
-    final results = _results == null ? null : Text("$_results results");
+    final results = _results == null ? null : Text(labels.results(_results!));
     final searchField = _SearchField(onSearch, onSearchAction, key: _searchFieldKey, expand: narrow);
     final controls = Row(
       children: [
         Expanded(
           child: Row(
             children: [
-              const Flexible(child: Text('Config Editor:  ', maxLines: 1, overflow: TextOverflow.ellipsis)),
+              Flexible(child: Text(labels.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
               if (!widget.hideEditorsMenuButton)
                 PopupMenuButton<Editors>(
                   initialValue: _editor,
-                  tooltip: 'Change editor',
+                  tooltip: labels.changeEditor,
                   padding: EdgeInsets.zero,
                   onSelected: (value) {
                     if (value == Editors.text) {
@@ -807,21 +910,21 @@ class _JsonEditorState extends State<JsonEditor> {
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         enabled: widget.editors.contains(Editors.tree),
                         value: Editors.tree,
-                        child: const Text("Tree"),
+                        child: Text(labels.tree),
                       ),
                       PopupMenuItem<Editors>(
                         height: _popupMenuHeight,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         enabled: widget.editors.contains(Editors.text),
                         value: Editors.text,
-                        child: const Text("Text"),
+                        child: Text(labels.text),
                       ),
                     ];
                   },
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_editor.name, style: const TextStyle(fontSize: 16)),
+                      Text(_editor == Editors.tree ? labels.tree : labels.text, style: const TextStyle(fontSize: 16)),
                       const Icon(Icons.arrow_drop_down, size: 20),
                     ],
                   ),
@@ -842,7 +945,7 @@ class _JsonEditorState extends State<JsonEditor> {
               expandAllObjects(_data, ["config"]);
               setState(() {});
             },
-            child: const Tooltip(message: 'Expand All', child: Icon(Icons.expand, size: 20)),
+            child: Tooltip(message: labels.expandAll, child: const Icon(Icons.expand, size: 20)),
           ),
           const SizedBox(width: 20),
           InkWell(
@@ -850,19 +953,19 @@ class _JsonEditorState extends State<JsonEditor> {
               _expandedObjects.clear();
               setState(() {});
             },
-            child: const Tooltip(message: 'Collapse All', child: Icon(Icons.compress, size: 20)),
+            child: Tooltip(message: labels.collapseAll, child: const Icon(Icons.compress, size: 20)),
           ),
         ] else
           InkWell(
             onTap: () {
               _controller.text = _stringifyData(_data, 0, true);
             },
-            child: const Tooltip(message: 'Format', child: Icon(Icons.format_align_left, size: 20)),
+            child: Tooltip(message: labels.format, child: const Icon(Icons.format_align_left, size: 20)),
           ),
         const SizedBox(width: 20),
         InkWell(
           onTap: copyData,
-          child: const Tooltip(message: 'Copy', child: Icon(Icons.copy, size: 20)),
+          child: Tooltip(message: labels.copy, child: const Icon(Icons.copy, size: 20)),
         ),
         if (widget.actions.isNotEmpty) const SizedBox(width: 20),
         ...widget.actions,
@@ -889,64 +992,67 @@ class _JsonEditorState extends State<JsonEditor> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border.all(width: _onError ? 2 : 1, color: _onError ? Colors.red : widget.themeColor ?? scheme.outlineVariant),
-        ),
-        child: SizedBox(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: widget.themeColor ?? scheme.surfaceContainerHigh,
-                  border: _onError ? const Border(bottom: BorderSide(color: Colors.red, width: 2)) : null,
+    return _LabelsScope(
+      labels: widget.labels,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(width: _onError ? 2 : 1, color: _onError ? Colors.red : widget.themeColor ?? scheme.outlineVariant),
+          ),
+          child: SizedBox(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: widget.themeColor ?? scheme.surfaceContainerHigh,
+                    border: _onError ? const Border(bottom: BorderSide(color: Colors.red, width: 2)) : null,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+                    child: LayoutBuilder(builder: _buildHeader),
+                  ),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
-                  child: LayoutBuilder(builder: _buildHeader),
-                ),
-              ),
-              if (_editor == Editors.tree)
-                Expanded(
-                  child: SingleChildScrollView(
-                    controller: _scrollController,
-                    physics: const ClampingScrollPhysics(),
-                    child: wrapWithHorizontolScroll(
-                      _Holder(
-                        key: UniqueKey(),
-                        data: _data,
-                        keyName: "config",
-                        paddingLeft: _space,
-                        onChanged: callOnChanged,
-                        parentObject: {"config": _data},
-                        setState: setState,
-                        matchedKeys: _matchedKeys,
-                        allParents: const ["config"],
-                        expandedObjects: _expandedObjects,
+                if (_editor == Editors.tree)
+                  Expanded(
+                    child: SingleChildScrollView(
+                      controller: _scrollController,
+                      physics: const ClampingScrollPhysics(),
+                      child: wrapWithHorizontolScroll(
+                        _Holder(
+                          key: UniqueKey(),
+                          data: _data,
+                          keyName: "config",
+                          paddingLeft: _space,
+                          onChanged: callOnChanged,
+                          parentObject: {"config": _data},
+                          setState: setState,
+                          matchedKeys: _matchedKeys,
+                          allParents: const ["config"],
+                          expandedObjects: _expandedObjects,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              if (_editor == Editors.text)
-                Expanded(
-                  child: TextFormField(
-                    style: _textStyle,
-                    controller: _controller,
-                    onChanged: parseData,
-                    maxLines: null,
-                    minLines: null,
-                    expands: true,
-                    textAlignVertical: TextAlignVertical.top,
-                    decoration: const InputDecoration(
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.only(left: 5, top: 8, bottom: 8),
+                if (_editor == Editors.text)
+                  Expanded(
+                    child: TextFormField(
+                      style: _textStyle,
+                      controller: _controller,
+                      onChanged: parseData,
+                      maxLines: null,
+                      minLines: null,
+                      expands: true,
+                      textAlignVertical: TextAlignVertical.top,
+                      decoration: const InputDecoration(
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.only(left: 5, top: 8, bottom: 8),
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1389,6 +1495,7 @@ class _ReplaceTextWithFieldState extends State<_ReplaceTextWithField> {
 
   @override
   Widget build(BuildContext context) {
+    final labels = _LabelsScope.of(context);
     if (possibleValues.containsKey(widget.keyPath)) {
       final known = possibleValues[widget.keyPath]!;
       // A value the list doesn't know must still be an item, or DropdownButton asserts.
@@ -1399,7 +1506,7 @@ class _ReplaceTextWithFieldState extends State<_ReplaceTextWithField> {
           Transform.scale(
             scale: 0.75,
             child: DropdownButton<String>(
-              hint: Text('Select ${widget.keyPath.replaceAll("config.outbounds", "")}'),
+              hint: Text(labels.select(widget.keyPath.replaceAll("config.outbounds", ""))),
               value: _text,
               icon: const Icon(Icons.arrow_downward),
               iconSize: 24,
@@ -1490,33 +1597,34 @@ class _Options<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final labels = _LabelsScope.of(context);
     return PopupMenuButton<_OptionItems>(
-      tooltip: 'Add new object',
+      tooltip: labels.addObject,
       padding: EdgeInsets.zero,
       onSelected: onSelected,
       itemBuilder: (context) {
         return <PopupMenuEntry<_OptionItems>>[
           if (keyPath != "config" && T == Map)
-            const _PopupMenuWidget(
+            _PopupMenuWidget(
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(width: 5),
-                  Icon(Icons.add),
-                  SizedBox(width: 10),
-                  Text("Insert", style: TextStyle(fontSize: 14)),
+                  const SizedBox(width: 5),
+                  const Icon(Icons.add),
+                  const SizedBox(width: 10),
+                  Text(labels.insert, style: const TextStyle(fontSize: 14)),
                 ],
               ),
             ),
           if (keyPath != "config" && T == List)
-            const _PopupMenuWidget(
+            _PopupMenuWidget(
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SizedBox(width: 5),
-                  Icon(Icons.add),
-                  SizedBox(width: 10),
-                  Text("Append", style: TextStyle(fontSize: 14)),
+                  const SizedBox(width: 5),
+                  const Icon(Icons.add),
+                  const SizedBox(width: 10),
+                  Text(labels.append, style: const TextStyle(fontSize: 14)),
                 ],
               ),
             ),
@@ -1562,68 +1670,68 @@ class _Options<T> extends StatelessWidget {
             ],
             if (keyPath != "config" &&
                 !(T == List && (keyPath == "config.outbounds" || keyPath == "config.endpoints"))) ...[
-              const PopupMenuItem<_OptionItems>(
+              PopupMenuItem<_OptionItems>(
                 height: _popupMenuHeight,
-                padding: EdgeInsets.only(left: _popupMenuItemPadding),
+                padding: const EdgeInsets.only(left: _popupMenuItemPadding),
                 value: "string",
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.abc),
-                    SizedBox(width: 10),
-                    Text("String", style: TextStyle(fontSize: 14)),
+                    const Icon(Icons.abc),
+                    const SizedBox(width: 10),
+                    Text(labels.string, style: const TextStyle(fontSize: 14)),
                   ],
                 ),
               ),
-              const PopupMenuItem<_OptionItems>(
+              PopupMenuItem<_OptionItems>(
                 height: _popupMenuHeight,
-                padding: EdgeInsets.only(left: _popupMenuItemPadding),
+                padding: const EdgeInsets.only(left: _popupMenuItemPadding),
                 value: "num",
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.onetwothree),
-                    SizedBox(width: 10),
-                    Text("Number", style: TextStyle(fontSize: 14)),
+                    const Icon(Icons.onetwothree),
+                    const SizedBox(width: 10),
+                    Text(labels.number, style: const TextStyle(fontSize: 14)),
                   ],
                 ),
               ),
-              const PopupMenuItem<_OptionItems>(
+              PopupMenuItem<_OptionItems>(
                 height: _popupMenuHeight,
-                padding: EdgeInsets.only(left: _popupMenuItemPadding),
+                padding: const EdgeInsets.only(left: _popupMenuItemPadding),
                 value: "bool",
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.check_rounded),
-                    SizedBox(width: 10),
-                    Text("Boolean", style: TextStyle(fontSize: 14)),
+                    const Icon(Icons.check_rounded),
+                    const SizedBox(width: 10),
+                    Text(labels.boolean, style: const TextStyle(fontSize: 14)),
                   ],
                 ),
               ),
-              const PopupMenuItem<_OptionItems>(
+              PopupMenuItem<_OptionItems>(
                 height: _popupMenuHeight,
-                padding: EdgeInsets.only(left: _popupMenuItemPadding),
+                padding: const EdgeInsets.only(left: _popupMenuItemPadding),
                 value: "map",
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.data_object),
-                    SizedBox(width: 10),
-                    Text("object", style: TextStyle(fontSize: 14)),
+                    const Icon(Icons.data_object),
+                    const SizedBox(width: 10),
+                    Text(labels.object, style: const TextStyle(fontSize: 14)),
                   ],
                 ),
               ),
-              const PopupMenuItem<_OptionItems>(
+              PopupMenuItem<_OptionItems>(
                 height: _popupMenuHeight,
-                padding: EdgeInsets.only(left: _popupMenuItemPadding),
+                padding: const EdgeInsets.only(left: _popupMenuItemPadding),
                 value: "list",
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.data_array),
-                    SizedBox(width: 10),
-                    Text("List", style: TextStyle(fontSize: 14)),
+                    const Icon(Icons.data_array),
+                    const SizedBox(width: 10),
+                    Text(labels.list, style: const TextStyle(fontSize: 14)),
                   ],
                 ),
               ),
@@ -1631,16 +1739,16 @@ class _Options<T> extends StatelessWidget {
           ],
           const PopupMenuDivider(height: 1),
           if (keyPath != "config" && !(T == List && (keyPath == "config.outbounds" || keyPath == "config.endpoints")))
-            const PopupMenuItem<_OptionItems>(
+            PopupMenuItem<_OptionItems>(
               height: _popupMenuHeight,
-              padding: EdgeInsets.only(left: 5),
+              padding: const EdgeInsets.only(left: 5),
               value: "delete",
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.delete),
-                  SizedBox(width: 10),
-                  Text("Delete", style: TextStyle(fontSize: 14)),
+                  const Icon(Icons.delete),
+                  const SizedBox(width: 10),
+                  Text(labels.delete, style: const TextStyle(fontSize: 14)),
                 ],
               ),
             ),
@@ -1684,6 +1792,7 @@ class _SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final labels = _LabelsScope.of(context);
     return ColoredBox(
       color: Theme.of(context).colorScheme.surface,
       child: Row(
@@ -1701,7 +1810,7 @@ class _SearchField extends StatelessWidget {
               style: const TextStyle(fontFamily: _codeFont),
               cursorHeight: 12,
               decoration: InputDecoration(
-                hintText: "Search",
+                hintText: labels.search,
                 hintStyle: Theme.of(context).textTheme.bodySmall,
                 constraints: BoxConstraints(maxWidth: expand ? double.infinity : 100),
                 border: InputBorder.none,
@@ -1719,14 +1828,14 @@ class _SearchField extends StatelessWidget {
             onTap: () {
               onAction(_SearchActions.next);
             },
-            child: const Tooltip(message: 'Next', child: Icon(Icons.keyboard_arrow_down_rounded, size: 20)),
+            child: Tooltip(message: labels.next, child: const Icon(Icons.keyboard_arrow_down_rounded, size: 20)),
           ),
           const SizedBox(width: 2),
           InkWell(
             onTap: () {
               onAction(_SearchActions.prev);
             },
-            child: const Tooltip(message: 'Previous', child: Icon(Icons.keyboard_arrow_up_rounded, size: 20)),
+            child: Tooltip(message: labels.previous, child: const Icon(Icons.keyboard_arrow_up_rounded, size: 20)),
           ),
           const SizedBox(width: 5),
         ],

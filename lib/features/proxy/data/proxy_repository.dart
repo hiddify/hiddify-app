@@ -1,4 +1,5 @@
 import 'package:fpdart/fpdart.dart';
+import 'package:grpc/grpc.dart';
 import 'package:hiddify/core/utils/exception_handler.dart';
 import 'package:hiddify/features/proxy/model/proxy_failure.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
@@ -35,9 +36,12 @@ abstract interface class ProxyRepository {
 }
 
 class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRepository {
-  ProxyRepositoryImpl({required this.singbox});
+  ProxyRepositoryImpl({required this.singbox, required this.rememberPick});
 
   final HiddifyCoreService singbox;
+
+  /// Keeps the pick of a group for the cores of the other service modes (Preferences.selectedProxies).
+  final Future<void> Function(String groupTag, String outboundTag) rememberPick;
 
   @override
   Stream<Either<ProxyFailure, OutboundGroupList>> watchProxies() {
@@ -57,10 +61,18 @@ class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRep
 
   @override
   TaskEither<ProxyFailure, Unit> selectProxy(String groupTag, String outboundTag) {
-    return exceptionHandler(
-      () => singbox.selectOutbound(groupTag, outboundTag).mapLeft(ProxyUnexpectedFailure.new).run(),
-      ProxyUnexpectedFailure.new,
-    );
+    return exceptionHandler(() async {
+      try {
+        final result = await singbox.selectOutbound(groupTag, outboundTag).mapLeft(ProxyUnexpectedFailure.new).run();
+        if (result.isRight()) await rememberPick(groupTag, outboundTag);
+        return result;
+      } on GrpcError catch (e) {
+        // The core selects before the slow part of its answer, so a late answer is no refusal: were
+        // the pick before this one kept, the next connection would go back to it.
+        if (e.code == StatusCode.deadlineExceeded) await rememberPick(groupTag, outboundTag);
+        rethrow;
+      }
+    }, ProxyUnexpectedFailure.new);
   }
 
   @override
