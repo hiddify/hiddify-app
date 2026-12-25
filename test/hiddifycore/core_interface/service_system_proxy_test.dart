@@ -1,0 +1,211 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:grpc/grpc.dart' hide Response;
+import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/core_interface/core_interface_desktop_tun.dart';
+import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/adminbgservice/admin_bg.pb.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/adminbgservice/admin_bg_service.pbgrpc.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore_service.pbgrpc.dart';
+import 'package:hiddify/singbox/model/core_status.dart';
+import 'package:hiddify/singbox/model/singbox_config_option.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../test_grpc_server.dart';
+
+/// A VPN in the service, whose engine is confirmed before the app asks the service where the system
+/// proxy goes (hiddify-app#3080).
+void main() {
+  late Directory dir;
+  late Server coreServer;
+  late Server serviceServer;
+  late ClientChannel coreChannel;
+  late _Core core;
+  late _Service service;
+  late CoreInterfaceDesktopTun interface;
+  late SingboxConfigOption options;
+  late List<CoreStatus> statuses;
+  late StreamSubscription<CoreStatus> subscription;
+
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('service_system_proxy');
+    await File('${dir.path}/control.secret').writeAsString('s' * 32);
+    await File('${dir.path}/profile.json').writeAsString('{}');
+    core = _Core();
+    service = _Service();
+    coreServer = Server.create(services: [core]);
+    serviceServer = Server.create(services: [service]);
+    await serveTestCore(coreServer);
+    await serveTestCore(serviceServer);
+    coreChannel = ClientChannel(
+      '127.0.0.1',
+      port: coreServer.port!,
+      options: const ChannelOptions(credentials: ChannelCredentials.insecure()),
+    );
+    interface = CoreInterfaceDesktopTun(
+      servicePort: serviceServer.port!,
+      serviceDataDir: dir.path,
+      workingDirectory: dir,
+    );
+    interface.fgClient = CoreClient(coreChannel);
+    interface.bgClient = interface.fgClient;
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWith((ref) => preferences),
+        rulesNotifierProvider.overrideWith(_NoRules.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(sharedPreferencesProvider.future);
+    options = container.read(ConfigOptions.singboxConfigOptions);
+    statuses = [];
+    subscription = interface.managedStatus.listen(statuses.add);
+  });
+
+  tearDown(() async {
+    service.release();
+    await subscription.cancel();
+    await interface.stop();
+    await interface.dispose();
+    await coreChannel.shutdown();
+    await coreServer.shutdown();
+    await serviceServer.shutdown();
+    await dir.delete(recursive: true);
+  });
+
+  Future<void> start({required bool tun}) async {
+    interface.useAdminBgService = !tun;
+    await interface.setOptions(options.copyWith(enableTun: tun));
+    interface.useAdminBgService = !tun;
+    await interface.startManaged('${dir.path}/profile.json', 'profile', false);
+  }
+
+  test('a slow service keeps its VPN, and the system proxy is set with its first answer', () async {
+    service.hold();
+    await start(tun: true);
+    await pumpEventQueue();
+    expect(statuses.last, isA<CoreStarted>());
+    expect(core.systemProxy, isEmpty);
+
+    service.release();
+    await _until(() => core.systemProxy.isNotEmpty);
+    expect(core.systemProxy, ['127.0.0.1:12334']);
+    expect(statuses.last, isA<CoreStarted>());
+
+    await interface.stop();
+    expect(core.systemProxy, ['127.0.0.1:12334', 'off']);
+  });
+
+  test('a stop before the late answer leaves the system proxy alone', () async {
+    service.hold();
+    await start(tun: true);
+    // a check is waiting for its answer when the stop comes
+    final asked = service.asked;
+    await _until(() => service.asked > asked);
+    await interface.stop();
+    service.release();
+    await Future<void>.delayed(const Duration(seconds: 3));
+    expect(core.systemProxy, isEmpty);
+    expect(statuses.last, isA<CoreStopped>());
+  });
+
+  test('a stop while the system proxy is being set restores it after that', () async {
+    service.hold();
+    await start(tun: true);
+    core.holdSet = Completer<void>();
+    service.release();
+    await _until(() => core.setting);
+    final stopped = interface.stop();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    core.holdSet!.complete();
+    await stopped;
+    expect(core.systemProxy, ['127.0.0.1:12334', 'off']);
+  });
+
+  test('without a TUN a service that does not answer fails the start, with the reason', () async {
+    service.hold();
+    await expectLater(start(tun: false), throwsA(predicate((e) => '$e'.contains('did not answer in time'))));
+    await pumpEventQueue();
+    expect(statuses.last, isA<CoreStopped>());
+  });
+}
+
+Future<void> _until(bool Function() done) async {
+  final deadline = DateTime.now().add(const Duration(seconds: 12));
+  while (!done()) {
+    if (DateTime.now().isAfter(deadline)) fail('timed out');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+  }
+}
+
+class _NoRules extends RulesNotifier {
+  @override
+  List<Rule> build() => [];
+}
+
+class _Service extends HiddifyAdminBGServiceBase {
+  Completer<void>? _held;
+  int asked = 0;
+
+  void hold() => _held = Completer<void>();
+
+  void release() {
+    _held?.complete();
+    _held = null;
+  }
+
+  @override
+  Future<AdminBgResponse> status(ServiceCall call, Empty request) async {
+    asked++;
+    await _held?.future;
+    return AdminBgResponse(message: 'started', systemProxy: '127.0.0.1:12334');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(invocation.memberName.toString());
+}
+
+class _Core extends CoreServiceBase {
+  /// Each change of the system proxy as it was done: the address, or `off`.
+  final systemProxy = <String>[];
+  Completer<void>? holdSet;
+  bool setting = false;
+
+  @override
+  Future<Response> setSystemProxyEnabled(ServiceCall call, SetSystemProxyEnabledRequest request) async {
+    if (request.isEnabled) {
+      setting = true;
+      await holdSet?.future;
+    }
+    systemProxy.add(request.isEnabled ? request.address : 'off');
+    return Response(code: ResponseCode.OK);
+  }
+
+  @override
+  Stream<EnsureAdminBgServiceEvent> ensureAdminBgService(ServiceCall call, EnsureAdminBgServiceRequest request) =>
+      Stream.value(
+        EnsureAdminBgServiceEvent(progress: EnsureAdminBgServiceProgress.ENSURE_ADMIN_BG_SERVICE_CONNECTED),
+      );
+
+  @override
+  Future<CoreInfoResponse> changeHiddifySettings(ServiceCall call, ChangeHiddifySettingsRequest request) async =>
+      CoreInfoResponse();
+
+  @override
+  Future<CoreInfoResponse> stop(ServiceCall call, Empty request) async => CoreInfoResponse();
+
+  @override
+  Future<IsAdminResponse> isAdmin(ServiceCall call, Empty request) async => IsAdminResponse(isAdmin: false);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(invocation.memberName.toString());
+}
