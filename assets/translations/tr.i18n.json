@@ -663,12 +663,14 @@
         "ipv6RouteTurnOnTitle": "IPv6 açılsın mı?",
         "ipv6RouteTurnOn": "Aç",
         "defaultOutbound": "Diğer trafik",
-        "defaultOutboundHelp": "Yukarıdaki hiçbir kurala uymayan trafiğin nereye gideceği.\n\nProxy onu sunucunuz üzerinden gönderir. Doğrudan onu proxy olmadan gönderir; böylece proxy'yi yalnızca kurallarınızın proxy'ye gönderdiği trafik kullanır.\n\nProxy'yi yalnızca birkaç uygulama için kullanmak için \"Eşleşirse giden\" ayarı Proxy olan ve uygulamaların işlem adlarını içeren bir kural ekleyin, sonra bunu Doğrudan yapın. Adlar yine sunucunuz üzerinden çözülür.",
+        "defaultOutboundHelp": "Yukarıdaki hiçbir kurala uymayan trafiğin nereye gideceği.\n\nProxy onu sunucunuz üzerinden gönderir. Doğrudan onu proxy olmadan gönderir; böylece proxy'yi yalnızca kurallarınızın proxy'ye gönderdiği trafik kullanır. Engelle onu reddeder; böylece yalnızca kurallarınızın proxy'ye veya doğrudan gönderdiği trafik bağlanabilir.\n\nProxy'yi yalnızca birkaç uygulama için kullanmak için \"Eşleşirse giden\" ayarı Proxy olan ve uygulamaların işlem adlarını içeren bir kural ekleyin, sonra bunu Doğrudan yapın. Adlar yine sunucunuz üzerinden çözülür.",
         "defaultOutboundModes": {
           "proxy": "Proxy",
           "direct": "Doğrudan",
+          "block": "Engelle",
           "proxyDescription": "Hiçbir kurala uymayan trafik proxy'den geçer",
-          "directDescription": "Proxy'yi yalnızca kurallarınızın gönderdiği trafik kullanır"
+          "directDescription": "Proxy'yi yalnızca kurallarınızın gönderdiği trafik kullanır",
+          "blockDescription": "Hiçbir kurala uymayan trafik engellenir"
         },
         "ipv6RouteHelp": "Çoğu proxy'nin çıkışında IPv6 yoktur.\n\nProxy'nin taşıyamadığı bir bağlantı açıldıktan hemen sonra kopar ve tarayıcılar onu IPv4 ile yeniden denemez; bu yüzden Google ve YouTube yüklenmez.\n\nAçıkken her proxy, bağlantı testinde bir kez denetlenir. IPv6 yalnızca onu taşıyan bir proxy üzerinden kullanılır; geri kalan her şey fark edilmeden IPv4 ile gider.\n\nIPv6 her zaman VPN'in içinden geçer, hiçbir zaman dışından değil.",
         "ipv6Modes": {

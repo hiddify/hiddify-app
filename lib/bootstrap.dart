@@ -148,6 +148,15 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
     "chain profile unblocker",
     () => _awaitListened(container, chainProfileNotifierProvider(ChainType.unblocker).future),
   );
+  // kept listening: a hop whose profile is deleted, or that has none yet, takes the active one as soon as that
+  // changes. With no listener they are paused, and it was so only after the next start (#3085)
+  for (final type in ChainType.values) {
+    container.listen(
+      chainProfileNotifierProvider(type),
+      (_, _) {},
+      onError: (error, stackTrace) => Logger.bootstrap.warning("[chain profile] error", error, stackTrace),
+    );
+  }
   await _safeInit("hiddify-core", () => container.read(hiddifyCoreServiceProvider).init());
 
   // Eagerly listen to activeProxyNotifierProvider to force synchronous evaluation in microtasks,

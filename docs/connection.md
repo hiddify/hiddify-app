@@ -89,6 +89,9 @@ turns it off without the button, since that can end the user's hotspot.
   A check without an answer asks the service's port (`ServiceWatch`): one that refuses connections
   twice in a row is a service that ended; one that takes them is a slow service, which is kept for
   10 checks (about a minute) before it counts as hung, since stopping it would end a VPN that works.
+  A start is as patient: the engine is confirmed before the app asks the service where the system
+  proxy goes, so beside a TUN an answer later than 5 s does not end the VPN. The first check with an
+  answer then sets the system proxy (`_owedSystemProxy`, #3080). Without a TUN the start fails.
   A loss is `Stopped(alert: serviceLost)`, shown as "The VPN service stopped" (#2718). The app does
   not connect again by itself: a service that crashed or hung is a bug of the service or the core,
   and an automatic reconnect would hide it (see AGENTS.md). The user connects again.

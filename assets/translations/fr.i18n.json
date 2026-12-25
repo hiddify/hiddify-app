@@ -663,12 +663,14 @@
         "ipv6RouteTurnOnTitle": "Activer IPv6 ?",
         "ipv6RouteTurnOn": "Activer",
         "defaultOutbound": "Autre trafic",
-        "defaultOutboundHelp": "Où va le trafic quand aucune règle ci-dessus ne lui correspond.\n\nProxy l’envoie par votre serveur. Direct l’envoie sans le proxy : seul le trafic que vos règles envoient au proxy l’utilise.\n\nPour n’utiliser le proxy que pour quelques applis, ajoutez une règle avec « Sortie si correspondance » sur Proxy et les noms de processus des applis, puis choisissez Direct ici. Les noms restent résolus par votre serveur.",
+        "defaultOutboundHelp": "Où va le trafic quand aucune règle ci-dessus ne lui correspond.\n\nProxy l’envoie par votre serveur. Direct l’envoie sans le proxy : seul le trafic que vos règles envoient au proxy l’utilise. Bloquer le refuse : seul le trafic que vos règles envoient au proxy ou en direct peut se connecter.\n\nPour n’utiliser le proxy que pour quelques applis, ajoutez une règle avec « Sortie si correspondance » sur Proxy et les noms de processus des applis, puis choisissez Direct ici. Les noms restent résolus par votre serveur.",
         "defaultOutboundModes": {
           "proxy": "Proxy",
           "direct": "Direct",
+          "block": "Bloquer",
           "proxyDescription": "Le trafic qu’aucune règle ne capte passe par le proxy",
-          "directDescription": "Seul le trafic que vos règles envoient au proxy l’utilise"
+          "directDescription": "Seul le trafic que vos règles envoient au proxy l’utilise",
+          "blockDescription": "Le trafic qu’aucune règle ne capte est bloqué"
         },
         "ipv6RouteHelp": "La plupart des proxys n'ont pas d'IPv6 en sortie.\n\nUne connexion que le proxy ne peut pas transporter échoue juste après son ouverture, et les navigateurs ne la retentent jamais en IPv4, si bien que Google et YouTube ne se chargent pas.\n\nQuand l'option est activée, chaque proxy est vérifié une fois lors de son test de connexion. IPv6 n'est utilisé que par un proxy qui le prend en charge ; tout le reste passe en IPv4, sans que vous le remarquiez.\n\nIPv6 passe toujours à l'intérieur du VPN, jamais à côté.",
         "ipv6Modes": {

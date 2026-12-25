@@ -549,11 +549,13 @@ enum UnownedTun {
 }
 
 /// Where the traffic no routing rule matches goes (`default-outbound`, #2979): through the proxy,
-/// or direct, so only the rules' traffic (a few apps, for example) uses the proxy.
+/// or direct, so only the rules' traffic (a few apps, for example) uses the proxy, or nowhere: the
+/// core refuses it, so only the rules' traffic connects (#3079).
 @JsonEnum(valueField: 'key')
 enum DefaultOutbound {
   proxy("proxy"),
-  direct("direct");
+  direct("direct"),
+  block("block");
 
   const DefaultOutbound(this.key);
 
@@ -564,10 +566,12 @@ enum DefaultOutbound {
   String present(TranslationsEn t) => switch (this) {
     proxy => t.pages.settings.routing.defaultOutboundModes.proxy,
     direct => t.pages.settings.routing.defaultOutboundModes.direct,
+    block => t.pages.settings.routing.defaultOutboundModes.block,
   };
 
   String describe(TranslationsEn t) => switch (this) {
     proxy => t.pages.settings.routing.defaultOutboundModes.proxyDescription,
     direct => t.pages.settings.routing.defaultOutboundModes.directDescription,
+    block => t.pages.settings.routing.defaultOutboundModes.blockDescription,
   };
 }

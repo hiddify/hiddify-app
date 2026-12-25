@@ -19,7 +19,8 @@ route test tells where a connection to a site would go, without opening it. All 
 
 On a phone the page is the route `connections` under `/home`, and the home page shows its button
 while connected. Wider (desktop, TV) it is a branch of the side menu, `/connections`, between
-Profiles and Settings, and the home page has no button for it.
+Profiles and Settings, and the home page has no button for it. "Test route" in the menu of the
+routing options page opens the same page as the route `routeTest`, under that page at any width.
 
 ## The list
 
@@ -63,7 +64,9 @@ connection's program, so the rules by app (`process_name`, `process_path`, `pack
    it, without opening anything, and returns the rule, the outbound and what each group selects.
 
 A test that cannot run (not connected, a bad target) comes back with `error` set and no rule. A
-reject rule also sets `error`, with the rule: the page shows it as blocked.
+reject rule also sets `error`, with the rule: the page shows it as blocked. A rule with
+no text is the core's last one, "Other traffic" set to Block (`default-outbound`), and is shown by
+that name.
 
 ## Pitfalls
 

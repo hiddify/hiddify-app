@@ -133,6 +133,14 @@ in Explorer) take the same way, after a confirmation that lists their names
 - Dart (`OpenedProfileFiles`) takes them with `take` once the intro is done and the root navigator is
   up, and again when native code says `opened`.
 
+## Deleting
+
+`ProfilesNotifier.deleteProfile` removes the profile and its config file; deleting the active one disconnects and
+makes another one active. An unblocker or extra security hop that took its proxies from the deleted profile
+(`ConfigOptions.unblockerProfileId`, `extraSecurityProfileId`) takes the active profile instead, read from the
+database, as `activeProfileProvider` may still have the deleted one. `ChainProfileNotifier` does the same for a hop
+with no profile, or one that is gone, whenever the active profile changes; `bootstrap.dart` keeps it listened to.
+
 ## Updating
 
 - **By hand:** `UpdateProfileNotifier.updateProfile` → `upsertRemote(profile.url, profileId: profile.id)`; when the
@@ -197,6 +205,15 @@ in Explorer) take the same way, after a confirmation that lists their names
   built-in outbounds (`isEditableOutbound`), with a number on a tag that is taken. The profile
   changes when it is saved. On a remote profile the next update from the subscription replaces
   these edits, as it does every edit.
+- **Aether:** it is in the protocol picker with the others (`aetherType`), and `AetherWizardPage` is a wizard like
+  theirs (`WizardScaffold`) for a free WARP proxy: WireGuard, MASQUE, or one inside the other, with its transport,
+  exit country, obfuscation, endpoint, scan depth, IP version and server name. The core has no Aether type:
+  `AetherSettings.link` makes an `aether://` link of the choices and the core reads it (ray2sing's `aether.go`) into
+  WARP endpoints, so a new choice needs a parameter there first. One endpoint opens in the editor as a draft, as
+  every new proxy does; a tunnel inside another is added as two endpoints. A setting the chosen protocol does not
+  use is hidden and left out of the link: the core refuses some mixes, such as `handshake_via` over HTTP/2 or IPv6.
+  The terms of WARP, and of Psiphon when the exit country of MASQUE alone needs it, are asked first
+  (`askChainConsent`).
 - **Renaming or removing a proxy:** the `detour`s, group members and `default`s that name it follow the new
   name, or go with it (`ConfigDocument.retarget`): a reference to no proxy fails the start of the whole
   profile. The message of a removal says when others connected through it, and its undo restores them. The

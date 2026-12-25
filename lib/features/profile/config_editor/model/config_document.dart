@@ -306,6 +306,10 @@ String? insecureReason(Map<String, dynamic> item) {
   return null;
 }
 
+/// The picker's Aether. The core has no such type: the wizard makes an `aether://` link, which the core reads into
+/// the WARP endpoints it stands for.
+const aetherType = 'aether';
+
 /// The groups the type picker sorts the protocols into, in the order it shows them.
 enum ProtocolCategory { popular, wireguard, unblock, dnsTunnel, other }
 
@@ -323,6 +327,7 @@ const protocolCatalog = <String, ProtocolCategory>{
   'wireguard': ProtocolCategory.wireguard,
   'awg': ProtocolCategory.wireguard,
   'warp': ProtocolCategory.wireguard,
+  aetherType: ProtocolCategory.wireguard,
   'masque': ProtocolCategory.wireguard,
   'masque-client': ProtocolCategory.wireguard,
   'psiphon': ProtocolCategory.unblock,

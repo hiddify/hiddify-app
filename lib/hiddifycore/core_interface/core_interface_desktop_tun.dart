@@ -20,6 +20,7 @@ import 'package:hiddify/singbox/model/core_status.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hiddify/utils/platform_utils.dart';
+import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
 import 'package:rxdart/rxdart.dart';
 
@@ -27,7 +28,16 @@ import 'package:rxdart/rxdart.dart';
 /// (`HiddifyAdminBG`). Flutter never elevates; [NeedAdminBgService] /
 /// [EnsureAdminBgService] live in hiddify-core.
 class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
-  CoreInterfaceDesktopTun() : super(port: 17078) {
+  /// The parameters point a test at a service of its own.
+  CoreInterfaceDesktopTun({
+    @visibleForTesting int servicePort = 18020,
+    @visibleForTesting String? serviceDataDir,
+    @visibleForTesting Directory? workingDirectory,
+  }) : _servicePort = servicePort,
+       _servicePortInUse = servicePort,
+       _serviceDataDir = serviceDataDir,
+       _workingDirectory = workingDirectory,
+       super(port: 17078) {
     _status.listen((status) {
       if (status is CoreStarted && _usingAdminBg) {
         _watchService();
@@ -37,7 +47,8 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     });
   }
 
-  static const _servicePort = 18020;
+  final int _servicePort;
+  final String? _serviceDataDir;
   final _status = BehaviorSubject<CoreStatus>.seeded(const CoreStatus.stopped());
   final _clientChanges = StreamController<void>.broadcast();
   ClientChannel? _serviceChannel;
@@ -46,10 +57,15 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   bool _usingAdminBg = false;
   // The user's system proxy this app's core set for the service's engine (see _applyServiceSystemProxy).
   bool _serviceSystemProxy = false;
+  // The options of a VPN whose service was too slow to say where the system proxy goes: the next
+  // answer to _checkService says it. Null when nothing is owed.
+  SingboxConfigOption? _owedSystemProxy;
+  // the core's call that sets the system proxy, while it runs: a restore comes after it
+  Future<void>? _settingSystemProxy;
   bool? _privileged;
   late String _secret;
   // the port of the service the connection runs in: the installed one, or the AppImage's own
-  int _servicePortInUse = _servicePort;
+  int _servicePortInUse;
   // the AppImage's VPN service, started through pkexec once and kept until the app exits
   AppImageService? _appImageService;
   // checks, while a VPN runs in the service, that the service and its engine still run
@@ -90,6 +106,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   }
 
   String get _dataDir {
+    if (_serviceDataDir case final dir?) return dir;
     if (PlatformUtils.isWindows) {
       final base = Platform.environment['PROGRAMDATA'] ?? r'C:\ProgramData';
       return p.join(base, 'Hiddify', 'AdminBgService');
@@ -371,6 +388,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     final channel = _serviceChannel;
     if (_checkingService || channel == null || !_usingAdminBg || _status.value is! CoreStarted) return;
     _checkingService = true;
+    final owed = _owedSystemProxy;
     try {
       final status = await HiddifyAdminBGClient(
         channel,
@@ -379,7 +397,14 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
       _serviceHealth.answered();
       // the service answers without an engine: it was restarted (systemd, Windows), and took the
       // VPN down with the process
-      if (status.message == 'stopped') await _serviceLost('The VPN service restarted, and the VPN stopped with it.');
+      if (status.message == 'stopped') {
+        await _serviceLost('The VPN service restarted, and the VPN stopped with it.');
+      } else if (owed != null && identical(owed, _owedSystemProxy)) {
+        // still owed: no stop, and no newer config, came while the service was asked
+        _owedSystemProxy = null;
+        // not awaited: the checks go on while the core sets it, and beside a TUN it only warns
+        unawaited(_setServiceSystemProxy(status, owed));
+      }
     } catch (error) {
       final lost = _serviceHealth.missed(portOpen: await ServiceWatch.portOpen(_servicePortInUse));
       if (lost == null) {
@@ -437,27 +462,59 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   /// D-Bus and Wayland, is out of its reach), so it reports where its config wanted it: the system
   /// proxy mode, or a profile's own proxy inbound beside the TUN. This app's core, which runs as the
   /// user, points the system proxy there, and restores it on disconnect or when it exits.
+  ///
+  /// The engine runs by now: the service confirmed it. Beside a TUN, a service only slow to answer
+  /// here must not end that VPN: [_checkService], which tells a slow service from a lost one, sets
+  /// the system proxy with the first answer it gets.
   Future<void> _applyServiceSystemProxy(SingboxConfigOption options) async {
+    _owedSystemProxy = null;
     final channel = _serviceChannel;
     if (channel == null) return;
-    final status = await HiddifyAdminBGClient(
-      channel,
-      options: CallOptions(metadata: {'x-hiddify-secret': _secret}),
-    ).status(Empty()).timeout(const Duration(seconds: 5));
+    final AdminBgResponse status;
+    try {
+      status = await HiddifyAdminBGClient(
+        channel,
+        options: CallOptions(metadata: {'x-hiddify-secret': _secret}),
+      ).status(Empty()).timeout(const Duration(seconds: 5));
+    } on TimeoutException {
+      // the system proxy mode is pointless without it
+      if (!options.enableTun) {
+        throw const VpnServiceFailure('The VPN service did not answer in time, so the system proxy could not be set.');
+      }
+      // stopped meanwhile: this start must not end as connected
+      if (!identical(channel, _serviceChannel)) rethrow;
+      loggy.warning('the VPN service is slow to answer, the system proxy is set once it does');
+      _owedSystemProxy = options;
+      return;
+    }
+    // stopped meanwhile: the stop has already restored the system proxy
+    if (!identical(channel, _serviceChannel)) return;
+    await _setServiceSystemProxy(status, options);
+  }
+
+  /// Points the user's system proxy where [status] says, or restores it when it names no address.
+  Future<void> _setServiceSystemProxy(AdminBgResponse status, SingboxConfigOption options) async {
     if (status.systemProxy.isEmpty) {
       await _restoreServiceSystemProxy();
       return;
     }
-    final response = await fgClient.setSystemProxyEnabled(
+    // before the call: a stop that comes during it restores the system proxy as well
+    _serviceSystemProxy = true;
+    final call = fgClient.setSystemProxyEnabled(
       SetSystemProxyEnabledRequest(isEnabled: true, address: status.systemProxy, supportSocks: status.systemProxySocks),
     );
-    if (response.code != ResponseCode.OK) {
+    final setting = call.then<void>((_) {}, onError: (_) {});
+    _settingSystemProxy = setting;
+    try {
+      final response = await call;
+      if (response.code != ResponseCode.OK) throw StateError('Could not set the system proxy: ${response.message}');
+    } catch (error) {
       // the system proxy mode is pointless without it; beside a TUN it is only a convenience
-      if (!options.enableTun) throw StateError('Could not set the system proxy: ${response.message}');
-      loggy.warning('setting the system proxy failed: ${response.message}');
-      return;
+      if (!options.enableTun) rethrow;
+      loggy.warning('setting the system proxy failed: $error');
+    } finally {
+      if (identical(_settingSystemProxy, setting)) _settingSystemProxy = null;
     }
-    _serviceSystemProxy = true;
   }
 
   @override
@@ -525,9 +582,12 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   }
 
   Future<void> _restoreServiceSystemProxy() async {
+    _owedSystemProxy = null;
     if (!_serviceSystemProxy) return;
     _serviceSystemProxy = false;
     try {
+      // the core runs its calls side by side: a restore sent during the set could be done before it
+      await _settingSystemProxy?.timeout(const Duration(seconds: 5), onTimeout: () {});
       await fgClient
           .setSystemProxyEnabled(SetSystemProxyEnabledRequest(isEnabled: false))
           .timeout(const Duration(seconds: 5));
