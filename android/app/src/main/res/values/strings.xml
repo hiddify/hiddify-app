@@ -10,6 +10,8 @@
     <string name="status_blocked">Kill switch: traffic blocked until you connect again</string>
     <string name="mode_vpn">VPN</string>
     <string name="mode_proxy">Proxy</string>
+    <!-- the channel's name in the system's notification settings -->
+    <string name="notification_channel_name">Hiddify service</string>
     <!-- the core's own groups in the notification, as the app names them; the app sends them in its language -->
     <string name="group_lowest">Fastest</string>
     <string name="group_balance">Auto</string>

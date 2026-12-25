@@ -800,6 +800,30 @@
         "subscriptionTitle": "لینک اشتراک",
         "nameHint": "مثلاً سرورهای من",
         "empty": "اول دست‌کم یک پروکسی اضافه کنید."
+      },
+      "jsonEditor": {
+        "title": "ویرایشگر کانفیگ: ",
+        "results": "$n نتیجه",
+        "changeEditor": "تغییر ویرایشگر",
+        "tree": "درخت",
+        "text": "متن",
+        "expandAll": "باز کردن همه",
+        "collapseAll": "بستن همه",
+        "format": "قالب‌بندی",
+        "copy": "کپی",
+        "select": "انتخاب $path",
+        "addObject": "افزودن شیء جدید",
+        "insert": "درج",
+        "append": "افزودن به آخر",
+        "string": "رشته",
+        "number": "عدد",
+        "boolean": "بولین",
+        "object": "شیء",
+        "list": "آرایه",
+        "delete": "حذف",
+        "search": "جستجو",
+        "next": "بعدی",
+        "previous": "قبلی"
       }
     },
     "logs": {
