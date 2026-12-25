@@ -133,6 +133,14 @@ in Explorer) take the same way, after a confirmation that lists their names
 - Dart (`OpenedProfileFiles`) takes them with `take` once the intro is done and the root navigator is
   up, and again when native code says `opened`.
 
+## Deleting
+
+`ProfilesNotifier.deleteProfile` removes the profile and its config file; deleting the active one disconnects and
+makes another one active. An unblocker or extra security hop that took its proxies from the deleted profile
+(`ConfigOptions.unblockerProfileId`, `extraSecurityProfileId`) takes the active profile instead, read from the
+database, as `activeProfileProvider` may still have the deleted one. `ChainProfileNotifier` does the same for a hop
+with no profile, or one that is gone, whenever the active profile changes; `bootstrap.dart` keeps it listened to.
+
 ## Updating
 
 - **By hand:** `UpdateProfileNotifier.updateProfile` → `upsertRemote(profile.url, profileId: profile.id)`; when the

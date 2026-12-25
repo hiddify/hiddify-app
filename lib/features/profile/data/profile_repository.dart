@@ -42,6 +42,9 @@ abstract interface class ProfileRepository {
   /// Saves the user's choices for the profile, without reading its configs again.
   TaskEither<ProfileFailure, Unit> setUserOverride(String id, UserOverride userOverride);
   TaskEither<ProfileFailure, Unit> deleteById(String id, bool isActive);
+
+  /// The active profile as the database has it now; a watched one may still be the one before a change.
+  TaskEither<ProfileFailure, ProfileEntity?> getActiveProfile();
   Stream<Either<ProfileFailure, ProfileEntity?>> watchActiveProfile();
   Stream<Either<ProfileFailure, bool>> watchHasAnyProfile();
   Stream<Either<ProfileFailure, List<ProfileEntity>>> watchAll({
@@ -172,11 +175,18 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
   TaskEither<ProfileFailure, Unit> deleteById(String id, bool isActive) {
     return TaskEither.tryCatch(() async {
       await _profileDataSource.deleteById(id, isActive);
-      await _profilePathResolver.file(id).delete();
+      final file = _profilePathResolver.file(id);
+      if (await file.exists()) await file.delete(); // gone already is deleted too
       await _ovpnTrust.delete(id);
       return unit;
     }, ProfileUnexpectedFailure.new);
   }
+
+  @override
+  TaskEither<ProfileFailure, ProfileEntity?> getActiveProfile() => TaskEither.tryCatch(
+    () => _profileDataSource.getActiveProfile().then((value) => value?.toEntity()),
+    ProfileUnexpectedFailure.new,
+  );
 
   @override
   Stream<Either<ProfileFailure, ProfileEntity?>> watchActiveProfile() {

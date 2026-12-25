@@ -10,6 +10,7 @@ abstract interface class ProfileDataSource {
   Future<ProfileEntry?> getById(String id);
   Future<ProfileEntry?> getByUrl(String url);
   Future<ProfileEntry?> getByName(String name);
+  Future<ProfileEntry?> getActiveProfile();
   Stream<ProfileEntry?> watchActiveProfile();
   Stream<int> watchProfilesCount();
   Stream<List<ProfileEntry>> watchAll({required ProfilesSort sort, required SortMode sortMode});
@@ -48,6 +49,14 @@ class ProfileDao extends DatabaseAccessor<Db> with _$ProfileDaoMixin, InfraLogge
   Future<ProfileEntry?> getByName(String name) async {
     return await (select(profileEntries)
           ..where((tbl) => tbl.name.equals(name))
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  @override
+  Future<ProfileEntry?> getActiveProfile() async {
+    return await (profileEntries.select()
+          ..where((tbl) => tbl.active.equals(true))
           ..limit(1))
         .getSingleOrNull();
   }

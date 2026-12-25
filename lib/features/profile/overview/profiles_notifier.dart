@@ -11,7 +11,6 @@ import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
-import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/notifier/profiles_update_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/utils/utils.dart';
@@ -195,28 +194,24 @@ class ProfilesNotifier extends _$ProfilesNotifier with AppLogger {
     if (profile == null) return; // deleted already
 
     if (profile.active) await ref.read(connectionNotifierProvider.notifier).abortConnection();
-    await _profilesRepo
-        .deleteById(profile.id, profile.active)
-        .match(
-          (err) {
-            loggy.warning('failed to delete profile', err);
-            throw err;
-          },
-          (_) async {
-            loggy.info('successfully deleted profile, was active? [${profile.active}]');
+    (await _profilesRepo.deleteById(profile.id, profile.active).run()).match((err) {
+      loggy.warning('failed to delete profile', err);
+      throw err;
+    }, (_) => loggy.info('successfully deleted profile, was active? [${profile.active}]'));
 
-            final activePrfile = await ref.read(activeProfileProvider.future);
-            if (profile.id == ref.read(ConfigOptions.extraSecurityProfileId)) {
-              ref.read(ConfigOptions.extraSecurityProfileId.notifier).update(activePrfile?.id);
-            }
-            if (profile.id == ref.read(ConfigOptions.unblockerProfileId)) {
-              ref.read(ConfigOptions.unblockerProfileId.notifier).update(activePrfile?.id);
-            }
-
-            return unit;
-          },
-        )
-        .run();
+    // A hop that took its proxies from it takes the active profile. From the database:
+    // activeProfileProvider may still have the one just deleted, and the hop then kept a profile that
+    // is gone, which the core refused at every start (#3085).
+    final hops = [
+      ConfigOptions.extraSecurityProfileId,
+      ConfigOptions.unblockerProfileId,
+    ].where((hop) => ref.read(hop) == profile.id).toList();
+    if (hops.isEmpty) return;
+    final active = (await _profilesRepo.getActiveProfile().run()).match((err) {
+      loggy.warning('failed to read the active profile', err);
+      throw err;
+    }, (active) => active);
+    await Future.wait([for (final hop in hops) ref.read(hop.notifier).update(active?.id)]);
   }
 
   /// The configuration JSON [profile] runs with, to share it.

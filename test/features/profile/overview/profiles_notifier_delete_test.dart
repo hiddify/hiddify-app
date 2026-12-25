@@ -12,6 +12,7 @@ import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,8 +36,15 @@ class _Repo implements ProfileRepository {
   TaskEither<ProfileFailure, Unit> deleteById(String id, bool isActive) => TaskEither(() async {
     deleted.add((id, isActive));
     stored.remove(id);
+    // as the DAO: another one becomes the active one
+    final next = stored.values.firstOrNull;
+    if (isActive && next != null) stored[next.id] = next.copyWith(active: true);
     return right(unit);
   });
+
+  @override
+  TaskEither<ProfileFailure, ProfileEntity?> getActiveProfile() =>
+      TaskEither(() async => right(stored.values.where((p) => p.active).firstOrNull));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
@@ -52,9 +60,13 @@ class _Connection extends ConnectionNotifier {
   Future<void> abortConnection() async => aborted++;
 }
 
+/// Has not heard of the deletion yet: it still has the profile active before it.
 class _Active extends ActiveProfile {
+  _Active(this.before);
+  final ProfileEntity? before;
+
   @override
-  Stream<ProfileEntity?> build() => Stream.value(null);
+  Stream<ProfileEntity?> build() => Stream.value(before);
 }
 
 class _Toasts implements InAppNotificationController {
@@ -68,17 +80,18 @@ ProfileEntity _p(String id, {required bool active}) =>
 void main() {
   late _Repo repo;
   late _Connection connection;
+  late ProviderContainer container;
 
   Future<ProfilesNotifier> setUpWith(List<ProfileEntity> now) async {
     SharedPreferences.setMockInitialValues({});
     repo = _Repo({for (final p in now) p.id: p});
     connection = _Connection();
-    final container = ProviderContainer(
+    container = ProviderContainer(
       overrides: [
         profileRepositoryProvider.overrideWith((ref) => repo),
         translationsProvider.overrideWith((ref) => AppLocale.en.build()),
         connectionNotifierProvider.overrideWith(() => connection),
-        activeProfileProvider.overrideWith(_Active.new),
+        activeProfileProvider.overrideWith(() => _Active(now.where((p) => p.active).firstOrNull)),
         inAppNotificationControllerProvider.overrideWithValue(_Toasts()),
       ],
     );
@@ -111,5 +124,22 @@ void main() {
     await notifier.deleteProfiles([_p('A', active: true)]);
     expect(repo.deleted, isEmpty);
     expect(connection.aborted, 0);
+  });
+
+  // hiddify-app#3085: the hop kept the id of the deleted profile, and the core failed to open its config
+  test('a hop that used the deleted active profile takes the one active now', () async {
+    final notifier = await setUpWith([_p('A', active: true), _p('B', active: false)]);
+    await container.read(ConfigOptions.unblockerProfileId.notifier).update('A');
+    await container.read(ConfigOptions.extraSecurityProfileId.notifier).update('A');
+    await notifier.deleteProfiles([_p('A', active: true)]);
+    expect(container.read(ConfigOptions.unblockerProfileId), 'B');
+    expect(container.read(ConfigOptions.extraSecurityProfileId), 'B');
+  });
+
+  test('a hop that used the only profile has none after it is deleted', () async {
+    final notifier = await setUpWith([_p('A', active: true)]);
+    await container.read(ConfigOptions.unblockerProfileId.notifier).update('A');
+    await notifier.deleteProfiles([_p('A', active: true)]);
+    expect(container.read(ConfigOptions.unblockerProfileId), isNull);
   });
 }
