@@ -23,7 +23,9 @@ final crashReportNotifierProvider = NotifierProvider<CrashReportNotifier, CrashR
 /// After a crash, the next run offers to send a report: the core archives what the crashed
 /// process wrote to stderr, the app keeps its own crashes in app_crashes/ (crash_excerpt.dart),
 /// and this shows the dialog once for the newest of them all. The name of the newest report the
-/// user has seen is kept, so a crash is offered once, whether the user sent it or not.
+/// user has seen is kept, so a crash is offered once, whether the user sent it or not. A run the
+/// device ended instead of the app (memory, a cleaner, the user swiping it away) is no crash and is
+/// never offered.
 /// On desktop the app starts the core's process again when it crashes, so a crash there is also
 /// offered as soon as the core has come back, without waiting for the next run.
 class CrashReportNotifier extends Notifier<CrashReport?> {
@@ -116,12 +118,11 @@ class CrashReportNotifier extends Notifier<CrashReport?> {
   Future<void> _offer(List<CrashReport> reports) async {
     // one dialog at a time: a crash while it is open is offered after it, by the next check
     if (_offering) return;
-    // the end of a run by an update of the app is no crash, and the user may not want to hear that the
-    // device closed it: a real crash from before either still is offered
+    // what the device ended is no crash, and the user is not asked about it: a run it closed, and
+    // one the end of an update of the app ended (#3051). A real crash from before either still is offered
     final workingDir = ref.read(appDirectoriesProvider).requireValue.workingDir;
-    final hideClosed = ref.read(Preferences.hideClosedByDevice);
     final skipped = reports
-        .where((report) => endedOnPurpose(workingDir, report) || (hideClosed && closedByDevice(workingDir, report)))
+        .where((report) => endedOnPurpose(workingDir, report) || closedByDevice(workingDir, report))
         .toSet();
     final newest = crashToOffer(
       reports.where((report) => !skipped.contains(report)).toList(),

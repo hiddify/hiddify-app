@@ -53,17 +53,4 @@ void main() {
     expect(query['title'], '[Bug]: slow');
     expect(query.containsKey('logs'), isFalse);
   });
-
-  test('an app the device closed is not sent to GitHub as a crash', () {
-    final query = githubIssueUrl(
-      description: '',
-      crash: crash,
-      closedByDevice: true,
-      version: null,
-      platform: 'Android',
-      os: 'Android 12',
-    ).queryParameters;
-    expect(query['title'], startsWith('[Bug]: '));
-    expect(query['problem'], crash.headline);
-  });
 }

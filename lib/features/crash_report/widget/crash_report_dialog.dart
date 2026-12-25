@@ -17,7 +17,6 @@ import 'package:hiddify/features/crash_report/data/telegram_report_link.dart';
 import 'package:hiddify/features/crash_report/notifier/crash_report_notifier.dart';
 import 'package:hiddify/features/crash_report/notifier/report_draft_notifier.dart';
 import 'package:hiddify/features/crash_report/notifier/trace_session_notifier.dart';
-import 'package:hiddify/features/crash_report/widget/closed_by_device_dialog.dart';
 import 'package:hiddify/features/crash_report/widget/trace_session_view.dart';
 import 'package:hiddify/features/log/overview/logs_modals.dart';
 import 'package:hiddify/features/profile/add/phone_import/phone_import_notifier.dart';
@@ -66,32 +65,20 @@ final reportShareProvider = Provider<Future<bool> Function(File file)>(
 );
 
 /// Shown on the first run after a crash: send the diagnostics zip, or not now. Either way it is
-/// not shown again for the same crash. When the device closed the app a report fixes nothing: how to
-/// keep the app on comes first, and the report only when asked for (#3051).
-class CrashReportDialog extends ConsumerStatefulWidget {
+/// not shown again for the same crash.
+class CrashReportDialog extends ConsumerWidget {
   const CrashReportDialog({super.key});
 
   @override
-  ConsumerState<CrashReportDialog> createState() => _CrashReportDialogState();
-}
-
-class _CrashReportDialogState extends ConsumerState<CrashReportDialog> {
-  /// Send a report was picked on [ClosedByDeviceDialog].
-  var _report = false;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final crash = ref.read(crashReportNotifierProvider);
     final workingDir = ref.read(appDirectoriesProvider).requireValue.workingDir;
-    final byDevice = crash != null && closedByDevice(workingDir, crash);
-    if (byDevice && !_report) return ClosedByDeviceDialog(onReport: () => setState(() => _report = true));
     return _ReportDialog(
-      icon: byDevice ? Icons.power_off_outlined : Icons.bug_report_outlined,
-      title: byDevice ? t.dialogs.crashReport.closedByDeviceTitle : t.dialogs.crashReport.title,
-      msg: byDevice ? t.dialogs.crashReport.closedByDeviceMsg : t.dialogs.crashReport.msg,
+      icon: Icons.bug_report_outlined,
+      title: t.dialogs.crashReport.title,
+      msg: t.dialogs.crashReport.msg,
       crashName: crash?.name,
-      closedByDevice: byDevice,
       // the exception itself, for the user to see and for every way that can carry text
       crash: crash == null ? null : readCrashExcerpt(workingDir, crash),
       dismiss: t.common.later,
@@ -137,7 +124,6 @@ class _ReportDialog extends ConsumerStatefulWidget {
     required this.dismiss,
     this.crashName,
     this.crash,
-    this.closedByDevice = false,
     this.offerTrace = false,
   });
 
@@ -147,9 +133,6 @@ class _ReportDialog extends ConsumerStatefulWidget {
   final String dismiss;
   final String? crashName;
   final CrashExcerpt? crash;
-
-  /// The device closed the app: the report does not call it a crash.
-  final bool closedByDevice;
 
   /// Opens on the detailed logging offer, unless it is already on: then the user came back to send.
   final bool offerTrace;
@@ -842,7 +825,6 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
   Uri _githubIssue() => githubIssueUrl(
     description: _description.text,
     crash: widget.crash,
-    closedByDevice: widget.closedByDevice,
     version: switch (ref.read(appInfoProvider).value) {
       final info? => '${info.version} (${info.buildNumber}) ${info.release.key}',
       null => null,
@@ -1499,7 +1481,6 @@ TextStyle? _mono(TextStyle? style) =>
 Uri githubIssueUrl({
   required String description,
   required CrashExcerpt? crash,
-  bool closedByDevice = false,
   required String? version,
   required String? platform,
   required String os,
@@ -1510,7 +1491,7 @@ Uri githubIssueUrl({
     queryParameters: {
       'template': 'bug_report.yaml',
       'title':
-          '${crash == null || closedByDevice ? '[Bug]' : '[Crash]'}: '
+          '${crash == null ? '[Bug]' : '[Crash]'}: '
           '${headline.length > 80 ? '${headline.substring(0, 80)}…' : headline}',
       if (platform != null) 'platform': platform,
       'os': os,
@@ -1518,7 +1499,7 @@ Uri githubIssueUrl({
       if (text.isNotEmpty)
         'problem': text.length > 1500 ? '${text.substring(0, 1500)}…' : text
       else if (crash != null)
-        'problem': closedByDevice ? crash.headline : 'Hiddify crashed: ${crash.headline}',
+        'problem': 'Hiddify crashed: ${crash.headline}',
       if (crash != null) 'logs': crash.text,
       'additional': 'Diagnostics report:\n',
     },

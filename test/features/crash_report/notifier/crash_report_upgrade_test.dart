@@ -120,7 +120,7 @@ void main() {
     });
   });
 
-  group('a run the device closed, once the user wants no more of them (#3051)', () {
+  group('a run the device closed is no crash and is never offered (#3051)', () {
     late CrashReport closed;
     late File exit;
 
@@ -128,7 +128,6 @@ void main() {
       SharedPreferences.setMockInitialValues({
         'intro_completed': true,
         'crash_reports_version': '6.2.1+60201',
-        'hide_closed_by_device': true,
       });
       final time = DateTime.now().toUtc().subtract(const Duration(minutes: 1));
       closed = endedAt(time);
@@ -141,19 +140,17 @@ void main() {
 
     test('is not shown, also once the record of it is gone', () async {
       expect(await start(), isEmpty);
+      expect(await start(), isEmpty);
       exit.deleteSync();
       expect(await start(), isEmpty);
-    });
-
-    test('is shown until then', () async {
-      SharedPreferences.setMockInitialValues({'intro_completed': true, 'crash_reports_version': '6.2.1+60201'});
-      expect(await start(), [closed.name]);
     });
 
     test('hides no crash from before it', () async {
       final crash = endedAt(DateTime.now().subtract(const Duration(minutes: 5)));
       reports = [crash, closed];
       expect(await start(), [crash.name]);
+      exit.deleteSync();
+      expect(await start(), isEmpty);
     });
   });
 }

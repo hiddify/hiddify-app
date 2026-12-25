@@ -55,14 +55,12 @@ offered as a report on the next start; a report is a diagnostics zip built by th
    The first start of a new version sets `Preferences.lastSeenCrashAt` to its own time, so what ended
    before it (such as the old version's run, when the app is updated while connected) is never offered.
    A run that ended without a stop, and that Android says the device ended (memory, a cleaner,
-   battery saving, cleared from recent apps), is no crash (`closedByDevice` in `crash_excerpt.dart`):
-   `ClosedByDeviceDialog` says the device closed the app and how to help keep it on (recent apps,
-   battery optimization, autostart), with the report behind "Send a report". Its "Don't show again"
-   (`Preferences.hideClosedByDevice`) hides only this kind of ending; a crash is still offered.
-   Some phones force-stop an app swiped away from recent apps. Android does not start the VPN
-   service again after a force stop, so the app cannot prevent it.
+   battery saving, cleared from recent apps, a force stop), is no crash (`closedByDevice` in
+   `crash_excerpt.dart`) and is not offered at all: no dialog on the next start. The app cannot
+   prevent such an end: some phones force-stop an app swiped away from recent apps, and Android does
+   not start the VPN service again after a force stop.
    A run Android ended to update the app (the same version installed again too), or because a permission
-   was changed, the app was disabled or the Android user was stopped, is not offered at all
+   was changed, the app was disabled or the Android user was stopped, is not offered either
    (`endedOnPurpose`).
 2. The report is built by the core's `ExportDiagnostics` (crash reports, logs, the sanitized config;
    the sensitive part encrypted, see [diagnostics-encryption.md](diagnostics-encryption.md)) plus

@@ -103,8 +103,9 @@ const _endedOnPurposeReasons = {8, 11, 15, 16};
 const _forceStopped = 10;
 final _updateDescription = RegExp(r'due to installPackageLI\b');
 
-/// Whether the run of an unclean_exits [report] ended because the device closed the app, which is no
-/// crash of it: the report is worded for that (#3009). False when Android recorded nothing.
+/// Whether the run of an unclean_exits [report] ended because the device closed the app: memory, a
+/// phone maker's cleaner, a force stop, the freezer. That is no crash of the app and is never
+/// offered as a report (#3051). False when Android recorded nothing.
 bool closedByDevice(Directory workingDir, CrashReport report) {
   if (report.source != 'unclean_exits') return false;
   final exit = _exitOf(workingDir, report);
