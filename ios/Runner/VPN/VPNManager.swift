@@ -21,14 +21,18 @@ enum VPNManagerAlertType: String {
     case StartService
 }
 
+/// The user, or a restriction of the device, did not let the app add its VPN profile.
+struct VPNPermissionError: LocalizedError {
+    let reason: String
+    var errorDescription: String? { reason }
+}
+
 struct VPNManagerAlert {
     let alert: VPNManagerAlertType?
     let message: String?
 }
 
 class VPNManager: ObservableObject {
-    private var cancelBag: Set<AnyCancellable> = []
-    
     private var observer: NSObjectProtocol?
     private var manager = NEVPNManager.shared()
     private var loaded: Bool = false
@@ -77,7 +81,11 @@ class VPNManager: ObservableObject {
             guard let connection = notification.object as? NEVPNConnection else { return }
             // Ignore other apps' VPN sessions; only mirror our loaded manager.
             guard connection === self.manager.connection else { return }
+            let previous = self.state
             self.state = connection.status
+            if previous == .connecting && connection.status == .disconnected {
+                self.tellWhyItEnded(connection)
+            }
         }
         
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
@@ -110,32 +118,52 @@ class VPNManager: ObservableObject {
         do {
             try await loadVPNPreference()
         } catch {
+            // the app opens without the VPN profile too; connect asks for it again, and says why it failed
             print(error.localizedDescription)
         }
 #endif
     }
     
     private func loadVPNPreference() async throws {
+        let managers = try await NETunnelProviderManager.loadAllFromPreferences()
+        if let manager = managers.first {
+            self.manager = manager
+            // After relaunch NEVPNStatusDidChange may not fire; read the live tunnel status.
+            self.state = manager.connection.status
+            return
+        }
+        let newManager = NETunnelProviderManager()
+        let `protocol` = NETunnelProviderProtocol()
+        `protocol`.providerBundleIdentifier = Bundle.main.baseBundleIdentifier + ".HiddifyPacketTunnel"
+        `protocol`.serverAddress = "localhost"
+        newManager.protocolConfiguration = `protocol`
+        newManager.localizedDescription = "Hiddify"
         do {
-            let managers = try await NETunnelProviderManager.loadAllFromPreferences()
-            if let manager = managers.first {
-                self.manager = manager
-                // After relaunch NEVPNStatusDidChange may not fire; read the live tunnel status.
-                self.state = manager.connection.status
-                return
-            }
-            let newManager = NETunnelProviderManager()
-            let `protocol` = NETunnelProviderProtocol()
-            `protocol`.providerBundleIdentifier = Bundle.main.baseBundleIdentifier + ".HiddifyPacketTunnel"
-            `protocol`.serverAddress = "localhost"
-            newManager.protocolConfiguration = `protocol`
-            newManager.localizedDescription = "Hiddify"
-            try await newManager.saveToPreferences()
-            try await newManager.loadFromPreferences()
-            self.manager = newManager
-            self.state = newManager.connection.status
+            try await newManager.saveToPreferences() // iOS asks the user
         } catch {
-            print(error.localizedDescription)	
+            throw VPNPermissionError(reason: error.localizedDescription)
+        }
+        try await newManager.loadFromPreferences()
+        self.manager = newManager
+        self.state = newManager.connection.status
+    }
+
+    /// The tunnel ended before it was up, and nobody stopped it: iOS tells why only when asked. Without this the
+    /// app waited 20 seconds and then said nothing of the cause.
+    private func tellWhyItEnded(_ connection: NEVPNConnection) {
+        let tell = { [weak self] (reason: String) in
+            DispatchQueue.main.async {
+                self?.alert = .init(alert: .StartService, message: reason)
+                // told once: a published value is sent again to who listens next, when the app comes back
+                self?.alert = .init(alert: nil, message: nil)
+            }
+        }
+        if #available(iOS 16.0, *) {
+            connection.fetchLastDisconnectError { error in
+                tell(error?.localizedDescription ?? "iOS ended the VPN before it was up")
+            }
+        } else {
+            tell("iOS ended the VPN before it was up")
         }
     }
     
@@ -143,13 +171,8 @@ class VPNManager: ObservableObject {
         manager.isEnabled = true
         manager.setOnDemand(VPNConfig.shared.alwaysOn)
         applyKillSwitch()
-
-        do {
-            try await manager.saveToPreferences()
-            try await manager.loadFromPreferences()
-        } catch {
-            print(error.localizedDescription)
-        }
+        try await manager.saveToPreferences()
+        try await manager.loadFromPreferences()
     }
     
     /// The kill switch, the way Apple provides one to a VPN app: with includeAllNetworks, iOS sends
@@ -228,28 +251,26 @@ class VPNManager: ObservableObject {
         return false
     }
     
-    func reset() {
+    /// Removes the VPN profile and makes a new one, for which iOS asks the user again. It returns once that is
+    /// done: a connect before found the profile that was about to be removed.
+    func reset() async throws {
 #if targetEnvironment(simulator)
         disconnect()
 #else
         loaded = false
         if state != .disconnected && state != .invalid {
             disconnect()
-        }
-        $state.filter { $0 == .disconnected || $0 == .invalid }.first().sink { [weak self] _ in
-            Task { [weak self] () in
-                self?.manager = .shared()
-                do {
-                    let managers = try await NETunnelProviderManager.loadAllFromPreferences()
-                    for manager in managers ?? [] {
-                        try await manager.removeFromPreferences()
-                    }
-                    try await self?.loadVPNPreference()
-                } catch {
-                    print(error.localizedDescription)
-                }
+            // a tunnel that hangs is removed with its profile
+            for _ in 0..<50 where state != .disconnected && state != .invalid {
+                try? await Task.sleep(nanoseconds: 100_000_000)
             }
-        }.store(in: &cancelBag)
+        }
+        for manager in try await NETunnelProviderManager.loadAllFromPreferences() {
+            try await manager.removeFromPreferences()
+        }
+        manager = .shared()
+        try await loadVPNPreference()
+        loaded = true
 #endif
     }
     
@@ -289,19 +310,17 @@ class VPNManager: ObservableObject {
         // the app starts the core through gRPC next, as it does in the packet tunnel
         try await startSimulatorCore(port: grpcServiceModePort)
 #else
-//        guard state == .disconnected else { return }
-        do {
-            try await enableVPNManager()
-            let options: [String: NSObject] = [
-                "Config": config as NSString,
-                "GrpcServiceModePort": NSNumber(value: grpcServiceModePort),
-                "DisableMemoryLimit": (disableMemoryLimit ? "YES" : "NO") as NSString,
-            ]
-            try manager.connection.startVPNTunnel(options: options)
-            
-        } catch {
-            print(error.localizedDescription)
+        // setup could not make the profile: ask again, and tell what is wrong
+        if !(manager is NETunnelProviderManager) {
+            try await loadVPNPreference()
         }
+        try await enableVPNManager()
+        let options: [String: NSObject] = [
+            "Config": config as NSString,
+            "GrpcServiceModePort": NSNumber(value: grpcServiceModePort),
+            "DisableMemoryLimit": (disableMemoryLimit ? "YES" : "NO") as NSString,
+        ]
+        try manager.connection.startVPNTunnel(options: options)
 #endif
         connectTime = .now
     }

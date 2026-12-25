@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grpc/grpc.dart';
 import 'package:hiddify/core/model/directories.dart';
@@ -22,6 +23,7 @@ void main() {
   MockStreamHandlerEventSink? statusSink;
   final servers = <Server>[];
   int? startPort;
+  PlatformException? startError;
 
   Future<void> serve(int port) async {
     final server = Server.create(services: [_Hello()]);
@@ -42,12 +44,14 @@ void main() {
   setUp(() async {
     HttpOverrides.global = null;
     startPort = null;
+    startError = null;
     dir = await Directory.systemTemp.createTemp('core_mobile_test');
     directories = (baseDir: dir, workingDir: dir, tempDir: dir);
     core = CoreInterfaceMobile();
     messenger.setMockMethodCallHandler(CoreInterfaceMobile.methodChannel, (call) async {
       final args = call.arguments;
       if (call.method == 'setup') await serve((args as Map)['grpcPort'] as int);
+      if (call.method == 'start' && startError != null) throw startError!;
       if (call.method == 'start') {
         startPort = (args as Map)['grpcPort'] as int;
         await serve(startPort!);
@@ -75,6 +79,18 @@ void main() {
     portsFile().writeAsStringSync(jsonEncode({'front': await freePort(), 'back': back}));
     expect(await core.setup(directories, false, 3), '');
   }
+
+  test('a VPN that iOS does not start says why, at once', () async {
+    expect(await core.setup(directories, false, 3), '');
+    for (final (code, alert) in [
+      ('VPN_PERMISSION', CoreAlert.requestVPNPermission),
+      ('SETUP_CONNECTION', CoreAlert.startService),
+    ]) {
+      startError = PlatformException(code: code, message: 'permission denied');
+      final status = await core.setupBackground('p', 'n').timeout(const Duration(seconds: 5));
+      expect(status, CoreStatus.stopped(alert: alert, message: 'permission denied'));
+    }
+  });
 
   test('follows the service that moved its core when it started without the app', () async {
     await setUpWithBack(await freePort());

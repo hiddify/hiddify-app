@@ -263,13 +263,22 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
     }
     await _freeBackgroundPort();
     _status.clean();
-    await methodChannel.invokeMethod('start', {
-      'path': path,
-      'name': name,
-      'grpcPort': portBack,
-      'startBg': true,
-      'debug': _debug,
-    });
+    try {
+      await methodChannel.invokeMethod('start', {
+        'path': path,
+        'name': name,
+        'grpcPort': portBack,
+        'startBg': true,
+        'debug': _debug,
+      });
+    } on PlatformException catch (e) {
+      // iOS did not take the VPN profile or did not start the tunnel, and says why
+      loggy.warning('the VPN was not started: ${e.code}: ${e.message}');
+      return CoreStatus.stopped(
+        alert: e.code == 'VPN_PERMISSION' ? CoreAlert.requestVPNPermission : CoreAlert.startService,
+        message: e.message,
+      );
+    }
     _startHangCheck?.cancel();
     _startHangCheck = Timer(_startHangCheckAfter, _checkForHang);
 
@@ -297,7 +306,10 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
 
     if (!await waitUntilPort(portBack, true, null)) {
       await stopMethodChannel();
-      return const CoreStatus.stopped(alert: CoreAlert.startService, message: 'starting background core...');
+      return const CoreStatus.stopped(
+        alert: CoreAlert.startService,
+        message: 'the VPN service started, but its core did not answer',
+      );
     }
 
     return const CoreStarted();

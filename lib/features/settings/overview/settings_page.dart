@@ -1,5 +1,6 @@
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/bottom_sheets/bottom_sheets_notifier.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
@@ -198,7 +199,9 @@ class SettingsPage extends HookConsumerWidget {
                 title: Text(t.pages.settings.resetTunnel),
                 leading: const Icon(Icons.autorenew_rounded),
                 onTap: () async {
-                  await ref.read(resetTunnelNotifierProvider.notifier).run();
+                  final notifications = ref.read(inAppNotificationControllerProvider);
+                  final error = await ref.read(resetTunnelNotifierProvider.notifier).run();
+                  if (error != null) notifications.showErrorToast(error);
                 },
               ),
             ),

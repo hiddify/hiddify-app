@@ -123,7 +123,8 @@ public class MethodHandler: NSObject, FlutterPlugin {
                         disableMemoryLimit: VPNConfig.shared.disableMemoryLimit
                     )
                 } catch {
-                    await mainResult(FlutterError(code: "SETUP_CONNECTION", message: error.localizedDescription, details: nil))
+                    let code = error is VPNPermissionError ? "VPN_PERMISSION" : "SETUP_CONNECTION"
+                    await mainResult(FlutterError(code: code, message: error.localizedDescription, details: nil))
                     return
                 }
                 await mainResult(true)
@@ -180,8 +181,15 @@ public class MethodHandler: NSObject, FlutterPlugin {
                 await mainResult(true)
             }
         case "reset":
-            VPNManager.shared.reset()
-            result(true)
+            Task {
+                do {
+                    try await VPNManager.shared.reset()
+                    await mainResult(true)
+                } catch {
+                    let code = error is VPNPermissionError ? "VPN_PERMISSION" : "RESET"
+                    await mainResult(FlutterError(code: code, message: error.localizedDescription, details: nil))
+                }
+            }
         default:
             result(FlutterMethodNotImplemented)
         }

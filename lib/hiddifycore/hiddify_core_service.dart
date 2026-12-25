@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:grpc/grpc.dart';
 import 'package:hiddify/core/directories/directories_provider.dart';
@@ -736,9 +737,10 @@ class HiddifyCoreService with InfraLogger {
       }
 
       // loggy.debug("resetting tunnel");
-      final res = await core.resetTunnel();
-      if (res) {
-        return right(unit);
+      try {
+        if (await core.resetTunnel()) return right(unit);
+      } on PlatformException catch (e) {
+        return left(e.message ?? e.code);
       }
       return left("failed to reset tunnel");
     });
