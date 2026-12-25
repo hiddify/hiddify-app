@@ -828,6 +828,30 @@
         "subscriptionTitle": "Subscription link",
         "nameHint": "Such as My servers",
         "empty": "Add at least one proxy first."
+      },
+      "jsonEditor": {
+        "title": "Config Editor:  ",
+        "results": "$n results",
+        "changeEditor": "Change editor",
+        "tree": "Tree",
+        "text": "Text",
+        "expandAll": "Expand All",
+        "collapseAll": "Collapse All",
+        "format": "Format",
+        "copy": "Copy",
+        "select": "Select $path",
+        "addObject": "Add new object",
+        "insert": "Insert",
+        "append": "Append",
+        "string": "String",
+        "number": "Number",
+        "boolean": "Boolean",
+        "object": "Object",
+        "list": "List",
+        "delete": "Delete",
+        "search": "Search",
+        "next": "Next",
+        "previous": "Previous"
       }
     },
     "logs": {
