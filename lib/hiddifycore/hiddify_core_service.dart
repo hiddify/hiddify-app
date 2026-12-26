@@ -730,6 +730,9 @@ class HiddifyCoreService with InfraLogger {
     });
   }
 
+  /// The error of [resetTunnel] when the user did not let the app add its VPN profile.
+  static const vpnPermissionRefused = 'VPN_PERMISSION';
+
   TaskEither<String, Unit> resetTunnel() {
     return TaskEither(() async {
       if (!PlatformUtils.isIOS && !PlatformUtils.isMacOS) {
@@ -740,7 +743,7 @@ class HiddifyCoreService with InfraLogger {
       try {
         if (await core.resetTunnel()) return right(unit);
       } on PlatformException catch (e) {
-        return left(e.message ?? e.code);
+        return left(e.code == vpnPermissionRefused ? e.code : e.message ?? e.code);
       }
       return left("failed to reset tunnel");
     });

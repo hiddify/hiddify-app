@@ -36,6 +36,7 @@ class VPNManager: ObservableObject {
     private var observer: NSObjectProtocol?
     private var manager = NEVPNManager.shared()
     private var loaded: Bool = false
+    private var setupError: Error?
     private var timer: Timer?
             
     static let shared: VPNManager = VPNManager()
@@ -117,9 +118,10 @@ class VPNManager: ObservableObject {
         }
         do {
             try await loadVPNPreference()
+            setupError = nil
         } catch {
-            // the app opens without the VPN profile too; connect asks for it again, and says why it failed
-            print(error.localizedDescription)
+            // the app opens without the VPN profile too; connect says why there is none
+            setupError = error
         }
 #endif
     }
@@ -310,7 +312,12 @@ class VPNManager: ObservableObject {
         // the app starts the core through gRPC next, as it does in the packet tunnel
         try await startSimulatorCore(port: grpcServiceModePort)
 #else
-        // setup could not make the profile: ask again, and tell what is wrong
+        // setup, which runs before each connect, could not make the profile. It has just asked the user: do not
+        // ask again, but tell what is wrong
+        if let setupError {
+            self.setupError = nil
+            throw setupError
+        }
         if !(manager is NETunnelProviderManager) {
             try await loadVPNPreference()
         }

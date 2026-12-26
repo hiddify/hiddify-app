@@ -194,6 +194,8 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   restriction, did not let the app add its VPN profile), `SETUP_CONNECTION` or `RESET`. `CoreInterfaceMobile` shows
   it as the reason that the core stopped. "Reset VPN profile" waits until iOS removed the profile, so a connect
   after it makes a new one and iOS asks for permission again.
+  A connect that has no profile asks once: `setup`, which runs before each connect, keeps why it failed in `setupError`,
+  and `connect` throws that instead of asking again.
 - iOS keeps APNs out of an `includeAllNetworks` tunnel (`excludeAPNs`, on by default, iOS 16.4+). "Push
   notifications through the VPN" (`kill-switch-apple-push`, off by default; on the kill switch page and in the
   routing options, where turning it on turns the kill switch on too) turns that off, and
