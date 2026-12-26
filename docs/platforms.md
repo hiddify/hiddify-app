@@ -297,6 +297,8 @@ the submodule with `make build-ios-libs`.
   built the app. Never bundle a fixed copy (a plugin such as `vclibs`): code built with MSVC 14.40 or
   later crashes on its first `std::mutex` lock with an older `msvcp140.dll`, which Windows loads from
   the app's folder before the system's.
+  The portable launcher has none of these DLLs beside it, so it is built with the static runtime (`/MT`) and needs
+  only DLLs of Windows itself; `make windows-zip-release` refuses one that does not.
 - Linux: `linux/main.cc` ends the process with `_exit` once `g_application_run` returns, so no library
   destructor runs while Flutter's and the Go core's threads still use the library (a segfault in NVIDIA's
   EGL on quit). An `atexit` handler or a static destructor never runs: clean up before the window closes.
