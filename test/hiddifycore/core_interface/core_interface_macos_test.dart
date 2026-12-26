@@ -51,6 +51,18 @@ void main() {
     await server.shutdown();
   });
 
+  // "Reset VPN profile" is for a VPN that hangs: it ended with the error of a core that did not answer, and nothing was reset
+  test('a core that does not stop does not keep the VPN profile from its reset', () async {
+    core = CoreInterfaceMacOS.withForegroundClient(CoreClient(channel), {'available': true, 'status': 'connected'});
+    await server.shutdown();
+    await expectLater(core!.stop(), throwsA(anything));
+    operations.clear();
+
+    expect(await core!.resetTunnel(), isTrue);
+
+    expect(operations.last, 'native.reset');
+  });
+
   test('stop disables a saved disconnected VPN before stopping the foreground core', () async {
     core = CoreInterfaceMacOS.withForegroundClient(CoreClient(channel), {'available': true, 'status': 'disconnected'});
     expect(core!.persistsAfterAppExit, isFalse);

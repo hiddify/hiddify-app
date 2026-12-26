@@ -525,8 +525,15 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
 
   @override
   Future<bool> resetTunnel() async {
-    await stop();
-    if (_vpnAvailable || _tunnelServiceAvailable) await _methods.invokeMethod<void>('reset');
+    final hasProfile = _vpnAvailable || _tunnelServiceAvailable;
+    try {
+      await stop();
+    } catch (e) {
+      // the profile is reset because something hangs: removing it ends the VPN, whether its core answers or not
+      if (!hasProfile) rethrow;
+      loggy.warning('the core did not stop before the reset of the VPN profile: $e');
+    }
+    if (hasProfile) await _methods.invokeMethod<void>('reset');
     return true;
   }
 

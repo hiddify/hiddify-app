@@ -744,6 +744,9 @@ class HiddifyCoreService with InfraLogger {
         if (await core.resetTunnel()) return right(unit);
       } on PlatformException catch (e) {
         return left(e.code == vpnPermissionRefused ? e.code : e.message ?? e.code);
+      } catch (e) {
+        // a core that does not stop: the user asked for this and has to hear that it failed
+        return left('$e');
       }
       return left("failed to reset tunnel");
     });
