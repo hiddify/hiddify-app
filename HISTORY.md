@@ -1,6 +1,105 @@
 # Changelog
 
 
+## 6.2.2.b1 (2026-12-26)
+
+#### New
+
+* Block the traffic no rule matches, and open the route test from Routing.
+* Offer a report when iOS closed the VPN for its memory.
+* Set up an Aether proxy by hand, like the other protocols.
+* Import zedsecure:// IKEv2 links and ssh://user,password,@host.
+* Turn off the QUIC connection ID of WARP over MASQUE.
+* Add an option to use only the user's remote DNS.
+* Check Telegram.
+* Choose a routing rule's proxies from a searchable list.
+* Set keep top and every filter in one dialog.
+* Custom path and a server without TLS, for use behind an HTTPS proxy.
+* Let combine internet connections be added to the quick settings.
+* A running app notices a new release, betas within hours.
+* Betas of a version, v6.3.0.b1, that TestFlight takes as builds of it.
+
+#### Fix
+
+* Reset the VPN profile also when the core does not answer.
+* Ask once for the VPN permission, and say in the user's language that it is missing.
+* Ask the system resolver when no other direct DNS server answers.
+* End the process without library destructors on quit.
+* Keep the selected proxy when the service mode changes.
+* Keep a VPN whose service is slow to say where the system proxy goes.
+* Test the servers behind a chain hop a few at a time.
+* Let auto_redirect traffic through the Linux firewall.
+* Tell why the VPN did not start, and finish a profile reset before connecting.
+* Show a run the device closed only with the kill switch on.
+* Complete the Simplified Chinese localization.
+* Add the missing Russian WARP text and capitalize "Ваш".
+* Each beta has its own build number, so its end by an update is no crash.
+* The editor reads name patterns as the core does.
+* Only answer the update checks started there.
+* Close the core when a start by the system fails.
+* Rules for apps match on Android 7 to 9.
+* Use the real network when another VPN is connected, and wait for a new one to be ready.
+* Paused apps no longer stop the other downloads, and many transfers no longer end the VPN.
+* Keep a right password and show a working tunnel as available.
+* Leave a WARP connection as soon as it has ended.
+* Measure one server at a time, or as many as the user chooses.
+* Leave a WARP connection that stops carrying data.
+* Connect with a subscription too large for the VPN profile.
+* Go to the next server when one fails, and leave one that keeps failing.
+* Connect through a Psiphon handshake and keep a link's port.
+* Show NotebookLM by its new name in the service check.
+* Test a WARP endpoint as soon as it connects.
+* Keep the address and port of a WARP link.
+* No crash when a connection is lost during an upload.
+* Say how to keep the VPN on when the device closed the app.
+* Show a tap on the widget's Hi button at once.
+* Start the VPN with the kill switch and the System or Mixed stack.
+* Share the first scan and probe few endpoints at once.
+* Keep the widget's tap until a slow tunnel answers.
+* Make the home widget's taps, server and profile list reliable.
+* REALITY fingerprint order and fewer parallel proxy connections.
+* Show which proxies the filter leaves out.
+* Connect with the first handshake, not after 10 seconds.
+* Look at the path before asking for the password.
+* An app update is no crash, and Telegram starts the bot first.
+* Connect in the work profile while the personal one is connected.
+* Stop flags sitting below the text on iOS and macOS.
+* Ask as other clients when a subscription has few or no servers.
+* Read all of a Hysteria2 server in Xray JSON configs and links.
+* Give the proxy search the whole profile page.
+* Make the JSON editor's header and search readable.
+* Translate the config editor into Persian.
+* Never offer the old version's end as a crash after an update.
+* Keep the system DNS on the TUN's own address on macOS.
+
+#### Other
+
+* Hiddify-core with the macOS build fixed.
+* Hiddify-core with fixes for crash reports, KCP servers and WARP.
+* Hiddify-core with less memory for KCP.
+* Hiddify-core with WARP over WireGuard on filtered lines, less memory for gRPC, and fixes with Xray.
+* Hiddify-core with fixes for iOS uploads and memory, Smux, WARP and DNS tunnels.
+* Hiddify-core with sing-box 1.15.0-beta.6, WARP on filtered lines and BBR.
+* Bump FilterNet to v2.5.1.
+* Update hiddify-core.
+* Hiddify-core with less memory on iOS, faster uploads and AmneziaWG servers.
+* When a hot reload is a restart on iOS.
+* Update hiddify-core.
+* Hiddify-core with dynbuf v0.1.1 and the smux fix.
+* A beta's MSIX has its own version, so it updates the one before.
+* Hiddify-core with the fixes of the review since v6.2.1.
+* Hiddify-core with the fork sync.
+* The config editor's schema of the new core.
+* Bump actions/checkout to v7 and action-gh-release to v3.1.0.
+* Update hiddify-core.
+* Bump hiddify-core for iOS speed, XDRIVE, Mux.Cool and MASQUE.
+* Update hiddify-core.
+* Update hiddify-core.
+* Update hiddify-core.
+* Update hiddify-core.
+* Update hiddify-core.
+* Update hiddify-core.
+
 ## 6.2.1 (2026-12-22)
 
 #### New
