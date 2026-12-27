@@ -81,11 +81,12 @@ not send. Any browser on the network can also open the address and send through 
    the core to `Parse` the temporary file. **The core writes `configs/<id>.json`.** A parse error
    becomes `ProfileFailure.invalidConfig`, shown with what was received. A config without a proxy server
    is such an error too, so an update that came empty leaves the stored config as it was.
-   Links the core can not read next to others it can are left out of the profile: `Parse` tells how many,
-   why the first (`skipped_links`, `skipped_reason`), and the number and reason of each, up to 200 (`skipped`;
-   the number counts the configs, not the lines of the file). `onSkipped` carries it to `AddProfileNotifier` and
-   `UpdateProfileNotifier`, and the toast of an add or a single update says so, with a Details button that
-   lists them (`SkippedLinksDialog`). A background or bulk update
+   Share links, Clash proxies and Xray outbounds the core can not read next to others it can are left out of
+   the profile, and so is a Clash proxy that connects through one of them: `Parse` tells how many, why the
+   first (`skipped_links`, `skipped_reason`), and the number and reason of each, up to 200 (`skipped`; the
+   number counts the configs, not the lines of the file, and is 0 when it is not known). `onSkipped` carries it
+   to `AddProfileNotifier` and `UpdateProfileNotifier`, and the toast of an add or a single update says so,
+   with a Details button that lists them (`SkippedLinksDialog`). A background or bulk update
    only logs it.
 5. `ProfileParser.withServerless` reads the stored config: when every outbound is `direct`, at least
    one is masked (`finalmask` or `tls_fragment`) and there is no endpoint, the profile gets the

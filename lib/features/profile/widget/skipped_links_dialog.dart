@@ -8,13 +8,13 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The configs of a subscription that are not in the profile: the number of each among the configs of the
-/// subscription, and why it could not be read.
+/// subscription, when it is known, and why it could not be read.
 class SkippedLinksDialog extends ConsumerWidget {
   const SkippedLinksDialog({super.key, required this.skipped});
 
   final SkippedLinks skipped;
 
-  static String _place(UnreadLink link) => [?link.file, '#${link.number}'].join(' ');
+  static String _place(UnreadLink link) => [?link.file, if (link.number > 0) '#${link.number}'].join(' ');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,10 +42,11 @@ class SkippedLinksDialog extends ConsumerWidget {
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          _place(links[index]),
-                          style: theme.textTheme.labelLarge!.copyWith(color: colors.primary),
-                        ),
+                        if (_place(links[index]).isNotEmpty)
+                          Text(
+                            _place(links[index]),
+                            style: theme.textTheme.labelLarge!.copyWith(color: colors.primary),
+                          ),
                         Text(
                           links[index].reason,
                           style: theme.textTheme.bodyMedium!.copyWith(color: colors.onSurfaceVariant),
@@ -61,7 +62,7 @@ class SkippedLinksDialog extends ConsumerWidget {
           onPressed: () async {
             final report = [
               title,
-              for (final link in links) '${_place(link)} ${link.reason}',
+              for (final link in links) '${_place(link)} ${link.reason}'.trim(),
               if (more > 0) '+$more',
             ].join('\n');
             await Clipboard.setData(ClipboardData(text: report));

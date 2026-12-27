@@ -1,13 +1,14 @@
+// This is a generated file - do not edit.
 //
-//  Generated code. Do not modify.
-//  source: v2/hcore/adminbgservice/admin_bg.proto
-//
-// @dart = 2.12
+// Generated from v2/hcore/adminbgservice/admin_bg.proto.
+
+// @dart = 3.3
 
 // ignore_for_file: annotate_overrides, camel_case_types, comment_references
-// ignore_for_file: constant_identifier_names, library_prefixes
-// ignore_for_file: non_constant_identifier_names, prefer_final_fields
-// ignore_for_file: unnecessary_import, unnecessary_this, unused_import
+// ignore_for_file: constant_identifier_names
+// ignore_for_file: curly_braces_in_flow_control_structures
+// ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
+// ignore_for_file: non_constant_identifier_names, unused_import
 
 import 'dart:convert' as $convert;
 import 'dart:core' as $core;
@@ -22,13 +23,32 @@ const AdminBgStartRequest$json = {
     {'1': 'server_username', '3': 3, '4': 1, '5': 9, '10': 'serverUsername'},
     {'1': 'server_password', '3': 4, '4': 1, '5': 9, '10': 'serverPassword'},
     {'1': 'strict_route', '3': 5, '4': 1, '5': 8, '10': 'strictRoute'},
-    {'1': 'endpoint_independent_nat', '3': 6, '4': 1, '5': 8, '10': 'endpointIndependentNat'},
+    {
+      '1': 'endpoint_independent_nat',
+      '3': 6,
+      '4': 1,
+      '5': 8,
+      '10': 'endpointIndependentNat'
+    },
     {'1': 'stack', '3': 7, '4': 1, '5': 9, '10': 'stack'},
     {'1': 'config_content', '3': 8, '4': 1, '5': 9, '10': 'configContent'},
     {'1': 'config_name', '3': 9, '4': 1, '5': 9, '10': 'configName'},
     {'1': 'settings_json', '3': 10, '4': 1, '5': 9, '10': 'settingsJson'},
-    {'1': 'resources', '3': 11, '4': 3, '5': 11, '6': '.adminbgservice.AdminBgStartRequest.ResourcesEntry', '10': 'resources'},
-    {'1': 'disable_memory_limit', '3': 12, '4': 1, '5': 8, '10': 'disableMemoryLimit'},
+    {
+      '1': 'resources',
+      '3': 11,
+      '4': 3,
+      '5': 11,
+      '6': '.adminbgservice.AdminBgStartRequest.ResourcesEntry',
+      '10': 'resources'
+    },
+    {
+      '1': 'disable_memory_limit',
+      '3': 12,
+      '4': 1,
+      '5': 8,
+      '10': 'disableMemoryLimit'
+    },
     {'1': 'owner_pid', '3': 13, '4': 1, '5': 5, '10': 'ownerPid'},
     {'1': 'proxy_only', '3': 14, '4': 1, '5': 8, '10': 'proxyOnly'},
   ],
@@ -60,15 +80,46 @@ final $typed_data.Uint8List adminBgStartRequestDescriptor = $convert.base64Decod
     'GA4gASgIUglwcm94eU9ubHkaPAoOUmVzb3VyY2VzRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSFA'
     'oFdmFsdWUYAiABKAxSBXZhbHVlOgI4AQ==');
 
+@$core.Deprecated('Use adminBgStopRequestDescriptor instead')
+const AdminBgStopRequest$json = {
+  '1': 'AdminBgStopRequest',
+  '2': [
+    {'1': 'keep_kill_switch', '3': 1, '4': 1, '5': 8, '10': 'keepKillSwitch'},
+  ],
+};
+
+/// Descriptor for `AdminBgStopRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List adminBgStopRequestDescriptor = $convert.base64Decode(
+    'ChJBZG1pbkJnU3RvcFJlcXVlc3QSKAoQa2VlcF9raWxsX3N3aXRjaBgBIAEoCFIOa2VlcEtpbG'
+    'xTd2l0Y2g=');
+
 @$core.Deprecated('Use adminBgResponseDescriptor instead')
 const AdminBgResponse$json = {
   '1': 'AdminBgResponse',
   '2': [
     {'1': 'message', '3': 1, '4': 1, '5': 9, '10': 'message'},
     {'1': 'system_proxy', '3': 2, '4': 1, '5': 9, '10': 'systemProxy'},
-    {'1': 'system_proxy_socks', '3': 3, '4': 1, '5': 8, '10': 'systemProxySocks'},
-    {'1': 'kill_switch_firewall', '3': 4, '4': 1, '5': 8, '10': 'killSwitchFirewall'},
-    {'1': 'kill_switch_detail', '3': 5, '4': 1, '5': 9, '10': 'killSwitchDetail'},
+    {
+      '1': 'system_proxy_socks',
+      '3': 3,
+      '4': 1,
+      '5': 8,
+      '10': 'systemProxySocks'
+    },
+    {
+      '1': 'kill_switch_firewall',
+      '3': 4,
+      '4': 1,
+      '5': 8,
+      '10': 'killSwitchFirewall'
+    },
+    {
+      '1': 'kill_switch_detail',
+      '3': 5,
+      '4': 1,
+      '5': 9,
+      '10': 'killSwitchDetail'
+    },
   ],
 };
 
@@ -78,4 +129,3 @@ final $typed_data.Uint8List adminBgResponseDescriptor = $convert.base64Decode(
     'JveHkYAiABKAlSC3N5c3RlbVByb3h5EiwKEnN5c3RlbV9wcm94eV9zb2NrcxgDIAEoCFIQc3lz'
     'dGVtUHJveHlTb2NrcxIwChRraWxsX3N3aXRjaF9maXJld2FsbBgEIAEoCFISa2lsbFN3aXRjaE'
     'ZpcmV3YWxsEiwKEmtpbGxfc3dpdGNoX2RldGFpbBgFIAEoCVIQa2lsbFN3aXRjaERldGFpbA==');
-

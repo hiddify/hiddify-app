@@ -17,6 +17,7 @@ void main() {
       links: [
         (file: null, number: 45, reason: 'vless:// parse fm: unexpected end of JSON input'),
         (file: 'b.txt', number: 7, reason: 'hysteria2:// unknown obfs type: x'),
+        (file: null, number: 0, reason: 'not supported: wireguard'),
       ],
     );
     await tester.pumpWidget(
@@ -31,6 +32,8 @@ void main() {
     expect(find.text('vless:// parse fm: unexpected end of JSON input'), findsOneWidget);
     expect(find.text('b.txt #7'), findsOneWidget);
     expect(find.text('hysteria2:// unknown obfs type: x'), findsOneWidget);
-    expect(find.text('+3'), findsOneWidget);
+    expect(find.text('not supported: wireguard'), findsOneWidget);
+    expect(find.text('#0'), findsNothing);
+    expect(find.text('+2'), findsOneWidget);
   });
 }

@@ -3,7 +3,8 @@
 /// are more.
 typedef SkippedLinks = ({int count, String reason, List<UnreadLink> links});
 
-/// A link the core could not read: its place among the configs of the subscription, from 1, and why.
+/// A link the core could not read: its place among the configs of the subscription, from 1 (0 when it is not
+/// known), and why.
 /// [file] is the file it is in, when several were added at once.
 typedef UnreadLink = ({String? file, int number, String reason});
 

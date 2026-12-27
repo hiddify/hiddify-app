@@ -6,6 +6,7 @@ import 'package:grpc/grpc.dart' hide Response;
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/core_interface/admin_permission_refused.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface_desktop_tun.dart';
 import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
@@ -32,6 +33,7 @@ void main() {
   late CoreInterfaceDesktopTun interface;
   late SingboxConfigOption options;
   late List<CoreStatus> statuses;
+  late List<List<String>> cli;
   late StreamSubscription<CoreStatus> subscription;
 
   setUp(() async {
@@ -49,10 +51,12 @@ void main() {
       port: coreServer.port!,
       options: const ChannelOptions(credentials: ChannelCredentials.insecure()),
     );
+    cli = [];
     interface = CoreInterfaceDesktopTun(
       servicePort: serviceServer.port!,
       serviceDataDir: dir.path,
       workingDirectory: dir,
+      runCli: (args) async => cli.add(args),
     );
     interface.fgClient = CoreClient(coreChannel);
     interface.bgClient = interface.fgClient;
@@ -137,6 +141,47 @@ void main() {
     await pumpEventQueue();
     expect(statuses.last, isA<CoreStopped>());
   });
+
+  // hiddify-app#3106: the service took the app's cleaning up for the user's stop, and removed the
+  // kill switch's firewall
+  test('a start that fails keeps the kill switch, the stop of the user does not', () async {
+    service.fail = true;
+    await expectLater(start(tun: true), throwsA(isA<GrpcError>()));
+    expect(cli, [
+      ['admin_bgservice', 'disconnect', 'keep-killswitch'],
+    ]);
+    await pumpEventQueue();
+    expect(statuses.last, isA<CoreStopped>());
+
+    service.fail = false;
+    cli.clear();
+    await start(tun: true);
+    await interface.stop();
+    expect(cli, [
+      ['admin_bgservice', 'disconnect'],
+    ]);
+  });
+
+  test('a start the user stopped before it failed ends as their stop', () async {
+    core.holdEnsure = Completer<void>();
+    final started = expectLater(start(tun: true), throwsA(anything));
+    await _until(() => core.ensuring);
+    await interface.stop();
+    service.fail = true;
+    core.holdEnsure!.complete();
+    await started;
+    expect(cli, [
+      ['admin_bgservice', 'disconnect'],
+    ]);
+  });
+
+  test('a refused administrator prompt is the choice of the user', () async {
+    core.progress = EnsureAdminBgServiceProgress.ENSURE_ADMIN_BG_FAILED_PERMISSION_DENIED;
+    await expectLater(start(tun: true), throwsA(isA<AdminPermissionRefused>()));
+    expect(cli, [
+      ['admin_bgservice', 'disconnect'],
+    ]);
+  });
 }
 
 Future<void> _until(bool Function() done) async {
@@ -155,6 +200,7 @@ class _NoRules extends RulesNotifier {
 class _Service extends HiddifyAdminBGServiceBase {
   Completer<void>? _held;
   int asked = 0;
+  bool fail = false;
 
   void hold() => _held = Completer<void>();
 
@@ -166,6 +212,7 @@ class _Service extends HiddifyAdminBGServiceBase {
   @override
   Future<AdminBgResponse> status(ServiceCall call, Empty request) async {
     asked++;
+    if (fail) throw const GrpcError.unavailable('the service went away');
     await _held?.future;
     return AdminBgResponse(message: 'started', systemProxy: '127.0.0.1:12334');
   }
@@ -179,6 +226,9 @@ class _Core extends CoreServiceBase {
   final systemProxy = <String>[];
   Completer<void>? holdSet;
   bool setting = false;
+  Completer<void>? holdEnsure;
+  bool ensuring = false;
+  EnsureAdminBgServiceProgress progress = EnsureAdminBgServiceProgress.ENSURE_ADMIN_BG_SERVICE_CONNECTED;
 
   @override
   Future<Response> setSystemProxyEnabled(ServiceCall call, SetSystemProxyEnabledRequest request) async {
@@ -191,10 +241,11 @@ class _Core extends CoreServiceBase {
   }
 
   @override
-  Stream<EnsureAdminBgServiceEvent> ensureAdminBgService(ServiceCall call, EnsureAdminBgServiceRequest request) =>
-      Stream.value(
-        EnsureAdminBgServiceEvent(progress: EnsureAdminBgServiceProgress.ENSURE_ADMIN_BG_SERVICE_CONNECTED),
-      );
+  Stream<EnsureAdminBgServiceEvent> ensureAdminBgService(ServiceCall call, EnsureAdminBgServiceRequest request) async* {
+    ensuring = true;
+    await holdEnsure?.future;
+    yield EnsureAdminBgServiceEvent(progress: progress);
+  }
 
   @override
   Future<CoreInfoResponse> changeHiddifySettings(ServiceCall call, ChangeHiddifySettingsRequest request) async =>

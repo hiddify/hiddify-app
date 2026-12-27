@@ -2070,7 +2070,8 @@ class SkippedLink extends $pb.GeneratedMessage {
   static SkippedLink getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SkippedLink>(create);
   static SkippedLink? _defaultInstance;
 
-  /// its place among the configs of the content, from 1; comments and blank lines are not counted
+  /// its place among the configs of the content, from 1; comments and blank lines are not counted;
+  /// 0 when it is not known (an Xray outbound, a Clash relay group)
   @$pb.TagNumber(1)
   $core.int get number => $_getIZ(0);
   @$pb.TagNumber(1)
