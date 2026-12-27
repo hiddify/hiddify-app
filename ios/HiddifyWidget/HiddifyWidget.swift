@@ -3,8 +3,8 @@
 //  HiddifyWidget
 //
 //  The home and lock screen widget: connection, ping, profile and proxy. The app and the packet
-//  tunnel reload it when what it shows changes (WidgetShared), so it costs nothing while nothing
-//  changes; only while it connects or disconnects does its timeline ask for another look.
+//  tunnel reload it when what it shows changes (WidgetShared); its timeline asks for another look only
+//  while it connects or disconnects, and now and then while connected, for a new ping.
 //
 
 import AppIntents
@@ -264,9 +264,13 @@ extension WidgetData {
         return data
     }
 
-    /// Looks again when a connect or disconnect should have been answered.
+    /// Looks again when a connect or disconnect should have been answered. While connected it does so
+    /// for a new ping, for which the tunnel asks no reload (WidgetConnection.tellsMore), and in case iOS
+    /// put the reload for the first ping off. Not more often: iOS allows a few dozen looks a day.
     var reloadPolicy: TimelineReloadPolicy {
-        busy ? .after(Date().addingTimeInterval(WidgetShared.answerWindow + 1)) : .never
+        if busy { return .after(Date().addingTimeInterval(WidgetShared.answerWindow + 1)) }
+        guard running else { return .never }
+        return .after(Date().addingTimeInterval(status == "waiting" ? 5 * 60 : 15 * 60))
     }
 }
 

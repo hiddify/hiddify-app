@@ -115,6 +115,8 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         // only the app saw that before, and with the app closed (an on-demand start, the Settings
         // switch) the tunnel stayed up, taking the device's traffic with no core behind it.
         HiddifyCore.setCoreStoppedListener(TunnelCoreStoppedListener(self))
+        // the widget follows the ping and the server while the app is suspended or closed (#3110)
+        HiddifyCore.setConnectionListener(WidgetConnectionListener())
         // iOS ends a packet tunnel that outgrows its memory budget, so the limit is always on here,
         // whatever the app's setting; the core turns it on at every start as well (hcore start.go).
         // Setup runs the OOM killer here, as sing-box for Apple does, and the limit is the one it
@@ -339,6 +341,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
     func stopService() {
         screenObserver.stop()
         HiddifyCore.clearCoreStoppedListener() // the tunnel's own close is not a stop to report
+        HiddifyCore.clearConnectionListener()
         HiddifyCore.close(2) // GRPC_BACKGROUND (mTLS)
         HiddifyCore.close(4) // GRPC_BACKGROUND_INSECURE
         platformInterface?.reset()
@@ -467,6 +470,22 @@ private final class ScreenStateObserver {
         guard token != NOTIFY_TOKEN_INVALID else { return }
         notify_cancel(token)
         token = NOTIFY_TOKEN_INVALID
+    }
+}
+
+/// Hands the home screen widget the connection as the core tells it.
+private final class WidgetConnectionListener: ConnectionListener, @unchecked Sendable {
+    func onConnectionChanged(_ info: ConnectionInfo) {
+        WidgetShared.saveConnection(WidgetConnection(
+            status: info.state,
+            ping: Int(info.ping),
+            proxy: info.proxy,
+            group: info.group,
+            type: info.kind,
+            country: info.country,
+            insecure: info.insecure,
+            hop: info.hop
+        ))
     }
 }
 

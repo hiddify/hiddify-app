@@ -46,6 +46,75 @@ class WidgetVPNTests: XCTestCase {
   }
 }
 
+/// The widget follows the tunnel's core once iOS suspended the app (#3110).
+class WidgetConnectionTests: XCTestCase {
+
+  private func snapshot(_ status: String, ping: Int?) -> WidgetSnapshot {
+    var snapshot = WidgetSnapshot()
+    snapshot.status = status
+    snapshot.statusText = "the app's text"
+    snapshot.ping = ping
+    snapshot.proxy = "old"
+    snapshot.profile = "profile"
+    snapshot.l = ["g_lowest": "Fastest"]
+    return snapshot
+  }
+
+  private let connected = WidgetConnection(
+    status: "on", ping: 173, proxy: "server", group: "lowest", type: "WARP", country: "de")
+
+  func testAPingAfterTheAppSleptEndsTheWait() {
+    for newer in [true, false] {
+      var shown = snapshot("waiting", ping: 0)
+      shown.follow(connected, newer: newer)
+      XCTAssertEqual(shown.status, "on")
+      XCTAssertNil(shown.statusText)
+      XCTAssertEqual(shown.ping, 173)
+      XCTAssertEqual(shown.proxy, "server")
+      XCTAssertEqual(shown.group, "Fastest")
+      XCTAssertEqual(shown.flag, "🇩🇪")
+      XCTAssertEqual(shown.profile, "profile")
+    }
+  }
+
+  func testTheNewerOneCounts() {
+    var shown = snapshot("on", ping: 90)
+    shown.follow(connected, newer: false)
+    XCTAssertEqual(shown, snapshot("on", ping: 90))
+    shown.follow(connected, newer: true)
+    XCTAssertEqual(shown.ping, 173)
+    XCTAssertEqual(shown.proxy, "server")
+  }
+
+  func testNothingIsConnectedWhileOffOrOnTheWay() {
+    for status in ["off", "connecting", "disconnecting"] {
+      var shown = snapshot(status, ping: nil)
+      shown.follow(connected, newer: true)
+      XCTAssertEqual(shown, snapshot(status, ping: nil))
+    }
+  }
+
+  func testANewPingAloneReloadsNothing() {
+    var next = connected
+    next.ping = 180
+    XCTAssertFalse(next.tellsMore(than: connected))
+    next.ping = 65535
+    XCTAssertTrue(next.tellsMore(than: connected))
+    next = connected
+    next.proxy = "another"
+    XCTAssertTrue(next.tellsMore(than: connected))
+    XCTAssertTrue(connected.tellsMore(than: nil))
+  }
+
+  func testATapWaitsForTheFirstPing() async {
+    let began = Date()
+    await WidgetVPN.settled(within: 5) { Date().timeIntervalSince(began) < 0.5 ? "waiting" : "on" }
+    XCTAssertGreaterThanOrEqual(Date().timeIntervalSince(began), 0.5)
+    XCTAssertLessThan(Date().timeIntervalSince(began), 3)
+    await WidgetVPN.settled(within: 0.3) { nil }
+  }
+}
+
 /// What the Hi button shows at once when tapped, before the tunnel answers.
 class WidgetTapTests: XCTestCase {
 

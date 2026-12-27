@@ -19,6 +19,7 @@ class PacketTunnelProvider: ExtensionProvider {
 //    override func startTunnel(options: [String : NSObject]?, completionHandler: @escaping (Error?) -> Void) {
 
         NSLog("H?C1")
+        WidgetShared.forgetConnection()
         do {
             try await super.startTunnel(options: options)
         } catch {

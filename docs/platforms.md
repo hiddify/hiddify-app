@@ -186,16 +186,23 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
 - The faces fit the height iOS gives them (`FittedHiButton`, `LargeFace`): an iPhone SE's and an iPad mini's are
   lower. The gallery, Edit Widget and two VoiceOver texts come from `ios/HiddifyWidget/Localizable.xcstrings`, as iOS
   asks for them without the app; each string's comment is its key in `assets/translations`: change both.
+- The extension hears the running connection from its core (`ConnectionListener`, hiddify-core
+  `v2/hcore/connection_info.go`): the state, the ping, the server and the chain hop, each time one changes, also
+  with the app suspended or closed. It keeps them in the App Group (`WidgetShared.saveConnection`). A new state or
+  server reloads the widget; a new ping alone waits for the widget's next look, every 15 minutes while connected
+  (`reloadPolicy`), as iOS allows a widget a few dozen reloads a day and may put any of them off. A tap that
+  connects waits up to 8 s for the first ping (`WidgetVPN.settled`), within the 20 s, so its free redraw shows it.
 - `WidgetShared.load` alone decides the status shown: the app's snapshot, or the tunnel's status when that is
-  newer and says something else, without the old connection's proxy and ping. A patch from a widget button
+  newer and says something else, without the old connection's proxy and ping; while connected, the connection the
+  tunnel told, when it is newer or the app had no ping yet (`WidgetSnapshot.follow`). A patch from a widget button
   keeps the snapshot's time. Each time the widget is drawn, `WidgetShared.follow` corrects the status by the
   tunnel's real one, since nothing writes "stopped" when iOS ends the extension; "connecting" and
   "disconnecting" get 30 s first.
 - The extension leaves the core's certificate in `grpc/server.pem`, for a widget button that runs without the
   app's own core. While connected without it, the widget's buttons open the app (`WidgetShared.coreReachable`).
 - Known limits: a connect from the widget while the app is closed starts the tunnel with the settings the
-  app last saved, and shows no ping until the app runs again. Both need the core to export them to the
-  tunnel. The 4x2 leaves an active chain to the badge on the Hi button.
+  app last saved. A new ping can show up to a quarter of an hour late, later when iOS puts the look off. The
+  4x2 leaves an active chain to the badge on the Hi button.
 - `VPNManager` owns the VPN profile: the kill switch is `includeAllNetworks`, always-on is On-Demand.
 - `VPNManager` throws what goes wrong, and `MethodHandler` answers the app with its code: `VPN_PERMISSION` (the user, or a
   restriction, did not let the app add its VPN profile), `SETUP_CONNECTION` or `RESET`. `CoreInterfaceMobile` shows

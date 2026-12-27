@@ -138,6 +138,9 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
         'connecting': t.connection.connecting,
         'disconnecting': t.connection.disconnecting,
         'on': t.connection.connected,
+        // iOS: the tunnel tells these while the app is suspended (WidgetConnection)
+        'waiting': t.connection.waiting,
+        'error': t.connection.noAvailableProxies,
         'timeout': t.common.timeout,
         'insecure': t.pages.proxies.insecure.badge,
         'addProfile': t.pages.profiles.add,

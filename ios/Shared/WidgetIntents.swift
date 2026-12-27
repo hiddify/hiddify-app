@@ -219,12 +219,29 @@ enum WidgetVPN {
     /// than a few seconds, and iOS ends an app's work in the background after about 30.
     static let answerLimit: TimeInterval = 20
 
-    /// Waits for the tunnel to go up or down, and says so. iOS draws the widget again for free only
-    /// as the tap's intent ends. Any later reload, the tunnel's own too, counts against the widget's
-    /// daily budget, and iOS may put it off by a quarter of an hour: the widget stayed at
-    /// "Connecting…" with the VPN on (#3042).
+    /// Waits for the tunnel to go up or down, and says so; once up, after a moment for the first ping
+    /// ([settled]). iOS draws the widget again for free only as the tap's intent ends. Any later reload,
+    /// the tunnel's own too, counts against the widget's daily budget, and iOS may put it off by a
+    /// quarter of an hour: the widget stayed at "Connecting…" with the VPN on (#3042).
     private static func answer(of connection: NEVPNConnection, start: Bool) async {
-        if let status = await answer(start: start, status: { connection.status }) { WidgetShared.saveServiceStatus(status) }
+        let end = Date().addingTimeInterval(answerLimit)
+        guard let status = await answer(start: start, status: { connection.status }) else { return }
+        if status == "started" {
+            await settled(within: min(settleLimit, end.timeIntervalSinceNow)) { WidgetShared.connection?.status }
+        }
+        WidgetShared.saveServiceStatus(status)
+    }
+
+    /// How long a tap that connected waits for the first ping, within [answerLimit].
+    static let settleLimit: TimeInterval = 8
+
+    /// Waits until the tunnel's core knows whether a proxy answers, so the redraw at the tap's end shows
+    /// that and not "Searching for freedom…", which stayed until iOS allowed another one (#3110).
+    static func settled(within limit: TimeInterval, status: () -> String?) async {
+        let end = Date().addingTimeInterval(limit)
+        while Date() < end, status() ?? "waiting" == "waiting" {
+            do { try await Task.sleep(nanoseconds: 100_000_000) } catch { return }
+        }
     }
 
     /// What the tunnel's [status] came to, nil when it did not within [limit] or iOS cancelled the tap.

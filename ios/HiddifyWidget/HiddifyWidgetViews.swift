@@ -53,7 +53,7 @@ struct WidgetData {
     var statusText: String {
         if armed { return label("tapAgain") }
         if let text = snapshot.statusText, !text.isEmpty { return text }
-        return label(["off", "connecting", "disconnecting"].contains(status) ? status : "on")
+        return label(status)
     }
 
     var profile: String? { snapshot.profile }
@@ -149,6 +149,8 @@ struct WidgetData {
         "connecting": "Connecting…",
         "disconnecting": "Disconnecting…",
         "on": "Connected",
+        "waiting": "Searching for freedom…",
+        "error": "Connection failed",
         "profile": "Profile",
         "proxy": "Active proxy",
         "connect": "Connect",
