@@ -734,6 +734,7 @@
         "proxySecret": "Secreto del proxy",
         "noSecret": "Sin secreto: cualquier app o dispositivo que llegue al puerto puede usarlo",
         "vpnNeedsSecret": "Define un secreto del proxy para compartir en modo VPN",
+        "killSwitchBlocksLan": "El kill switch bloquea la red local. Permítela allí para compartir",
         "generateSecret": "Generar uno nuevo",
         "removeSecret": "¿Quitar el secreto?",
         "removeSecretMsg": "Sin secreto, cualquier app de este dispositivo, y cualquier dispositivo de la red al compartir, puede usar el proxy sin usuario ni contraseña. Quítalo bajo tu propio riesgo.",

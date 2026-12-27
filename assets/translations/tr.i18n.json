@@ -734,6 +734,7 @@
         "proxySecret": "Proxy parolası",
         "noSecret": "Parola yok: porta erişen her uygulama veya cihaz kullanabilir",
         "vpnNeedsSecret": "VPN modunda paylaşmak için bir proxy parolası belirleyin",
+        "killSwitchBlocksLan": "Kill switch yerel ağı engelliyor. Paylaşmak için orada izin verin",
         "generateSecret": "Yeni oluştur",
         "removeSecret": "Parola kaldırılsın mı?",
         "removeSecretMsg": "Parola olmadan bu cihazdaki her uygulama ve paylaşım açıkken ağdaki her cihaz proxy'yi kullanıcı adı ve parola olmadan kullanabilir. Riski size aittir.",

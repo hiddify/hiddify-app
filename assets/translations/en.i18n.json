@@ -1344,6 +1344,7 @@
         "proxySecret": "Proxy secret",
         "noSecret": "No secret: any app or device that reaches the port can use it",
         "vpnNeedsSecret": "Set a proxy secret to share in VPN mode",
+        "killSwitchBlocksLan": "The kill switch blocks the local network. Allow it there to share.",
         "generateSecret": "Generate new",
         "removeSecret": "Remove the secret?",
         "removeSecretMsg": "Without a secret, any app on this device, and any device on the network while sharing, can use the proxy with no user or password. Remove it at your own risk.",

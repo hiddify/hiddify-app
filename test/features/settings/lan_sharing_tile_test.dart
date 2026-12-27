@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
@@ -14,6 +16,7 @@ void main() {
     bool shared = true,
     ServiceMode mode = ServiceMode.tun,
     bool killSwitch = false,
+    bool allowLan = true,
     String secret = '',
   }) async {
     final t = await tester.runAsync(() => AppLocale.en.build());
@@ -21,6 +24,8 @@ void main() {
       'allow-connection-from-lan': shared,
       'service-mode': mode.key,
       'kill-switch': killSwitch,
+      'kill-switch-firewall': true,
+      'kill-switch-allow-lan': allowLan,
       'lan_sharing_password': secret,
     });
     final preferences = await SharedPreferences.getInstance();
@@ -51,6 +56,10 @@ void main() {
   });
   testWidgets('with a secret', (tester) async {
     expect(await hint(tester, secret: 'Kp7x-Q2mZ'), findsNothing);
+  });
+  testWidgets('a kill switch that blocks the local network', (tester) async {
+    await hint(tester, killSwitch: true, allowLan: false, secret: 'Kp7x-Q2mZ');
+    expect(find.textContaining('blocks the local network'), Platform.isLinux ? findsOneWidget : findsNothing);
   });
   testWidgets('not shared', (tester) async {
     expect(await hint(tester, shared: false), findsNothing);

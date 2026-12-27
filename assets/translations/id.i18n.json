@@ -732,6 +732,7 @@
         "proxySecret": "Rahasia proksi",
         "noSecret": "Tanpa rahasia: aplikasi atau perangkat apa pun yang mencapai port dapat memakainya",
         "vpnNeedsSecret": "Atur rahasia proksi untuk berbagi di mode VPN",
+        "killSwitchBlocksLan": "Kill switch memblokir jaringan lokal. Izinkan di sana untuk berbagi",
         "generateSecret": "Buat baru",
         "removeSecret": "Hapus rahasia?",
         "removeSecretMsg": "Tanpa rahasia, aplikasi apa pun di perangkat ini, dan perangkat apa pun di jaringan saat berbagi, dapat memakai proksi tanpa pengguna atau kata sandi. Risiko ditanggung sendiri.",

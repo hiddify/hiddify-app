@@ -28,6 +28,19 @@ class LanSharingPreferenceWidget extends ConsumerWidget {
         PlatformUtils.isDesktop &&
         (mode == ServiceMode.tun || mode == ServiceMode.router || ref.watch(ConfigOptions.killSwitch)) &&
         ref.watch(ConfigOptions.lanSharingPassword).isEmpty;
+    // on Linux the firewall tells the core's traffic by its marks, which an answer to a device of the network
+    // does not carry; Windows and macOS let the whole program through
+    final blocked =
+        enabled &&
+        PlatformUtils.isLinux &&
+        ref.watch(ConfigOptions.killSwitch) &&
+        ref.watch(ConfigOptions.killSwitchFirewall) &&
+        !ref.watch(ConfigOptions.killSwitchAllowLan);
+    final problem = needsSecret
+        ? t.pages.settings.inbound.vpnNeedsSecret
+        : blocked
+        ? t.pages.settings.inbound.killSwitchBlocksLan
+        : null;
 
     // every install has a secret (PreferencesVersion4Migration); one the user removed stays removed
     Future<void> setEnabled(bool value) => ref.read(ConfigOptions.allowConnectionFromLan.notifier).update(value);
@@ -35,9 +48,7 @@ class LanSharingPreferenceWidget extends ConsumerWidget {
     return ListTile(
       leading: showLeading ? const Icon(Icons.share_rounded, size: 28) : null,
       title: Text(showLeading ? t.pages.settings.inbound.lanSharing : t.pages.settings.inbound.connectionSharing),
-      subtitle: needsSecret
-          ? Text(t.pages.settings.inbound.vpnNeedsSecret, style: TextStyle(color: theme.colorScheme.error))
-          : null,
+      subtitle: problem == null ? null : Text(problem, style: TextStyle(color: theme.colorScheme.error)),
       // the row opens the dialog; only the switch turns sharing on or off
       onTap: () => ref.read(dialogNotifierProvider.notifier).showLanSharingQr(),
       trailing: Row(
