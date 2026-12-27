@@ -129,10 +129,12 @@ class TlsTricksPage extends HookConsumerWidget {
             preferences: ref.watch(ConfigOptions.tlsSpoofTtl.notifier),
             title: t.pages.settings.tlsTricks.spoof.ttl,
             icon: Icons.route_rounded,
-            inputToValue: int.tryParse,
+            // 0 is the core's default: an empty field, not a TTL of 0
+            formatInputValue: (value) => value == 0 ? '' : '$value',
+            inputToValue: (input) => input.isEmpty ? 0 : int.tryParse(input),
             digitsOnly: true,
             validateInput: (input) {
-              final ttl = int.tryParse(input);
+              final ttl = input.isEmpty ? 0 : int.tryParse(input);
               return ttl != null && ttl >= 0 && ttl <= 255;
             },
             presentValue: (value) => value == 0 ? t.pages.settings.tlsTricks.spoof.ttlDefault : "$value",

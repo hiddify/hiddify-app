@@ -13,6 +13,7 @@ import 'package:hiddify/features/app_based_routing/overview/app_list_notifier.da
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:installed_apps/installed_apps.dart';
+import 'package:intl/intl.dart' show Bidi;
 import 'package:material_ui/material_ui.dart';
 
 class AppListPage extends HookConsumerWidget with PresLogger {
@@ -236,7 +237,11 @@ class AppListPage extends HookConsumerWidget with PresLogger {
               bottom: chips,
             )
           : AppBar(
-              title: Text(mode?.listTitle(t) ?? t.pages.settings.routing.appBasedRouting.title),
+              // shrunk a little when the actions leave it too little room
+              title: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(mode?.listTitle(t) ?? t.pages.settings.routing.appBasedRouting.title),
+              ),
               actions: [
                 IconButton(
                   icon: const Icon(Icons.search_rounded),
@@ -324,7 +329,15 @@ class AppListPage extends HookConsumerWidget with PresLogger {
             return CheckboxListTile.adaptive(
               title: Row(
                 children: [
-                  Flexible(child: Text(package.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  Flexible(
+                    child: Text(
+                      package.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      // a long English name in a right-to-left list lost its start instead of its end
+                      textDirection: Bidi.detectRtlDirectionality(package.name) ? TextDirection.rtl : TextDirection.ltr,
+                    ),
+                  ),
                   if (flag != null && PkgFlag.autoSelection.check(flag)) ...[
                     const Gap(6),
                     Text(
@@ -337,6 +350,8 @@ class AppListPage extends HookConsumerWidget with PresLogger {
               subtitle: Text(
                 package.packageName,
                 style: Theme.of(context).textTheme.bodySmall,
+                textDirection: TextDirection.ltr,
+                textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

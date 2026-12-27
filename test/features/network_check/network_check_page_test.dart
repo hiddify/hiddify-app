@@ -123,6 +123,33 @@ void main() {
     expect(runs, 2);
   });
 
+  // OS lab: with QUIC blocked the page still said that any protocol should work
+  for (final blocked in [true, false]) {
+    testWidgets('an open network with QUIC ${blocked ? "blocked" : "working"}', (tester) async {
+      final t = await show(tester);
+      final s = t.pages.networkCheck.suggestion;
+      await tester.tap(find.text(t.pages.networkCheck.start));
+      await tester.pump();
+      reports.add(
+        NetworkCheckReport(
+          done: true,
+          suggestion: NetworkSuggestion.NETWORK_SUGGESTION_OPEN,
+          results: [
+            NetworkCheckResult(
+              id: NetworkCheckId.NETWORK_CHECK_QUIC,
+              status: blocked
+                  ? NetworkCheckStatus.NETWORK_CHECK_STATUS_FAILED
+                  : NetworkCheckStatus.NETWORK_CHECK_STATUS_OK,
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+      expect(find.text(s.openNoUdp.text), blocked ? findsOneWidget : findsNothing);
+      expect(find.text(s.open.text), blocked ? findsNothing : findsOneWidget);
+    });
+  }
+
   testWidgets('while connected the check does not run', (tester) async {
     final t = await show(tester, status: const ConnectionStatus.connected());
     final nc = t.pages.networkCheck;

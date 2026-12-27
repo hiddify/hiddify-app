@@ -676,6 +676,8 @@
         "namesHint": "每行一个：文本或正则表达式",
         "onlyThese": "仅这些",
         "removeThese": "移除这些",
+        "onlyTheseHint": "只保留勾选的，其余全部移除。",
+        "removeTheseHint": "移除勾选的，其余全部保留。",
         "noneLeft": "如果筛选后没有剩下任何代理，则全部使用。",
         "noneLeftNow": "筛选后没有剩下任何代理，因此全部使用。",
         "filteredOut": "已筛除",
@@ -891,7 +893,7 @@
       "betaUpdates": "测试版更新",
       "betaUpdatesMsg": "在新版本向所有人发布之前抢先获取",
       "autoCheckUpdates": "自动检查更新",
-      "autoCheckUpdatesMsg": "每天启动应用时检查一次新版本。新版本通常能绕过新的封锁",
+      "autoCheckUpdatesMsg": "在应用启动时和运行期间检查新版本：每天一次，开启测试版更新时每 6 小时一次。新版本通常能绕过新的封锁",
       "openWorkingDir": "打开工作目录",
       "sourceCode": "源代码",
       "telegramChannel": "Telegram 频道",
@@ -1004,6 +1006,9 @@
         "speedDescription": "下载最快的服务器，而不是延迟最低的：每次测试后，最快的服务器会逐个下载 512 KB 或更多。会消耗更多流量",
         "checkInterval": "测试服务器的间隔",
         "checkIntervalDefault": "$interval，此目标的默认值",
+        "checkIntervalMinutes(plural)": {
+          "other": "$n 分钟"
+        },
         "jitterNote": "游戏和流媒体还会测量每台服务器的抖动，即延迟的波动幅度：每次测试会多发几个请求。",
         "realSpeedTest": "用实际传输检查服务器",
         "realSpeedTestDescription": "最快的服务器还必须完成一次上传和下载；未通过的服务器只有在其他都不可用时才会被使用",
@@ -1579,6 +1584,7 @@
     "networkCheck": {
       "title": "网络检查",
       "entry": "检查网络",
+      "entryMsg": "查看不使用 VPN 时你的网络允许哪些流量通过",
       "intro": "不经过 VPN，从此设备测试你的网络允许哪些流量通过，并建议哪种代理可能能出去。只需几秒钟，大约建立十几个连接。",
       "disconnectFirst": "请先断开连接：VPN 开启时，检查会经过 VPN，无法说明你的网络情况。",
       "start": "检查",
@@ -1622,6 +1628,10 @@
         "open": {
           "title": "网络看起来是开放的",
           "text": "TLS 可以到达测试的每个网站。任何协议都应该可用。"
+        },
+        "openNoUdp": {
+          "title": "网络开放，但 UDP 似乎被封锁",
+          "text": "TLS 可以到达测试的每个网站，但 QUIC 没有应答。请使用基于 TLS 的代理：Hysteria2、TUIC、WireGuard 等基于 UDP 的协议可能无法使用。"
         },
         "tls": {
           "title": "使用基于 TLS 的代理",
@@ -2313,7 +2323,8 @@
       "hidePassword": "隐藏密码"
     },
     "qrScanner": {
-      "notFound": "此图片中未找到二维码"
+      "notFound": "此图片中未找到二维码",
+      "cameraFailed": "相机未能启动。你可以改为选择包含二维码的图片。"
     },
     "crashReport": {
       "recommended": "推荐",

@@ -676,6 +676,8 @@
         "namesHint": "One per line: text or a regular expression",
         "onlyThese": "Only these",
         "removeThese": "Remove these",
+        "onlyTheseHint": "Only the ticked ones stay. Everything else is removed.",
+        "removeTheseHint": "The ticked ones are removed. Everything else stays.",
         "noneLeft": "If the filter leaves no proxy, all of them are used.",
         "noneLeftNow": "The filter leaves no proxy, so all of them are used.",
         "filteredOut": "Filtered out",
@@ -891,7 +893,7 @@
       "betaUpdates": "Beta updates",
       "betaUpdatesMsg": "Get new versions before they are released to everyone",
       "autoCheckUpdates": "Check for updates",
-      "autoCheckUpdatesMsg": "Look for a new version once a day when the app starts. New versions often get past new blocks",
+      "autoCheckUpdatesMsg": "Look for a new version when the app starts and while it runs: once a day, or every 6 hours with beta updates. New versions often get past new blocks",
       "openWorkingDir": "Open working directory",
       "sourceCode": "Source code",
       "telegramChannel": "Telegram channel",
@@ -1004,6 +1006,10 @@
         "speedDescription": "The server that downloads fastest, not the one with the lowest ping: after each test the fastest servers download 512 KB or more, one by one. Uses more data",
         "checkInterval": "Test servers every",
         "checkIntervalDefault": "$interval, the default for this goal",
+        "checkIntervalMinutes(plural)": {
+          "one": "$n minute",
+          "other": "$n minutes"
+        },
         "jitterNote": "Gaming and streaming also measure each server's jitter, how much its ping swings: a few more requests per test.",
         "realSpeedTest": "Check servers with a real transfer",
         "realSpeedTestDescription": "The fastest servers must also carry an upload and a download; one that fails is used only when nothing else works",
@@ -1579,6 +1585,7 @@
     "networkCheck": {
       "title": "Network check",
       "entry": "Check the network",
+      "entryMsg": "See what your network lets through without the VPN",
       "intro": "Tests from this device, without the VPN, what your network lets through, and suggests the kind of proxy that can get out. It takes a few seconds and makes about a dozen connections.",
       "disconnectFirst": "Disconnect first: while the VPN is on, the checks go through it and say nothing about your network.",
       "start": "Check",
@@ -1622,6 +1629,10 @@
         "open": {
           "title": "The network looks open",
           "text": "TLS reaches every site tested. Any protocol should work."
+        },
+        "openNoUdp": {
+          "title": "Open, but UDP looks blocked",
+          "text": "TLS reaches every site tested, but QUIC gets no answer. Use proxies over TLS: Hysteria2, TUIC, WireGuard and others over UDP may not work."
         },
         "tls": {
           "title": "Use proxies over TLS",
@@ -2313,7 +2324,8 @@
       "hidePassword": "Hide password"
     },
     "qrScanner": {
-      "notFound": "No QR code found in this image"
+      "notFound": "No QR code found in this image",
+      "cameraFailed": "The camera didn’t start. You can choose an image of the code instead."
     },
     "crashReport": {
       "recommended": "Recommended",

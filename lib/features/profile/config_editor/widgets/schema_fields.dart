@@ -58,6 +58,7 @@ class SchemaField extends StatelessWidget {
     required this.path,
     this.removable = true,
     this.pinned,
+    this.isRequired,
   });
 
   final FormScope scope;
@@ -65,6 +66,9 @@ class SchemaField extends StatelessWidget {
   final String name;
   final SchemaNode node;
   final List<PathSegment> path;
+
+  /// Whether the form does not go on without the field; what the docs say by default.
+  final bool? isRequired;
 
   /// Whether the field has a button that unsets it.
   final bool removable;
@@ -89,7 +93,7 @@ class SchemaField extends StatelessWidget {
   Widget _build(BuildContext context, SchemaNode node) {
     final label = scope.label(path);
     final description = scope.description(path);
-    final isRequired = scope.isRequired(path);
+    final isRequired = this.isRequired ?? scope.isRequired(path);
     final onRemove = removable && parent.containsKey(name) ? () => _set(null) : null;
     FieldShell shell(Widget? child, {Widget? trailing}) => FieldShell(
       label: label,

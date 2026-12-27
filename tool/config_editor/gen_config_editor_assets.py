@@ -516,6 +516,7 @@ HIDDIFY_PROTOCOL_DOC = {
     "tunnel_client": "features/protocols/tunnel",
     "tunnel_server": "features/protocols/tunnel",
     "ssh": "features/protocols/ssh",
+    "sstp-client": "features/protocols/sstp",
     "balancer": "features/groups/balancer",
     "fallback": "features/groups/fallback",
 }
@@ -532,6 +533,7 @@ PROTOCOL_LABELS = {
     "soar": "Soar", "awg": "AmneziaWG", "masque-client": "MASQUE client", "masque-server": "MASQUE server",
     "openconnect": "OpenConnect", "openvpn-client": "OpenVPN", "openvpn-server": "OpenVPN server",
     "ikev2-client": "IKEv2", "ikev2-server": "IKEv2 server",
+    "sstp-client": "SSTP", "sstp-server": "SSTP server",
     "tailscale": "Tailscale", "tunnel_client": "Tunnel client", "tunnel_server": "Tunnel server",
     "warp": "WARP", "wireguard": "WireGuard",
 }

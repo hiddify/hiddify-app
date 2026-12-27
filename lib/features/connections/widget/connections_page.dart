@@ -73,6 +73,7 @@ class ConnectionsPage extends HookConsumerWidget {
                     decoration: InputDecoration(
                       prefixIcon: const Icon(Icons.search_rounded),
                       hintText: c.filter,
+                      hintMaxLines: 2,
                       border: const OutlineInputBorder(),
                       suffixIcon: running && query.isNotEmpty
                           ? IconButton(

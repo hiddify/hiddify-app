@@ -103,8 +103,8 @@ class _LogsPageState extends ConsumerState<LogsPage> with PresLogger {
       appBar: AppBar(
         title: Text(t.pages.logs.title),
         actions: [
-          const _BufferChip(),
-          const SizedBox(width: 4),
+          // on a phone it left no room for the title: there it stands with the other chips
+          if (_isOneRow(context)) ...[const _BufferChip(), const SizedBox(width: 4)],
           IconButton(
             onPressed: state.paused ? notifier.resume : notifier.pause,
             icon: Icon(state.paused ? Icons.play_arrow_rounded : Icons.pause_rounded),
@@ -142,6 +142,7 @@ class _LogsPageState extends ConsumerState<LogsPage> with PresLogger {
             search: _search,
             onSearch: notifier.filterText,
             showCoreLevel: true,
+            showBuffer: !_isOneRow(context),
             // one tap to the developers: these logs with everything else that explains them
             action: FilledButton.tonalIcon(
               onPressed: () => ref.read(dialogNotifierProvider.notifier).showReportProblem(),
@@ -232,6 +233,9 @@ class _BufferChip extends ConsumerWidget {
   }
 }
 
+/// Whether the window is wide enough for the search field and the chips in one row.
+bool _isOneRow(BuildContext context) => MediaQuery.sizeOf(context).width >= _oneRowMinWindowWidth;
+
 /// Borrowed from the app list page, so the whole app draws a dropdown the
 /// same way: a filled rounded rect with a hairline, not a pill.
 BoxDecoration _chipShape(ThemeData theme) => BoxDecoration(
@@ -258,6 +262,7 @@ class LogFilterBar extends ConsumerWidget {
     this.search,
     this.onSearch,
     this.showCoreLevel = false,
+    this.showBuffer = false,
     this.action,
   });
 
@@ -274,6 +279,9 @@ class LogFilterBar extends ConsumerWidget {
   /// Also left out by the share sheet: it decides what to send from what has
   /// already been recorded, and cannot change what the core records.
   final bool showCoreLevel;
+
+  /// Whether the buffer's size is among the chips: on a narrow page, whose title bar has no room for it.
+  final bool showBuffer;
 
   /// Shown between the search field and the chips: the page's way to the full report.
   final Widget? action;
@@ -303,13 +311,14 @@ class LogFilterBar extends ConsumerWidget {
         onSelected: (value) => onLevel(value!),
       ),
       if (showCoreLevel) ...[const SizedBox(width: 6), const _CoreLevelChip()],
+      if (showBuffer) ...[const SizedBox(width: 6), const _BufferChip()],
     ];
 
     // A window narrower than the breakpoint reaches this size a frame before
     // the nav rail collapses, so the bar can be asked to draw while the page is
     // still short of room. The narrow form survives that: its chips wrap rather
     // than overflow.
-    final oneRow = MediaQuery.sizeOf(context).width >= _oneRowMinWindowWidth;
+    final oneRow = _isOneRow(context);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),

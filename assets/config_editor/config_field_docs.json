@@ -1878,6 +1878,14 @@
    "description": "Server name to verify the inner TLS server certificate.\n`remote_id`, or `server`, is used by default.",
    "label": "Server name"
   },
+  "ikev2-client.server_port": {
+   "description": "The server's IKE port. It is usually 500.",
+   "label": "Port"
+  },
+  "ikev2-client.transport": {
+   "description": "How the VPN packets travel: `udp`, `udp_encapsulation` (UDP on port 4500, for networks behind NAT) or `tcp`, for networks that block UDP. Leave the default unless the server needs another.",
+   "label": "Transport"
+  },
   "ikev2-server.client_certificate": {
    "description": "Trusted CA certificate line array to verify client certificates, in PEM format.",
    "label": "Client certificate"
@@ -3934,6 +3942,13 @@
    "doc": "features/protocols/ssh",
    "kind": "outbound",
    "label": "SSH",
+   "site": "hiddify"
+  },
+  "sstp-client": {
+   "description": "A Microsoft VPN that runs inside HTTPS, as Windows servers offer.",
+   "doc": "features/protocols/sstp",
+   "kind": "endpoint",
+   "label": "SSTP",
    "site": "hiddify"
   },
   "sudoku": {

@@ -75,6 +75,8 @@ class WidgetConfigActivity : Activity() {
                 text = state.label(this@WidgetConfigActivity, "a_${action.key}", action.label)
                 isChecked = action in config.actions
                 minHeight = dp(44)
+                // by its first letter, a Latin name (IPv6) went to the far side of a right-to-left list
+                if (state.rtl) textDirection = View.TEXT_DIRECTION_RTL
             }.also(column::addView)
         }
 

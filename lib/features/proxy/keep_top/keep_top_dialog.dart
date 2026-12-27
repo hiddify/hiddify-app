@@ -240,7 +240,7 @@ class KeepTopDialog extends HookConsumerWidget {
       Navigator.of(context).pop(edited);
     }
 
-    Widget section(String label, List<Widget> chips, {Widget? trailing}) => Padding(
+    Widget section(String label, List<Widget> chips, {Widget? trailing, String? hint}) => Padding(
       padding: const EdgeInsets.only(top: 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,6 +251,11 @@ class KeepTopDialog extends HookConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [Text(label, style: theme.textTheme.titleSmall), ?trailing],
           ),
+          if (hint != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(hint, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
+            ),
           const Gap(8),
           Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: chips),
         ],
@@ -274,6 +279,12 @@ class KeepTopDialog extends HookConsumerWidget {
             selected: {rule.value.only},
             onSelectionChanged: (only) => rule.value = (only: only.first, values: rule.value.values),
           );
+    // what the chosen mode does to the ones that are not ticked
+    String? modeHint(ValueNotifier<_Rule> rule) => rule.value.values.isEmpty
+        ? null
+        : rule.value.only
+        ? names.onlyTheseHint
+        : names.removeTheseHint;
     Widget leaveOut(IconData icon, String label, ValueNotifier<bool> value) => FilterChip(
       avatar: Icon(icon, size: 18),
       // the checkmark drew over the icon; the selected colour already shows the state
@@ -370,7 +381,7 @@ class KeepTopDialog extends HookConsumerWidget {
                       onSelected: (on) =>
                           protocols.value = (only: protocols.value.only, values: _flip(protocols.value.values, protocol)),
                     ),
-                ], trailing: mode(protocols)),
+                ], trailing: mode(protocols), hint: modeHint(protocols)),
                 if (kinds.transports.length > 1 || transports.value.isNotEmpty || hasReality)
                   section(keepText.transports, [
                     any(transports.value.isEmpty && !reality.value, () {
@@ -399,7 +410,7 @@ class KeepTopDialog extends HookConsumerWidget {
                     chosen: region.value.values,
                     onChanged: (values) => region.value = (only: region.value.only, values: values),
                   ),
-                ], trailing: mode(region)),
+                ], trailing: mode(region), hint: modeHint(region)),
               ],
               section(text.hide, [
                 leaveOut(Icons.lock_open_rounded, text.insecure, dropInsecure),

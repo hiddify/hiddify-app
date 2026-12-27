@@ -1,4 +1,3 @@
-import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/failures.dart';
@@ -35,11 +34,18 @@ class ProfilesModal extends HookConsumerWidget {
             behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
             child: Stack(
               children: [
-                ListView.separated(
+                // the same list as the profiles page, which a phone does not have: its handles move a profile here too
+                ReorderableListView.builder(
                   padding: const EdgeInsets.all(12).copyWith(bottom: 12 + 8 + 32),
-                  separatorBuilder: (context, index) => const Gap(12),
-                  controller: scrollController,
-                  itemBuilder: (context, index) => ProfileTile(key: ValueKey(data[index].id), profile: data[index]),
+                  scrollController: scrollController,
+                  buildDefaultDragHandles: false,
+                  onReorderItem: (oldIndex, newIndex) =>
+                      ref.read(profilesNotifierProvider.notifier).reorder(oldIndex, newIndex),
+                  itemBuilder: (context, index) => Padding(
+                    key: ValueKey(data[index].id),
+                    padding: EdgeInsets.only(bottom: index < data.length - 1 ? 12 : 0),
+                    child: ProfileTile(profile: data[index], dragIndex: index),
+                  ),
                   itemCount: data.length,
                 ),
                 Positioned(

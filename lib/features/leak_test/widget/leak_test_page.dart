@@ -112,7 +112,7 @@ class LeakTestPage extends HookConsumerWidget {
                   child: ListTile(
                     leading: const Icon(Icons.network_check_rounded),
                     title: Text(t.pages.networkCheck.entry),
-                    subtitle: Text(t.pages.networkCheck.intro, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    subtitle: Text(t.pages.networkCheck.entryMsg),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => context.goNamed('networkCheck'),
                   ),

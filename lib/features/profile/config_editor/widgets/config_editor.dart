@@ -115,7 +115,8 @@ class ConfigEditor extends HookConsumerWidget {
 
     void remove(ConfigItemKind kind, int index) {
       final removed = doc.removeAt(kind, index);
-      final name = textOf(removed['tag']) ?? textOf(removed['type']) ?? '';
+      // the name its card shows, without the core's numbering of duplicates
+      final name = baseTag(textOf(removed['tag']) ?? textOf(removed['type']) ?? '');
       final detached = doc.retarget(textOf(removed['tag']) ?? '', null);
       commit();
       ref

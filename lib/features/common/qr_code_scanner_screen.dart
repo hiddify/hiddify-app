@@ -447,7 +447,17 @@ class QrCodeScannerDialog extends HookConsumerWidget {
                   border: Border.all(color: Theme.of(context).colorScheme.primaryContainer, width: 4),
                 ),
               ),
-              errorBuilder: (context, error) => Center(child: Text(t.common.msg.permission.denied)),
+              errorBuilder: (context, error) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    error.errorCode == MobileScannerErrorCode.permissionDenied
+                        ? t.common.msg.permission.denied
+                        : t.dialogs.qrScanner.cameraFailed,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
               onDetect: (barcodes) {
                 final rawData = barcodes.barcodes.first.rawValue;
                 if (rawData != null) context.pop(rawData);

@@ -64,6 +64,9 @@ suggests protocols that can get through.
   domestic server to compare with. The core embeds no region config.
 - A run cut short (cancelled, or the 5 minute limit) sends no report: it would blame the network
   for the timeout.
+- FilterNet finds the router only where it can read `/proc/net/route` (Linux). Elsewhere it measured
+  `127.0.0.1` and blamed the Wi-Fi: the core takes that tier out and makes the verdict again
+  (`dropUnknownGateway` in `hiddify-core/v2/hcore/filternet_report.go`).
 - The report folder's name is shared with `res/xml/update_paths.xml`: a report written anywhere
   else cannot be opened on Android (a test checks the two match).
 - The report and its verdict are FilterNet's own, in Persian and English; the app shows only the

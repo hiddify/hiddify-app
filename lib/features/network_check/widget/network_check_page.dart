@@ -76,7 +76,7 @@ class NetworkCheckPage extends HookConsumerWidget {
                 ),
               ],
               if (report != null) ...[
-                if (report.done) ...[const Gap(16), _SuggestionCard(suggestion: report.suggestion)],
+                if (report.done) ...[const Gap(16), _SuggestionCard(report: report)],
                 const Gap(16),
                 for (final result in report.results) _CheckTile(result: result),
               ],
@@ -108,14 +108,26 @@ class _Notice extends StatelessWidget {
 
 /// What the finished checks say can get out, and what to try.
 class _SuggestionCard extends ConsumerWidget {
-  const _SuggestionCard({required this.suggestion});
-  final NetworkSuggestion suggestion;
+  const _SuggestionCard({required this.report});
+  final NetworkCheckReport report;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(translationsProvider).requireValue.pages.networkCheck.suggestion;
     final theme = Theme.of(context);
-    final (icon, title, text, status) = switch (suggestion) {
+    // the core's suggestion looks at TLS first: with no answer over QUIC, not every protocol gets out
+    final quicBlocked = report.results.any(
+      (result) =>
+          result.id == NetworkCheckId.NETWORK_CHECK_QUIC &&
+          result.status == NetworkCheckStatus.NETWORK_CHECK_STATUS_FAILED,
+    );
+    final (icon, title, text, status) = switch (report.suggestion) {
+      NetworkSuggestion.NETWORK_SUGGESTION_OPEN when quicBlocked => (
+        Icons.lock_outline_rounded,
+        s.openNoUdp.title,
+        s.openNoUdp.text,
+        NetworkCheckStatus.NETWORK_CHECK_STATUS_PARTIAL,
+      ),
       NetworkSuggestion.NETWORK_SUGGESTION_OPEN => (
         Icons.public_rounded,
         s.open.title,

@@ -239,6 +239,14 @@
    "description": "Your real upload speed. Hysteria2 sends at this speed whatever the losses. Leave it empty to let it find the speed.",
    "label": "Upload speed (Mbps)"
   },
+  "ikev2-client.server_port": {
+   "description": "The server's IKE port. It is usually 500.",
+   "label": "Port"
+  },
+  "ikev2-client.transport": {
+   "description": "How the VPN packets travel: `udp`, `udp_encapsulation` (UDP on port 4500, for networks behind NAT) or `tcp`, for networks that block UDP. Leave the default unless the server needs another.",
+   "label": "Transport"
+  },
   "shadowsocks.method": {
    "description": "The cipher, the same as the server's. The `2022-blake3-…` ciphers are the safest. `none` does not encrypt.",
    "label": "Encryption method",
@@ -361,5 +369,9 @@
    "required": true
   }
  },
- "protocols": {}
+ "protocols": {
+  "sstp-client": {
+   "description": "A Microsoft VPN that runs inside HTTPS, as Windows servers offer."
+  }
+ }
 }

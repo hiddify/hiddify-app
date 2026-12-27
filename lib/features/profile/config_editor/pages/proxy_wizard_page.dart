@@ -155,7 +155,16 @@ class ProxyWizardPage extends HookConsumerWidget {
           ),
         if (tags.contains(draft['tag'])) Text(s.tagTaken, style: TextStyle(color: theme.colorScheme.error)),
         for (final key in basics)
-          SchemaField(scope: scope, parent: draft, name: key, node: properties[key]!, path: at([key]), removable: false),
+          SchemaField(
+            scope: scope,
+            parent: draft,
+            name: key,
+            node: properties[key]!,
+            path: at([key]),
+            removable: false,
+            // stepValid asks for the server and the port of every protocol
+            isRequired: true,
+          ),
       ],
       if (step == _Step.credentials)
         for (final key in credentials)

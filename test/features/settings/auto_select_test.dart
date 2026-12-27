@@ -16,7 +16,6 @@ import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:humanizer/humanizer.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -154,7 +153,7 @@ void main() {
     final t = await container.read(translationsProvider.future);
     await tester.runAsync(() => container.read(sharedPreferencesProvider.future));
     String byDefault(int minutes) => t.pages.settings.autoSelect.checkIntervalDefault(
-      interval: Duration(minutes: minutes).toApproximateTime(isRelativeToNow: false),
+      interval: t.pages.settings.autoSelect.checkIntervalMinutes(n: minutes),
     );
 
     await tester.pumpWidget(

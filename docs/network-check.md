@@ -41,7 +41,8 @@ page (`LeakTestPage`, the "Check the network" card shown while disconnected), ro
    PARTIAL between.
 5. With the last one, `done` is set and `suggestion` is filled, in this order: TLS to every site
    → OPEN; to some → TLS; HTTP got a page of the network → CAPTIVE; QUIC → UDP; plain HTTP →
-   PLAIN; any DNS → DNS_TUNNEL; else OFFLINE.
+   PLAIN; any DNS → DNS_TUNNEL; else OFFLINE. With OPEN and the QUIC check FAILED, the page says that
+   UDP looks blocked and to use proxies over TLS (`_SuggestionCard`).
 
 ## Rules and pitfalls
 
