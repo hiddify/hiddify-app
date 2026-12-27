@@ -96,27 +96,30 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
 
   /// The failures to keep after a run at [now] in which the profiles [updated] succeeded and [failed]
   /// did not. A run in which none succeeded counts for nothing: the device was offline, or its network
-  /// blocks them all, which says nothing about a subscription. It does count for the ones in [answered],
-  /// whose server refused the update itself ([serverAnswered]): the network works for them.
+  /// blocks them all, which says nothing about a subscription. It does count for the ones in [gone],
+  /// whose server says that they are gone ([saysGone]): the network works for them.
   @visibleForTesting
   static Map<String, UpdateFailures> failuresAfter(
     Map<String, UpdateFailures> before, {
     required Set<String> updated,
     required Set<String> failed,
     required DateTime now,
-    Set<String> answered = const {},
+    Set<String> gone = const {},
   }) => {
     for (final MapEntry(:key, :value) in before.entries)
       if (!updated.contains(key)) key: value,
     for (final id in failed)
-      if (updated.isNotEmpty || answered.contains(id)) id: (first: before[id]?.first ?? now, last: now),
+      if (updated.isNotEmpty || gone.contains(id)) id: (first: before[id]?.first ?? now, last: now),
   };
 
-  /// Whether [error] is the answer of the server of the subscription [url], such as "not found" for one that
-  /// was deleted. Without TLS a page of the network, its filter or its sign-in, looks the same.
+  /// Whether [error] is the server of the subscription [url] saying that there is no such subscription (any
+  /// more). Another status says less: a server or a CDN that is down, busy or refuses this country answers too,
+  /// and may be well again. Without TLS a page of the network, its filter or its sign-in, looks the same.
   @visibleForTesting
-  static bool serverAnswered(String url, Object error) =>
-      error is ProfileDownloadFailure && error.statusCode != null && Uri.tryParse(url.trim())?.scheme == 'https';
+  static bool saysGone(String url, Object error) =>
+      error is ProfileDownloadFailure &&
+      const [404, 410].contains(error.statusCode) &&
+      Uri.tryParse(url.trim())?.scheme == 'https';
 
   /// The failures the last update run saved, by profile id.
   @visibleForTesting
@@ -209,14 +212,14 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
       // one native core that is not safe to call concurrently (it can hang).
       final updated = <String>{};
       final errors = <String, Object>{};
-      final answered = <String>{};
+      final gone = <String>{};
       for (final profile in toUpdate) {
         run?.step(profile.id, ProfileUpdateStep.updating);
         final updater = ref.read(updateProfileNotifierProvider(profile.id).notifier);
         await updater.updateProfile(profile, isBulk: true);
         if (ref.read(updateProfileNotifierProvider(profile.id)) case AsyncError(:final error)) {
           errors[profile.id] = error;
-          if (serverAnswered(profile.url, error)) answered.add(profile.id);
+          if (saysGone(profile.url, error)) gone.add(profile.id);
           run?.step(profile.id, ProfileUpdateStep.failed, error: error);
         } else {
           updated.add(profile.id);
@@ -227,13 +230,13 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
         failures,
         updated: updated,
         failed: errors.keys.toSet(),
-        answered: answered,
+        gone: gone,
         now: DateTime.now(),
       );
       await _saveFailures(kept);
       // only now is it known whether this run's failures count; without one, none is offered for deleting
       for (final MapEntry(key: id, value: error) in errors.entries) {
-        if (updated.isNotEmpty || answered.contains(id)) {
+        if (updated.isNotEmpty || gone.contains(id)) {
           run?.step(id, ProfileUpdateStep.failed, error: error, failingSince: kept[id]?.first);
         }
       }

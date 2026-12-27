@@ -32,17 +32,26 @@ void main() {
   });
 
   // a deleted subscription that is the only one was asked for forever
-  test('a failure the server answered with counts without another profile', () {
+  test('a subscription its server says is gone counts without another profile', () {
     const after = ForegroundProfilesUpdateNotifier.failuresAfter;
-    const answered = ForegroundProfilesUpdateNotifier.serverAnswered;
+    const saysGone = ForegroundProfilesUpdateNotifier.saysGone;
     final day1 = DateTime(2026, 12);
-    expect(after({}, updated: {}, failed: {'a', 'b'}, answered: {'a'}, now: day1), {'a': (first: day1, last: day1)});
+    expect(after({}, updated: {}, failed: {'a', 'b'}, gone: {'a'}, now: day1), {'a': (first: day1, last: day1)});
 
-    const gone = ProfileFailure.download(DownloadProblem.notFound, statusCode: 404);
-    expect(answered('https://example.com/sub', gone), isTrue);
-    expect(answered('http://example.com/sub', gone), isFalse, reason: 'maybe a page of the network');
-    expect(answered('https://example.com/sub', const ProfileFailure.download(DownloadProblem.noInternet)), isFalse);
-    expect(answered('https://example.com/sub', const ProfileFailure.unexpected()), isFalse);
+    const notFound = ProfileFailure.download(DownloadProblem.notFound, statusCode: 404);
+    expect(saysGone('https://example.com/sub', notFound), isTrue);
+    expect(saysGone('http://example.com/sub', notFound), isFalse, reason: 'maybe a page of the network');
+    expect(saysGone('https://example.com/sub', const ProfileFailure.download(DownloadProblem.noInternet)), isFalse);
+    expect(saysGone('https://example.com/sub', const ProfileFailure.unexpected()), isFalse);
+    // a panel that is down, busy or closed to this country may be well again
+    for (final (problem, code) in [
+      (DownloadProblem.serverError, 503),
+      (DownloadProblem.tooManyRequests, 429),
+      (DownloadProblem.denied, 403),
+    ]) {
+      final failure = ProfileFailure.download(problem, statusCode: code);
+      expect(saysGone('https://example.com/sub', failure), isFalse, reason: '$code');
+    }
   });
 
   test('one failure before the app was closed for days does not stop the updates', () async {
