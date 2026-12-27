@@ -154,6 +154,10 @@ applied then too; when it changes the TUN the core refuses the hot reload and is
   (`mapFrom: decodeStringList, mapTo: jsonEncode`) is a list there, `block-quic` a boolean.
   `PreferencesNotifier.importValue` takes both. A plain `List<String>` preference is stored joined by
   `;`, which an SSID may contain.
+- In the desktop VPN modes the privileged service opens the LAN sharing port, and only with a proxy secret
+  set (hiddify-core `adminbg.SharedPort`): without one `LanSharingPreferenceWidget` says so. The ports with no
+  password (tproxy, redirect, direct) never reach the network there. On Windows the service keeps an inbound
+  firewall rule, "Hiddify LAN sharing", for that TCP port while it shares.
 - The LAN sharing guard (allowed devices, trusted Wi-Fi networks) is checked by the core for each
   connection on the shared ports: a change of network needs no reconnect. The Wi-Fi network is
   known on Windows and Linux only, so the setting shows there only ([desktop control](desktop-control.md)).

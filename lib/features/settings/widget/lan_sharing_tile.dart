@@ -1,6 +1,8 @@
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/singbox/model/singbox_config_enum.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +20,14 @@ class LanSharingPreferenceWidget extends ConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     final theme = Theme.of(context);
     final enabled = ref.watch(ConfigOptions.allowConnectionFromLan);
+    final mode = ref.watch(ConfigOptions.serviceMode);
+    // on a desktop the VPN runs in a privileged service, which shares only with a secret (hiddify-core
+    // adminbg.SharedPort); the kill switch keeps VPN mode
+    final needsSecret =
+        enabled &&
+        PlatformUtils.isDesktop &&
+        (mode == ServiceMode.tun || mode == ServiceMode.router || ref.watch(ConfigOptions.killSwitch)) &&
+        ref.watch(ConfigOptions.lanSharingPassword).isEmpty;
 
     // every install has a secret (PreferencesVersion4Migration); one the user removed stays removed
     Future<void> setEnabled(bool value) => ref.read(ConfigOptions.allowConnectionFromLan.notifier).update(value);
@@ -25,6 +35,9 @@ class LanSharingPreferenceWidget extends ConsumerWidget {
     return ListTile(
       leading: showLeading ? const Icon(Icons.share_rounded, size: 28) : null,
       title: Text(showLeading ? t.pages.settings.inbound.lanSharing : t.pages.settings.inbound.connectionSharing),
+      subtitle: needsSecret
+          ? Text(t.pages.settings.inbound.vpnNeedsSecret, style: TextStyle(color: theme.colorScheme.error))
+          : null,
       // the row opens the dialog; only the switch turns sharing on or off
       onTap: () => ref.read(dialogNotifierProvider.notifier).showLanSharingQr(),
       trailing: Row(

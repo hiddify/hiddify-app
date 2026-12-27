@@ -1341,6 +1341,7 @@
         "closedInVpn": "VPN 模式下关闭,除非共享",
         "proxySecret": "代理密钥",
         "noSecret": "无密钥:任何能访问该端口的应用或设备都可使用",
+        "vpnNeedsSecret": "在 VPN 模式下共享需要设置代理密钥",
         "generateSecret": "生成新的",
         "removeSecret": "移除密钥?",
         "removeSecretMsg": "没有密钥时,此设备上的任何应用,以及共享时网络上的任何设备,都能无需用户名和密码使用该代理。风险自负。",

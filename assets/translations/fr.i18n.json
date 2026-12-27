@@ -733,6 +733,7 @@
         "closedInVpn": "fermé en mode VPN, sauf en partage",
         "proxySecret": "Secret du proxy",
         "noSecret": "Sans secret : toute app ou tout appareil qui atteint le port peut l'utiliser",
+        "vpnNeedsSecret": "Définissez un secret du proxy pour partager en mode VPN",
         "generateSecret": "En générer un nouveau",
         "removeSecret": "Supprimer le secret ?",
         "removeSecretMsg": "Sans secret, toute app de cet appareil, et tout appareil du réseau en partage, peut utiliser le proxy sans utilisateur ni mot de passe. À vos risques.",
