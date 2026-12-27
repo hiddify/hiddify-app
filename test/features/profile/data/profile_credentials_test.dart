@@ -106,6 +106,20 @@ void main() {
         'peer_fingerprint': ['sha256:$fingerprint'],
       });
       expect(ProfileCredentials.carryOvpnEdits(sent, sent).json, sent);
+
+      // the first certificate authority the server sends is a new one
+      final none = ProfileCredentials.ovpnCasReplaced(sent, 'vpn');
+      final updated = ProfileCredentials.carryOvpnEdits(trusted, sent, casReplaced: none);
+      final next = ProfileCredentials.carryOvpnEdits(updated.json, openconnect(), casReplaced: updated.casReplaced);
+      expect(endpoint(next.json)['tls'], {
+        'certificate_authority': ['CA'],
+      });
+
+      // the certificate is not of the server that took the place, nor of another protocol there
+      final moved = sent.replaceAll('vpn.example.com', 'new.example.com');
+      expect(endpoint(ProfileCredentials.carryOvpnEdits(trusted, moved).json)['tls'], isNull);
+      final sstp = trusted.replaceAll('"openconnect"', '"sstp-client"').replaceAll('peer_fingerprint', 'certificate_sha256');
+      expect(endpoint(ProfileCredentials.carryOvpnEdits(sstp, sent).json)['tls'], isNull);
     });
 
     test('is asked for credentials when added, unless it signs in without them', () {

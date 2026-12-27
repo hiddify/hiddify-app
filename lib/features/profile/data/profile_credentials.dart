@@ -246,6 +246,10 @@ abstract final class ProfileCredentials {
     return const JsonEncoder.withIndent('  ').convert(config);
   }
 
+  /// The server an endpoint connects to, to compare.
+  static String _server(Map<String, dynamic> e) =>
+      jsonEncode([e['server'], e['server_port'], e['servers'], e['network']]);
+
   /// The endpoint of [olds], a profile before its update, that [endpoint] of the updated one was.
   /// A subscription numbers its links by position in their tags ("name § 3"), so a link added or
   /// removed before one gives it another tag, or the tag another server had: the one that connects
@@ -257,7 +261,7 @@ abstract final class ProfileCredentials {
     List<Map<String, dynamic>> news,
     Map<String, dynamic> endpoint,
   ) {
-    String server(Map<String, dynamic> e) => jsonEncode([e['server'], e['server_port'], e['servers'], e['network']]);
+    const server = _server;
     final sameTag = olds.where((e) => e['tag'] == endpoint['tag']).firstOrNull;
     final sameServer = olds.where((e) => server(e) == server(endpoint)).toList();
     if (sameTag != null && sameServer.contains(sameTag)) return sameTag;
@@ -282,6 +286,9 @@ abstract final class ProfileCredentials {
     return sha256.convert(utf8.encode(text)).toString();
   }
 
+  /// In place of the digest of a certificate authority: there was none when the user gave the trust.
+  static const _noCa = '';
+
   /// The certificate authorities that trusting a server certificate in the OpenVPN endpoint [tag]
   /// of the stored profile [json] puts aside ([ovpnJsonTrusting]), as digests by endpoint tag: an
   /// update keeps the user's trust while the server still sends the same one (see [carryOvpnEdits]).
@@ -290,7 +297,7 @@ abstract final class ProfileCredentials {
     if (endpoints == null) return const {};
     return {
       for (final endpoint in _tagged(endpoints.$2, tag))
-        if ((endpoint['tag'], _caDigest(endpoint)) case (final String tag, final String digest)) tag: digest,
+        if (endpoint['tag'] case final String tag) tag: _caDigest(endpoint) ?? _noCa,
     };
   }
 
@@ -335,7 +342,13 @@ abstract final class ProfileCredentials {
         final List<dynamic> many => many,
         _ => const <Object?>[],
       };
-      final trustedByUser = oldTls is Map && oldTls[_caKey(old)] == null && pinned.isNotEmpty;
+      // the certificate is of that server: another one, or another protocol, shows its own
+      final trustedByUser =
+          oldTls is Map &&
+          oldTls[_caKey(old)] == null &&
+          pinned.isNotEmpty &&
+          old['type'] == endpoint['type'] &&
+          _server(old) == _server(endpoint);
       // a link with nothing to say about TLS has none at all
       final tls = endpoint['tls'] ?? <String, dynamic>{};
       if (trustedByUser && tls is Map<String, dynamic> && tls[_pinKey(endpoint)] == null) {
@@ -348,7 +361,7 @@ abstract final class ProfileCredentials {
         tls.remove('${_caKey(endpoint)}_path');
         tls[_pinKey(endpoint)] = List<Object?>.of(pinned);
         endpoint['tls'] = tls;
-        if ((endpoint['tag'], replaced ?? now) case (final String tag, final String digest)) kept[tag] = digest;
+        if (endpoint['tag'] case final String tag) kept[tag] = replaced ?? now ?? _noCa;
         changed = true;
       }
     }
