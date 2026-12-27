@@ -239,7 +239,7 @@ void main() {
           _result(
             'gemini',
             ServiceCategory.SERVICE_CATEGORY_AI,
-            ServiceStatus.SERVICE_STATUS_AVAILABLE,
+            ServiceStatus.SERVICE_STATUS_UNKNOWN,
             region: 'FR',
             detail: 'Google places the address in IR',
           ),
@@ -258,9 +258,9 @@ void main() {
     expect(find.text('62.210.91.10'), findsOneWidget);
     expect(find.text('Paris, Île-de-France, France · Scaleway SAS'), findsOneWidget);
     expect(find.text(a.kinds.datacenter), findsOneWidget);
-    // Google's own guess is a note, not the verdict
+    // Google takes the address for a country without Gemini: the verdict is unknown, and says why
     expect(find.text(t.dialogs.serviceCheck.details.googlePlaces(country: 'IR')), findsOneWidget);
-    expect(find.text(t.dialogs.serviceCheck.status.available), findsOneWidget);
+    expect(find.text(t.dialogs.serviceCheck.status.unknown), findsOneWidget);
 
     await tester.tap(find.text('62.210.91.10'));
     await tester.pumpAndSettle();
