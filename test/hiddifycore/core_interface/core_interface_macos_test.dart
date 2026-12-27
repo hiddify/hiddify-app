@@ -119,6 +119,30 @@ void main() {
     expect(nativeStops, [null, true, true]);
   });
 
+  // the VPN came up after the user had disconnected
+  test('a disconnect during the stop before a start: nothing starts', () async {
+    final directory = await Directory.systemTemp.createTemp('hiddify-mac-start-');
+    addTearDown(() => directory.delete(recursive: true));
+    final profile = File(p.join(directory.path, 'profile.json'));
+    await profile.writeAsString('{}');
+    final macos = CoreInterfaceMacOS.withForegroundClient(CoreClient(channel), {
+      'available': true,
+      'status': 'connected',
+    }, workingDirectory: directory);
+    core = macos;
+    SharedPreferences.setMockInitialValues({});
+    final container = ProviderContainer(overrides: [rulesNotifierProvider.overrideWith(_NoRules.new)]);
+    addTearDown(container.dispose);
+    await container.read(sharedPreferencesProvider.future);
+    await macos.setOptions(container.read(ConfigOptions.singboxConfigOptions).copyWith(enableTun: true));
+
+    final started = expectLater(macos.startManaged(profile.path, 'name', false), throwsA(isA<StateError>()));
+    await macos.stop(byUser: true);
+    await started;
+    expect(operations, isNot(contains('native.start')));
+    expect(await macos.managedStatus.first, const CoreStatus.stopped(), reason: 'and no error');
+  });
+
   test('stop remains available in Debug builds without the VPN extension', () async {
     core = CoreInterfaceMacOS.withForegroundClient(CoreClient(channel), {'available': false, 'status': 'disconnected'});
 

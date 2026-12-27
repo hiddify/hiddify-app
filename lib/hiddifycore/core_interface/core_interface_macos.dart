@@ -291,9 +291,17 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
       throw StateError('VPN is unavailable in this build. Proxy modes are available.');
     }
     _suppressClientChanges = true;
+    final stops = _stops;
+    final start = ++_starts;
+    void checkStopped() {
+      if (_starts != start) throw StateError('Another connection was started meanwhile.');
+      if (_stops != stops) throw StateError('Stopped by the user while it started.');
+    }
+
     try {
       // Quiet: do not publish Stopped mid-connect (that flashed "tap to connect" with no error).
       await stop(byUser: false, quiet: true);
+      checkStopped();
       _status.add(const CoreStatus.starting());
       if (useTunnel) {
         _usingVPN = true;
@@ -301,6 +309,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
         // Save content rather than the app's profile path. The extension or root service must be
         // able to apply it without reading the app's working directory.
         final snapshot = await snapshotConfiguration(path);
+        checkStopped();
         final state = await _methods.invokeMapMethod<String, dynamic>('start', {
           'configContent': snapshot.$1,
           'resources': snapshot.$2,
@@ -328,15 +337,19 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
         );
         _checkResponse(response);
       }
+      checkStopped();
       _status.add(const CoreStatus.started());
     } catch (error) {
+      if (_starts != start) rethrow; // the state is the newer one's
       _startingVPN = false;
       final message = error is PlatformException ? (error.message ?? error.toString()) : error.toString();
       // startFailed so the status stream carries a ConnectionFailure (not a silent Disconnected).
-      _status.add(CoreStatus.stopped(alert: CoreAlert.startFailed, message: message));
+      _status.add(
+        _stops != stops ? const CoreStatus.stopped() : CoreStatus.stopped(alert: CoreAlert.startFailed, message: message),
+      );
       rethrow;
     } finally {
-      _suppressClientChanges = false;
+      if (_starts == start) _suppressClientChanges = false;
       _notifyClientChange();
     }
   }
@@ -418,6 +431,12 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
     }
   }
 
+  /// Counts the user's stops: a start that one came during is not made.
+  int _stops = 0;
+
+  /// Counts the starts: one that ends after a newer one began leaves the state to that one.
+  int _starts = 0;
+
   /// Stops the root engine via AdminBg.Stop (Core.Stop is intentionally denied on :18020).
   /// Returns true when the RPC completed without error.
   Future<bool> _stopAdminBgEngine({required bool byUser}) async {
@@ -439,6 +458,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
 
   /// [nativeWait] bounds how long macOS is waited for to end the VPN; its own 60 s when null.
   Future<bool> _stop({required bool byUser, bool quiet = false, Duration? nativeWait}) async {
+    if (byUser) _stops++;
     final total = Stopwatch()..start();
     _startingVPN = false;
     if (!quiet) {
