@@ -1,22 +1,27 @@
-// Command emoji_sbix adds an Apple 'sbix' table to the app's flag font (assets/fonts/Emoji.ttf).
+// Command emoji_sbix makes the flag font of iOS and macOS (assets/fonts/EmojiApple.ttf) from the
+// one every other platform uses (assets/fonts/Emoji.ttf).
 //
-// The font is a subset of Noto Color Emoji (see assets/fonts/emoji_source.txt) whose flags,
+// Emoji.ttf is a subset of Noto Color Emoji (see assets/fonts/emoji_source.txt) whose flags,
 // Iran's as the lion and sun among them, are PNGs in the CBDT/CBLC tables. FreeType (Android,
 // Linux, web) and DirectWrite (Windows) draw those; Core Text (iOS, macOS) does not, and Skia
-// treats a Core Text font as color only when it has 'sbix'. This copies every CBDT bitmap into
-// an 'sbix' strike of the same size, so the same font draws the same flags on every platform.
-// CBDT stays: FreeType reads it before 'sbix'.
+// treats a Core Text font as color only when it has 'sbix'. This moves every CBDT bitmap into
+// an 'sbix' strike of the same size, so the same flags are drawn on every platform.
+//
+// The two are separate files because an 'sbix' image has no place that suits every system: Core
+// Text counts its offset from the glyph's box, and on Windows, with 'sbix' in the font, the flags
+// sat on the baseline, higher than the text (hiddify-app#3104). So Emoji.ttf must not have 'sbix',
+// and EmojiApple.ttf has no CBDT.
 //
 // It also gives every bitmap glyph a 'glyf' outline of two one-point contours, at the corners of
 // its image, as Apple Color Emoji does: Core Text measures a glyph by its outline, and Skia
 // (Flutter on iOS and macOS) skips a glyph whose bounds are empty, so with the subset's empty
 // 'glyf' the flags took their width and drew nothing. One-point contours fill no pixel.
 //
-// Usage (run it again after the font is rebuilt with pyftsubset):
+// Usage (run it again after Emoji.ttf is rebuilt with pyftsubset):
 //
-//	go -C tool/emoji_sbix run . ../../assets/fonts/Emoji.ttf
+//	go -C tool/emoji_sbix run . ../../assets/fonts/Emoji.ttf ../../assets/fonts/EmojiApple.ttf
 //
-// It rewrites the file in place; a font that already has 'sbix' gets it rebuilt.
+// The first file is only read.
 package main
 
 import (
@@ -28,22 +33,22 @@ import (
 )
 
 func main() {
-	if len(os.Args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage: emoji_sbix <font.ttf>")
+	if len(os.Args) != 3 {
+		fmt.Fprintln(os.Stderr, "usage: emoji_sbix <Emoji.ttf> <EmojiApple.ttf>")
 		os.Exit(2)
 	}
 	in, err := os.ReadFile(os.Args[1])
 	if err != nil {
 		fail(err)
 	}
-	out, n, err := addSbix(in)
+	out, n, err := appleFont(in)
 	if err != nil {
 		fail(err)
 	}
-	if err := os.WriteFile(os.Args[1], out, 0o644); err != nil {
+	if err := os.WriteFile(os.Args[2], out, 0o644); err != nil {
 		fail(err)
 	}
-	fmt.Printf("%s: sbix with %d PNG glyphs\n", os.Args[1], n)
+	fmt.Printf("%s: sbix with %d PNG glyphs\n", os.Args[2], n)
 }
 
 func fail(err error) {
@@ -237,7 +242,8 @@ func buildSbix(strikes []strike, numGlyphs int) []byte {
 	return b.Bytes()
 }
 
-func addSbix(f []byte) ([]byte, int, error) {
+// appleFont returns the font f with its CBDT/CBLC bitmaps moved to 'sbix', and how many there are.
+func appleFont(f []byte) ([]byte, int, error) {
 	tables, err := readTables(f)
 	if err != nil {
 		return nil, 0, err
@@ -264,7 +270,7 @@ func addSbix(f []byte) ([]byte, int, error) {
 	kept := tables[:0:0]
 	for _, t := range tables {
 		switch t.tag {
-		case "sbix":
+		case "sbix", "CBDT", "CBLC":
 		case "glyf":
 			kept = append(kept, table{"glyf", glyf})
 		case "loca":

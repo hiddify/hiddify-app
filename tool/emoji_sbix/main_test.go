@@ -8,25 +8,51 @@ import (
 	"testing"
 )
 
-// The app's font: every CBDT PNG is in sbix, at the same place, and a second run changes nothing.
+// EmojiApple.ttf is what the tool makes of Emoji.ttf, and only it has 'sbix': with 'sbix' in
+// Emoji.ttf, Windows drew the flags higher than the text (hiddify-app#3104).
+func TestFontFiles(t *testing.T) {
+	font, err := os.ReadFile("../../assets/fonts/Emoji.ttf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	apple, err := os.ReadFile("../../assets/fonts/EmojiApple.ttf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, _, err := appleFont(font)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(out, apple) {
+		t.Fatal("EmojiApple.ttf is not made from Emoji.ttf: run the tool again")
+	}
+	has := func(f []byte, tag string) bool {
+		tables, err := readTables(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return find(tables, tag) != nil
+	}
+	if has(font, "sbix") || !has(font, "CBDT") || !has(font, "CBLC") {
+		t.Fatal("Emoji.ttf must have its images in CBDT only")
+	}
+	if !has(apple, "sbix") || has(apple, "CBDT") || has(apple, "CBLC") {
+		t.Fatal("EmojiApple.ttf must have its images in sbix only")
+	}
+}
+
+// Every CBDT PNG of Emoji.ttf is in the Apple font's sbix, at the same place.
 func TestSbixMatchesCBDT(t *testing.T) {
 	font, err := os.ReadFile("../../assets/fonts/Emoji.ttf")
 	if err != nil {
 		t.Fatal(err)
 	}
-	out, n, err := addSbix(font)
+	out, n, err := appleFont(font)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if n == 0 {
 		t.Fatal("no PNG glyphs")
-	}
-	again, _, err := addSbix(out)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(out, again) {
-		t.Fatal("a second run changed the font")
 	}
 	if sum := checksum(out); sum != 0xB1B0AFBA {
 		t.Fatalf("font checksum %#x", sum)
@@ -35,7 +61,11 @@ func TestSbixMatchesCBDT(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	strikes, err := readStrikes(find(tables, "CBLC"), find(tables, "CBDT"))
+	source, err := readTables(font)
+	if err != nil {
+		t.Fatal(err)
+	}
+	strikes, err := readStrikes(find(source, "CBLC"), find(source, "CBDT"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,20 +108,20 @@ func TestSbixMatchesCBDT(t *testing.T) {
 	}
 }
 
-// Every table but sbix, glyf, loca and head is byte for byte the input's.
+// Every table but the bitmaps', glyf, loca and head is byte for byte the input's.
 func TestOtherTablesKept(t *testing.T) {
 	font, err := os.ReadFile("../../assets/fonts/Emoji.ttf")
 	if err != nil {
 		t.Fatal(err)
 	}
-	out, _, err := addSbix(font)
+	out, _, err := appleFont(font)
 	if err != nil {
 		t.Fatal(err)
 	}
 	before, _ := readTables(font)
 	after, _ := readTables(out)
 	for _, tb := range before {
-		if tb.tag == "sbix" || tb.tag == "head" || tb.tag == "glyf" || tb.tag == "loca" {
+		if tb.tag == "CBDT" || tb.tag == "CBLC" || tb.tag == "head" || tb.tag == "glyf" || tb.tag == "loca" {
 			continue
 		}
 		if !bytes.Equal(tb.data, find(after, tb.tag)) {
@@ -107,7 +137,7 @@ func TestGlyfBoxesMatchBitmaps(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	out, _, err := addSbix(font)
+	out, _, err := appleFont(font)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,7 +146,8 @@ func TestGlyfBoxesMatchBitmaps(t *testing.T) {
 	if f := binary.BigEndian.Uint16(head[50:]); f != 1 {
 		t.Fatalf("indexToLocFormat %d, want long", f)
 	}
-	strikes, _ := readStrikes(find(tables, "CBLC"), find(tables, "CBDT"))
+	source, _ := readTables(font)
+	strikes, _ := readStrikes(find(source, "CBLC"), find(source, "CBDT"))
 	big := strikes[0]
 	for _, st := range strikes {
 		if st.ppem > big.ppem {

@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:hiddify/core/theme/app_theme_mode.dart';
 import 'package:hiddify/core/theme/theme_extensions.dart';
 import 'package:hiddify/gen/fonts.gen.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppTheme {
@@ -13,7 +14,18 @@ class AppTheme {
   /// so Persian in a text with another font (monospace) is still Shabnam, then the flag font, so a
   /// flag emoji is the same on every platform and Iran's is the lion and sun. Its line box fits in
   /// the app font's: a flag does not make a line taller.
-  static const fontFamilyFallback = [FontFamily.hiddify, FontFamily.emoji];
+  static final List<String> fontFamilyFallback = fontFamilyFallbackFor(
+    apple: PlatformUtils.isIOS || PlatformUtils.isMacOS,
+  );
+
+  /// [fontFamilyFallback] with the flag font the platform draws: iOS and macOS need the flags in
+  /// another table, which puts them too high on Windows (tool/emoji_sbix). A browser on an Apple
+  /// device draws as the other platforms do.
+  @visibleForTesting
+  static List<String> fontFamilyFallbackFor({required bool apple}) => [
+    FontFamily.hiddify,
+    if (apple) FontFamily.emojiApple else FontFamily.emoji,
+  ];
 
   ThemeData lightTheme(ColorScheme? lightColorScheme) {
     final ColorScheme scheme = lightColorScheme ?? ColorScheme.fromSeed(seedColor: const Color(0xFF293CA0));

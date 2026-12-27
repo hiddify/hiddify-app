@@ -19,13 +19,18 @@ void main() {
       ];
       for (final style in styles) {
         expect(style.fontFamily, FontFamily.hiddify);
-        expect(style.fontFamilyFallback, [FontFamily.hiddify, FontFamily.emoji]);
+        expect(style.fontFamilyFallback, AppTheme.fontFamilyFallback);
       }
       final cupertino = theme.cupertinoThemeData(false, null, null).textTheme;
-      expect(cupertino.textStyle.fontFamilyFallback, contains(FontFamily.emoji));
-      expect(cupertino.navTitleTextStyle.fontFamilyFallback, contains(FontFamily.emoji));
+      expect(cupertino.textStyle.fontFamilyFallback, AppTheme.fontFamilyFallback);
+      expect(cupertino.navTitleTextStyle.fontFamilyFallback, AppTheme.fontFamilyFallback);
     });
   }
+
+  test('iOS and macOS use their own flag font, the others the plain one', () {
+    expect(AppTheme.fontFamilyFallbackFor(apple: true), [FontFamily.hiddify, FontFamily.emojiApple]);
+    expect(AppTheme.fontFamilyFallbackFor(apple: false), [FontFamily.hiddify, FontFamily.emoji]);
+  });
 
   test('every language has the same font', () {
     for (final locale in AppLocale.values) {

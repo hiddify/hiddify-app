@@ -213,10 +213,14 @@ flutter:
           weight: 500
         - asset: assets/fonts/Hiddify-Bold.ttf
           weight: 700
-    # the flags (Iran's as the lion and sun), the theme's fallback font (assets/fonts/emoji_source.txt)
+    # the flags (Iran's as the lion and sun), the theme's fallback font (assets/fonts/emoji_source.txt):
+    # EmojiApple on iOS and macOS, Emoji everywhere else
     - family: Emoji
       fonts:
         - asset: assets/fonts/Emoji.ttf
+    - family: EmojiApple
+      fonts:
+        - asset: assets/fonts/EmojiApple.ttf
 
 flutter_gen:
   output: lib/gen/
