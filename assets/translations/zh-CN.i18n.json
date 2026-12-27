@@ -2243,7 +2243,9 @@
         "noPlan": "页面没有提供任何套餐，也没有说明原因",
         "addressCountry": "页面未标明地区；根据地址所在国家判断",
         "telegramAppsOnly": "应用可以连接，但 t.me 打不开",
-        "telegramSiteOnly": "t.me 可以打开，但 Telegram 的服务器不响应应用"
+        "telegramSiteOnly": "t.me 可以打开，但 Telegram 的服务器不响应应用",
+        "awsSiteOnly": "aws.amazon.com 可以打开，但控制台的登录页面打不开",
+        "awsConsoleOnly": "控制台的登录页面可以打开，但 aws.amazon.com 打不开"
       },
       "sheet": {
         "howChecked": "检查方式",
@@ -2283,6 +2285,7 @@
         "perplexity": "打开 perplexity.ai。如果网站先要求浏览器证明它是真人（许多代理都会遇到），则改为询问 Perplexity 的 API，它无需账号即可应答。显示的国家是网站为该地址判定的国家。",
         "youtubeMusic": "打开 youtube.com/musicpremium 并查找在售的套餐（其价格、试用按钮），方式同 YouTube Premium。YouTube 只在它把该地址归属的地区销售 Music Premium，在其他地方会显示 \"Premium is not available in your country\"。",
         "playstation": "打开 playstation.com 但不跟随其重定向。Sony 的网络会拒绝它不信任的地址（\"Access Denied\"），并把其他地址送到其所在国家的网站。PlayStation Network 在俄罗斯、白俄罗斯和受制裁国家不提供。",
+        "aws": "打开 aws.amazon.com 和 AWS 控制台的登录页面。如果只有其中一个能打开，结果为“部分可用”。AWS 还会根据您账号的国家和支付卡来判断，这是任何检查都看不到的。",
         "ipType": "询问 ipquery.io 服务所看到的地址在哪里，以及它是否属于数据中心、VPN、代理或 Tor（正是这些让网站拒绝它），并获取其风险评分和网络。当 ipquery.io 没有应答时，由 Cloudflare 告知国家。"
       },
       "address": {

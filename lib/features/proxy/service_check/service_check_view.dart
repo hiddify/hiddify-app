@@ -59,6 +59,7 @@ ServiceBrand serviceBrand(Translations t, String id) {
       icon: Icons.videogame_asset_outlined,
       color: const Color(0xFF0070D1),
     ),
+    'aws' => (name: 'Amazon Web Services (AWS)', icon: Icons.cloud_outlined, color: const Color(0xFFFF9900)),
     'ip_type' => (name: names.ipType, icon: Icons.dns_outlined, color: const Color(0xFF9E9E9E)),
     _ => (name: id, icon: Icons.public_rounded, color: const Color(0xFF9E9E9E)),
   };
@@ -91,6 +92,7 @@ String serviceAbout(Translations t, ServiceCheckResult result) {
     'wikipedia_editing' => about.wikipediaEditing,
     'steam' => about.steam,
     'playstation' => about.playstation,
+    'aws' => about.aws,
     'ip_type' => about.ipType,
     _ => result.about,
   };
@@ -99,7 +101,7 @@ String serviceAbout(Translations t, ServiceCheckResult result) {
 final _googlePlaces = RegExp(r'^Google places the address in ([A-Z]{2})$');
 
 /// The services that go by the country of the address the services see.
-const _byAddress = {'gemini', 'antigravity', 'notebooklm', 'qwen', 'meta_ai', 'discord', 'telegram', 'ip_type'};
+const _byAddress = {'gemini', 'antigravity', 'notebooklm', 'qwen', 'meta_ai', 'discord', 'telegram', 'aws', 'ip_type'};
 
 /// Whether [result] went by the country of the address: the services of [_byAddress], and TikTok
 /// when its page told no region (it is blocked only by the address's country).
@@ -123,6 +125,8 @@ String serviceDetail(Translations t, String detail) {
     'the page tells no region: the country of the address' => details.addressCountry,
     'the apps connect, but t.me does not open' => details.telegramAppsOnly,
     "t.me opens, but Telegram's server does not answer the apps" => details.telegramSiteOnly,
+    "aws.amazon.com opens, but the console's sign-in page does not" => details.awsSiteOnly,
+    "the console's sign-in page opens, but aws.amazon.com does not" => details.awsConsoleOnly,
     'not offered in this region' ||
     'not available' ||
     'unsupported country' ||
