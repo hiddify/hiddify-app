@@ -24,6 +24,10 @@ class LogsOverviewNotifier extends _$LogsOverviewNotifier with AppLogger {
   int _drawn = -1;
   bool _visible = true;
 
+  /// Whether the page shows the newest line. While the user reads older ones the list stands still,
+  /// or each new line, and each old one the ring drops, would move what they read.
+  bool _following = true;
+
   @override
   LogsOverviewState build() {
     ref.onDispose(() {
@@ -51,7 +55,7 @@ class LogsOverviewNotifier extends _$LogsOverviewNotifier with AppLogger {
   void _startPolling() {
     _poll?.cancel();
     _poll = Timer.periodic(const Duration(milliseconds: 400), (_) {
-      if (!_visible || state.paused) return;
+      if (!_visible || !_following || state.paused) return;
       if (logRing.revision == _drawn) return;
       state = state.copyWith(logs: _view());
     });
@@ -67,7 +71,13 @@ class LogsOverviewNotifier extends _$LogsOverviewNotifier with AppLogger {
   void setVisible(bool visible) {
     if (visible == _visible) return;
     _visible = visible;
-    if (visible) state = state.copyWith(logs: _view());
+    if (visible && _following) state = state.copyWith(logs: _view());
+  }
+
+  void setFollowing(bool following) {
+    if (following == _following) return;
+    _following = following;
+    if (following && !state.paused) state = state.copyWith(logs: _view());
   }
 
   void pause() {

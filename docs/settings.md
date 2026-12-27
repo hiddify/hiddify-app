@@ -146,9 +146,11 @@ applied then too; when it changes the TUN the core refuses the hot reload and is
   `kill-switch`, `kill-switch-allow-lan` and
   `kill-switch-apple-push` (`VPNManager.swift`). Renaming such a key breaks the
   native side.
-- Export is `SingboxConfigOption.toJson()` of the user's own options (`ownSingboxConfigOptions`, before
-  the kill switch changes any); import walks the `preferences` map. A key in one and not the other
-  does not round-trip.
+- An options file is `SingboxConfigOption.toJson()` of the user's own options (`ownSingboxConfigOptions`,
+  before the kill switch changes any), plus every key of the `preferences` map the core has no field for
+  (`service-mode`, `github-proxy`, …). Import walks the `preferences` map, then takes the routing rules
+  (`RulesNotifier.importOptions`). A core option missing from `preferences` does not come back: the kill
+  switch's on purpose. Profiles, the app lists and the general settings (`Preferences`) are not in the file.
 - Per-app proxy on Android does not go through the core: `VPNService` reads its preference lists.
 - An exported value is what the core gets, not always what is stored: a list kept as JSON text
   (`mapFrom: decodeStringList, mapTo: jsonEncode`) is a list there, `block-quic` a boolean.

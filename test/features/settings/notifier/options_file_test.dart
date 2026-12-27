@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/core/directories/directories_provider.dart';
+import 'package:hiddify/core/model/directories.dart';
 import 'package:hiddify/core/model/region.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
@@ -17,14 +20,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   Future<ProviderContainer> device() async {
     SharedPreferences.setMockInitialValues({});
+    final dir = Directory.systemTemp.createTempSync('options_file');
+    addTearDown(() => dir.deleteSync(recursive: true));
     final container = ProviderContainer(
       overrides: [
-        rulesNotifierProvider.overrideWith(_NoRules.new),
+        appDirectoriesProvider.overrideWith(() => _Directories(dir)),
         serviceRunningProvider.overrideWithValue(false),
       ],
     );
     addTearDown(container.dispose);
     await container.read(sharedPreferencesProvider.future);
+    await container.read(appDirectoriesProvider.future);
     return container;
   }
 
@@ -81,6 +87,72 @@ void main() {
     expect(to.read(ConfigOptions.killSwitch), isFalse, reason: 'an options file never turns it on');
   });
 
+  // #3109: these were in the file and never read, or not in it at all
+  test('the settings the core has no field for, and the ones it names otherwise, come over', () async {
+    final from = await device();
+    await from.read(ConfigOptions.serviceMode.notifier).update(ServiceMode.proxy);
+    await from.read(ConfigOptions.githubProxy.notifier).update('https://proxy.example.com');
+    await from.read(ConfigOptions.uploadTestSize.notifier).update(7);
+    await from.read(ConfigOptions.speedTestDirection.notifier).update(SpeedTestDirection.both);
+    await from.read(ConfigOptions.enableFakeDns.notifier).update(true);
+    await from.read(ConfigOptions.chainStatus.notifier).update(ChainStatus.extraSecurity);
+    await from.read(ConfigOptions.extraSecurityMode.notifier).update(ChainMode.psiphon);
+    await from.read(ConfigOptions.unblockerMode.notifier).update(ChainMode.warp);
+    await from.read(ConfigOptions.unblockerWarpTunnel.notifier).update(WarpTunnel.masque);
+
+    final to = await imported(await export(from));
+
+    expect(to.read(ConfigOptions.serviceMode), ServiceMode.proxy);
+    expect(to.read(ConfigOptions.githubProxy), 'https://proxy.example.com');
+    expect(to.read(ConfigOptions.uploadTestSize), 7);
+    expect(to.read(ConfigOptions.speedTestDirection), SpeedTestDirection.both);
+    expect(to.read(ConfigOptions.enableFakeDns), isTrue);
+    expect(to.read(ConfigOptions.chainStatus), ChainStatus.extraSecurity);
+    expect(to.read(ConfigOptions.extraSecurityMode), ChainMode.psiphon);
+    expect(to.read(ConfigOptions.unblockerMode), ChainMode.warp);
+    expect(to.read(ConfigOptions.unblockerWarpTunnel), WarpTunnel.masque);
+  });
+
+  test('every setting an import reads is in the file; an anonymous one has no private key', () async {
+    Set<String> missing(String json) {
+      final map = jsonDecode(json) as Map<String, dynamic>;
+      return {
+        for (final key in ConfigOptions.preferences.keys)
+          if (!_has(map, key)) key,
+      };
+    }
+
+    final container = await device();
+    expect(missing(await export(container)), isEmpty);
+    final anonymous = await container.read(configOptionNotifierProvider.notifier).exportJson();
+    expect(
+      missing(anonymous!),
+      ConfigOptions.privatePreferencesKeys.intersection(ConfigOptions.preferences.keys.toSet()),
+    );
+  });
+
+  test('the routing rules come over, and a file without them leaves the ones here', () async {
+    final from = await device();
+    // the connection's options keep the rules alive in the app
+    from.listen(ConfigOptions.ownSingboxConfigOptions, (_, _) {});
+    await from
+        .read(rulesNotifierProvider.notifier)
+        .addRule(Rule(name: 'mine', outbound: Outbound.direct, domainSuffixes: ['example.com']));
+    final json = await export(from);
+
+    final to = await device();
+    to.listen(ConfigOptions.ownSingboxConfigOptions, (_, _) {});
+    await to.read(configOptionNotifierProvider.notifier).importJson(json);
+    List<Rule> mine() => to.read(rulesNotifierProvider).where((r) => r.name == 'mine').toList();
+    expect(mine().single.domainSuffixes, ['example.com']);
+    expect(mine().single.outbound, Outbound.direct);
+    expect(mine().single.enabled, isTrue);
+    expect(to.read(rulesNotifierProvider).length, from.read(rulesNotifierProvider).length);
+
+    await to.read(configOptionNotifierProvider.notifier).importJson('{"mtu": 1400}');
+    expect(mine(), hasLength(1));
+  });
+
   test('every value an options file has is one its setting takes', () async {
     final map = jsonDecode(await export(await device())) as Map<String, dynamic>;
     final container = await device();
@@ -101,7 +173,21 @@ void main() {
   });
 }
 
-class _NoRules extends RulesNotifier {
+bool _has(Map<String, dynamic> map, String key) {
+  dynamic value = map;
+  for (final part in key.split('.')) {
+    if (value is! Map || !value.containsKey(part)) return false;
+    value = value[part];
+  }
+  return true;
+}
+
+/// The app's folders, all in [dir].
+class _Directories extends AppDirectories {
+  _Directories(this.dir);
+
+  final Directory dir;
+
   @override
-  List<Rule> build() => [];
+  Future<Directories> build() async => (baseDir: dir, workingDir: dir, tempDir: dir);
 }

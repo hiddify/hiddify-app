@@ -9,6 +9,7 @@ import 'package:hiddify/features/connection/data/connection_data_providers.dart'
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/model/tun_excluded_range.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
@@ -88,6 +89,7 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
     try {
       final options = ref.read(ConfigOptions.ownSingboxConfigOptions);
       Map map = options.toJson();
+      _addAppOnlySettings(map);
       if (excludePrivate) {
         for (final key in ConfigOptions.privatePreferencesKeys) {
           final query = key.split('.').map((e) => '["$e"]').join();
@@ -102,6 +104,20 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
     } catch (e, st) {
       loggy.warning("error creating config options json", e, st);
       return null;
+    }
+  }
+
+  /// Adds to [map], the options the core gets, the settings it has no field for (the service mode, the
+  /// speed test's, …), each as it is stored: every setting an import reads is in the file.
+  void _addAppOnlySettings(Map map) {
+    for (final MapEntry(:key, value: provider) in ConfigOptions.preferences.entries) {
+      final path = key.split('.');
+      Object? parent = map;
+      for (final part in path.take(path.length - 1)) {
+        parent = parent is Map ? parent[part] : null;
+      }
+      if (parent is! Map || parent.containsKey(path.last)) continue;
+      parent[path.last] = ref.read(provider.notifier).raw();
     }
   }
 
@@ -166,6 +182,10 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
             loggy.warning("setting [${option.key}] not imported: ${e.runtimeType}");
           }
         }
+      }
+      // after the region, which decides whether the list has the region's rule
+      if (map['route-rule'] case final Map<String, dynamic> rules) {
+        await ref.read(rulesNotifierProvider.notifier).importOptions(rules);
       }
     }
   }

@@ -13,6 +13,7 @@ import 'package:hiddify/features/proxy/data/proxy_data_providers.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/widget/upload_speed.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/hiddifycore/generated/google/protobuf/timestamp.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/init_signal.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
@@ -529,17 +530,19 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
   }
 
   /// Tests [groupTag]'s proxies, or only the one proxy when given a proxy's tag (a tap on its ping).
-  Future<void> urlTest(String groupTag) async {
+  /// Whether the core took the test, as for [urlTestProxies].
+  Future<bool> urlTest(String groupTag) async {
     loggy.debug("testing group: [$groupTag]");
     if (state case AsyncData()) {
       final tellFailed = _testFailedToast();
       await ref.read(hapticServiceProvider.notifier).lightImpact();
-      await ref.read(proxyRepositoryProvider).urlTest(groupTag).getOrElse((err) {
+      return ref.read(proxyRepositoryProvider).urlTest(groupTag).map((_) => true).getOrElse((err) {
         loggy.warning("error testing group", err);
         tellFailed();
-        return unit;
+        return false;
       }).run();
     }
+    return false;
   }
 
   // The tests run from taps that nothing awaits: a rethrown failure reached only the zone, which
@@ -552,6 +555,18 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
     return () => notifications.showErrorToast(t.pages.proxies.testFailed);
   }
 }
+
+/// When each proxy of [items] that a test of the group reaches was last tested. The groups have no
+/// test of their own, the ones keep top left at rest are not tested, nor are unreadable configs.
+Map<String, Timestamp> testTimes(List<OutboundInfo> items) => {
+  for (final e in items)
+    if (!e.isGroup && !e.resting && !e.isInvalid) e.tag: e.urlTestTime,
+};
+
+/// How many of the proxies [asked] to be tested, each with its last test then, have no newer result
+/// in [items]. One no longer listed is not waited for.
+int waitingForTest(Map<String, Timestamp> asked, List<OutboundInfo> items) =>
+    testTimes(items).entries.where((e) => asked[e.key] == e.value).length;
 
 /// Orders proxies by one speed, then by the other speed, then by ping: upload first when
 /// [uploadFirst], else download. For each speed, this run's results go first, the faster first, then

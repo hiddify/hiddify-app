@@ -331,6 +331,20 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
     return true;
   }
 
+  /// The rules of an exported options file, its `route-rule`, in place of the ones here.
+  Future<void> importOptions(Map<String, dynamic> routeRule) async {
+    final RouteRule imported;
+    try {
+      imported = RouteRule()..mergeFromProto3Json(routeRule, ignoreUnknownFields: true);
+    } catch (e) {
+      // the type alone: a rule can name the user's sites
+      loggy.warning("routing rules not imported: ${e.runtimeType}");
+      return;
+    }
+    state = _withBuiltins(imported.rules);
+    await _updateFile();
+  }
+
   //export JSON
   Future<bool> saveRulesAsJsonFile() async {
     final t = ref.read(translationsProvider).requireValue;
@@ -376,8 +390,10 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
 
   /// The list is always in its order: every change renumbers it or keeps each rule's place.
   Future<void> _updateFile() async {
+    // read before the wait: this notifier can be disposed by the end of it
+    final bytes = RouteRule(rules: state).writeToBuffer();
     await file.parent.create(recursive: true);
-    await file.writeAsBytes(RouteRule(rules: state).writeToBuffer());
+    await file.writeAsBytes(bytes);
   }
 
   List<Rule> _updateListOrder(List<Rule> rules) {

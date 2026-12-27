@@ -34,6 +34,10 @@ offered as a report on the next start; a report is a diagnostics zip built by th
   of the VPN service has a startForeground deadline); `checkOnStart` waits for them
   (`app_crashes_recorded` on `com.hiddify.app/platform`) before it lists the files.
 
+- The logs page builds its list from the newest line up (`reverse`): never jump to the end of a list
+  of rows of different heights, it lays out all of them. While the user reads older lines the list
+  stands still (`LogsOverviewNotifier.setFollowing`); back at the newest line it goes on.
+
 ## The core's log
 
 - `startListeningLogs(key, client)` subscribes to `LogListener` at the current log level and

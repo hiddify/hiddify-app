@@ -35,12 +35,7 @@ class LogsPage extends ConsumerStatefulWidget {
 
 class _LogsPageState extends ConsumerState<LogsPage> with PresLogger {
   final _search = TextEditingController();
-  final _scroll = ScrollController();
-
-  /// Terminal behaviour: the view follows the newest line until you scroll up,
-  /// and follows again as soon as you come back to the bottom. Not in
-  /// [setState] — nothing on screen depends on it.
-  bool _follow = true;
+  final _scroll = ScrollController(keepScrollOffset: false);
 
   @override
   void initState() {
@@ -72,23 +67,17 @@ class _LogsPageState extends ConsumerState<LogsPage> with PresLogger {
     });
   }
 
+  /// Terminal behaviour: the view follows the newest line until you scroll up,
+  /// and follows again as soon as you come back to the bottom. The list starts
+  /// at the bottom, so its offset is the distance from the newest line.
   void _onScroll() {
     if (!_scroll.hasClients) return;
-    final position = _scroll.position;
-    _follow = position.maxScrollExtent - position.pixels < _bottomSlack;
+    ref.read(logsOverviewNotifierProvider.notifier).setFollowing(_scroll.offset < _bottomSlack);
   }
 
-  /// New rows land below the fold, so following means jumping after the frame
-  /// that laid them out — the extent is not known before then.
-  void _stickToBottom() {
-    if (!_follow) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
-      final position = _scroll.position;
-      if (position.pixels < position.maxScrollExtent) {
-        _scroll.jumpTo(position.maxScrollExtent);
-      }
-    });
+  /// Another filter, or no lines at all, is another list: it starts at its newest line.
+  void _toNewest() {
+    if (_scroll.hasClients && _scroll.offset > 0) _scroll.jumpTo(0);
   }
 
   @override
@@ -96,8 +85,6 @@ class _LogsPageState extends ConsumerState<LogsPage> with PresLogger {
     final t = ref.watch(translationsProvider).requireValue;
     final state = ref.watch(logsOverviewNotifierProvider);
     final notifier = ref.watch(logsOverviewNotifierProvider.notifier);
-
-    _stickToBottom();
 
     return Scaffold(
       appBar: AppBar(
@@ -112,7 +99,10 @@ class _LogsPageState extends ConsumerState<LogsPage> with PresLogger {
             iconSize: 20,
           ),
           IconButton(
-            onPressed: notifier.clear,
+            onPressed: () {
+              _toNewest();
+              notifier.clear();
+            },
             icon: const Icon(Icons.delete_sweep_outlined),
             tooltip: t.common.clear,
             iconSize: 20,
@@ -137,10 +127,19 @@ class _LogsPageState extends ConsumerState<LogsPage> with PresLogger {
           LogFilterBar(
             category: state.category,
             minLevel: state.minLevel,
-            onCategory: notifier.filterCategory,
-            onLevel: notifier.filterLevel,
+            onCategory: (category) {
+              _toNewest();
+              notifier.filterCategory(category);
+            },
+            onLevel: (level) {
+              _toNewest();
+              notifier.filterLevel(level);
+            },
             search: _search,
-            onSearch: notifier.filterText,
+            onSearch: (text) {
+              _toNewest();
+              notifier.filterText(text);
+            },
             showCoreLevel: true,
             showBuffer: !_isOneRow(context),
             // one tap to the developers: these logs with everything else that explains them
@@ -433,8 +432,10 @@ class _DropdownChip<T> extends StatelessWidget {
   }
 }
 
-/// Oldest at the top, newest at the bottom, like a terminal. Only the visible
-/// rows are built, so the list can hold thousands without paying for them.
+/// Oldest at the top, newest at the bottom, like a terminal. Built from the
+/// newest line up: from the oldest, showing the newest meant a jump to the end,
+/// and as rows differ in height that laid out every row before it in one frame,
+/// which froze the page for seconds as it opened.
 class _LogList extends ConsumerWidget {
   const _LogList({required this.logs, required this.controller});
 
@@ -448,11 +449,17 @@ class _LogList extends ConsumerWidget {
       return Center(child: Text(t.common.empty, style: Theme.of(context).textTheme.bodySmall));
     }
 
-    return ListView.separated(
-      controller: controller,
-      itemCount: logs.length,
-      separatorBuilder: (_, _) => const Divider(indent: 16, endIndent: 16, height: 1),
-      itemBuilder: (context, index) => _LogRow(record: logs[index]),
+    // a few lines still stand at the top of the page
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ListView.separated(
+        controller: controller,
+        reverse: true,
+        shrinkWrap: true,
+        itemCount: logs.length,
+        separatorBuilder: (_, _) => const Divider(indent: 16, endIndent: 16, height: 1),
+        itemBuilder: (context, index) => _LogRow(record: logs[logs.length - 1 - index]),
+      ),
     );
   }
 }

@@ -7,10 +7,13 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/data/proxy_data_providers.dart';
 import 'package:hiddify/features/proxy/data/proxy_repository.dart';
 import 'package:hiddify/features/proxy/model/proxy_failure.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
+import 'package:hiddify/features/proxy/overview/proxies_overview_page.dart';
 import 'package:hiddify/features/proxy/widget/proxy_tile.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/google/protobuf/timestamp.pb.dart';
@@ -110,6 +113,11 @@ OutboundInfo proxy(String tag, int delay, {int testedAt = 1, bool group = false}
   urlTestTime: Timestamp.fromDateTime(DateTime.fromMillisecondsSinceEpoch(testedAt * 1000, isUtc: true)),
 );
 
+class _NoProfile extends ActiveProfile {
+  @override
+  Stream<ProfileEntity?> build() => Stream.value(null);
+}
+
 void main() {
   late _Repository repository;
   late _Notifications notifications;
@@ -123,6 +131,7 @@ void main() {
       overrides: [
         serviceRunningProvider.overrideWithValue(true),
         proxyRepositoryProvider.overrideWithValue(repository),
+        activeProfileProvider.overrideWith(_NoProfile.new),
         inAppNotificationControllerProvider.overrideWithValue(notifications),
         translationsProvider.overrideWith((ref) => AppLocale.en.build()),
       ],
@@ -247,6 +256,74 @@ void main() {
       proxy('b', 150),
     ];
     expect(await stream(tester, after, selected: 'lowest'), ['balance', 'lowest', 'b', 'a']);
+  });
+
+  // #3109: a tap changed nothing on the page until the first new ping
+  group('the test button', () {
+    final idle = find.widgetWithIcon(FloatingActionButton, Icons.bolt_rounded);
+    final busy = find.descendant(
+      of: find.byType(FloatingActionButton),
+      matching: find.byType(CircularProgressIndicator),
+    );
+
+    Future<void> page(WidgetTester tester) async {
+      await open(tester);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(container: container, child: const MaterialApp(home: ProxiesOverviewPage())),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('turns until every proxy has a new result', (tester) async {
+      await page(tester);
+      final rest = [proxy('lowest', 80, group: true), proxy('asleep', 0)..resting = true];
+      await stream(tester, [...rest, proxy('a', 100), proxy('b', 200)]);
+      await tester.pump();
+      await tester.tap(idle);
+      await tester.pump();
+      expect(repository.tested, ['select']);
+      expect(busy, findsOneWidget);
+      expect(idle, findsNothing);
+      await tester.tap(find.byType(FloatingActionButton).last);
+      expect(repository.tested, ['select'], reason: 'no second test meanwhile');
+
+      await stream(tester, [...rest, proxy('a', 90, testedAt: 9), proxy('b', 200)]);
+      await tester.pump();
+      expect(busy, findsOneWidget);
+      // a timeout is a result too
+      await stream(tester, [...rest, proxy('a', 90, testedAt: 9), proxy('b', 65535, testedAt: 9)]);
+      await tester.pump();
+      expect(idle, findsOneWidget);
+      await tester.pump(const Duration(seconds: 1)); // the entrance of the rows
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('is offered again when the core refuses, or a proxy never gets a result', (tester) async {
+      await page(tester);
+      await stream(tester, [proxy('a', 100)]);
+      await tester.pump();
+      repository.testFails = true;
+      await tester.tap(idle);
+      await tester.pump();
+      await tester.pump();
+      expect(idle, findsOneWidget);
+      expect(notifications.errors, hasLength(1));
+
+      repository.testFails = false;
+      await tester.tap(idle);
+      await tester.pump();
+      expect(busy, findsOneWidget);
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pump();
+      expect(idle, findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('is not there with nothing to test', (tester) async {
+      await page(tester);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
   });
 
   group('proxy row', () {

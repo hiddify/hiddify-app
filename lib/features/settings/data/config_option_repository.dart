@@ -514,7 +514,7 @@ abstract class ConfigOptions {
   static final chainStatus = PreferencesNotifier.create<ChainStatus, String>(
     "chain-status",
     ChainStatus.off,
-    mapFrom: ChainStatus.values.byName,
+    mapFrom: ChainStatus.fromStored,
     mapTo: (value) => value.name,
   );
 
@@ -727,6 +727,7 @@ abstract class ConfigOptions {
     "unblocker.warp.license-key",
     "lan-sharing-password",
     "app-proxy-secret",
+    "github-proxy",
   };
 
   static final Map<String, StateNotifierProvider<PreferencesNotifier, dynamic>> preferences = {
@@ -783,6 +784,7 @@ abstract class ConfigOptions {
     "lan-sharing-trust-wired": lanSharingTrustWired,
     "local-proxy-auth": localProxyAuth,
     "local-proxy-in-vpn": localProxyInVpn,
+    "enable-fake-dns": enableFakeDns,
     // "enable-dns-routing": enableDnsRouting,
 
     // mux
@@ -803,7 +805,10 @@ abstract class ConfigOptions {
     "tls-tricks.spoof-method": tlsSpoofMethod,
     "tls-tricks.spoof-ttl": tlsSpoofTtl,
 
+    "chain-status": chainStatus,
+
     // EXTRA-SECURITY
+    "extra-security.mode": extraSecurityMode,
     // warp
     "extra-security.warp.license-key": extraSecurityWarpLicenseKey,
     "extra-security.warp.tunnel": extraSecurityWarpTunnel,
@@ -816,6 +821,7 @@ abstract class ConfigOptions {
     "extra-security.profile.id": extraSecurityProfileId,
 
     // UNBLOCKER
+    "unblocker.mode": unblockerMode,
     // warp
     "unblocker.warp.license-key": unblockerWarpLicenseKey,
     "unblocker.warp.tunnel": unblockerWarpTunnel,

@@ -4,17 +4,23 @@ import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:installed_apps/installed_apps.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 /// The installed apps with their names and icons, to pick from; none but on Android. Heavy, see
-/// installedPackageNames: only for a list on screen.
+/// installedPackageNames: only for a list on screen. Without Hiddify itself: Android always leaves it
+/// out of its own VPN (VPNService.openTun), so picking it does nothing.
 Future<List<AppPackageInfo>> installedApps({required bool hideSystem}) async {
   if (!PlatformUtils.isAndroid) return [];
+  final own = (await PackageInfo.fromPlatform()).packageName;
   return (await InstalledApps.getInstalledApps(
     excludeSystemApps: hideSystem,
     excludeNonLaunchableApps: false,
     withIcon: true,
     detectPlatformType: false,
-  )).map((e) => AppPackageInfo(packageName: e.packageName, name: e.name, icon: e.icon)).toList();
+  ))
+      .where((e) => e.packageName != own)
+      .map((e) => AppPackageInfo(packageName: e.packageName, name: e.name, icon: e.icon))
+      .toList();
 }
 
 /// Whether App-based routing keeps an app, by its package name, out of the VPN: the route rules never see it.
