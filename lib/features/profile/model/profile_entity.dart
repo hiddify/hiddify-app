@@ -131,6 +131,10 @@ abstract class UserOverride with _$UserOverride {
     /// The countries keep top keeps proxies of (two-letter codes); null or empty for any.
     List<String>? keepTopCountries,
 
+    /// Keeps only the proxies whose server is in the country of their exit
+    /// (`keep-top-same-country`). Null is off.
+    bool? keepTopSameCountry,
+
     /// The protocols (sing-box types: `vless`, `hysteria2`, ...) of the profile's proxies that run,
     /// and only them; null or empty for any. None of them left, they all run.
     List<String>? keepTopProtocols,

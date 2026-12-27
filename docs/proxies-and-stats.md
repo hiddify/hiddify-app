@@ -115,6 +115,12 @@ touched changed (a count from the subscription's header is not made the user's o
 - Protocol and region: only the ticked ones (`keepTopProtocols`, `keepTopCountries`) or all but them
   (`dropProtocols`, `dropCountries`). `keepProtocols` and `keepCountries` of older versions are still
   read, and move to the keep top ones when the user changes them.
+- Exit in the server's country: `keepTopSameCountry`, sent as `keep-top-same-country`; the core sets sing-box
+  `keep_top.same_country`. A proxy whose server and exit are in different countries rests, so the automatic
+  modes do not choose it. Both countries are looked up after a proxy's test, so the first pick takes longer, and
+  a proxy behind a CDN may be left out. When none fits, the core keeps a few in use anyway. A pinned or selected
+  proxy, and the ones a routing rule keeps for itself, run wherever they are. It is the user's alone: a
+  subscription can not set it.
 - Transports: `keepTopTransports`; `REALITY` is `keepTopSecurity` = `[reality]`. A proxy must be of a
   ticked protocol and of a ticked transport. A protocol with no transport or security of its own
   (Shadowsocks, Hysteria2, WireGuard, ...) runs when it is ticked itself, whatever the transports, and

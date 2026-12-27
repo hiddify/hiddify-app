@@ -139,6 +139,17 @@ void main() {
     expect(_override(headers: {'keep-top-countries': 'DE'}).containsKey('keep-top-countries'), isFalse);
   });
 
+  test("the core is told to keep the proxies with their exit in the server's country, never by a subscription", () {
+    const key = 'keep-top-same-country';
+    const chosen = UserOverride(keepTop: -1, keepTopSameCountry: true);
+    expect(_override(userOverride: chosen)[key], isTrue);
+    expect(_override(userOverride: const UserOverride(keepTop: 5)).containsKey(key), isFalse);
+    expect(_override(headers: {key: 'true'}).containsKey(key), isFalse);
+    expect(UserOverride.fromStr(chosen.toStr()), chosen);
+    final profile = _profile(userOverride: chosen);
+    expect((profile.keepsTop, profile.filters, profile.offersKeepTop(3)), (true, true, true));
+  });
+
   test("the core gets the proxies the user keeps loaded, never a subscription's", () {
     expect(
       _override(userOverride: const UserOverride(keepTop: 5, keepTopPinned: ['a § 0', 'b § 1']))['keep-top-pinned'],
@@ -621,6 +632,15 @@ void filterDialogTests() {
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     });
     expect(result?.keepTopCountries, ['TR']);
+  });
+
+  testWidgets("the server's country is asked of the exit, and Clear takes it away", (tester) async {
+    const chip = "Exit in the server's country";
+    final result = await answer(tester, null, () => tap(tester, chip));
+    expect(result, const UserOverride(keepTopSameCountry: true));
+    const start = UserOverride(keepTop: 3, keepTopSameCountry: true);
+    expect(await answer(tester, start, () => tap(tester, chip)), const UserOverride(keepTop: 3));
+    expect(await answer(tester, start, () => tap(tester, 'Clear')), const UserOverride(keepTop: 3));
   });
 
   testWidgets('names, and how the fastest are picked, are under "More options"', (tester) async {

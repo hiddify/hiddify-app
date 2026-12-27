@@ -96,9 +96,16 @@ class KeepTopFooter extends HookConsumerWidget {
     final keepTop = profile.keepTop;
     final regions = profile.userOverride?.keepTopCountries ?? const <String>[];
     // every one that answers, of the regions when there are: the count is known after the test
-    final answering = keepTop == keepTopAnswering || (keepTop <= 0 && (regions.isNotEmpty || profile.keepTopMaxPing > 0));
+    final answering =
+        keepTop == keepTopAnswering ||
+        (keepTop <= 0 && (regions.isNotEmpty || profile.keepTopSameCountry || profile.keepTopMaxPing > 0));
     final keeping =
-        chosen || answering || profile.keepsKinds || profile.keepTopMaxPing > 0 || (keepTop > 0 && total > keepTop);
+        chosen ||
+        answering ||
+        profile.keepsKinds ||
+        profile.keepTopSameCountry ||
+        profile.keepTopMaxPing > 0 ||
+        (keepTop > 0 && total > keepTop);
     if (!keeping && !profile.offersKeepTop(total)) return const SizedBox.shrink();
 
     Future<void> apply(Future<void> Function(KeepTopNotifier notifier) change) async {
@@ -171,6 +178,8 @@ class KeepTopFooter extends HookConsumerWidget {
       if (!chosen) ...[
         if (regions.isNotEmpty)
           _Fact(icon: Icons.public_rounded, label: regions.map(flagOf).join(' '), onTap: onTap),
+        if (profile.keepTopSameCountry)
+          _Fact(icon: Icons.where_to_vote_rounded, label: t.dialogs.keepTop.sameCountry, onTap: onTap),
         if (profile.keepTopMaxPing > 0)
           _Fact(icon: Icons.speed_rounded, label: pingLimitText(profile.keepTopMaxPing), onTap: onTap),
         if (profile.keepsKinds)

@@ -1282,6 +1282,8 @@
       "pickByHand": "自己選擇代理",
       "region": "地區",
       "anyRegion": "任何地區",
+      "sameCountry": "出口與伺服器同一國家",
+      "sameCountryHint": "排除伺服器和出口不在同一國家的代理，以及部分位於 CDN 後面的代理",
       "keepAnswering": "保留有回應的",
       "keepingAnswering": "只執行有回應的",
       "answering": "有回應",

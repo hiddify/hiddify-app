@@ -2432,6 +2432,8 @@
       "pickByHand": "Choose the proxies yourself",
       "region": "Region",
       "anyRegion": "Any region",
+      "sameCountry": "Exit in the server's country",
+      "sameCountryHint": "Leaves out proxies whose server and exit are in different countries, and some behind a CDN",
       "kind": "Protocol",
       "anyKind": "Any protocol",
       "protocols": "Protocols",

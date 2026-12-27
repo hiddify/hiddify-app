@@ -1257,6 +1257,8 @@
       "pickByHand": "Proxy'leri kendiniz seçin",
       "region": "Bölge",
       "anyRegion": "Herhangi bir bölge",
+      "sameCountry": "Çıkış, sunucunun ülkesinde",
+      "sameCountryHint": "Sunucusu ve çıkışı farklı ülkelerde olan proxy'leri ve CDN arkasındaki bazılarını dışarıda bırakır",
       "keepAnswering": "Çalışanları tut",
       "keepingAnswering": "Yalnızca çalışanlar çalışır",
       "answering": "Çalışan",

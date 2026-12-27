@@ -1298,6 +1298,8 @@
       "pickByHand": "اختر الوكلاء بنفسك",
       "region": "المنطقة",
       "anyRegion": "أي منطقة",
+      "sameCountry": "المخرج في بلد الخادم",
+      "sameCountryHint": "يستبعد البروكسيات التي يختلف بلد خادمها عن بلد مخرجها، وبعض البروكسيات خلف CDN",
       "keepAnswering": "إبقاء العاملة",
       "keepingAnswering": "تعمل العاملة فقط",
       "answering": "عاملة",

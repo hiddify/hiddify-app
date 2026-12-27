@@ -1255,6 +1255,8 @@
       "pickByHand": "Pilih proksi sendiri",
       "region": "Wilayah",
       "anyRegion": "Wilayah apa pun",
+      "sameCountry": "Keluar di negara server",
+      "sameCountryHint": "Mengecualikan proksi yang server dan titik keluarnya berada di negara berbeda, dan sebagian proksi di belakang CDN",
       "keepAnswering": "Pertahankan yang merespons",
       "keepingAnswering": "Hanya yang merespons berjalan",
       "answering": "Merespons",

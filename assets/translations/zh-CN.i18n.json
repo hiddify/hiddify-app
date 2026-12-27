@@ -2429,6 +2429,8 @@
       "pickByHand": "自己选择代理",
       "region": "地区",
       "anyRegion": "任意地区",
+      "sameCountry": "出口与服务器同一国家",
+      "sameCountryHint": "排除服务器和出口不在同一国家的代理，以及部分位于 CDN 后面的代理",
       "kind": "协议",
       "anyKind": "任意协议",
       "protocols": "协议",

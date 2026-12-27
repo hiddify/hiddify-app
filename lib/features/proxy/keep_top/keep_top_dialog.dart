@@ -134,6 +134,7 @@ class KeepTopDialog extends HookConsumerWidget {
     final transports = useState({...profile.keepTopTransports});
     final reality = useState(profile.keepTopSecurity.contains(realitySecurity));
     final region = useState(savedRegions);
+    final sameCountry = useState(profile.keepTopSameCountry);
     final dropInsecure = useState(o.dropInsecure ?? false);
     final dropDuplicates = useState(o.dropDuplicates ?? false);
     final hideInvalid = useState(listFilter.hideInvalid);
@@ -173,6 +174,7 @@ class KeepTopDialog extends HookConsumerWidget {
         transports.value.isEmpty &&
         !reality.value &&
         region.value.values.isEmpty &&
+        !sameCountry.value &&
         !dropInsecure.value &&
         !dropDuplicates.value &&
         !hideInvalid.value &&
@@ -226,6 +228,9 @@ class KeepTopDialog extends HookConsumerWidget {
           keepCountries: null,
           dropCountries: only ? null : _orNull(values),
         );
+      }
+      if (sameCountry.value != profile.keepTopSameCountry) {
+        edited = edited.copyWith(keepTopSameCountry: sameCountry.value ? true : null);
       }
       if (dropInsecure.value != (o.dropInsecure ?? false)) {
         edited = edited.copyWith(dropInsecure: dropInsecure.value ? true : null);
@@ -434,7 +439,22 @@ class KeepTopDialog extends HookConsumerWidget {
                     chosen: region.value.values,
                     onChanged: (values) => region.value = (only: region.value.only, values: values),
                   ),
+                  FilterChip(
+                    avatar: const Icon(Icons.where_to_vote_rounded, size: 18),
+                    showCheckmark: false,
+                    label: Text(keepText.sameCountry),
+                    selected: sameCountry.value,
+                    onSelected: (on) => sameCountry.value = on,
+                  ),
                 ], trailing: mode(region), hint: modeHint(region)),
+                if (sameCountry.value)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      keepText.sameCountryHint,
+                      style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant),
+                    ),
+                  ),
               ],
               section(text.hide, [
                 leaveOut(Icons.lock_open_rounded, text.insecure, dropInsecure),
@@ -503,6 +523,7 @@ class KeepTopDialog extends HookConsumerWidget {
                   transports.value = const {};
                   reality.value = false;
                   region.value = (only: true, values: const {});
+                  sameCountry.value = false;
                   dropInsecure.value = false;
                   dropDuplicates.value = false;
                   hideInvalid.value = false;
@@ -553,6 +574,7 @@ String keepTopSummary(Translations t, ProfileEntity profile) {
       if (profile.keepTopTransports.isNotEmpty) profile.keepTopTransports.map(transportName).join(', '),
       if (profile.keepTopSecurity.contains(realitySecurity)) 'REALITY',
       if (regions.values.isNotEmpty) rule(regions, flagOf, ' '),
+      if (profile.keepTopSameCountry) t.dialogs.keepTop.sameCountry,
     ],
     if (o.dropInsecure ?? false) '− ${t.pages.proxies.filter.insecure}',
     if (o.dropDuplicates ?? false) '− ${t.pages.configEditor.cleanUp.duplicates}',

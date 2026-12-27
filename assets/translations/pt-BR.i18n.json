@@ -1257,6 +1257,8 @@
       "pickByHand": "Escolher os proxies você mesmo",
       "region": "Região",
       "anyRegion": "Qualquer região",
+      "sameCountry": "Saída no país do servidor",
+      "sameCountryHint": "Exclui os proxies cujo servidor e saída ficam em países diferentes, e alguns atrás de uma CDN",
       "keepAnswering": "Manter os que funcionam",
       "keepingAnswering": "Só os que funcionam ficam em execução",
       "answering": "Funcionando",

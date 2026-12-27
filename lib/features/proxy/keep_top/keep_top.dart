@@ -321,6 +321,9 @@ extension KeepTopProfile on ProfileEntity {
   /// slower ones rest; 0 for none.
   int get keepTopMaxPing => userOverride?.keepTopMaxPing ?? 0;
 
+  /// Whether only the proxies whose server is in the country of their exit are kept.
+  bool get keepTopSameCountry => userOverride?.keepTopSameCountry ?? false;
+
   /// Whether only proxies of some protocols, transports or security run.
   bool get keepsKinds => keepTopProtocols.isNotEmpty || keepTopTransports.isNotEmpty || keepTopSecurity.isNotEmpty;
 
@@ -330,6 +333,7 @@ extension KeepTopProfile on ProfileEntity {
       keepTags.isNotEmpty ||
       keepsKinds ||
       keepTopMaxPing > 0 ||
+      keepTopSameCountry ||
       (userOverride?.keepTopCountries ?? const []).isNotEmpty ||
       ProfileParser.filterOverride(userOverride).isNotEmpty;
 
@@ -341,15 +345,18 @@ extension KeepTopProfile on ProfileEntity {
       keepTags.isNotEmpty ||
       keepsKinds ||
       keepTopMaxPing > 0 ||
+      keepTopSameCountry ||
       keepTopHeader != null;
 
   /// Keep top leaves some of the profile's proxies at rest: a count, the answering ones, the
-  /// ones of some countries, or the ones within the ping limit.
+  /// ones of some countries, or with their server in the country of their exit, or the ones within
+  /// the ping limit.
   bool get keepsTop =>
       keepTags.isEmpty &&
       (keepTop > 0 ||
           keepTop == keepTopAnswering ||
           keepTopMaxPing > 0 ||
+          keepTopSameCountry ||
           (userOverride?.keepTopCountries?.isNotEmpty ?? false));
 }
 

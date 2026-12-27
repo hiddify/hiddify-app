@@ -77,6 +77,7 @@ class ProfileParser with InfraLogger {
     'keep-top-quick',
     'keep-top-first-found',
     'keep-top-countries',
+    'keep-top-same-country',
     'keep-top-protocols',
     'keep-top-transports',
     'keep-top-security',
@@ -788,6 +789,7 @@ class ProfileParser with InfraLogger {
     headers.remove('keep-top-quick');
     headers.remove('keep-top-first-found');
     headers.remove('keep-top-countries');
+    headers.remove('keep-top-same-country');
     headers.remove('keep-top-protocols');
     headers.remove('keep-top-transports');
     headers.remove('keep-top-security');
@@ -838,6 +840,10 @@ class ProfileParser with InfraLogger {
     // keep-top-countries: only proxies of these countries are kept
     if (userOverride?.keepTopCountries case final countries? when countries.isNotEmpty) {
       headers['keep-top-countries'] = countries;
+    }
+    // keep-top-same-country: only proxies whose server is in the country of their exit are kept
+    if (userOverride?.keepTopSameCountry ?? false) {
+      headers['keep-top-same-country'] = true;
     }
     // keep-top-protocols, keep-top-transports: only proxies of these protocols and transports run
     if (userOverride?.keepTopProtocols case final protocols? when protocols.isNotEmpty) {
