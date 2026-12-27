@@ -1,10 +1,16 @@
 # Changelog
 
 
-## 6.2.2.b1 (2026-12-26)
+## 6.2.2.b2 (2026-12-27)
 
 #### New
 
+* Say when the kill switch stops local network sharing on Linux.
+* Check Amazon Web Services.
+* Test a route by site, IP, app, port and network, also before connecting.
+* Filter for proxies with their exit in the server's country.
+* Check Perplexity.
+* Make OpenConnect (AnyConnect) usable from the app.
 * Block the traffic no rule matches, and open the route test from Routing.
 * Offer a report when iOS closed the VPN for its memory.
 * Set up an Aether proxy by hand, like the other protocols.
@@ -21,6 +27,45 @@
 
 #### Fix
 
+* Keep a trusted certificate that was renewed, or whose server list changed.
+* A disconnect during a reconnect ends it, with no error.
+* A start that ends late does not touch the connection made after it.
+* Switching to a profile that is gone says so, and does not wait forever.
+* A trusted certificate stays with its server.
+* Only a subscription its server says is gone is given up, not one that is down.
+* Disconnecting or quitting after a failure does not leave the computer offline.
+* Judge a server by its test, not by failed connections.
+* Make the Russian Perplexity check text clearer.
+* Restore more settings on import, open the logs without a freeze.
+* Keep the widget's state, ping and server current with the app closed.
+* Say when "Choose proxies" is of a profile that is not active.
+* A deleted subscription that is the only one is no longer asked for forever.
+* An OpenConnect server the user trusts stays trusted after an update.
+* The app's own stops keep the firewall on macOS too, and after a failed core.
+* Write the ping in the language's own order, and fit the kill switch card's text.
+* Search again when the Unblocker's tunnel is lost.
+* Share the VPN on the local network in VPN mode.
+* Unknown when Google places the address where the app is not offered.
+* One bad link no longer fails a subscription, and all are listed.
+* Keep the kill switch when the app gives up on a VPN start.
+* Leave out only the Clash and Xray servers that can not be read.
+* Connect when the download server is a name and the main one an IP.
+* Say that another VPN is active when it holds the TUN address.
+* Stop flags sitting above the text on Windows.
+* Translate Android's own texts to Russian and Persian.
+* Apply the chosen fragment packets, and fragment TLS on plain TCP.
+* A slow or restarting Tor does not end the service.
+* Keep a ticked protocol that has no transport of its own.
+* Test what failed while WARP was away once it connects again.
+* Give the list of the "Choose proxies" dialog room on a phone.
+* Read uTLS fingerprint names in any case.
+* A reload while the service starts does not end it.
+* What the release review's fixes on main still lacked.
+* AnyTLS without an ALPN offers h2, http/1.1 and h3.
+* Problems found by the OS lab test of v5.9.15..main.
+* Problems found in the release review of v5.9.15 to 6.2.2.b1.
+* Start the portable app without the Visual C++ runtime installed.
+* Add the missing Russian translations.
 * Reset the VPN profile also when the core does not answer.
 * Ask once for the VPN permission, and say in the user's language that it is missing.
 * Ask the system resolver when no other direct DNS server answers.
@@ -74,6 +119,10 @@
 
 #### Other
 
+* Bump hiddify-core.
+* Update hiddify-core.
+* Bump hiddify-core.
+* Bump hiddify-core for the submodules it pins.
 * Hiddify-core with the macOS build fixed.
 * Hiddify-core with fixes for crash reports, KCP servers and WARP.
 * Hiddify-core with less memory for KCP.
