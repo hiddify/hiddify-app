@@ -728,6 +728,7 @@ void main() {
     test("a full size,sleep,method triplet is applied", () {
       final tls = decodeOverride(headers: {"fragment": "2-4,10-20,tlshello"})["tls-tricks"] as Map;
       expect(tls["enable-fragment"], isTrue);
+      expect(tls["fragment-packets"], equals("tlshello"));
       expect(tls["fragment-size"], equals("2-4"));
       expect(tls["fragment-sleep"], equals("10-20"));
     });
@@ -753,7 +754,8 @@ void main() {
     test("UserOverride enables fragmentation with the user's own settings", () {
       final tls = decodeOverride(userOverride: const UserOverride(enableFragment: true))["tls-tricks"] as Map;
       expect(tls["enable-fragment"], isTrue);
-      // no size/sleep: the user's configured values apply
+      // no packets/size/sleep: the user's configured values apply
+      expect(tls.containsKey("fragment-packets"), isFalse);
       expect(tls.containsKey("fragment-size"), isFalse);
       expect(tls.containsKey("fragment-sleep"), isFalse);
     });

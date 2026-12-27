@@ -985,6 +985,7 @@ abstract class ConfigOptions {
       // ),
       tlsTricks: SingboxTlsTricks(
         enableFragment: ref.watch(enableTlsFragment),
+        fragmentPackets: ref.watch(fragmentPackets),
         fragmentSize: ref.watch(tlsFragmentSize),
         fragmentSleep: ref.watch(tlsFragmentSleep),
         mixedSniCase: ref.watch(enableTlsMixedSniCase),
