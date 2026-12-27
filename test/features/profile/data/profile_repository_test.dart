@@ -182,7 +182,7 @@ void main() {
   );
 
   test("the links the core could not read are told to the one who adds or updates (#3016)", () async {
-    const SkippedLinks skipped = (count: 2, reason: "vless:// unknown transport type: x");
+    const SkippedLinks skipped = (count: 2, reason: "vless:// unknown transport type: x", links: []);
     for (final stored in [null, remoteEntry]) {
       final told = <SkippedLinks>[];
       final repo = _Repo(_FakeDataSource(stored), paths)..skipped = skipped;

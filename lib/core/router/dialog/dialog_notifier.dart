@@ -31,10 +31,12 @@ import 'package:hiddify/features/crash_report/widget/crash_report_dialog.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/model/received_subscription.dart';
+import 'package:hiddify/features/profile/model/skipped_links.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/profile/overview/remove_inactive_profiles_dialog.dart';
 import 'package:hiddify/features/profile/widget/download_failure_dialog.dart';
 import 'package:hiddify/features/profile/widget/invalid_profile_dialog.dart';
+import 'package:hiddify/features/profile/widget/skipped_links_dialog.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top_dialog.dart';
@@ -386,6 +388,9 @@ class DialogNotifier extends _$DialogNotifier {
   }) async {
     return await _show<void>(InvalidProfileDialog(failure: failure, received: received, action: action));
   }
+
+  /// The configs of a profile just saved that could not be read, each with its reason.
+  Future<void> showSkippedLinks(SkippedLinks skipped) => _show<void>(SkippedLinksDialog(skipped: skipped));
 
   /// Mode B: VPN needs elevated admin_bgservice.
   Future<VpnAdminBgDialogResult> showVpnAdminBgService({

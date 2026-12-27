@@ -1890,6 +1890,7 @@ class ParseResponse extends $pb.GeneratedMessage {
     $core.bool? needPassword,
     $core.int? skippedLinks,
     $core.String? skippedReason,
+    $core.Iterable<SkippedLink>? skipped,
   }) {
     final result = create();
     if (responseCode != null) result.responseCode = responseCode;
@@ -1900,6 +1901,7 @@ class ParseResponse extends $pb.GeneratedMessage {
     if (needPassword != null) result.needPassword = needPassword;
     if (skippedLinks != null) result.skippedLinks = skippedLinks;
     if (skippedReason != null) result.skippedReason = skippedReason;
+    if (skipped != null) result.skipped.addAll(skipped);
     return result;
   }
 
@@ -1921,6 +1923,7 @@ class ParseResponse extends $pb.GeneratedMessage {
     ..aOB(6, _omitFieldNames ? '' : 'needPassword')
     ..aI(7, _omitFieldNames ? '' : 'skippedLinks')
     ..aOS(8, _omitFieldNames ? '' : 'skippedReason')
+    ..pPM<SkippedLink>(9, _omitFieldNames ? '' : 'skipped', subBuilder: SkippedLink.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2017,6 +2020,74 @@ class ParseResponse extends $pb.GeneratedMessage {
   $core.bool hasSkippedReason() => $_has(7);
   @$pb.TagNumber(8)
   void clearSkippedReason() => $_clearField(8);
+
+  /// each of those links; the first 200 when there are more
+  @$pb.TagNumber(9)
+  $pb.PbList<SkippedLink> get skipped => $_getList(8);
+}
+
+/// A link that could not be read. It holds no part of the link.
+class SkippedLink extends $pb.GeneratedMessage {
+  factory SkippedLink({
+    $core.int? number,
+    $core.String? reason,
+  }) {
+    final result = create();
+    if (number != null) result.number = number;
+    if (reason != null) result.reason = reason;
+    return result;
+  }
+
+  SkippedLink._();
+
+  factory SkippedLink.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory SkippedLink.fromJson($core.String json, [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'SkippedLink',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aI(1, _omitFieldNames ? '' : 'number')
+    ..aOS(2, _omitFieldNames ? '' : 'reason')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SkippedLink clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SkippedLink copyWith(void Function(SkippedLink) updates) =>
+      super.copyWith((message) => updates(message as SkippedLink)) as SkippedLink;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static SkippedLink create() => SkippedLink._();
+  @$core.override
+  SkippedLink createEmptyInstance() => create();
+  static $pb.PbList<SkippedLink> createRepeated() => $pb.PbList<SkippedLink>();
+  @$core.pragma('dart2js:noInline')
+  static SkippedLink getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SkippedLink>(create);
+  static SkippedLink? _defaultInstance;
+
+  /// its place among the configs of the content, from 1; comments and blank lines are not counted
+  @$pb.TagNumber(1)
+  $core.int get number => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set number($core.int value) => $_setSignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasNumber() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearNumber() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get reason => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set reason($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasReason() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearReason() => $_clearField(2);
 }
 
 class EncodifyEncodeRequest extends $pb.GeneratedMessage {

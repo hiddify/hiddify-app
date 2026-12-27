@@ -704,6 +704,7 @@ const ParseResponse$json = {
     {'1': 'need_password', '3': 6, '4': 1, '5': 8, '10': 'needPassword'},
     {'1': 'skipped_links', '3': 7, '4': 1, '5': 5, '10': 'skippedLinks'},
     {'1': 'skipped_reason', '3': 8, '4': 1, '5': 9, '10': 'skippedReason'},
+    {'1': 'skipped', '3': 9, '4': 3, '5': 11, '6': '.hcore.SkippedLink', '10': 'skipped'},
   ],
 };
 
@@ -714,7 +715,22 @@ final $typed_data.Uint8List parseResponseDescriptor =
         'ZRgDIAEoCVIHbWVzc2FnZRIxCgpwcm90ZWN0aW9uGAQgASgOMhEuaGNvcmUuUHJvdGVjdGlvbl'
         'IKcHJvdGVjdGlvbhIhCgxoYXNfcGFzc3dvcmQYBSABKAhSC2hhc1Bhc3N3b3JkEiMKDW5lZWRf'
         'cGFzc3dvcmQYBiABKAhSDG5lZWRQYXNzd29yZBIjCg1za2lwcGVkX2xpbmtzGAcgASgFUgxza2'
-        'lwcGVkTGlua3MSJQoOc2tpcHBlZF9yZWFzb24YCCABKAlSDXNraXBwZWRSZWFzb24=');
+        'lwcGVkTGlua3MSJQoOc2tpcHBlZF9yZWFzb24YCCABKAlSDXNraXBwZWRSZWFzb24SLAoHc2tp'
+        'cHBlZBgJIAMoCzISLmhjb3JlLlNraXBwZWRMaW5rUgdza2lwcGVk');
+
+@$core.Deprecated('Use skippedLinkDescriptor instead')
+const SkippedLink$json = {
+  '1': 'SkippedLink',
+  '2': [
+    {'1': 'number', '3': 1, '4': 1, '5': 5, '10': 'number'},
+    {'1': 'reason', '3': 2, '4': 1, '5': 9, '10': 'reason'},
+  ],
+};
+
+/// Descriptor for `SkippedLink`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List skippedLinkDescriptor =
+    $convert.base64Decode('CgtTa2lwcGVkTGluaxIWCgZudW1iZXIYASABKAVSBm51bWJlchIWCgZyZWFzb24YAiABKAlSBn'
+        'JlYXNvbg==');
 
 @$core.Deprecated('Use encodifyEncodeRequestDescriptor instead')
 const EncodifyEncodeRequest$json = {

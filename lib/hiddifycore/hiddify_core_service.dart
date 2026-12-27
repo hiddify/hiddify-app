@@ -211,7 +211,11 @@ class HiddifyCoreService with InfraLogger {
         if (response.responseCode != ResponseCode.OK) return left(_parseFailure(response));
         if (response.skippedLinks > 0) {
           loggy.warning("${response.skippedLinks} links could not be read, the first: ${response.skippedReason}");
-          onSkipped?.call((count: response.skippedLinks, reason: response.skippedReason));
+          onSkipped?.call((
+            count: response.skippedLinks,
+            reason: response.skippedReason,
+            links: [for (final link in response.skipped) (file: null, number: link.number, reason: link.reason)],
+          ));
         }
       } catch (e) {
         return left(e.toString());

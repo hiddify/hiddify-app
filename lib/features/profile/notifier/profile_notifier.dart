@@ -82,11 +82,21 @@ class AddProfileRetry extends _$AddProfileRetry {
   void set(ProfileDownloadRetry? retry) => state = retry;
 }
 
-/// Tells that a profile was saved: [done], or, when some links of it could not be read, that they are missing.
-void _showSaved(InAppNotificationController notification, Translations t, String done, SkippedLinks? skipped) {
+/// Tells that a profile was saved: [done], or, when some links of it could not be read, that they are missing,
+/// with a button that lists them.
+void _showSaved(Ref ref, String done, SkippedLinks? skipped) {
+  final notification = ref.read(inAppNotificationControllerProvider);
   if (skipped == null) return notification.showSuccessToast(done);
+  final t = ref.read(translationsProvider).requireValue;
+  // read now: the toast outlives the provider this runs in
+  final dialogs = ref.read(dialogNotifierProvider.notifier);
   final missing = t.pages.profiles.msg.skippedLinks(count: skipped.count, reason: skipped.reason);
-  notification.showInfoToast("$done\n$missing");
+  notification.showInfoToast(
+    "$done\n$missing",
+    action: skipped.links.isEmpty
+        ? null
+        : (label: t.errors.download.details, onPressed: () => unawaited(dialogs.showSkippedLinks(skipped))),
+  );
 }
 
 @riverpod
@@ -110,7 +120,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
       if (!next.isLoading) _skipped = null;
       switch (next) {
         case AsyncData(value: final _?):
-          _showSaved(notification, t, t.pages.profiles.msg.save.success, skipped);
+          _showSaved(ref, t.pages.profiles.msg.save.success, skipped);
         case AsyncError(:final error):
           if (error case ProfileInvalidUrlFailure()) {
             notification.showErrorToast(t.pages.profiles.msg.invalidUrl);
@@ -139,8 +149,17 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
   /// The links left out of what the add under way adds, one profile or several files.
   SkippedLinks? _skipped;
 
-  void _onSkipped(SkippedLinks skipped) =>
-      _skipped = (count: (_skipped?.count ?? 0) + skipped.count, reason: _skipped?.reason ?? skipped.reason);
+  /// The file being added, when it is one of several: the links left out of it are numbered in it.
+  String? _file;
+
+  void _onSkipped(SkippedLinks skipped) => _skipped = (
+    count: (_skipped?.count ?? 0) + skipped.count,
+    reason: _skipped?.reason ?? skipped.reason,
+    links: [
+      ...?_skipped?.links,
+      for (final link in skipped.links) (file: _file, number: link.number, reason: link.reason),
+    ],
+  );
 
   /// Asks, once for one add, what to do when the link is already a profile: the answer holds for the
   /// downloads after it too, such as the one with the credentials its server asks for.
@@ -167,16 +186,24 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     var failed = const <({String name, Object error})>[];
     var added = 0;
     state = await AsyncValue.guard(() async {
+      void begin(ProfileFile file) => _file = files.length > 1 ? file.name : null;
       final result = await addProfileFiles(
         files,
-        addText: (file) => _addText(decodeTextBytes(file.bytes)),
-        addArchive: (file) => _addArchive(file.bytes, name: zipProfileName(file)),
+        addText: (file) {
+          begin(file);
+          return _addText(decodeTextBytes(file.bytes));
+        },
+        addArchive: (file) {
+          begin(file);
+          return _addArchive(file.bytes, name: zipProfileName(file));
+        },
       );
       if (result.added == 0) throw result.failed.firstOrNull?.error ?? const ProfileFailure.cancelByUser();
       failed = result.failed;
       added = result.added;
       return unit;
     });
+    _file = null;
     // after the state is set: the success toast the new state shows would replace this one
     if (failed.isNotEmpty && ref.mounted) {
       final t = ref.read(translationsProvider).requireValue;
@@ -510,7 +537,7 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
       if (state case AsyncError(:final error)) {
         showProfileFailure(ref, t, error, action: t.pages.profiles.msg.update.failure);
       } else {
-        _showSaved(ref.read(inAppNotificationControllerProvider), t, t.pages.profiles.msg.update.success, _skipped);
+        _showSaved(ref, t.pages.profiles.msg.update.success, _skipped);
       }
     }
 
