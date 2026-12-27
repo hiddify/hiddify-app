@@ -10,6 +10,7 @@ import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/logger/core_logger.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/features/connection/model/connection_failure.dart';
+import 'package:hiddify/features/connections/model/route_test_query.dart';
 import 'package:hiddify/features/log/model/log_level.dart' as config_log_level;
 import 'package:hiddify/features/profile/model/skipped_links.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
@@ -952,17 +953,30 @@ class HiddifyCoreService with InfraLogger {
     });
   }
 
-  /// Where a connection to [target] (a domain, an address, host:port or a URL) would go, without
-  /// opening it, from the program [process] (a process name or path, or an Android package; none when
-  /// empty) for the rules by app. A test that could not run has its error set in the response.
-  TaskEither<String, RouteTestResponse> testRoute(String target, {String network = "tcp", String process = ""}) {
+  /// Where the connection [query] describes would go, without opening it. A test that could not run has
+  /// its error set in the response. While not connected, [offline] is what a start would run: the app's
+  /// own core tests on that config, and downloads the rule sets it lacks.
+  TaskEither<String, RouteTestResponse> testRoute(
+    RouteTestQuery query, {
+    ({String configPath, SingboxConfigOption options})? offline,
+  }) {
     return TaskEither(() async {
+      final request = RouteTestRequest(
+        target: query.target,
+        address: query.address,
+        process: query.process,
+        port: query.port,
+        network: query.network,
+        configPath: offline?.configPath,
+        hiddifySettingsJson: offline == null ? null : jsonEncode(offline.options.toJson()),
+      );
       try {
-        final res = await core.bgClient.testRoute(
-          RouteTestRequest(target: target, network: network, process: process),
-          options: CallOptions(timeout: const Duration(seconds: 20)),
-        );
-        return right(res);
+        if (offline != null) {
+          final options = CallOptions(timeout: const Duration(seconds: 45));
+          return right(await _onFront((client) => client.testRoute(request, options: options)));
+        }
+        final options = CallOptions(timeout: const Duration(seconds: 20));
+        return right(await core.bgClient.testRoute(request, options: options));
       } on GrpcError catch (e) {
         loggy.warning("route test failed: $e");
         return left(e.message ?? e.codeName);

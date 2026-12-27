@@ -11,16 +11,19 @@ route test tells where a connection to a site would go, without opening it. All 
 
 | File | What it holds |
 |---|---|
-| `lib/features/connections/notifier/connections_notifier.dart` | `ConnectionsNotifier` (the list), `RouteTestNotifier` (the last test), the filter and name helpers |
+| `lib/features/connections/notifier/connections_notifier.dart` | `ConnectionsNotifier` (the list), `RouteTestNotifier` (the test's fields and result), the filter and name helpers |
+| `lib/features/connections/model/route_test_query.dart` | `RouteTestQuery`: the fields of a route test |
 | `lib/features/connections/widget/connections_page.dart` | `ConnectionsPage`: one box that searches the list and names a site to test, the "show program names" switch, the list |
-| `lib/features/connections/widget/route_test_card.dart` | `RouteTestCard`: the result of the test, its app field and its close button |
+| `lib/features/connections/widget/route_test_card.dart` | `RouteTestCard`: the fields of the test, its result and its close button |
+| `lib/features/connections/widget/app_picker_dialog.dart` | `AppPickerDialog`: the apps to pick the app field from, with a search |
 | `lib/hiddifycore/hiddify_core_service.dart` | `watchConnections`, `closeConnection`, `testRoute` |
 | `lib/features/settings/data/config_option_repository.dart` | `ConfigOptions.findProcess` (`find-process`) |
 
 On a phone the page is the route `connections` under `/home`, and the home page shows its button
 while connected. Wider (desktop, TV) it is a branch of the side menu, `/connections`, between
 Profiles and Settings, and the home page has no button for it. "Test route" in the menu of the
-routing options page opens the same page as the route `routeTest`, under that page at any width.
+routing options page opens the same page as the route `routeTest`, under that page at any width,
+with the fields of the test open.
 
 ## The list
 
@@ -46,24 +49,52 @@ connected restarts the core ([settings.md](settings.md)).
 
 ## Route test
 
-The page's search box also names the site to test: the route button in the box, or Enter, tests what
-it holds. A search that matches no connection offers the test ("No connection to X right now").
-The result is a card above the list (`RouteTestCard`), with a close button; its app field tests the
-same site again as that program's connection.
+The route button in the page's search box, or Enter, tests the site it holds; with an empty box the
+button opens the card with empty fields. A search that matches no connection offers the test ("No
+connection to X right now"). The card (`RouteTestCard`) is above the list. Its fields:
 
-`RouteTestNotifier.test(target, process:)` → `TestRoute`. The target is a domain, an IP address, host:port or
-a link; the port is 443 unless the target names one (80 for `http://`). The optional app field
-(`RouteTestRequest.process`) names the program the connection comes from: a process name or path
-(`chrome`, `chrome.exe`) or an Android package (`com.android.chrome`); the core sets it as the
-connection's program, so the rules by app (`process_name`, `process_path`, `package_name`) match. The core:
+| Field | `RouteTestRequest` | Meaning |
+|---|---|---|
+| Site | `target` | a domain, an IP address, host:port or a link |
+| IP address | `address` | with a site, the address the program connects to: DNS is not asked. Without one, what is tested |
+| App | `process` | the program the connection comes from: a process name or path (`chrome`, `chrome.exe`) or an Android package (`com.android.chrome`). The core sets it as the connection's program, so the rules by app (`process_name`, `process_path`, `package_name`) match |
+| Port | `port` | used when the site names none; empty is 443 (80 for `http://`) |
+| TCP or UDP | `network` | for the rules by network |
+
+The app button lists the installed apps on Android; elsewhere the programs of the current
+connections, so it shows only while "Show program names" is on and found some. An app that App-based
+routing keeps out of the VPN has a mark: the rules never see it.
+
+The fields are in `RouteTestNotifier` (`RouteTestState.query`), not in the card, so a test from the
+search box (`testSite`) keeps the app, the port and the network; the IP address was the old site's
+and goes. A change of a field drops the result, also one still to come: what is shown is always of the
+fields shown. `test()` → `TestRoute`. The core:
 
 1. picks the inbound a program's connection comes in on: the TUN, else the local proxy;
-2. for a domain on the TUN, asks DNS for A and AAAA as a hijacked query would (fake IP allowed),
+2. for a domain with no address given, on the TUN, asks DNS for A and AAAA as a hijacked query would (fake IP allowed),
    and records the DNS rules that matched and the servers asked;
-3. walks the route rules for the answer's address with the domain set as the sniffer would find
-   it, without opening anything, and returns the rule, the outbound and what each group selects.
+3. walks the route rules for that address with the domain, and the protocol usual for the port and
+   network (TLS, HTTP, QUIC, DNS), set as the sniffer would find them, without opening anything, and returns the rule, the outbound and what each group selects.
 
-A test that cannot run (not connected, a bad target) comes back with `error` set and no rule. A
+### Before connecting
+
+While not connected, the test runs on what a connect would start: `RouteTestNotifier` gives the active
+profile's config file and the options (`fullOptionsOverrided`), and `HiddifyCoreService.testRoute` asks
+the app's own core (`fgClient`, `config_path` and `hiddify_settings_json`; the settings are not kept). The
+core (`route_probe_offline.go`) builds the config and starts only its router: nothing listens, no proxy
+is dialed or tested, and no DNS is asked, so the tested name does not leave the device.
+
+- A site with no address is matched by its name only; the card says to give the address to check the
+  rules by IP too (`offlineNote`).
+- Rule sets the route rules use and the cache file lacks are downloaded directly, as the app's own
+  files are, and kept for the next connect. The ones that did not come are named (`missingRuleSets`),
+  and are tried again after 2 minutes.
+- The chain ends at what the main selector selects: an automatic group has no pick before its tests.
+  Where a separate service runs the VPN (Windows, Linux, macOS), it has a cache file of its own, so the
+  selection shown may not be the one the VPN will use.
+- Connecting or disconnecting drops the result, as something else answers the test then.
+
+A test that cannot run (no profile, a bad target) comes back with `error` set and no rule. A
 reject rule also sets `error`, with the rule: the page shows it as blocked. A rule with
 no text is the core's last one, "Other traffic" set to Block (`default-outbound`), and is shown by
 that name.
@@ -72,7 +103,7 @@ that name.
 
 - The test assumes the sniffer finds the domain. A connection whose name the core cannot read
   (no TLS SNI, an app pinned to an address) is routed by its address only.
-- Rules on the protocol (`protocol: quic`, `bittorrent`) match only sniffed traffic, so the test
-  does not see them.
+- The protocol is a guess from the port: UDP to a site or to port 443 is taken as QUIC, so Block QUIC
+  shows. Rules on other protocols (`bittorrent`) match only sniffed traffic; the test does not see them.
 - A `resolve` rule makes a real DNS query, as a connection would.
 - The tags in the chain may carry `§`-marked parts (`direct §hide§`); `displayTag` cuts them.

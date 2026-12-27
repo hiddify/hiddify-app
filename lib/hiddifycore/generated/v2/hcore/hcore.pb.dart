@@ -6272,12 +6272,18 @@ class RouteTestRequest extends $pb.GeneratedMessage {
     $core.int? port,
     $core.String? network,
     $core.String? process,
+    $core.String? address,
+    $core.String? configPath,
+    $core.String? hiddifySettingsJson,
   }) {
     final result = create();
     if (target != null) result.target = target;
     if (port != null) result.port = port;
     if (network != null) result.network = network;
     if (process != null) result.process = process;
+    if (address != null) result.address = address;
+    if (configPath != null) result.configPath = configPath;
+    if (hiddifySettingsJson != null) result.hiddifySettingsJson = hiddifySettingsJson;
     return result;
   }
 
@@ -6296,6 +6302,9 @@ class RouteTestRequest extends $pb.GeneratedMessage {
     ..aI(2, _omitFieldNames ? '' : 'port', fieldType: $pb.PbFieldType.OU3)
     ..aOS(3, _omitFieldNames ? '' : 'network')
     ..aOS(4, _omitFieldNames ? '' : 'process')
+    ..aOS(5, _omitFieldNames ? '' : 'address')
+    ..aOS(6, _omitFieldNames ? '' : 'configPath')
+    ..aOS(7, _omitFieldNames ? '' : 'hiddifySettingsJson')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -6354,6 +6363,39 @@ class RouteTestRequest extends $pb.GeneratedMessage {
   $core.bool hasProcess() => $_has(3);
   @$pb.TagNumber(4)
   void clearProcess() => $_clearField(4);
+
+  /// the IP address the program connects to: with a domain target it is used instead of asking DNS,
+  /// with an empty target it is what is tested; none when empty
+  @$pb.TagNumber(5)
+  $core.String get address => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set address($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasAddress() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearAddress() => $_clearField(5);
+
+  /// while the core is not running, the route is tested on the config of this profile, as a start would
+  /// build it, with nothing opened and no DNS asked; without it, such a test fails
+  @$pb.TagNumber(6)
+  $core.String get configPath => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set configPath($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasConfigPath() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearConfigPath() => $_clearField(6);
+
+  /// with config_path: the settings to build it with, as ChangeHiddifySettings takes them; they are not
+  /// kept. The current ones when empty
+  @$pb.TagNumber(7)
+  $core.String get hiddifySettingsJson => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set hiddifySettingsJson($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasHiddifySettingsJson() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearHiddifySettingsJson() => $_clearField(7);
 }
 
 class RouteTestDnsRule extends $pb.GeneratedMessage {
@@ -6511,6 +6553,8 @@ class RouteTestResponse extends $pb.GeneratedMessage {
     $core.String? outbound,
     $core.Iterable<$core.String>? chain,
     $core.String? error,
+    $core.bool? offline,
+    $core.Iterable<$core.String>? missingRuleSets,
   }) {
     final result = create();
     if (domain != null) result.domain = domain;
@@ -6526,6 +6570,8 @@ class RouteTestResponse extends $pb.GeneratedMessage {
     if (outbound != null) result.outbound = outbound;
     if (chain != null) result.chain.addAll(chain);
     if (error != null) result.error = error;
+    if (offline != null) result.offline = offline;
+    if (missingRuleSets != null) result.missingRuleSets.addAll(missingRuleSets);
     return result;
   }
 
@@ -6553,6 +6599,8 @@ class RouteTestResponse extends $pb.GeneratedMessage {
     ..aOS(11, _omitFieldNames ? '' : 'outbound')
     ..pPS(12, _omitFieldNames ? '' : 'chain')
     ..aOS(13, _omitFieldNames ? '' : 'error')
+    ..aOB(14, _omitFieldNames ? '' : 'offline')
+    ..pPS(15, _omitFieldNames ? '' : 'missingRuleSets')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -6666,6 +6714,21 @@ class RouteTestResponse extends $pb.GeneratedMessage {
   $core.bool hasError() => $_has(12);
   @$pb.TagNumber(13)
   void clearError() => $_clearField(13);
+
+  /// tested on the config of config_path, with the core not running: DNS was not asked, so a domain with
+  /// no address given meets no rule by IP address
+  @$pb.TagNumber(14)
+  $core.bool get offline => $_getBF(13);
+  @$pb.TagNumber(14)
+  set offline($core.bool value) => $_setBool(13, value);
+  @$pb.TagNumber(14)
+  $core.bool hasOffline() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearOffline() => $_clearField(14);
+
+  /// offline: the rule sets the route rules use that could not be downloaded; they matched nothing
+  @$pb.TagNumber(15)
+  $pb.PbList<$core.String> get missingRuleSets => $_getList(14);
 }
 
 /// A command for the running app, from the command line (HiddifyCli app <command> [args]).

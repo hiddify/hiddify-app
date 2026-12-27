@@ -2,13 +2,10 @@ import 'package:dartx/dartx.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
-import 'package:hiddify/core/preferences/general_preferences.dart';
+import 'package:hiddify/features/app_based_routing/data/installed_apps_list.dart';
 import 'package:hiddify/features/app_based_routing/model/app_package_info.dart';
-import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/route_rules/notifier/rule_notifier.dart';
-import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:installed_apps/installed_apps.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Picks the apps of a route rule. Apps that App-based routing keeps out of the VPN never reach the rules:
@@ -17,16 +14,6 @@ class PackageNamesPage extends HookConsumerWidget {
   const PackageNamesPage({super.key, this.ruleListOrder});
 
   final int? ruleListOrder;
-
-  Future<List<AppPackageInfo>> _getApps(bool hideSystem) async {
-    if (!PlatformUtils.isAndroid) return [];
-    return (await InstalledApps.getInstalledApps(
-      excludeSystemApps: hideSystem,
-      excludeNonLaunchableApps: false,
-      withIcon: true,
-      detectPlatformType: false,
-    )).map((e) => AppPackageInfo(packageName: e.packageName, name: e.name, icon: e.icon)).toList();
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,8 +27,8 @@ class PackageNamesPage extends HookConsumerWidget {
     final hideSystemApps = useState(false);
     final isSearching = useState(false);
     final searchQuery = useState('');
-    final allApps = useFuture(useMemoized(() => _getApps(false))).data;
-    final userApps = useFuture(useMemoized(() => _getApps(true))).data;
+    final allApps = useFuture(useMemoized(() => installedApps(hideSystem: false))).data;
+    final userApps = useFuture(useMemoized(() => installedApps(hideSystem: true))).data;
     final shownApps = hideSystemApps.value ? userApps : allApps;
 
     // The order is set when the list loads, so a tap doesn't move the row. Picked apps come first.
@@ -68,18 +55,7 @@ class PackageNamesPage extends HookConsumerWidget {
         )
         .toList();
 
-    final appBasedRoutingMode = ref.watch(Preferences.perAppProxyModeInUse);
-    final listedApps = switch (appBasedRoutingMode) {
-      AppProxyMode.include => ref.watch(Preferences.includeApps).toSet(),
-      AppProxyMode.exclude => ref.watch(Preferences.excludeApps).toSet(),
-      null => const <String>{},
-    };
-    bool outsideVpn(String pkg) => switch (appBasedRoutingMode) {
-      // with no app listed, Android lets every app into the VPN
-      AppProxyMode.include => listedApps.isNotEmpty && !listedApps.contains(pkg),
-      AppProxyMode.exclude => listedApps.contains(pkg),
-      null => false,
-    };
+    final outsideVpn = ref.watch(appOutsideVpnProvider);
 
     void save(List<String> packages) => ref.read(rule.notifier).update<List<dynamic>>(RuleEnum.packageName, packages);
 

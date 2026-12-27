@@ -1618,14 +1618,18 @@ const RouteTestRequest$json = {
     {'1': 'port', '3': 2, '4': 1, '5': 13, '10': 'port'},
     {'1': 'network', '3': 3, '4': 1, '5': 9, '10': 'network'},
     {'1': 'process', '3': 4, '4': 1, '5': 9, '10': 'process'},
+    {'1': 'address', '3': 5, '4': 1, '5': 9, '10': 'address'},
+    {'1': 'config_path', '3': 6, '4': 1, '5': 9, '10': 'configPath'},
+    {'1': 'hiddify_settings_json', '3': 7, '4': 1, '5': 9, '10': 'hiddifySettingsJson'},
   ],
 };
 
 /// Descriptor for `RouteTestRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List routeTestRequestDescriptor =
     $convert.base64Decode('ChBSb3V0ZVRlc3RSZXF1ZXN0EhYKBnRhcmdldBgBIAEoCVIGdGFyZ2V0EhIKBHBvcnQYAiABKA'
-        '1SBHBvcnQSGAoHbmV0d29yaxgDIAEoCVIHbmV0d29yaxIYCgdwcm9jZXNzGAQgASgJUgdwcm9j'
-        'ZXNz');
+        '1SBHBvcnQSGAoHbmV0d29yaxgDIAEoCVIHbmV0d29yaxIYCgdwcm9jZXNzGAQgASgJUgdwcm9jZX'
+        'NzEhgKB2FkZHJlc3MYBSABKAlSB2FkZHJlc3MSHwoLY29uZmlnX3BhdGgYBiABKAlSCmNvbmZpZ1'
+        'BhdGgSMgoVaGlkZGlmeV9zZXR0aW5nc19qc29uGAcgASgJUhNoaWRkaWZ5U2V0dGluZ3NKc29u');
 
 @$core.Deprecated('Use routeTestDnsRuleDescriptor instead')
 const RouteTestDnsRule$json = {
@@ -1673,19 +1677,22 @@ const RouteTestResponse$json = {
     {'1': 'outbound', '3': 11, '4': 1, '5': 9, '10': 'outbound'},
     {'1': 'chain', '3': 12, '4': 3, '5': 9, '10': 'chain'},
     {'1': 'error', '3': 13, '4': 1, '5': 9, '10': 'error'},
+    {'1': 'offline', '3': 14, '4': 1, '5': 8, '10': 'offline'},
+    {'1': 'missing_rule_sets', '3': 15, '4': 3, '5': 9, '10': 'missingRuleSets'},
   ],
 };
 
 /// Descriptor for `RouteTestResponse`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List routeTestResponseDescriptor =
     $convert.base64Decode('ChFSb3V0ZVRlc3RSZXNwb25zZRIWCgZkb21haW4YASABKAlSBmRvbWFpbhIgCgtkZXN0aW5hdG'
-        'lvbhgCIAEoCVILZGVzdGluYXRpb24SGAoHaW5ib3VuZBgDIAEoCVIHaW5ib3VuZBIcCglhZGRy'
-        'ZXNzZXMYBCADKAlSCWFkZHJlc3NlcxIbCglkbnNfZXJyb3IYBSABKAlSCGRuc0Vycm9yEjQKCW'
-        'Ruc19ydWxlcxgGIAMoCzIXLmhjb3JlLlJvdXRlVGVzdERuc1J1bGVSCGRuc1J1bGVzEjoKC2Ru'
-        'c19zZXJ2ZXJzGAcgAygLMhkuaGNvcmUuUm91dGVUZXN0RG5zU2VydmVyUgpkbnNTZXJ2ZXJzEh'
-        '0KCnJ1bGVfaW5kZXgYCCABKAVSCXJ1bGVJbmRleBISCgRydWxlGAkgASgJUgRydWxlEhYKBmFj'
-        'dGlvbhgKIAEoCVIGYWN0aW9uEhoKCG91dGJvdW5kGAsgASgJUghvdXRib3VuZBIUCgVjaGFpbh'
-        'gMIAMoCVIFY2hhaW4SFAoFZXJyb3IYDSABKAlSBWVycm9y');
+        'lvbhgCIAEoCVILZGVzdGluYXRpb24SGAoHaW5ib3VuZBgDIAEoCVIHaW5ib3VuZBIcCglhZGRyZX'
+        'NzZXMYBCADKAlSCWFkZHJlc3NlcxIbCglkbnNfZXJyb3IYBSABKAlSCGRuc0Vycm9yEjQKCWRuc1'
+        '9ydWxlcxgGIAMoCzIXLmhjb3JlLlJvdXRlVGVzdERuc1J1bGVSCGRuc1J1bGVzEjoKC2Ruc19zZX'
+        'J2ZXJzGAcgAygLMhkuaGNvcmUuUm91dGVUZXN0RG5zU2VydmVyUgpkbnNTZXJ2ZXJzEh0KCnJ1bG'
+        'VfaW5kZXgYCCABKAVSCXJ1bGVJbmRleBISCgRydWxlGAkgASgJUgRydWxlEhYKBmFjdGlvbhgKIA'
+        'EoCVIGYWN0aW9uEhoKCG91dGJvdW5kGAsgASgJUghvdXRib3VuZBIUCgVjaGFpbhgMIAMoCVIFY2'
+        'hhaW4SFAoFZXJyb3IYDSABKAlSBWVycm9yEhgKB29mZmxpbmUYDiABKAhSB29mZmxpbmUSKgoRbW'
+        'lzc2luZ19ydWxlX3NldHMYDyADKAlSD21pc3NpbmdSdWxlU2V0cw==');
 
 @$core.Deprecated('Use appControlRequestDescriptor instead')
 const AppControlRequest$json = {

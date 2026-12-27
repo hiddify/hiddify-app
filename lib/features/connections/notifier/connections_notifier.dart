@@ -1,10 +1,16 @@
 import 'dart:async';
 
 import 'package:fpdart/fpdart.dart';
+import 'package:hiddify/features/connection/data/connection_repository.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/connections/model/route_test_query.dart';
+import 'package:hiddify/features/profile/data/profile_data_providers.dart';
+import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/settings/data/config_option_data_providers.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/hiddifycore/init_signal.dart';
+import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
@@ -52,40 +58,90 @@ class ConnectionsNotifier extends _$ConnectionsNotifier with AppLogger {
   Future<Either<String, Unit>> close(String? id) => ref.read(hiddifyCoreServiceProvider).closeConnection(id).run();
 }
 
-/// The last route test: null before the first, loading while it runs.
+/// The route test shown: its fields, and their result (null before the test and after a change of a
+/// field, loading while it runs).
+class RouteTestState {
+  const RouteTestState(this.query, [this.result]);
+
+  final RouteTestQuery query;
+  final AsyncValue<RouteTestResponse>? result;
+}
+
+/// The route test: null while its card is closed. The fields are kept here with their result, not in
+/// the page: the page can be open twice (from home or the side menu, and from the routing options) and
+/// both show the same test, and its search box tests with the same fields as the card.
 @riverpod
 class RouteTestNotifier extends _$RouteTestNotifier with AppLogger {
   @override
-  AsyncValue<RouteTestResponse>? build() => null;
+  RouteTestState? build() {
+    // connecting or disconnecting changes what answers the test, and how much of it
+    ref.listen(serviceRunningProvider, (_, _) {
+      if (state case final test?) state = RouteTestState(test.query);
+    });
+    return null;
+  }
 
-  /// The site of the last test. Kept with its result, not in the page: the page can be open twice (from
-  /// home or the side menu, and from the routing options), and both show the same test.
-  String get target => _target;
-  String _target = '';
+  /// Shows the card, with empty fields when it was closed.
+  void open() => state ??= const RouteTestState(RouteTestQuery());
 
-  /// Where a connection to [target] would go, from the program [process] when one is given.
-  Future<void> test(String target, {String process = ''}) async {
-    final trimmed = target.trim();
-    if (trimmed.isEmpty) return;
-    _target = trimmed;
-    state = const AsyncLoading();
-    final Either<String, RouteTestResponse> result;
+  /// Changes the fields. The result was of the old ones, so it goes; so does one still to come.
+  void edit(RouteTestQuery query) {
+    if (query != state?.query) state = RouteTestState(query);
+  }
+
+  /// Tests another site from the same program, port and network. The address was the old site's.
+  Future<void> testSite(String target) {
+    final query = state?.query ?? const RouteTestQuery();
+    final site = target.trim();
+    edit(query.copyWith(target: site, address: site == query.target ? null : ''));
+    return test();
+  }
+
+  /// Where a connection as the fields say would go: by the running core, or, while not connected, by the
+  /// active profile and the settings as they are now.
+  Future<void> test() async {
+    final query = state?.query;
+    if (query == null || query.isEmpty) return;
+    final running = state = RouteTestState(query, const AsyncLoading());
+    AsyncValue<RouteTestResponse> result;
     try {
-      result = await ref.read(hiddifyCoreServiceProvider).testRoute(trimmed, process: process.trim()).run();
+      final offline = ref.read(serviceRunningProvider) ? null : await _whatWouldRun();
+      if (!ref.mounted) return;
+      result = (await ref.read(hiddifyCoreServiceProvider).testRoute(query, offline: offline).run()).match(
+        (error) => AsyncError<RouteTestResponse>(error, StackTrace.current),
+        AsyncData<RouteTestResponse>.new,
+      );
     } catch (e, stackTrace) {
       // testRoute turns only gRPC errors into a Left: anything else would leave the test loading
       loggy.warning("route test failed", e, stackTrace);
-      if (ref.mounted) state = AsyncError<RouteTestResponse>(e, stackTrace);
-      return;
+      result = AsyncError<RouteTestResponse>(e, stackTrace);
     }
-    if (!ref.mounted) return;
-    state = result.match<AsyncValue<RouteTestResponse>>(
-      (error) => AsyncError<RouteTestResponse>(error, StackTrace.current),
-      (response) => AsyncData<RouteTestResponse>(response),
-    );
+    // closed, changed or tested again meanwhile
+    if (!ref.mounted || !identical(state, running)) return;
+    state = RouteTestState(query, result);
   }
 
-  void clear() => state = null;
+  void close() => state = null;
+
+  /// The profile and the options a connect would start with.
+  Future<({String configPath, SingboxConfigOption options})> _whatWouldRun() async {
+    final paths = ref.read(profilePathResolverProvider);
+    final settings = ref.read(configOptionRepositoryProvider);
+    final profile = await ref.read(activeProfileProvider.future);
+    if (profile == null) throw const NoProfileToTest();
+    final options = settings
+        .fullOptionsOverrided(profile.profileOverride())
+        .getOrElse((failure) => throw failure);
+    return (
+      configPath: paths.file(profile.id).path,
+      options: await withChainProfileContentFrom(options, paths),
+    );
+  }
+}
+
+/// A route is tested while not connected, and there is no profile to test it with.
+class NoProfileToTest implements Exception {
+  const NoProfileToTest();
 }
 
 /// Whether [connection] matches what the user typed in the filter: the site, the destination, the
