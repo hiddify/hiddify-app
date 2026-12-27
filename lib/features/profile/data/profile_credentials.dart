@@ -336,7 +336,8 @@ abstract final class ProfileCredentials {
         _ => const <Object?>[],
       };
       final trustedByUser = oldTls is Map && oldTls[_caKey(old)] == null && pinned.isNotEmpty;
-      final tls = endpoint['tls'];
+      // a link with nothing to say about TLS has none at all
+      final tls = endpoint['tls'] ?? <String, dynamic>{};
       if (trustedByUser && tls is Map<String, dynamic> && tls[_pinKey(endpoint)] == null) {
         final now = _caDigest(endpoint);
         final replaced = casReplaced[old['tag']];
@@ -346,6 +347,7 @@ abstract final class ProfileCredentials {
         tls.remove(_caKey(endpoint));
         tls.remove('${_caKey(endpoint)}_path');
         tls[_pinKey(endpoint)] = List<Object?>.of(pinned);
+        endpoint['tls'] = tls;
         if ((endpoint['tag'], replaced ?? now) case (final String tag, final String digest)) kept[tag] = digest;
         changed = true;
       }

@@ -293,7 +293,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
     _suppressClientChanges = true;
     try {
       // Quiet: do not publish Stopped mid-connect (that flashed "tap to connect" with no error).
-      await stop(quiet: true);
+      await stop(byUser: false, quiet: true);
       _status.add(const CoreStatus.starting());
       if (useTunnel) {
         _usingVPN = true;
@@ -420,12 +420,12 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
 
   /// Stops the root engine via AdminBg.Stop (Core.Stop is intentionally denied on :18020).
   /// Returns true when the RPC completed without error.
-  Future<bool> _stopAdminBgEngine() async {
+  Future<bool> _stopAdminBgEngine({required bool byUser}) async {
     final client = _adminBgClientOrNull();
     if (client == null) return false;
     final sw = Stopwatch()..start();
     try {
-      await client.stop(AdminBgStopRequest()).timeout(const Duration(seconds: 8));
+      await client.stop(AdminBgStopRequest(keepKillSwitch: !byUser)).timeout(const Duration(seconds: 8));
       loggy.warning('macOS stop: AdminBg.Stop ok in ${sw.elapsedMilliseconds}ms');
       return true;
     } catch (error) {
@@ -435,10 +435,10 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
   }
 
   @override
-  Future<bool> stop({bool quiet = false}) => _stop(quiet: quiet);
+  Future<bool> stop({required bool byUser, bool quiet = false}) => _stop(byUser: byUser, quiet: quiet);
 
   /// [nativeWait] bounds how long macOS is waited for to end the VPN; its own 60 s when null.
-  Future<bool> _stop({bool quiet = false, Duration? nativeWait}) async {
+  Future<bool> _stop({required bool byUser, bool quiet = false, Duration? nativeWait}) async {
     final total = Stopwatch()..start();
     _startingVPN = false;
     if (!quiet) {
@@ -458,7 +458,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
       // another `Hiddify --tunnel disconnect` (the double-stop was the long hang).
       var engineStopped = false;
       if (stopEngine) {
-        engineStopped = await _stopAdminBgEngine();
+        engineStopped = await _stopAdminBgEngine(byUser: byUser);
       } else {
         loggy.warning(
           'macOS stop: skip AdminBg.Stop (quiet=$quiet tunnel=$_tunnelServiceAvailable '
@@ -476,6 +476,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
         final nativeSw = Stopwatch()..start();
         final state = await _methods.invokeMapMethod<String, dynamic>('stop', {
           if (engineStopped) 'engineStopped': true,
+          if (!byUser) 'keepKillSwitch': true,
           if (nativeWait != null) 'timeout': nativeWait.inSeconds,
         });
         loggy.warning('macOS stop: native stop in ${nativeSw.elapsedMilliseconds}ms (engineStopped=$engineStopped)');
@@ -532,7 +533,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
     final hasProfile = _vpnAvailable || _tunnelServiceAvailable;
     try {
       try {
-        await _stop(nativeWait: const Duration(seconds: 5));
+        await _stop(byUser: true, nativeWait: const Duration(seconds: 5));
       } catch (e) {
         // the profile is reset because something hangs: removing it ends the VPN, whether its core answers or not
         if (!hasProfile) rethrow;

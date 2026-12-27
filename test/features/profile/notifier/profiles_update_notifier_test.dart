@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/features/profile/model/download_problem.dart';
+import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/notifier/profiles_update_notifier.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -27,6 +29,20 @@ void main() {
     expect(after(first, updated: {}, failed: {'a', 'b'}, now: day5), first);
     expect(after(first, updated: {'a'}, failed: {'b'}, now: day5), {'b': (first: day1, last: day5)});
     expect(after(first, updated: {'b'}, failed: {'a'}, now: day5), {'a': (first: day5, last: day5)});
+  });
+
+  // a deleted subscription that is the only one was asked for forever
+  test('a failure the server answered with counts without another profile', () {
+    const after = ForegroundProfilesUpdateNotifier.failuresAfter;
+    const answered = ForegroundProfilesUpdateNotifier.serverAnswered;
+    final day1 = DateTime(2026, 12);
+    expect(after({}, updated: {}, failed: {'a', 'b'}, answered: {'a'}, now: day1), {'a': (first: day1, last: day1)});
+
+    const gone = ProfileFailure.download(DownloadProblem.notFound, statusCode: 404);
+    expect(answered('https://example.com/sub', gone), isTrue);
+    expect(answered('http://example.com/sub', gone), isFalse, reason: 'maybe a page of the network');
+    expect(answered('https://example.com/sub', const ProfileFailure.download(DownloadProblem.noInternet)), isFalse);
+    expect(answered('https://example.com/sub', const ProfileFailure.unexpected()), isFalse);
   });
 
   test('one failure before the app was closed for days does not stop the updates', () async {

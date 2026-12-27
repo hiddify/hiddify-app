@@ -78,7 +78,7 @@ void main() {
   tearDown(() async {
     service.release();
     await subscription.cancel();
-    await interface.stop();
+    await interface.stop(byUser: true);
     await interface.dispose();
     await coreChannel.shutdown();
     await coreServer.shutdown();
@@ -105,7 +105,7 @@ void main() {
     expect(core.systemProxy, ['127.0.0.1:12334']);
     expect(statuses.last, isA<CoreStarted>());
 
-    await interface.stop();
+    await interface.stop(byUser: true);
     expect(core.systemProxy, ['127.0.0.1:12334', 'off']);
   });
 
@@ -115,7 +115,7 @@ void main() {
     // a check is waiting for its answer when the stop comes
     final asked = service.asked;
     await _until(() => service.asked > asked);
-    await interface.stop();
+    await interface.stop(byUser: true);
     service.release();
     await Future<void>.delayed(const Duration(seconds: 3));
     expect(core.systemProxy, isEmpty);
@@ -128,7 +128,7 @@ void main() {
     core.holdSet = Completer<void>();
     service.release();
     await _until(() => core.setting);
-    final stopped = interface.stop();
+    final stopped = interface.stop(byUser: true);
     await Future<void>.delayed(const Duration(milliseconds: 300));
     core.holdSet!.complete();
     await stopped;
@@ -156,9 +156,21 @@ void main() {
     service.fail = false;
     cli.clear();
     await start(tun: true);
-    await interface.stop();
+    await interface.stop(byUser: true);
     expect(cli, [
       ['admin_bgservice', 'disconnect'],
+    ]);
+  });
+
+  // its core failed, or the VPN starts again: the service heard the user's stop, and 5 seconds later
+  // the computer was online without the VPN
+  test('a stop the app makes by itself keeps the kill switch', () async {
+    await start(tun: true);
+    await start(tun: true);
+    await interface.stop(byUser: false);
+    expect(cli, [
+      ['admin_bgservice', 'disconnect', 'keep-killswitch'],
+      ['admin_bgservice', 'disconnect', 'keep-killswitch'],
     ]);
   });
 
@@ -166,7 +178,7 @@ void main() {
     core.holdEnsure = Completer<void>();
     final started = expectLater(start(tun: true), throwsA(anything));
     await _until(() => core.ensuring);
-    await interface.stop();
+    await interface.stop(byUser: true);
     service.fail = true;
     core.holdEnsure!.complete();
     await started;

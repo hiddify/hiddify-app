@@ -154,7 +154,8 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   because the core does not parse two profiles at once. A profile that has failed for 3 days is
   skipped until it is updated by hand ("update all" ignores that). The days run from its first failure
   to its last one (`failuresAfter`), and a run in which no profile was updated counts for nothing: the
-  device was offline, or its network blocks them all. The summary of "update all" offers the profiles
+  device was offline, or its network blocks them all. A failure the subscription's own server answered with (an HTTP
+  status over https, such as 404 for a deleted one: `serverAnswered`) counts in every run. The summary of "update all" offers the profiles
   that failed that long for deleting, none checked, and asks before it deletes.
 - **In the list:** each remote profile in the profiles list (`ProfileTile`, not the home card) shows
   how long ago it last updated, short beside its name (`ProfileUpdatedAgo`: an icon and `2m`, `3h`,

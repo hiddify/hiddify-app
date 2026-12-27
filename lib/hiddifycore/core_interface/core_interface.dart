@@ -192,7 +192,10 @@ class CoreInterface {
     return false;
   }
 
-  Future<bool> stop() async {
+  /// Stops the core. [byUser]: the user asked for it, or did what ends the connection (quit the app,
+  /// deleted the profile). When the app stops by itself, to clean up or to connect again, the kill
+  /// switch's firewall stays: the user still counts on it (hiddify-app#3106).
+  Future<bool> stop({required bool byUser}) async {
     return false;
   }
 
