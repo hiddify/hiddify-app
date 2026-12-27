@@ -115,7 +115,14 @@ touched changed (a count from the subscription's header is not made the user's o
 - Protocol and region: only the ticked ones (`keepTopProtocols`, `keepTopCountries`) or all but them
   (`dropProtocols`, `dropCountries`). `keepProtocols` and `keepCountries` of older versions are still
   read, and move to the keep top ones when the user changes them.
-- Transports: `keepTopTransports`; `REALITY` is `keepTopSecurity` = `[reality]`.
+- Transports: `keepTopTransports`; `REALITY` is `keepTopSecurity` = `[reality]`. A proxy must be of a
+  ticked protocol and of a ticked transport. A protocol with no transport or security of its own
+  (Shadowsocks, Hysteria2, WireGuard, ...) runs when it is ticked itself, whatever the transports, and
+  not when only transports are ticked. The rule is the core's `config.KindProxies`; `isOfKinds` in
+  `keep_top.dart` is the app's one copy of it, for the counts and the config editor.
+- Beside each protocol and transport is how many proxies it brings with what is ticked in the other
+  sections (`countKinds`): `VMess 0` with gRPC ticked means the profile has no VMess over gRPC. The figure
+  in the title follows them too; pings, regions and names are not counted in it.
 - Hide: insecure (`dropInsecure`), duplicates (`dropDuplicates`), and invalid, the list's own
   (`ProxiesFilter`, preference `proxies_filter_hide_invalid`, for every profile): a config the core could
   not read never answers, and keep top rests it already. Groups and the selected proxy always stay.

@@ -235,6 +235,51 @@ void main() {
     expect(countOfKinds(proxies, const [], const ['tcp', 'grpc']), 3);
     expect(countOfKinds(proxies, const ['vless'], const ['grpc']), 7, reason: 'none of them: all run');
     expect(countOfKinds(proxies, const ['Hysteria2', 'warp'], const []), 2);
+    // hiddify-app #3087: a chosen protocol with no transport of its own stays, whatever the transports
+    expect(countOfKinds(proxies, const ['vless', 'Hysteria2'], const ['xhttp']), 2);
+    expect(countOfKinds(proxies, const [], const ['xhttp']), 1);
+  });
+
+  test('the filter counts each kind beside what is ticked in the other sections', () {
+    ProfileProxy proxy(String type, [String? transport, String? security]) =>
+        (tag: '$type$transport$security', type: type, transport: transport, security: security);
+    final proxies = [
+      proxy('vless', 'grpc', 'reality'),
+      proxy('vless', 'grpc', 'tls'),
+      proxy('vless', 'tcp', 'reality'),
+      proxy('vmess', 'tcp', 'none'),
+      proxy('vmess', 'ws', 'none'),
+      proxy('shadowsocks'),
+    ];
+    KindCounts count({
+      Set<String> protocols = const {},
+      bool only = true,
+      Set<String> transports = const {},
+      bool reality = false,
+    }) => countKinds(proxies, protocols: protocols, only: only, transports: transports, reality: reality);
+
+    final none = count();
+    expect(none.kept, 6);
+    expect(none.protocols, {'vless': 3, 'vmess': 2, 'shadowsocks': 1});
+    expect(none.transports, {'grpc': 2, 'tcp': 2, 'ws': 1});
+    expect(none.reality, 2);
+
+    // the report: with gRPC ticked, VMess brings nothing, and Shadowsocks its own
+    final grpc = count(protocols: {'vless'}, transports: {'grpc'});
+    expect(grpc.kept, 2);
+    expect(grpc.protocols, {'vless': 2, 'shadowsocks': 1});
+    expect(grpc.transports, {'grpc': 2, 'tcp': 1});
+    expect(grpc.reality, 1);
+    expect(count(protocols: {'vless', 'vmess'}, transports: {'grpc'}).kept, 2);
+    expect(count(protocols: {'vless', 'shadowsocks'}, transports: {'grpc'}).kept, 3);
+    expect(count(protocols: {'vless', 'shadowsocks'}, reality: true).kept, 3);
+
+    expect(count(protocols: {'vless'}, only: false).kept, 3);
+    expect(count(protocols: {'vless'}, only: false).transports, {'tcp': 1, 'ws': 1});
+    expect(count(protocols: {'vless'}, only: false, transports: {'ws'}).kept, 1);
+    // none left: the core does not apply that rule, and they all run
+    expect(count(protocols: {'vmess'}, transports: {'grpc'}).kept, 6);
+    expect(count(protocols: {'vless'}, only: false, transports: {'grpc'}).kept, 3);
   });
 
   test('a proxy has the security the core names it by, and keep top counts by it', () {
@@ -521,6 +566,22 @@ void filterDialogTests() {
     expect(result?.keepTopSecurity, ['reality']);
     expect(result?.dropInsecure, isTrue);
     expect(result?.dropDuplicates, isTrue);
+  });
+
+  testWidgets('a ticked kind changes the counts beside the others, and the figure in the title', (tester) async {
+    String countOf(String kind) => tester
+        .widget<Text>(find.descendant(of: find.widgetWithText(FilterChip, kind), matching: find.byType(Text)).last)
+        .data!;
+    int running() => tester.widget<KeepTopCountPill>(find.byType(KeepTopCountPill)).running;
+    await answer(tester, const UserOverride(keepTop: -1), () async {
+      final all = (running(), countOf('VLESS'));
+      expect(countOf('VLESS'), isNot('0'));
+      await tap(tester, 'VLESS');
+      expect(running(), int.parse(all.$2));
+      expect(running(), lessThan(all.$1));
+      await tap(tester, 'REALITY');
+      expect(countOf('REALITY'), '${running()}');
+    });
   });
 
   testWidgets("what was not touched stays: the subscription's count is not made the user's", (tester) async {

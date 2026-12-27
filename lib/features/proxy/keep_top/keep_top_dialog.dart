@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
@@ -16,9 +18,6 @@ import 'package:material_ui/material_ui.dart';
 // protocols, the regions, the names, and which kinds are left out. The proxies page, the profile
 // page and the profile's menu all open it (KeepTopNotifier.choose and edit). Only "invalid" is the
 // list's own (ProxiesFilter): those configs never answer, and keep top rests them already.
-
-/// The security keep top keeps for "REALITY only" (hiddify-core config.ProxySecurity).
-const realitySecurity = 'reality';
 
 /// The ping limits there are to offer, in milliseconds.
 const _pingSteps = [50, 75, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000];
@@ -151,6 +150,18 @@ class KeepTopDialog extends HookConsumerWidget {
       () => profile.keepTopSecurity.contains(realitySecurity) || proxies.any((p) => p.security == realitySecurity),
     );
 
+    // a big profile has thousands: counted again only when a kind is ticked
+    final kindCounts = useMemoized(
+      () => countKinds(
+        proxies,
+        protocols: protocols.value.values,
+        only: protocols.value.only,
+        transports: transports.value,
+        reality: reality.value,
+      ),
+      [proxies, protocols.value, transports.value, reality.value],
+    );
+
     // a count of as many proxies as there are, or more, runs them all
     final n = keep.value > 0 && total > 0 && keep.value >= total ? -1 : keep.value;
     final byHand = tags.value.isNotEmpty;
@@ -263,6 +274,16 @@ class KeepTopDialog extends HookConsumerWidget {
     );
     Widget any(bool selected, VoidCallback onSelected) =>
         ChoiceChip(label: Text(text.any), selected: selected, showCheckmark: false, onSelected: (_) => onSelected());
+    // a kind, with how many proxies it brings beside what the other sections keep
+    Widget kindLabel(String name, int? count) => Row(
+      mainAxisSize: MainAxisSize.min,
+      textDirection: TextDirection.ltr,
+      children: [
+        Text(name, locale: latinName),
+        const Gap(6),
+        Text('${count ?? 0}', style: theme.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant)),
+      ],
+    );
     // whether the ticked ones run alone or are left out: asked once some are ticked
     Widget? mode(ValueNotifier<_Rule> rule) => rule.value.values.isEmpty
         ? null
@@ -316,7 +337,10 @@ class KeepTopDialog extends HookConsumerWidget {
       title: Row(
         children: [
           Expanded(child: Text(text.title)),
-          if (total > 0) KeepTopCountPill(running: byHand ? tags.value.length : (n > 0 ? n : total), total: total),
+          if (total > 0) KeepTopCountPill(
+              running: byHand ? tags.value.length : (n > 0 ? min(n, kindCounts.kept) : kindCounts.kept),
+              total: total,
+            ),
         ],
       ),
       content: SizedBox(
@@ -375,7 +399,7 @@ class KeepTopDialog extends HookConsumerWidget {
                   // a protocol chosen stays offered even when the profile has none of it now
                   for (final protocol in {for (final (p, _) in kinds.protocols) p, ...protocols.value.values})
                     FilterChip(
-                      label: Text(protocolName(protocol), locale: latinName),
+                      label: kindLabel(protocolName(protocol), kindCounts.protocols[protocol.toLowerCase()]),
                       selected: protocols.value.values.contains(protocol),
                       showCheckmark: false,
                       onSelected: (on) =>
@@ -390,14 +414,14 @@ class KeepTopDialog extends HookConsumerWidget {
                     }),
                     for (final transport in {for (final (v, _) in kinds.transports) v, ...transports.value})
                       FilterChip(
-                        label: Text(transportName(transport), locale: latinName),
+                        label: kindLabel(transportName(transport), kindCounts.transports[transport]),
                         selected: transports.value.contains(transport),
                         showCheckmark: false,
                         onSelected: (_) => transports.value = _flip(transports.value, transport),
                       ),
                     if (hasReality)
                       FilterChip(
-                        label: const Text('REALITY'),
+                        label: kindLabel('REALITY', kindCounts.reality),
                         selected: reality.value,
                         showCheckmark: false,
                         onSelected: (on) => reality.value = on,

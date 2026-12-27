@@ -66,6 +66,18 @@ void main() {
     expect(dropped(const UserOverride(keepTopSecurity: ['reality'])), ['tls ws']);
     expect(dropped(const UserOverride(keepTopTransports: ['ws'])), ['entry', 'reality']);
     expect(dropped(const UserOverride(keepTopSecurity: ['reality'], dropNames: ['ws'])), ['reality ws', 'tls ws']);
+    // a protocol with no transport or security of its own stays when it is chosen itself, and only then
+    final mixed = ConfigDocument({
+      'outbounds': [proxy('ss', type: 'shadowsocks'), proxy('grpc', transport: 'grpc'), proxy('tcp')],
+    });
+    List<Object?> droppedOfMixed(UserOverride override) => [
+      for (final ref in filterProfile(mixed, override).dropped) mixed.items(ref.kind)[ref.index]['tag'],
+    ];
+    expect(
+      droppedOfMixed(const UserOverride(keepTopProtocols: ['vless', 'shadowsocks'], keepTopTransports: ['grpc'])),
+      ['tcp'],
+    );
+    expect(droppedOfMixed(const UserOverride(keepTopTransports: ['grpc'])), ['ss', 'tcp']);
     // none of the kind is left: that rule is not applied, the others are
     expect(dropped(const UserOverride(keepTopSecurity: ['reality'], dropNames: ['^reality'])), ['reality', 'reality ws']);
     expect(filterProfile(doc, const UserOverride(keepTopTransports: ['grpc'])).noneLeft, isTrue);

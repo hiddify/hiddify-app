@@ -3,7 +3,7 @@ import 'package:hiddify/features/profile/config_editor/model/config_schema.dart'
 import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart' show countryOf;
-import 'package:hiddify/features/proxy/keep_top/keep_top.dart' show isUserProxy, proxySecurity, proxyTransport;
+import 'package:hiddify/features/proxy/keep_top/keep_top.dart' show isOfKinds, isUserProxy, proxySecurity, proxyTransport;
 
 /// What a profile's filter does to the proxies of its config: the ones it leaves out, of [total] proxies.
 /// With [noneLeft] its rules leave no proxy, so the core runs them all and nothing is left out.
@@ -97,9 +97,14 @@ ProfileFilterResult filterProfile(ConfigDocument doc, UserOverride? userOverride
       for (final MapEntry(key: ref, value: tag) in proxies.entries)
         if (items[ref]! case final item
             when left.contains(tag) &&
-                (kindProtocols.isEmpty || kindProtocols.contains((textOf(item['type']) ?? '').toLowerCase())) &&
-                (transports.isEmpty || transports.contains(proxyTransport(item))) &&
-                (security.isEmpty || security.contains(proxySecurity(item))))
+                isOfKinds(
+                  textOf(item['type']) ?? '',
+                  proxyTransport(item),
+                  proxySecurity(item),
+                  protocols: kindProtocols,
+                  transports: transports,
+                  securities: security,
+                ))
           tag,
     };
     if (matching.isEmpty) {
