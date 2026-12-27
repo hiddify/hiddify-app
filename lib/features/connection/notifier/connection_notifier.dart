@@ -288,10 +288,13 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
       switch (value) {
         case Connected() || Waiting() || NoAvailableProxies() || Connecting() || HotReloading():
           loggy.debug("aborting connection");
-          await _disconnect();
+          return _disconnect();
         default:
       }
     }
+    // Not connected, but maybe since the core failed: the kill switch's firewall stayed then, and with the app
+    // or the profile gone nothing would tell the user why the computer is offline.
+    await _connectionRepo.releaseKillSwitch();
   }
 
   final _singleStart = SingleCall();

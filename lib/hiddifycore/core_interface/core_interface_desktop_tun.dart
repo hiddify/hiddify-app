@@ -180,8 +180,8 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     // them the waiting dialog never showed while the system asked for the password (hiddify-app#2582)
     final adminBgChosen = useAdminBgService;
     final wrap = wrapAdminElevation;
-    await stop(byUser: false);
     final stops = _stops;
+    await stop(byUser: false);
     useAdminBgService = adminBgChosen;
 
     final wantAdminBg = useAdminBgService || options.enableTun;
@@ -239,6 +239,8 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
       } else {
         await ensure;
       }
+      // the service may have started it all the same: it is stopped, as the user asked
+      if (_stops != stops) throw StateError('Stopped by the user while it started.');
       _status.add(const CoreStatus.started());
     } catch (error) {
       await _abandonVpnStart(error, stops);
@@ -628,7 +630,9 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
       }());
     }
     final message = error.toString();
-    _status.add(CoreStatus.stopped(alert: CoreAlert.startFailed, message: message));
+    _status.add(
+      _stops != stops ? const CoreStatus.stopped() : CoreStatus.stopped(alert: CoreAlert.startFailed, message: message),
+    );
     loggy.warning('VPN start failed: $message');
   }
 
@@ -696,6 +700,9 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
       } catch (error) {
         loggy.warning('stopping the VPN service failed: $error');
       }
+    } else if (byUser && !killSwitchNeverSet(_dataDir)) {
+      // the app stopped the engine by itself before, and the firewall stayed: the user's stop ends it
+      await releaseKillSwitchFirewall();
     }
     if (old != null) {
       unawaited(() async {

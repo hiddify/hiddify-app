@@ -174,6 +174,34 @@ void main() {
     ]);
   });
 
+  test('the user stopping after the app did releases the kill switch', () async {
+    if (!Platform.isWindows) Process.runSync('chmod', ['711', dir.path]); // as the service makes it
+    await start(tun: true);
+    await interface.stop(byUser: false);
+    await interface.stop(byUser: true);
+    expect(service.released, 0, reason: 'no rule was ever set');
+
+    await File('${dir.path}/killswitch.json').writeAsString('{}');
+    await interface.stop(byUser: false);
+    expect(service.released, 0);
+    await interface.stop(byUser: true);
+    expect(service.released, 1);
+  });
+
+  test('a start that works although the user stopped it is stopped', () async {
+    core.holdEnsure = Completer<void>();
+    final started = expectLater(start(tun: true), throwsA(anything));
+    await _until(() => core.ensuring);
+    await interface.stop(byUser: true);
+    core.holdEnsure!.complete();
+    await started;
+    await pumpEventQueue();
+    expect(cli, [
+      ['admin_bgservice', 'disconnect'],
+    ]);
+    expect(statuses.last, const CoreStatus.stopped(), reason: 'no error: the user asked for it');
+  });
+
   test('a start the user stopped before it failed ends as their stop', () async {
     core.holdEnsure = Completer<void>();
     final started = expectLater(start(tun: true), throwsA(anything));
@@ -212,6 +240,7 @@ class _NoRules extends RulesNotifier {
 class _Service extends HiddifyAdminBGServiceBase {
   Completer<void>? _held;
   int asked = 0;
+  int released = 0;
   bool fail = false;
 
   void hold() => _held = Completer<void>();
@@ -219,6 +248,12 @@ class _Service extends HiddifyAdminBGServiceBase {
   void release() {
     _held?.complete();
     _held = null;
+  }
+
+  @override
+  Future<AdminBgResponse> releaseKillSwitch(ServiceCall call, Empty request) async {
+    released++;
+    return AdminBgResponse(message: 'OK');
   }
 
   @override

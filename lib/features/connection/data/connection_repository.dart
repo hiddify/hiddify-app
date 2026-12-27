@@ -40,6 +40,9 @@ abstract interface class ConnectionRepository {
   TaskEither<ConnectionFailure, Unit> connect(ProfileEntity activeProfile, bool disableMemoryLimit);
   /// [byUser] false when the app connects again right after: the kill switch's firewall stays.
   TaskEither<ConnectionFailure, Unit> disconnect({bool byUser = true});
+
+  /// Removes the kill switch's firewall that a stop of the app's own left in place; nothing where there is none.
+  Future<void> releaseKillSwitch();
   TaskEither<ConnectionFailure, Unit> reconnect(
     ProfileEntity activeProfile,
     bool disableMemoryLimit, {
@@ -353,6 +356,11 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
   @override
   TaskEither<ConnectionFailure, Unit> disconnect({bool byUser = true}) =>
       singbox.stop(byUser: byUser).mapLeft(UnexpectedConnectionFailure.new);
+
+  @override
+  Future<void> releaseKillSwitch() async {
+    if (singbox.core.hasKillSwitchFirewall) await singbox.core.releaseKillSwitchFirewall();
+  }
 
   static String _serviceMode(SingboxConfigOption options) =>
       options.routerMode ? 'router' : (options.enableTun ? 'vpn' : (options.setSystemProxy ? 'system-proxy' : 'proxy'));
