@@ -115,6 +115,32 @@ void main() {
         'certificate_authority': ['CA'],
       });
 
+      // the certificate changes and is trusted again: the authority put aside at first is still the one
+      final digests = ProfileCredentials.ovpnCasReplaced(openconnect(), 'vpn');
+      final first = ProfileCredentials.ovpnJsonTrusting(openconnect(), 'vpn', fingerprint)!;
+      expect({...digests, ...ProfileCredentials.ovpnCasReplaced(first, 'vpn')}, digests);
+
+      // one more address of the same OpenVPN server
+      String ovpn(List<String> hosts, Map<String, dynamic> tls) => jsonEncode({
+        'endpoints': [
+          {
+            'type': 'openvpn-client',
+            'tag': 'o',
+            'servers': [
+              for (final host in hosts) {'server': host, 'server_port': 1194},
+            ],
+            'tls': tls,
+          },
+        ],
+      });
+      final pin = {
+        'peer_fingerprint': [fingerprint],
+      };
+      final more = ProfileCredentials.carryOvpnEdits(ovpn(['a'], pin), ovpn(['b', 'A'], {'certificate': 'CA'}));
+      expect(endpoint(more.json)['tls'], pin);
+      final other = ProfileCredentials.carryOvpnEdits(ovpn(['a'], pin), ovpn(['b'], {'certificate': 'CA'}));
+      expect(endpoint(other.json)['tls'], {'certificate': 'CA'});
+
       // the certificate is not of the server that took the place, nor of another protocol there
       final moved = sent.replaceAll('vpn.example.com', 'new.example.com');
       expect(endpoint(ProfileCredentials.carryOvpnEdits(trusted, moved).json)['tls'], isNull);

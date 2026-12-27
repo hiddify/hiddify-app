@@ -250,6 +250,27 @@ abstract final class ProfileCredentials {
   static String _server(Map<String, dynamic> e) =>
       jsonEncode([e['server'], e['server_port'], e['servers'], e['network']]);
 
+  /// Whether [a] and [b] connect to a server in common: an OpenVPN profile may list several addresses of one,
+  /// and one of them changes now and then.
+  static bool _sharesServer(Map<String, dynamic> a, Map<String, dynamic> b) {
+    Set<String> hosts(Object? servers) => {
+      if (servers is List)
+        for (final server in servers)
+          if (server is Map && server['server'] is String) (server['server'] as String).toLowerCase(),
+    };
+    return _server(a) == _server(b) || hosts(a['servers']).intersection(hosts(b['servers'])).isNotEmpty;
+  }
+
+  /// The server certificates [endpoint] pins. The core stores a list of one as the value alone.
+  static List<Object?> _pinsOf(Map<String, dynamic> endpoint) {
+    final tls = endpoint['tls'];
+    return switch (tls is Map ? tls[_pinKey(endpoint)] : null) {
+      final String one when one.isNotEmpty => [one],
+      final List<dynamic> many => many,
+      _ => const [],
+    };
+  }
+
   /// The endpoint of [olds], a profile before its update, that [endpoint] of the updated one was.
   /// A subscription numbers its links by position in their tags ("name § 3"), so a link added or
   /// removed before one gives it another tag, or the tag another server had: the one that connects
@@ -297,7 +318,12 @@ abstract final class ProfileCredentials {
     if (endpoints == null) return const {};
     return {
       for (final endpoint in _tagged(endpoints.$2, tag))
-        if (endpoint['tag'] case final String tag) tag: _caDigest(endpoint) ?? _noCa,
+        // with a certificate trusted before, the authority was put aside then, and is kept already
+        if ((endpoint['tag'], _caDigest(endpoint) ?? (_pinsOf(endpoint).isEmpty ? _noCa : null)) case (
+          final String tag,
+          final String digest,
+        ))
+          tag: digest,
     };
   }
 
@@ -335,20 +361,14 @@ abstract final class ProfileCredentials {
         changed = true;
       }
       final oldTls = old['tls'];
-      // the core stores a list of one as the value alone, so one pinned fingerprint is a string
-      final stored = oldTls is Map ? oldTls[_pinKey(old)] : null;
-      final pinned = switch (stored) {
-        final String one when one.isNotEmpty => <Object?>[one],
-        final List<dynamic> many => many,
-        _ => const <Object?>[],
-      };
+      final pinned = _pinsOf(old);
       // the certificate is of that server: another one, or another protocol, shows its own
       final trustedByUser =
           oldTls is Map &&
           oldTls[_caKey(old)] == null &&
           pinned.isNotEmpty &&
           old['type'] == endpoint['type'] &&
-          _server(old) == _server(endpoint);
+          _sharesServer(old, endpoint);
       // a link with nothing to say about TLS has none at all
       final tls = endpoint['tls'] ?? <String, dynamic>{};
       if (trustedByUser && tls is Map<String, dynamic> && tls[_pinKey(endpoint)] == null) {
