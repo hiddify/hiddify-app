@@ -614,7 +614,7 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
   }
 
   @override
-  Future<bool> stop() async {
+  Future<bool> stop({required bool byUser}) async {
     return false;
   }
 }

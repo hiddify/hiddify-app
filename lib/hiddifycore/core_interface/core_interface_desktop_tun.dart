@@ -180,7 +180,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     // them the waiting dialog never showed while the system asked for the password (hiddify-app#2582)
     final adminBgChosen = useAdminBgService;
     final wrap = wrapAdminElevation;
-    await stop();
+    await stop(byUser: false);
     final stops = _stops;
     useAdminBgService = adminBgChosen;
 
@@ -679,8 +679,8 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   }
 
   @override
-  Future<bool> stop() async {
-    _stops++;
+  Future<bool> stop({required bool byUser}) async {
+    if (byUser) _stops++;
     _status.add(const CoreStatus.stopping());
     final wasAdminBg = _usingAdminBg;
     await _restoreServiceSystemProxy();
@@ -692,7 +692,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     _useBgClient(fgClient);
     if (wasAdminBg) {
       try {
-        await _stopServiceEngine(old, byUser: true);
+        await _stopServiceEngine(old, byUser: byUser);
       } catch (error) {
         loggy.warning('stopping the VPN service failed: $error');
       }
@@ -741,7 +741,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
 
   @override
   Future<bool> resetTunnel() async {
-    await stop();
+    await stop(byUser: true);
     return true;
   }
 

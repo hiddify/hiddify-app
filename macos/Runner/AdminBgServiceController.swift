@@ -102,6 +102,7 @@ final class TunnelServiceController {
             // Dart already stopped the engine over AdminBg gRPC — only clear flags
             // (spawning `Hiddify --tunnel disconnect` again is what made stop take forever).
             let args = call.arguments as? [String: Any]
+            let keepKillSwitch = args?["keepKillSwitch"] as? Bool == true
             let engineAlreadyStopped = args?["engineStopped"] as? Bool == true
             if engineAlreadyStopped && call.method == "stop" {
                 NSLog("hiddify tunnel-service: stop skipped child (engine already stopped via gRPC)")
@@ -115,7 +116,7 @@ final class TunnelServiceController {
             interruptActiveProcess()
             let stopStarted = Date()
             queue.async {
-                let error = self.stopTunnel()
+                let error = self.stopTunnel(keepKillSwitch: keepKillSwitch)
                 let elapsed = Date().timeIntervalSince(stopStarted)
                 NSLog("hiddify tunnel-service: stop child finished in %.2fs error=%@", elapsed, error ?? "nil")
                 DispatchQueue.main.async {
@@ -174,8 +175,9 @@ final class TunnelServiceController {
         return nil
     }
 
-    private func stopTunnel() -> String? {
-        runTunnelCommand(["disconnect"])
+    /// `keepKillSwitch`: the app stops by itself, not the user, so the kill switch's firewall stays.
+    private func stopTunnel(keepKillSwitch: Bool) -> String? {
+        runTunnelCommand(["disconnect"] + (keepKillSwitch ? ["keep-killswitch"] : []))
     }
 
     private func runTunnelCommand(_ arguments: [String]) -> String? {

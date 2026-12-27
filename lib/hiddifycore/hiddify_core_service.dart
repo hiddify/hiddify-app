@@ -591,7 +591,8 @@ class HiddifyCoreService with InfraLogger {
         ConnectionFailure.unexpected("failed to start core: $message");
   }
 
-  TaskEither<String, Unit> stop() {
+  /// [byUser]: see [CoreInterface.stop].
+  TaskEither<String, Unit> stop({bool byUser = true}) {
     return TaskEither(() async {
       loggy.debug("stopping");
       // a start still waiting gives up, whoever manages the core
@@ -602,7 +603,7 @@ class HiddifyCoreService with InfraLogger {
       if (core.managesLifecycle || core.managedStatus != null) {
         try {
           // Bound like _stopAndWait: a hung VPN channel must not leave Disconnecting forever.
-          await core.stop().timeout(
+          await core.stop(byUser: byUser).timeout(
             const Duration(seconds: 12),
             onTimeout: () {
               loggy.warning("managed core stop timed out after 12s");
@@ -629,7 +630,7 @@ class HiddifyCoreService with InfraLogger {
         loggy.error("failed to stop bg core: $e");
         // left("failed to stop core: $e");
       }
-      if (!await core.stop()) {}
+      if (!await core.stop(byUser: byUser)) {}
       statusController.add(currentState = const CoreStatus.stopped());
       if (errMsg.isNotEmpty) return left(errMsg);
       return right(unit);
@@ -1168,7 +1169,7 @@ class HiddifyCoreService with InfraLogger {
                   // the failure stays the status: a stop that fails too is only logged, not
                   // left as an unhandled error (reported as an app crash)
                   unawaited(
-                    core.stop().then<void>(
+                    core.stop(byUser: false).then<void>(
                       (_) {},
                       onError: (Object error) => loggy.warning("stopping the service of a failed core: $error"),
                     ),

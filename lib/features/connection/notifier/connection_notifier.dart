@@ -288,7 +288,7 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
       loggy.warning("connect was blocked by a stuck in-flight start; cancelling then retrying");
       _connectEpoch++;
       _singleStart.reset();
-      await _connectionRepo.disconnect().mapLeft((err) {
+      await _connectionRepo.disconnect(byUser: false).mapLeft((err) {
         loggy.debug("cancel-before-retry disconnect: $err");
       }).run();
     }

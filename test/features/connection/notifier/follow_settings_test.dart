@@ -44,7 +44,7 @@ class _Repo implements ConnectionRepository {
   TaskEither<ConnectionFailure, Unit> connect(ProfileEntity activeProfile, bool disableMemoryLimit) => _call('connect');
 
   @override
-  TaskEither<ConnectionFailure, Unit> disconnect() => _call('disconnect');
+  TaskEither<ConnectionFailure, Unit> disconnect({bool byUser = true}) => _call('disconnect');
 
   @override
   TaskEither<ConnectionFailure, Unit> reconnect(
