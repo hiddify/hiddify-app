@@ -104,7 +104,10 @@ touched changed (a count from the subscription's header is not made the user's o
 - How many: `keepTop`, or `keepTags` picked by hand (`KeepTagsDialog`). With picks by hand the ping,
   protocol, transport and region sections are hidden: the core does not look at them then. The picker
   wakes every proxy of the active profile while it is open (`wakeAll`) and always puts back what was
-  saved (`restore`); saves run one after the other.
+  saved (`restore`); saves run one after the other. Its title, search and buttons stay in place, and
+  its filters and notes scroll with the list, so a phone has room for the rows. On a narrow screen the
+  "not connected" note is one short line, and the tray of chosen proxies shows only while the filters
+  hide some of them.
 - Highest ping: `keepTopMaxPing`, sent as `keep-top-max-ping` (ms); the core sets sing-box
   `keep_top.max_delay`. A slower proxy rests like one that does not answer, and another takes its
   place. The limits offered are five steps around the ping of the proxy in use (`pingLimits`), fixed
