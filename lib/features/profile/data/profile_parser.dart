@@ -9,6 +9,7 @@ import 'package:hiddify/core/db/db.dart';
 import 'package:hiddify/core/model/optional_range.dart';
 import 'package:hiddify/features/profile/data/profile_data_mapper.dart';
 import 'package:hiddify/features/profile/data/subscription_identity.dart';
+import 'package:hiddify/features/profile/firefox/firefox.dart';
 import 'package:hiddify/features/profile/model/download_problem.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
@@ -283,6 +284,13 @@ class ProfileParser with InfraLogger {
   /// fragmented, or from a mirror for a file on GitHub, when the direct download gets no answer.
   /// A failure says why, with what the core met as its detail.
   Future<Map<String, dynamic>> _downloadOnce(String url, String tempFilePath, CancelToken token) async {
+    if (url == FirefoxVpn.subscription) {
+      final body = await FirefoxVpn.download();
+      if (token.isCancelled) throw _cancelled;
+      await File(tempFilePath).writeAsString(body);
+      // Offer every country unless the user sets a narrower filter.
+      return <String, dynamic>{'keep-top': '-1'};
+    }
     final link = url.trim();
     final identity = await _readIdentity();
     final FetchUrlResponse rs;

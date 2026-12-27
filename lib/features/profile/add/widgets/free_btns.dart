@@ -4,6 +4,8 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/profile/add/widgets/free_btn.dart';
+import 'package:hiddify/features/profile/firefox/firefox.dart';
+import 'package:hiddify/features/profile/firefox/firefox_dialog.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
@@ -23,14 +25,39 @@ class FreeBtns extends ConsumerWidget {
     final theme = Theme.of(context);
     final locale = ref.watch(localePreferencesProvider);
     final isFa = locale.name == AppLocale.fa.name;
+    final firefox = FirefoxVpn.supported;
+    Widget firefoxButton() => ListTile(
+      leading: const Icon(Icons.public),
+      title: Text(t.pages.profiles.firefox.title),
+      subtitle: Text(t.pages.profiles.firefox.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: const Icon(Icons.chevron_right),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      onTap: () => showFirefox(context, ref, adding: true),
+    );
+    if (firefox && !freeProfilesFilteredByRegion.hasValue) {
+      return ListView(
+        controller: scrollController,
+        padding: const EdgeInsets.all(16),
+        children: [
+          firefoxButton(),
+          if (freeProfilesFilteredByRegion.isLoading)
+            const LinearProgressIndicator()
+          else
+            TextButton(onPressed: () => ref.invalidate(freeProfilesNotifierProvider), child: Text(t.errors.tryAgain)),
+        ],
+      );
+    }
     return freeProfilesFilteredByRegion.when(
-      data: (data) => data.isNotEmpty
+      data: (data) => data.isNotEmpty || firefox
           ? ScrollConfiguration(
               behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
               child: GridView.builder(
                 controller: scrollController,
                 padding: const EdgeInsets.all(16).copyWith(bottom: 0),
-                itemCount: data.length,
+                itemCount: data.length + (firefox ? 1 : 0),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount:
                       MediaQuery.of(context).size.width <= BottomSheetConst.maxWidth || data.length < 2
@@ -41,7 +68,8 @@ class FreeBtns extends ConsumerWidget {
                   mainAxisExtent: 72,
                 ),
                 itemBuilder: (context, index) {
-                  final profile = data[index];
+                  if (firefox && index == 0) return firefoxButton();
+                  final profile = data[firefox ? index - 1 : index];
                   return FreeBtn(
                     freeProfile: profile,
                     onTap: () async {

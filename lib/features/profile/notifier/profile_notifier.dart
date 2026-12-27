@@ -18,6 +18,7 @@ import 'package:hiddify/features/profile/data/profile_credentials.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
 import 'package:hiddify/features/profile/data/subscription_identity.dart';
+import 'package:hiddify/features/profile/firefox/firefox.dart';
 import 'package:hiddify/features/profile/model/download_problem.dart';
 import 'package:hiddify/features/profile/model/duplicate_profile_choice.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
@@ -428,7 +429,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           replaces: replaces,
           userOverride: userOverride,
           activate: true,
-          onDuplicate: onDuplicate,
+          onDuplicate: link == FirefoxVpn.subscription ? null : onDuplicate,
           onRetry: _onRetry,
           onSkipped: _onSkipped,
         ),

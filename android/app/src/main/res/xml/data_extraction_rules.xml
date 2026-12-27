@@ -4,11 +4,13 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="grpc/" />
+        <exclude domain="file" path="firefox/" />
         <exclude domain="external" path="data/AppSettings.db/" />
         <exclude domain="root" path="app_flutter/data/AppSettings.db/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="grpc/" />
+        <exclude domain="file" path="firefox/" />
         <exclude domain="external" path="data/AppSettings.db/" />
         <exclude domain="root" path="app_flutter/data/AppSettings.db/" />
     </device-transfer>
