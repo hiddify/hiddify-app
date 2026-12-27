@@ -22,8 +22,9 @@ sealed class ConnectionFailure with _$ConnectionFailure, Failure {
   @With<ExpectedMeasuredFailure>()
   const factory ConnectionFailure.missingPrivilege() = MissingPrivilege;
 
+  /// [message] is the core's own text, for the log: it names the interface that has the address.
   @With<ExpectedMeasuredFailure>()
-  const factory ConnectionFailure.tunAddressInUse() = TunAddressInUse;
+  const factory ConnectionFailure.tunAddressInUse([String? message]) = TunAddressInUse;
 
   @With<ExpectedMeasuredFailure>()
   const factory ConnectionFailure.invalidConfigOption([String? message, ConfigOptionFailure? configOptionFailure]) =
@@ -52,8 +53,26 @@ sealed class ConnectionFailure with _$ConnectionFailure, Failure {
       message,
     ),
     PlatformException(code: 'MACOS_VPN', message: final message?) => ConnectionFailure.unexpected(message, stackTrace),
-    _ => ConnectionFailure.unexpected(error, stackTrace),
+    _ => fromTunError(error.toString()) ?? ConnectionFailure.unexpected(error, stackTrace),
   };
+
+  // Another adapter already has the address the core gives its TUN (172.19.0.1). Between the step
+  // and Windows' own words the core names that adapter, when it finds it (hiddify-app#3088).
+  static final _tunAddressInUse = RegExp(
+    r'configure tun interface: set ipv[46] address: .*The object already exists\.',
+  );
+
+  /// The failure behind a core [message] that says Windows refused the TUN, or null for any other.
+  /// The core reports it only as text, on the status stream and as the error of a start, so both
+  /// read it here. Go words Windows errors in English, so the texts match on every system language.
+  static ConnectionFailure? fromTunError(String message) {
+    // Windows refuses the TUN adapter to a process that is not elevated.
+    if (message.contains('configure tun interface: Access is denied.')) {
+      return const ConnectionFailure.missingPrivilege();
+    }
+    if (_tunAddressInUse.hasMatch(message)) return ConnectionFailure.tunAddressInUse(message);
+    return null;
+  }
 
   /// The profile's config file is gone, and [reason] says why downloading it again failed. That
   /// reason is what the user can act on: a filtered subscription server needs another network or

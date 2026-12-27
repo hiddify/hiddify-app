@@ -107,7 +107,8 @@ sealed class CoreStatus with _$CoreStatus {
         CoreAlert.createService ||
         CoreAlert.startService ||
         CoreAlert.alreadyStarted ||
-        CoreAlert.startFailed => ConnectionFailure.unexpected("${alert.name} - $message"),
+        CoreAlert.startFailed =>
+          ConnectionFailure.fromTunError(message ?? "") ?? ConnectionFailure.unexpected("${alert.name} - $message"),
 
         CoreAlert.serviceLost => ConnectionFailure.serviceLost(message),
 

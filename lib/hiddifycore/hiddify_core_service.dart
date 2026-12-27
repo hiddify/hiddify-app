@@ -578,17 +578,9 @@ class HiddifyCoreService with InfraLogger {
   /// The failure for a start that ended stopped with an alert.
   ConnectionFailure _startFailure(CoreStopped stopped) {
     final message = stopped.message ?? "";
-    // Go words Windows errors in English, so the two texts below match on every system language.
-    // Windows refuses the TUN adapter to a process that is not elevated.
-    if (message.contains("start inbound/tun[tun-in]: configure tun interface: Access is denied.")) {
-      return const ConnectionFailure.missingPrivilege();
-    }
-    // Another adapter already has the address the core gives its TUN (172.19.0.1).
-    if (message.contains(
-      "start inbound/tun[tun-in]: configure tun interface: set ipv4 address: The object already exists.",
-    )) {
-      return const ConnectionFailure.tunAddressInUse();
-    }
+    // before the "denied" below, which would take Windows' refusal for a missing VPN permission
+    final tunFailure = ConnectionFailure.fromTunError(message);
+    if (tunFailure != null) return tunFailure;
     final alert = message.contains("denied") ? CoreAlert.requestVPNPermission : stopped.alert;
     return CoreStatus.stopped(alert: alert, message: message).getCoreAlert() ??
         ConnectionFailure.unexpected("failed to start core: $message");

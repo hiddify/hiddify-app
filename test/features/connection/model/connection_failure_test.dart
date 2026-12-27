@@ -5,6 +5,7 @@ import 'package:hiddify/features/connection/model/connection_failure.dart';
 import 'package:hiddify/features/profile/model/download_problem.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/gen/translations.g.dart';
+import 'package:hiddify/hiddifycore/core_interface/admin_permission_refused.dart';
 import 'package:hiddify/singbox/model/core_status.dart';
 
 void main() {
@@ -38,6 +39,51 @@ void main() {
     expect(failure.present(TranslationsEn()).message, message);
     expect(failure.toString(), isNot(contains('startFailed')));
   });
+  group('Windows refuses the TUN (#3088)', () {
+    const step = 'start background core: start inbound: start inbound/tun[tun-in]: configure tun interface: ';
+    const named =
+        'VPN service failed to start the background core: rpc error: code = Unknown desc = ${step}set ipv4 address: '
+        '172.19.0.1 is in use by the interface other-vpn; another VPN or a Hiddify core that is still running '
+        'holds it: The object already exists.';
+    const unnamed = '${step}set ipv4 address: The object already exists.';
+
+    // the status stream and the start itself both report the failure
+    ConnectionFailure? ofStatus(String message) =>
+        CoreStatus.stopped(alert: CoreAlert.startFailed, message: message).getCoreAlert();
+    ConnectionFailure ofStart(String message) => ConnectionFailure.fromError(VpnServiceFailure(message));
+
+    test('an address another VPN holds says so, whether or not the core names its interface', () {
+      final t = TranslationsEn();
+      for (final message in [named, unnamed, 'connect: Start took 1s\n$named']) {
+        for (final failure in [ofStatus(message)!, ofStart(message)]) {
+          expect(failure, isA<TunAddressInUse>());
+          expect(failure.present(t).type, t.errors.singbox.tunAddressInUse);
+          expect(failure.present(t).message, t.errors.singbox.tunAddressInUseMsg);
+        }
+      }
+      // the log keeps which interface it was
+      expect(ofStatus(named).toString(), contains('other-vpn'));
+    });
+
+    test('an adapter refused to a process without the rights is a missing privilege', () {
+      const message = '${step}Access is denied.';
+      expect(ofStatus(message), isA<MissingPrivilege>());
+      expect(ofStart(message), isA<MissingPrivilege>());
+    });
+
+    test('any other error stays as it is', () {
+      for (final message in [
+        '${step}set ipv4 address: Element not found.',
+        'open the service: The object already exists.',
+        '${step}set ipv4 address: Element not found.\nlater: The object already exists.',
+      ]) {
+        expect(ofStatus(message), isA<UnexpectedConnectionFailure>());
+        expect(ofStart(message), isA<UnexpectedConnectionFailure>());
+        expect(ofStart(message).present(TranslationsEn()).message, message);
+      }
+    });
+  });
+
   test('a missing config that could not be downloaded again says why the download failed (#2811)', () {
     final t = TranslationsEn();
     final failure = ConnectionFailure.missingConfig(t, const ProfileFailure.download(DownloadProblem.reset));

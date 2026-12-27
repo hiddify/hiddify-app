@@ -105,5 +105,6 @@ turns it off without the button, since that can end the user's hotspot.
   for an outcome the core never sent: read the core log before adding a timeout.
 - The core's alerts reach Android Dart as enum ordinals through AIDL: do not reorder
   `android/app/src/main/kotlin/com/hiddify/hiddify/constant/Alert.kt`.
-- Windows TUN errors are recognised by their text in `_startFailure` (`MissingPrivilege`,
-  `TunAddressInUse`).
+- Windows TUN errors are recognised by their text in `ConnectionFailure.fromTunError`
+  (`MissingPrivilege`, `TunAddressInUse`). The status stream (`CoreStatus.getCoreAlert`) and a failed
+  start (`ConnectionFailure.fromError`, `_startFailure`) both go through it: a new text belongs there.
