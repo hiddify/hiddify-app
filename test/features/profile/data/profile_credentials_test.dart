@@ -94,6 +94,20 @@ void main() {
       });
     });
 
+    // an openconnect:// link gives an endpoint without "tls": the trust was gone at each update
+    test('an update of an endpoint without TLS options keeps the trusted certificate', () {
+      final sent = jsonEncode({
+        'endpoints': [
+          {'type': 'openconnect', 'tag': 'vpn', 'server': 'vpn.example.com:8443'},
+        ],
+      });
+      final trusted = ProfileCredentials.ovpnJsonTrusting(sent, 'vpn', fingerprint)!;
+      expect(endpoint(ProfileCredentials.carryOvpnEdits(trusted, sent).json)['tls'], {
+        'peer_fingerprint': ['sha256:$fingerprint'],
+      });
+      expect(ProfileCredentials.carryOvpnEdits(sent, sent).json, sent);
+    });
+
     test('is asked for credentials when added, unless it signs in without them', () {
       expect(ProfileCredentials.vpnJsonNeedsCredentials(openconnect()), isTrue);
       expect(ProfileCredentials.vpnJsonServer(openconnect()), (server: 'vpn.example.com:8443', type: 'openconnect'));
