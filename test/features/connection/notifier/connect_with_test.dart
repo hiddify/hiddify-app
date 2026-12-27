@@ -63,12 +63,13 @@ class _Connection implements ConnectionRepository {
 
 /// Saves the active profile at once; who watches it hears of it a moment later, as from the database.
 class _Profiles implements ProfileRepository {
-  _Profiles(this.watched);
+  _Profiles(this.watched, this.becomes);
+  final String becomes;
   final StreamController<ProfileEntity?> watched;
 
   @override
   TaskEither<ProfileFailure, Unit> setAsActive(String id) => TaskEither(() async {
-    Timer(const Duration(milliseconds: 50), () => watched.add(_profile(id)));
+    Timer(const Duration(milliseconds: 50), () => watched.add(_profile(becomes)));
     return right(unit);
   });
 
@@ -103,13 +104,13 @@ void main() {
   );
 
   /// What the connection does for `connectWith('b')` while "a" is the active profile.
-  Future<List<String>> connectWithB(ConnectionStatus status) async {
+  Future<List<String>> connectWithB(ConnectionStatus status, {String becomes = 'b'}) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final dir = Directory.systemTemp.createTempSync('connect_with');
     addTearDown(() => dir.deleteSync(recursive: true));
     final paths = ProfilePathResolver(dir);
-    for (final id in ['a', 'b']) {
+    for (final id in ['a', 'b', 'c']) {
       paths.file(id)
         ..createSync(recursive: true)
         ..writeAsStringSync('{}');
@@ -123,7 +124,7 @@ void main() {
         translationsProvider.overrideWith((ref) => AppLocale.en.buildSync()),
         appDirectoriesProvider.overrideWith(() => _Directories(dir)),
         connectionRepositoryProvider.overrideWithValue(repo),
-        profileRepositoryProvider.overrideWith((ref) => _Profiles(watched)),
+        profileRepositoryProvider.overrideWith((ref) => _Profiles(watched, becomes)),
         activeProfileProvider.overrideWith(() => _Active(watched)),
       ],
     );
@@ -145,6 +146,11 @@ void main() {
 
   test('disconnected: connects with the new profile, not the one that was active', () async {
     expect(await connectWithB(const Disconnected()), ['connect b']);
+  });
+
+  // it waited forever, and connected whenever "b" was chosen later
+  test('another profile chosen meanwhile: connects nothing', () async {
+    expect(await connectWithB(const Disconnected(), becomes: 'c').timeout(const Duration(seconds: 5)), isEmpty);
   });
 
   test('connected: the connection follows to the new profile, and is not turned off', () async {

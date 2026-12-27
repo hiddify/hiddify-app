@@ -196,6 +196,11 @@ void main() {
     expect(told, [skipped]);
   });
 
+  test('a deleted profile is not made the active one, and that is told', () async {
+    final result = await _Repo(_FakeDataSource(), paths).setAsActive('gone').run();
+    expect(result.getLeft().toNullable(), const ProfileFailure.notFound());
+  });
+
   group("temp file is deleted after the task", () {
     test("upsertRemote adds a profile", () async {
       final repo = _Repo(_FakeDataSource(), paths);

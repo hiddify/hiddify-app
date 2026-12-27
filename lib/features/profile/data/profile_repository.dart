@@ -142,9 +142,11 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
   @override
   TaskEither<ProfileFailure, Unit> setAsActive(String id) {
     return TaskEither.tryCatch(() async {
+      // an edit of a profile that was deleted meanwhile does nothing
+      if (await _profileDataSource.getById(id) == null) throw const ProfileFailure.notFound();
       await _profileDataSource.edit(id, const ProfileEntriesCompanion(active: Value(true)));
       return unit;
-    }, ProfileUnexpectedFailure.new);
+    }, (error, stackTrace) => error is ProfileFailure ? error : ProfileFailure.unexpected(error, stackTrace));
   }
 
   @override

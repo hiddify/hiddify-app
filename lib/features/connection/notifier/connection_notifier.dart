@@ -159,6 +159,7 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
   /// the change, as the connect reads the profile there and would start the one before.
   Future<void> connectWith(String id) async {
     final profiles = await ref.read(profileRepositoryProvider.future);
+    final before = ref.read(activeProfileProvider).value?.id;
     final failure = (await profiles.setAsActive(id).run()).getLeft().toNullable();
     if (failure != null) {
       loggy.warning("could not make [$id] the active profile", failure);
@@ -166,12 +167,16 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
           .read(dialogNotifierProvider.notifier)
           .showCustomAlertFromErr(failure.present(ref.read(translationsProvider).requireValue));
     }
-    final switched = Completer<void>();
+    final switched = Completer<bool>();
     final watch = ref.listen(activeProfileProvider, (_, next) {
-      if (next.value?.id == id && !switched.isCompleted) switched.complete();
+      if (switched.isCompleted || !next.hasValue) return;
+      final active = next.value?.id;
+      // a third one: the user went on to another profile meanwhile, or deleted this one
+      if (active == id || active != before) switched.complete(active == id);
     }, fireImmediately: true);
-    await switched.future;
+    final isActive = await switched.future;
     watch.close();
+    if (!isActive) return;
     if (state case AsyncError() || AsyncData(value: Disconnected())) await toggleConnection();
   }
 
