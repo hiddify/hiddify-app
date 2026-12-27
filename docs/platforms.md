@@ -293,8 +293,10 @@ the submodule with `make build-ios-libs`.
 - The root service cannot set the user's system proxy; the app's own core does it
   (`_applyServiceSystemProxy`) and must restore it on stop, service loss and engine crash.
 - The kill switch is a firewall rule held by the service (macOS too, in builds with the tunnel
-  service). It stays through a crash; turning the kill switch off and stopping the service itself
-  remove it. `killSwitchFirewallReconcilerProvider` releases a leftover one, and when the release
+  service). It stays through a crash and a start that failed: a stop the app makes by itself says so
+  (`AdminBgStopRequest.keep_kill_switch`, `CoreInterfaceDesktopTun._stopServiceEngine`), as the service
+  takes any other for the user's and removes the rule. Turning the kill switch off and stopping the
+  service itself remove it too. `killSwitchFirewallReconcilerProvider` releases a leftover one, and when the release
   fails `_releaseFirewall` offers to try again with the administrator prompt.
 - Windows: `windows/runner/` (single instance, the `desktop_status`, `session` and `hotkeys` channels),
   `windows/launcher/` (the portable launcher), `windows/packaging/` (Inno, MSIX); see also

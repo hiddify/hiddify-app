@@ -394,7 +394,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
               configContent: snapshot.$1,
               configName: name,
               settingsJson: settings,
-              resources: snapshot.$2,
+              resources: snapshot.$2.entries,
               disableMemoryLimit: disableMemoryLimit,
               ownerPid: pid,
               proxyOnly: proxyOnly,
@@ -425,7 +425,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
     if (client == null) return false;
     final sw = Stopwatch()..start();
     try {
-      await client.stop(Empty()).timeout(const Duration(seconds: 8));
+      await client.stop(AdminBgStopRequest()).timeout(const Duration(seconds: 8));
       loggy.warning('macOS stop: AdminBg.Stop ok in ${sw.elapsedMilliseconds}ms');
       return true;
     } catch (error) {
