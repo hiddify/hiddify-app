@@ -194,6 +194,12 @@ void main() {
       expect(hiddenProtocols, contains('ikev2-server'));
     });
 
+    test('asks for the account of an OpenConnect server', () {
+      final node = schema.endpoints['openconnect']!;
+      expect(essentialsOf('openconnect', node, docs), ['server', 'username', 'password', 'auth_group', 'flavor']);
+      expect(hiddenProtocols, isNot(contains('openconnect')));
+    });
+
     test('offers the SSTP client, not the server', () {
       expect(schema.endpoints['sstp-client'], isNotNull);
       expect(hiddenProtocols, contains('sstp-server'));

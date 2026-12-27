@@ -83,6 +83,7 @@ String protocolName(String type) => switch (type) {
   'dnstt' => 'DNSTT',
   'ikev2-client' => 'IKEv2',
   'sstp-client' => 'SSTP',
+  'openconnect' => 'OpenConnect',
   'xray' => 'xray',
   '' => '?',
   _ => type[0].toUpperCase() + type.substring(1),

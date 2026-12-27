@@ -2344,6 +2344,18 @@
    "description": "Authentication username.",
    "label": "Username"
   },
+  "openconnect.auth_group": {
+   "description": "The login group, when the server lists several. Write it as the server names it.",
+   "label": "Login group"
+  },
+  "openconnect.flavor": {
+   "description": "The kind of server: `anyconnect` (Cisco AnyConnect and ocserv), `gp` (GlobalProtect), `fortinet`, `f5`, `pulse` or `nc` (Juniper Network Connect). `anyconnect` is used by default.",
+   "label": "Server type"
+  },
+  "openconnect.server": {
+   "description": "The server's address, with its port when it is not 443, such as `vpn.example.com:8443`.",
+   "label": "Server"
+  },
   "psiphon.allow_default_dns_resolver_with_bind_to_device": {
    "description": "Let Psiphon use the system DNS resolver while bound to a network interface.",
    "label": "Allow default DNS resolver with bind to device"

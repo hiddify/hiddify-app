@@ -419,6 +419,7 @@ const essentialFields = <String, List<String>>{
   'soar': ['domain', 'public_key', 'resolvers'],
   'ikev2-client': ['pre_shared_key', 'username', 'password', 'remote_id', 'local_id', 'transport'],
   'sstp-client': ['username', 'password', 'host', 'tls'],
+  'openconnect': ['username', 'password', 'auth_group', 'flavor'],
 };
 
 /// Fields the editor tucks under "Connection options": how the core dials, the same for every protocol.
@@ -473,6 +474,7 @@ const tlsRequiredProtocols = {
   'anytls',
   'trusttunnel',
   'shadowtls',
+  'sstp-client',
 };
 
 /// The transports the wizard offers, in its order; a protocol gets the ones its schema has.

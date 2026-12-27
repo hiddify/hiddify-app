@@ -342,6 +342,46 @@ void main() {
     expect(((draft?['tls'] as Map)['utls'] as Map)['fingerprint'], 'chrome');
   });
 
+  // their TLS has no `enabled` and no `utls`, and the core refuses a config with an unknown field (#3102)
+  for (final (type, steps) in [('openconnect', 3), ('openvpn-client', 2), ('masque', 3)]) {
+    testWidgets('the wizard has no security step for $type, which is always in TLS', (tester) async {
+      Map<String, dynamic>? draft;
+      await pump(
+        tester,
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async => draft = await ProxyWizardPage.open(
+                context,
+                kind: type == 'masque' ? ConfigItemKind.outbound : ConfigItemKind.endpoint,
+                type: type,
+                tags: const [],
+                data: data,
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.text('Step 1 of $steps'), findsOneWidget);
+      if (type != 'openconnect') return;
+      await tester.enterText(find.byType(TextField).at(1), 'vpn.example.com');
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('Login group'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).first, 'alice');
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Create draft'));
+      await tester.pumpAndSettle();
+      expect(draft, isNotNull);
+      expect(draft!.containsKey('tls'), isFalse);
+      expect(draft!['username'], 'alice');
+    });
+  }
+
   testWidgets('a repeated proxy is marked; which ones run is not set here', (tester) async {
     final copy = {...(config['outbounds']! as List<dynamic>)[0] as Map<String, dynamic>, 'tag': 'my-vless copy'};
     final json = jsonEncode({

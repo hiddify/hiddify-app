@@ -46,8 +46,9 @@ abstract final class ProfileCredentials {
       wwwAuthenticate.any((value) => RegExp(r'(^|,)\s*basic\b', caseSensitive: false).hasMatch(value));
 
   /// The endpoint types that keep a user name, a password and the server certificate the user trusts the
-  /// same way: OpenVPN and SSTP (`certificate_sha256` pins the certificate in place of the authority).
-  static const vpnClientTypes = {'openvpn-client', 'sstp-client'};
+  /// same way: OpenVPN, SSTP (`certificate_sha256` pins the certificate in place of the authority) and
+  /// OpenConnect (`peer_fingerprint` pins its public key).
+  static const vpnClientTypes = {'openvpn-client', 'sstp-client', 'openconnect'};
 
   static final _ovpnRemote = RegExp(r'^\s*remote\s', multiLine: true);
   static final _ovpnAuthUserPass = RegExp(r'^\s*auth-user-pass\b', multiLine: true);
@@ -103,10 +104,21 @@ abstract final class ProfileCredentials {
     return endpoints.length == 1 ? endpoints : const [];
   }
 
-  /// The OpenVPN and SSTP client endpoints of a sing-box config [content] the user adds, which
+  /// Whether [endpoint], an OpenConnect one, signs in with something else than a user name and
+  /// password: the cookie of a session, a client certificate, or answers to the server's forms.
+  static bool _openConnectSignsInOtherwise(Map<String, dynamic> endpoint) {
+    bool given(Object? value) => value != null && value != '' && (value is! List || value.isNotEmpty);
+    final tls = endpoint['tls'];
+    return given(endpoint['cookie']) ||
+        given(endpoint['form_entries']) ||
+        (tls is Map && (given(tls['client_certificate']) || given(tls['client_certificate_path'])));
+  }
+
+  /// The OpenVPN, SSTP and OpenConnect client endpoints of a sing-box config [content] the user adds, which
   /// sign in with a user name and password and carry none, with the JSON they are in (a whole
   /// config, or one endpoint alone); null when there is none. An OpenVPN endpoint with a static
-  /// key, and an SSTP one that signs in with a certificate (EAP-TLS), need none.
+  /// key, an SSTP one that signs in with a certificate (EAP-TLS), and an OpenConnect one with a cookie or a
+  /// client certificate, need none.
   static (Object, List<Map<String, dynamic>>)? _vpnClientsWithoutCredentials(String content) {
     if (!content.trimLeft().startsWith('{')) return null;
     final Object? config;
@@ -128,26 +140,27 @@ abstract final class ProfileCredentials {
       for (final endpoint in own)
         if ((endpoint['username'] ?? '') == '' &&
             !(endpoint['type'] == 'openvpn-client' && endpoint['mode'] == 'static_key') &&
-            !(endpoint['type'] == 'sstp-client' && endpoint['eap_tls'] != null))
+            !(endpoint['type'] == 'sstp-client' && endpoint['eap_tls'] != null) &&
+            !(endpoint['type'] == 'openconnect' && _openConnectSignsInOtherwise(endpoint)))
           endpoint,
     ];
     return missing.isEmpty ? null : (config, missing);
   }
 
-  /// Whether [content], a sing-box config the user adds, has an OpenVPN or SSTP endpoint that
+  /// Whether [content], a sing-box config the user adds, has an OpenVPN, SSTP or OpenConnect endpoint that
   /// signs in with a user name and password and carries none. An OpenVPN server always asks for
   /// them (`auth-user-pass`), so they are asked for when it is added, as for an `.ovpn` file.
   static bool vpnJsonNeedsCredentials(String content) => _vpnClientsWithoutCredentials(content) != null;
 
-  /// The first endpoint [vpnJsonNeedsCredentials] finds, to name it to the user: its server, and
-  /// whether it is an SSTP one.
-  static ({String server, bool sstp}) vpnJsonServer(String content) {
+  /// The first endpoint [vpnJsonNeedsCredentials] finds, to name it to the user: its server and
+  /// its type.
+  static ({String server, String type}) vpnJsonServer(String content) {
     final endpoint = _vpnClientsWithoutCredentials(content)!.$2.first;
     final servers = endpoint['servers'];
     final first = servers is List && servers.isNotEmpty ? servers.first : null;
     final firstServer = first is Map ? first['server'] : null;
     final server = endpoint['server'] ?? firstServer ?? endpoint['tag'] ?? 'OpenVPN';
-    return (server: '$server', sstp: endpoint['type'] == 'sstp-client');
+    return (server: '$server', type: endpoint['type'] as String);
   }
 
   /// [content] with [credentials] in every endpoint [vpnJsonNeedsCredentials] finds; as it is when
@@ -199,8 +212,18 @@ abstract final class ProfileCredentials {
     }
   }
 
-  /// The pin of [endpoint]'s type: SSTP's TLS pins by `certificate_sha256`, OpenVPN by `peer_fingerprint`.
-  static String _pinKey(Map<String, dynamic> endpoint) => endpoint['type'] == 'sstp-client' ? 'certificate_sha256' : 'peer_fingerprint';
+  /// The pin of [endpoint]'s type: SSTP's TLS pins by `certificate_sha256`, OpenVPN and OpenConnect by
+  /// `peer_fingerprint`.
+  static String _pinKey(Map<String, dynamic> endpoint) =>
+      endpoint['type'] == 'sstp-client' ? 'certificate_sha256' : 'peer_fingerprint';
+
+  /// The certificate authority of [endpoint]'s type; the file it may be in has `_path` after it.
+  static String _caKey(Map<String, dynamic> endpoint) =>
+      endpoint['type'] == 'openconnect' ? 'certificate_authority' : 'certificate';
+
+  /// [fingerprint] as the pin of [endpoint]'s type is written: OpenConnect names the hash, of the public key.
+  static String _pin(Map<String, dynamic> endpoint, String fingerprint) =>
+      endpoint['type'] == 'openconnect' ? 'sha256:$fingerprint' : fingerprint;
 
   /// The stored profile [json] with the server certificate of [fingerprint] (canonical: 64
   /// lowercase hex digits) pinned in its OpenVPN endpoint [tag], in place of its certificate
@@ -213,11 +236,11 @@ abstract final class ProfileCredentials {
     if (targets.isEmpty) return null;
     for (final endpoint in targets) {
       final tls = endpoint['tls'] is Map<String, dynamic> ? endpoint['tls'] as Map<String, dynamic> : <String, dynamic>{};
-      tls.remove('certificate');
-      tls.remove('certificate_path');
+      tls.remove(_caKey(endpoint));
+      tls.remove('${_caKey(endpoint)}_path');
       tls.remove('peer_fingerprint');
       tls.remove('certificate_sha256');
-      tls[_pinKey(endpoint)] = [fingerprint];
+      tls[_pinKey(endpoint)] = [_pin(endpoint, fingerprint)];
       endpoint['tls'] = tls;
     }
     return const JsonEncoder.withIndent('  ').convert(config);
@@ -249,7 +272,7 @@ abstract final class ProfileCredentials {
     final tls = endpoint['tls'];
     if (tls is! Map) return null;
     // the core stores a list of one as the value alone
-    final certificates = switch (tls['certificate']) {
+    final certificates = switch (tls[_caKey(endpoint)]) {
       final String one => [one],
       final List<dynamic> many => many.whereType<String>().toList(),
       _ => const <String>[],
@@ -312,7 +335,7 @@ abstract final class ProfileCredentials {
         final List<dynamic> many => many,
         _ => const <Object?>[],
       };
-      final trustedByUser = oldTls is Map && oldTls['certificate'] == null && pinned.isNotEmpty;
+      final trustedByUser = oldTls is Map && oldTls[_caKey(old)] == null && pinned.isNotEmpty;
       final tls = endpoint['tls'];
       if (trustedByUser && tls is Map<String, dynamic> && tls[_pinKey(endpoint)] == null) {
         final now = _caDigest(endpoint);
@@ -320,8 +343,8 @@ abstract final class ProfileCredentials {
         // another certificate authority than the one the user put aside: the server changed it, and
         // the new one is tried before the user is asked
         if (now != null && replaced != null && now != replaced) continue;
-        tls.remove('certificate');
-        tls.remove('certificate_path');
+        tls.remove(_caKey(endpoint));
+        tls.remove('${_caKey(endpoint)}_path');
         tls[_pinKey(endpoint)] = List<Object?>.of(pinned);
         if ((endpoint['tag'], replaced ?? now) case (final String tag, final String digest)) kept[tag] = digest;
         changed = true;

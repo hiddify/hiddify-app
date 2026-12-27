@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/features/profile/data/profile_credentials.dart';
+import 'package:hiddify/features/profile/widget/credentials_dialog.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 
 void main() {
@@ -52,6 +53,61 @@ void main() {
       expect(carried['username'], 'u');
       expect(carried['password'], 'old');
       expect((carried['tls'] as Map)['certificate_sha256'], [fingerprint]);
+    });
+  });
+
+  group('OpenConnect', () {
+    String openconnect({String username = '', Object? ca = const ['CA'], List<String>? pinned, Map<String, dynamic> more = const {}}) =>
+        jsonEncode({
+          'endpoints': [
+            {
+              'type': 'openconnect',
+              'tag': 'vpn',
+              'server': 'vpn.example.com:8443',
+              if (username.isNotEmpty) 'username': username,
+              if (username.isNotEmpty) 'password': 'old',
+              ...more,
+              'tls': {'certificate_authority': ?ca, 'peer_fingerprint': ?pinned},
+            },
+          ],
+        });
+
+    test('a trusted certificate is pinned by its public key, in place of the authority', () {
+      final trusted = endpoint(ProfileCredentials.ovpnJsonTrusting(openconnect(), 'vpn', fingerprint)!)['tls'] as Map;
+      expect(trusted, {
+        'peer_fingerprint': ['sha256:$fingerprint'],
+      });
+      expect(ProfileCredentials.ovpnCasReplaced(openconnect(), 'vpn'), contains('vpn'));
+    });
+
+    test('an update keeps what the user gave while the server sends the same authority', () {
+      final replaced = ProfileCredentials.ovpnCasReplaced(openconnect(), 'vpn');
+      final old = openconnect(username: 'u', ca: null, pinned: ['sha256:$fingerprint']);
+      final carried = endpoint(ProfileCredentials.carryOvpnEdits(old, openconnect(), casReplaced: replaced).json);
+      expect(carried['username'], 'u');
+      expect(carried['tls'], {
+        'peer_fingerprint': ['sha256:$fingerprint'],
+      });
+      final other = openconnect(ca: ['OTHER']);
+      expect(endpoint(ProfileCredentials.carryOvpnEdits(old, other, casReplaced: replaced).json)['tls'], {
+        'certificate_authority': ['OTHER'],
+      });
+    });
+
+    test('is asked for credentials when added, unless it signs in without them', () {
+      expect(ProfileCredentials.vpnJsonNeedsCredentials(openconnect()), isTrue);
+      expect(ProfileCredentials.vpnJsonServer(openconnect()), (server: 'vpn.example.com:8443', type: 'openconnect'));
+      expect(ProfileCredentials.vpnJsonNeedsCredentials(openconnect(username: 'u')), isFalse);
+      expect(ProfileCredentials.vpnJsonNeedsCredentials(openconnect(more: {'cookie': 'c'})), isFalse);
+    });
+
+    test('the errors of the core that credentials answer, and the ones they do not', () {
+      expect(ProfileCredentials.ovpnAuthFailed('authentication failed: gateway rejected the primary credentials'), isTrue);
+      expect(ProfileCredentials.ovpnAuthFailed('authentication failed: dynamic challenge required: OTP'), isFalse);
+      expect(vpnServerOf('OpenConnect'), VpnServer.openconnect);
+      expect(vpnServerOf('SSTP Client'), VpnServer.sstp);
+      expect(vpnServerOf('OpenVPN Client'), VpnServer.openvpn);
+      expect(vpnServerOf('VLESS'), isNull);
     });
   });
 
@@ -107,7 +163,7 @@ void main() {
         ],
       });
       expect(ProfileCredentials.vpnJsonNeedsCredentials(alone), isTrue);
-      expect(ProfileCredentials.vpnJsonServer(alone), (server: 'vpn.example.com', sstp: false));
+      expect(ProfileCredentials.vpnJsonServer(alone), (server: 'vpn.example.com', type: 'openvpn-client'));
       final filled = jsonDecode(ProfileCredentials.vpnJsonWithCredentials(alone, (username: 'u', password: 'p'))) as Map;
       expect(filled['username'], 'u');
     });
@@ -131,7 +187,7 @@ void main() {
           {'type': 'sstp-client', 'tag': 'vpn', 'server': 'sstp.example.com'},
         ],
       });
-      expect(ProfileCredentials.vpnJsonServer(sstp), (server: 'sstp.example.com', sstp: true));
+      expect(ProfileCredentials.vpnJsonServer(sstp), (server: 'sstp.example.com', type: 'sstp-client'));
     });
   });
 

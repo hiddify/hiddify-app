@@ -17,7 +17,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'ovpn_prompt.g.dart';
 
-/// What an OpenVPN server that refused the connection needs from the user, from the error its
+/// What an OpenVPN, SSTP or OpenConnect server that refused the connection needs from the user, from the error its
 /// endpoint gave up with (the core reports it as the proxy's error): a user name and password, or
 /// trust in a server certificate the profile does not trust.
 sealed class OvpnNeed {
@@ -30,7 +30,7 @@ sealed class OvpnNeed {
     if (ProfileCredentials.ovpnUntrustedFingerprint(proxy.error) case final fingerprint?) {
       return OvpnTrustNeed(proxy, fingerprint, changed: proxy.error.contains('peer fingerprint mismatch'));
     }
-    if ((proxy.type.toLowerCase().contains('openvpn') || proxy.type.toLowerCase().contains('sstp')) && ProfileCredentials.ovpnAuthFailed(proxy.error)) {
+    if (vpnServerOf(proxy.type) != null && ProfileCredentials.ovpnAuthFailed(proxy.error)) {
       return OvpnCredentialsNeed(proxy);
     }
     return null;
@@ -144,19 +144,24 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
     String? Function(String json)? change;
     switch (need) {
       case OvpnTrustNeed(:final fingerprint, :final changed):
-        loggy.info("OpenVPN [${proxy.tag}] does not trust the server certificate, asking the user");
+        loggy.info("VPN [${proxy.tag}] does not trust the server certificate, asking the user");
         final trust = await dialogs.show<bool>(
-          TrustCertificateDialog(name: name, fingerprint: fingerprint, changed: changed),
+          TrustCertificateDialog(
+            name: name,
+            fingerprint: fingerprint,
+            changed: changed,
+            publicKey: vpnServerOf(proxy.type) == VpnServer.openconnect,
+          ),
         );
         if (trust == true) {
           change = (json) => ProfileCredentials.ovpnJsonTrusting(json, tag, fingerprint);
         }
       case OvpnCredentialsNeed():
-        loggy.info("OpenVPN [${proxy.tag}] refused the credentials, asking the user");
+        loggy.info("VPN [${proxy.tag}] refused the credentials, asking the user");
         final username = ProfileCredentials.ovpnUsername(stored, tag);
         final credentials = await dialogs.show<Credentials>(
           CredentialsDialog(
-            title: proxy.type.toLowerCase().contains('sstp') ? c.sstpTitle : c.openvpnTitle,
+            title: vpnSignInTitle(t, vpnServerOf(proxy.type)),
             message: c.openvpnMsg(name: name),
             username: username,
             error: username == null ? null : c.wrong,

@@ -689,6 +689,9 @@ class HiddifyCoreService with InfraLogger {
   TaskEither<String, Unit> restart(String path, String name, bool disableMemoryLimit) {
     return TaskEither(() async {
       loggy.debug("restarting");
+      // as in [start]: the new run would first show the errors of the last one, and the user was asked again for the
+      // password or the trust just given
+      latest = OutboundGroupList();
       if (core.managesLifecycle) {
         try {
           // a connection in the VPN service restarts there, without being torn down and installed

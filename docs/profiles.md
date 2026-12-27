@@ -158,14 +158,14 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   `5d`; the whole sentence of `profileUpdatedAgo` on hover), so one that keeps failing stands out.
 - **Editing the config:** the details page saves with `offlineUpdate`, which validates the new
   text the same way.
-- **OpenVPN and SSTP credentials when added:** a config added as content is asked for a user name and
+- **OpenVPN, SSTP and OpenConnect credentials when added:** a config added as content is asked for a user name and
   password before it is parsed (`AddProfileNotifier._withOvpnCredentials`) when it does not carry them:
   an `.ovpn` with a bare `auth-user-pass` (`ProfileCredentials.ovpnNeedsCredentials`), or a sing-box
-  JSON, whole or one endpoint alone, with an `openvpn-client` or `sstp-client` endpoint and no
-  `username` (`ProfileCredentials.vpnJsonNeedsCredentials`; an OpenVPN `static_key` endpoint and an
-  SSTP one with `eap_tls` are not asked for). They are written into the profile. Cancelling adds it
+  JSON, whole or one endpoint alone, with an `openvpn-client`, `sstp-client` or `openconnect` endpoint and no
+  `username` (`ProfileCredentials.vpnJsonNeedsCredentials`; an OpenVPN `static_key` endpoint, an
+  SSTP one with `eap_tls`, and an OpenConnect one with a `cookie`, `form_entries` or a client certificate are not asked for). They are written into the profile. Cancelling adds it
   without them, and `OvpnPrompt` asks when the server refuses the connection.
-- **OpenVPN and SSTP answers:** what the user gave an endpoint (`OvpnPrompt`: credentials, or trust in a
+- **OpenVPN, SSTP and OpenConnect answers:** what the user gave an endpoint (`OvpnPrompt`: credentials, or trust in a
   server certificate the profile does not trust) is carried into each update where the server sends none
   (`ProfileCredentials.carryOvpnEdits`). Trusting a certificate puts the endpoint's certificate authority
   aside; its digest is kept beside the config (`OvpnTrustStore`, `configs/<id>.ovpn-trust`). An update
@@ -240,6 +240,13 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   core imports an `sstp://user:pass@host:port?sni=&insecure=1&auth=mschapv2&mppe=1#name` link, and the app only
   lists it (`protocolCatalog` leaves it in "other", `essentialFields` asks for username, password, host and TLS,
   `sstp-server` is hidden). The picker shows it once `assets/config_editor/config_schema.json` is regenerated.
+- **OpenConnect (AnyConnect):** `openconnect` (Cisco AnyConnect, ocserv, GlobalProtect, Fortinet, F5, Pulse, Juniper;
+  `with_openconnect`) is a core endpoint too. The core imports an `openconnect://user:pass@host:port?flavor=&group=&sni=&insecure=1#name`
+  link. Its errors are in the words of OpenVPN's, so `OvpnPrompt` asks for the user name and password, or for trust; the fingerprint is of the
+  certificate's **public key** (`TrustCertificateDialog.publicKey`), pinned as `tls.peer_fingerprint: "sha256:<hex>"`. What the server asks
+  beyond these (a one-time code, a browser) is only shown as the error of the proxy; the app cannot answer it yet.
+- **Security step of the wizard:** only for a type whose `tls` has an `enabled` field. OpenVPN, OpenConnect and MASQUE are always in
+  TLS of their own, and the core refuses `enabled` or `utls` there.
 - **IKEv2 links:** the core imports a `zedsecure://` link (the ZedSecure app's: base64url JSON with a name and one
   server) of kind `ikev2` as an `ikev2-client`. Its other kinds, a secret encrypted for that app (`zsx:`) and a
   certificate that is only in a phone's key store are refused with the reason.
