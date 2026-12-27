@@ -337,6 +337,8 @@ windows-zip-release:
 # 	repacking needs Windows' own tar.exe: GNU tar from Git Bash ignores -a for .zip and writes a plain tar
 	@LAUNCHER="$$(pwd)/$(WINDOWS_PORTABLE_LAUNCHER)"; \
 	test -f "$$LAUNCHER" || { echo "missing $(WINDOWS_PORTABLE_LAUNCHER)"; exit 1; }; \
+	if grep -aqiE '(vcruntime|msvcp|ucrtbase|api-ms-win-crt)[a-z0-9_-]*\.dll' "$$LAUNCHER"; then \
+	  echo "$(WINDOWS_PORTABLE_LAUNCHER) needs the Visual C++ runtime, which is not beside it (windows/launcher/CMakeLists.txt)"; exit 1; fi; \
 	FULL_PATH=$$(ls dist/*/*.zip | head -n 1); \
 	ZIP_DIR=$$(dirname "$$FULL_PATH"); \
 	ZIP_FILE=$$(basename "$$FULL_PATH"); \

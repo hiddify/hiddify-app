@@ -2250,7 +2250,9 @@
         "noPlan": "The page offers no plan and gives no reason",
         "addressCountry": "The page tells no region; the country of the address decides",
         "telegramAppsOnly": "The apps connect, but t.me does not open",
-        "telegramSiteOnly": "t.me opens, but Telegram's server does not answer the apps"
+        "telegramSiteOnly": "t.me opens, but Telegram's server does not answer the apps",
+        "awsSiteOnly": "aws.amazon.com opens, but the console's sign-in page does not",
+        "awsConsoleOnly": "The console's sign-in page opens, but aws.amazon.com does not"
       },
       "sheet": {
         "howChecked": "How it is checked",
@@ -2290,6 +2292,7 @@
         "perplexity": "Opens perplexity.ai. If the site first asks the browser to prove it is a person, as it does for many proxies, asks Perplexity's API instead, which answers without an account. The country shown is the one the site places the address in.",
         "youtubeMusic": "Opens youtube.com/musicpremium and looks for a plan on sale (its price, the trial button), as for YouTube Premium. YouTube sells Music Premium only where it places the address, and says \"Premium is not available in your country\" elsewhere.",
         "playstation": "Opens playstation.com without following its redirect. Sony's network turns away addresses it distrusts (\"Access Denied\") and sends the others to the site of their country. PlayStation Network is not offered in Russia, Belarus and the sanctioned countries.",
+        "aws": "Opens aws.amazon.com and the sign-in page of the AWS console. If only one of them opens, the result is Partly. AWS also goes by the country and the payment card of your account, which no check can see.",
         "ipType": "Asks ipquery.io where the address the services see is, and whether it belongs to a datacenter, a VPN, a proxy or Tor, which is what makes sites turn it away, with its risk score and network. Cloudflare tells the country when ipquery.io does not answer."
       },
       "address": {

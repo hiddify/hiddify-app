@@ -172,6 +172,28 @@ void main() {
     expect(find.text('POST http://149.154.167.50:443/api'), findsOneWidget);
   });
 
+  testWidgets('AWS tells which half works', (tester) async {
+    final t = await show(tester);
+    final strings = t.dialogs.serviceCheck;
+    final aws = ServiceCheckResult(
+      id: 'aws',
+      category: ServiceCategory.SERVICE_CATEGORY_IP_REPUTATION,
+      status: ServiceStatus.SERVICE_STATUS_PARTIAL,
+      detail: "aws.amazon.com opens, but the console's sign-in page does not",
+    );
+    reports.add(ServiceCheckReport(tag: 'proxy', done: true, results: [aws]));
+    await tester.pump();
+    expect(find.text(strings.details.awsSiteOnly), findsOneWidget);
+    expect(
+      serviceDetail(t, "the console's sign-in page opens, but aws.amazon.com does not"),
+      strings.details.awsConsoleOnly,
+    );
+
+    await tester.tap(find.text('Amazon Web Services (AWS)'));
+    await tester.pumpAndSettle();
+    expect(find.text(strings.about.aws), findsOneWidget);
+  });
+
   testWidgets("NotebookLM is listed by Google's new name and its old one", (tester) async {
     await show(tester);
     reports.add(
