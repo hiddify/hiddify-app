@@ -24,7 +24,8 @@ the sing-box config from it. App-only preferences (window, language, intro, …)
    kebab-case key (`resolve-destination`, `mixed-port`, …).
 2. `ConfigOptions.singboxConfigOptions` watches all of them and builds a `SingboxConfigOption`
    (`_singboxConfigOptions`). With the kill switch on, the result goes through `withKillSwitch`
-   (VPN mode, strict route, no system proxy).
+   (VPN mode, strict route, no system proxy; without "Custom routing" also no region bypass, no
+   direct `default-outbound` and no `unowned-tun` bypass).
 3. At connect, `ConfigOptionRepository.fullOptionsOverrided(profile.profileOverride())` puts the
    profile's overrides on top. A profile cannot change the kill switch or the user's own block-QUIC
    choice, and keeps the user's DNS behind extra security.
@@ -45,6 +46,8 @@ the sing-box config from it. App-only preferences (window, language, intro, …)
    catch-all block-QUIC reject (a proxy rule keeps its own), and keeps the remote DNS as the DNS
    default. `block` refuses what no rule matches (#3079): the core adds a last route rule with no
    condition that rejects at once, and `route.final` stays the proxy, for the core's own requests.
+   Where the engine runs in another process than the app (all but Android), the app's downloads would be
+   refused too: they go by the app's own port (`app-proxy-port`, `appProxyProvider`), which the core lets out.
    Names are still resolved. A profile cannot change it.
 7. `network-bonding` (off by default, `ConfigOptions.combineNetworks`, "Combine internet connections" on the
    routing options page): the core spreads the TCP connections to the proxies over all the networks of
@@ -109,8 +112,8 @@ applied then too; when it changes the TUN the core refuses the hot reload and is
   and start again.
 - Anything else: `ConnectionNotifier.reconnect` → `HiddifyCoreService.reload`, a hot reload, with a
   restart when the core cannot hot-reload it. In the iOS VPN, which has 50 MB, that is also the case for
-  another profile and for one of 128 KB or more: a hot reload keeps the old and the new config in
-  memory at once. A hot reload that builds the running config changes nothing. A macOS Network Extension is reloaded over its control port, and the new config is then
+  another profile and for one of 128 KB or more, unless neither the profile nor the settings changed: a
+  hot reload keeps the old and the new config in memory at once. A hot reload that builds the running config changes nothing. A macOS Network Extension is reloaded over its control port, and the new config is then
   saved in the VPN profile (`CoreInterfaceMacOS.reloadManaged`).
 - While disconnected nothing happens; the next connect sends the current options.
 
@@ -138,13 +141,14 @@ applied then too; when it changes the TUN the core refuses the hot reload and is
   `kill-switch`, `kill-switch-allow-lan` and
   `kill-switch-apple-push` (`VPNManager.swift`). Renaming such a key breaks the
   native side.
-- Export is `SingboxConfigOption.toJson()`; import walks the `preferences` map. A key in one and
-  not the other does not round-trip.
+- Export is `SingboxConfigOption.toJson()` of the user's own options (`ownSingboxConfigOptions`, before
+  the kill switch changes any); import walks the `preferences` map. A key in one and not the other
+  does not round-trip.
 - Per-app proxy on Android does not go through the core: `VPNService` reads its preference lists.
-- A list setting kept as JSON (`lan-sharing-allowed-ips`, `lan-sharing-trusted-wifi`, with
-  `mapFrom: decodeStringList, mapTo: jsonEncode`) does not import from an exported options file,
-  whose value is a JSON list, not the stored string: the import skips it. A plain
-  `List<String>` preference is stored joined by `;`, which an SSID may contain.
+- An exported value is what the core gets, not always what is stored: a list kept as JSON text
+  (`mapFrom: decodeStringList, mapTo: jsonEncode`) is a list there, `block-quic` a boolean.
+  `PreferencesNotifier.importValue` takes both. A plain `List<String>` preference is stored joined by
+  `;`, which an SSID may contain.
 - The LAN sharing guard (allowed devices, trusted Wi-Fi networks) is checked by the core for each
   connection on the shared ports: a change of network needs no reconnect. The Wi-Fi network is
   known on Windows and Linux only, so the setting shows there only ([desktop control](desktop-control.md)).

@@ -15,7 +15,8 @@ class ProfileUpdateItem {
   /// Why it failed, when it did.
   final Object? error;
 
-  /// When its updates began to fail, when it failed: as the update run saves it.
+  /// When its updates began to fail, when it failed in a run that counts (see
+  /// ForegroundProfilesUpdateNotifier.failuresAfter).
   final DateTime? failingSince;
 
   bool get isDone => step == ProfileUpdateStep.updated || step == ProfileUpdateStep.failed;

@@ -87,9 +87,7 @@ class ConfigEditor extends HookConsumerWidget {
         otherTags: tagsExcept(textOf(item['tag'])),
       );
       if (edited == null) return;
-      doc.replace(kind, index, edited);
-      // the proxies that connect through this one follow its new name
-      if (textOf(edited['tag']) case final String tag when tag.isNotEmpty) doc.retarget(textOf(item['tag']) ?? '', tag);
+      doc.edit(kind, index, edited);
       commit();
     }
 

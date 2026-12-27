@@ -86,15 +86,15 @@ void main() {
     expect(find.text('2'), findsOneWidget, reason: 'failed');
     expect(find.text(strings.local(count: 4)), findsOneWidget);
 
-    // only the one failing for over 3 days is offered for deleting, checked
+    // only the one failing for over 3 days is offered for deleting, and the user checks it
     expect(find.text(strings.stale.title), findsOneWidget);
     expect(find.widgetWithText(CheckboxListTile, 'dead'), findsOneWidget);
     expect(find.widgetWithText(CheckboxListTile, 'broken'), findsNothing);
     expect(find.text('broken'), findsOneWidget, reason: 'listed with its error');
-    expect(find.text(strings.stale.delete(count: 1)), findsOneWidget);
+    expect(find.text(strings.stale.delete(count: 0)), findsOneWidget);
 
     await tester.tap(find.widgetWithText(CheckboxListTile, 'dead'));
     await tester.pump();
-    expect(find.text(strings.stale.delete(count: 0)), findsOneWidget);
+    expect(find.text(strings.stale.delete(count: 1)), findsOneWidget);
   });
 }

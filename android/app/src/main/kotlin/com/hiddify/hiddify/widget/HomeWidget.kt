@@ -7,7 +7,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -33,6 +32,7 @@ import com.hiddify.hiddify.Settings
 import com.hiddify.hiddify.utils.GrpcClientProvider
 import com.hiddify.hiddify.bg.BoxService
 import com.hiddify.hiddify.bg.KillSwitch
+import com.hiddify.hiddify.bg.VpnPermission
 import com.hiddify.hiddify.constant.Action
 import com.hiddify.hiddify.constant.ServiceMode
 import com.hiddify.hiddify.constant.Status
@@ -787,7 +787,7 @@ object HomeWidget {
         val tap = "toggle/${action.key}/${if (on) "off" else "on"}"
         // the app must ask: what the snapshot says, or the VPN permission a connection moving to
         // VPN mode needs
-        val vpnAsked = action == WidgetAction.Mode && on && s.running && VpnService.prepare(context) != null
+        val vpnAsked = action == WidgetAction.Mode && on && s.running && !VpnPermission.given(context)
         v.setOnClickPendingIntent(
             R.id.widget_action,
             if (action.key in s.needsApp || vpnAsked) link(context, tap, 20 + action.ordinal) else background(context, s, tap),
@@ -1146,7 +1146,7 @@ object HomeWidget {
         val started = Settings.activeConfigPath.takeIf { it.isNotBlank() }?.let { File(it).nameWithoutExtension }
         val profileChanged = s.profileId != null && s.profileId != started
         if (started == null || profileChanged ||
-            (Settings.serviceMode == ServiceMode.VPN && VpnService.prepare(context) != null)
+            (Settings.serviceMode == ServiceMode.VPN && !VpnPermission.given(context))
         ) {
             return link(context, "connect", 13)
         }

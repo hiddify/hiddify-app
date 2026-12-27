@@ -46,6 +46,19 @@ void main() {
     expect(connectionRouteOf(base.copyWith(enableTun: false, routerMode: true)), (proxy: '', vpn: true));
   });
 
+  // the VPN refuses what no rule matches, the subscription's update too
+  test('VPN mode with other traffic blocked: by the port of the app itself', () async {
+    expect(base.appProxyPort, 0, reason: 'no port unless it is needed');
+    await container.read(ConfigOptions.defaultOutbound.notifier).update(DefaultOutbound.block);
+    final options = container.read(ConfigOptions.singboxConfigOptions).copyWith(enableTun: true);
+    expect(options.appProxyPort, greaterThan(0));
+    expect(options.appProxySecret, isNotEmpty);
+    expect(connectionRouteOf(options), (
+      proxy: 'socks5://hiddify:${Uri.encodeComponent(options.appProxySecret)}@127.0.0.1:${options.appProxyPort}',
+      vpn: false,
+    ));
+  });
+
   test('proxy mode: the local port, with the secret only when it asks for one', () {
     final proxy = base.copyWith(enableTun: false);
     expect(connectionRouteOf(proxy), (proxy: 'socks5://127.0.0.1:12334', vpn: false));

@@ -15,7 +15,8 @@ import com.hiddify.hiddify.Settings
  *
  * While the core starts, and after it stops by itself (a crash, a failed start or reload), the
  * service keeps a TUN that takes every app's traffic and drops it ([block]), so nothing goes out
- * around the tunnel until the core is up again or the user stops (hiddify-app#2486).
+ * around the tunnel until the core is up again or the user stops (hiddify-app#2486). The notification
+ * says so, and its Stop ends the block with one tap: there is no connection to hold a button for.
  */
 object KillSwitch {
     val on: Boolean get() = Settings.killSwitch

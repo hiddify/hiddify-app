@@ -162,6 +162,15 @@ class PreferencesNotifier<T, P> extends StateNotifier<T> {
     if (value != null) state = value;
   }
 
+  /// Sets the value an exported options file has. That file is the JSON the core gets, so its value is
+  /// not always what is stored: a switch stored as "on" is a boolean there, a list stored as text a list.
+  Future<void> importValue(Object? value) async {
+    if (state is List<String> && value is List) return update(List<String>.from(value) as T);
+    if (value is P) return updateRaw(value);
+    if (value is T) return update(value);
+    throw FormatException('unexpected type for the preference ${entry.key}');
+  }
+
   Future<void> update(T value) async {
     if (await entry.write(value)) state = value;
   }

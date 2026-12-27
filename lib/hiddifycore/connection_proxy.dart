@@ -1,4 +1,6 @@
+import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 
 /// The user the core's local ports ask for (hiddify-core config.ProxyUser).
 const _proxyUser = 'hiddify';
@@ -14,13 +16,21 @@ const ConnectionRoute noConnectionRoute = (proxy: '', vpn: false);
 ///
 /// - VPN mode (TUN, router mode): `vpn`. No local port is open there unless the user asked for it,
 ///   and the core goes through the VPN itself: through its engine on Android, where the VPN leaves
-///   the app out, else through the TUN, the name asked of the VPN's DNS.
+///   the app out, else through the TUN, the name asked of the VPN's DNS. While "Other traffic" is Block
+///   the VPN refuses what comes by the TUN and no rule matches, the app's own downloads too, so where
+///   the app is inside the VPN they go by the app's own port, which the core lets out (appProxyProvider).
 /// - Proxy and system proxy mode: `proxy`, the local port (socks5://user:password@127.0.0.1:port),
 ///   as hiddify-core's proxyListeners opens it (v2/config/inbound_ports.go): with the secret only when
 ///   the user asked for it, never as the system proxy, and always on the LAN sharing port's number.
 ConnectionRoute connectionRouteOf(SingboxConfigOption? options) {
   if (options == null) return noConnectionRoute;
-  if (options.enableTun || options.routerMode) return (proxy: '', vpn: true);
+  if (options.enableTun || options.routerMode) {
+    if (options.defaultOutbound == DefaultOutbound.block && options.appProxyPort > 0 && !PlatformUtils.isAndroid) {
+      final secret = Uri.encodeComponent(options.appProxySecret);
+      return (proxy: 'socks5://$_proxyUser:$secret@127.0.0.1:${options.appProxyPort}', vpn: false);
+    }
+    return (proxy: '', vpn: true);
+  }
   if (!options.enableMixedPort || options.mixedPort <= 0) return noConnectionRoute;
   final secret = localPortSecret(
     mixedPort: options.mixedPort,

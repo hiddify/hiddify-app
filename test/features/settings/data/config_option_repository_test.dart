@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 
 void main() {
   group('ConfigOptionRepository.keepOwnDnsBehindExtraSecurity', () {
@@ -108,6 +109,17 @@ void main() {
       expect(out['region'], 'ir');
       final names = [for (final rule in (out['route-rule'] as Map)['rules'] as List) (rule as Map)['name']];
       expect(names, [BuiltinRule.bypassLan.key, BuiltinRule.bypassRegion.key, 'mine']);
+    });
+
+    test('traffic no rule matches does not go direct, but with custom routing', () {
+      final direct = {...options(), 'default-outbound': 'direct', 'unowned-tun': 'bypass'};
+      final out = ConfigOptionRepository.withKillSwitch(direct);
+      expect((out['default-outbound'], out['unowned-tun']), ('proxy', UnownedTun.off.key));
+      final custom = ConfigOptionRepository.withKillSwitch(direct, customRouting: true);
+      expect((custom['default-outbound'], custom['unowned-tun']), ('direct', 'bypass'));
+      final block = {...options(), 'default-outbound': 'block', 'unowned-tun': 'block'};
+      final blocked = ConfigOptionRepository.withKillSwitch(block);
+      expect((blocked['default-outbound'], blocked['unowned-tun']), ('block', 'block'));
     });
 
     List<Object?> ruleNames(Map<String, dynamic> out) => [

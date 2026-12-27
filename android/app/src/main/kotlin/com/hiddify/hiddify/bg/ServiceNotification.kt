@@ -90,6 +90,12 @@ class ServiceNotification(private val status: MutableLiveData<Status>, private v
     private var active = false
     private val lock = Any()
 
+    /**
+     * The kill switch blocks the traffic and nothing is connected ([show]). Stop then ends the block at
+     * once, whatever hold-to-stop says: the app shows "disconnected", with no button to hold.
+     */
+    private var blocked = false
+
     private val modeLabel: String
         get() = service.getString(
             if (Settings.serviceMode == ServiceMode.VPN) R.string.mode_vpn else R.string.mode_proxy
@@ -131,8 +137,8 @@ class ServiceNotification(private val status: MutableLiveData<Status>, private v
         return NotificationCompat.Action.Builder(0, service.getText(R.string.stop), intent).build()
     }
 
-    /** Puts the service in the foreground with a static status line (starting / connected). */
-    fun show(profileName: String, @StringRes contentTextId: Int) {
+    /** Puts the service in the foreground with a static status line (starting / connected / [blocked]). */
+    fun show(profileName: String, @StringRes contentTextId: Int, blocked: Boolean = false) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Application.notification.createNotificationChannel(
                 NotificationChannel(
@@ -144,6 +150,7 @@ class ServiceNotification(private val status: MutableLiveData<Status>, private v
         }
         synchronized(lock) {
             active = true
+            this.blocked = blocked
             if (holdWatch == null) holdWatch = Settings.watchWidgetTap {
                 synchronized(lock) { shown?.let { render(it.title, it.text, it.header) } }
             }
@@ -155,7 +162,7 @@ class ServiceNotification(private val status: MutableLiveData<Status>, private v
         synchronized(lock) {
             if (!active) return
             // the kill switch can change while connected: the Stop button follows it
-            val next = Shown(profile.ifBlank { "Hiddify" }, text, header, KillSwitch.holdToStop)
+            val next = Shown(profile.ifBlank { "Hiddify" }, text, header, KillSwitch.holdToStop && !blocked)
             if (!foreground && next == shown) return
             shown = next
             val built = notificationBuilder

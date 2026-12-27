@@ -47,7 +47,8 @@ Each returns null when done, or why it was refused (`DesktopRefusal`), which the
 `SystemTrayNotifier` (`lib/features/system_tray/notifier/system_tray_notifier.dart`) listens to the
 connection and the profiles (`profilesNotifierProvider`). The proxies (`proxiesOverviewNotifierProvider`,
 the whole list, decoded and sorted on each update of the core) are listened to all the time only on
-Linux, whose tray shows a menu set beforehand. On Windows and macOS the app opens the menu itself
+Linux, whose tray shows a menu set beforehand. While the menu is open there is no new one (its items
+would get new ids, and a click in the open menu find none). On Windows and macOS the app opens the menu itself
 (`onTrayIconRightMouseDown`) and loads the proxies just before (`_loadProxies`, at most 2 s), so the
 list is not kept while the window is hidden and the proxies page closed. The menu is set again only when its text changes, so a new ping
 does not rebuild it. Menu keys carry a prefix (`profile:`, `proxy:`, `mode:`, `copy:`): a profile

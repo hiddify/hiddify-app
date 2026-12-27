@@ -74,6 +74,15 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
   /// Whether [_loadProxies] listens to the proxy list now.
   bool _loadingProxies = false;
 
+  /// Whether the app's own menu (Windows, macOS) is open, or its click on the way. The menu then
+  /// stays as it is: a new one has new ids, so a click in the open one found no item, and it has no
+  /// proxies, as [_loadProxies] is done.
+  bool _menuHeld = false;
+  Timer? _menuRelease;
+
+  /// The system tells of a click just after the menu has closed.
+  static const _clickWait = Duration(milliseconds: 500);
+
   /// Loads the proxy list for the menu about to open, and sets the menu with it. The list is
   /// listened to only meanwhile; the proxies notifier keeps it a little longer by itself.
   Future<void> _loadProxies() async {
@@ -188,6 +197,7 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
       }
     }
     final profiles = ref.read(profilesNotifierProvider).value ?? const <ProfileEntity>[];
+    if (_menuHeld) return; // refreshed once it has closed ([onTrayIconRightMouseDown])
     // the main group, not the one the proxies page switched to (a routing rule's); read only while
     // the tray keeps the list (Linux, or a menu being opened): a read alone would start the whole
     // list's stream for nothing
@@ -469,9 +479,21 @@ class SystemTrayNotifier extends _$SystemTrayNotifier with TrayListener, AppLogg
     // focus on the taskbar: the arrow keys moved between tray icons and closed the menu, and a
     // click elsewhere did not close it (#2570). tray_manager 0.5 activates the window only when
     // asked; later versions always do, but need a newer Flutter.
+    _menuRelease?.cancel();
+    _menuHeld = false;
     if (!_proxiesFollowed) await _loadProxies();
-    // ignore: deprecated_member_use
-    await trayManager.popUpContextMenu(bringAppToFront: PlatformUtils.isWindows);
+    _menuHeld = true;
+    try {
+      // returns once the menu has closed
+      // ignore: deprecated_member_use
+      await trayManager.popUpContextMenu(bringAppToFront: PlatformUtils.isWindows);
+    } finally {
+      _menuRelease?.cancel();
+      _menuRelease = Timer(_clickWait, () {
+        _menuHeld = false;
+        _refreshLogged();
+      });
+    }
   }
 }
 

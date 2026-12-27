@@ -51,10 +51,12 @@ void main() {
     await preferences.setString('lan-sharing-trusted-wifi', 'Smith Family;ACME-Office');
     await preferences.setString('github-proxy', 'https://me:pw@ghproxy.example');
     await preferences.setBool('lan-sharing-trust-wired', true);
+    await preferences.setString('selected_proxies', '{"select":"Smith DE 1"}');
     final info = await collectAppDiagnostics(container.read(Provider((ref) => ref)));
     final settings = info['settings']! as Map<String, Object?>;
     expect(settings['lan-sharing-trusted-wifi'], '<set>');
     expect(settings['github-proxy'], '<set>');
+    expect(settings['selected_proxies'], '<set>');
     expect(settings['lan-sharing-trust-wired'], isTrue);
   });
 

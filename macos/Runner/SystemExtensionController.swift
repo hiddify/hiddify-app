@@ -222,9 +222,10 @@ final class MacOSVPNController: NSObject, FlutterStreamHandler {
         case "stop":
             stopping = true
             emitStatus()
+            let timeout = (call.arguments as? [String: Any])?["timeout"] as? Int
             load { [weak self] error in
                 if let error = error { finish(error); return }
-                self?.stop(completion: finish)
+                self?.stop(timeout: timeout ?? Self.connectionTimeout, completion: finish)
             }
         case "save":
             guard let arguments = call.arguments as? [String: Any],
@@ -240,8 +241,9 @@ final class MacOSVPNController: NSObject, FlutterStreamHandler {
             load { [weak self] error in
                 guard let self = self else { return }
                 if let error = error { finish(error); return }
-                self.stop { error in
-                    if let error = error { finish(error); return }
+                // a tunnel that hangs is removed with its profile, so a stop that fails is no reason to keep it
+                self.stop(timeout: 5) { error in
+                    if let error = error { NSLog("hiddify vpn: reset without a clean stop: \(error.localizedDescription)") }
                     guard let manager = self.manager else { finish(nil); return }
                     manager.removeFromPreferences { error in
                         DispatchQueue.main.async {
@@ -427,7 +429,10 @@ final class MacOSVPNController: NSObject, FlutterStreamHandler {
         proto.excludeLocalNetworks = on && (settings["kill-switch-allow-lan"] as? Bool ?? true)
     }
 
-    private func stop(completion: @escaping (Error?) -> Void) {
+    /// Seconds macOS is waited for to start or stop the VPN.
+    private static let connectionTimeout = 60
+
+    private func stop(timeout: Int = MacOSVPNController.connectionTimeout, completion: @escaping (Error?) -> Void) {
         guard let manager = manager else { completion(nil); return }
         // Disable on demand before stopping, or macOS may immediately reconnect.
         manager.isOnDemandEnabled = false
@@ -437,7 +442,7 @@ final class MacOSVPNController: NSObject, FlutterStreamHandler {
             if manager.connection.status == .disconnected || manager.connection.status == .invalid {
                 completion(nil); return
             }
-            self.waitForConnection(connected: false, completion: completion)
+            self.waitForConnection(connected: false, timeout: timeout, completion: completion)
             manager.connection.stopVPNTunnel()
             self.connectionChanged()
         }
@@ -452,13 +457,13 @@ final class MacOSVPNController: NSObject, FlutterStreamHandler {
         }
     }
 
-    private func waitForConnection(connected: Bool, completion: @escaping (Error?) -> Void) {
+    private func waitForConnection(connected: Bool, timeout: Int = MacOSVPNController.connectionTimeout, completion: @escaping (Error?) -> Void) {
         operationID = UUID()
         let currentID = operationID
         waitingForConnection = connected
         sawConnecting = false
         pendingConnection = completion
-        DispatchQueue.main.asyncAfter(deadline: .now() + 60) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(timeout)) { [weak self] in
             guard let self = self, self.operationID == currentID, self.pendingConnection != nil else { return }
             if connected { self.manager?.connection.stopVPNTunnel() }
             self.finishConnection(vpnError("macOS timed out while \(connected ? "starting" : "stopping") the VPN."))

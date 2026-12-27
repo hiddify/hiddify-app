@@ -121,7 +121,9 @@ class ProfileDao extends DatabaseAccessor<Db> with _$ProfileDaoMixin, InfraLogge
       // not "Name (2) (2)"
       var name = entry.name.value;
       if (await getByName(name) != null) {
-        final match = _numbered.firstMatch(name);
+        // only a number of one digit is taken for such a copy's: "VIP (30)" is a provider's own name, for
+        // 30 days say, and its copy is "VIP (30) (2)", not "VIP (31)"
+        final match = _copyNumber.firstMatch(name);
         final base = match == null || match.start == 0 ? name : name.substring(0, match.start);
         // the next number after the one the name has, so "Work (2)" never becomes plain "Work"
         var n = match == null || match.start == 0 ? 2 : int.parse(match.group(1)!) + 1;
@@ -136,6 +138,7 @@ class ProfileDao extends DatabaseAccessor<Db> with _$ProfileDaoMixin, InfraLogge
 
   /// The number a taken name gets, " (2)".
   static final _numbered = RegExp(r' \((\d+)\)$');
+  static final _copyNumber = RegExp(r' \((\d)\)$');
 
   @override
   Future<void> edit(String id, ProfileEntriesCompanion entry) async {

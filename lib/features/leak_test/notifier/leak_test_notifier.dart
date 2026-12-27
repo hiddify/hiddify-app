@@ -65,8 +65,8 @@ final leakTestServiceProvider = Provider.autoDispose<LeakTestService>((ref) => L
 /// The leak test's requests on Android in VPN mode, which leaves the app outside the VPN: through
 /// the app's own port of the connection (appProxyProvider), with its secret; null elsewhere.
 final appPortLeakTestServiceProvider = Provider.autoDispose<LeakTestService?>((ref) {
+  if (!PlatformUtils.isAndroid) return null;
   final appProxy = ref.watch(appProxyProvider);
-  if (appProxy == null) return null;
   final client = DioHttpClient(
     timeout: const Duration(seconds: 15),
     userAgent: ref.watch(appInfoProvider).requireValue.userAgent,

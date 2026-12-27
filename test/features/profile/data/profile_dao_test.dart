@@ -41,6 +41,14 @@ void main() {
     expect(await nameOf('c'), 'Sub (3)');
   });
 
+  test("a number of the provider's own in brackets is not counted on", () async {
+    for (final name in ['VIP (30)', 'Sub (20261226123456789012)']) {
+      await dao.insert(entry('$name a', name: name));
+      await dao.insert(entry('$name b', name: name));
+      expect(await nameOf('$name b'), '$name (2)');
+    }
+  });
+
   test('a taken numbered name stays numbered when its plain name is free', () async {
     await dao.insert(entry('a', name: 'Work (2)'));
     await dao.insert(entry('b', name: 'Work (2)'));

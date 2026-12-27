@@ -16,6 +16,20 @@ echo "Current Version Name:${cstr_version}   Build Number:${cbuild_number}"
 read -p "new Version? (provide the next x.y.z semver) : " TAG 
 echo $TAG 
 [[ "$TAG" =~ ^[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}(\.dev|\.b[0-9]+)?$ ]] || { echo "Incorrect tag. e.g., 1.2.3, 1.2.3.b1 (its first beta) or 1.2.3.dev"; exit 1; } 
+# A stable tag downloads the released core v${CORE_VERSION} (the Makefile's CHANNEL=prod), a beta the draft one: what the
+# submodule has on top of that release would be in the betas and missing from the release.
+if [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    git -C hiddify-core fetch --quiet --tags || echo "WARNING: the core's tags were not fetched"
+    if ! missing=$(git -C hiddify-core rev-list --count "v${CORE_VERSION}..HEAD"); then
+        echo "Core tag v${CORE_VERSION} not found in hiddify-core"; exit 3;
+    fi
+    if [ "$missing" != "0" ]; then
+        echo "hiddify-core is ${missing} commits ahead of its release v${CORE_VERSION}, which this version would ship."
+        echo "Release the core first, then set core.version in dependencies.properties."
+        read -p "Release with the older core all the same? (y/N) : " answer
+        [ "$answer" == "y" ] || exit 4
+    fi
+fi
 IFS="." read -r -a VERSION_ARRAY <<< "$TAG" 
 VERSION_STR="${VERSION_ARRAY[0]}.${VERSION_ARRAY[1]}.${VERSION_ARRAY[2]}" 
 BUILD_NUMBER=$(( ${VERSION_ARRAY[0]} * 10000 + ${VERSION_ARRAY[1]} * 100 + ${VERSION_ARRAY[2]} )) 

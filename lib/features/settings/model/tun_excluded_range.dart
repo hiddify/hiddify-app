@@ -40,6 +40,17 @@ class TunExcludedRange {
       if (parse(entry) case TunExcludedRange(:final range, enabled: true)) range,
   ];
 
+  /// [stored] with exactly [enabled] turned on: its other ranges stay, turned off, and the ones of
+  /// [enabled] it does not have are added.
+  static List<String> withEnabled(List<String> stored, List<String> enabled) {
+    final known = [for (final entry in stored) ?parse(entry)];
+    return [
+      for (final range in known) range.copyWith(enabled: enabled.contains(range.range)).stored,
+      for (final range in enabled)
+        if (!known.any((e) => e.range == range)) range,
+    ];
+  }
+
   @override
   bool operator ==(Object other) => other is TunExcludedRange && other.range == range && other.enabled == enabled;
 

@@ -20,7 +20,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 /// Names of older versions count too: their values stay on the device (`warp-wireguard-config`, #3023).
 final _hiddenPreference = RegExp(
   'password|secret|license|token|pairing|clean-ip|report-draft|subscription_hwid|per_app_proxy_(include|exclude)_list|'
-  'trusted-wifi|allowed-ips|exclude-ranges|github-proxy|wireguard-config|private|psk|cookie|credential|account-id|'
+  'trusted-wifi|allowed-ips|exclude-ranges|github-proxy|selected_proxies|wireguard-config|private|psk|cookie|credential|account-id|'
   r'client-id|(^|[-_.])key($|[-_.])',
   caseSensitive: false,
 );

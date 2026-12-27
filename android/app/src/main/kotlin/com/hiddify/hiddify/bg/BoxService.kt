@@ -233,9 +233,12 @@ class BoxService(
     private fun moveOffTakenPort() {
         val saved = Settings.grpcServiceModePort
         val port = CorePorts.pick(saved)
-        if (port == saved) return
-        Log.i(TAG, "port $saved is taken by another program; using $port")
-        Settings.grpcServiceModePort = port
+        if (port != saved) {
+            Log.i(TAG, "port $saved is taken by another program; using $port")
+            Settings.grpcServiceModePort = port
+        }
+        // always: the app can have written another port there while it was open and not connected, and
+        // the widget's taps look for the core at the one in the file
         CorePorts.save(File(Settings.baseDir), port)
     }
 
@@ -505,7 +508,7 @@ class BoxService(
             notification.close()
             if (block) {
                 // in the foreground, saying so, for as long as it blocks
-                notification.show(activeProfileName, R.string.status_blocked)
+                notification.show(activeProfileName, R.string.status_blocked, blocked = true)
                 watchKillSwitch()
             } else {
                 service.stopSelf()
@@ -655,7 +658,7 @@ class BoxService(
     private fun restoreBlock(): Int {
         Log.i(TAG, "restarted by Android while the kill switch blocked: blocking again")
         try {
-            notification.show(activeProfileName, R.string.status_blocked)
+            notification.show(activeProfileName, R.string.status_blocked, blocked = true)
         } catch (e: Exception) {
             Log.e(TAG, "cannot go to the foreground", e)
         }

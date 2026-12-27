@@ -18,13 +18,20 @@ part 'profiles_update_notifier.g.dart';
 
 typedef ProfileUpdateStatus = ({String name, bool success});
 
+/// A profile's first and last failed update since it last worked.
+typedef UpdateFailures = ({DateTime first, DateTime last});
+
 @Riverpod(keepAlive: true)
 class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifier with AppLogger {
   static const prefKey = "profiles_update_check";
   static const interval = Duration(minutes: 15);
 
-  /// When each failing profile's update fell due, by id: until one succeeds.
-  static const failingKey = "profiles_update_failing_since";
+  /// The [UpdateFailures] of each failing profile, by id: until an update succeeds.
+  static const failingKey = "profiles_update_failures";
+
+  /// What [failingKey] replaced: when each failing profile's update fell due, not when it first
+  /// failed. After one failure of a subscription not updated for days it said "failing for days".
+  static const _oldFailingKey = "profiles_update_failing_since";
 
   /// A profile whose updates failed this long is no longer updated on its own; a manual update
   /// still runs, and one that succeeds starts over.
@@ -83,36 +90,58 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
     }
   }
 
-  /// Whether a profile failing since [since] is no longer updated on its own at [now].
+  /// Whether a profile failing since [since], and still at [now], is no longer updated on its own.
   static bool gaveUp(DateTime? since, DateTime now) => since != null && now.difference(since) >= giveUpAfter;
 
-  /// When a failing profile's update fell due: its last success plus its update interval. A
-  /// subscription that broke long ago (before an app update, or while the app was closed) gives up
-  /// on its first failed run, not three days after it.
+  /// The failures to keep after a run at [now] in which the profiles [updated] succeeded and [failed]
+  /// did not. A run in which none succeeded counts for nothing: the device was offline, or its network
+  /// blocks them all, which says nothing about a subscription.
   @visibleForTesting
-  static DateTime failingSince(DateTime lastSuccess, Duration? updateInterval) =>
-      lastSuccess.add(updateInterval ?? Duration.zero);
+  static Map<String, UpdateFailures> failuresAfter(
+    Map<String, UpdateFailures> before, {
+    required Set<String> updated,
+    required Set<String> failed,
+    required DateTime now,
+  }) => {
+    for (final MapEntry(:key, :value) in before.entries)
+      if (!updated.contains(key)) key: value,
+    if (updated.isNotEmpty)
+      for (final id in failed) id: (first: before[id]?.first ?? now, last: now),
+  };
 
-  Map<String, DateTime> _failingSince() => readFailingSince(ref.read(sharedPreferencesProvider).requireValue);
-
-  /// When each failing profile's update fell due, by id, as the last update run saved it.
-  static Map<String, DateTime> readFailingSince(SharedPreferences prefs) {
+  /// The failures the last update run saved, by profile id.
+  @visibleForTesting
+  static Map<String, UpdateFailures> readFailures(SharedPreferences prefs) {
     final raw = prefs.getString(failingKey);
     if (raw == null) return {};
     try {
       return {
-        for (final MapEntry(:key, :value) in (jsonDecode(raw) as Map).cast<String, String>().entries)
-          if (DateTime.tryParse(value) case final since?) key: since,
+        for (final MapEntry(:key, :value) in (jsonDecode(raw) as Map).cast<String, List<dynamic>>().entries)
+          if (value case [final String first, final String last])
+            key: (first: DateTime.parse(first), last: DateTime.parse(last)),
       };
     } catch (_) {
       return {};
     }
   }
 
-  Future<void> _saveFailing(Map<String, DateTime> failing) => ref
-      .read(sharedPreferencesProvider)
-      .requireValue
-      .setString(failingKey, jsonEncode({for (final e in failing.entries) e.key: e.value.toIso8601String()}));
+  /// Since when the profiles that are no longer updated on their own fail, by id.
+  static Map<String, DateTime> readFailingSince(SharedPreferences prefs) => {
+    for (final MapEntry(:key, :value) in readFailures(prefs).entries)
+      if (gaveUp(value.first, value.last)) key: value.first,
+  };
+
+  Future<void> _saveFailures(Map<String, UpdateFailures> failures) async {
+    final prefs = ref.read(sharedPreferencesProvider).requireValue;
+    await prefs.setString(
+      failingKey,
+      jsonEncode({
+        for (final MapEntry(:key, :value) in failures.entries)
+          key: [value.first.toIso8601String(), value.last.toIso8601String()],
+      }),
+    );
+    await prefs.remove(_oldFailingKey);
+  }
 
   /// A [force]d run updates every subscription, even one that gave up, and reports each step in
   /// [profilesUpdateRunProvider]; the periodic run is silent.
@@ -141,17 +170,18 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
           .first;
       final remoteProfiles = profiles.whereType<RemoteProfileEntity>().toList();
 
-      final failing = _failingSince();
-      final now = DateTime.now();
+      final failures = readFailures(ref.read(sharedPreferencesProvider).requireValue);
       // a profile updated since it began to fail works again (a manual update, say)
-      failing.removeWhere(
-        (id, since) =>
+      failures.removeWhere(
+        (id, failure) =>
             remoteProfiles.none((p) => p.id == id) ||
-            remoteProfiles.any((p) => p.id == id && p.lastUpdate.isAfter(since)),
+            remoteProfiles.any((p) => p.id == id && p.lastUpdate.isAfter(failure.first)),
       );
       final toUpdate = remoteProfiles.where((profile) {
-        if (!force && gaveUp(failing[profile.id], now)) {
-          loggy.debug("skipping profile [${profile.id}] update: failing since [${failing[profile.id]}]");
+        // from the first failure to the last one, not to now: one failure before the app was closed
+        // for days is no reason to stop
+        if (failures[profile.id] case final failure? when !force && gaveUp(failure.first, failure.last)) {
+          loggy.debug("skipping profile [${profile.id}] update: failing since [${failure.first}]");
           return false;
         }
         final updateInterval = profile.options?.updateInterval;
@@ -168,19 +198,28 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
 
       // Sequential on purpose: validation and the active-profile reconnect share
       // one native core that is not safe to call concurrently (it can hang).
+      final updated = <String>{};
+      final errors = <String, Object>{};
       for (final profile in toUpdate) {
         run?.step(profile.id, ProfileUpdateStep.updating);
         final updater = ref.read(updateProfileNotifierProvider(profile.id).notifier);
         await updater.updateProfile(profile, isBulk: true);
         if (ref.read(updateProfileNotifierProvider(profile.id)) case AsyncError(:final error)) {
-          final since = failing[profile.id] = failingSince(profile.lastUpdate, profile.options?.updateInterval);
-          run?.step(profile.id, ProfileUpdateStep.failed, error: error, failingSince: since);
+          errors[profile.id] = error;
+          run?.step(profile.id, ProfileUpdateStep.failed, error: error);
         } else {
-          failing.remove(profile.id);
+          updated.add(profile.id);
           run?.step(profile.id, ProfileUpdateStep.updated);
         }
       }
-      await _saveFailing(failing);
+      final kept = failuresAfter(failures, updated: updated, failed: errors.keys.toSet(), now: DateTime.now());
+      await _saveFailures(kept);
+      // only now is it known whether this run's failures count; without one, none is offered for deleting
+      if (updated.isNotEmpty) {
+        for (final MapEntry(key: id, value: error) in errors.entries) {
+          run?.step(id, ProfileUpdateStep.failed, error: error, failingSince: kept[id]?.first);
+        }
+      }
     } finally {
       run?.finish();
       await ref.read(sharedPreferencesProvider).requireValue.setString(prefKey, DateTime.now().toIso8601String());

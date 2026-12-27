@@ -10,8 +10,10 @@ import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/features/settings/model/tun_excluded_range.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:json_path/json_path.dart';
+import 'package:meta/meta.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'config_option_notifier.g.dart';
@@ -84,7 +86,7 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
 
   Future<String?> _exportJson(bool excludePrivate) async {
     try {
-      final options = ref.read(ConfigOptions.singboxConfigOptions);
+      final options = ref.read(ConfigOptions.ownSingboxConfigOptions);
       Map map = options.toJson();
       if (excludePrivate) {
         for (final key in ConfigOptions.privatePreferencesKeys) {
@@ -139,6 +141,12 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
     }
   }
 
+  @visibleForTesting
+  Future<String?> exportJson({bool excludePrivate = true}) => _exportJson(excludePrivate);
+
+  @visibleForTesting
+  Future<void> importJson(String input) => _importJson(input);
+
   Future<void> _importJson(String input) async {
     if (jsonDecode(input) case final Map<String, dynamic> map) {
       for (final option in ConfigOptions.preferences.entries) {
@@ -146,9 +154,16 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
         final res = JsonPath('\$$query').read(map).firstOrNull;
         if (res?.value case final value?) {
           try {
-            await ref.read(option.value.notifier).updateRaw(value);
+            if (value is List && identical(option.value, ConfigOptions.tunExcludeRanges)) {
+              // the file has only the ranges that are on: the user's others stay in the list, off
+              final ranges = TunExcludedRange.withEnabled(ref.read(ConfigOptions.tunExcludeRanges), value.cast());
+              await ref.read(ConfigOptions.tunExcludeRanges.notifier).update(ranges);
+            } else {
+              await ref.read(option.value.notifier).importValue(value);
+            }
           } catch (e) {
-            loggy.debug("error updating [${option.key}]: $e", e);
+            // the type alone: the value can be a secret of the user's
+            loggy.warning("setting [${option.key}] not imported: ${e.runtimeType}");
           }
         }
       }

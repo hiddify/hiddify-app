@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/features/profile/notifier/profiles_update_notifier.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('a profile failing its updates for 3 days is no longer updated on its own', () {
@@ -12,28 +13,32 @@ void main() {
     expect(gaveUp(const Duration(days: 10)), isTrue);
   });
 
-  test('a failing profile counts from when its update fell due after the last success', () {
-    final lastSuccess = DateTime(2026, 10);
-    expect(
-      ForegroundProfilesUpdateNotifier.failingSince(lastSuccess, const Duration(hours: 12)),
-      DateTime(2026, 10, 1, 12),
-    );
-    expect(ForegroundProfilesUpdateNotifier.failingSince(lastSuccess, null), lastSuccess);
-    // broken for a month: gives up on the first failed run
-    expect(
-      ForegroundProfilesUpdateNotifier.gaveUp(
-        ForegroundProfilesUpdateNotifier.failingSince(lastSuccess, const Duration(hours: 12)),
-        DateTime(2026, 11, 6),
-      ),
-      isTrue,
-    );
-    // a long interval still gets three days of retries after it fell due
-    expect(
-      ForegroundProfilesUpdateNotifier.gaveUp(
-        ForegroundProfilesUpdateNotifier.failingSince(lastSuccess, const Duration(days: 7)),
-        DateTime(2026, 10, 9),
-      ),
-      isFalse,
-    );
+  test('failures count from the first one, and only of a run in which another profile was updated', () {
+    const after = ForegroundProfilesUpdateNotifier.failuresAfter;
+    final day1 = DateTime(2026, 12);
+    final day5 = DateTime(2026, 12, 5);
+
+    // offline: every subscription fails, which says nothing about them
+    expect(after({}, updated: {}, failed: {'a', 'b'}, now: day1), isEmpty);
+
+    final first = after({}, updated: {'a'}, failed: {'b'}, now: day1);
+    expect(first, {'b': (first: day1, last: day1)});
+    // an offline run later neither counts nor forgets
+    expect(after(first, updated: {}, failed: {'a', 'b'}, now: day5), first);
+    expect(after(first, updated: {'a'}, failed: {'b'}, now: day5), {'b': (first: day1, last: day5)});
+    expect(after(first, updated: {'b'}, failed: {'a'}, now: day5), {'a': (first: day5, last: day5)});
+  });
+
+  test('one failure before the app was closed for days does not stop the updates', () async {
+    Future<Map<String, DateTime>> read(String first, String last) async {
+      SharedPreferences.setMockInitialValues({
+        ForegroundProfilesUpdateNotifier.failingKey: '{"b":["$first","$last"]}',
+      });
+      return ForegroundProfilesUpdateNotifier.readFailingSince(await SharedPreferences.getInstance());
+    }
+
+    expect(await read('2026-01-01T00:00:00.000', '2026-01-01T00:00:00.000'), isEmpty);
+    expect(await read('2026-01-01T00:00:00.000', '2026-01-04T00:00:00.000'), {'b': DateTime(2026)});
+    expect(await read('x', 'y'), isEmpty);
   });
 }

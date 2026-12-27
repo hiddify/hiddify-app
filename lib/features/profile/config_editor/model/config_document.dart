@@ -41,6 +41,26 @@ class ConfigDocument {
 
   Map<String, dynamic> removeAt(ConfigItemKind kind, int index) => _list(kind).removeAt(index) as Map<String, dynamic>;
 
+  /// Puts the [edited] item in place of the one at [index]; the proxies that connect through it follow
+  /// its new name. One whose name was cleared gets a free one, or they would name a proxy that is gone.
+  void edit(ConfigItemKind kind, int index, Map<String, dynamic> edited) {
+    final from = _tagOf(items(kind)[index]);
+    replace(kind, index, edited);
+    if (from.isEmpty) return;
+    if (_tagOf(edited).isEmpty) {
+      edited['tag'] = uniqueTag(switch (edited['type']) {
+        final String type when type.isNotEmpty => type,
+        _ => 'proxy',
+      });
+    }
+    retarget(from, _tagOf(edited));
+  }
+
+  static String _tagOf(Map<String, dynamic> item) => switch (item['tag']) {
+    final String tag => tag,
+    _ => '',
+  };
+
   /// Points every reference to the tag [from] at [to], after its item was renamed; with [to] null, its
   /// item was removed, and the references go: a proxy that connected through it connects directly.
   /// A reference to no item would fail the start of the whole profile. Nothing changes while another

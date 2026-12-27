@@ -213,6 +213,18 @@ void main() {
       ],
     });
 
+    test('an edit that clears the name leaves no reference to a proxy that is gone', () {
+      for (final cleared in [
+        {'type': 'vless', 'tag': ''},
+        {'type': 'vless'},
+      ]) {
+        final d = doc()..edit(ConfigItemKind.outbound, 0, {...cleared});
+        expect(d.items(ConfigItemKind.outbound)[0]['tag'], 'vless');
+        expect(d.items(ConfigItemKind.outbound)[1]['detour'], 'vless');
+        expect(d.encode(), isNot(contains('"A"')));
+      }
+    });
+
     test('a rename takes every reference with it', () {
       final d = doc();
       d.replace(ConfigItemKind.outbound, 0, {'type': 'vless', 'tag': 'Home'});

@@ -61,6 +61,7 @@ void main() {
     expect(await core!.resetTunnel(), isTrue);
 
     expect(operations.last, 'native.reset');
+    expect(await core!.managedStatus.first, const CoreStatus.stopped(), reason: 'not left on "disconnecting"');
   });
 
   test('stop disables a saved disconnected VPN before stopping the foreground core', () async {

@@ -289,7 +289,7 @@ class _StepIcon extends StatelessWidget {
 }
 
 /// What the run did: how many were updated, could not be (files), or failed; and the subscriptions
-/// failing for days, checked, to delete them here.
+/// failing for days, to pick and delete here.
 class _Summary extends HookConsumerWidget {
   const _Summary({super.key, required this.run});
 
@@ -303,11 +303,24 @@ class _Summary extends HookConsumerWidget {
     final localizations = MaterialLocalizations.of(context);
     final failures = run.failures.toList();
     final stale = run.stale(_isStale);
-    final checked = useState({for (final item in stale) item.profile.id});
+    // none is checked: which ones go is the user's to say
+    final checked = useState(const <String>{});
     final deleting = useState(false);
 
     Future<void> delete() async {
       final ids = {...checked.value};
+      final confirmed = await ref
+          .read(dialogNotifierProvider.notifier)
+          .showConfirmation(
+            title: strings.stale.delete(count: ids.length),
+            message: [
+              for (final item in stale)
+                if (ids.contains(item.profile.id)) item.profile.name,
+            ].join('\n'),
+            icon: Icons.delete_sweep_rounded,
+            positiveBtnTxt: t.common.delete,
+          );
+      if (!confirmed || !context.mounted) return;
       final runNotifier = ref.read(profilesUpdateRunProvider.notifier);
       deleting.value = true;
       // the profiles provider lives only while it is listened to

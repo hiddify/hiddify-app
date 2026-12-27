@@ -5,7 +5,6 @@ import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/utils/proxy_secret.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_ports.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
-import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,6 +12,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// hiddify-core HiddifyOptions.AppProxyPort): a mixed port on loopback that always asks for its
 /// secret. Android leaves the app outside its own VPN, so what the app checks itself (the leak test)
 /// goes through the core by this port, without opening the user's local port to every other app.
+/// Elsewhere the options have it only while "Other traffic" is Block (ConfigOptions.defaultOutbound):
+/// the app is inside the VPN there, which would refuse its downloads as those of any app
+/// (connectionRouteOf).
 typedef AppProxy = ({int port, String secret});
 
 const _portKey = 'app_proxy_port';
@@ -24,11 +26,10 @@ final _logger = appLogger('AppProxy');
 /// 17078…18021).
 int _randomPort() => 20000 + Random.secure().nextInt(20000);
 
-/// The [AppProxy], on Android only: made once and kept, so the options of a running connection do
+/// The [AppProxy]: made once and kept, so the options of a running connection do
 /// not change when the app starts again. [ensureAppProxyPortFree] moves it before a connection
 /// when another app took its port.
-final appProxyProvider = Provider<AppProxy?>((ref) {
-  if (!PlatformUtils.isAndroid) return null;
+final appProxyProvider = Provider<AppProxy>((ref) {
   final prefs = ref.watch(sharedPreferencesProvider).requireValue;
   final port = prefs.getInt(_portKey) ?? 0;
   final secret = prefs.getString(_secretKey) ?? '';
@@ -45,7 +46,6 @@ final appProxyProvider = Provider<AppProxy?>((ref) {
 /// would fail, on every start, so a free port takes its place. The secret stays.
 Future<void> ensureAppProxyPortFree(Ref ref) async {
   final appProxy = ref.read(appProxyProvider);
-  if (appProxy == null) return;
   await moveAppProxyPortIfTaken(
     ref.read(sharedPreferencesProvider).requireValue,
     appProxy.port,

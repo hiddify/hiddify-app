@@ -293,6 +293,7 @@ enum ChainStatus {
 
   const ChainStatus(this.key);
 
+
   final String key;
 
   bool isOff() => this == off;
@@ -438,6 +439,9 @@ enum PsiphonRegion {
   unitedStates('US');
 
   const PsiphonRegion(this.key);
+
+  /// The region stored as its name, or exported in an options file as its [key].
+  static PsiphonRegion parse(String text) => values.firstWhere((e) => e.key == text, orElse: () => values.byName(text));
 
   final String key;
 

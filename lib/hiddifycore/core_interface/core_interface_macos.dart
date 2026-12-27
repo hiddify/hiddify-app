@@ -435,7 +435,10 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
   }
 
   @override
-  Future<bool> stop({bool quiet = false}) async {
+  Future<bool> stop({bool quiet = false}) => _stop(quiet: quiet);
+
+  /// [nativeWait] bounds how long macOS is waited for to end the VPN; its own 60 s when null.
+  Future<bool> _stop({bool quiet = false, Duration? nativeWait}) async {
     final total = Stopwatch()..start();
     _startingVPN = false;
     if (!quiet) {
@@ -473,6 +476,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
         final nativeSw = Stopwatch()..start();
         final state = await _methods.invokeMapMethod<String, dynamic>('stop', {
           if (engineStopped) 'engineStopped': true,
+          if (nativeWait != null) 'timeout': nativeWait.inSeconds,
         });
         loggy.warning('macOS stop: native stop in ${nativeSw.elapsedMilliseconds}ms (engineStopped=$engineStopped)');
         if (state != null) _receiveState(state);
@@ -527,14 +531,19 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
   Future<bool> resetTunnel() async {
     final hasProfile = _vpnAvailable || _tunnelServiceAvailable;
     try {
-      await stop();
-    } catch (e) {
-      // the profile is reset because something hangs: removing it ends the VPN, whether its core answers or not
-      if (!hasProfile) rethrow;
-      loggy.warning('the core did not stop before the reset of the VPN profile: $e');
+      try {
+        await _stop(nativeWait: const Duration(seconds: 5));
+      } catch (e) {
+        // the profile is reset because something hangs: removing it ends the VPN, whether its core answers or not
+        if (!hasProfile) rethrow;
+        loggy.warning('the core did not stop before the reset of the VPN profile: $e');
+      }
+      if (hasProfile) await _methods.invokeMethod<void>('reset');
+      return true;
+    } finally {
+      // a stop that failed said "stopping" and nothing after it, which left the home button dead
+      _status.add(const CoreStatus.stopped());
     }
-    if (hasProfile) await _methods.invokeMethod<void>('reset');
-    return true;
   }
 
   /// The tunnel service (root launchd) keeps the kill switch's firewall; a Network Extension cannot.
