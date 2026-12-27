@@ -4,6 +4,33 @@ A profile is a subscription link (remote) or a pasted config (local). The app ke
 database and one config file per profile; the core does all the parsing. Only the active profile is
 connected.
 
+## Firefox VPN (Android and macOS)
+
+**Add profile → Free → Firefox VPN** opens the Mozilla account dialog. Sign in, complete any
+image or verification prompt, then choose **Add subscription**. The app creates a single
+profile with one entry per country in Mozilla's current server list. Availability and usage
+limits depend on the account. Use **Update** to refresh the countries. Disconnect before
+changing connection settings or accounts in the profile's **Firefox VPN** menu.
+
+The profile uses `firefox://subscription` as a local identifier. Hiddify fetches the server
+list and passes authenticated loopback SOCKS5 links to its usual profile parser. Each country
+has its own local port and a controller that starts on first use. The listeners run inside
+Hiddify; sharing or editing this profile is disabled. No separate Arman installation is needed.
+If another process takes a port while disconnected, update the profile before reconnecting.
+
+The app stores OAuth tokens, settings and local endpoints under `firefox/` in application
+support. The Mozilla password is used only for sign-in. Removing the profile does not remove
+accounts: use **Sign out** for each account to erase its local credentials. A configured proxy
+password is stored with the settings. A personal HTTPS relay can read account requests; leave it
+blank unless you trust the operator. By default, the app uses system DNS and no relay.
+
+Building these targets requires Go (see `native/firefox/go.mod`), a C compiler and the platform
+toolchain. The Flutter build hook compiles the pinned
+[Arman VPN core](https://github.com/armanlife/arman-vpn-client/tree/dd90ff99e4e2aa3006154ef12a37e58cc0629689/core)
+under GPLv3. The bridge module uses a child import path to access that version's internal
+packages. Run `go test -race ./...` from `native/firefox`; set `FIREFOX_LIVE=1` to also fetch
+Mozilla's public server list. The automated tests do not require an actual VPN account.
+
 ## Files
 
 | File | What it holds |

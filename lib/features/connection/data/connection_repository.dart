@@ -12,6 +12,7 @@ import 'package:hiddify/features/connection/model/connection_failure.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_path_resolver.dart';
+import 'package:hiddify/features/profile/firefox/firefox.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/settings/data/app_proxy.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
@@ -87,11 +88,24 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
     }, UnexpectedConnectionFailure.new);
   }
 
+  bool _applyingProfile = false;
+
+  // A stop from Android's VPN controls or the desktop service can arrive
+  // without disconnect(). A core restart also emits a temporary stop.
+  Disconnected _onCoreStopped(CoreStopped event) {
+    if (!_applyingProfile && FirefoxVpn.running) {
+      FirefoxVpn.stop().catchError((Object error) {
+        loggy.warning('Failed to stop Firefox VPN listeners', error);
+      }).ignore();
+    }
+    return Disconnected(event.getCoreAlert());
+  }
+
   @override
   Stream<ConnectionStatus> watchConnectionStatus() {
     return singbox.watchStatus().map(
       (event) => switch (event) {
-        CoreStopped() => Disconnected(event.getCoreAlert()),
+        CoreStopped() => _onCoreStopped(event),
         CoreStarting() => const Connecting(),
         CoreWaiting() => const Waiting(),
         CoreNoAvailableProxies(:final forwardingAdapter) => NoAvailableProxies(forwardingAdapter: forwardingAdapter),
@@ -134,10 +148,13 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
               await _prepareAdminBgService(activeProfile);
               return unit;
             }, (err, st) => err is ConnectionFailure ? err : ConnectionFailure.unexpected(err, st)).flatMap(
-              (_) => singbox.start(
-                profilePathResolver.file(activeProfile.id).path,
-                activeProfile.name,
-                disableMemoryLimit,
+              (_) => _withFirefox(
+                activeProfile,
+                () => singbox.start(
+                  profilePathResolver.file(activeProfile.id).path,
+                  activeProfile.name,
+                  disableMemoryLimit,
+                ),
               ),
             ),
       );
@@ -352,7 +369,41 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
 
   @override
   TaskEither<ConnectionFailure, Unit> disconnect({bool byUser = true}) =>
-      singbox.stop(byUser: byUser).mapLeft(UnexpectedConnectionFailure.new);
+      singbox.stop(byUser: byUser).mapLeft<ConnectionFailure>(UnexpectedConnectionFailure.new).flatMap(
+        (_) => TaskEither.tryCatch(() async {
+          await FirefoxVpn.stop();
+          return unit;
+        }, ConnectionFailure.unexpected),
+      );
+
+  // Keep the old listeners until the core confirms a switch away from Firefox.
+  TaskEither<ConnectionFailure, Unit> _withFirefox(
+    ProfileEntity profile,
+    TaskEither<ConnectionFailure, Unit> Function() start,
+  ) => TaskEither(() async {
+    final firefox = FirefoxVpn.matches(profile);
+    final alreadyRunning = FirefoxVpn.running;
+    if (firefox) {
+      final text = ref.read(translationsProvider).requireValue.pages.profiles.firefox;
+      try {
+        await FirefoxVpn.start(tunnel: _configOptionsSnapshot?.enableTun ?? false);
+      } catch (_) {
+        return left(ConnectionFailure.unexpected(text.failed));
+      }
+    }
+    var started = false;
+    _applyingProfile = true;
+    try {
+      final result = await start().run();
+      started = result.isRight();
+      return result;
+    } finally {
+      _applyingProfile = false;
+      if ((!firefox && started) || (firefox && !alreadyRunning && !started)) {
+        await FirefoxVpn.stop();
+      }
+    }
+  });
 
   static String _serviceMode(SingboxConfigOption options) =>
       options.routerMode ? 'router' : (options.enableTun ? 'vpn' : (options.setSystemProxy ? 'system-proxy' : 'proxy'));
@@ -393,10 +444,13 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
       }
       final path = profilePathResolver.file(activeProfile.id).path;
       // hot reload when possible, restart otherwise
-      return (restart
-              ? singbox.restart(path, activeProfile.name, disableMemoryLimit)
-              : singbox.reload(path, activeProfile.name, disableMemoryLimit))
-          .mapLeft(UnexpectedConnectionFailure.new);
+      return _withFirefox(
+        activeProfile,
+        () => (restart
+                ? singbox.restart(path, activeProfile.name, disableMemoryLimit)
+                : singbox.reload(path, activeProfile.name, disableMemoryLimit))
+            .mapLeft(UnexpectedConnectionFailure.new),
+      );
     });
   }
 

@@ -13,6 +13,8 @@ import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/router/go_router/helper/active_breakpoint_notifier.dart';
 import 'package:hiddify/core/widget/adaptive_icon.dart';
 import 'package:hiddify/core/widget/adaptive_menu.dart';
+import 'package:hiddify/features/profile/firefox/firefox.dart';
+import 'package:hiddify/features/profile/firefox/firefox_dialog.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_protection.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
@@ -417,7 +419,13 @@ class ProfileActionsMenu extends HookConsumerWidget {
             ref.read(updateProfileNotifierProvider(profile.id).notifier).updateProfile(profile as RemoteProfileEntity);
           },
         ),
-      AdaptiveMenuItem(
+      if (FirefoxVpn.matches(profile))
+        AdaptiveMenuItem(
+          title: t.pages.profiles.firefox.title,
+          leadingIcon: const Icon(Icons.manage_accounts_outlined),
+          onTap: () => showFirefox(context, ref),
+        )
+      else AdaptiveMenuItem(
         title: t.common.share,
         leadingIcon: Icon(AdaptiveIcon(context).share),
         onTap: () async {
@@ -443,7 +451,7 @@ class ProfileActionsMenu extends HookConsumerWidget {
           );
         },
       ),
-      if (lock?.canEdit ?? false)
+      if (!FirefoxVpn.matches(profile) && (lock?.canEdit ?? false))
         AdaptiveMenuItem(
           leadingIcon: const Icon(Icons.edit_rounded),
           title: t.common.edit,
