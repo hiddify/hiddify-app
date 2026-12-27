@@ -276,9 +276,19 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
         return _disconnect();
       }
       loggy.info("active profile changed, reconnecting");
+      final epoch = _connectEpoch;
       await ref.read(Preferences.startedByUser.notifier).update(true);
+      if (epoch != _connectEpoch) {
+        // the user disconnected meanwhile, which that has just overwritten
+        return ref.read(Preferences.startedByUser.notifier).update(false);
+      }
       final disableMemoryLimit = ref.read(Preferences.disableMemoryLimit);
       await _connectionRepo.reconnect(profile, disableMemoryLimit, restart: restart).mapLeft((err) async {
+        // the user disconnected meanwhile: that this did not connect is what they asked for
+        if (epoch != _connectEpoch) {
+          loggy.info("reconnect superseded, ignoring its failure", err);
+          return;
+        }
         loggy.warning("error reconnecting", err);
         state = AsyncError(err, StackTrace.current);
         await ref
@@ -289,6 +299,8 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
   }
 
   Future<void> abortConnection() async {
+    // a reconnect that failed may have left the connection before it running
+    if (state.hasError) return _disconnect();
     if (state case AsyncData(:final value)) {
       switch (value) {
         case Connected() || Waiting() || NoAvailableProxies() || Connecting() || HotReloading():
