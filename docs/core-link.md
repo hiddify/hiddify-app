@@ -26,7 +26,10 @@ DNS (#2905):
 - proxy and system proxy mode: `proxy`, the local SOCKS5 port, with its secret when it asks for one;
 - VPN mode: `vpn`, no port (none is open there). The core dials through its engine when that runs in
   the same process (Android, whose VPN leaves the app out), else directly, the TUN carrying the
-  connection, with the name asked of the TUN's DNS (`config.TunDNSAddress`).
+  connection, with the name asked of the TUN's DNS (`config.TunDNSAddress`);
+- VPN mode with "Other traffic: Block", except on Android: `proxy`, the app's own port (`app-proxy-port`,
+  `appProxyProvider`). The core refuses what no rule matches, the app inside the VPN too, but lets that port
+  through (`appPortRule`).
 
 The route is that of the options last sent to the core; when this run of the app sent none (the VPN was
 started from the tile, a shortcut or the widget, or before the app was closed), that of the settings.

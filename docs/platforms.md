@@ -68,6 +68,9 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
 - The status goes from `BoxService` through AIDL (`IServiceCallback`) to `MainActivity` and the event
   channels. Alerts cross AIDL as enum ordinals: never reorder `constant/Alert.kt`.
 - Per-app proxy: `VPNService` reads the `per_app_proxy_*` preferences itself.
+- The widget never calls `VpnService.prepare` while it is drawn: that call ends another app's running VPN
+  (`VpnPermission.given` asks AppOps instead).
+- While only the kill switch's block is left, the notification's Stop ends it, also with hold-to-stop.
 - The kill switch is the app's own blocking TUN (`bg/KillSwitch.kt`), not the system's. A block
   put up after the core went down is kept in the native-only `kill_switch_blocked` preference: when
   Android ends the process and restarts the service, `BoxService.restoreBlock` puts it up again
