@@ -95,6 +95,10 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   launcher picks the form by size and the 4x4 shows its own profile list; before, `HomeWidget.pick` picks it
   from the size the launcher reports. Change `room` with the layouts (`res/layout/widget_*.xml`; their `_fa`
   copies come from `tool/gen_widget_fa_layouts.py`).
+- Texts Android shows without the app (the app icon's menu, the launcher's widget list, the notification, the
+  widget before the app ran) are in `res/values/strings.xml` and follow the phone's language, not the app's.
+  `values-fa`, `values-ru` and `values-zh-rCN` translate them, all of them (`android_strings_test.dart`); other
+  languages show English. A text the app has too is the same in `assets/translations`: change both.
 - The widget shows the app's snapshot (`lib/features/home_widget/home_widget_sync.dart`), with the service's
   status when that is newer. A stop takes the connection's keys (server, ping) out of the snapshot, and a
   change made without the app leaves its time as it was, or an old status would win. Its Hi button starts and stops the service without the app. Before the core

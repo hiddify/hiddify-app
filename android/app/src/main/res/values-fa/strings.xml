@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stop">توقف</string>
+    <string name="quick_toggle">قطع/وصل</string>
+    <string name="shortcut_connect">اتصال</string>
+    <string name="shortcut_disconnect">قطع اتصال</string>
+    <string name="status_starting">در حال اتصال…</string>
+    <string name="status_started">متصل شد</string>
+    <string name="status_blocked">کیل سوییچ: تا اتصال دوباره، ترافیک مسدود است</string>
+    <string name="mode_vpn">VPN</string>
+    <string name="mode_proxy">پروکسی</string>
+    <string name="notification_channel_name">سرویس هیدیفای</string>
+    <string name="group_lowest">سریع‌ترین</string>
+    <string name="group_balance">خودکار</string>
+    <string name="widget_description">اتصال، پینگ، پروفایل و پروکسی در یک نگاه</string>
+    <string name="widget_off">برای اتصال ضربه بزنید</string>
+    <string name="widget_connecting">در حال اتصال…</string>
+    <string name="widget_disconnecting">در حال قطع اتصال…</string>
+    <string name="widget_on">متصل شد</string>
+    <string name="widget_profile">پروفایل</string>
+    <string name="widget_close">بستن</string>
+    <string name="widget_proxy">پروکسی فعال</string>
+    <string name="widget_connect">اتصال</string>
+    <string name="widget_disconnect">قطع اتصال</string>
+    <string name="widget_timeout">عدم پاسخ</string>
+    <string name="widget_insecure">ناامن</string>
+    <string name="widget_open_app">باز کردن هیدیفای</string>
+    <string name="widget_tap_again">برای قطع، دوباره بزنید</string>
+    <string name="widget_add_profile">افزودن پروفایل</string>
+    <string name="widget_ping">پینگ</string>
+    <string name="widget_a_update">به‌روزرسانی اشتراک</string>
+    <string name="widget_a_profile">انتخاب پروفایل</string>
+    <string name="widget_a_extra">امنیت بیشتر</string>
+    <string name="widget_a_unblocker">رفع مسدودی</string>
+    <string name="widget_a_ipv6">IPv6</string>
+    <string name="widget_a_apps">مسیریابی برنامه‌ها</string>
+    <string name="widget_a_lan">اشتراک‌گذاری اتصال</string>
+    <string name="widget_a_killswitch">کیل سوییچ</string>
+    <string name="widget_a_mode">حالت پراکسی</string>
+    <string name="widget_c_title">تنظیمات ویجت</string>
+    <string name="widget_c_buttons">دکمه‌ها</string>
+    <string name="widget_c_buttons_hint">در یک ردیف زیر ویجت نشان داده می‌شوند</string>
+    <string name="widget_c_save">ذخیره</string>
+    <string name="widget_c_no_profiles">یک بار Hiddify را باز کنید تا پروفایل‌ها اینجا بیایند.</string>
+</resources>

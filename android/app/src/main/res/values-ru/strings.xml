@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stop">Остановить</string>
+    <string name="quick_toggle">Вкл./выкл.</string>
+    <string name="shortcut_connect">Подключить</string>
+    <string name="shortcut_disconnect">Отключить</string>
+    <string name="status_starting">Подключение…</string>
+    <string name="status_started">Подключено</string>
+    <string name="status_blocked">Kill switch: трафик заблокирован, пока Вы не подключитесь снова</string>
+    <string name="mode_vpn">VPN</string>
+    <string name="mode_proxy">Прокси</string>
+    <string name="notification_channel_name">Служба Hiddify</string>
+    <string name="group_lowest">Самый быстрый</string>
+    <string name="group_balance">Авто</string>
+    <string name="widget_description">Подключение, пинг, профиль и прокси с одного взгляда</string>
+    <string name="widget_off">Нажмите для подключения</string>
+    <string name="widget_connecting">Подключение…</string>
+    <string name="widget_disconnecting">Отключение…</string>
+    <string name="widget_on">Подключено</string>
+    <string name="widget_profile">Профиль</string>
+    <string name="widget_close">Закрыть</string>
+    <string name="widget_proxy">Активный прокси</string>
+    <string name="widget_connect">Подключить</string>
+    <string name="widget_disconnect">Отключить</string>
+    <string name="widget_timeout">Тайм-аут</string>
+    <string name="widget_insecure">Небезопасно</string>
+    <string name="widget_open_app">Открыть Hiddify</string>
+    <string name="widget_tap_again">Нажмите ещё раз, чтобы остановить</string>
+    <string name="widget_add_profile">Добавить профиль</string>
+    <string name="widget_ping">Пинг</string>
+    <string name="widget_a_update">Обновить подписку</string>
+    <string name="widget_a_profile">Выбрать профиль</string>
+    <string name="widget_a_extra">Дополнительная защита</string>
+    <string name="widget_a_unblocker">Обход блокировок</string>
+    <string name="widget_a_ipv6">IPv6</string>
+    <string name="widget_a_apps">Маршрутизация по приложениям</string>
+    <string name="widget_a_lan">Общий доступ к соединению</string>
+    <string name="widget_a_killswitch">Kill switch</string>
+    <string name="widget_a_mode">Режим прокси</string>
+    <string name="widget_c_title">Настройки виджета</string>
+    <string name="widget_c_buttons">Кнопки</string>
+    <string name="widget_c_buttons_hint">Отображаются в ряд под виджетом</string>
+    <string name="widget_c_save">Сохранить</string>
+    <string name="widget_c_no_profiles">Откройте Hiddify, чтобы профили появились здесь.</string>
+</resources>

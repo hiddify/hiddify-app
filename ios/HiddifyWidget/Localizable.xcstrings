@@ -37,8 +37,54 @@
         }
       }
     },
-    "Connection, ping, profile and proxy at a glance." : {},
-    "Connects or disconnects the Hiddify VPN." : {},
+    "Connection, ping, profile and proxy at a glance." : {
+      "comment" : "android widget_description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اتصال، پینگ، پروفایل و پروکسی در یک نگاه."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключение, пинг, профиль и прокси с одного взгляда."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接状态、延迟、配置文件和代理一目了然。"
+          }
+        }
+      }
+    },
+    "Connects or disconnects the Hiddify VPN." : {
+      "comment" : "the Control Center toggle's description; only here",
+      "extractionState" : "manual",
+      "localizations" : {
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN هیدیفای را وصل یا قطع می‌کند."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключает или отключает VPN Hiddify."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接或断开 Hiddify VPN。"
+          }
+        }
+      }
+    },
     "Extra security" : {
       "comment" : "pages.homeWidget.actions.extra",
       "extractionState" : "manual",
