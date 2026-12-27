@@ -2280,6 +2280,7 @@
         "notebooklm": "打开 notebooklm.google.com，页面必须正常应答且不要求人机验证；然后查询服务所看到的地址所在国家，并在 Google 提供 NotebookLM 的国家列表（即 Gemini 网页应用的国家列表）中查找。如果 Google 将此地址视为列表之外的国家，结果为“未知”。NotebookLM 还会根据你的 Google 账号所在国家判断，而这是任何检查都看不到的。",
         "qwen": "打开 chat.qwen.ai，页面必须应答，且不能拒绝该地址或提示 Qwen 在该地区不可用。Qwen 没有公布国家列表，因此没有其他依据；显示的国家来自该地址。",
         "metaAi": "打开 meta.ai（Meta AI 应用及其 Muse 模型的网站），页面必须应答，且不能拒绝该地址或提示 Meta AI 在该地区不可用。Meta 在受制裁国家、俄罗斯和中国均不提供：在那里根据地址所在国家判断。",
+        "perplexity": "打开 perplexity.ai。如果网站先要求浏览器证明它是真人（许多代理都会遇到），则改为询问 Perplexity 的 API，它无需账号即可应答。显示的国家是网站为该地址判定的国家。",
         "youtubeMusic": "打开 youtube.com/musicpremium 并查找在售的套餐（其价格、试用按钮），方式同 YouTube Premium。YouTube 只在它把该地址归属的地区销售 Music Premium，在其他地方会显示 \"Premium is not available in your country\"。",
         "playstation": "打开 playstation.com 但不跟随其重定向。Sony 的网络会拒绝它不信任的地址（\"Access Denied\"），并把其他地址送到其所在国家的网站。PlayStation Network 在俄罗斯、白俄罗斯和受制裁国家不提供。",
         "ipType": "询问 ipquery.io 服务所看到的地址在哪里，以及它是否属于数据中心、VPN、代理或 Tor（正是这些让网站拒绝它），并获取其风险评分和网络。当 ipquery.io 没有应答时，由 Cloudflare 告知国家。"

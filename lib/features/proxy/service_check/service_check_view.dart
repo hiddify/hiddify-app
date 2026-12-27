@@ -34,6 +34,7 @@ ServiceBrand serviceBrand(Translations t, String id) {
     ),
     'qwen' => (name: 'Qwen', icon: Icons.forum_outlined, color: const Color(0xFF615CED)),
     'meta_ai' => (name: 'Meta AI (Muse)', icon: Icons.all_inclusive_rounded, color: const Color(0xFF0668E1)),
+    'perplexity' => (name: 'Perplexity', icon: Icons.travel_explore_rounded, color: const Color(0xFF20808D)),
     'netflix' => (name: 'Netflix', icon: Icons.movie_outlined, color: const Color(0xFFE50914)),
     'youtube_premium' => (name: 'YouTube Premium', icon: Icons.smart_display_outlined, color: const Color(0xFFFF0000)),
     'youtube_music' => (
@@ -77,6 +78,7 @@ String serviceAbout(Translations t, ServiceCheckResult result) {
     'notebooklm' => about.notebooklm,
     'qwen' => about.qwen,
     'meta_ai' => about.metaAi,
+    'perplexity' => about.perplexity,
     'netflix' => about.netflix,
     'youtube_premium' => about.youtubePremium,
     'youtube_music' => about.youtubeMusic,
