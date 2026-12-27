@@ -7,6 +7,7 @@ import 'package:hiddify/core/widget/unique_keys_layout.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
+import 'package:hiddify/features/proxy/model/ping_text.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -54,6 +55,9 @@ class ActiveProxyDelayIndicator extends HookConsumerWidget with InfraLogger {
     final dead = (delay > 0 && !isValid) || card?.serverStatus == StepStatus.failed;
     final offer = card?.offerLowest ?? false;
 
+    // the number stands out from its unit, wherever the language puts the unit
+    final [beforePing, afterPing] = pingText(t, delay).split('$delay');
+
     final content = switch ((offer, dead)) {
       (true, _) => Row(
         key: const ValueKey('offer'),
@@ -90,12 +94,11 @@ class ActiveProxyDelayIndicator extends HookConsumerWidget with InfraLogger {
             Text.rich(
               semanticsLabel: t.pages.proxies.delay.result(delay: delay),
               TextSpan(
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 children: [
-                  TextSpan(text: delay.toString(), style: bold),
-                  TextSpan(
-                    text: " ms",
-                    style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  ),
+                  TextSpan(text: beforePing),
+                  TextSpan(text: '$delay', style: bold),
+                  TextSpan(text: afterPing),
                 ],
               ),
             )

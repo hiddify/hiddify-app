@@ -204,7 +204,7 @@ class _Hero extends ConsumerWidget {
             child: Row(
               children: [
                 KillSwitchIcon(on: on, size: 36),
-                const Gap(16),
+                const Gap(12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,7 +219,7 @@ class _Hero extends ConsumerWidget {
                       const Gap(2),
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 300),
-                        child: Text(on ? k.heroOn : k.heroOff, key: ValueKey(on), style: theme.textTheme.titleMedium),
+                        child: _FittingLine(on ? k.heroOn : k.heroOff, key: ValueKey(on)),
                       ),
                     ],
                   ),
@@ -271,6 +271,43 @@ class _FirewallCheck extends ConsumerWidget {
           TextButton(onPressed: () => ref.invalidate(killSwitchFirewallProvider), child: Text(k.firewallCheck)),
         ],
       ),
+    );
+  }
+}
+
+/// [text] on one line, a little smaller when that is what it takes (down to 12, the smallest text the
+/// page has); a text too long even for that wraps at its full size.
+class _FittingLine extends StatelessWidget {
+  const _FittingLine(this.text, {super.key});
+  final String text;
+
+  static const _sizes = [16.0, 15.0, 14.0, 13.0, 12.0];
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.titleMedium!;
+    return LayoutBuilder(
+      builder: (context, box) {
+        bool fits(double size) {
+          final painter = TextPainter(
+            text: TextSpan(
+              text: text,
+              style: style.copyWith(fontSize: size),
+            ),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+            locale: Localizations.maybeLocaleOf(context),
+          )..layout();
+          final width = painter.width;
+          painter.dispose();
+          return width <= box.maxWidth;
+        }
+
+        return Text(
+          text,
+          style: style.copyWith(fontSize: _sizes.firstWhere(fits, orElse: () => _sizes.first)),
+        );
+      },
     );
   }
 }
