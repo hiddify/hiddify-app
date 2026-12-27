@@ -154,6 +154,27 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
     }
   }
 
+  /// Makes the profile [id] the active one and connects with it. A running connection follows the
+  /// change by itself (see [build]); a stopped one is started only once [activeProfileProvider] tells of
+  /// the change, as the connect reads the profile there and would start the one before.
+  Future<void> connectWith(String id) async {
+    final profiles = await ref.read(profileRepositoryProvider.future);
+    final failure = (await profiles.setAsActive(id).run()).getLeft().toNullable();
+    if (failure != null) {
+      loggy.warning("could not make [$id] the active profile", failure);
+      return ref
+          .read(dialogNotifierProvider.notifier)
+          .showCustomAlertFromErr(failure.present(ref.read(translationsProvider).requireValue));
+    }
+    final switched = Completer<void>();
+    final watch = ref.listen(activeProfileProvider, (_, next) {
+      if (next.value?.id == id && !switched.isCompleted) switched.complete();
+    }, fireImmediately: true);
+    await switched.future;
+    watch.close();
+    if (state case AsyncError() || AsyncData(value: Disconnected())) await toggleConnection();
+  }
+
   /// Restores the tunnel on desktop start when the user had it running before quitting,
   /// so a session started manually survives a reboot or an autostart login.
   Future<void> restoreConnectionOnStartup() async {

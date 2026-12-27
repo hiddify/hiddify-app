@@ -107,7 +107,9 @@ touched changed (a count from the subscription's header is not made the user's o
   saved (`restore`); saves run one after the other. Its title, search and buttons stay in place, and
   its filters and notes scroll with the list, so a phone has room for the rows. On a narrow screen the
   "not connected" note is one short line, and the tray of chosen proxies shows only while the filters
-  hide some of them.
+  hide some of them. For a profile that is not the active one the note says so, and its button makes it
+  the active one and connects (`ConnectionNotifier.connectWith`): the core runs only the active
+  profile's proxies, so no connection of another one brings these a ping.
 - Highest ping: `keepTopMaxPing`, sent as `keep-top-max-ping` (ms); the core sets sing-box
   `keep_top.max_delay`. A slower proxy rests like one that does not answer, and another takes its
   place. The limits offered are five steps around the ping of the proxy in use (`pingLimits`), fixed

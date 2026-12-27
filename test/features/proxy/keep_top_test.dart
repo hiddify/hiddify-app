@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/gestures.dart';
@@ -62,6 +63,7 @@ class _Proxies extends ProxiesOverviewNotifier {
 void main() {
   filterDialogTests();
   pickerLayoutTests();
+  pickerConnectTests();
 
   test('counts the proxies the core keeps top of', () {
     final config = jsonEncode({
@@ -671,6 +673,140 @@ void filterDialogTests() {
 class _Offline extends ConnectionNotifier {
   @override
   Stream<ConnectionStatus> build() => Stream.value(const Disconnected());
+}
+
+/// A connection at [status] that keeps the profiles it was asked to connect with.
+class _Connection extends ConnectionNotifier {
+  _Connection(this.status);
+  final ConnectionStatus status;
+  final connectedWith = <String>[];
+
+  @override
+  Stream<ConnectionStatus> build() => Stream.value(status);
+
+  @override
+  Future<void> connectWith(String id) async => connectedWith.add(id);
+}
+
+/// The active profile, changed by the test.
+class _Switched extends ActiveProfile {
+  _Switched(this.profiles);
+  final Stream<ProfileEntity?> profiles;
+
+  @override
+  Stream<ProfileEntity?> build() => profiles;
+}
+
+/// The list of the core, changed by the test.
+class _Running extends ProxiesOverviewNotifier {
+  _Running(this.lists);
+  final Stream<OutboundGroup?> lists;
+
+  @override
+  Stream<OutboundGroup?> build() => lists;
+}
+
+class _KeepTop extends KeepTopNotifier {
+  final woken = <String>[];
+
+  @override
+  Future<void> wakeAll(String id) async => woken.add(id);
+
+  @override
+  Future<void> restore(String id) async {}
+}
+
+/// The picker's note on why the proxies have no ping (#3108).
+void pickerConnectTests() {
+  ProfileEntity profile(String id) =>
+      ProfileEntity.local(id: id, active: true, name: id, lastUpdate: DateTime(2026));
+  OutboundGroup listOf(List<String> tags) => OutboundGroup(
+    tag: 'select',
+    items: [for (final tag in tags) OutboundInfo(tag: tag, type: 'VLESS', urlTestDelay: 80)],
+  );
+
+  late StreamController<ProfileEntity?> active;
+  late StreamController<OutboundGroup?> lists;
+  late _Connection connection;
+  late _KeepTop keepTop;
+
+  /// Opens the picker of the profile "mine" while [current] is the active one.
+  Future<void> open(WidgetTester tester, ConnectionStatus status, {required String current, Size? size}) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = size ?? const Size(412, 915);
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    active = StreamController()..add(profile(current));
+    lists = StreamController()..add(status is Disconnected ? null : listOf(['theirs 0', 'theirs 1']));
+    connection = _Connection(status);
+    keepTop = _KeepTop();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          translationsProvider.overrideWith((ref) => AppLocale.en.buildSync()),
+          activeProfileProvider.overrideWith(() => _Switched(active.stream)),
+          proxiesOverviewNotifierProvider.overrideWith(() => _Running(lists.stream)),
+          connectionNotifierProvider.overrideWith(() => connection),
+          keepTopNotifierProvider.overrideWith(() => keepTop),
+          sharedPreferencesProvider.overrideWith((ref) => preferences),
+        ],
+        child: MaterialApp(
+          home: KeepTagsDialog(
+            profile: profile('mine'),
+            proxies: const [
+              (tag: 'mine 0', type: 'vless', transport: null, security: null),
+              (tag: 'mine 1', type: 'vless', transport: null, security: null),
+            ],
+          ),
+        ),
+      ),
+    );
+    // not pumpAndSettle: a spinner never settles
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  for (final size in const [Size(412, 915), Size(1280, 800)]) {
+    testWidgets('another profile says it is not the active one, never "Connecting" (${size.width})', (tester) async {
+      await open(tester, const Connected(), current: 'theirs', size: size);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('Connecting…'), findsNothing);
+      expect(find.textContaining('Another profile is active'), findsOneWidget);
+      await tester.tap(find.text('Switch'));
+      expect(connection.connectedWith, ['mine']);
+    });
+  }
+
+  testWidgets('disconnected, the button connects with this profile, not the active one', (tester) async {
+    await open(tester, const Disconnected(), current: 'theirs');
+    expect(find.text('Connect'), findsNothing);
+    await tester.tap(find.text('Switch'));
+    expect(connection.connectedWith, ['mine']);
+  });
+
+  testWidgets('while another profile connects there is nothing to switch yet', (tester) async {
+    await open(tester, const Connecting(), current: 'theirs');
+    await tester.tap(find.text('Switch'));
+    expect(connection.connectedWith, isEmpty);
+  });
+
+  testWidgets('after the switch, the list of the profile before is not taken for this one', (tester) async {
+    await open(tester, const Connected(), current: 'theirs');
+    active.add(profile('mine'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Connecting…'), findsOneWidget);
+    expect(keepTop.woken, isEmpty);
+
+    lists.add(listOf(['mine 0', 'mine 1']));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Connecting…'), findsNothing);
+    expect(find.textContaining('Answering · 2'), findsOneWidget);
+    expect(keepTop.woken, isEmpty);
+  });
 }
 
 /// The picker's list on a phone: the filters and the notes over it once left it less than a row.

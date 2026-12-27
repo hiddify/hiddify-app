@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -169,12 +170,17 @@ class KeepTagsDialog extends HookConsumerWidget {
     ref.watch(proxiesOverviewNotifierProvider);
     // it is the active profile's: another profile's proxies are chosen without pings
     final active = ref.watch(activeProfileProvider).value?.id == profile.id;
-    final group = active ? ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup : null;
-    final live = {
-      for (final e in group?.items ?? const <OutboundInfo>[])
+    final running = {
+      for (final e in ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup?.items ?? const <OutboundInfo>[])
         if (!e.isGroup) e.tag: e,
     };
-    final connected = group != null && live.isNotEmpty;
+    // made the active one here, the list is still the profile's before until the core runs this one:
+    // taken for this one's, all of its proxies would read asleep and be woken
+    final others = useRef(const <String>{});
+    if (!active) others.value = running.keys.toSet();
+    final leftover = setEquals(running.keys.toSet(), others.value) && !tags.any(running.containsKey);
+    final live = active && !leftover ? running : const <String, OutboundInfo>{};
+    final connected = live.isNotEmpty;
 
     // a proxy's country: where its IP is, as the core looked it up, else the flag in its name
     final countries = {
@@ -572,7 +578,7 @@ class KeepTagsDialog extends HookConsumerWidget {
                   ),
                   // why some rows have no ping
                   if (!connected)
-                    _ConnectCard(compact: narrow)
+                    _ConnectCard(compact: narrow, switchTo: active ? null : profile.id)
                   else if (pausedCount > 0 && !woke.value)
                     _Banner(
                       icon: Icons.bedtime_outlined,
@@ -1112,10 +1118,13 @@ class _Chip extends StatelessWidget {
 
 /// Not connected: no ping, no speeds, no tests. A card big enough to say so, with the button that
 /// connects; a spinner while it connects. [compact], on a phone: one short line, the list needs the room.
+/// The core runs only the active profile's proxies: for another one, [switchTo], no connection ever
+/// brings these a ping, so it says that, with the button that makes it the active one and connects.
 class _ConnectCard extends ConsumerWidget {
-  const _ConnectCard({required this.compact});
+  const _ConnectCard({required this.compact, this.switchTo});
 
   final bool compact;
+  final String? switchTo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1123,30 +1132,52 @@ class _ConnectCard extends ConsumerWidget {
     final text = t.dialogs.keepTags;
     final theme = Theme.of(context);
     final s = theme.colorScheme;
-    final status = ref.watch(connectionNotifierProvider).value;
+    final connection = ref.watch(connectionNotifierProvider);
+    // a failed reconnect is not on its way
+    final status = connection.hasError ? null : connection.value;
     // connected, the proxies are on their way
-    final connecting = status != null && status is! Disconnected;
-    final action = connecting
-        ? Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-              const Gap(10),
-              Text(t.connection.connecting, style: theme.textTheme.labelLarge?.copyWith(color: s.primary)),
-            ],
-          )
-        : FilledButton.icon(
-            onPressed: () => ref.read(connectionNotifierProvider.notifier).toggleConnection(),
-            style: compact ? FilledButton.styleFrom(visualDensity: VisualDensity.compact) : null,
-            icon: const Icon(Icons.power_settings_new_rounded, size: 18),
-            label: Text(t.connection.connect),
-          );
+    final busy = switchTo == null && status != null && status is! Disconnected;
+    final style = compact ? FilledButton.styleFrom(visualDensity: VisualDensity.compact) : null;
+    final Widget action;
+    if (switchTo case final id?) {
+      action = FilledButton.icon(
+        // a connection starting or stopping does not follow a change of the profile
+        onPressed: status is Connecting || status is Disconnecting
+            ? null
+            : () => ref.read(connectionNotifierProvider.notifier).connectWith(id),
+        style: style,
+        icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+        label: Text(text.switchProfile),
+      );
+    } else if (busy) {
+      action = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+          const Gap(10),
+          Text(
+            status is Disconnecting ? t.connection.disconnecting : t.connection.connecting,
+            style: theme.textTheme.labelLarge?.copyWith(color: s.primary),
+          ),
+        ],
+      );
+    } else {
+      action = FilledButton.icon(
+        onPressed: () => ref.read(connectionNotifierProvider.notifier).toggleConnection(),
+        style: style,
+        icon: const Icon(Icons.power_settings_new_rounded, size: 18),
+        label: Text(t.connection.connect),
+      );
+    }
+    final (icon, title, note) = switchTo == null
+        ? (Icons.cloud_off_rounded, text.offlineTitle, text.offline)
+        : (Icons.info_outline_rounded, text.otherProfileTitle, text.otherProfile);
     if (compact) {
       return _Banner(
-        icon: Icons.cloud_off_rounded,
-        text: text.offline,
+        icon: icon,
+        text: note,
         action: Padding(
-          padding: EdgeInsetsDirectional.only(start: 10, end: connecting ? 8 : 0),
+          padding: EdgeInsetsDirectional.only(start: 10, end: busy ? 8 : 0),
           child: action,
         ),
       );
@@ -1172,16 +1203,16 @@ class _ConnectCard extends ConsumerWidget {
               shape: BoxShape.circle,
               gradient: RadialGradient(colors: [s.primary.withValues(alpha: .28), s.primary.withValues(alpha: .12)]),
             ),
-            child: Icon(Icons.cloud_off_rounded, color: s.primary, size: 26),
+            child: Icon(icon, color: s.primary, size: 26),
           ),
           const Gap(14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(text.offlineTitle, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                 const Gap(2),
-                Text(text.offline, style: theme.textTheme.bodyMedium?.copyWith(color: s.onSurfaceVariant)),
+                Text(note, style: theme.textTheme.bodyMedium?.copyWith(color: s.onSurfaceVariant)),
               ],
             ),
           ),
