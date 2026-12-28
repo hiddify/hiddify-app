@@ -365,10 +365,10 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
   static String _serviceMode(SingboxConfigOption options) =>
       options.routerMode ? 'router' : (options.enableTun ? 'vpn' : (options.setSystemProxy ? 'system-proxy' : 'proxy'));
 
-  /// Windows and Linux: the core runs in this process for proxy modes and in admin_bgservice for
-  /// VPN, so a new service mode moves it. A hot reload would only change the core already running
-  /// (proxy → VPN removed the system proxy and started no TUN), so the connection is stopped and
-  /// made again, which also asks for admin consent.
+  /// The core of a VPN is another one than a proxy mode's (Windows and Linux: admin_bgservice), and
+  /// router mode readies the system as it starts, so a new service mode moves it. A hot reload would
+  /// only change the core already running (proxy → VPN removed the system proxy and started no TUN),
+  /// so the connection is stopped and made again, which also asks for admin consent.
   ///
   /// [restart] restarts the core instead of the hot reload (see `ConnectionNotifier.reconnect`).
   @override
@@ -380,10 +380,7 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
     final before = _configOptionsSnapshot;
     return applyConfigOption(activeProfile).flatMap((_) {
       final after = _configOptionsSnapshot;
-      if (singbox.core is CoreInterfaceDesktopTun &&
-          before != null &&
-          after != null &&
-          _serviceMode(before) != _serviceMode(after)) {
+      if (before != null && after != null && _needsNewStart(before, after)) {
         loggy.info("service mode changed from ${_serviceMode(before)} to ${_serviceMode(after)}, reconnecting");
         // a mode without the kill switch was the user's choice, which ends it
         return disconnect(byUser: !(after.enableTun && after.killSwitch)).flatMap((_) => connect(activeProfile, disableMemoryLimit));
@@ -408,6 +405,10 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
     });
   }
 
+  /// Android asks for mobile data beside Wi-Fi (combining connections) as its service starts.
+  static bool _needsNewStart(SingboxConfigOption before, SingboxConfigOption after) =>
+      _serviceMode(before) != _serviceMode(after) || before.combineNetworks != after.combineNetworks;
+
   @visibleForTesting
   TaskEither<ConnectionFailure, Unit> applyConfigOption(ProfileEntity prof) =>
       TaskEither.fromEither(configOptionRepository.fullOptionsOverrided(prof.profileOverride()))
@@ -421,9 +422,10 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
                 throw hop.isWarp() ? const MissingWarpLicense() : const MissingPsiphonLicense();
               }
 
-              _configOptionsSnapshot = overridedOptions;
               final optionsResult = await singbox.changeOptions(await withChainProfileContent(overridedOptions)).run();
               optionsResult.match((error) => throw ConnectionFailure.unexpected(error), (_) {});
+              // only now: the core does not have options it did not take
+              _configOptionsSnapshot = overridedOptions;
               return unit;
             }, (err, st) => err is ConnectionFailure ? err : ConnectionFailure.unexpected(err, st)),
           );

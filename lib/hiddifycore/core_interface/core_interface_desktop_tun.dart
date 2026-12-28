@@ -177,15 +177,36 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
   }
 
   @override
-  Future<void> startManaged(String path, String name, bool disableMemoryLimit) async {
+  Future<void> startManaged(String path, String name, bool disableMemoryLimit) {
     final options = _options;
-    if (options == null) throw StateError('Apply connection options before starting the core.');
+    if (options == null) return Future.error(StateError('Apply connection options before starting the core.'));
+    final start = ++_starts;
+    return _unlessReplaced(start, () => _startManaged(options, start, path, name, disableMemoryLimit));
+  }
+
+  /// Runs the start number [start]. Whatever it ends with once a newer one began, such as a service
+  /// channel the newer one closed, is [StartReplaced].
+  Future<T> _unlessReplaced<T>(int start, Future<T> Function() run) async {
+    try {
+      return await run();
+    } catch (_) {
+      if (_starts != start) throw const StartReplaced();
+      rethrow;
+    }
+  }
+
+  Future<void> _startManaged(
+    SingboxConfigOption options,
+    int start,
+    String path,
+    String name,
+    bool disableMemoryLimit,
+  ) async {
     // this connect's choices, made just before it, outlive the stop of the last connection: without
     // them the waiting dialog never showed while the system asked for the password (hiddify-app#2582)
     final adminBgChosen = useAdminBgService;
     final wrap = wrapAdminElevation;
     final stops = _stops;
-    final start = ++_starts;
     await stop(byUser: false);
     _checkStart(start, stops);
     useAdminBgService = adminBgChosen;
@@ -236,7 +257,12 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     _status.add(const CoreStatus.starting());
     _serviceStart = start;
     try {
-      void check() => _checkStart(start, stops);
+      var givenUp = false;
+      void check() {
+        if (givenUp) throw const _StartedAfterGivenUp();
+        _checkStart(start, stops);
+      }
+
       final ensure = _isAppImage
           ? _startAppImageServiceAndAttach(
               path: path,
@@ -254,7 +280,11 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
             );
       if (wrap != null) {
         final ok = await wrap(ensure);
-        if (!ok) throw const AdminPermissionRefused();
+        if (!ok) {
+          givenUp = true;
+          unawaited(_stopIfItStarts(ensure, start));
+          throw const AdminPermissionRefused();
+        }
       } else {
         await ensure;
       }
@@ -268,10 +298,29 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     }
   }
 
+  /// The user stopped waiting for the administrator prompt, but the prompt is still open: once they
+  /// accept it, [ensure] starts the VPN all the same, while the app says it is not connected. It is
+  /// stopped then, unless a newer connection is in the service, or on its way there.
+  Future<void> _stopIfItStarts(Future<void> ensure, int start) async {
+    try {
+      await ensure;
+    } on _StartedAfterGivenUp {
+      if (_usingAdminBg || (_serviceStart ?? start) != start) return;
+      loggy.info('the administrator prompt was accepted after its start was given up, stopping the VPN');
+      try {
+        await _stopServiceEngine(null, byUser: true);
+      } catch (error) {
+        loggy.warning('stopping the VPN of a start that was given up failed: $error');
+      }
+    } catch (error) {
+      loggy.debug('the start given up at the administrator prompt ended: $error');
+    }
+  }
+
   /// Ends a start that is no longer wanted: a newer one began, or the user stopped it, though the service or the
   /// engine may have started it all the same ([_abandonVpnStart] stops that then).
   void _checkStart(int start, int stops) {
-    if (_starts != start) throw StateError('Another connection was started meanwhile.');
+    if (_starts != start) throw const StartReplaced();
     if (_stops != stops) throw StateError('Stopped by the user while it started.');
   }
 
@@ -579,8 +628,12 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     final options = _options;
     // a connection moving out of the service (a VPN switched to a proxy mode) starts anew
     if (!_usingAdminBg || options == null || !(useAdminBgService || options.enableTun)) return null;
-    final stops = _stops;
     final start = ++_starts;
+    return _unlessReplaced(start, () => _restartInService(start, path, name, disableMemoryLimit));
+  }
+
+  Future<bool> _restartInService(int start, String path, String name, bool disableMemoryLimit) async {
+    final stops = _stops;
     _status.add(const CoreStatus.starting());
     try {
       final restarted = await _sendToService(path, name, disableMemoryLimit, restart: true);
@@ -903,4 +956,9 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
     await _clientChanges.close();
     await _status.close();
   }
+}
+
+/// The service started the VPN of a start the user had stopped waiting for.
+class _StartedAfterGivenUp implements Exception {
+  const _StartedAfterGivenUp();
 }

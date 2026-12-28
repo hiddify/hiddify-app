@@ -57,7 +57,8 @@ void main() {
       }
       repo.refuse.complete();
       await reconnected;
-      expect(container.read(connectionNotifierProvider).hasError, isTrue);
+      // refused before the core changed anything: the connection before it goes on, and says so
+      expect(container.read(connectionNotifierProvider).requireValue.isConnected, isTrue);
     }
     await notifier.abortConnection();
     return repo.calls;

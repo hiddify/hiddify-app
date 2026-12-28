@@ -456,12 +456,9 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
     }
   }
 
+  // The app's core process crashed and was not started again (it kept crashing, or its restart
+  // failed): the next setup starts it.
   bool _processGivenUp = false;
-
-  /// Whether the app's core process crashed and was not started again (it kept crashing, or its
-  /// restart failed): the next setup starts it.
-  @protected
-  bool get coreProcessGivenUp => _processGivenUp;
 
   @override
   bool get frontNeedsSetup => _processGivenUp || _frontMoved;
