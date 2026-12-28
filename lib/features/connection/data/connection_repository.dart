@@ -126,23 +126,39 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
     }),
   );
 
+  /// [step], unless the connection was stopped since [stops]: what the user asked for is done then.
+  TaskEither<ConnectionFailure, Unit> _unlessStopped(int stops, TaskEither<ConnectionFailure, Unit> Function() step) {
+    if (singbox.stopRequests == stops) return step();
+    loggy.info("stopped while it connected, not going on");
+    return TaskEither.of(unit);
+  }
+
   TaskEither<ConnectionFailure, Unit> _connectOnce(ProfileEntity activeProfile, bool disableMemoryLimit) =>
+      TaskEither(() => _connectWith(activeProfile, disableMemoryLimit, singbox.stopRequests).run());
+
+  TaskEither<ConnectionFailure, Unit> _connectWith(ProfileEntity activeProfile, bool disableMemoryLimit, int stops) =>
       TaskEither<ConnectionFailure, Unit>.tryCatch(() async {
         // Android: the app's own port must be free, or the core fails the whole start
         await ensureAppProxyPortFree(ref);
         return unit;
       }, ConnectionFailure.unexpected).flatMap((_) => applyConfigOption(activeProfile)).flatMap(
-        (_) =>
+        (_) => _unlessStopped(
+          stops,
+          () =>
             TaskEither.tryCatch(() async {
               await _prepareAdminBgService(activeProfile);
               return unit;
             }, (err, st) => err is ConnectionFailure ? err : ConnectionFailure.unexpected(err, st)).flatMap(
-              (_) => singbox.start(
-                profilePathResolver.file(activeProfile.id).path,
-                activeProfile.name,
-                disableMemoryLimit,
+              (_) => _unlessStopped(
+                stops,
+                () => singbox.start(
+                  profilePathResolver.file(activeProfile.id).path,
+                  activeProfile.name,
+                  disableMemoryLimit,
+                ),
               ),
             ),
+        ),
       );
 
   /// Modes A/B/C: ask fg core (Win/Linux) or native tunnel-service status (macOS), show consent.
@@ -376,9 +392,16 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
     ProfileEntity activeProfile,
     bool disableMemoryLimit, {
     bool restart = false,
+  }) => TaskEither(() => _reconnectWith(activeProfile, disableMemoryLimit, singbox.stopRequests, restart: restart).run());
+
+  TaskEither<ConnectionFailure, Unit> _reconnectWith(
+    ProfileEntity activeProfile,
+    bool disableMemoryLimit,
+    int stops, {
+    required bool restart,
   }) {
     final before = _configOptionsSnapshot;
-    return applyConfigOption(activeProfile).flatMap((_) {
+    return applyConfigOption(activeProfile).flatMap((_) => _unlessStopped(stops, () {
       final after = _configOptionsSnapshot;
       if (before != null && after != null && _needsNewStart(before, after)) {
         loggy.info("service mode changed from ${_serviceMode(before)} to ${_serviceMode(after)}, reconnecting");
@@ -402,7 +425,7 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
               ? singbox.restart(path, activeProfile.name, disableMemoryLimit)
               : singbox.reload(path, activeProfile.name, disableMemoryLimit))
           .mapLeft(UnexpectedConnectionFailure.new);
-    });
+    }));
   }
 
   /// Android asks for mobile data beside Wi-Fi (combining connections) as its service starts.

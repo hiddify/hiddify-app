@@ -90,6 +90,10 @@ class HiddifyCoreService with InfraLogger {
   // Counts the stops the app sent, so a start knows when a stop came after it.
   final _stopRequests = BehaviorSubject<int>.seeded(0);
 
+  /// How often the connection was asked to stop. A connect compares it after each wait (a check of a profile
+  /// can hold it up for a minute): it must not start what the user has stopped meanwhile.
+  int get stopRequests => _stopRequests.value;
+
   // Numbers the status listeners. Setting the core up again (when the app comes back) moves it on
   // before the old channel is closed, so the end of the old listener's stream isn't taken for the
   // core stopping; the new listener reports the core's real state first thing.
@@ -543,7 +547,7 @@ class HiddifyCoreService with InfraLogger {
       loggy.debug("starting");
       if (core.managesLifecycle) {
         try {
-          await _startManaged(path, name, disableMemoryLimit);
+          if (!await _startManaged(path, name, disableMemoryLimit, stops)) return right(unit);
           await startListeningLogs('bg', core.bgClient);
           ref.read(coreRestartSignalProvider.notifier).restart();
           return right(unit);
@@ -645,8 +649,14 @@ class HiddifyCoreService with InfraLogger {
 
   /// Starts a core that manages its lifecycle. A VPN runs in a core of its own; a proxy mode may run in
   /// the app's own core, which checks the profiles too, so the start and a check take turns.
-  Future<void> _startManaged(String path, String name, bool disableMemoryLimit) {
-    Future<void> start() => core.startManaged(path, name, disableMemoryLimit);
+  /// False when it was stopped, after [stops], while it waited for its turn.
+  Future<bool> _startManaged(String path, String name, bool disableMemoryLimit, int stops) {
+    Future<bool> start() async {
+      if (_stopRequests.value != stops) return false;
+      await core.startManaged(path, name, disableMemoryLimit);
+      return true;
+    }
+
     return _sentOptions?.enableTun ?? false ? start() : _withConnectionOptions(start);
   }
 
@@ -766,6 +776,7 @@ class HiddifyCoreService with InfraLogger {
 
   TaskEither<String, Unit> restart(String path, String name, bool disableMemoryLimit) {
     return TaskEither(() async {
+      final stops = _stopRequests.value;
       loggy.debug("restarting");
       // as in [start]: the new run would first show the errors of the last one, and the user was asked again for the
       // password or the trust just given
@@ -775,7 +786,7 @@ class HiddifyCoreService with InfraLogger {
           // a connection in the VPN service restarts there, without being torn down and installed
           // again; otherwise (or moving out of it) it starts anew
           if (await core.restartManaged(path, name, disableMemoryLimit) != true) {
-            await _startManaged(path, name, disableMemoryLimit);
+            if (!await _startManaged(path, name, disableMemoryLimit, stops)) return right(unit);
           }
           await startListeningLogs('bg', core.bgClient);
           ref.read(coreRestartSignalProvider.notifier).restart();
