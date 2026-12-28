@@ -131,6 +131,9 @@ class _Repo extends ProfileRepositoryImpl {
   final bool valid;
   bool? tempFileSeen;
 
+  /// What the core was given to read.
+  String? given;
+
   /// What the core writes at the config path when the profile is valid.
   String converted = '{}';
 
@@ -147,6 +150,7 @@ class _Repo extends ProfileRepositoryImpl {
   }) =>
       TaskEither(() async {
         tempFileSeen = File(tempPath).existsSync();
+        given = await File(tempPath).readAsString();
         if (!valid) return left(const ProfileFailure.invalidConfig());
         // as the core does: the converted config at the path it is given
         await File(path).writeAsString(converted);
@@ -194,6 +198,25 @@ void main() {
     final repo = _Repo(_FakeDataSource(), paths)..skipped = skipped;
     expect((await repo.addLocal("vless://a", onSkipped: told.add).run()).isRight(), true);
     expect(told, [skipped]);
+  });
+
+  // hiddify-app#3116: a VPN config from a link was saved without asking for its credentials
+  test("the content of a new subscription is completed before the core reads it, an update's is not", () async {
+    final asked = <String>[];
+    Future<String> complete(String content) async {
+      asked.add(content);
+      return 'completed';
+    }
+
+    final added = _Repo(_FakeDataSource(), paths);
+    expect((await added.upsertRemote('https://example.com/sub', completeContent: complete).run()).isRight(), true);
+    expect(asked, [_FakeParser.body]);
+    expect(added.given, 'completed');
+
+    final updated = _Repo(_FakeDataSource(remoteEntry), paths);
+    expect((await updated.upsertRemote('https://example.com/sub', completeContent: complete).run()).isRight(), true);
+    expect(asked, hasLength(1));
+    expect(updated.given, _FakeParser.body);
   });
 
   test('a deleted profile is not made the active one, and that is told', () async {

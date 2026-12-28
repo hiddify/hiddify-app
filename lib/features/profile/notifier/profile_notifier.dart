@@ -236,6 +236,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
         onDuplicate: _askDuplicate(),
         onRetry: _onRetry,
         onSkipped: _onSkipped,
+        completeContent: _withSubscriptionCredentials,
       );
     } else if (LinkParser.parse(input) case (final rs)?) {
       loggy.debug("adding remote profile");
@@ -252,6 +253,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           onDuplicate: onDuplicate,
           onRetry: _onRetry,
           onSkipped: _onSkipped,
+          completeContent: _withSubscriptionCredentials,
         ),
       );
       // an http(s) link the user gave, not the subscription of a deep link, may be an HTTP(S) proxy.
@@ -308,6 +310,15 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
       link = ProfileCredentials.withBasicAuth(link, credentials);
     }
   });
+
+  /// [_withOvpnCredentials] for the [content] of a subscription being added. One with several servers without
+  /// credentials is added as it is: they may not share an account, and one answer would go to all of them.
+  /// `OvpnPrompt` then asks for each server that refuses the connection.
+  Future<String> _withSubscriptionCredentials(String content) async {
+    // the user left while it was downloading: nobody is there to answer
+    if (!ref.mounted || ProfileCredentials.vpnJsonCountWithoutCredentials(content) > 1) return content;
+    return _withOvpnCredentials(content);
+  }
 
   /// [content] with the user name and password the user gives, when it is an OpenVPN profile that
   /// asks for them (auth-user-pass), or a sing-box config with an OpenVPN, SSTP or OpenConnect endpoint, and
@@ -431,6 +442,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           onDuplicate: onDuplicate,
           onRetry: _onRetry,
           onSkipped: _onSkipped,
+          completeContent: _withSubscriptionCredentials,
         ),
       );
       return await task

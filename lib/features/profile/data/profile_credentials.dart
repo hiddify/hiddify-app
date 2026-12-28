@@ -114,16 +114,31 @@ abstract final class ProfileCredentials {
         (tls is Map && (given(tls['client_certificate']) || given(tls['client_certificate_path'])));
   }
 
+  /// The blank and comment lines [content] starts with, such as `#profile-title: …` of a subscription,
+  /// which the core skips, and the rest of it.
+  static (String, String) _splitLeadingComments(String content) {
+    var start = 0;
+    while (start < content.length) {
+      final newline = content.indexOf('\n', start);
+      final end = newline < 0 ? content.length : newline + 1;
+      final line = content.substring(start, end).trim();
+      if (line.isNotEmpty && !line.startsWith('#') && !line.startsWith('//')) break;
+      start = end;
+    }
+    return (content.substring(0, start), content.substring(start));
+  }
+
   /// The OpenVPN, SSTP and OpenConnect client endpoints of a sing-box config [content] the user adds, which
   /// sign in with a user name and password and carry none, with the JSON they are in (a whole
-  /// config, or one endpoint alone); null when there is none. An OpenVPN endpoint with a static
+  /// config, or one endpoint alone, after any comment lines); null when there is none. An OpenVPN endpoint with a static
   /// key, an SSTP one that signs in with a certificate (EAP-TLS), and an OpenConnect one with a cookie or a
   /// client certificate, need none.
   static (Object, List<Map<String, dynamic>>)? _vpnClientsWithoutCredentials(String content) {
-    if (!content.trimLeft().startsWith('{')) return null;
+    final json = _splitLeadingComments(content).$2.trim();
+    if (!json.startsWith('{')) return null;
     final Object? config;
     try {
-      config = jsonDecode(content);
+      config = jsonDecode(json);
     } on FormatException {
       return null;
     }
@@ -152,6 +167,9 @@ abstract final class ProfileCredentials {
   /// them (`auth-user-pass`), so they are asked for when it is added, as for an `.ovpn` file.
   static bool vpnJsonNeedsCredentials(String content) => _vpnClientsWithoutCredentials(content) != null;
 
+  /// How many endpoints [vpnJsonNeedsCredentials] finds.
+  static int vpnJsonCountWithoutCredentials(String content) => _vpnClientsWithoutCredentials(content)?.$2.length ?? 0;
+
   /// The first endpoint [vpnJsonNeedsCredentials] finds, to name it to the user: its server and
   /// its type.
   static ({String server, String type}) vpnJsonServer(String content) {
@@ -163,8 +181,8 @@ abstract final class ProfileCredentials {
     return (server: '$server', type: endpoint['type'] as String);
   }
 
-  /// [content] with [credentials] in every endpoint [vpnJsonNeedsCredentials] finds; as it is when
-  /// there is none.
+  /// [content] with [credentials] in every endpoint [vpnJsonNeedsCredentials] finds, the comment lines
+  /// it starts with kept, as the profile's name and usage are read from them; as it is when there is none.
   static String vpnJsonWithCredentials(String content, Credentials credentials) {
     final found = _vpnClientsWithoutCredentials(content);
     if (found == null) return content;
@@ -172,7 +190,7 @@ abstract final class ProfileCredentials {
       endpoint['username'] = credentials.username;
       endpoint['password'] = credentials.password;
     }
-    return const JsonEncoder.withIndent('  ').convert(found.$1);
+    return _splitLeadingComments(content).$1 + const JsonEncoder.withIndent('  ').convert(found.$1);
   }
 
   /// Whether the stored profile [json] has an OpenVPN endpoint.

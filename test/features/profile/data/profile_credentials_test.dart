@@ -222,6 +222,19 @@ void main() {
       expect(filled['username'], 'u');
     });
 
+    // hiddify-app#3116: with a subscription's lines above the JSON it was saved without asking
+    test('comment lines before the JSON do not hide it, and are kept', () {
+      const lines = '#profile-title: Example\r\n\n// note\n#profile-update-interval: 12\n';
+      final json = '$lines${stored()}';
+      expect(ProfileCredentials.vpnJsonNeedsCredentials(json), isTrue);
+      final filled = ProfileCredentials.vpnJsonWithCredentials(json, (username: 'u', password: 'p'));
+      expect(filled, startsWith('$lines{'));
+      expect(ProfileCredentials.vpnJsonNeedsCredentials(filled), isFalse);
+      expect(endpoint(filled.substring(lines.length))['username'], 'u');
+      expect(ProfileCredentials.vpnJsonNeedsCredentials('$lines${stored(username: 'u')}'), isFalse);
+      expect(ProfileCredentials.vpnJsonNeedsCredentials(lines), isFalse);
+    });
+
     test('one with credentials, a static key, other configs and text are not asked for', () {
       expect(ProfileCredentials.vpnJsonNeedsCredentials(stored(username: 'u')), isFalse);
       final staticKey = jsonEncode({

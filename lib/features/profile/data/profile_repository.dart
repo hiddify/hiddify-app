@@ -23,11 +23,16 @@ import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hiddify/utils/idna.dart';
+import 'package:hiddify/utils/link_parsers.dart';
 import 'package:uuid/uuid.dart';
 
 /// Asks the user what to do with a link they add that is already the profile [existing]; null when they
 /// cancelled, and nothing is added.
 typedef DuplicateProfileCallback = Future<DuplicateProfileChoice?> Function(ProfileEntity existing);
+
+/// Completes the content of a subscription being added with what only the user can give, such as the user name and
+/// password of its VPN server; returns it as it is when there is nothing to ask.
+typedef CompleteContentCallback = Future<String> Function(String content);
 
 abstract interface class ProfileRepository {
   TaskEither<ProfileFailure, Unit> init();
@@ -61,6 +66,8 @@ abstract interface class ProfileRepository {
   /// place of a second profile being added, and takes [url] when that update succeeds; it keeps its own link when
   /// it fails. A profile updated by [profileId] takes [url] the same way.
   /// [onSkipped] is told when some links of the subscription could not be read and are not in the profile.
+  /// [completeContent] is given the downloaded content of a new profile before the core reads it. An update does not
+  /// call it: it keeps what the user gave the profile before.
   TaskEither<ProfileFailure, Unit> upsertRemote(
     String url, {
     String? replaces,
@@ -71,6 +78,7 @@ abstract interface class ProfileRepository {
     DuplicateProfileCallback? onDuplicate,
     DownloadRetryCallback? onRetry,
     SkippedLinksCallback? onSkipped,
+    CompleteContentCallback? completeContent,
   });
 
   /// Adds [content] as a local profile; returns its id.
@@ -242,6 +250,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
     DuplicateProfileCallback? onDuplicate,
     DownloadRetryCallback? onRetry,
     SkippedLinksCallback? onSkipped,
+    CompleteContentCallback? completeContent,
   }) =>
       TaskEither.tryCatch(() async {
         // every way in (typed, pasted, a deep link) stores and fetches the host in ASCII (#2720)
@@ -363,6 +372,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                 onRetry: onRetry,
                 onReceived: (r) => received = r,
               )
+              .flatMap((profEntity) => _completeContent(tempFile, completeContent).map((_) => profEntity))
               .flatMap(
                 (profEntity) =>
                     validateConfig(
@@ -478,6 +488,16 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
           }
         });
       });
+
+  /// The content just downloaded to [tempFile], decoded when it is base64, as [complete] returns it.
+  static TaskEither<ProfileFailure, Unit> _completeContent(File tempFile, CompleteContentCallback? complete) =>
+      TaskEither.tryCatch(() async {
+        if (complete == null) return unit;
+        final content = safeDecodeBase64((await tempFile.readAsString()).trim());
+        final completed = await complete(content);
+        if (completed != content) await tempFile.writeAsString(completed, flush: true);
+        return unit;
+      }, (err, st) => err is ProfileFailure ? err : ProfileFailure.unexpected(err, st));
 
   /// The stored profile at [file] as it is now; null when there is none, or it can not be read: nothing
   /// is carried over from it then, and the update goes on.
