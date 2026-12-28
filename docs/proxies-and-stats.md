@@ -119,6 +119,10 @@ touched changed (a count from the subscription's header is not made the user's o
 - Protocol and region: only the ticked ones (`keepTopProtocols`, `keepTopCountries`) or all but them
   (`dropProtocols`, `dropCountries`). `keepProtocols` and `keepCountries` of older versions are still
   read, and move to the keep top ones when the user changes them.
+- A proxy the filters leave out but a kept one connects through (its detour) still runs, only for that: the
+  core puts it in no group (`config.HelperProxies`), so neither the list nor the automatic modes have it.
+- Region and highest ping rest only the proxies the core can start when needed. Psiphon, Tor and the DNS
+  tunnels run all the time and stay in the automatic modes whatever their region.
 - Exit in the server's country: `keepTopSameCountry`, sent as `keep-top-same-country`; the core sets sing-box
   `keep_top.same_country`. A proxy whose server and exit are in different countries rests, so the automatic
   modes do not choose it. Both countries are looked up after a proxy's test, so the first pick takes longer, and

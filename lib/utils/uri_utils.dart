@@ -99,6 +99,17 @@ abstract class UriUtils {
     }
   }
 
+  /// Hands [link] to the app the user picks, such as a download manager.
+  static Future<bool> tryShareLink(String link) async {
+    try {
+      final result = await SharePlus.instance.share(ShareParams(text: link, sharePositionOrigin: _shareOrigin()));
+      return result.status == ShareResultStatus.success;
+    } catch (e, stackTrace) {
+      loggy.warning("error sharing a link: $e", e, stackTrace);
+      return false;
+    }
+  }
+
   /// Where the share sheet is anchored: the middle of the screen. iOS refuses to present the
   /// sheet without an anchor inside the view when it presents it as a popover (iPad, and
   /// iPhone on recent iOS), and the sheet is not opened from a widget here.

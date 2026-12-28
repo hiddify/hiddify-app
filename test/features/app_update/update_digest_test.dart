@@ -3,11 +3,16 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:fixnum/fixnum.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/http_client/dio_http_client.dart';
 import 'package:hiddify/core/http_client/http_client_provider.dart';
+import 'package:hiddify/core/model/app_info_entity.dart';
+import 'package:hiddify/core/model/environment.dart';
+import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/features/app_update/data/github_release_parser.dart';
 import 'package:hiddify/features/app_update/model/install_kind.dart';
 import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
@@ -19,6 +24,7 @@ import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _payload = 'trusted update';
 const _sha256 = '3e815a6f9d8c44b0c2fc5d26f77545bb0d4378f1693d3dc425e654261f8780fc';
@@ -49,9 +55,14 @@ void main() {
   late _DownloadClient client;
   late List<String> installations;
   late List<AppUpdaterState> states;
+  late SharedPreferences preferences;
+  late bool allowed; // to install apps
   ProviderContainer? container;
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    preferences = await SharedPreferences.getInstance();
+    allowed = true;
     temporary = await Directory.systemTemp.createTemp('hiddify-update-digest-');
     originalPaths = PathProviderPlatform.instance;
     PathProviderPlatform.instance = _Paths(temporary.path);
@@ -60,7 +71,9 @@ void main() {
     states = [];
     messenger.setMockMethodCallHandler(platform, (call) async {
       if (call.method == 'supported_abis') return ['arm64-v8a'];
+      if (call.method == 'can_install_apks') return allowed;
       if (call.method == 'install_apk') {
+        if (!allowed) return 'permission';
         final path = call.arguments as String;
         installations.add(await File(path).readAsString());
         return 'started';
@@ -81,10 +94,12 @@ void main() {
   String updatesOf(InstallKind kind) =>
       kind == InstallKind.androidApk ? '${temporary.path}/updates' : '${temporary.path}/app-cache/updates';
 
-  AppUpdater updater(InstallKind kind) {
+  AppUpdater updater(InstallKind kind, {String version = '6.0.0'}) {
     container = ProviderContainer(
       overrides: [
         installKindProvider.overrideWithValue(kind),
+        sharedPreferencesProvider.overrideWith((ref) => preferences),
+        appInfoProvider.overrideWith(() => _AppInfo(version)),
         httpClientProvider.overrideWithValue(client),
         // the update is downloaded by the core, not by this HTTP client
         hiddifyCoreServiceProvider.overrideWith((ref) => _Core(ref, client)),
@@ -241,6 +256,75 @@ void main() {
     });
   });
 
+  // Android 11 ends the app when the user lets it install apps: the next run goes on
+  group('the app was ended while it waited for the permission (hiddify-app#3125)', () {
+    final release = _release(InstallKind.androidApk, 'sha256:$_sha256');
+
+    setUp(() async {
+      allowed = false;
+      await updater(InstallKind.androidApk).update(release);
+      expect(container!.read(appUpdaterProvider), isA<AppUpdaterNeedsPermission>());
+      expect(installations, isEmpty);
+      container!.dispose();
+    });
+
+    test('with the permission given, the installer opens without a download, once', () async {
+      allowed = true;
+      await updater(InstallKind.androidApk).resumeInstall();
+      expect(installations, [_payload]);
+      expect(client.downloads, 1);
+      expect(container!.read(appUpdaterProvider), isA<AppUpdaterReady>());
+
+      container!.dispose();
+      await updater(InstallKind.androidApk).resumeInstall();
+      expect(installations, [_payload], reason: 'the next start asks nothing');
+    });
+
+    test('without the permission nothing opens, then or later', () async {
+      await updater(InstallKind.androidApk).resumeInstall();
+      allowed = true;
+      await container!.read(appUpdaterProvider.notifier).resumeInstall();
+      expect(installations, isEmpty);
+      expect(container!.read(appUpdaterProvider), isA<AppUpdaterIdle>());
+    });
+
+    test('a file that changed since is not installed', () async {
+      allowed = true;
+      await File(
+        '${temporary.path}/updates/$_sha256/${_assetName(InstallKind.androidApk)}',
+      ).writeAsString('altered update');
+      await updater(InstallKind.androidApk).resumeInstall();
+      expect(installations, isEmpty);
+      expect(container!.read(appUpdaterProvider), isA<AppUpdaterIdle>());
+    });
+
+    test('a file the system removed, or an app updated since, opens nothing', () async {
+      allowed = true;
+      await updater(InstallKind.androidApk, version: '9.9.9').resumeInstall();
+      expect(installations, isEmpty);
+
+      container!.dispose();
+      allowed = false;
+      await updater(InstallKind.androidApk).update(release);
+      container!.dispose();
+      allowed = true;
+      await Directory('${temporary.path}/updates').delete(recursive: true);
+      await updater(InstallKind.androidApk).resumeInstall();
+      expect(installations, isEmpty);
+      expect(container!.read(appUpdaterProvider), isA<AppUpdaterIdle>());
+    });
+  });
+
+  test('the link to share is the file for this device, else the release page', () async {
+    final release = _release(InstallKind.androidApk, 'sha256:$_sha256');
+    expect(
+      await updater(InstallKind.androidApk).downloadLink(release),
+      'https://example.invalid/Hiddify-Android-arm64.apk',
+    );
+    container!.dispose();
+    expect(await updater(InstallKind.windowsPortable).downloadLink(release), release.url);
+  });
+
   test('on desktop the update goes to the app cache and leaves the shared temp folder alone', () async {
     final foreign = File('${temporary.path}/updates/other-app/data');
     await foreign.create(recursive: true);
@@ -254,6 +338,26 @@ void main() {
     expect(foreign.existsSync(), isTrue);
     expect(old.parent.existsSync(), isFalse);
   });
+}
+
+class _AppInfo extends AppInfo {
+  _AppInfo(this.version);
+
+  final String version;
+
+  @override
+  Future<AppInfoEntity> build() => SynchronousFuture(
+    AppInfoEntity(
+      name: 'Hiddify',
+      version: version,
+      beta: '',
+      buildNumber: '60000',
+      release: Release.general,
+      operatingSystem: 'android',
+      operatingSystemVersion: '11',
+      environment: Environment.prod,
+    ),
+  );
 }
 
 /// The app asks the core to download the update. This one writes [client]'s payload and reports success.

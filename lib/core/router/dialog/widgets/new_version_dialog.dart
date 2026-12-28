@@ -46,7 +46,19 @@ class NewVersionDialog extends HookConsumerWidget with PresLogger {
       // the download goes on only while the dialog shows it
       canPop: !busy,
       child: AlertDialog(
-        title: Text(text.title),
+        title: Row(
+          children: [
+            Expanded(child: Text(text.title)),
+            // the direct link of the file for this device, for a download manager or another device
+            IconButton(
+              key: const Key('new_version_share'),
+              tooltip: t.common.share,
+              icon: const Icon(Icons.share_rounded),
+              onPressed: () async =>
+                  UriUtils.tryShareLink(await ref.read(appUpdaterProvider.notifier).downloadLink(newVersion)),
+            ),
+          ],
+        ),
         content: ConstrainedBox(
           constraints: AlertDialogConst.boxConstraints,
           child: Column(

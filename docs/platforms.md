@@ -237,6 +237,11 @@ version may skip that. So the betas of a version carry its number from the start
   `AppUpdateNotifier.autoCheck` looks for a new release after the start and while the app runs:
   once a day, every 6 hours with beta updates on (a beta build turns them on). TestFlight updates
   its own builds.
+- `AppUpdater` downloads the update and opens its installer. Android asks for the permission to install
+  apps first, and Android 11 ends the app when the user gives it: the verified file is noted in the
+  preference `pending_update_install`, and `AppUpdater.resumeInstall` opens the installer at the next start,
+  once. The share button of `NewVersionDialog` gives the direct link of the file for this device
+  (`AppUpdater.downloadLink`), or the release page where the app can not update itself.
 - Once the App Store approves 6.3.0 it takes no more builds: the next beta needs a new version, `v6.3.1.b1`.
 
 ### iOS Simulator

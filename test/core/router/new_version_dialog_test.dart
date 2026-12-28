@@ -80,6 +80,7 @@ void main() {
       expect(update, findsOneWidget);
       expect(find.widgetWithText(TextButton, t.common.ignore), findsOneWidget);
       expect(tester.getTopLeft(later).dy, tester.getTopLeft(update).dy, reason: 'one row, not stacked');
+      expect(find.byKey(const Key('new_version_share')), findsOneWidget);
     });
   }
 

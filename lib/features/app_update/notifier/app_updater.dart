@@ -7,6 +7,8 @@ import 'package:flutter/widgets.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/http_client/github_download.dart';
 import 'package:hiddify/core/http_client/http_client_provider.dart';
+import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/core/utils/preferences_utils.dart';
 import 'package:hiddify/features/app_update/model/install_kind.dart';
 import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
 import 'package:hiddify/features/window/notifier/window_notifier.dart';
@@ -140,6 +142,50 @@ class AppUpdater extends _$AppUpdater with AppLogger {
     }
     if (state is AppUpdaterIdle) state = AppUpdaterReady(file);
   }
+
+  /// Where the user can download [release] with another app: the file for this install, else the
+  /// release page.
+  Future<String> downloadLink(RemoteVersionEntity release) async =>
+      (await _assetFor(ref.read(installKindProvider), release))?.url ?? release.url;
+
+  /// Opens the installer an earlier run waited for the permission to open. Android 11 ends the app
+  /// when the user gives that permission, and what waited for it in memory went with it: the app
+  /// started anew on its home page (hiddify-app#3125). Called once at the start, and the note is
+  /// used once, whatever comes of it.
+  Future<void> resumeInstall() async {
+    if (ref.read(installKindProvider) != InstallKind.androidApk) return;
+    final note = _pendingInstall.read();
+    if (note.isEmpty) return;
+    await _pendingInstall.write('');
+    // of another version of the app: it was updated since
+    if (!note.startsWith(_pendingInstallPrefix)) return;
+    final file = File(note.substring(_pendingInstallPrefix.length));
+    try {
+      // without the permission, or with the cache emptied since, the next check offers the update
+      final allowed = await _platform.invokeMethod<bool>('can_install_apks');
+      if (allowed != true || !file.existsSync() || state is! AppUpdaterIdle) return;
+      state = const AppUpdaterInstalling();
+      // its folder is named by its SHA-256 (_fileFor)
+      if (await _matches(file, 0, 'sha256:${p.basename(file.parent.path)}')) {
+        await _install(InstallKind.androidApk, file);
+      } else {
+        state = const AppUpdaterIdle();
+      }
+    } catch (error, stackTrace) {
+      loggy.warning("could not go on with the update", error, stackTrace);
+      state = const AppUpdaterIdle(); // no dialog is open to show a failure
+    }
+  }
+
+  /// The verified download whose installer waits for the permission: the version of the app that
+  /// downloaded it ([_pendingInstallPrefix]) and its path; empty for none.
+  PreferencesEntry<String, dynamic> get _pendingInstall => PreferencesEntry(
+    preferences: ref.read(sharedPreferencesProvider).requireValue,
+    key: 'pending_update_install',
+    defaultValue: '',
+  );
+
+  String get _pendingInstallPrefix => '${ref.read(appInfoProvider).requireValue.presentVersion}\n';
 
   void cancel() => _cancel?.cancel();
 
@@ -313,7 +359,9 @@ class AppUpdater extends _$AppUpdater with AppLogger {
         if (started == 'permission') {
           state = AppUpdaterNeedsPermission(file);
           _waitForPermission(file);
+          await _pendingInstall.write('$_pendingInstallPrefix${file.path}'); // see resumeInstall
         } else {
+          await _pendingInstall.write('');
           // closed without installing, the installer opens again from here, without a download
           state = AppUpdaterReady(file);
         }

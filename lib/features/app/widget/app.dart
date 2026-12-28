@@ -22,6 +22,7 @@ import 'package:hiddify/core/utils/low_battery.dart';
 import 'package:hiddify/core/widget/ambient_motion.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_based_routing_notifier.dart';
 import 'package:hiddify/features/app_update/notifier/app_update_notifier.dart';
+import 'package:hiddify/features/app_update/notifier/app_updater.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/connection/widget/connection_wrapper.dart';
 import 'package:hiddify/features/crash_report/notifier/crash_report_notifier.dart';
@@ -103,6 +104,8 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
     useEffect(() {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref.read(crashReportNotifierProvider.notifier).checkOnStart();
+        // an update whose installer waited for the permission when the system ended the app
+        if (PlatformUtils.isAndroid) unawaited(ref.read(appUpdaterProvider.notifier).resumeInstall());
       });
       // outside a store, a new release is looked for a while after the start and then while the app
       // runs (a desktop app can stay in the tray for weeks); each is offered once per run
