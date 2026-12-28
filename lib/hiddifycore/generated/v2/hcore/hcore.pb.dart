@@ -709,8 +709,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
     ..aOM<IpInfo>(32, _omitFieldNames ? '' : 'serverIpinfo', subBuilder: IpInfo.create)
     ..aOB(33, _omitFieldNames ? '' : 'uploadQueued')
     ..aOB(34, _omitFieldNames ? '' : 'downloadQueued')
-    ..aOM<AuthChallenge>(35, _omitFieldNames ? '' : 'authChallenge',
-        subBuilder: AuthChallenge.create)
+    ..aOM<AuthChallenge>(35, _omitFieldNames ? '' : 'authChallenge', subBuilder: AuthChallenge.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1073,27 +1072,22 @@ class AuthChallenge extends $pb.GeneratedMessage {
   factory AuthChallenge.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory AuthChallenge.fromJson($core.String json,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+  factory AuthChallenge.fromJson($core.String json, [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'AuthChallenge',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
-      createEmptyInstance: create)
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'AuthChallenge',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'id')
     ..aOS(2, _omitFieldNames ? '' : 'message')
     ..aOS(3, _omitFieldNames ? '' : 'error')
-    ..pPM<AuthField>(4, _omitFieldNames ? '' : 'fields',
-        subBuilder: AuthField.create)
+    ..pPM<AuthField>(4, _omitFieldNames ? '' : 'fields', subBuilder: AuthField.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   AuthChallenge clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   AuthChallenge copyWith(void Function(AuthChallenge) updates) =>
-      super.copyWith((message) => updates(message as AuthChallenge))
-          as AuthChallenge;
+      super.copyWith((message) => updates(message as AuthChallenge)) as AuthChallenge;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
@@ -1102,11 +1096,9 @@ class AuthChallenge extends $pb.GeneratedMessage {
   static AuthChallenge create() => AuthChallenge._();
   @$core.override
   AuthChallenge createEmptyInstance() => create();
-  static $pb.PbList<AuthChallenge> createRepeated() =>
-      $pb.PbList<AuthChallenge>();
+  static $pb.PbList<AuthChallenge> createRepeated() => $pb.PbList<AuthChallenge>();
   @$core.pragma('dart2js:noInline')
-  static AuthChallenge getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<AuthChallenge>(create);
+  static AuthChallenge getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<AuthChallenge>(create);
   static AuthChallenge? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1164,21 +1156,17 @@ class AuthField extends $pb.GeneratedMessage {
   factory AuthField.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory AuthField.fromJson($core.String json,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+  factory AuthField.fromJson($core.String json, [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'AuthField',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
-      createEmptyInstance: create)
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'AuthField',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'key')
     ..aOS(2, _omitFieldNames ? '' : 'name')
     ..aOS(3, _omitFieldNames ? '' : 'label')
     ..aOS(4, _omitFieldNames ? '' : 'kind')
     ..aOS(5, _omitFieldNames ? '' : 'value')
-    ..pPM<AuthChoice>(6, _omitFieldNames ? '' : 'options',
-        subBuilder: AuthChoice.create)
+    ..pPM<AuthChoice>(6, _omitFieldNames ? '' : 'options', subBuilder: AuthChoice.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1196,8 +1184,7 @@ class AuthField extends $pb.GeneratedMessage {
   AuthField createEmptyInstance() => create();
   static $pb.PbList<AuthField> createRepeated() => $pb.PbList<AuthField>();
   @$core.pragma('dart2js:noInline')
-  static AuthField getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<AuthField>(create);
+  static AuthField getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<AuthField>(create);
   static AuthField? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1265,14 +1252,11 @@ class AuthChoice extends $pb.GeneratedMessage {
   factory AuthChoice.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory AuthChoice.fromJson($core.String json,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+  factory AuthChoice.fromJson($core.String json, [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'AuthChoice',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
-      createEmptyInstance: create)
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'AuthChoice',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'value')
     ..aOS(2, _omitFieldNames ? '' : 'label')
     ..hasRequiredFields = false;
@@ -1292,8 +1276,7 @@ class AuthChoice extends $pb.GeneratedMessage {
   AuthChoice createEmptyInstance() => create();
   static $pb.PbList<AuthChoice> createRepeated() => $pb.PbList<AuthChoice>();
   @$core.pragma('dart2js:noInline')
-  static AuthChoice getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<AuthChoice>(create);
+  static AuthChoice getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<AuthChoice>(create);
   static AuthChoice? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1337,10 +1320,8 @@ class AnswerAuthChallengeRequest extends $pb.GeneratedMessage {
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'AnswerAuthChallengeRequest',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
-      createEmptyInstance: create)
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'AnswerAuthChallengeRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'tag')
     ..aOS(2, _omitFieldNames ? '' : 'id')
     ..m<$core.String, $core.String>(3, _omitFieldNames ? '' : 'values',
@@ -1353,11 +1334,8 @@ class AnswerAuthChallengeRequest extends $pb.GeneratedMessage {
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   AnswerAuthChallengeRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  AnswerAuthChallengeRequest copyWith(
-          void Function(AnswerAuthChallengeRequest) updates) =>
-      super.copyWith(
-              (message) => updates(message as AnswerAuthChallengeRequest))
-          as AnswerAuthChallengeRequest;
+  AnswerAuthChallengeRequest copyWith(void Function(AnswerAuthChallengeRequest) updates) =>
+      super.copyWith((message) => updates(message as AnswerAuthChallengeRequest)) as AnswerAuthChallengeRequest;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
@@ -1366,11 +1344,10 @@ class AnswerAuthChallengeRequest extends $pb.GeneratedMessage {
   static AnswerAuthChallengeRequest create() => AnswerAuthChallengeRequest._();
   @$core.override
   AnswerAuthChallengeRequest createEmptyInstance() => create();
-  static $pb.PbList<AnswerAuthChallengeRequest> createRepeated() =>
-      $pb.PbList<AnswerAuthChallengeRequest>();
+  static $pb.PbList<AnswerAuthChallengeRequest> createRepeated() => $pb.PbList<AnswerAuthChallengeRequest>();
   @$core.pragma('dart2js:noInline')
-  static AnswerAuthChallengeRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<AnswerAuthChallengeRequest>(create);
+  static AnswerAuthChallengeRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<AnswerAuthChallengeRequest>(create);
   static AnswerAuthChallengeRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1753,10 +1730,12 @@ class OutboundGroupList extends $pb.GeneratedMessage {
   factory OutboundGroupList({
     $core.Iterable<OutboundGroup>? items,
     OutboundInfo? chainHop,
+    $core.Iterable<OutboundInfo>? detours,
   }) {
     final result = create();
     if (items != null) result.items.addAll(items);
     if (chainHop != null) result.chainHop = chainHop;
+    if (detours != null) result.detours.addAll(detours);
     return result;
   }
 
@@ -1773,6 +1752,7 @@ class OutboundGroupList extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..pPM<OutboundGroup>(1, _omitFieldNames ? '' : 'items', subBuilder: OutboundGroup.create)
     ..aOM<OutboundInfo>(2, _omitFieldNames ? '' : 'chainHop', subBuilder: OutboundInfo.create)
+    ..pPM<OutboundInfo>(3, _omitFieldNames ? '' : 'detours', subBuilder: OutboundInfo.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1807,6 +1787,9 @@ class OutboundGroupList extends $pb.GeneratedMessage {
   void clearChainHop() => $_clearField(2);
   @$pb.TagNumber(2)
   OutboundInfo ensureChainHop() => $_ensure(1);
+
+  @$pb.TagNumber(3)
+  $pb.PbList<OutboundInfo> get detours => $_getList(2);
 }
 
 class WarpAccount extends $pb.GeneratedMessage {

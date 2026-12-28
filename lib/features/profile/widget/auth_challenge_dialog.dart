@@ -41,10 +41,9 @@ class AuthChallengeDialog extends HookConsumerWidget {
       });
       return null;
     }, const []);
-    void submit() {
-      if (typed.any((field) => values.value[field.key]!.isEmpty)) return;
-      Navigator.of(context).pop<Map<String, String>>(values.value);
-    }
+    // a field may be left empty: some servers send the code after an empty answer, or have fields that
+    // not every user has. The server says so when it wants more
+    void submit() => Navigator.of(context).pop<Map<String, String>>(values.value);
 
     return AlertDialog(
       title: Text(title),

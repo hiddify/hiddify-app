@@ -72,7 +72,7 @@ class OvpnAnswerNeed extends OvpnNeed {
 }
 
 /// Asks the user for what an OpenVPN server of the active profile, or of the profile a chain hop
-/// takes its proxies from, needs (see [OvpnNeed]), saves it
+/// takes its proxies from, needs, also one that the proxy in use goes through (see [OvpnNeed]), saves it
 /// in the profile and connects again. It asks once for each proxy and error in a connection, and
 /// again when the answer it saved is refused too (a password typed wrong). A code the server waits for
 /// ([OvpnAnswerNeed]) is not saved and connects nothing again: it is given to the login that waits.
@@ -103,7 +103,12 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
 
   void _check(OutboundGroupList? list) {
     if (list == null || !ref.read(serviceRunningProvider)) return;
-    final items = [for (final group in list.items) ...group.items, if (list.hasChainHop()) list.chainHop];
+    final items = [
+      for (final group in list.items) ...group.items,
+      if (list.hasChainHop()) list.chainHop,
+      // a proxy goes through it, so no group has it
+      ...list.detours,
+    ];
     final needs = [for (final item in items) ?OvpnNeed.of(item)];
     if (_open?.need case final open?) {
       // its proxy waits with it no more: a code typed now would reach no one. A proxy that is not in the list
