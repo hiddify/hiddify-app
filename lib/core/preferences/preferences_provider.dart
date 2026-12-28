@@ -36,11 +36,11 @@ Future<SharedPreferences> sharedPreferences(Ref ref) async {
     if (!PlatformUtils.isWindows && !PlatformUtils.isLinux) {
       rethrow;
     }
+    // The portable copy has a file of its own: whatever is wrong with it, the installed app's is left alone.
     // https://github.com/flutter/flutter/issues/89211
-    final directory = await getApplicationSupportDirectory();
-    final file = File(p.join(directory.path, 'shared_preferences.json'));
-    if (file.existsSync()) {
-      file.deleteSync();
+    if (!(PlatformUtils.isWindows && Environment.isPortable)) {
+      final directory = await getApplicationSupportDirectory();
+      FilePreferencesStore.putAsideBroken(File(p.join(directory.path, FilePreferencesStore.fileName)));
     }
   }
 

@@ -143,6 +143,15 @@ Future<CoreInfoResponse> restartAndConfirm(
   }
 }
 
+/// A start or restart that a newer one took the place of: the connection and its status are the newer
+/// one's, and this one did not fail.
+class StartReplaced implements Exception {
+  const StartReplaced();
+
+  @override
+  String toString() => 'Another connection was started meanwhile.';
+}
+
 class CoreInterface {
   late CoreClient fgClient;
   late CoreClient bgClient;

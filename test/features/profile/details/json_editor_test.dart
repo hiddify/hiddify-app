@@ -40,6 +40,60 @@ void main() {
     expect(edited, updated);
   });
 
+  testWidgets('a text of digits stays a text, and a number a number', (tester) async {
+    dynamic edited;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: JsonEditor(json: '{"short_id": "01234567", "port": 443}', onChanged: (value) => edited = value),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // only looked at
+    await tester.tap(find.text('01234567'));
+    await tester.pumpAndSettle();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump(const Duration(milliseconds: 501));
+    expect(edited, {'short_id': '01234567', 'port': 443});
+    await tester.tap(find.text('443'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).last, '8443');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump(const Duration(milliseconds: 501));
+    expect(edited, {'short_id': '01234567', 'port': 8443});
+  });
+
+  testWidgets('what was typed last is there at once when it is asked for', (tester) async {
+    dynamic edited;
+    final controller = JsonEditorController();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: JsonEditor(controller: controller, json: '{"note": "old"}', onChanged: (value) => edited = value),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('old'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).last, 'new');
+    var fine = tester.runAsync(controller.flush);
+    await tester.pump();
+    expect(await fine, isTrue);
+    expect(edited, {'note': 'new'});
+
+    await tester.tap(find.byTooltip('Change editor'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Text'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), '{"note": ');
+    fine = tester.runAsync(controller.flush);
+    await tester.pump();
+    expect(await fine, isFalse, reason: 'no JSON');
+    expect(edited, {'note': 'new'});
+  });
+
   final appTheme = AppTheme(AppThemeMode.system, null);
   for (final (name, theme) in [('light', appTheme.lightTheme(null)), ('dark', appTheme.darkTheme(null))]) {
     testWidgets('the header and the search field are readable in the $name theme', (tester) async {

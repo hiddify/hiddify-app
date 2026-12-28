@@ -6,6 +6,7 @@ import 'package:grpc/grpc.dart';
 import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/model/directories.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
@@ -116,7 +117,13 @@ void main() {
   test('a core whose setup fails gives the setup failure as the error (hiddify-app#2707)', () async {
     core.failSetup = true;
     final service = container.read(_service);
-    final result = await service.validateConfigByPath('${dir.path}/a.json', '${dir.path}/b.json', false).run();
+    final result = await service.validateConfigByPath(
+          '${dir.path}/a.json',
+          '${dir.path}/b.json',
+          false,
+          options: container.read(ConfigOptions.singboxConfigOptions),
+        )
+        .run();
     expect(result.getLeft().toNullable(), 'core setup failed');
     await expectLater(service.configInspect(''), throwsA(isA<CoreSetupFailure>()));
   });

@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:hiddify/features/connection/data/connection_repository.dart' show withChainProfileContentFrom;
+import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/core/db/db.dart';
 
 import 'package:hiddify/core/utils/exception_handler.dart';
@@ -316,7 +318,10 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
         final TaskEither<ProfileFailure, Unit> task;
         if (profEntity != null && profEntity is RemoteProfileEntity) {
           // Update
-          final remote = userOverride != null ? profEntity.copyWith(userOverride: userOverride) : profEntity;
+          final read = profEntity;
+          final remote = userOverride != null
+              ? profEntity.copyWith(userOverride: _withGiven(profEntity.userOverride, userOverride))
+              : profEntity;
           task = _profileParser
               .updateRemote(
                 rp: remote,
@@ -354,7 +359,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                               if (takesLink) {
                                 await _profileDataSource.edit(id, ProfileEntriesCompanion(url: Value(remote.url)));
                               }
-                              await _profileDataSource.edit(id, profEntity);
+                              await _profileDataSource.edit(id, await _keepingChanges(read, profEntity, userOverride));
                               return unit;
                             }, ProfileFailure.unexpected),
                           ),
@@ -473,7 +478,13 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                             .flatMap((_) => _markServerless(profEntity, file))
                             .flatMap(
                               (profEntity) => TaskEither.tryCatch(() async {
-                                await _profileDataSource.edit(id, profEntity);
+                                // nothing was downloaded: a subscription is as old as it was
+                                await _profileDataSource.edit(
+                                  id,
+                                  oProfile is RemoteProfileEntity
+                                      ? profEntity.copyWith(lastUpdate: const Value.absent())
+                                      : profEntity,
+                                );
                                 return unit;
                               }, ProfileFailure.unexpected),
                             ),
@@ -488,6 +499,33 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
           }
         });
       });
+
+  /// [stored] with what the user gave while adding a link that is a profile already: a name, and how often it
+  /// is updated. What they chose for the profile before (its filter, keep top, ...) stays.
+  static UserOverride _withGiven(UserOverride? stored, UserOverride given) {
+    final override = stored ?? const UserOverride();
+    return override.copyWith(
+      name: given.name ?? override.name,
+      updateInterval: given.updateInterval ?? override.updateInterval,
+      isAutoUpdateDisable:
+          given.isAutoUpdateDisable || (given.updateInterval == null && override.isAutoUpdateDisable),
+    );
+  }
+
+  /// [updated], what an update saves for the profile that was [read] before its download. The download can take
+  /// a minute: what the user changed on the profile meanwhile stays.
+  Future<ProfileEntriesCompanion> _keepingChanges(
+    ProfileEntity read,
+    ProfileEntriesCompanion updated,
+    UserOverride? given,
+  ) async {
+    final now = (await _profileDataSource.getById(read.id))?.toEntity();
+    final renamed = now != null && now.name != read.name;
+    return updated.copyWith(
+      name: renamed ? const Value.absent() : updated.name,
+      userOverride: given == null ? const Value.absent() : Value(_withGiven(now?.userOverride, given).toStr()),
+    );
+  }
 
   /// The content just downloaded to [tempFile], decoded when it is base64, as [complete] returns it.
   static TaskEither<ProfileFailure, Unit> _completeContent(File tempFile, CompleteContentCallback? complete) =>
@@ -547,14 +585,25 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
           .mapLeft((configOptionFailure) => ProfileFailure.invalidConfig(null, configOptionFailure))
           .flatMap(
             (overridedOptions) => _singbox
-                .changeOptions(overridedOptions, forConnection: false)
-                .mapLeft(ProfileFailure.invalidConfig)
-                .flatMap(
-                  (_) => _singbox
-                      .validateConfigByPath(path, tempPath, debug, hwid: _hwid?.call() ?? '', onSkipped: onSkipped)
-                      .mapLeft(ProfileFailure.invalidConfig),
-                ),
+                .validateConfigByPath(
+                  path,
+                  tempPath,
+                  debug,
+                  options: overridedOptions,
+                  connectionOptions: _connectionOptions,
+                  hwid: _hwid?.call() ?? '',
+                  onSkipped: onSkipped,
+                )
+                .mapLeft(ProfileFailure.invalidConfig),
           );
+
+  /// The options the active profile connects with, null without one.
+  Future<SingboxConfigOption?> _connectionOptions() async {
+    final active = (await _profileDataSource.getActiveProfile())?.toEntity();
+    if (active == null) return null;
+    final options = _configOptionRepo.fullOptionsOverrided(active.profileOverride()).toNullable();
+    return options == null ? null : withChainProfileContentFrom(options, _profilePathResolver);
+  }
 
   @override
   TaskEither<ProfileFailure, String> generateConfig(String id) => TaskEither.fromEither(

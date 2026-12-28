@@ -113,8 +113,11 @@ user just changed decides between the two ways below. A setting changed while di
 there, as on iOS such a start uses what the core was last sent. The reload sends all the options, so it is
 applied then too; when it changes the TUN the core refuses the hot reload and is restarted.
 
+Changes that come while one is applied (an options file sets many) are applied together after it. On Android
+App-based routing is followed too: its switch, its mode and its list restart the core, which reads them as it opens the TUN.
+
 - A change of `enable-tun`, `router-mode` or `network-bonding`: a full stop, wait for Disconnected (at most 15 s),
-  and start again.
+  and start again. The kill switch stays closed in between, unless the new mode has none.
 - Anything else: `ConnectionNotifier.reconnect` → `HiddifyCoreService.reload`, a hot reload, with a
   restart when the core cannot hot-reload it. In the iOS VPN, which has 50 MB, that is also the case for
   another profile and for one of 128 KB or more, unless neither the profile nor the settings changed: a

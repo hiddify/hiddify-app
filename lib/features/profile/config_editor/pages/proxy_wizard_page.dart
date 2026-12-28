@@ -117,7 +117,7 @@ class ProxyWizardPage extends HookConsumerWidget {
       }
       showErrors.value = false;
       if (step == _Step.review) {
-        Navigator.of(context).pop(_withoutEmptyStrings(draft));
+        Navigator.of(context).pop(_withoutEmptyStrings(_withUsedUtls(draft)));
         return;
       }
       index.value++;
@@ -276,7 +276,7 @@ class ProxyWizardPage extends HookConsumerWidget {
             },
           ),
         if (security != _Security.none && tlsNode != null)
-          ..._tlsFields(scope, draft['tls'] as Map<String, dynamic>, tlsNode, reality: security == _Security.reality),
+          ..._tlsFields(scope, draft['tls'] as Map<String, dynamic>, tlsNode, reality: security == _Security.reality, utls: _takesUtls(draft)),
       ],
       if (step == _Step.review) _Review(item: draft, docs: docs, t: t),
     ];
@@ -306,9 +306,24 @@ const _transportIcons = {
   'quic': Icons.bolt_rounded,
 };
 
+/// The protocols whose TLS is not a browser's to imitate: it is QUIC's, or naive's own. The core refuses `utls` there.
+const _withoutUtls = {'hysteria', 'hysteria2', 'tuic', 'juicity', 'shadowquic', 'naive'};
+
+bool _takesUtls(Map<String, dynamic> draft) =>
+    !_withoutUtls.contains(draft['type']) && !(draft['transport'] is Map && (draft['transport'] as Map)['type'] == 'quic');
+
+/// [draft] with `utls` only where the core takes it and a fingerprint was picked.
+Map<String, dynamic> _withUsedUtls(Map<String, dynamic> draft) {
+  final tls = draft['tls'];
+  if (tls is! Map<String, dynamic> || tls['utls'] is! Map) return draft;
+  final fingerprint = (tls['utls'] as Map)['fingerprint'];
+  if (_takesUtls(draft) && fingerprint is String && fingerprint.isNotEmpty) return draft;
+  return {...draft, 'tls': {...tls}..remove('utls')};
+}
+
 /// The TLS fields the wizard asks for: the server name and fingerprint, and REALITY's key and short ID or TLS's
 /// ALPN and insecure switch.
-List<Widget> _tlsFields(FormScope scope, Map<String, dynamic> tls, SchemaNode tlsNode, {required bool reality}) {
+List<Widget> _tlsFields(FormScope scope, Map<String, dynamic> tls, SchemaNode tlsNode, {required bool reality, required bool utls}) {
   List<PathSegment> at(List<String> names) => [for (final n in names) (name: n, variant: null)];
   final utlsNode = tlsNode.properties['utls'];
   final realityNode = tlsNode.properties['reality'];
@@ -323,7 +338,8 @@ List<Widget> _tlsFields(FormScope scope, Map<String, dynamic> tls, SchemaNode tl
           path: at(path),
           removable: false,
         );
-  final utls = (tls['utls'] as Map<String, dynamic>?) ?? (tls['utls'] = <String, dynamic>{'enabled': true});
+  // the field needs it in the draft; _withUsedUtls takes it out again when no fingerprint is picked
+  final fingerprint = utls ? tls.putIfAbsent('utls', () => <String, dynamic>{'enabled': true}) as Map<String, dynamic> : null;
   return [
     const Gap(8),
     SectionCard(
@@ -343,7 +359,8 @@ List<Widget> _tlsFields(FormScope scope, Map<String, dynamic> tls, SchemaNode tl
               'short_id',
             ]),
           ],
-          field(utls, utlsNode?.properties['fingerprint'], 'fingerprint', ['tls', 'utls', 'fingerprint']),
+          if (fingerprint != null)
+            field(fingerprint, utlsNode?.properties['fingerprint'], 'fingerprint', ['tls', 'utls', 'fingerprint']),
           if (!reality) ...[
             field(tls, tlsNode.properties['alpn'], 'alpn', ['tls', 'alpn']),
             field(tls, tlsNode.properties['insecure'], 'insecure', ['tls', 'insecure']),

@@ -54,6 +54,7 @@ class AnalyticsController extends _$AnalyticsController with AppLogger {
         options.tracesSampleRate = 0.20;
         options.addIntegration(SentryLogIntegration());
         options.beforeSend = sentryBeforeSend;
+        options.beforeBreadcrumb = sentryBeforeBreadcrumb;
       });
 
       state = const AsyncData(true);

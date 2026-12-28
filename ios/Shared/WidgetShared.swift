@@ -441,12 +441,12 @@ public enum WidgetShared {
 }
 
 extension NEVPNManager {
-    /// Always-on is iOS On-Demand with a rule that connects on any network.
+    /// Always-on is iOS On-Demand with a rule that connects on any network. It has no probeURL: iOS
+    /// would then not connect where that address is blocked, and leave the traffic out of the VPN.
     func setOnDemand(_ on: Bool) {
         if on {
             let rule = NEOnDemandRuleConnect()
             rule.interfaceTypeMatch = .any
-            rule.probeURL = URL(string: "http://captive.apple.com")
             onDemandRules = [rule]
         } else {
             onDemandRules = []

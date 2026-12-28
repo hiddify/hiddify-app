@@ -516,6 +516,19 @@ class _LabelsScope extends InheritedWidget {
   bool updateShouldNotify(_LabelsScope oldWidget) => labels != oldWidget.labels;
 }
 
+/// Tells a [JsonEditor] to hand over what is typed and not reported yet.
+class JsonEditorController {
+  bool Function()? _flush;
+
+  /// Ends the edit of the focused field and reports a change that waits for [JsonEditor.duration]. False when
+  /// the text is no JSON: nothing is reported then, and the editor marks it.
+  Future<bool> flush() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    await Future<void>.delayed(Duration.zero); // the field hears of it, and gives its text
+    return _flush?.call() ?? true;
+  }
+}
+
 /// Edit your JSON object with this Widget. Create, edit and format objects
 /// using this user friendly widget.
 class JsonEditor extends StatefulWidget {
@@ -538,6 +551,7 @@ class JsonEditor extends StatefulWidget {
     super.key,
     required this.json,
     required this.onChanged,
+    this.controller,
     this.duration = const Duration(milliseconds: 500),
     this.enableMoreOptions = true,
     this.enableKeyEdit = true,
@@ -557,6 +571,8 @@ class JsonEditor extends StatefulWidget {
 
   /// Callback function that will be called with the new [dynamic] data.
   final ValueChanged<dynamic> onChanged;
+
+  final JsonEditorController? controller;
 
   /// Debounce duration for [onChanged] function.
   final Duration duration;
@@ -667,18 +683,33 @@ class _JsonEditorState extends State<JsonEditor> {
     return map;
   }
 
-  void callOnChanged() {
-    if (_timer?.isActive ?? false) _timer?.cancel();
+  /// What the running [_timer] is to do.
+  VoidCallback? _pending;
 
-    _timer = Timer(widget.duration, () {
-      widget.onChanged(jsonDecode(jsonEncode(_data)));
-    });
+  void _later(VoidCallback report) {
+    _timer?.cancel();
+    _pending = report;
+    _timer = Timer(widget.duration, _reportNow);
+  }
+
+  void _reportNow() {
+    _timer?.cancel();
+    final pending = _pending;
+    _pending = null;
+    pending?.call();
+  }
+
+  bool _flush() {
+    _reportNow();
+    return !_onError;
+  }
+
+  void callOnChanged() {
+    _later(() => widget.onChanged(jsonDecode(jsonEncode(_data))));
   }
 
   void parseData(String value) {
-    if (_timer?.isActive ?? false) _timer?.cancel();
-
-    _timer = Timer(widget.duration, () {
+    _later(() {
       try {
         _data = jsonDecode(value);
         widget.onChanged(_data);
@@ -861,6 +892,7 @@ class _JsonEditorState extends State<JsonEditor> {
   @override
   void initState() {
     super.initState();
+    widget.controller?._flush = _flush;
     _data = jsonDecode(widget.json);
     _enableMoreOptions = widget.enableMoreOptions;
     _enableKeyEdit = widget.enableKeyEdit;
@@ -869,6 +901,7 @@ class _JsonEditorState extends State<JsonEditor> {
 
   @override
   void dispose() {
+    widget.controller?._flush = null;
     _timer?.cancel();
     _controller.dispose();
     super.dispose();
@@ -1436,12 +1469,12 @@ class _ReplaceTextWithFieldState extends State<_ReplaceTextWithField> {
   void handleChange() {
     if (!_focusNode.hasFocus) {
       _text = _text.trim();
-      final val = num.tryParse(_text);
-      if (val == null) {
-        widget.onChanged(_text);
-      } else {
-        widget.onChanged(val);
-      }
+      // a text stays one, a password of digits or a short ID with a leading zero too; so does a name
+      final number = widget.initialValue is num && !widget.isKey;
+      final val = number ? num.tryParse(_text) : null;
+      // a number stays one: what is none (an emptied field, a typo) leaves the one before
+      if (number && val == null) _text = widget.initialValue.toString();
+      widget.onChanged(val ?? (number ? widget.initialValue as Object : _text));
 
       setState(() {
         _isFocused = false;

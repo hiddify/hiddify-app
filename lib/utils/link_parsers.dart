@@ -24,6 +24,17 @@ abstract class LinkParser {
     return null;
   }
 
+  /// Whether [link], opened with the app, adds a subscription: `hiddify://import/<link>`, and the
+  /// forms of other clients, as `clash://install-config?url=<link>`. A link without a host
+  /// (`hiddify:///settings/...`) is a page of the app.
+  static bool isImport(String link) {
+    final uri = Uri.tryParse(link);
+    if (uri == null || uri.host.isEmpty) return false;
+    if (uri.host == 'import') return true;
+    final target = deep(link)?.url;
+    return target != null && (uri.queryParameters.containsKey('url') || isUrl(target));
+  }
+
   static ProfileLink? simple(String link) {
     if (!isUrl(link)) return null;
     final uri = Uri.parse(link.trim());
@@ -41,6 +52,8 @@ abstract class LinkParser {
           // in the fragment. Prefer an explicit `name=` param, else the fragment.
           final name = (queryParams['name']?.isNotEmpty ?? false) ? queryParams['name']! : uri.fragment;
           return (url: queryParams['url']!, name: name);
+        } else if (uri.path.length < 2) {
+          return null;
         } else {
           return (url: uri.path.substring(1) + (uri.hasQuery ? "?${uri.query}" : ""), name: uri.fragment);
         }

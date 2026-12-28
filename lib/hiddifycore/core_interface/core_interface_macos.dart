@@ -104,8 +104,9 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
   Future<String> setup(Directories directories, bool debug, int mode) async {
     if (_nativeSubscription != null) {
       // set up already; a core process that was given up on after its crashes is started again
-      // here, or every call failed until the app was relaunched
-      if (!coreProcessGivenUp) return '';
+      // here, and one that came back on another port is reached there, or every call failed until
+      // the app was relaunched
+      if (!frontNeedsSetup) return '';
       final error = await super.setup(directories, debug, mode);
       if (error.isEmpty) _listenForeground();
       return error;
@@ -294,7 +295,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
     final stops = _stops;
     final start = ++_starts;
     void checkStopped() {
-      if (_starts != start) throw StateError('Another connection was started meanwhile.');
+      if (_starts != start) throw const StartReplaced();
       if (_stops != stops) throw StateError('Stopped by the user while it started.');
     }
 
@@ -340,7 +341,7 @@ class CoreInterfaceMacOS extends CoreInterfaceDesktop {
       checkStopped();
       _status.add(const CoreStatus.started());
     } catch (error) {
-      if (_starts != start) rethrow; // the state is the newer one's
+      if (_starts != start) throw const StartReplaced(); // the state is the newer one's
       _startingVPN = false;
       final message = error is PlatformException ? (error.message ?? error.toString()) : error.toString();
       // startFailed so the status stream carries a ConnectionFailure (not a silent Disconnected).
