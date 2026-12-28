@@ -70,10 +70,6 @@ void main() {
     expect(find.text('Password'), findsOneWidget);
     expect(find.text('Staff'), findsOneWidget);
 
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    expect(popped, isEmpty, reason: 'no code yet');
-
     await tester.enterText(find.byType(TextField).at(1), '123456');
     await tester.tap(find.text('Staff'));
     await tester.pumpAndSettle();
@@ -83,6 +79,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(popped, [
       {'main:username:0': 'alice', 'main:password:1': '123456', 'main:group:2': 'guest'},
+    ]);
+  });
+
+  testWidgets('a field may stay empty: the server says what it wants', (tester) async {
+    final popped = await _open(
+      tester,
+      AuthChallenge(
+        id: '1',
+        fields: [
+          AuthField(key: 'c', name: 'password', label: 'Code:', kind: 'password'),
+          AuthField(key: 'd', name: 'domain', label: 'Domain:', kind: 'text'),
+        ],
+      ),
+    );
+    await tester.enterText(find.byType(TextField).first, '123456');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(popped, [
+      {'c': '123456', 'd': ''},
     ]);
   });
 

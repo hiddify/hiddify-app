@@ -1730,10 +1730,12 @@ class OutboundGroupList extends $pb.GeneratedMessage {
   factory OutboundGroupList({
     $core.Iterable<OutboundGroup>? items,
     OutboundInfo? chainHop,
+    $core.Iterable<OutboundInfo>? detours,
   }) {
     final result = create();
     if (items != null) result.items.addAll(items);
     if (chainHop != null) result.chainHop = chainHop;
+    if (detours != null) result.detours.addAll(detours);
     return result;
   }
 
@@ -1750,6 +1752,7 @@ class OutboundGroupList extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..pPM<OutboundGroup>(1, _omitFieldNames ? '' : 'items', subBuilder: OutboundGroup.create)
     ..aOM<OutboundInfo>(2, _omitFieldNames ? '' : 'chainHop', subBuilder: OutboundInfo.create)
+    ..pPM<OutboundInfo>(3, _omitFieldNames ? '' : 'detours', subBuilder: OutboundInfo.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1784,6 +1787,9 @@ class OutboundGroupList extends $pb.GeneratedMessage {
   void clearChainHop() => $_clearField(2);
   @$pb.TagNumber(2)
   OutboundInfo ensureChainHop() => $_ensure(1);
+
+  @$pb.TagNumber(3)
+  $pb.PbList<OutboundInfo> get detours => $_getList(2);
 }
 
 class WarpAccount extends $pb.GeneratedMessage {

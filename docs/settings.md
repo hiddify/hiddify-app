@@ -100,7 +100,8 @@ device that serves a network has to come back by itself. At start the app connec
 connected as it quit (`ConnectionNotifier.restoreConnectionOnStartup`). Login here is the desktop's: a
 device nobody logs in to runs the core's command line as a service instead (hiddify-core
 `docs/router-mode.md`). In an AppImage the login entry starts the AppImage file, not the program in its
-temporary mount (`appImageExec`), and an old entry is rewritten once.
+temporary mount (`appImageExec`), and an old entry is rewritten once. An installed copy that another AppImage
+started, such as an editor, inherits `APPIMAGE`: it counts only for a program inside its `APPDIR` (`runningAppImage`).
 
 Under Apple's kill switch (`CoreInterface.killSwitchBySystem`: iOS, and macOS with a VPN profile) the
 System and Mixed TUN implementations cannot run. `TunImplementationTile` then offers only the other
@@ -190,7 +191,7 @@ A profile can have its own chain, over the settings' one (`ConfigOptions.chainSt
 
 `activeChainProvider` is the chain the active profile runs with. Everything that shows or acts on the chain (the
 quick settings, the chain page, the home card and its ping, the widgets) reads it, not `ConfigOptions.chainStatus`.
-`ChainSwitch` changes the chain: in the profile when it has its own, and connects again; otherwise in the settings.
+`ChainSwitch` changes the chain: in the profile when it has its own, and connects again once the new mode is saved too; otherwise in the settings.
 The chain page says so when the active profile has its own. The terms of WARP and Psiphon are asked for as the
 choice is made (`askChainTerms`), and again at connect while they are not agreed to.
 

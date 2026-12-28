@@ -139,4 +139,31 @@ void main() {
     expect(dialogs.shown.last.challenge.id, '4');
     expect(repo.answers, hasLength(1));
   });
+
+  test('a VPN that the proxy in use goes through is asked for too', () async {
+    final lists = StreamController<OutboundGroupList>();
+    final repo = _Repo();
+    final dialogs = _Dialogs();
+    final container = ProviderContainer(
+      overrides: [
+        translationsProvider.overrideWith((ref) => AppLocale.en.build()),
+        serviceRunningProvider.overrideWithValue(true),
+        mainOutboundsNotifierProvider.overrideWith(() => _Main(lists.stream)),
+        proxyRepositoryProvider.overrideWithValue(repo),
+        dialogNotifierProvider.overrideWith(() => dialogs),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(lists.close);
+    await container.read(translationsProvider.future);
+    container.listen(ovpnPromptProvider, (_, _) {});
+
+    lists.add(_list(OutboundInfo(tag: 'proxy'))..detours.add(_asking('1')));
+    await pumpEventQueue();
+    expect(dialogs.shown.single.challenge.id, '1');
+    // its login is gone
+    lists.add(_list(OutboundInfo(tag: 'proxy'))..detours.add(OutboundInfo(tag: 'office')));
+    await pumpEventQueue();
+    expect(dialogs.answers.single.isCompleted, isTrue);
+  });
 }

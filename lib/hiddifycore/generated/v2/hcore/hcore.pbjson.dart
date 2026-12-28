@@ -685,6 +685,7 @@ const OutboundGroupList$json = {
   '2': [
     {'1': 'items', '3': 1, '4': 3, '5': 11, '6': '.hcore.OutboundGroup', '10': 'items'},
     {'1': 'chain_hop', '3': 2, '4': 1, '5': 11, '6': '.hcore.OutboundInfo', '9': 0, '10': 'chainHop', '17': true},
+    {'1': 'detours', '3': 3, '4': 3, '5': 11, '6': '.hcore.OutboundInfo', '10': 'detours'},
   ],
   '8': [
     {'1': '_chain_hop'},
@@ -695,7 +696,8 @@ const OutboundGroupList$json = {
 final $typed_data.Uint8List outboundGroupListDescriptor =
     $convert.base64Decode('ChFPdXRib3VuZEdyb3VwTGlzdBIqCgVpdGVtcxgBIAMoCzIULmhjb3JlLk91dGJvdW5kR3JvdX'
         'BSBWl0ZW1zEjUKCWNoYWluX2hvcBgCIAEoCzITLmhjb3JlLk91dGJvdW5kSW5mb0gAUghjaGFp'
-        'bkhvcIgBAUIMCgpfY2hhaW5faG9w');
+        'bkhvcIgBARItCgdkZXRvdXJzGAMgAygLMhMuaGNvcmUuT3V0Ym91bmRJbmZvUgdkZXRvdXJzQg'
+        'wKCl9jaGFpbl9ob3A=');
 
 @$core.Deprecated('Use warpAccountDescriptor instead')
 const WarpAccount$json = {

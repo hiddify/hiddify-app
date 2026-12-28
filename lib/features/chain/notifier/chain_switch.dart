@@ -52,16 +52,20 @@ class ChainSwitch with AppLogger {
   Future<void> set(ChainStatus status, {ChainMode? mode}) async {
     final active = await _ref.read(activeProfileProvider.future);
     if (active != null && active.chain != null) {
-      if (!await _setInProfile(active, status, mode)) return;
+      await _setInProfile(active, status, mode);
     } else {
       await _ref.read(ConfigOptions.chainStatus.notifier).update(status);
+      await _saveMode(status, mode);
     }
+  }
+
+  Future<void> _saveMode(ChainStatus status, ChainMode? mode) async {
     if (mode == null) return;
     final modePreference = status.isUnblocker() ? ConfigOptions.unblockerMode : ConfigOptions.extraSecurityMode;
     await _ref.read(modePreference.notifier).update(mode);
   }
 
-  Future<bool> _setInProfile(ProfileEntity active, ChainStatus status, ChainMode? mode) async {
+  Future<void> _setInProfile(ProfileEntity active, ChainStatus status, ChainMode? mode) async {
     final repo = await _ref.read(profileRepositoryProvider.future);
     // as saved now: the watched one may still be from before another change
     final profile = (await repo.getById(active.id).run()).toNullable() ?? active;
@@ -71,16 +75,17 @@ class ChainSwitch with AppLogger {
     final failure = (await repo.setUserOverride(profile.id, updated.userOverride!).run()).getLeft().toNullable();
     if (failure != null) {
       loggy.warning("could not save the chain of the profile", failure);
-      return false;
+      return;
     }
     await _shown(updated);
+    // before connecting again, which reads it
+    await _saveMode(status, mode);
     // the engine of a widget's tap has no connection of its own: it sends the core the change itself
     // (home_widget_background), and making one here would set the app's core up for nothing
     if (_ref.exists(connectionNotifierProvider)) {
       final connection = _ref.read(connectionNotifierProvider.notifier);
       connection.following(() => connection.reconnect(updated)).ignore();
     }
-    return true;
   }
 
   /// Completes once [activeProfileProvider] tells of the chain [updated] has now, or of another

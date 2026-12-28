@@ -256,7 +256,8 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   beyond these (a one-time code, a group) is a form its login waits with, `OutboundInfo.authChallenge`: `OvpnPrompt` shows it
   (`OvpnAnswerNeed`, `AuthChallengeDialog`) and gives the answer to that same login (`HiddifyCoreService.answerAuthChallenge`).
   Nothing of it is saved and nothing reconnects, as a code works once; a wrong code comes back as a form with another id, which
-  is asked for again. OpenVPN's challenges come the same way. A sign-in in a browser is only shown as the error of the proxy.
+  is asked for again. A field may be left empty: the server says when it wants more. OpenVPN's challenges come the same way. A VPN
+  that a proxy goes through is in no group: the main list has it in `detours`, which `OvpnPrompt` reads too. A sign-in in a browser is only shown as the error of the proxy.
 - **Security step of the wizard:** only for a type whose `tls` has an `enabled` field. OpenVPN, OpenConnect and MASQUE are always in
   TLS of their own, and the core refuses `enabled` or `utls` there.
 - **IKEv2 links:** the core imports a `zedsecure://` link (the ZedSecure app's: base64url JSON with a name and one
