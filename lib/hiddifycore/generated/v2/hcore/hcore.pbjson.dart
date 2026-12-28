@@ -489,42 +489,153 @@ const OutboundInfo$json = {
     {'1': 'server_ipinfo', '3': 32, '4': 1, '5': 11, '6': '.hcore.IpInfo', '9': 3, '10': 'serverIpinfo', '17': true},
     {'1': 'upload_queued', '3': 33, '4': 1, '5': 8, '10': 'uploadQueued'},
     {'1': 'download_queued', '3': 34, '4': 1, '5': 8, '10': 'downloadQueued'},
+    {
+      '1': 'auth_challenge',
+      '3': 35,
+      '4': 1,
+      '5': 11,
+      '6': '.hcore.AuthChallenge',
+      '9': 4,
+      '10': 'authChallenge',
+      '17': true
+    },
   ],
   '8': [
     {'1': '_ipinfo'},
     {'1': '_group_selected_tag'},
     {'1': '_group_selected_tag_display'},
     {'1': '_server_ipinfo'},
+    {'1': '_auth_challenge'},
   ],
 };
 
 /// Descriptor for `OutboundInfo`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List outboundInfoDescriptor =
-    $convert.base64Decode('CgxPdXRib3VuZEluZm8SEAoDdGFnGAEgASgJUgN0YWcSEgoEdHlwZRgCIAEoCVIEdHlwZRI+Cg'
-        '11cmxfdGVzdF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFILdXJsVGVz'
-        'dFRpbWUSJAoOdXJsX3Rlc3RfZGVsYXkYBCABKAVSDHVybFRlc3REZWxheRIqCgZpcGluZm8YBS'
-        'ABKAsyDS5oY29yZS5JcEluZm9IAFIGaXBpbmZviAEBEh8KC2lzX3NlbGVjdGVkGAYgASgIUgpp'
-        'c1NlbGVjdGVkEhkKCGlzX2dyb3VwGAcgASgIUgdpc0dyb3VwEjEKEmdyb3VwX3NlbGVjdGVkX3'
-        'RhZxgNIAEoCUgBUhBncm91cFNlbGVjdGVkVGFniAEBEkAKGmdyb3VwX3NlbGVjdGVkX3RhZ19k'
-        'aXNwbGF5GA4gASgJSAJSF2dyb3VwU2VsZWN0ZWRUYWdEaXNwbGF5iAEBEhsKCWlzX3NlY3VyZR'
-        'gIIAEoCFIIaXNTZWN1cmUSHQoKaXNfdmlzaWJsZRgJIAEoCFIJaXNWaXNpYmxlEhIKBHBvcnQY'
-        'CiABKA1SBHBvcnQSEgoEaG9zdBgLIAEoCVIEaG9zdBIfCgt0YWdfZGlzcGxheRgMIAEoCVIKdG'
-        'FnRGlzcGxheRIWCgZ1cGxvYWQYDyABKANSBnVwbG9hZBIaCghkb3dubG9hZBgQIAEoA1IIZG93'
-        'bmxvYWQSFgoGZGV0b3VyGBEgASgJUgZkZXRvdXISJQoGc3RhdHVzGBIgASgOMg0uaGNvcmUuU3'
-        'RhdHVzUgZzdGF0dXMSIQoMdXBsb2FkX3NwZWVkGBMgASgDUgt1cGxvYWRTcGVlZBIlCg51cGxv'
-        'YWRfdGVzdGluZxgUIAEoCFINdXBsb2FkVGVzdGluZxIlCg5kb3dubG9hZF9zcGVlZBgVIAEoA1'
-        'INZG93bmxvYWRTcGVlZBIpChBkb3dubG9hZF90ZXN0aW5nGBYgASgIUg9kb3dubG9hZFRlc3Rp'
-        'bmcSLgoTdXBsb2FkX3NwZWVkX2NhY2hlZBgXIAEoCFIRdXBsb2FkU3BlZWRDYWNoZWQSMgoVZG'
-        '93bmxvYWRfc3BlZWRfY2FjaGVkGBggASgIUhNkb3dubG9hZFNwZWVkQ2FjaGVkEhQKBWVycm9y'
-        'GBkgASgJUgVlcnJvchIdCgpzb3J0X2RlbGF5GBogASgFUglzb3J0RGVsYXkSGAoHcmVzdGluZx'
-        'gbIAEoCFIHcmVzdGluZxInCg9pbnNlY3VyZV9yZWFzb24YHCABKAlSDmluc2VjdXJlUmVhc29u'
-        'EjIKFWRlZXBfc2VhcmNoX2F2YWlsYWJsZRgdIAEoCFITZGVlcFNlYXJjaEF2YWlsYWJsZRI5Cg'
-        '1uZWVkc191cGdyYWRlGB4gAygLMhQuaGNvcmUuU2VydmVyVXBncmFkZVIMbmVlZHNVcGdyYWRl'
-        'EhkKCGxhc3RfdXNlGB8gASgDUgdsYXN0VXNlEjcKDXNlcnZlcl9pcGluZm8YICABKAsyDS5oY2'
-        '9yZS5JcEluZm9IA1IMc2VydmVySXBpbmZviAEBEiMKDXVwbG9hZF9xdWV1ZWQYISABKAhSDHVw'
-        'bG9hZFF1ZXVlZBInCg9kb3dubG9hZF9xdWV1ZWQYIiABKAhSDmRvd25sb2FkUXVldWVkQgkKB1'
-        '9pcGluZm9CFQoTX2dyb3VwX3NlbGVjdGVkX3RhZ0IdChtfZ3JvdXBfc2VsZWN0ZWRfdGFnX2Rp'
-        'c3BsYXlCEAoOX3NlcnZlcl9pcGluZm8=');
+final $typed_data.Uint8List outboundInfoDescriptor = $convert.base64Decode(
+    'CgxPdXRib3VuZEluZm8SEAoDdGFnGAEgASgJUgN0YWcSEgoEdHlwZRgCIAEoCVIEdHlwZRI+Cg'
+    '11cmxfdGVzdF90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFILdXJsVGVz'
+    'dFRpbWUSJAoOdXJsX3Rlc3RfZGVsYXkYBCABKAVSDHVybFRlc3REZWxheRIqCgZpcGluZm8YBS'
+    'ABKAsyDS5oY29yZS5JcEluZm9IAFIGaXBpbmZviAEBEh8KC2lzX3NlbGVjdGVkGAYgASgIUgpp'
+    'c1NlbGVjdGVkEhkKCGlzX2dyb3VwGAcgASgIUgdpc0dyb3VwEjEKEmdyb3VwX3NlbGVjdGVkX3'
+    'RhZxgNIAEoCUgBUhBncm91cFNlbGVjdGVkVGFniAEBEkAKGmdyb3VwX3NlbGVjdGVkX3RhZ19k'
+    'aXNwbGF5GA4gASgJSAJSF2dyb3VwU2VsZWN0ZWRUYWdEaXNwbGF5iAEBEhsKCWlzX3NlY3VyZR'
+    'gIIAEoCFIIaXNTZWN1cmUSHQoKaXNfdmlzaWJsZRgJIAEoCFIJaXNWaXNpYmxlEhIKBHBvcnQY'
+    'CiABKA1SBHBvcnQSEgoEaG9zdBgLIAEoCVIEaG9zdBIfCgt0YWdfZGlzcGxheRgMIAEoCVIKdG'
+    'FnRGlzcGxheRIWCgZ1cGxvYWQYDyABKANSBnVwbG9hZBIaCghkb3dubG9hZBgQIAEoA1IIZG93'
+    'bmxvYWQSFgoGZGV0b3VyGBEgASgJUgZkZXRvdXISJQoGc3RhdHVzGBIgASgOMg0uaGNvcmUuU3'
+    'RhdHVzUgZzdGF0dXMSIQoMdXBsb2FkX3NwZWVkGBMgASgDUgt1cGxvYWRTcGVlZBIlCg51cGxv'
+    'YWRfdGVzdGluZxgUIAEoCFINdXBsb2FkVGVzdGluZxIlCg5kb3dubG9hZF9zcGVlZBgVIAEoA1'
+    'INZG93bmxvYWRTcGVlZBIpChBkb3dubG9hZF90ZXN0aW5nGBYgASgIUg9kb3dubG9hZFRlc3Rp'
+    'bmcSLgoTdXBsb2FkX3NwZWVkX2NhY2hlZBgXIAEoCFIRdXBsb2FkU3BlZWRDYWNoZWQSMgoVZG'
+    '93bmxvYWRfc3BlZWRfY2FjaGVkGBggASgIUhNkb3dubG9hZFNwZWVkQ2FjaGVkEhQKBWVycm9y'
+    'GBkgASgJUgVlcnJvchIdCgpzb3J0X2RlbGF5GBogASgFUglzb3J0RGVsYXkSGAoHcmVzdGluZx'
+    'gbIAEoCFIHcmVzdGluZxInCg9pbnNlY3VyZV9yZWFzb24YHCABKAlSDmluc2VjdXJlUmVhc29u'
+    'EjIKFWRlZXBfc2VhcmNoX2F2YWlsYWJsZRgdIAEoCFITZGVlcFNlYXJjaEF2YWlsYWJsZRI5Cg'
+    '1uZWVkc191cGdyYWRlGB4gAygLMhQuaGNvcmUuU2VydmVyVXBncmFkZVIMbmVlZHNVcGdyYWRl'
+    'EhkKCGxhc3RfdXNlGB8gASgDUgdsYXN0VXNlEjcKDXNlcnZlcl9pcGluZm8YICABKAsyDS5oY2'
+    '9yZS5JcEluZm9IA1IMc2VydmVySXBpbmZviAEBEiMKDXVwbG9hZF9xdWV1ZWQYISABKAhSDHVw'
+    'bG9hZFF1ZXVlZBInCg9kb3dubG9hZF9xdWV1ZWQYIiABKAhSDmRvd25sb2FkUXVldWVkEkAKDm'
+    'F1dGhfY2hhbGxlbmdlGCMgASgLMhQuaGNvcmUuQXV0aENoYWxsZW5nZUgEUg1hdXRoQ2hhbGxl'
+    'bmdliAEBQgkKB19pcGluZm9CFQoTX2dyb3VwX3NlbGVjdGVkX3RhZ0IdChtfZ3JvdXBfc2VsZW'
+    'N0ZWRfdGFnX2Rpc3BsYXlCEAoOX3NlcnZlcl9pcGluZm9CEQoPX2F1dGhfY2hhbGxlbmdl');
+
+@$core.Deprecated('Use authChallengeDescriptor instead')
+const AuthChallenge$json = {
+  '1': 'AuthChallenge',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'message', '3': 2, '4': 1, '5': 9, '10': 'message'},
+    {'1': 'error', '3': 3, '4': 1, '5': 9, '10': 'error'},
+    {
+      '1': 'fields',
+      '3': 4,
+      '4': 3,
+      '5': 11,
+      '6': '.hcore.AuthField',
+      '10': 'fields'
+    },
+  ],
+};
+
+/// Descriptor for `AuthChallenge`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List authChallengeDescriptor = $convert.base64Decode(
+    'Cg1BdXRoQ2hhbGxlbmdlEg4KAmlkGAEgASgJUgJpZBIYCgdtZXNzYWdlGAIgASgJUgdtZXNzYW'
+    'dlEhQKBWVycm9yGAMgASgJUgVlcnJvchIoCgZmaWVsZHMYBCADKAsyEC5oY29yZS5BdXRoRmll'
+    'bGRSBmZpZWxkcw==');
+
+@$core.Deprecated('Use authFieldDescriptor instead')
+const AuthField$json = {
+  '1': 'AuthField',
+  '2': [
+    {'1': 'key', '3': 1, '4': 1, '5': 9, '10': 'key'},
+    {'1': 'name', '3': 2, '4': 1, '5': 9, '10': 'name'},
+    {'1': 'label', '3': 3, '4': 1, '5': 9, '10': 'label'},
+    {'1': 'kind', '3': 4, '4': 1, '5': 9, '10': 'kind'},
+    {'1': 'value', '3': 5, '4': 1, '5': 9, '10': 'value'},
+    {
+      '1': 'options',
+      '3': 6,
+      '4': 3,
+      '5': 11,
+      '6': '.hcore.AuthChoice',
+      '10': 'options'
+    },
+  ],
+};
+
+/// Descriptor for `AuthField`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List authFieldDescriptor = $convert.base64Decode(
+    'CglBdXRoRmllbGQSEAoDa2V5GAEgASgJUgNrZXkSEgoEbmFtZRgCIAEoCVIEbmFtZRIUCgVsYW'
+    'JlbBgDIAEoCVIFbGFiZWwSEgoEa2luZBgEIAEoCVIEa2luZBIUCgV2YWx1ZRgFIAEoCVIFdmFs'
+    'dWUSKwoHb3B0aW9ucxgGIAMoCzIRLmhjb3JlLkF1dGhDaG9pY2VSB29wdGlvbnM=');
+
+@$core.Deprecated('Use authChoiceDescriptor instead')
+const AuthChoice$json = {
+  '1': 'AuthChoice',
+  '2': [
+    {'1': 'value', '3': 1, '4': 1, '5': 9, '10': 'value'},
+    {'1': 'label', '3': 2, '4': 1, '5': 9, '10': 'label'},
+  ],
+};
+
+/// Descriptor for `AuthChoice`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List authChoiceDescriptor = $convert.base64Decode(
+    'CgpBdXRoQ2hvaWNlEhQKBXZhbHVlGAEgASgJUgV2YWx1ZRIUCgVsYWJlbBgCIAEoCVIFbGFiZW'
+    'w=');
+
+@$core.Deprecated('Use answerAuthChallengeRequestDescriptor instead')
+const AnswerAuthChallengeRequest$json = {
+  '1': 'AnswerAuthChallengeRequest',
+  '2': [
+    {'1': 'tag', '3': 1, '4': 1, '5': 9, '10': 'tag'},
+    {'1': 'id', '3': 2, '4': 1, '5': 9, '10': 'id'},
+    {
+      '1': 'values',
+      '3': 3,
+      '4': 3,
+      '5': 11,
+      '6': '.hcore.AnswerAuthChallengeRequest.ValuesEntry',
+      '10': 'values'
+    },
+  ],
+  '3': [AnswerAuthChallengeRequest_ValuesEntry$json],
+};
+
+@$core.Deprecated('Use answerAuthChallengeRequestDescriptor instead')
+const AnswerAuthChallengeRequest_ValuesEntry$json = {
+  '1': 'ValuesEntry',
+  '2': [
+    {'1': 'key', '3': 1, '4': 1, '5': 9, '10': 'key'},
+    {'1': 'value', '3': 2, '4': 1, '5': 9, '10': 'value'},
+  ],
+  '7': {'7': true},
+};
+
+/// Descriptor for `AnswerAuthChallengeRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List answerAuthChallengeRequestDescriptor = $convert.base64Decode(
+    'ChpBbnN3ZXJBdXRoQ2hhbGxlbmdlUmVxdWVzdBIQCgN0YWcYASABKAlSA3RhZxIOCgJpZBgCIA'
+    'EoCVICaWQSRQoGdmFsdWVzGAMgAygLMi0uaGNvcmUuQW5zd2VyQXV0aENoYWxsZW5nZVJlcXVl'
+    'c3QuVmFsdWVzRW50cnlSBnZhbHVlcxo5CgtWYWx1ZXNFbnRyeRIQCgNrZXkYASABKAlSA2tleR'
+    'IUCgV2YWx1ZRgCIAEoCVIFdmFsdWU6AjgB');
 
 @$core.Deprecated('Use serverUpgradeDescriptor instead')
 const ServerUpgrade$json = {

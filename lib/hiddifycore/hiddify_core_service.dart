@@ -959,6 +959,23 @@ class HiddifyCoreService with InfraLogger {
     });
   }
 
+  /// Gives [values], the user's answers by their field's key, to the VPN server of [tag] that waits for
+  /// them with the form [id] (OutboundInfo.authChallenge). They are never logged.
+  TaskEither<String, Unit> answerAuthChallenge(String tag, String id, Map<String, String> values) {
+    return TaskEither(() async {
+      try {
+        final res = await core.bgClient.answerAuthChallenge(
+          AnswerAuthChallengeRequest(tag: tag, id: id, values: values.entries),
+          options: CallOptions(timeout: const Duration(seconds: 5)),
+        );
+        if (res.code != ResponseCode.OK) return left("${res.code} ${res.message}");
+        return right(unit);
+      } on GrpcError catch (e) {
+        return left(e.message ?? e.codeName);
+      }
+    });
+  }
+
   /// Turns IPv4 forwarding off on the adapter that keeps the VPN from working
   /// (CoreStatus.noAvailableProxies), until the core stops. The core then tests the proxies again.
   TaskEither<String, Unit> disableEgressForwarding() {

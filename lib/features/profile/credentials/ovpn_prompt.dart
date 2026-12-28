@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
@@ -8,8 +10,10 @@ import 'package:hiddify/features/profile/data/profile_credentials.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/profile/widget/auth_challenge_dialog.dart';
 import 'package:hiddify/features/profile/widget/credentials_dialog.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
+import 'package:hiddify/features/proxy/data/proxy_data_providers.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
@@ -19,20 +23,25 @@ part 'ovpn_prompt.g.dart';
 
 /// What an OpenVPN, SSTP or OpenConnect server that refused the connection needs from the user, from the error its
 /// endpoint gave up with (the core reports it as the proxy's error): a user name and password, or
-/// trust in a server certificate the profile does not trust.
+/// trust in a server certificate the profile does not trust; or, from a login that waits for it, an answer
+/// to the server's own form.
 sealed class OvpnNeed {
   const OvpnNeed(this.proxy);
   final OutboundInfo proxy;
 
+  /// What tells this need from the one asked before.
+  String get key => '${proxy.tag}\n${proxy.error}';
+
   /// The need of [proxy], null when it has none the user can meet.
   static OvpnNeed? of(OutboundInfo proxy) {
-    if (proxy.isGroup || proxy.error.isEmpty) return null;
+    if (proxy.isGroup) return null;
     if (ProfileCredentials.ovpnUntrustedFingerprint(proxy.error) case final fingerprint?) {
       return OvpnTrustNeed(proxy, fingerprint, changed: proxy.error.contains('peer fingerprint mismatch'));
     }
     if (vpnServerOf(proxy.type) != null && ProfileCredentials.ovpnAuthFailed(proxy.error)) {
       return OvpnCredentialsNeed(proxy);
     }
+    if (proxy.hasAuthChallenge()) return OvpnAnswerNeed(proxy);
     return null;
   }
 }
@@ -50,10 +59,23 @@ class OvpnTrustNeed extends OvpnNeed {
   final bool changed;
 }
 
+/// The server took the user name and password and waits, with the login open, for something more: a
+/// one-time code, a group. The answer goes to that login and is kept nowhere, as a code works once.
+class OvpnAnswerNeed extends OvpnNeed {
+  const OvpnAnswerNeed(super.proxy);
+
+  AuthChallenge get challenge => proxy.authChallenge;
+
+  /// Each form has an id of its own, the one after a wrong code too, whatever its error says.
+  @override
+  String get key => '${proxy.tag}\n#${challenge.id}';
+}
+
 /// Asks the user for what an OpenVPN server of the active profile, or of the profile a chain hop
 /// takes its proxies from, needs (see [OvpnNeed]), saves it
 /// in the profile and connects again. It asks once for each proxy and error in a connection, and
-/// again when the answer it saved is refused too (a password typed wrong).
+/// again when the answer it saved is refused too (a password typed wrong). A code the server waits for
+/// ([OvpnAnswerNeed]) is not saved and connects nothing again: it is given to the login that waits.
 @Riverpod(keepAlive: true)
 class OvpnPrompt extends _$OvpnPrompt with AppLogger {
   final _asked = <String>{};
@@ -64,12 +86,16 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
   final _saved = <String>{};
   bool _showing = false;
 
+  /// The form shown now, and what closes its dialog when its login is gone.
+  ({OvpnAnswerNeed need, Completer<void> withdrawn})? _open;
+
   @override
   void build() {
     ref.listen(serviceRunningProvider, (previous, next) {
       if (previous != next && next == false) {
         _asked.clear();
         _saved.clear();
+        _withdraw();
       }
     });
     ref.listen(mainOutboundsNotifierProvider, (_, next) => _check(next.value));
@@ -79,32 +105,40 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
     if (list == null || !ref.read(serviceRunningProvider)) return;
     final items = [for (final group in list.items) ...group.items, if (list.hasChainHop()) list.chainHop];
     final needs = [for (final item in items) ?OvpnNeed.of(item)];
+    if (_open?.need case final open?) {
+      // its proxy waits with it no more: a code typed now would reach no one. A proxy that is not in the list
+      // is only not the one in use now, and still waits
+      final now = items.where((item) => item.tag == open.proxy.tag);
+      if (now.isNotEmpty && !now.any((item) => item.authChallenge.id == open.challenge.id)) _withdraw();
+    }
     if (_saved.isNotEmpty) {
       // a list that still has the error may be the one from before the profile was saved
-      final shown = {for (final need in needs) _key(need.proxy)};
+      final shown = {for (final need in needs) need.key};
       final gone = _saved.difference(shown);
       _asked.removeAll(gone);
       _saved.removeAll(gone);
     }
     for (final need in needs) {
       // one that was asked already does not hold back the next proxy's
-      if (_asked.contains(_key(need.proxy))) continue;
+      if (_asked.contains(need.key)) continue;
       _ask(need);
       return;
     }
   }
 
-  static String _key(OutboundInfo proxy) => '${proxy.tag}\n${proxy.error}';
 
   Future<void> _ask(OvpnNeed need) async {
-    final key = _key(need.proxy);
-    if (_showing || _asked.contains(key)) return;
-    _asked.add(key);
+    if (_showing || _asked.contains(need.key)) return;
+    _asked.add(need.key);
     // from here, not from the dialog: the profile is read first, and a need that comes meanwhile
     // must not open a second dialog. It lasts until the profile is saved and connected again.
     _showing = true;
     try {
-      await _askAndSave(need);
+      if (need is OvpnAnswerNeed) {
+        await _askAndAnswer(need);
+      } else {
+        await _askAndSave(need);
+      }
     } finally {
       _showing = false;
     }
@@ -122,6 +156,43 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
         : await ref.read(chainProfileNotifierProvider(member.hop).future);
     if (profile == null) return null;
     return (profile, member?.tag ?? proxy.tag);
+  }
+
+  void _withdraw() {
+    final withdrawn = _open?.withdrawn;
+    if (withdrawn != null && !withdrawn.isCompleted) withdrawn.complete();
+  }
+
+  Future<void> _askAndAnswer(OvpnAnswerNeed need) async {
+    final proxy = need.proxy;
+    final withdrawn = Completer<void>();
+    _open = (need: need, withdrawn: withdrawn);
+    loggy.info("VPN [${proxy.tag}] waits for an answer to its server, asking the user");
+    final t = ref.read(translationsProvider).requireValue;
+    final values = await ref
+        .read(dialogNotifierProvider.notifier)
+        .show<Map<String, String>>(
+          AuthChallengeDialog(
+            title: vpnSignInTitle(t, vpnServerOf(proxy.type)),
+            name: proxy.tagDisplay.isNotEmpty ? proxy.tagDisplay : proxy.tag,
+            challenge: need.challenge,
+            withdrawn: withdrawn.future,
+          ),
+          // the user may leave for the message with the code: a tap on the way back must not lose the login
+          barrierDismissible: false,
+        );
+    _open = null;
+    if (values == null || !ref.read(serviceRunningProvider)) return;
+    final answered = await ref
+        .read(proxyRepositoryProvider)
+        .answerAuthChallenge(proxy.tag, need.challenge.id, values)
+        .run();
+    answered.getLeft().map((failure) {
+      loggy.warning("the login no longer waits for the answer", failure);
+      ref
+          .read(inAppNotificationControllerProvider)
+          .showErrorToast(t.pages.profiles.credentials.challengeFailed);
+    });
   }
 
   Future<void> _askAndSave(OvpnNeed need) async {
@@ -170,6 +241,8 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
         if (credentials != null) {
           change = (json) => ProfileCredentials.ovpnJsonWithCredentials(json, tag, credentials);
         }
+      case OvpnAnswerNeed():
+        return; // nothing of it is saved (_askAndAnswer)
     }
     if (change == null) return;
 
@@ -202,7 +275,7 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
       await ref.read(ovpnTrustStoreProvider).add(current.id, ProfileCredentials.ovpnCasReplaced(json!, tag));
     }
     notification.showSuccessToast(c.saved);
-    _saved.add(_key(proxy));
+    _saved.add(need.key);
     // the active profile, also when the answer went in a hop's profile: the core reads that one
     // again when it builds the active profile's config. The answer the profile already had changes
     // no config, so only a restart makes the client that gave up try it again.

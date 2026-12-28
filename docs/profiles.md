@@ -253,7 +253,10 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   `with_openconnect`) is a core endpoint too. The core imports an `openconnect://user:pass@host:port?flavor=&group=&sni=&insecure=1#name`
   link. Its errors are in the words of OpenVPN's, so `OvpnPrompt` asks for the user name and password, or for trust; the fingerprint is of the
   certificate's **public key** (`TrustCertificateDialog.publicKey`), pinned as `tls.peer_fingerprint: "sha256:<hex>"`. What the server asks
-  beyond these (a one-time code, a browser) is only shown as the error of the proxy; the app cannot answer it yet.
+  beyond these (a one-time code, a group) is a form its login waits with, `OutboundInfo.authChallenge`: `OvpnPrompt` shows it
+  (`OvpnAnswerNeed`, `AuthChallengeDialog`) and gives the answer to that same login (`HiddifyCoreService.answerAuthChallenge`).
+  Nothing of it is saved and nothing reconnects, as a code works once; a wrong code comes back as a form with another id, which
+  is asked for again. OpenVPN's challenges come the same way. A sign-in in a browser is only shown as the error of the proxy.
 - **Security step of the wizard:** only for a type whose `tls` has an `enabled` field. OpenVPN, OpenConnect and MASQUE are always in
   TLS of their own, and the core refuses `enabled` or `utls` there.
 - **IKEv2 links:** the core imports a `zedsecure://` link (the ZedSecure app's: base64url JSON with a name and one

@@ -30,6 +30,10 @@ abstract interface class ProxyRepository {
   /// search on with no time limit.
   TaskEither<ProxyFailure, Unit> startDeepSearch(String tag);
 
+  /// Answers the form [id] the VPN server of [tag] waits with (OutboundInfo.authChallenge); [values] are by
+  /// their field's key.
+  TaskEither<ProxyFailure, Unit> answerAuthChallenge(String tag, String id, Map<String, String> values);
+
   /// Checks which services work through [tag], on request only; the report comes again as each
   /// service answers.
   Stream<ServiceCheckReport> checkServices(String tag);
@@ -128,6 +132,14 @@ class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRep
   TaskEither<ProxyFailure, Unit> startDeepSearch(String tag) {
     return exceptionHandler(
       () => singbox.startDeepSearch(tag).mapLeft(ProxyUnexpectedFailure.new).run(),
+      ProxyUnexpectedFailure.new,
+    );
+  }
+
+  @override
+  TaskEither<ProxyFailure, Unit> answerAuthChallenge(String tag, String id, Map<String, String> values) {
+    return exceptionHandler(
+      () => singbox.answerAuthChallenge(tag, id, values).mapLeft(ProxyUnexpectedFailure.new).run(),
       ProxyUnexpectedFailure.new,
     );
   }

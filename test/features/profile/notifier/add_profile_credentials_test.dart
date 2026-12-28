@@ -39,7 +39,7 @@ class _Dialogs extends DialogNotifier {
   void build() {}
 
   @override
-  Future<T?> show<T>(Widget child) async {
+  Future<T?> show<T>(Widget child, {bool barrierDismissible = true}) async {
     shown.add(child);
     return answer as T?;
   }

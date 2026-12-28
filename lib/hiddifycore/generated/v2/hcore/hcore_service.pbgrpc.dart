@@ -447,6 +447,16 @@ class CoreClient extends $grpc.Client {
     return $createUnaryCall(_$disableEgressForwarding, request, options: options);
   }
 
+  /// Answers the form the VPN server of a proxy waits with (OutboundInfo.auth_challenge). The outcome
+  /// comes with the outbounds info: the proxy connects, or shows the next form. A failure, such as a
+  /// form the server no longer waits for, is a response with code FAILED, not a gRPC error.
+  $grpc.ResponseFuture<$1.Response> answerAuthChallenge(
+    $0.AnswerAuthChallengeRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$answerAuthChallenge, request, options: options);
+  }
+
   // method descriptors
 
   static final _$start = $grpc.ClientMethod<$0.StartRequest, $0.CoreInfoResponse>(
@@ -578,6 +588,10 @@ class CoreClient extends $grpc.Client {
       '/hcore.Core/GetCoreVersion', ($1.Empty value) => value.writeToBuffer(), $0.CoreVersionResponse.fromBuffer);
   static final _$disableEgressForwarding = $grpc.ClientMethod<$1.Empty, $1.Response>(
       '/hcore.Core/DisableEgressForwarding', ($1.Empty value) => value.writeToBuffer(), $1.Response.fromBuffer);
+  static final _$answerAuthChallenge = $grpc.ClientMethod<$0.AnswerAuthChallengeRequest, $1.Response>(
+      '/hcore.Core/AnswerAuthChallenge',
+      ($0.AnswerAuthChallengeRequest value) => value.writeToBuffer(),
+      $1.Response.fromBuffer);
 }
 
 @$pb.GrpcServiceName('hcore.Core')
@@ -897,6 +911,14 @@ abstract class CoreServiceBase extends $grpc.Service {
         false,
         false,
         ($core.List<$core.int> value) => $1.Empty.fromBuffer(value),
+        ($1.Response value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.AnswerAuthChallengeRequest, $1.Response>(
+        'AnswerAuthChallenge',
+        answerAuthChallenge_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.AnswerAuthChallengeRequest.fromBuffer(value),
         ($1.Response value) => value.writeToBuffer()));
   }
 
@@ -1234,4 +1256,11 @@ abstract class CoreServiceBase extends $grpc.Service {
   }
 
   $async.Future<$1.Response> disableEgressForwarding($grpc.ServiceCall call, $1.Empty request);
+
+  $async.Future<$1.Response> answerAuthChallenge_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.AnswerAuthChallengeRequest> $request) async {
+    return answerAuthChallenge($call, await $request);
+  }
+
+  $async.Future<$1.Response> answerAuthChallenge($grpc.ServiceCall call, $0.AnswerAuthChallengeRequest request);
 }

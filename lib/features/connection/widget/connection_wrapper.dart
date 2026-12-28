@@ -34,7 +34,8 @@ class _ConnectionWrapperState extends ConsumerState<ConnectionWrapper> with AppL
     // a proxy whose search for a way through gave up is offered a deep search
     ref.listen(deepSearchPromptProvider, (_, _) {});
 
-    // an OpenVPN server that refused the credentials, or whose certificate is not trusted, asks the user
+    // an OpenVPN server that refused the credentials, whose certificate is not trusted, or that waits for a
+    // one-time code, asks the user
     ref.listen(ovpnPromptProvider, (_, _) {});
 
     ref.listen(configOptionNotifierProvider, (previous, next) async {
