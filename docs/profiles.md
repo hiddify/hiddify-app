@@ -49,20 +49,12 @@ computer types the address it shows (`parseTvImportCode` takes it without `http:
 not send. Any browser on the network can also open the address and send through the page.
 
 1. `_unwrapEncoded`: a text that is not a link is tried with the core's `EncodifyDecode`; a locked
-   one asks for its password. One encrypted for this device's key opens by itself; for another device's
-   (`ENCODIFY_OTHER_DEVICE`), the add fails and says so.
+   one asks for its password.
 2. A link encrypted with the app key (`isEncryptedLink`, then the core's `ConfigInspect`) →
    `upsertRemote`.
 3. A subscription link (`LinkParser.parse`: http(s), or `hiddify://`, `clash://`, `sing-box://`, …
    with `?url=`) → `upsertRemote`, with the name from the link's fragment.
 4. Anything else is content → `addLocal`.
-
-**Device key.** Each install has a public key (`hdk_…`, `DeviceKeyTile` in Settings → Device info; the core's
-`DeviceKey` makes and keeps the pair, and the private key never reaches Dart). The share dialog's "Device" takes the
-receiver's key: `StealthOptions.openWith` gives it as the recipient, not as a password, and only that device opens
-the text. It takes a device ID (HWID) too, which is only a password, and warns about it. A subscription's
-content may be encrypted for the key as well: the core's `Parse` opens it on each update. The format is in
-`hiddify-core/docs/config-encryption.md`.
 
 `ProfileRepositoryImpl.upsertRemote`:
 

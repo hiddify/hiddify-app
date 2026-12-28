@@ -339,15 +339,6 @@ class CoreClient extends $grpc.Client {
     return $createUnaryCall(_$configInspect, request, options: options);
   }
 
-  /// The public key of this device, made on first use: what is encrypted for it (ConfigEncrypt, mode
-  /// open) opens on this device alone. The private key never leaves the core.
-  $grpc.ResponseFuture<$0.DeviceKeyResponse> deviceKey(
-    $0.DeviceKeyRequest request, {
-    $grpc.CallOptions? options,
-  }) {
-    return $createUnaryCall(_$deviceKey, request, options: options);
-  }
-
   /// Forgets which proxies the user picked before (OutboundInfo.last_use), of this run and the
   /// earlier ones.
   $grpc.ResponseFuture<$1.Response> clearUsedMarks(
@@ -569,8 +560,6 @@ class CoreClient extends $grpc.Client {
       '/hcore.Core/ConfigInspect',
       ($0.ConfigInspectRequest value) => value.writeToBuffer(),
       $0.ConfigInspectResponse.fromBuffer);
-  static final _$deviceKey = $grpc.ClientMethod<$0.DeviceKeyRequest, $0.DeviceKeyResponse>(
-      '/hcore.Core/DeviceKey', ($0.DeviceKeyRequest value) => value.writeToBuffer(), $0.DeviceKeyResponse.fromBuffer);
   static final _$clearUsedMarks = $grpc.ClientMethod<$1.Empty, $1.Response>(
       '/hcore.Core/ClearUsedMarks', ($1.Empty value) => value.writeToBuffer(), $1.Response.fromBuffer);
   static final _$networkCheck = $grpc.ClientMethod<$1.Empty, $0.NetworkCheckReport>(
@@ -851,13 +840,6 @@ abstract class CoreServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) => $0.ConfigInspectRequest.fromBuffer(value),
         ($0.ConfigInspectResponse value) => value.writeToBuffer()));
-    $addMethod($grpc.ServiceMethod<$0.DeviceKeyRequest, $0.DeviceKeyResponse>(
-        'DeviceKey',
-        deviceKey_Pre,
-        false,
-        false,
-        ($core.List<$core.int> value) => $0.DeviceKeyRequest.fromBuffer(value),
-        ($0.DeviceKeyResponse value) => value.writeToBuffer()));
     $addMethod($grpc.ServiceMethod<$1.Empty, $1.Response>('ClearUsedMarks', clearUsedMarks_Pre, false, false,
         ($core.List<$core.int> value) => $1.Empty.fromBuffer(value), ($1.Response value) => value.writeToBuffer()));
     $addMethod($grpc.ServiceMethod<$1.Empty, $0.NetworkCheckReport>(
@@ -1198,13 +1180,6 @@ abstract class CoreServiceBase extends $grpc.Service {
   }
 
   $async.Future<$0.ConfigInspectResponse> configInspect($grpc.ServiceCall call, $0.ConfigInspectRequest request);
-
-  $async.Future<$0.DeviceKeyResponse> deviceKey_Pre(
-      $grpc.ServiceCall $call, $async.Future<$0.DeviceKeyRequest> $request) async {
-    return deviceKey($call, await $request);
-  }
-
-  $async.Future<$0.DeviceKeyResponse> deviceKey($grpc.ServiceCall call, $0.DeviceKeyRequest request);
 
   $async.Future<$1.Response> clearUsedMarks_Pre($grpc.ServiceCall $call, $async.Future<$1.Empty> $request) async {
     return clearUsedMarks($call, await $request);

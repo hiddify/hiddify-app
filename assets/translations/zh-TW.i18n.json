@@ -321,20 +321,7 @@
       "freeSubNotFoundForRegion": "未找到「${region}」地區的免費訂閱",
       "failedToLoad": "載入失敗",
       "updateSubscriptions": "更新訂閱",
-      "protection": {
-        "deviceKey": "裝置金鑰",
-        "deviceKeyMsg": "可以放心傳給任何人：用它加密的內容只能在此裝置上開啟。",
-        "newDeviceKey": "產生新的裝置金鑰？",
-        "newDeviceKeyMsg": "為目前金鑰加密的內容將無法再在此裝置上開啟。",
-        "otherDevice": "此文字是為另一部裝置加密的。請傳送者使用此裝置的金鑰加密。"
-      },
       "share": {
-        "mode": {
-          "openDevice": "裝置",
-          "openDeviceKeyHint": "只有擁有此金鑰的裝置才能開啟，即使他人同時看到文字和金鑰。",
-          "openDeviceIdWarning": "任何看到此 ID 的人都能開啟文字。使用接收者的裝置金鑰（設定 › Device info）更安全。",
-          "deviceId": "裝置金鑰或 ID"
-        },
         "title": "分享設定檔",
         "scanHint": "在另一台裝置上用 Hiddify 掃描，即可新增此設定檔",
         "link": "訂閱連結",

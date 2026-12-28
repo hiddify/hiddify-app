@@ -303,20 +303,7 @@
       "freeSubNotFoundForRegion": "“${region}” bölgesi için ücretsiz abonelik bulunamadı",
       "failedToLoad": "Yüklenemedi",
       "updateSubscriptions": "Abonelikleri güncelle",
-      "protection": {
-        "deviceKey": "Cihaz anahtarı",
-        "deviceKeyMsg": "Herkese güvenle gönderebilirsiniz: onunla şifrelenen yalnızca bu cihazda açılır.",
-        "newDeviceKey": "Yeni bir cihaz anahtarı oluşturulsun mu?",
-        "newDeviceKeyMsg": "Mevcut anahtar için şifrelenenler artık bu cihazda açılmayacak.",
-        "otherDevice": "Bu metin başka bir cihaz için şifrelenmiş. Göndericiden bu cihazın anahtarıyla şifrelemesini isteyin."
-      },
       "share": {
-        "mode": {
-          "openDevice": "Cihaz",
-          "openDeviceKeyHint": "Başkaları metni ve anahtarı görse bile yalnızca bu anahtara sahip cihaz açabilir.",
-          "openDeviceIdWarning": "Bu kimliği gören herkes metni açabilir. Alıcının cihaz anahtarı (Ayarlar › Device info) daha güvenlidir.",
-          "deviceId": "Cihaz anahtarı veya kimliği"
-        },
         "title": "Profili paylaş",
         "scanHint": "Bu profili eklemek için başka bir cihazda Hiddify ile tarayın",
         "link": "Abonelik bağlantısı",

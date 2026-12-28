@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -54,15 +53,8 @@ class _FakeCore implements HiddifyCoreService {
   final carriers = <String, String>{};
 
   @override
-  Future<ConfigEncryptResponse> configEncrypt(
-    String content, {
-    required String mode,
-    String password = '',
-    String publicKey = '',
-  }) async {
+  Future<ConfigEncryptResponse> configEncrypt(String content, {required String mode, String password = ''}) async {
     if (password.isNotEmpty) await sealing?.future;
-    if (publicKey == 'hdk_typo') return ConfigEncryptResponse(error: 'bad key');
-    if (publicKey.isNotEmpty) return ConfigEncryptResponse(content: 'KEY:$publicKey:$password:$content');
     return ConfigEncryptResponse(content: mode == 'open' ? 'ENV:$password:$content' : 'henc://$mode');
   }
 
@@ -161,28 +153,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(mode.openNoneHint), findsOneWidget);
     expect(find.text('full'), findsOneWidget, reason: 'the prefix is never shown');
-  });
-
-  testWidgets('a device key seals the text for that device, with no password; a damaged one seals nothing', (
-    tester,
-  ) async {
-    await pump(tester, ShareProfileDialog(name: 'p', loadConfig: () async => config));
-    await tester.tap(find.text(mode.openDevice));
-    await tester.pumpAndSettle(const Duration(milliseconds: 400));
-    expect(find.text(mode.openDeviceIdWarning), findsOneWidget, reason: 'an ID is no secret');
-
-    await tester.enterText(find.byType(TextField), ' hdk_abc ');
-    await tester.pump();
-    expect(find.textContaining('letters:ENV'), findsNothing, reason: 'still typing');
-    await tester.pumpAndSettle(const Duration(milliseconds: 400));
-    expect(find.text('letters:KEY:hdk_abc::$config'), findsOneWidget);
-    expect(find.text(mode.openDeviceKeyHint), findsOneWidget);
-    expect(find.text(mode.openDeviceIdWarning), findsNothing);
-
-    await tester.enterText(find.byType(TextField), 'hdk_typo');
-    await tester.pumpAndSettle(const Duration(milliseconds: 400));
-    expect(find.text('bad key'), findsOneWidget);
-    expect(find.textContaining('letters:'), findsNothing);
   });
 
   // The text from before the password was set stayed, with its Copy and Send: it opens without it.

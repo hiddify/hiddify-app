@@ -303,20 +303,7 @@
       "freeSubNotFoundForRegion": "Aucun abonnement gratuit trouvé pour la région « ${region} »",
       "failedToLoad": "Échec du chargement",
       "updateSubscriptions": "Mettre à jour les abonnements",
-      "protection": {
-        "deviceKey": "Clé de l’appareil",
-        "deviceKeyMsg": "Vous pouvez l’envoyer à n’importe qui : ce qui est chiffré avec elle ne s’ouvre que sur cet appareil.",
-        "newDeviceKey": "Créer une nouvelle clé de l’appareil ?",
-        "newDeviceKeyMsg": "Ce qui a été chiffré pour la clé actuelle ne s’ouvrira plus sur cet appareil.",
-        "otherDevice": "Ce texte est chiffré pour un autre appareil. Demandez à l’expéditeur de le chiffrer avec la clé de cet appareil."
-      },
       "share": {
-        "mode": {
-          "openDevice": "Appareil",
-          "openDeviceKeyHint": "Seul l’appareil qui possède cette clé peut l’ouvrir, même si d’autres voient le texte et la clé.",
-          "openDeviceIdWarning": "Toute personne qui voit cet ID peut ouvrir le texte. La clé de l’appareil du destinataire (Paramètres › Device info) est plus sûre.",
-          "deviceId": "Clé ou ID de l’appareil"
-        },
         "title": "Partager le profil",
         "scanHint": "Scannez-le avec Hiddify sur un autre appareil pour ajouter ce profil",
         "link": "Lien d'abonnement",

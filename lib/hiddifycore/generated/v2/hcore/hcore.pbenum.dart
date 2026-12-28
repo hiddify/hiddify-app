@@ -182,18 +182,13 @@ class EncodifyStatus extends $pb.ProtobufEnum {
   static const EncodifyStatus ENCODIFY_NEED_PASSWORD =
       EncodifyStatus._(2, _omitEnumNames ? '' : 'ENCODIFY_NEED_PASSWORD');
 
-  /// it is encrypted for another device's key
-  static const EncodifyStatus ENCODIFY_OTHER_DEVICE =
-      EncodifyStatus._(3, _omitEnumNames ? '' : 'ENCODIFY_OTHER_DEVICE');
-
   static const $core.List<EncodifyStatus> values = <EncodifyStatus>[
     ENCODIFY_NOT_ENCODED,
     ENCODIFY_DECODED,
     ENCODIFY_NEED_PASSWORD,
-    ENCODIFY_OTHER_DEVICE,
   ];
 
-  static final $core.List<EncodifyStatus?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 3);
+  static final $core.List<EncodifyStatus?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 2);
   static EncodifyStatus? valueOf($core.int value) => value < 0 || value >= _byValue.length ? null : _byValue[value];
 
   const EncodifyStatus._(super.value, super.name);

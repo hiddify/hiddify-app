@@ -6,11 +6,9 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/region.dart';
-import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/profile/model/profile_protection.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
-import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -153,16 +151,12 @@ enum ShareLock {
   whole,
 }
 
-/// Starts a device's public key as text (hiddify-core v2/confenc DeviceKeyPrefix).
-const deviceKeyPrefix = 'hdk_';
-
 /// The opening password of a share: what the official Hiddify app needs to open the text.
 enum OpenLock {
   /// none: any Hiddify opens it
   none,
 
-  /// one device, by its device key: only it opens the text; or by its device ID (HWID): Hiddify on
-  /// that device opens it by itself, and elsewhere the ID is its password
+  /// the device ID (HWID): Hiddify on that device opens it by itself; elsewhere the ID is its password
   device,
 
   /// a password the receiver types
@@ -194,7 +188,7 @@ class StealthOptions {
 
   final OpenLock opening;
 
-  /// the device key or device ID the text opens on when [opening] says so: this device's ID at first
+  /// the device ID the text opens on when [opening] says so: this device's at first
   final String deviceId;
 
   /// the opening password the receiver types
@@ -203,23 +197,12 @@ class StealthOptions {
   /// the carrier texts the user wrote, by [carrierKeys]; none for the built-in one
   final Map<String, String> carriers;
 
-  /// [deviceId] when it is a device key, else empty. A damaged one counts too: the core refuses it,
-  /// and it is never used as a password.
-  String get recipientKey {
-    final id = deviceId.trim();
-    return opening == OpenLock.device && id.startsWith(deviceKeyPrefix) ? id : '';
-  }
-
-  /// what the text is sealed with: the device key of the one device that opens it, or a secret;
-  /// both empty for none
-  ({String secret, String recipientKey}) get openWith => (
-    secret: switch (opening) {
-      OpenLock.device => recipientKey.isEmpty ? deviceId.trim() : '',
-      OpenLock.password => openPassword,
-      OpenLock.none => '',
-    },
-    recipientKey: recipientKey,
-  );
+  /// what the text is sealed with, empty for none
+  String get openSecret => switch (opening) {
+    OpenLock.device => deviceId.trim(),
+    OpenLock.password => openPassword,
+    OpenLock.none => '',
+  };
 
   StealthOptions copyWith({
     ShareLock? lock,
@@ -262,10 +245,9 @@ String stripEncPrefix(String text) {
 
 /// [text] sealed with the opening [secret] and the app's public key, as an envelope (confenc open
 /// mode): only the official Hiddify app, and only with that secret, opens it. With an empty secret
-/// the app's key alone seals it: any official Hiddify opens it, without asking. With a
-/// [recipientKey] it is sealed for that device's key, not the app's: only that device opens it.
-Future<String> openStage(HiddifyCoreService core, String text, String secret, {String recipientKey = ''}) async {
-  final rs = await core.configEncrypt(text, mode: 'open', password: secret, publicKey: recipientKey);
+/// the app's key alone seals it: any official Hiddify opens it, without asking.
+Future<String> openStage(HiddifyCoreService core, String text, String secret) async {
+  final rs = await core.configEncrypt(text, mode: 'open', password: secret);
   if (rs.error.isNotEmpty) throw StealthFailure(rs.error);
   return rs.content;
 }
@@ -1223,15 +1205,7 @@ class _OpenLockPicker extends HookConsumerWidget {
     final theme = Theme.of(context);
     final deviceId = useTextEditingController(text: options.deviceId);
     final revealed = useState(false);
-    Future<void> scanKey() async {
-      final scanned = await ref.read(dialogNotifierProvider.notifier).showQrScanner();
-      if (scanned == null || !context.mounted) return;
-      deviceId.text = scanned.trim();
-      onChanged(options.copyWith(deviceId: deviceId.text));
-    }
-
     final hint = switch (options.opening) {
-      OpenLock.device when options.recipientKey.isNotEmpty => mode.openDeviceKeyHint,
       OpenLock.device => mode.openDeviceHint,
       OpenLock.password => mode.openPasswordHint,
       // a disguise is sealed for the app whatever is picked here
@@ -1246,17 +1220,7 @@ class _OpenLockPicker extends HookConsumerWidget {
         autocorrect: false,
         style: theme.textTheme.bodySmall,
         onChanged: (v) => onChanged(options.copyWith(deviceId: v)),
-        decoration: _fieldDecoration(context, mode.deviceId, Icons.fingerprint_rounded).copyWith(
-          // the receiver's app shows its key as a QR code too
-          suffixIcon: PlatformUtils.isMobile
-              ? IconButton(
-                  constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-                  tooltip: t.pages.configEditor.addFromQr,
-                  icon: const Icon(Icons.qr_code_scanner_rounded, size: 16),
-                  onPressed: scanKey,
-                )
-              : null,
-        ),
+        decoration: _fieldDecoration(context, mode.deviceId, Icons.fingerprint_rounded),
       ),
       OpenLock.password => TextField(
         key: const ValueKey('password'),
@@ -1305,24 +1269,6 @@ class _OpenLockPicker extends HookConsumerWidget {
               : Padding(padding: const EdgeInsets.only(top: 8), child: field),
         ),
         _Hint(hint),
-        // an ID is a password that travels with the text it opens
-        if (options.opening == OpenLock.device && options.recipientKey.isEmpty && options.deviceId.trim().isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.warning_amber_rounded, size: 15, color: theme.colorScheme.error),
-                const Gap(6),
-                Expanded(
-                  child: Text(
-                    mode.openDeviceIdWarning,
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
-                  ),
-                ),
-              ],
-            ),
-          ),
       ],
     );
   }

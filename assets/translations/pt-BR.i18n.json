@@ -303,20 +303,7 @@
       "freeSubNotFoundForRegion": "Nenhuma assinatura gratuita encontrada para a região “${region}”",
       "failedToLoad": "Falha ao carregar",
       "updateSubscriptions": "Atualizar assinaturas",
-      "protection": {
-        "deviceKey": "Chave do dispositivo",
-        "deviceKeyMsg": "Pode ser enviada a qualquer pessoa: o que for criptografado com ela só abre neste dispositivo.",
-        "newDeviceKey": "Criar uma nova chave do dispositivo?",
-        "newDeviceKeyMsg": "O que foi criptografado para a chave atual não abrirá mais neste dispositivo.",
-        "otherDevice": "Este texto foi criptografado para outro dispositivo. Peça ao remetente para criptografá-lo com a chave deste dispositivo."
-      },
       "share": {
-        "mode": {
-          "openDevice": "Dispositivo",
-          "openDeviceKeyHint": "Só o dispositivo com esta chave pode abri-lo, mesmo que outros vejam o texto e a chave.",
-          "openDeviceIdWarning": "Quem vir este ID pode abrir o texto. A chave do dispositivo do destinatário (Configurações › Device info) é mais segura.",
-          "deviceId": "Chave ou ID do dispositivo"
-        },
         "title": "Compartilhar perfil",
         "scanHint": "Escaneie com o Hiddify em outro dispositivo para adicionar este perfil",
         "link": "Link de assinatura",
