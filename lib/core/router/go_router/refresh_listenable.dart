@@ -10,7 +10,7 @@ class RefreshListenable extends ChangeNotifier {
   RefreshListenable(this.ref) {
     ref.listen(myAppLinksProvider, (_, next) {
       if (next.value != null) {
-        newUrlFromAppLink = next.value!;
+        newUrlFromAppLink = next.value!.url;
         notifyListeners();
       }
     });

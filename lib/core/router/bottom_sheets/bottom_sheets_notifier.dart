@@ -56,21 +56,34 @@ class BottomSheetsNotifier extends _$BottomSheetsNotifier {
   }
 
   /// [paste] adds what the clipboard holds as the sheet opens: a link, a config, or a QR code's image.
+  /// The link that opened the app and is asked about now.
+  String? _askingAbout;
+
   Future<void> showAddProfile({String? url, bool triggeredByDeepLink = false, bool paste = false}) async {
     if (url != null && triggeredByDeepLink) {
+      if (_askingAbout == url) return; // a second click on the link that is asked about
       // Preventing Zero-click SSRF
       final t = ref.watch(translationsProvider).requireValue;
-      final isConfirmed = await ref
-          .read(dialogNotifierProvider.notifier)
-          .showConfirmation(
-            title: t.dialogs.confirmation.addProfileByDeepLinkWarning.title,
-            message: t.dialogs.confirmation.addProfileByDeepLinkWarning.message(host: _deepLinkHost(url)),
-          );
+      _askingAbout = url;
+      final bool isConfirmed;
+      try {
+        isConfirmed = await ref
+            .read(dialogNotifierProvider.notifier)
+            .showConfirmation(
+              title: t.dialogs.confirmation.addProfileByDeepLinkWarning.title,
+              message: t.dialogs.confirmation.addProfileByDeepLinkWarning.message(host: _deepLinkHost(url)),
+            );
+      } finally {
+        if (_askingAbout == url) _askingAbout = null;
+      }
       if (isConfirmed) {
         await _show(isScrollControlled: true, child: AddProfileModal(url: url));
       }
     } else {
-      await _show(isScrollControlled: true, child: AddProfileModal(url: url, paste: paste));
+      await _show(
+        isScrollControlled: true,
+        child: AddProfileModal(url: url, paste: paste),
+      );
     }
   }
 

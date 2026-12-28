@@ -74,7 +74,11 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
     if (isMobileBreakpoint == true) {
       showProfilesAction = false;
     } else {
-      showProfilesAction = ref.watch(hasAnyProfileProvider).value ?? false;
+      final hasAnyProfile = ref.watch(hasAnyProfileProvider);
+      // other routes than the first ones close every dialog, such as the one that asks about the link the
+      // app was opened with: so the first ones wait until it is known which they are
+      if (!hasAnyProfile.hasValue && !hasAnyProfile.hasError) return loadingConfig;
+      showProfilesAction = hasAnyProfile.value ?? false;
     }
     if (isMobileBreakpoint == null) return loadingConfig;
     return RoutingConfig(
