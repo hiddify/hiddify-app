@@ -1470,8 +1470,11 @@ class _ReplaceTextWithFieldState extends State<_ReplaceTextWithField> {
     if (!_focusNode.hasFocus) {
       _text = _text.trim();
       // a text stays one, a password of digits or a short ID with a leading zero too; so does a name
-      final val = widget.initialValue is num && !widget.isKey ? num.tryParse(_text) : null;
-      widget.onChanged(val ?? _text);
+      final number = widget.initialValue is num && !widget.isKey;
+      final val = number ? num.tryParse(_text) : null;
+      // a number stays one: what is none (an emptied field, a typo) leaves the one before
+      if (number && val == null) _text = widget.initialValue.toString();
+      widget.onChanged(val ?? (number ? widget.initialValue as Object : _text));
 
       setState(() {
         _isFocused = false;
