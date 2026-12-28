@@ -2839,7 +2839,7 @@ class ConfigEncryptRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearContent() => $_clearField(1);
 
-  /// fields (sensitive values of a sing-box JSON config) or full
+  /// fields (sensitive values of a sing-box JSON config), full, or open (an envelope)
   @$pb.TagNumber(2)
   $core.String get mode => $_getSZ(1);
   @$pb.TagNumber(2)
@@ -2859,7 +2859,8 @@ class ConfigEncryptRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(3)
   void clearPassword() => $_clearField(3);
 
-  /// empty = this app's public key
+  /// empty = this app's public key. A device key (hdk_..., DeviceKey) only with mode open: that
+  /// device alone opens it
   @$pb.TagNumber(4)
   $core.String get publicKey => $_getSZ(3);
   @$pb.TagNumber(4)
@@ -2923,6 +2924,124 @@ class ConfigEncryptResponse extends $pb.GeneratedMessage {
   $core.bool hasContent() => $_has(0);
   @$pb.TagNumber(1)
   void clearContent() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get error => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set error($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasError() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearError() => $_clearField(2);
+}
+
+class DeviceKeyRequest extends $pb.GeneratedMessage {
+  factory DeviceKeyRequest({
+    $core.bool? renew,
+  }) {
+    final result = create();
+    if (renew != null) result.renew = renew;
+    return result;
+  }
+
+  DeviceKeyRequest._();
+
+  factory DeviceKeyRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DeviceKeyRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'DeviceKeyRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOB(1, _omitFieldNames ? '' : 'renew')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeviceKeyRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeviceKeyRequest copyWith(void Function(DeviceKeyRequest) updates) =>
+      super.copyWith((message) => updates(message as DeviceKeyRequest)) as DeviceKeyRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DeviceKeyRequest create() => DeviceKeyRequest._();
+  @$core.override
+  DeviceKeyRequest createEmptyInstance() => create();
+  static $pb.PbList<DeviceKeyRequest> createRepeated() => $pb.PbList<DeviceKeyRequest>();
+  @$core.pragma('dart2js:noInline')
+  static DeviceKeyRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<DeviceKeyRequest>(create);
+  static DeviceKeyRequest? _defaultInstance;
+
+  /// make a new key pair: what was encrypted for the old one can not be opened any more
+  @$pb.TagNumber(1)
+  $core.bool get renew => $_getBF(0);
+  @$pb.TagNumber(1)
+  set renew($core.bool value) => $_setBool(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasRenew() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearRenew() => $_clearField(1);
+}
+
+class DeviceKeyResponse extends $pb.GeneratedMessage {
+  factory DeviceKeyResponse({
+    $core.String? publicKey,
+    $core.String? error,
+  }) {
+    final result = create();
+    if (publicKey != null) result.publicKey = publicKey;
+    if (error != null) result.error = error;
+    return result;
+  }
+
+  DeviceKeyResponse._();
+
+  factory DeviceKeyResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DeviceKeyResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'DeviceKeyResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'publicKey')
+    ..aOS(2, _omitFieldNames ? '' : 'error')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeviceKeyResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeviceKeyResponse copyWith(void Function(DeviceKeyResponse) updates) =>
+      super.copyWith((message) => updates(message as DeviceKeyResponse)) as DeviceKeyResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DeviceKeyResponse create() => DeviceKeyResponse._();
+  @$core.override
+  DeviceKeyResponse createEmptyInstance() => create();
+  static $pb.PbList<DeviceKeyResponse> createRepeated() => $pb.PbList<DeviceKeyResponse>();
+  @$core.pragma('dart2js:noInline')
+  static DeviceKeyResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<DeviceKeyResponse>(create);
+  static DeviceKeyResponse? _defaultInstance;
+
+  /// hdk_..., safe to send to anyone
+  @$pb.TagNumber(1)
+  $core.String get publicKey => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set publicKey($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPublicKey() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPublicKey() => $_clearField(1);
 
   @$pb.TagNumber(2)
   $core.String get error => $_getSZ(1);

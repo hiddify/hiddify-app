@@ -303,7 +303,20 @@
       "freeSubNotFoundForRegion": "No se encontró ninguna suscripción gratuita para la región “${region}”",
       "failedToLoad": "Error al cargar",
       "updateSubscriptions": "Actualizar suscripciones",
+      "protection": {
+        "deviceKey": "Clave del dispositivo",
+        "deviceKeyMsg": "Puedes enviarla a cualquiera: lo que se cifra con ella solo se abre en este dispositivo.",
+        "newDeviceKey": "¿Crear una nueva clave del dispositivo?",
+        "newDeviceKeyMsg": "Lo que se cifró para la clave actual ya no se abrirá en este dispositivo.",
+        "otherDevice": "Este texto está cifrado para otro dispositivo. Pide al remitente que lo cifre con la clave de este dispositivo."
+      },
       "share": {
+        "mode": {
+          "openDevice": "Dispositivo",
+          "openDeviceKeyHint": "Solo el dispositivo con esta clave puede abrirlo, aunque otros vean el texto y la clave.",
+          "openDeviceIdWarning": "Cualquiera que vea este ID puede abrir el texto. La clave del dispositivo del destinatario (Ajustes › Device info) es más segura.",
+          "deviceId": "Clave o ID del dispositivo"
+        },
         "title": "Compartir perfil",
         "scanHint": "Escanéalo con Hiddify en otro dispositivo para añadir este perfil",
         "link": "Enlace de suscripción",

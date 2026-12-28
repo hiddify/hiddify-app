@@ -127,13 +127,15 @@ const EncodifyStatus$json = {
     {'1': 'ENCODIFY_NOT_ENCODED', '2': 0},
     {'1': 'ENCODIFY_DECODED', '2': 1},
     {'1': 'ENCODIFY_NEED_PASSWORD', '2': 2},
+    {'1': 'ENCODIFY_OTHER_DEVICE', '2': 3},
   ],
 };
 
 /// Descriptor for `EncodifyStatus`. Decode as a `google.protobuf.EnumDescriptorProto`.
 final $typed_data.Uint8List encodifyStatusDescriptor =
     $convert.base64Decode('Cg5FbmNvZGlmeVN0YXR1cxIYChRFTkNPRElGWV9OT1RfRU5DT0RFRBAAEhQKEEVOQ09ESUZZX0'
-        'RFQ09ERUQQARIaChZFTkNPRElGWV9ORUVEX1BBU1NXT1JEEAI=');
+        'RFQ09ERUQQARIaChZFTkNPRElGWV9ORUVEX1BBU1NXT1JEEAISGQoVRU5DT0RJRllfT1RIRVJf'
+        'REVWSUNFEAM=');
 
 @$core.Deprecated('Use logLevelDescriptor instead')
 const LogLevel$json = {
@@ -938,6 +940,32 @@ final $typed_data.Uint8List configEncryptResponseDescriptor =
     $convert.base64Decode('ChVDb25maWdFbmNyeXB0UmVzcG9uc2USGAoHY29udGVudBgBIAEoCVIHY29udGVudBIUCgVlcn'
         'JvchgCIAEoCVIFZXJyb3I=');
 
+@$core.Deprecated('Use deviceKeyRequestDescriptor instead')
+const DeviceKeyRequest$json = {
+  '1': 'DeviceKeyRequest',
+  '2': [
+    {'1': 'renew', '3': 1, '4': 1, '5': 8, '10': 'renew'},
+  ],
+};
+
+/// Descriptor for `DeviceKeyRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List deviceKeyRequestDescriptor =
+    $convert.base64Decode('ChBEZXZpY2VLZXlSZXF1ZXN0EhQKBXJlbmV3GAEgASgIUgVyZW5ldw==');
+
+@$core.Deprecated('Use deviceKeyResponseDescriptor instead')
+const DeviceKeyResponse$json = {
+  '1': 'DeviceKeyResponse',
+  '2': [
+    {'1': 'public_key', '3': 1, '4': 1, '5': 9, '10': 'publicKey'},
+    {'1': 'error', '3': 2, '4': 1, '5': 9, '10': 'error'},
+  ],
+};
+
+/// Descriptor for `DeviceKeyResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List deviceKeyResponseDescriptor =
+    $convert.base64Decode('ChFEZXZpY2VLZXlSZXNwb25zZRIdCgpwdWJsaWNfa2V5GAEgASgJUglwdWJsaWNLZXkSFAoFZX'
+        'Jyb3IYAiABKAlSBWVycm9y');
+
 @$core.Deprecated('Use configInspectRequestDescriptor instead')
 const ConfigInspectRequest$json = {
   '1': 'ConfigInspectRequest',
@@ -1738,9 +1766,10 @@ const RouteTestRequest$json = {
 /// Descriptor for `RouteTestRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List routeTestRequestDescriptor =
     $convert.base64Decode('ChBSb3V0ZVRlc3RSZXF1ZXN0EhYKBnRhcmdldBgBIAEoCVIGdGFyZ2V0EhIKBHBvcnQYAiABKA'
-        '1SBHBvcnQSGAoHbmV0d29yaxgDIAEoCVIHbmV0d29yaxIYCgdwcm9jZXNzGAQgASgJUgdwcm9jZX'
-        'NzEhgKB2FkZHJlc3MYBSABKAlSB2FkZHJlc3MSHwoLY29uZmlnX3BhdGgYBiABKAlSCmNvbmZpZ1'
-        'BhdGgSMgoVaGlkZGlmeV9zZXR0aW5nc19qc29uGAcgASgJUhNoaWRkaWZ5U2V0dGluZ3NKc29u');
+        '1SBHBvcnQSGAoHbmV0d29yaxgDIAEoCVIHbmV0d29yaxIYCgdwcm9jZXNzGAQgASgJUgdwcm9j'
+        'ZXNzEhgKB2FkZHJlc3MYBSABKAlSB2FkZHJlc3MSHwoLY29uZmlnX3BhdGgYBiABKAlSCmNvbm'
+        'ZpZ1BhdGgSMgoVaGlkZGlmeV9zZXR0aW5nc19qc29uGAcgASgJUhNoaWRkaWZ5U2V0dGluZ3NK'
+        'c29u');
 
 @$core.Deprecated('Use routeTestDnsRuleDescriptor instead')
 const RouteTestDnsRule$json = {
@@ -1796,14 +1825,14 @@ const RouteTestResponse$json = {
 /// Descriptor for `RouteTestResponse`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List routeTestResponseDescriptor =
     $convert.base64Decode('ChFSb3V0ZVRlc3RSZXNwb25zZRIWCgZkb21haW4YASABKAlSBmRvbWFpbhIgCgtkZXN0aW5hdG'
-        'lvbhgCIAEoCVILZGVzdGluYXRpb24SGAoHaW5ib3VuZBgDIAEoCVIHaW5ib3VuZBIcCglhZGRyZX'
-        'NzZXMYBCADKAlSCWFkZHJlc3NlcxIbCglkbnNfZXJyb3IYBSABKAlSCGRuc0Vycm9yEjQKCWRuc1'
-        '9ydWxlcxgGIAMoCzIXLmhjb3JlLlJvdXRlVGVzdERuc1J1bGVSCGRuc1J1bGVzEjoKC2Ruc19zZX'
-        'J2ZXJzGAcgAygLMhkuaGNvcmUuUm91dGVUZXN0RG5zU2VydmVyUgpkbnNTZXJ2ZXJzEh0KCnJ1bG'
-        'VfaW5kZXgYCCABKAVSCXJ1bGVJbmRleBISCgRydWxlGAkgASgJUgRydWxlEhYKBmFjdGlvbhgKIA'
-        'EoCVIGYWN0aW9uEhoKCG91dGJvdW5kGAsgASgJUghvdXRib3VuZBIUCgVjaGFpbhgMIAMoCVIFY2'
-        'hhaW4SFAoFZXJyb3IYDSABKAlSBWVycm9yEhgKB29mZmxpbmUYDiABKAhSB29mZmxpbmUSKgoRbW'
-        'lzc2luZ19ydWxlX3NldHMYDyADKAlSD21pc3NpbmdSdWxlU2V0cw==');
+        'lvbhgCIAEoCVILZGVzdGluYXRpb24SGAoHaW5ib3VuZBgDIAEoCVIHaW5ib3VuZBIcCglhZGRy'
+        'ZXNzZXMYBCADKAlSCWFkZHJlc3NlcxIbCglkbnNfZXJyb3IYBSABKAlSCGRuc0Vycm9yEjQKCW'
+        'Ruc19ydWxlcxgGIAMoCzIXLmhjb3JlLlJvdXRlVGVzdERuc1J1bGVSCGRuc1J1bGVzEjoKC2Ru'
+        'c19zZXJ2ZXJzGAcgAygLMhkuaGNvcmUuUm91dGVUZXN0RG5zU2VydmVyUgpkbnNTZXJ2ZXJzEh'
+        '0KCnJ1bGVfaW5kZXgYCCABKAVSCXJ1bGVJbmRleBISCgRydWxlGAkgASgJUgRydWxlEhYKBmFj'
+        'dGlvbhgKIAEoCVIGYWN0aW9uEhoKCG91dGJvdW5kGAsgASgJUghvdXRib3VuZBIUCgVjaGFpbh'
+        'gMIAMoCVIFY2hhaW4SFAoFZXJyb3IYDSABKAlSBWVycm9yEhgKB29mZmxpbmUYDiABKAhSB29m'
+        'ZmxpbmUSKgoRbWlzc2luZ19ydWxlX3NldHMYDyADKAlSD21pc3NpbmdSdWxlU2V0cw==');
 
 @$core.Deprecated('Use appControlRequestDescriptor instead')
 const AppControlRequest$json = {

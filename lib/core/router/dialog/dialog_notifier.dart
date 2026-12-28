@@ -126,8 +126,9 @@ class DialogNotifier extends _$DialogNotifier {
   }
 
   /// Shows [link] as a QR code that the copy button also copies.
-  Future<void> showQrCode(String link, {required String title}) async {
-    return await _show<void>(QrCodeDialog(link, title: title, link: link));
+  /// [copyLabel] names the copy button when [link] is not a link.
+  Future<void> showQrCode(String link, {required String title, String? copyLabel}) async {
+    return await _show<void>(QrCodeDialog(link, title: title, link: link, copyLabel: copyLabel));
   }
 
   /// [link] only for a profile that has one; [loadConfig] builds its configuration JSON.

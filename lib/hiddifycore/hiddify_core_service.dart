@@ -341,12 +341,24 @@ class HiddifyCoreService with InfraLogger {
     ),
   );
 
-  /// Encrypts [content] with the app public key, [mode] fields or full, with an optional
-  /// decryption [password].
-  Future<ConfigEncryptResponse> configEncrypt(String content, {required String mode, String password = ''}) =>
-      _onFront((c) => c.configEncrypt(
-        ConfigEncryptRequest(content: utf8.encode(content), mode: mode, password: password),
-      ));
+  /// Encrypts [content] with the app public key, [mode] fields, full or open, with an optional
+  /// decryption (open: opening) [password]. [publicKey], with mode open, is the device key
+  /// ([deviceKey]) of the one device that opens it, instead of the app.
+  Future<ConfigEncryptResponse> configEncrypt(
+    String content, {
+    required String mode,
+    String password = '',
+    String publicKey = '',
+  }) => _onFront(
+    (c) => c.configEncrypt(
+      ConfigEncryptRequest(content: utf8.encode(content), mode: mode, password: password, publicKey: publicKey),
+    ),
+  );
+
+  /// The public key of this device (`hdk_…`), made on first use, or a new one with [renew]. The
+  /// private key stays in the core, which opens what is encrypted for this device by itself.
+  Future<DeviceKeyResponse> deviceKey({bool renew = false}) =>
+      _onFront((c) => c.deviceKey(DeviceKeyRequest(renew: renew)));
 
   /// How [content] is protected, without revealing it; empty content gives the app public key.
   Future<ConfigInspectResponse> configInspect(String content) =>

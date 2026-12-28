@@ -332,7 +332,10 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
       final credentials = await ref
           .read(dialogNotifierProvider.notifier)
           .show<Credentials>(
-            CredentialsDialog(title: vpnSignInTitle(t, vpnServerOf(type)), message: c.openvpnMsg(name: server)),
+            CredentialsDialog(
+              title: vpnSignInTitle(t, vpnServerOf(type)),
+              message: c.openvpnMsg(name: server),
+            ),
           );
       if (credentials == null) return content;
       return ProfileCredentials.vpnJsonWithCredentials(content, credentials);
@@ -341,7 +344,10 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     final credentials = await ref
         .read(dialogNotifierProvider.notifier)
         .show<Credentials>(
-          CredentialsDialog(title: c.openvpnTitle, message: c.openvpnMsg(name: ProfileCredentials.ovpnServer(content))),
+          CredentialsDialog(
+            title: c.openvpnTitle,
+            message: c.openvpnMsg(name: ProfileCredentials.ovpnServer(content)),
+          ),
         );
     if (credentials == null) return content;
     return ProfileCredentials.ovpnWithCredentials(content, credentials);
@@ -365,6 +371,10 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
       if (password == null) throw const ProfileFailure.cancelByUser();
       response = await core.encodifyDecode(input, [hwid, password]);
       error = t.pages.profiles.protection.wrongPassword;
+    }
+    if (response.status == EncodifyStatus.ENCODIFY_OTHER_DEVICE) {
+      final t = ref.read(translationsProvider).requireValue;
+      throw ProfileFailure.invalidConfig(t.pages.profiles.protection.otherDevice);
     }
     if (response.status != EncodifyStatus.ENCODIFY_DECODED) return input;
     loggy.debug("decoded an encodify text (${response.method}, ${response.lang})");
@@ -392,7 +402,11 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     final text = readZipText(zipBytes);
     if (text.isEmpty) throw const ProfileFailure.invalidConfig();
     return await _profilesRepo
-        .addLocal(text, userOverride: UserOverride(name: name), onSkipped: _onSkipped)
+        .addLocal(
+          text,
+          userOverride: UserOverride(name: name),
+          onSkipped: _onSkipped,
+        )
         .match(
           (err) {
             loggy.warning("failed to add profile from zip", err);
@@ -412,7 +426,11 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       return await _profilesRepo
-          .addLocal(content, userOverride: UserOverride(name: name), onSkipped: _onSkipped)
+          .addLocal(
+            content,
+            userOverride: UserOverride(name: name),
+            onSkipped: _onSkipped,
+          )
           .match(
             (err) {
               loggy.warning("failed to add the profile built in the editor", err);

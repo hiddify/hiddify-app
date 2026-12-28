@@ -301,7 +301,20 @@
       "freeSubNotFoundForRegion": "Tidak ada langganan gratis yang ditemukan untuk wilayah “${region}”",
       "failedToLoad": "Gagal memuat",
       "updateSubscriptions": "Perbarui langganan",
+      "protection": {
+        "deviceKey": "Kunci perangkat",
+        "deviceKeyMsg": "Aman dikirim ke siapa pun: yang dienkripsi dengannya hanya terbuka di perangkat ini.",
+        "newDeviceKey": "Buat kunci perangkat baru?",
+        "newDeviceKeyMsg": "Yang dienkripsi untuk kunci saat ini tidak akan bisa dibuka lagi di perangkat ini.",
+        "otherDevice": "Teks ini dienkripsi untuk perangkat lain. Minta pengirim mengenkripsinya dengan kunci perangkat ini."
+      },
       "share": {
+        "mode": {
+          "openDevice": "Perangkat",
+          "openDeviceKeyHint": "Hanya perangkat dengan kunci ini yang bisa membukanya, meski orang lain melihat teks dan kuncinya.",
+          "openDeviceIdWarning": "Siapa pun yang melihat ID ini bisa membuka teksnya. Kunci perangkat penerima (Pengaturan › Device info) lebih aman.",
+          "deviceId": "Kunci atau ID perangkat"
+        },
         "title": "Bagikan profil",
         "scanHint": "Pindai dengan Hiddify di perangkat lain untuk menambahkan profil ini",
         "link": "Tautan langganan",

@@ -30,7 +30,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 class QrCodeDialog extends HookConsumerWidget {
-  const QrCodeDialog(this.data, {super.key, required this.title, required this.link});
+  const QrCodeDialog(this.data, {super.key, required this.title, required this.link, this.copyLabel});
 
   /// The text encoded in the QR code.
   final String data;
@@ -38,6 +38,9 @@ class QrCodeDialog extends HookConsumerWidget {
 
   /// Copied by the copy-full-link button.
   final String link;
+
+  /// That button's name when [link] is not a link.
+  final String? copyLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,7 +68,7 @@ class QrCodeDialog extends HookConsumerWidget {
                       linkCopied.show();
                     },
                     child: _CopiedSwap(
-                      label: t.dialogs.qrCode.copyFullLink,
+                      label: copyLabel ?? t.dialogs.qrCode.copyFullLink,
                       copied: linkCopied.value,
                       alignment: Alignment.center,
                     ),
@@ -329,7 +332,7 @@ class _StealthShare extends HookConsumerWidget {
     // passwords are typed a letter at a time, and each change would encrypt again
     const wait = Duration(milliseconds: 350);
     final lockPassword = useDebounced(o.lockPassword, wait) ?? o.lockPassword;
-    final openSecret = useDebounced(o.openSecret, wait) ?? o.openSecret;
+    final openWith = useDebounced(o.openWith, wait) ?? o.openWith;
     // a carrier text is typed a letter at a time too; as one string, so that it is compared by value
     final carriersNow = [for (final k in carrierKeys) o.carriers[k] ?? ''].join('\x00');
     final carriersKey = useDebounced(carriersNow, wait) ?? carriersNow;
@@ -351,13 +354,14 @@ class _StealthShare extends HookConsumerWidget {
     final alreadySealed = lockedText != null && hasEncryptedConfigPrefix(lockedText);
     final sealed = o.opening != OpenLock.none;
     final needEnvelope = sealed || !alreadySealed;
-    final secret = sealed ? openSecret : '';
+    final openBy = sealed ? openWith : const (secret: '', recipientKey: '');
     final opened = useFuture(
-      useMemoized(() => lockedText == null || !needEnvelope ? null : openStage(core, lockedText, secret), [
-        lockedText,
-        needEnvelope,
-        secret,
-      ]),
+      useMemoized(
+        () => lockedText == null || !needEnvelope
+            ? null
+            : openStage(core, lockedText, openBy.secret, recipientKey: openBy.recipientKey),
+        [lockedText, needEnvelope, openBy],
+      ),
       preserveState: false,
     );
     // the prefix is never shown or shared: the receiving app knows a sealed text without it
@@ -387,7 +391,7 @@ class _StealthShare extends HookConsumerWidget {
     // password was set opens without it, and must not be left there to copy or send.
     final variants = disguised != null && encoded.data?.of == disguised ? encoded.data?.variants : null;
     // a password still being typed is not in the text yet
-    final passwordPending = lockPassword != o.lockPassword || openSecret != o.openSecret;
+    final passwordPending = lockPassword != o.lockPassword || openWith != o.openWith;
     // normal needs no encoding: it shows even while the lengths of the other methods are counted
     final text = passwordPending
         ? null
@@ -1525,10 +1529,7 @@ class _FieldEditor extends HookWidget {
       children: [
         field,
         TextButton.icon(
-          style: TextButton.styleFrom(
-            foregroundColor: theme.colorScheme.error,
-            visualDensity: VisualDensity.compact,
-          ),
+          style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error, visualDensity: VisualDensity.compact),
           onPressed: remove.onRemove,
           icon: const Icon(Icons.lock_open_rounded, size: 18),
           label: Text(remove.label),
