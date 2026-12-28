@@ -67,10 +67,11 @@ class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRep
         if (result.isRight()) await rememberPick(groupTag, outboundTag);
         return result;
       } on GrpcError catch (e) {
-        // The core selects before the slow part of its answer, so a late answer is no refusal: were
-        // the pick before this one kept, the next connection would go back to it.
-        if (e.code == StatusCode.deadlineExceeded) await rememberPick(groupTag, outboundTag);
-        rethrow;
+        // The core selects before the slow part of its answer, so a late answer is no refusal: shown as
+        // one, the page went back to a proxy that is not in use, and so did the next connection.
+        if (e.code != StatusCode.deadlineExceeded) rethrow;
+        await rememberPick(groupTag, outboundTag);
+        return right(unit);
       }
     }, ProxyUnexpectedFailure.new);
   }

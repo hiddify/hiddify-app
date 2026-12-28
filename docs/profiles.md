@@ -77,8 +77,8 @@ not send. Any browser on the network can also open the address and send through 
    (`populateHeaders`, only `allowedProfileHeaders`). They give the name (`profile-title`, …),
    `subscription-userinfo` (traffic and expiry), `profile-update-interval` (hours, 1–8760) and
    profile overrides (`fragment`, `keep-top`, `extra-security`, `block-quic`).
-4. `validateConfig`: sends the options with this profile's overrides (`changeOptions`), then asks
-   the core to `Parse` the temporary file. **The core writes `configs/<id>.json`.** A parse error
+4. `validateConfig`: `HiddifyCoreService.validateConfigByPath` sends the options with this profile's
+   overrides, asks the core to `Parse` the temporary file, and puts the connection's options back. **The core writes `configs/<id>.json`.** A parse error
    becomes `ProfileFailure.invalidConfig`, shown with what was received. A config without a proxy server
    is such an error too, so an update that came empty leaves the stored config as it was.
    Share links, Clash proxies and Xray outbounds the core can not read next to others it can are left out of
@@ -262,8 +262,12 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
 
 - The app never parses proxy links. A profile that fails to import is a hiddify-core question
   (`Parse`), unless the download itself failed.
-- `validateConfig` changes the running core's options to the validated profile's. A later reconnect
-  puts the active profile's options back; two parses must not run at once.
+- The core has one set of options, which a parse, a start and a reload each read as they are asked for: the
+  options and the call that reads them go together, one pair at a time (`HiddifyCoreService._inOptionsOrder`).
+- A download can take a minute: an update saves only what it brought, never the name or the override as they
+  were before it (`_keepingChanges`). Adding a link that is a profile already changes its name and update
+  interval, and keeps the rest of the override (`_withGiven`). Saving a profile's page is no update:
+  `lastUpdate` of a subscription stays.
 - `getByUrl` matches the whole link, in any letter case: a link that is part of another profile's link is
   another profile. An update of a known profile goes by its id, never by its link.
 - The update interval is in hours in `UserOverride`, and in seconds in the database column.

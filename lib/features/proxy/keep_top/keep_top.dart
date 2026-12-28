@@ -459,23 +459,24 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
     return ping != null && ConnectionConst.isValidDelay(ping) ? ping : null;
   }
 
-  /// What the profiles whose proxies [wakeAll] runs had saved.
-  final _woken = <String, UserOverride>{};
-
   /// Runs all the proxies of the profile [id] for a while, so the paused ones can be pinged and tested
-  /// while the user chooses; [restore] puts back what was saved.
+  /// while the user chooses; [restore] ends it. Only the connection has it: the profile keeps what is
+  /// saved, also when the system ends the app meanwhile.
   Future<void> wakeAll(String id) => _inOrder(() async {
     final profile = await _saved(id);
-    if (profile == null) return;
-    final override = _woken.putIfAbsent(id, () => profile.userOverride ?? const UserOverride());
-    await _write(profile, override.copyWith(keepTop: -1, keepTags: null));
+    if (profile == null || !await _isActive(profile)) return;
+    final override = profile.userOverride ?? const UserOverride();
+    await ref
+        .read(connectionNotifierProvider.notifier)
+        .reconnect(profile.copyWith(userOverride: override.copyWith(keepTop: -1, keepTags: null)));
   });
 
-  /// Puts back what the profile [id] had saved, after [wakeAll].
+  /// Runs what the profile [id] has saved again, after [wakeAll].
   Future<void> restore(String id) => _inOrder(() async {
-    final override = _woken.remove(id);
-    final profile = override == null ? null : await _saved(id);
-    if (profile != null) await _write(profile, override!);
+    final profile = await _saved(id);
+    if (profile != null && await _isActive(profile)) {
+      await ref.read(connectionNotifierProvider.notifier).reconnect(profile);
+    }
   });
 
   Future<ProfileEntity?> _saved(String id) async =>

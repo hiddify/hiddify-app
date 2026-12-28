@@ -33,8 +33,15 @@ class _FakeParser implements ProfileParser {
       TaskEither(() async {
         await File(tempFilePath).writeAsString(body);
         onReceived?.call(ReceivedSubscription(body: utf8.encode(body), headers: headers));
-        return right(const ProfileEntriesCompanion());
+        onDownload?.call();
+        return right(saved);
       });
+
+  /// What the user does while the download runs.
+  void Function()? onDownload;
+
+  /// What the parser gives to save.
+  var saved = const ProfileEntriesCompanion();
 
   @override
   TaskEither<ProfileFailure, ProfileEntriesCompanion> addLocal({
@@ -68,7 +75,7 @@ class _FakeParser implements ProfileParser {
   Either<ProfileFailure, ProfileEntriesCompanion> offlineUpdate({
     required ProfileEntity profile,
     required String tempFilePath,
-  }) => right(const ProfileEntriesCompanion());
+  }) => right(saved);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -77,7 +84,7 @@ class _FakeParser implements ProfileParser {
 class _FakeDataSource implements ProfileDataSource {
   _FakeDataSource([this.entry, this.entries = const []]);
 
-  final ProfileEntry? entry;
+  ProfileEntry? entry;
   final List<ProfileEntry> entries;
 
   @override
@@ -119,13 +126,13 @@ class _UnusedOptions implements ConfigOptionRepository {
 
 /// Stands in for the core check: it records whether the temp file still exists when the config is validated.
 class _Repo extends ProfileRepositoryImpl {
-  _Repo(ProfileDataSource dataSource, ProfilePathResolver paths, {this.valid = true})
+  _Repo(ProfileDataSource dataSource, ProfilePathResolver paths, {this.valid = true, _FakeParser? parser})
     : super(
         profileDataSource: dataSource,
         profilePathResolver: paths,
         singbox: _UnusedCore(),
         configOptionRepository: _UnusedOptions(),
-        profileParser: _FakeParser(),
+        profileParser: parser ?? _FakeParser(),
       );
 
   final bool valid;
@@ -337,6 +344,16 @@ void main() {
       expect(source.inserts, isEmpty);
     });
 
+    test("keeps what the user chose for it, and takes the name of the new link", () async {
+      const chosen = UserOverride(name: 'old', keepTop: 5, keepTags: ['a', 'b'], updateInterval: 12, extraSecurity: 'warp');
+      final source = _FakeDataSource(remoteEntry.copyWith(userOverride: Value(chosen.toStr())));
+      final result = await _Repo(source, paths)
+          .upsertRemote(remoteEntry.url!, userOverride: const UserOverride(name: 'new'), activate: true)
+          .run();
+      expect(result.isRight(), true);
+      expect(decodeUserOverride(source.edits.last.$2.userOverride.value), chosen.copyWith(name: 'new'));
+    });
+
     test("adds a copy, a new profile, when the user asks for one", () async {
       final source = _FakeDataSource(remoteEntry);
       final asked = <ProfileEntity>[];
@@ -441,6 +458,34 @@ void main() {
       ).upsertRemote('https://user:pass@example.com/sub', profileId: remoteEntry.id).run();
       expect(result.isLeft(), true);
       expect(source.edits.where((edit) => edit.$2.url.present), isEmpty);
+    });
+
+    test("what the user changes while it downloads stays", () async {
+      final source = _FakeDataSource(remoteEntry);
+      final parser = _FakeParser()
+        ..saved = ProfileEntriesCompanion(
+          name: const Value('from the server'),
+          userOverride: const Value(null),
+          lastUpdate: Value(DateTime(2027)),
+        );
+      // nothing changed: the name of the server is taken
+      expect((await _Repo(source, paths, parser: parser).upsertRemote(remoteEntry.url!, profileId: remoteEntry.id).run()).isRight(), true);
+      expect(source.edits.single.$2.name.value, 'from the server');
+      source.edits.clear();
+      parser.onDownload = () =>
+          source.entry = remoteEntry.copyWith(name: 'mine', userOverride: Value(const UserOverride(name: 'mine', keepTop: 10).toStr()));
+      expect((await _Repo(source, paths, parser: parser).upsertRemote(remoteEntry.url!, profileId: remoteEntry.id).run()).isRight(), true);
+      final saved = source.edits.single.$2;
+      expect(saved.userOverride.present, false);
+      expect(saved.name.present, false);
+      expect(saved.lastUpdate.value, DateTime(2027));
+    });
+
+    test("saving its page does not make a subscription look updated", () async {
+      final source = _FakeDataSource(remoteEntry);
+      final parser = _FakeParser()..saved = ProfileEntriesCompanion(lastUpdate: Value(DateTime(2027)));
+      expect((await _Repo(source, paths, parser: parser).offlineUpdate(remoteEntry.toEntity(), '{}').run()).isRight(), true);
+      expect(source.edits.single.$2.lastUpdate.present, false);
     });
 
     test("a profile removed since is not added again", () async {

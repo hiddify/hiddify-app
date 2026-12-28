@@ -101,18 +101,25 @@ class ProfileDetailsNotifier extends _$ProfileDetailsNotifier with AppLogger {
   /// changed it.
   String _savedOverride = '';
 
-  /// Applies [profile]'s keep top and filter at once when they changed and the profile is the active
-  /// one: the core reads them each time it builds the config, which a save alone does not make it do.
-  Future<void> _applyFilter(ProfileEntity profile) async {
+  /// The config as last saved, null until a save.
+  String? _savedContent;
+
+  /// Applies what a save changed of [profile] at once when it is the active one, its proxies ([content])
+  /// or its keep top and filter: the core reads them each time it builds the config, which a save alone
+  /// does not make it do.
+  Future<void> _applySaved(ProfileEntity profile, String content) async {
     final override = profile.profileOverride();
-    if (override == _savedOverride) return;
+    final before = _savedContent ?? (await _config).text;
+    if (override == _savedOverride && content == before) return;
     _savedOverride = override;
+    _savedContent = content;
     final active = await ref.read(activeProfileProvider.future);
     if (active?.id == profile.id) await ref.read(connectionNotifierProvider.notifier).reconnect(profile);
   }
 
   Future<bool> save() async {
     bool success = false;
+    var content = '';
     if (state case AsyncData(:final value)) {
       if (value.loadingState case AsyncLoading()) return false;
 
@@ -121,6 +128,7 @@ class ProfileDetailsNotifier extends _$ProfileDetailsNotifier with AppLogger {
             final t = await ref.read(translationsProvider.future);
             // a rename saved before the config loaded waits for it, so the config is never lost
             final config = value.config.value ?? await _config;
+            content = config.text;
             return (await _profilesRepo.offlineUpdate(value.profile, config.text).run()).match(
               (l) async {
                 await ref
@@ -137,7 +145,7 @@ class ProfileDetailsNotifier extends _$ProfileDetailsNotifier with AppLogger {
             );
           }) ??
           false;
-      if (success) await _applyFilter(value.profile);
+      if (success) await _applySaved(value.profile, content);
     }
     return success;
   }

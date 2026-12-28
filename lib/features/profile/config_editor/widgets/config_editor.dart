@@ -721,15 +721,22 @@ class _ConfigJsonPage extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final latest = useRef(json);
+    final editor = useMemoized(JsonEditorController.new);
+    // the last edit too, which the editor reports a moment later; a text that is no JSON stays open
+    Future<void> done() async {
+      if (await editor.flush() && context.mounted) Navigator.of(context).pop(latest.value);
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: Text(t.pages.configEditor.jsonTitle),
         actions: [
-          FilledButton(onPressed: () => Navigator.of(context).pop(latest.value), child: Text(t.common.done)),
+          FilledButton(onPressed: done, child: Text(t.common.done)),
           const Gap(12),
         ],
       ),
       body: JsonEditor(
+        controller: editor,
         json: json,
         expandedObjects: const ['outbounds', 'endpoints'],
         enableHorizontalScroll: true,

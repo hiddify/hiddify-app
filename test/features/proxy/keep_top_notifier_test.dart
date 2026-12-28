@@ -162,11 +162,13 @@ void main() {
     expect(repo.saves, isEmpty);
   });
 
-  test('what a picker woke is put back as it was saved, even closed at once', () async {
+  test('a picker runs all the proxies of the connection, and what the profile saved is never touched', () async {
     final woken = keepTop.wakeAll('active');
     final restored = keepTop.restore('active');
     await Future.wait([woken, restored]);
-    expect(repo.saves.map((e) => e.$2.keepTop), [-1, 3]);
+    final connection = container.read(connectionNotifierProvider.notifier) as _Connection;
+    expect(connection.reconnects.map((p) => p?.userOverride?.keepTop), [-1, 3]);
+    expect(repo.saves, isEmpty);
     expect(repo.stored['active'], const UserOverride(keepTop: 3));
   });
 }
