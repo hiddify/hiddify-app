@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:hiddify/utils/sentry_utils.dart';
+import 'package:hiddify/core/analytics/analytics_filter.dart';
 import 'package:logging/logging.dart';
 import 'package:sentry/sentry.dart';
 
@@ -45,6 +45,8 @@ class SentryLogIntegration implements Integration<SentryOptions> {
 }
 
 Future<void> _toSentry(LogRecord record) async {
+  // the core's lines name the sites the user opens and their servers: they stay on the device
+  if (record.loggerName.startsWith('core.')) return;
   if (!canLogEvent(record.error)) return;
 
   if (record.level >= _minEventLevel) {

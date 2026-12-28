@@ -38,22 +38,25 @@ abstract class UriUtils {
     return tryShareFile(Uri.file(file.path), mimeType: mimeType);
   }
 
+  /// [uri] as the log has it: the path and the query of a provider's page can hold the user's token.
+  static String _shown(Uri uri) => '${uri.scheme}://${uri.host}';
+
   /// Android and iOS open [uri] without asking first: Android answers "can launch" only for apps
   /// in the manifest's queries, so a browser, Telegram or a mail app looked absent and nothing
   /// opened; iOS answers it only for schemes in Info.plist (`mailto` is not). Opening just fails
   /// when no app takes it. Desktops check first, as in [tryLaunchAppOrWeb].
   static Future<bool> tryLaunch(Uri uri, {LaunchMode mode = LaunchMode.externalApplication}) async {
     try {
-      loggy.debug("launching [$uri]");
+      loggy.debug("launching [${_shown(uri)}]");
       if (!PlatformUtils.isAndroid && !PlatformUtils.isIOS && !await canLaunchUrl(uri)) {
-        loggy.warning("can't launch [$uri]");
+        loggy.warning("can't launch [${_shown(uri)}]");
         return false;
       }
       final launched = await launchUrl(uri, mode: mode);
-      if (!launched) loggy.warning("no app opened [$uri]");
+      if (!launched) loggy.warning("no app opened [${_shown(uri)}]");
       return launched;
     } catch (e, stackTrace) {
-      loggy.warning("error launching [$uri]", e, stackTrace);
+      loggy.warning("error launching [${_shown(uri)}]", e, stackTrace);
       return false;
     }
   }
@@ -66,11 +69,11 @@ abstract class UriUtils {
   static Future<bool> tryLaunchAppOrWeb(Uri appUri, Uri webUri) async {
     try {
       if (PlatformUtils.isAndroid || PlatformUtils.isIOS || await canLaunchUrl(appUri)) {
-        loggy.debug("launching [$appUri]");
+        loggy.debug("launching [${_shown(appUri)}]");
         if (await launchUrl(appUri, mode: LaunchMode.externalNonBrowserApplication)) return true;
       }
     } catch (e, stackTrace) {
-      loggy.debug("no app for [$appUri], opening [$webUri]", e, stackTrace);
+      loggy.debug("no app for [${_shown(appUri)}], opening [${_shown(webUri)}]", e, stackTrace);
     }
     return tryLaunch(webUri);
   }

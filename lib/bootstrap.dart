@@ -113,7 +113,8 @@ Future<void> lazyBootstrap(WidgetsBinding widgetsBinding, Environment env) async
     } else {
       Logger.bootstrap.debug("silent start, the window controller left the window hidden or minimized");
     }
-    await _init("auto start service", () => _awaitListened(container, autoStartNotifierProvider.future));
+    // the app runs without it: a policy or an antivirus may refuse the registry key it is in
+    await _safeInit("auto start service", () => _awaitListened(container, autoStartNotifierProvider.future));
   }
   // phase 3 — the file is kept everywhere: after a crash, it is the only log
   // of the run that crashed, and the report sends it. Only errors reach it,

@@ -40,10 +40,6 @@ final _processPathLinuxRegex = RegExp(r'^/([^/]*(?<!/)/)*[^/]+$');
 
 final _processPathMacOSRegex = RegExp(r'^/([^/:]*(?<!/)/)*[^/:]+$');
 
-final _portOrPortRangeRegex = RegExp(
-  r'^(65000|6[0-4]\d{3}|[1-5]\d{4}|[1-9]\d{0,3})(:(65000|6[0-4]\d{3}|[1-5]\d{4}|[1-9]\d{0,3}))?$',
-);
-
 final _cidrPrefixRegex = RegExp(r'^(0|[1-9]\d{0,2})$');
 
 final _domainRegex = RegExp(r'^([a-zA-Z\d\-]+\.)+[a-zA-Z\d\-]{2,}$', caseSensitive: false);
@@ -81,8 +77,11 @@ bool isProcessPath(String input) {
   }
 }
 
+/// A port, or a range as sing-box's port_range takes it: `start:end`, the start not after the end.
 bool isPortOrPortRange(String input) {
-  return _portOrPortRangeRegex.hasMatch(input);
+  final parts = input.split(':');
+  if (parts.length > 2 || !parts.every(isPort)) return false;
+  return int.parse(parts.first) <= int.parse(parts.last);
 }
 
 /// An IPv4 or IPv6 address, with an optional prefix length.

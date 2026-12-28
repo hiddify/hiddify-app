@@ -95,11 +95,11 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
 
         if (!ref.read(Preferences.introCompleted)) {
           // Intro is not completed
-          return url != null ? '/intro?url=$url' : '/intro';
+          return url != null ? '/intro?url=${Uri.encodeComponent(url)}' : '/intro';
         } else if (state.matchedLocation == '/intro') {
           // Intro is completed
           // Current page in '/intro'
-          if (url != null && Uri.parse(url).host == 'import') {
+          if (url != null && LinkParser.isImport(url)) {
             WidgetsBinding.instance.addPostFrameCallback(
               (_) =>
                   ref.read(bottomSheetsNotifierProvider.notifier).showAddProfile(url: url, triggeredByDeepLink: true),
@@ -109,7 +109,7 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
         } else if (url != null && isHomeWidgetLink(Uri.parse(url))) {
           // A tap on a home screen widget
           return homeWidgetLinkLocation(ref, Uri.parse(url));
-        } else if (url != null && Uri.parse(url).host == 'import') {
+        } else if (url != null && LinkParser.isImport(url)) {
           // Auto import profile from url
           WidgetsBinding.instance.addPostFrameCallback(
             (_) => ref.read(bottomSheetsNotifierProvider.notifier).showAddProfile(url: url, triggeredByDeepLink: true),

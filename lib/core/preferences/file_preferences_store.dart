@@ -39,6 +39,12 @@ final class FilePreferencesStore extends InMemorySharedPreferencesStore {
     return FilePreferencesStore._(file, data);
   }
 
+  /// Renames a settings [file] whose content can not be read, so that the app starts with new settings; the
+  /// broken one is kept for a look. One that is fine, or that can not be opened now, stays.
+  static void putAsideBroken(File file) {
+    if (file.existsSync()) _read(file);
+  }
+
   static Map<String, Object> _read(File file) {
     try {
       // decoded here, not by readAsStringSync: bytes that are not UTF-8 then fail as a FormatException,

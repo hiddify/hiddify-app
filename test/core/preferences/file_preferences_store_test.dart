@@ -33,6 +33,16 @@ void main() {
     return SharedPreferences.getInstance();
   }
 
+  test('only a settings file that can not be read is put aside, and kept', () {
+    installed.writeAsStringSync('{"flutter.theme": "dark"}');
+    FilePreferencesStore.putAsideBroken(installed);
+    expect(readJson(installed), {'flutter.theme': 'dark'});
+    installed.writeAsStringSync('{"flutter.theme": "da');
+    FilePreferencesStore.putAsideBroken(installed);
+    expect(installed.existsSync(), isFalse);
+    expect(File('${installed.path}.corrupt').readAsStringSync(), '{"flutter.theme": "da');
+  });
+
   test('settings are written to the data folder and read back after a restart', () async {
     installed.deleteSync();
     final prefs = await open();
