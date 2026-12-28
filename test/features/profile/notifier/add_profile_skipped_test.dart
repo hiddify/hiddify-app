@@ -58,7 +58,9 @@ void main() {
     repo.skipped = (
       count: 3,
       reason: 'vless:// unknown transport type: x',
-      links: [for (var i = 1; i <= 3; i++) (file: null, number: i, reason: 'vless:// unknown transport type: x')],
+      links: [
+        for (var i = 1; i <= 3; i++) (file: null, number: i, name: '', reason: 'vless:// unknown transport type: x'),
+      ],
     );
     await container.read(addProfileNotifierProvider.notifier).addConfig('content', name: 'a');
     repo.skipped = null;

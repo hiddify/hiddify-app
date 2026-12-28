@@ -304,7 +304,10 @@ class HiddifyCoreService with InfraLogger {
           onSkipped?.call((
             count: response.skippedLinks,
             reason: response.skippedReason,
-            links: [for (final link in response.skipped) (file: null, number: link.number, reason: link.reason)],
+            links: [
+              for (final link in response.skipped)
+                (file: null, number: link.number, name: link.name, reason: link.reason),
+            ],
           ));
         }
       } catch (e) {

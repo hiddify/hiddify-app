@@ -8,13 +8,14 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The configs of a subscription that are not in the profile: the number of each among the configs of the
-/// subscription, when it is known, and why it could not be read.
+/// subscription, when it is known, its name, when it has one, and why it could not be read.
 class SkippedLinksDialog extends ConsumerWidget {
   const SkippedLinksDialog({super.key, required this.skipped});
 
   final SkippedLinks skipped;
 
-  static String _place(UnreadLink link) => [?link.file, if (link.number > 0) '#${link.number}'].join(' ');
+  static String _place(UnreadLink link) =>
+      [?link.file, if (link.number > 0) '#${link.number}', if (link.name.isNotEmpty) link.name].join(' ');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

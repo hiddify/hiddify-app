@@ -157,7 +157,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     reason: _skipped?.reason ?? skipped.reason,
     links: [
       ...?_skipped?.links,
-      for (final link in skipped.links) (file: _file, number: link.number, reason: link.reason),
+      for (final link in skipped.links) (file: _file, number: link.number, name: link.name, reason: link.reason),
     ],
   );
 
