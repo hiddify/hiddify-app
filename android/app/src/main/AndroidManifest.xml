@@ -239,6 +239,16 @@
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
         </service>
+        <!-- Only the system sends these two; the VPN comes back when it was on (BootReceiver.kt). -->
+        <receiver
+            android:name=".bg.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".bg.VPNService"
             android:exported="false"

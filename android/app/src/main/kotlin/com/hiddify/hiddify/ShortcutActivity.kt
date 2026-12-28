@@ -42,14 +42,8 @@ class ShortcutActivity : Activity(), ServiceConnection.Callback {
         }
         when (intent.action) {
             ACTION_CONNECT -> {
-                // the service starts the core itself: no app UI is up to do it over gRPC
                 reportUsed("connect")
-                if (Settings.serviceMode == ServiceMode.VPN && VpnService.prepare(this) != null) {
-                    // the app asks for the VPN permission, then connects
-                    startActivity(HomeWidget.linkIntent(this, "connect"))
-                } else {
-                    BoxService.start(startCore = true)
-                }
+                startOrOpenApp()
                 finish()
                 return
             }
@@ -98,10 +92,7 @@ class ShortcutActivity : Activity(), ServiceConnection.Callback {
         when (status) {
             // with the kill switch on, the shortcut opens the app, where holding the button stops
             Status.Started -> stopOrOpenApp()
-            Status.Stopped -> {
-                // No app UI starts the core over gRPC here, so the service must start it itself.
-                BoxService.start(startCore = true)
-            }
+            Status.Stopped -> startOrOpenApp()
             else -> {}
         }
         finish()
@@ -110,6 +101,16 @@ class ShortcutActivity : Activity(), ServiceConnection.Callback {
     override fun onDestroy() {
         connection.disconnect()
         super.onDestroy()
+    }
+
+    /** Starts the VPN, or opens the app, which asks for the VPN permission and then connects. */
+    private fun startOrOpenApp() {
+        if (Settings.serviceMode == ServiceMode.VPN && VpnService.prepare(this) != null) {
+            startActivity(HomeWidget.linkIntent(this, "connect"))
+        } else {
+            // no app UI is up to start the core over gRPC: the service starts it itself
+            BoxService.start(startCore = true)
+        }
     }
 
     /** Stops the VPN, or opens the app when the kill switch asks for a hold to stop. */

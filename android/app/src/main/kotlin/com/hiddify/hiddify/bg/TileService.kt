@@ -5,6 +5,7 @@ import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.VpnService
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -17,6 +18,7 @@ import com.hiddify.hiddify.MainActivity
 import com.hiddify.hiddify.Settings
 import com.hiddify.hiddify.constant.ServiceMode
 import com.hiddify.hiddify.constant.Status
+import com.hiddify.hiddify.widget.HomeWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -55,6 +57,11 @@ class TileService : TileService(), ServiceConnection.Callback {
     private fun toggleService() {
         when (connection.status) {
             Status.Stopped -> {
+                if (Settings.serviceMode == ServiceMode.VPN && VpnService.prepare(this) != null) {
+                    // the app asks for the VPN permission, then connects
+                    openApp(HomeWidget.linkIntent(this, "connect"))
+                    return
+                }
                 BoxService.start(startCore = true)
                 qsTile?.apply {
                     state = Tile.STATE_ACTIVE
@@ -64,7 +71,7 @@ class TileService : TileService(), ServiceConnection.Callback {
             Status.Started -> {
                 // with the kill switch on, the tile opens the app, where holding the button stops
                 if (KillSwitch.holdToStop) {
-                    openApp()
+                    openApp(KillSwitch.openAppIntent(this))
                     return
                 }
                 BoxService.stop()
@@ -79,8 +86,7 @@ class TileService : TileService(), ServiceConnection.Callback {
 
     @SuppressLint("StartActivityAndCollapseDeprecated")
     @Suppress("DEPRECATION")
-    private fun openApp() {
-        val intent = KillSwitch.openAppIntent(this)
+    private fun openApp(intent: Intent) {
         // Android 14 takes only a pending intent here, and throws on a plain one
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startActivityAndCollapse(

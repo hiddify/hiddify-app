@@ -41,18 +41,29 @@ class ServiceConnection(private val context: Context, callback: Callback, privat
     }
 
     fun disconnect() {
-        try {
-            context.unbindService(this)
-        } catch (_: IllegalArgumentException) {
-        }
+        unbind()
         Log.d(TAG, "request disconnect")
     }
 
-    fun reconnect() {
+    /**
+     * The service runs in this process, so it would keep the callback, and the activity behind it,
+     * for as long as the VPN is up: it is taken back before unbinding.
+     */
+    private fun unbind() {
+        try {
+            if (register) service?.unregisterCallback(callback)
+        } catch (e: RemoteException) {
+            Log.e(TAG, "cleanup service connection", e)
+        }
+        service = null
         try {
             context.unbindService(this)
         } catch (_: IllegalArgumentException) {
         }
+    }
+
+    fun reconnect() {
+        unbind()
         val intent =
             runBlocking {
                 withContext(Dispatchers.IO) {
@@ -81,6 +92,7 @@ class ServiceConnection(private val context: Context, callback: Callback, privat
         } catch (e: RemoteException) {
             Log.e(TAG, "cleanup service connection", e)
         }
+        service = null
         Log.d(TAG, "service disconnected")
     }
 

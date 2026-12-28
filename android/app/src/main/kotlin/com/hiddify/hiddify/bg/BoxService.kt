@@ -167,11 +167,18 @@ class BoxService(
             }
         }
 
-        fun stop() {
+        /** The stop broadcast's extra; without it the stop is the user's. */
+        private const val EXTRA_BY_USER = "com.hiddify.app.BY_USER"
+
+        /**
+         * Stops the service. [byUser] false when the app stops it to connect again: the kill
+         * switch then keeps all traffic blocked in between.
+         */
+        fun stop(byUser: Boolean = true) {
             Application.application.sendBroadcast(
                     Intent(Action.SERVICE_CLOSE).setPackage(
                             Application.application.packageName
-                    )
+                    ).putExtra(EXTRA_BY_USER, byUser)
             )
         }
 
@@ -205,7 +212,7 @@ class BoxService(
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Action.SERVICE_CLOSE -> {
-                    stopService()
+                    stopService(intent.getBooleanExtra(EXTRA_BY_USER, true))
                 }
 
                 PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED -> {
@@ -428,10 +435,19 @@ class BoxService(
     /** The start in progress; a stop cancels it and waits for it before it tears down. */
     private var startJob: Job? = null
 
-    private fun stopService() {
+    /** The user stopped while a teardown that keeps the kill switch's block ran. Main thread. */
+    private var userStopped = false
+
+    private fun stopService(byUser: Boolean = true) {
         // a stop while the kill switch blocks: the user lets the traffic out
-        if (status.value == Status.Stopped) return releaseBlock()
-        if (status.value == Status.Stopping) return
+        if (status.value == Status.Stopped) {
+            if (byUser) releaseBlock()
+            return
+        }
+        if (status.value == Status.Stopping) {
+            if (byUser) userStopped = true
+            return
+        }
         status.value = Status.Stopping
         notification.close()
         val start = startJob
@@ -448,7 +464,7 @@ class BoxService(
                 }
                 start.join()
             }
-            teardown(null)
+            teardown(null, keepBlock = !byUser)
         }
     }
 
@@ -456,13 +472,13 @@ class BoxService(
      * Takes everything down: the receiver, the notification, the TUN, the core and its gRPC
      * servers, the network monitor, and the service. A stop and a failed start both end here; a
      * failed start used to only set Stopped, leaving the core, the TUN and the service up.
-     * Running it twice is harmless.
+     * Running it twice is harmless. [keepBlock]: the app stops to connect again.
      */
-    private suspend fun teardown(failure: StartFailure?) = withContext(NonCancellable) {
+    private suspend fun teardown(failure: StartFailure?, keepBlock: Boolean = false) = withContext(NonCancellable) {
         // The kill switch: the core went down without the user stopping it (a crash, a failed
-        // start or reload), so a TUN that drops everything takes the core's place, before the
+        // start or reload, a reconnect), so a TUN that drops everything takes the core's place, before the
         // core's goes down, and stays until the core is back or the user stops.
-        val block = failure != null && KillSwitch.on && service is VPNService && service.blockAll()
+        val block = (failure != null || keepBlock) && KillSwitch.on && service is VPNService && service.blockAll()
         // Kept apart from startedByUser, which the app also clears on a failure: Android's
         // restart of the service, after it ends the process, puts the block up again.
         Settings.killSwitchBlocked = block
@@ -506,7 +522,9 @@ class BoxService(
             modeWatch?.let { Settings.unwatch(it) }
             modeWatch = null
             notification.close()
-            if (block) {
+            if (block && userStopped) {
+                releaseBlock()
+            } else if (block) {
                 // in the foreground, saying so, for as long as it blocks
                 notification.show(activeProfileName, R.string.status_blocked, blocked = true)
                 watchKillSwitch()
@@ -617,6 +635,7 @@ class BoxService(
             return StartCommand.forStart(Status.Stopping)
         }
         status.value = Status.Starting
+        userStopped = false
         // a start takes the block over: it puts its own up while the core starts
         Settings.killSwitchBlocked = false
         current = this

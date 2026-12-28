@@ -111,7 +111,7 @@ class MethodHandler(private val scope: CoroutineScope) : FlutterPlugin,
                             }
                             Status.Started -> {
                                 Log.i(TAG, "stopping running service before start")
-                                BoxService.stop()
+                                BoxService.stop(byUser = false)
                                 awaitStatus(Status.Stopped)
                             }
                             Status.Stopped, null -> {}
@@ -128,9 +128,12 @@ class MethodHandler(private val scope: CoroutineScope) : FlutterPlugin,
                 scope.launch {
                     result.answer(call.method) {
                         val mainActivity = MainActivity.instance
+                        val byUser = call.argument<Boolean>("byUser") ?: true
                         when (mainActivity.serviceStatus.value) {
                             Status.Stopped, null -> Log.w(TAG, "service is not running")
                             Status.Stopping -> {
+                                // the stop under way may be the app's own, which keeps the kill switch's block
+                                if (byUser) BoxService.stop()
                                 Log.i(TAG, "stop already in progress, waiting")
                                 var i = 0
                                 while (mainActivity.serviceStatus.value == Status.Stopping && i < 50) {
@@ -139,7 +142,7 @@ class MethodHandler(private val scope: CoroutineScope) : FlutterPlugin,
                                 }
                             }
                             else -> {
-                                BoxService.stop()
+                                BoxService.stop(byUser)
                                 var i = 0
                                 while (mainActivity.serviceStatus.value != Status.Stopped && i < 50) {
                                     delay(200)
