@@ -85,14 +85,13 @@ jobs:
 
       - name: Upload debug symbols to Sentry
         if: inputs.release && inputs.upload-symbols
+        continue-on-error: true
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
           SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
           SENTRY_DIST: general
-        run: |
-          dart pub global activate sentry_dart_plugin
-          dart run sentry_dart_plugin
+        run: .github/scripts/upload_debug_symbols.sh
 
       # The name must match testflight.yml and prepare_release_notes.py.
       - name: Collect and verify the signed IPA
