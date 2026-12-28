@@ -337,19 +337,23 @@ class VPNManager: ObservableObject {
 #if targetEnvironment(simulator)
         stopSimulatorCore(done: done)
 #else
-        if manager.isOnDemandEnabled {
-            manager.setOnDemand(false)
-            manager.saveToPreferences { error in
-                if let error = error {
-                    print("save error:", error)
-                    return
-                }
-            }
+        let manager = self.manager
+        guard manager.isOnDemandEnabled else {
+            manager.connection.stopVPNTunnel()
+            done()
+            return
         }
-
-//        guard state == .connected else { return }
-        manager.connection.stopVPNTunnel()
-        done()
+        // On-Demand must be off in the saved profile before the tunnel stops, or iOS starts it again
+        manager.setOnDemand(false)
+        manager.saveToPreferences { error in
+            if let error = error {
+                NSLog("hiddify: On-Demand was not turned off, iOS may connect again: %@", error.localizedDescription)
+                // it is still on in the saved profile: the next disconnect turns it off
+                manager.setOnDemand(true)
+            }
+            manager.connection.stopVPNTunnel()
+            done()
+        }
 #endif
     }
 

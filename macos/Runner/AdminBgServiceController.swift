@@ -15,6 +15,9 @@ final class TunnelServiceController {
     private let queue = DispatchQueue(label: "app.hiddify.tunnel-service")
     private let processLock = NSLock()
     private var activeProcess: Process?
+    /// The build id of this app's own core, once read ([bundledCoreBuildId]). It never changes while
+    /// the app runs. Guarded by processLock.
+    private var bundledBuildId: String?
     private var connected = false
     /// True from the moment stop is requested until the disconnect child finishes.
     /// Keeps status from flipping back to "connected" if Flutter re-subscribes mid-stop.
@@ -45,7 +48,8 @@ final class TunnelServiceController {
             "available": available,
             "tunnelService": available,
             // True when the root service matches this app build (no password needed to connect).
-            "serviceReady": serviceReady(),
+            // Only from the build id read before: this runs on the main thread.
+            "serviceReady": serviceReady(bundled: cachedBuildId),
             "status": status,
             "activation": "idle",
             "port": Int(Self.servicePort),
@@ -66,7 +70,12 @@ final class TunnelServiceController {
                 if let error = error { result(Self.flutterError(error)) } else { result(nil) }
             }
         case "initialize", "status":
-            result(state())
+            // The first time this reads the build id from a child process, which takes a moment. Not
+            // on `queue`, where a connect can take long.
+            DispatchQueue.global(qos: .userInitiated).async {
+                _ = self.serviceReady()
+                DispatchQueue.main.async { result(self.state()) }
+            }
         case "start":
             guard available else {
                 result(Self.flutterError("The VPN service is missing from this build. Proxy modes are available."))
@@ -260,15 +269,21 @@ final class TunnelServiceController {
         return nil
     }
 
+    /// Can start a child process and wait for it: never on the main thread.
     private func serviceReady() -> Bool {
-        guard (try? Self.readSecret()) != nil, Self.serviceListening(),
-              let bundled = bundledCoreBuildId(),
+        guard (try? Self.readSecret()) != nil, Self.serviceListening() else { return false }
+        return serviceReady(bundled: bundledCoreBuildId())
+    }
+
+    private func serviceReady(bundled: String?) -> Bool {
+        guard let bundled = bundled, (try? Self.readSecret()) != nil, Self.serviceListening(),
               let stamped = try? Self.readBuildStamp() else { return false }
         return bundled == stamped
     }
 
     // Prints the build id embedded in this app's hiddify-core (via Hiddify --tunnel build-id).
     private func bundledCoreBuildId() -> String? {
+        if let id = cachedBuildId { return id }
         guard let executable = Bundle.main.executableURL?.path else { return nil }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: executable)
@@ -276,13 +291,29 @@ final class TunnelServiceController {
         let stdout = Pipe()
         process.standardOutput = stdout
         process.standardError = Pipe()
+        let done = DispatchGroup()
+        done.enter()
+        process.terminationHandler = { _ in done.leave() }
         do { try process.run() } catch { return nil }
-        process.waitUntilExit()
+        if done.wait(timeout: .now() + 10) == .timedOut {
+            NSLog("hiddify tunnel-service: --tunnel build-id timed out")
+            process.terminate()
+            return nil
+        }
         guard process.terminationStatus == 0 else { return nil }
         let id = String(data: stdout.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)?
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !id.isEmpty, id != "unset" else { return nil }
+        processLock.lock()
+        bundledBuildId = id
+        processLock.unlock()
         return id
+    }
+
+    private var cachedBuildId: String? {
+        processLock.lock()
+        defer { processLock.unlock() }
+        return bundledBuildId
     }
 
     private static func readSecret() throws -> String {
