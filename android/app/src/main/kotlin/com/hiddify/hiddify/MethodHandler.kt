@@ -130,7 +130,11 @@ class MethodHandler(private val scope: CoroutineScope) : FlutterPlugin,
                         val mainActivity = MainActivity.instance
                         val byUser = call.argument<Boolean>("byUser") ?: true
                         when (mainActivity.serviceStatus.value) {
-                            Status.Stopped, null -> Log.w(TAG, "service is not running")
+                            Status.Stopped, null -> {
+                                Log.w(TAG, "service is not running")
+                                // the kill switch may still block since a stop of the app's own
+                                if (byUser) BoxService.stop()
+                            }
                             Status.Stopping -> {
                                 // the stop under way may be the app's own, which keeps the kill switch's block
                                 if (byUser) BoxService.stop()
