@@ -12,6 +12,10 @@ import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The totals with their arrows, left to right in every language: in a right-to-left text each arrow stood
+/// next to the other's number.
+String trafficTotals(int upload, int download) => '\u2066↑ ${upload.size()}  ↓ ${download.size()}\u2069';
+
 /// The connections the core carries now, with the rule and the proxies each went through and its
 /// traffic, and a route test: where a site would go, without opening it.
 class ConnectionsPage extends HookConsumerWidget {
@@ -147,7 +151,7 @@ class ConnectionsPage extends HookConsumerWidget {
                     padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 4),
                     sliver: SliverToBoxAdapter(
                       child: Text(
-                        "${c.count(n: shown!.length)}  ·  ↑ ${list.uploadTotal.toInt().size()}  ↓ ${list.downloadTotal.toInt().size()}",
+                        "${c.count(n: shown!.length)}  ·  ${trafficTotals(list.uploadTotal.toInt(), list.downloadTotal.toInt())}",
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                     ),
