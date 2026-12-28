@@ -53,11 +53,17 @@ class _Active extends ActiveProfile {
 class _Connection extends ConnectionNotifier {
   final reconnected = <ProfileEntity?>[];
 
+  /// The unblocker's mode at each of them.
+  final modes = <ChainMode>[];
+
   @override
   Stream<ConnectionStatus> build() => Stream.value(const Connected());
 
   @override
-  Future<void> reconnect(ProfileEntity? profile, {bool restart = false}) async => reconnected.add(profile);
+  Future<void> reconnect(ProfileEntity? profile, {bool restart = false}) async {
+    reconnected.add(profile);
+    modes.add(ref.read(ConfigOptions.unblockerMode));
+  }
 }
 
 // #3124: each profile may have its own chain, over the settings' one.
@@ -116,6 +122,7 @@ void main() {
     expect(c.read(activeChainProvider).status, ChainStatus.unblocker);
     expect(c.read(activeChainProvider).hopMode, ChainMode.warp);
     expect(connection.reconnected.single?.userOverride?.chain, ChainStatus.unblocker);
+    expect(connection.modes, [ChainMode.warp], reason: 'it connects with the new mode, not the one before');
   });
 
   test('extra security a subscription asks for shows as on, can be turned off, and back on in its mode', () async {
