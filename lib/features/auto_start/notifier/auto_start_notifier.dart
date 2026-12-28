@@ -29,8 +29,10 @@ class AutoStartNotifier extends _$AutoStartNotifier with InfraLogger {
     }
     // The program itself is in a temporary mount there, gone once the app closes: login starts the
     // AppImage file instead.
-    final appImage = PlatformUtils.isLinux ? Platform.environment['APPIMAGE'] ?? '' : '';
-    final appImageCommand = appImage.isEmpty ? null : appImageExec(appImage);
+    final appImage = PlatformUtils.isLinux
+        ? runningAppImage(Platform.environment, Platform.resolvedExecutable)
+        : null;
+    final appImageCommand = appImage == null ? null : appImageExec(appImage);
     if (appImageCommand != null) {
       final entry = linuxAutoStartEntry(appInfo.name);
       legacyEntry =

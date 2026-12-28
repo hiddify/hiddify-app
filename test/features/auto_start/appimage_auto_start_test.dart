@@ -18,6 +18,25 @@ void main() {
     });
   });
 
+  group('runningAppImage', () {
+    const environment = {'APPIMAGE': '/home/u/Hiddify.AppImage', 'APPDIR': '/tmp/.mount_HiddifX'};
+
+    test('the AppImage the app runs from', () {
+      expect(runningAppImage(environment, '/tmp/.mount_HiddifX/hiddify'), '/home/u/Hiddify.AppImage');
+      final dir = Directory.systemTemp.createTempSync('hiddify-appdir');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final link = Link('${dir.path}/link')..createSync((Directory('${dir.path}/mount')..createSync()).path);
+      final mount = Directory(link.path).resolveSymbolicLinksSync();
+      expect(runningAppImage({...environment, 'APPDIR': link.path}, '$mount/hiddify'), '/home/u/Hiddify.AppImage');
+    });
+
+    test('not the AppImage of another program that started the installed app', () {
+      expect(runningAppImage(environment, '/usr/share/hiddify/hiddify'), isNull);
+      expect(runningAppImage({'APPIMAGE': '/home/u/Editor.AppImage'}, '/usr/share/hiddify/hiddify'), isNull);
+      expect(runningAppImage(const {}, '/usr/share/hiddify/hiddify'), isNull);
+    });
+  });
+
   group('isStaleAppImageEntry', () {
     late Directory dir;
     late String executable;

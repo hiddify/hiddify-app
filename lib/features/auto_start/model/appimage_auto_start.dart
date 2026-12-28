@@ -23,6 +23,24 @@ String appImageExec(String appImage) {
   return '$_env "$escaped"';
 }
 
+/// The AppImage file that [executable] runs from, null when it is in none.
+///
+/// `APPIMAGE` alone does not say so: a program that an AppImage starts (an editor, a terminal) inherits that
+/// one's variables. Its `APPDIR` is where the AppImage is mounted, which holds only its own programs.
+String? runningAppImage(Map<String, String> environment, String executable) {
+  final appImage = environment['APPIMAGE'] ?? '';
+  final appDir = environment['APPDIR'] ?? '';
+  if (appImage.isEmpty || appDir.isEmpty) return null;
+  var mount = appDir;
+  try {
+    // as the path of the executable is, when the temporary folder is a link
+    mount = Directory(appDir).resolveSymbolicLinksSync();
+  } on FileSystemException {
+    // as it is named
+  }
+  return p.isWithin(mount, executable) ? appImage : null;
+}
+
 /// The auto start entry of [appName], where launch_at_startup keeps it on Linux.
 File linuxAutoStartEntry(String appName) =>
     File(p.join(Platform.environment['HOME'] ?? '', '.config', 'autostart', '$appName.desktop'));
