@@ -467,6 +467,7 @@
         "alwaysOnVpn": "Her zaman açık VPN",
         "actionAtClosing": "Pencere kapatılırken",
         "autoStart": "Oturum açılışında başlat",
+        "autoStartMsg": "Çıktığınızda bağlıysa yeniden bağlanır",
         "silentStart": "Simge durumunda başlat",
         "ignoreBatteryOptimizations": "Pil optimizasyonunu kapat",
         "ignoreBatteryOptimizationsMsg": "Optimum VPN performansı için kısıtlamaları kaldırın",

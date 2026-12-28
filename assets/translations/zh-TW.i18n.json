@@ -492,6 +492,7 @@
         "alwaysOnVpn": "永遠開啟 VPN",
         "actionAtClosing": "關閉視窗時",
         "autoStart": "開機自啟",
+        "autoStartMsg": "如果結束時處於連線狀態，會自動重新連線",
         "silentStart": "靜默啟動",
         "ignoreBatteryOptimizations": "關閉電池最佳化",
         "ignoreBatteryOptimizationsMsg": "移除限制以獲得最佳 VPN 效能",

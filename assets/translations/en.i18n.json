@@ -960,6 +960,7 @@
         "alwaysOnVpn": "Always-on VPN",
         "actionAtClosing": "When closing the window",
         "autoStart": "Start at login",
+        "autoStartMsg": "Connects again if it was connected when you quit",
         "silentStart": "Start minimized",
         "keepInDock": "Keep in the Dock",
         "keepInTaskbar": "Keep in the taskbar",

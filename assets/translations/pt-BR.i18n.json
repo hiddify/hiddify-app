@@ -467,6 +467,7 @@
         "alwaysOnVpn": "VPN sempre ativa",
         "actionAtClosing": "Ao fechar a janela",
         "autoStart": "Iniciar com o sistema",
+        "autoStartMsg": "Conecta de novo se estava conectado quando você saiu",
         "silentStart": "Iniciar minimizado",
         "ignoreBatteryOptimizations": "Desativar otimização de bateria",
         "ignoreBatteryOptimizationsMsg": "Remover restrições para um desempenho ideal da VPN",

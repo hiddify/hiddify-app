@@ -484,6 +484,7 @@
         "alwaysOnVpn": "VPN قيد التشغيل دائمًا",
         "actionAtClosing": "عند إغلاق النافذة",
         "autoStart": "البدء عند تسجيل الدخول",
+        "autoStartMsg": "يتصل من جديد إذا كان متصلًا عند إغلاق التطبيق",
         "silentStart": "البدء في الخلفية",
         "ignoreBatteryOptimizations": "تجاهل تحسينات البطارية",
         "ignoreBatteryOptimizationsMsg": "إزالة القيود للحصول على أفضل أداء للـ VPN",

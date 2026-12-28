@@ -465,6 +465,7 @@
         "alwaysOnVpn": "VPN selalu aktif",
         "actionAtClosing": "Saat menutup jendela",
         "autoStart": "Mulai saat masuk",
+        "autoStartMsg": "Tersambung lagi jika tersambung saat Anda keluar dari aplikasi",
         "silentStart": "Mulai diminimalkan",
         "ignoreBatteryOptimizations": "Nonaktifkan optimasi baterai",
         "ignoreBatteryOptimizationsMsg": "Hapus batasan untuk kinerja VPN yang optimal",

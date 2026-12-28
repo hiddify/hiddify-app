@@ -95,6 +95,13 @@ is stored with `!` before it (`TunExcludedRange`). Tailscale's ranges are offere
 on ones go to the core as `route-exclude-address`, which ignores them behind the kill switch and on
 a Linux TUN without auto redirect.
 
+In router mode the page also has the "Start at login" switch of the General page (`AutoStartTile`): a
+device that serves a network has to come back by itself. At start the app connects again when it was
+connected as it quit (`ConnectionNotifier.restoreConnectionOnStartup`). Login here is the desktop's: a
+device nobody logs in to runs the core's command line as a service instead (hiddify-core
+`docs/router-mode.md`). In an AppImage the login entry starts the AppImage file, not the program in its
+temporary mount (`appImageExec`), and an old entry is rewritten once.
+
 Under Apple's kill switch (`CoreInterface.killSwitchBySystem`: iOS, and macOS with a VPN profile) the
 System and Mixed TUN implementations cannot run. `TunImplementationTile` then offers only the other
 two and says why; a stored System or Mixed stays stored and comes back when the kill switch is off.

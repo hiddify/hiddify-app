@@ -960,6 +960,7 @@
         "alwaysOnVpn": "始终开启 VPN",
         "actionAtClosing": "关闭窗口时",
         "autoStart": "开机自启",
+        "autoStartMsg": "如果退出时处于连接状态，会自动重新连接",
         "silentStart": "静默启动",
         "keepInDock": "在 Dock 中保留",
         "keepInTaskbar": "在任务栏中保留",

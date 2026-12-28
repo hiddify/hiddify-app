@@ -960,6 +960,7 @@
         "alwaysOnVpn": "VPN همیشه روشن",
         "actionAtClosing": "هنگام بستن پنجره",
         "autoStart": "شروع هنگام ورود به سیستم",
+        "autoStartMsg": "اگر هنگام خروج از برنامه وصل بوده، دوباره وصل می‌شود",
         "silentStart": "شروع در حالت کمینه",
         "keepInDock": "ماندن در Dock",
         "keepInTaskbar": "ماندن در نوار وظیفه",
