@@ -685,7 +685,9 @@
         "adminPreferenceAskEachTime": "Спрашивать каждый раз",
         "adminPreferencePreferAdmin": "Всегда с правами администратора",
         "adminPreferencePreferNoAdmin": "Всегда продолжать без прав администратора",
-        "adminPreferenceReset": "Спрашивать каждый раз о правах администратора"
+        "adminPreferenceReset": "Спрашивать каждый раз о правах администратора",
+        "chainAppSetting": "Как в приложении ($value)",
+        "chainProfileDefault": "По умолчанию для профиля ($value)"
       },
       "filter": {
         "keepNames": "Только совпадающие имена",
@@ -1461,7 +1463,8 @@
             "msg": "Дополнительный слой защиты: данные остаются приватными, даже если основному профилю нельзя доверять."
           },
           "mainProfile": {
-            "title": "Основной профиль"
+            "title": "Основной профиль",
+            "ownChain": "У этого профиля своя настройка"
           },
           "unblocker": {
             "title": "Обход блокировок",

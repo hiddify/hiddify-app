@@ -9,6 +9,7 @@ import 'package:hiddify/features/profile/data/profile_data_mapper.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
+import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:uuid/uuid.dart';
 
 /// Runs the real download → populate → parse flow for a remote profile from a
@@ -717,6 +718,35 @@ void main() {
         userOverride: const UserOverride(extraSecurity: "garbage"),
       );
       expect((o["extra-security"] as Map)["mode"], equals("warp_auto"));
+    });
+  });
+
+  // #3124: a chain of the profile's own
+  group("profileOverride - the user's chain", () {
+    test("each choice is sent alone: the hop's mode comes from the settings", () {
+      for (final chain in ChainStatus.values) {
+        final o = decodeOverride(userOverride: UserOverride(chain: chain));
+        expect(o["chain-status"], equals(chain.key));
+        expect(o.containsKey("extra-security"), isFalse);
+      }
+    });
+
+    test("it wins over the subscription's header and the mode the profile was added with", () {
+      final o = decodeOverride(
+        headers: {"extra-security": "warp"},
+        userOverride: const UserOverride(extraSecurity: "psiphon", chain: ChainStatus.off),
+      );
+      expect(o["chain-status"], equals("off"));
+      expect(o.containsKey("extra-security"), isFalse);
+    });
+
+    test("without a choice nothing is sent, so the settings' chain runs", () {
+      expect(decodeOverride(userOverride: const UserOverride()).containsKey("chain-status"), isFalse);
+    });
+
+    test("a subscription can not choose it", () {
+      final o = decodeOverride(headers: {"chain": "unblocker", "unblocker": "warp"});
+      expect(o.containsKey("chain-status"), isFalse);
     });
   });
 

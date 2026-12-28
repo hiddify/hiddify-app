@@ -671,7 +671,9 @@
         "adminPreferenceAskEachTime": "هر بار بپرس",
         "adminPreferencePreferAdmin": "همیشه از ادمین استفاده کن",
         "adminPreferencePreferNoAdmin": "همیشه بدون ادمین ادامه بده",
-        "adminPreferenceReset": "هر بار درباره مجوز ادمین بپرس"
+        "adminPreferenceReset": "هر بار درباره مجوز ادمین بپرس",
+        "chainAppSetting": "تنظیم برنامه ($value)",
+        "chainProfileDefault": "پیش‌فرض پروفایل ($value)"
       },
       "filter": {
         "keepNames": "فقط نام‌های منطبق",
@@ -1429,7 +1431,8 @@
             "msg": "یک لایه حفاظتی اضافه برای خصوصی ماندن داده‌های شما، حتی اگر پروفایل اصلی قابل اعتماد نباشد"
           },
           "mainProfile": {
-            "title": "پروفایل اصلی"
+            "title": "پروفایل اصلی",
+            "ownChain": "این پروفایل تنظیم خودش را دارد"
           },
           "unblocker": {
             "title": "رفع مسدودیت",

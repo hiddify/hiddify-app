@@ -5,6 +5,8 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_based_routing_notifier.dart';
+import 'package:hiddify/features/chain/notifier/active_chain.dart';
+import 'package:hiddify/features/chain/notifier/chain_switch.dart';
 import 'package:hiddify/features/connection/data/connection_repository.dart';
 import 'package:hiddify/features/kill_switch/widget/kill_switch_controls.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
@@ -44,8 +46,8 @@ enum QuickToggle {
 /// Whether [toggle] is on now. Proxy and system proxy count as on for [QuickToggle.mode]: the
 /// button says "proxy mode".
 bool quickToggleOn(ProviderReader read, QuickToggle toggle) => switch (toggle) {
-  QuickToggle.extraSecurity => read(ConfigOptions.chainStatus).isExtraSecurity(),
-  QuickToggle.unblocker => read(ConfigOptions.chainStatus).isUnblocker(),
+  QuickToggle.extraSecurity => read(activeChainProvider).status.isExtraSecurity(),
+  QuickToggle.unblocker => read(activeChainProvider).status.isUnblocker(),
   QuickToggle.ipv6 => read(ConfigOptions.ipv6Mode) != IPv6Mode.ipv4Only,
   QuickToggle.bypassApps => read(Preferences.perAppProxyEnabled),
   QuickToggle.lanSharing => read(ConfigOptions.allowConnectionFromLan),
@@ -64,9 +66,10 @@ Set<QuickToggle> widgetTogglesNeedingApp(ProviderReader read) {
     final consent? => !read(consent),
     null => false,
   };
+  final chain = read(activeChainProvider);
   return {
-    if (termsMissing(read(ConfigOptions.extraSecurityMode))) QuickToggle.extraSecurity,
-    if (termsMissing(read(ConfigOptions.unblockerMode))) QuickToggle.unblocker,
+    if (termsMissing(chain.extraSecurityMode)) QuickToggle.extraSecurity,
+    if (termsMissing(chain.unblockerMode)) QuickToggle.unblocker,
     if (!read(ConfigOptions.killSwitch)) QuickToggle.killSwitch,
     if (!quickToggleOn(read, QuickToggle.mode) &&
         (read(ConfigOptions.killSwitch) || !read(ConfigOptions.hideLocalProxyOnPick)))
@@ -82,9 +85,9 @@ ChainMode? chainTermsNeededFor(ProviderReader read, Uri uri) {
   final ChainMode mode;
   switch (toggle) {
     case QuickToggle.extraSecurity:
-      mode = read(ConfigOptions.extraSecurityMode);
+      mode = read(activeChainProvider).extraSecurityMode;
     case QuickToggle.unblocker:
-      mode = read(ConfigOptions.unblockerMode);
+      mode = read(activeChainProvider).unblockerMode;
     default:
       return null;
   }
@@ -101,9 +104,9 @@ Future<void> flipQuickToggle(ProviderReader read, QuickToggle toggle) async {
   final on = quickToggleOn(read, toggle);
   switch (toggle) {
     case QuickToggle.extraSecurity:
-      await read(ConfigOptions.chainStatus.notifier).update(on ? ChainStatus.off : ChainStatus.extraSecurity);
+      await read(chainSwitchProvider).set(on ? ChainStatus.off : ChainStatus.extraSecurity);
     case QuickToggle.unblocker:
-      await read(ConfigOptions.chainStatus.notifier).update(on ? ChainStatus.off : ChainStatus.unblocker);
+      await read(chainSwitchProvider).set(on ? ChainStatus.off : ChainStatus.unblocker);
     case QuickToggle.ipv6:
       // on is the default preference that still carries IPv6, IPv4 first
       await read(ConfigOptions.ipv6Mode.notifier).update(on ? IPv6Mode.ipv4Only : IPv6Mode.preferIPv4);

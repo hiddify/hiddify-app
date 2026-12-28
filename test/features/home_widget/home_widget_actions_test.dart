@@ -3,6 +3,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/features/home_widget/home_widget_actions.dart';
+import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -12,9 +13,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   Future<ProviderContainer> containerWith(Map<String, Object> stored) async {
     SharedPreferences.setMockInitialValues(stored);
-    final container = ProviderContainer(overrides: [translationsProvider.overrideWith((ref) => AppLocale.en.build())]);
+    final container = ProviderContainer(
+      overrides: [
+        translationsProvider.overrideWith((ref) => AppLocale.en.build()),
+        activeProfileProvider.overrideWithBuild((ref, _) => Stream.value(null)),
+      ],
+    );
     addTearDown(container.dispose);
     await container.read(sharedPreferencesProvider.future);
+    // the app always listens to it
+    await container.listen(activeProfileProvider.future, (_, _) {}).read();
     return container;
   }
 

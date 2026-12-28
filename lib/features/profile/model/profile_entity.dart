@@ -4,11 +4,16 @@ import 'dart:math';
 import 'package:dartx/dartx.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
+import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 
 part 'profile_entity.freezed.dart';
 part 'profile_entity.g.dart';
 
 enum ProfileType { remote, local }
+
+/// A profile's own chain: what the user [chosen] for it ([UserOverride.chain]), and the extra security
+/// mode the profile itself [asked] for, which counts while the user chose nothing.
+typedef ProfileChain = ({ChainStatus? chosen, ChainMode? asked});
 
 @freezed
 sealed class ProfileEntity with _$ProfileEntity {
@@ -44,6 +49,13 @@ sealed class ProfileEntity with _$ProfileEntity {
 
   String profileOverride() =>
       ProfileParser.profileOverride(populatedHeaders: populatedHeaders, userOverride: userOverride);
+
+  /// The profile's own chain; null when it takes the settings' one.
+  ProfileChain? get chain {
+    final chosen = userOverride?.chain;
+    final asked = ProfileParser.askedExtraSecurity(populatedHeaders: populatedHeaders, userOverride: userOverride);
+    return chosen == null && asked == null ? null : (chosen: chosen, asked: asked);
+  }
 
   /// Every proxy of the profile is serverless: it connects straight to the sites, with no server between
   /// (the `serverless` header, set in [ProfileParser.withServerless]).
@@ -109,6 +121,12 @@ abstract class UserOverride with _$UserOverride {
     /// because the core runs one chain mode at a time, mirroring the
     /// `extra-security` subscription header.
     String? extraSecurity,
+
+    /// The chain the user chose for this profile, over [extraSecurity], the subscription's
+    /// `extra-security` header and the app's own chain: off, extra security or the unblocker. How the
+    /// hop runs (WARP, Psiphon, ...) comes from the settings. Null until the user chose. Never set from a
+    /// subscription.
+    @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) ChainStatus? chain,
 
     /// Enables TLS fragmentation using the user's own configured size/sleep.
     /// Unlike the `fragment` subscription header it carries no values, since

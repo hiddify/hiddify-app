@@ -379,7 +379,9 @@
         "adminPreferenceAskEachTime": "Her seferinde sor",
         "adminPreferencePreferAdmin": "Her zaman yönetici izni kullan",
         "adminPreferencePreferNoAdmin": "Her zaman yönetici izni olmadan devam et",
-        "adminPreferenceReset": "Yönetici izni için her seferinde sor"
+        "adminPreferenceReset": "Yönetici izni için her seferinde sor",
+        "chainAppSetting": "Uygulama ayarı ($value)",
+        "chainProfileDefault": "Profil varsayılanı ($value)"
       },
       "filter": {
         "keepNames": "Yalnızca eşleşen adlar",
@@ -803,7 +805,8 @@
             "msg": "Ana profiliniz güvenilir olmasa bile verilerinizi gizli tutmak için ekstra bir kalkan ekler"
           },
           "mainProfile": {
-            "title": "Ana profil"
+            "title": "Ana profil",
+            "ownChain": "Bu profilin kendi ayarı var"
           },
           "unblocker": {
             "title": "Engel kaldırıcı",

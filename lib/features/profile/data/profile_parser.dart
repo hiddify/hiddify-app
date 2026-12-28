@@ -773,6 +773,15 @@ class ProfileParser with InfraLogger {
     };
   }
 
+  /// The extra security mode a profile asks for: the one it was added with
+  /// ([UserOverride.extraSecurity]), else the subscription's `extra-security` header; null for none.
+  static ChainMode? askedExtraSecurity({
+    required Map<String, dynamic>? populatedHeaders,
+    required UserOverride? userOverride,
+  }) =>
+      extraSecurityMode(userOverride?.extraSecurity) ??
+      extraSecurityMode(populatedHeaders?['extra-security']?.toString());
+
   static String profileOverride({
     required Map<String, dynamic>? populatedHeaders,
     required UserOverride? userOverride,
@@ -782,7 +791,7 @@ class ProfileParser with InfraLogger {
     // Consume the raw subscription inputs; the output config uses structured
     // keys, so these string values must not leak through unchanged.
     final fragmentInput = headers.remove('fragment')?.toString();
-    final extraSecurityInput = headers.remove('extra-security')?.toString();
+    headers.remove('extra-security');
     final keepTopInput = headers.remove('keep-top')?.toString();
     final blockQuicInput = headers.remove('block-quic')?.toString();
     // the user's choices only, never a subscription's
@@ -797,10 +806,12 @@ class ProfileParser with InfraLogger {
     headers.remove('keep-top-pinned');
     filterKeys.forEach(headers.remove);
 
-    // extra-security: exactly one documented mode. The app's own setting takes
+    // chain-status: what the user chose for the profile wins, with the hop's mode from the settings.
+    // Otherwise extra-security: exactly one documented mode. The app's own setting takes
     // precedence over the subscription; an unrecognised value is ignored.
-    final mode = extraSecurityMode(userOverride?.extraSecurity) ?? extraSecurityMode(extraSecurityInput);
-    if (mode != null) {
+    if (userOverride?.chain case final chain?) {
+      headers['chain-status'] = chain.key;
+    } else if (askedExtraSecurity(populatedHeaders: populatedHeaders, userOverride: userOverride) case final mode?) {
       headers['chain-status'] = ChainStatus.extraSecurity.key;
       headers['extra-security'] = {'mode': mode.key};
     }

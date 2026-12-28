@@ -379,7 +379,9 @@
         "adminPreferenceAskEachTime": "Perguntar sempre",
         "adminPreferencePreferAdmin": "Sempre usar a permissão de administrador",
         "adminPreferencePreferNoAdmin": "Sempre continuar sem permissão de administrador",
-        "adminPreferenceReset": "Perguntar sempre sobre a permissão de administrador"
+        "adminPreferenceReset": "Perguntar sempre sobre a permissão de administrador",
+        "chainAppSetting": "Configuração do app ($value)",
+        "chainProfileDefault": "Padrão do perfil ($value)"
       },
       "filter": {
         "keepNames": "Somente nomes correspondentes",
@@ -803,7 +805,8 @@
             "msg": "Adiciona um escudo extra para manter seus dados privados, mesmo que seu perfil principal não seja confiável"
           },
           "mainProfile": {
-            "title": "Perfil principal"
+            "title": "Perfil principal",
+            "ownChain": "Este perfil tem sua própria configuração"
           },
           "unblocker": {
             "title": "Desbloqueador",

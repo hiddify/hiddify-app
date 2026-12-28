@@ -6,6 +6,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/model/failures.dart';
 import 'package:hiddify/features/profile/config_editor/widgets/config_editor.dart';
+import 'package:hiddify/features/profile/details/profile_chain_section.dart';
 import 'package:hiddify/features/profile/details/profile_details_notifier.dart';
 import 'package:hiddify/features/profile/details/profile_filter_section.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
@@ -160,6 +161,11 @@ class ProfileDetailsPage extends HookConsumerWidget with PresLogger {
                                 const Divider(indent: 16, endIndent: 16),
                                 // above the update settings, so it is in sight on a phone without a scroll
                                 ProfileFilterSection(
+                                  profile: data.profile,
+                                  onChanged: ref.read(provider.notifier).setUserOverride,
+                                ),
+                                const Divider(indent: 16, endIndent: 16),
+                                ProfileChainSection(
                                   profile: data.profile,
                                   onChanged: ref.read(provider.notifier).setUserOverride,
                                 ),

@@ -168,6 +168,25 @@ App-based routing is followed too: its switch, its mode and its list restart the
   connection on the shared ports: a change of network needs no reconnect. The Wi-Fi network is
   known on Windows and Linux only, so the setting shows there only ([desktop control](desktop-control.md)).
 
+## A chain per subscription
+
+A profile can have its own chain, over the settings' one (`ConfigOptions.chainStatus`):
+
+- what the user chose in its details (`ProfileChainSection`, saved as `UserOverride.chain`): off, extra
+  security or the unblocker;
+- while they chose nothing, the extra security mode it asks for (`ProfileParser.askedExtraSecurity`: the
+  `extra-security` header, or the mode a free profile was added with). A subscription can not ask for the
+  unblocker or for off.
+
+`ProfileParser.profileOverride` sends it to the core as `chain-status`. A chain the user chose takes its mode
+(WARP, Psiphon, a profile) and that mode's options from the settings.
+
+`activeChainProvider` is the chain the active profile runs with. Everything that shows or acts on the chain (the
+quick settings, the chain page, the home card and its ping, the widgets) reads it, not `ConfigOptions.chainStatus`.
+`ChainSwitch` changes the chain: in the profile when it has its own, and connects again; otherwise in the settings.
+The chain page says so when the active profile has its own. The terms of WARP and Psiphon are asked for as the
+choice is made (`askChainTerms`), and again at connect while they are not agreed to.
+
 ## Chain hop from another subscription
 
 Extra Security and Unblocker offer a third mode, `ChainMode.profile` (chain options page), that takes the

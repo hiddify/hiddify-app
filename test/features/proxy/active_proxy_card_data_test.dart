@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
@@ -221,6 +222,7 @@ void main() {
           ),
           mainOutboundsNotifierProvider.overrideWith(() => _Main(core.stream)),
           activeProxyCardProvider.overrideWith(() => _Card(() => clock)),
+          activeProfileProvider.overrideWithBuild((ref, _) => Stream.value(null)),
         ],
       );
       await container.read(sharedPreferencesProvider.future);

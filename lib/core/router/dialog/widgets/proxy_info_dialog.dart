@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/features/chain/notifier/active_chain.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_protection.dart';
@@ -73,11 +74,8 @@ class _PsiphonCountry extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
-    final chain = ref.watch(ConfigOptions.chainStatus);
-    if (!chain.isUnblocker() && !chain.isExtraSecurity()) return const SizedBox.shrink();
-    final unblocker = chain.isUnblocker();
-    final mode = ref.watch(unblocker ? ConfigOptions.unblockerMode : ConfigOptions.extraSecurityMode);
-    if (mode != ChainMode.psiphon) return const SizedBox.shrink();
+    final chain = ref.watch(activeChainProvider);
+    if (chain.status.isOff() || chain.hopMode != ChainMode.psiphon) return const SizedBox.shrink();
     final isHop = ref.watch(
       mainOutboundsNotifierProvider.select((list) {
         final main = list.value;
@@ -85,7 +83,7 @@ class _PsiphonCountry extends ConsumerWidget {
       }),
     );
     if (!isHop) return const SizedBox.shrink();
-    final pref = unblocker ? ConfigOptions.unblockerPsiphonRegion : ConfigOptions.extraSecurityPsiphonRegion;
+    final pref = chain.status.isUnblocker() ? ConfigOptions.unblockerPsiphonRegion : ConfigOptions.extraSecurityPsiphonRegion;
     final region = ref.watch(pref);
     return Padding(
       padding: const EdgeInsets.only(top: 12),

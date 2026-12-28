@@ -29,13 +29,13 @@ import 'package:hiddify/core/model/environment.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_based_routing_notifier.dart';
+import 'package:hiddify/features/chain/notifier/active_chain.dart';
 import 'package:hiddify/features/home_widget/home_widget_actions.dart';
 import 'package:hiddify/features/home_widget/home_widget_sync.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
-import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_ports.dart';
 import 'package:hiddify/hiddifycore/core_interface/grpc_client_identity.dart';
@@ -267,12 +267,16 @@ Future<String> _change(
     case 'toggle':
       final toggle = QuickToggle.fromKey(uri.pathSegments.elementAtOrNull(1) ?? '');
       if (toggle == null) return 'unknown setting';
+      // the chain is the active profile's, and its switch may save in the profile
+      await listened(activeProfileProvider.future);
+      await listened(profileRepositoryProvider.future);
       // a widget drawn before the app last ran may still offer it
       if (widgetTogglesNeedingApp(container.read).contains(toggle)) return 'needs the app';
       // App-based routing makes its list as it turns on: kept alive until it is done
       if (toggle == QuickToggle.bypassApps) await listened(appBasedRoutingProvider.future);
       await applyToggleLink(container.read, uri);
-      await _redraw({...widgetToggleKeys(container.read), ..._chainKeys(container, t, running: running)});
+      final chain = widgetChainKeys(t, container.read(activeChainProvider), running: running);
+      await _redraw({...widgetToggleKeys(container.read), ...chain});
     case 'profile':
       final id = uri.pathSegments.elementAtOrNull(1);
       if (id == null || id.isEmpty) return 'no profile';
@@ -281,9 +285,14 @@ Future<String> _change(
       final profile = (await repo.getById(id).run()).toNullable();
       if (profile == null) return 'no such profile';
       await selectProfile(container.read, id);
+      // first read here, so it tells of the picked one
+      await listened(activeProfileProvider.future);
       await _redraw({
         ...widgetProfileKeys(t, _profileOf(profile)),
         'profiles': widgetProfileList(t, await listened(profilesNotifierProvider.future)),
+        // each profile may have its own chain, which also lights its buttons
+        ...widgetToggleKeys(container.read),
+        ...widgetChainKeys(t, container.read(activeChainProvider), running: running),
         // the proxy was the last profile's
         for (final key in const ['proxy', 'group', 'type', 'flag', 'insecure']) key: null,
       });
@@ -308,15 +317,6 @@ Future<String> _change(
 
 ({String id, String name, bool remote, SubscriptionInfo? sub}) _profileOf(ProfileEntity p) =>
     (id: p.id, name: p.name, remote: p is RemoteProfileEntity, sub: p is RemoteProfileEntity ? p.subInfo : null);
-
-/// The chain's keys as the app's snapshot has them, without the hop's state from the core.
-Map<String, Object?> _chainKeys(ProviderContainer container, TranslationsEn t, {required bool running}) {
-  final chain = container.read(ConfigOptions.chainStatus);
-  final hopMode = chain.isOff()
-      ? null
-      : container.read(chain.isUnblocker() ? ConfigOptions.unblockerMode : ConfigOptions.extraSecurityMode);
-  return widgetChainKeys(t, chain, hopMode, running: running);
-}
 
 /// Sends the running core the [options] and [profile], then reloads it as the app does
 /// (HiddifyCoreService.reload, with the same request and [hotReloadCore]): a restart when it can

@@ -671,7 +671,9 @@
         "adminPreferenceAskEachTime": "每次询问",
         "adminPreferencePreferAdmin": "始终使用管理员权限",
         "adminPreferencePreferNoAdmin": "始终不使用管理员权限继续",
-        "adminPreferenceReset": "每次询问是否使用管理员权限"
+        "adminPreferenceReset": "每次询问是否使用管理员权限",
+        "chainAppSetting": "应用设置（$value）",
+        "chainProfileDefault": "配置默认（$value）"
       },
       "filter": {
         "keepNames": "仅保留匹配的名称",
@@ -1428,7 +1430,8 @@
             "msg": "增加一个额外的防护层以保护您的数据隐私，即使您的主配置文件不可信"
           },
           "mainProfile": {
-            "title": "主配置"
+            "title": "主配置",
+            "ownChain": "此配置有自己的设置"
           },
           "unblocker": {
             "title": "解锁器",

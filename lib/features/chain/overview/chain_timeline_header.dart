@@ -2,9 +2,9 @@ import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
+import 'package:hiddify/features/chain/notifier/active_chain.dart';
 import 'package:hiddify/features/chain/overview/chain_mode_button.dart';
 import 'package:hiddify/features/chain/overview/chain_mode_icon.dart';
-import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +20,7 @@ class ChainTimelineHeader extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final theme = Theme.of(context);
-    final chain = ref.watch(ConfigOptions.chainStatus);
+    final chain = ref.watch(activeChainProvider);
 
     return Container(
       margin: const EdgeInsetsDirectional.only(start: ChainTimelineHeader.inset, end: 16),
@@ -40,13 +40,13 @@ class ChainTimelineHeader extends HookConsumerWidget {
             child: switch (level) {
               ChainTimelineLevel.extraSecurity => ChainTypeIcon(
                 type: ChainType.extraSecurity,
-                mode: ref.watch(ConfigOptions.extraSecurityMode),
-                animate: chain.isExtraSecurity(),
+                mode: chain.extraSecurityMode,
+                animate: chain.status.isExtraSecurity(),
               ),
               ChainTimelineLevel.unblocker => ChainTypeIcon(
                 type: ChainType.unblocker,
-                mode: ref.watch(ConfigOptions.unblockerMode),
-                animate: chain.isUnblocker(),
+                mode: chain.unblockerMode,
+                animate: chain.status.isUnblocker(),
               ),
               _ => Icon(level.icon(), size: 20, color: theme.colorScheme.onSurfaceVariant),
             },
@@ -63,8 +63,8 @@ class ChainTimelineHeader extends HookConsumerWidget {
           AnimatedOpacity(
             duration: ChainConst.finalIpDuration,
             opacity:
-                (level.isMainProfile() && !ref.watch(ConfigOptions.chainStatus).isExtraSecurity() ||
-                    level.isExtraSecurity() && ref.watch(ConfigOptions.chainStatus).isExtraSecurity())
+                (level.isMainProfile() && !chain.status.isExtraSecurity() ||
+                    level.isExtraSecurity() && chain.status.isExtraSecurity())
                 ? 1
                 : 0,
             child: Text(

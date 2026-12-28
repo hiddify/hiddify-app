@@ -6,10 +6,10 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/widget/ambient_motion.dart';
 import 'package:hiddify/core/widget/sliding_text.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
+import 'package:hiddify/features/chain/notifier/active_chain.dart';
 import 'package:hiddify/features/chain/notifier/chain_switch.dart';
 import 'package:hiddify/features/chain/overview/chain_mode_icon.dart';
 import 'package:hiddify/features/chain/overview/chain_mode_menu.dart';
-import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -68,11 +68,9 @@ class _ChainRow extends HookConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final on = type.isEnable(ref.watch(ConfigOptions.chainStatus));
-    final mode = switch (type) {
-      ChainType.extraSecurity => ref.watch(ConfigOptions.extraSecurityMode),
-      ChainType.unblocker => ref.watch(ConfigOptions.unblockerMode),
-    };
+    final chain = ref.watch(activeChainProvider);
+    final on = type.isEnable(chain.status);
+    final mode = chain.modeOf(type);
     final q = t.pages.settings.chain.quick;
     final title = type.isExtraSecurity() ? q.extraSecurity.title : q.unblocker.title;
     final subtitle = type.isExtraSecurity() ? q.extraSecurity.subtitle : q.unblocker.subtitle;
@@ -94,7 +92,7 @@ class _ChainRow extends HookConsumerWidget {
       if (value) {
         await turnOnChain(ref, type);
       } else {
-        await ref.read(ConfigOptions.chainStatus.notifier).update(ChainStatus.off);
+        await ref.read(chainSwitchProvider).set(ChainStatus.off);
       }
     }
 

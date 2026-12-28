@@ -396,7 +396,9 @@
         "adminPreferenceAskEachTime": "اسأل في كل مرة",
         "adminPreferencePreferAdmin": "استخدم صلاحية المسؤول دائمًا",
         "adminPreferencePreferNoAdmin": "تابع دائمًا دون صلاحية المسؤول",
-        "adminPreferenceReset": "اسأل في كل مرة عن صلاحية المسؤول"
+        "adminPreferenceReset": "اسأل في كل مرة عن صلاحية المسؤول",
+        "chainAppSetting": "إعداد التطبيق ($value)",
+        "chainProfileDefault": "الإعداد الافتراضي للملف الشخصي ($value)"
       },
       "filter": {
         "keepNames": "الأسماء المطابقة فقط",
@@ -841,7 +843,8 @@
             "msg": "يضيف درعًا إضافيًا للحفاظ على خصوصية بياناتك، حتى لو كان ملفك الشخصي الرئيسي غير موثوق به"
           },
           "mainProfile": {
-            "title": "الملف الشخصي الرئيسي"
+            "title": "الملف الشخصي الرئيسي",
+            "ownChain": "لهذا الملف الشخصي إعداده الخاص"
           },
           "unblocker": {
             "title": "أداة فك الحظر",

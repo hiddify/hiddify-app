@@ -377,7 +377,9 @@
         "adminPreferenceAskEachTime": "Tanya setiap kali",
         "adminPreferencePreferAdmin": "Selalu gunakan izin administrator",
         "adminPreferencePreferNoAdmin": "Selalu lanjutkan tanpa izin administrator",
-        "adminPreferenceReset": "Tanya setiap kali soal izin administrator"
+        "adminPreferenceReset": "Tanya setiap kali soal izin administrator",
+        "chainAppSetting": "Setelan aplikasi ($value)",
+        "chainProfileDefault": "Bawaan profil ($value)"
       },
       "filter": {
         "keepNames": "Hanya nama yang cocok",
@@ -801,7 +803,8 @@
             "msg": "Menambahkan pelindung ekstra untuk menjaga privasi data Anda, bahkan jika profil utama Anda tidak dipercaya"
           },
           "mainProfile": {
-            "title": "Profil utama"
+            "title": "Profil utama",
+            "ownChain": "Profil ini punya setelan sendiri"
           },
           "unblocker": {
             "title": "Pembuka blokir",

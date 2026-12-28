@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/theme/theme_extensions.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
+import 'package:hiddify/features/chain/notifier/active_chain.dart';
 import 'package:hiddify/features/chain/notifier/chain_switch.dart';
 import 'package:hiddify/features/chain/overview/chain_mode_icon.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
@@ -97,7 +98,7 @@ class ConnectionHealthSheet extends ConsumerWidget {
       if (on) {
         await turnOnChain(ref, rowType);
       } else {
-        await ref.read(ConfigOptions.chainStatus.notifier).update(ChainStatus.off);
+        await ref.read(chainSwitchProvider).set(ChainStatus.off);
       }
     }
     final rowState = chain == null ? HealthState.blocked : hopState;
@@ -109,9 +110,7 @@ class ConnectionHealthSheet extends ConsumerWidget {
         child: FittedBox(
           child: ChainTypeIcon(
             type: rowType,
-            mode:
-                card?.hopMode ??
-                ref.watch(rowType.isUnblocker() ? ConfigOptions.unblockerMode : ConfigOptions.extraSecurityMode),
+            mode: card?.hopMode ?? ref.watch(activeChainProvider).modeOf(rowType),
             animate: chain != null && hopState != HealthState.blocked && hopState != HealthState.failed,
           ),
         ),

@@ -4,6 +4,7 @@ import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/router/dialog/widgets/deep_search_dialog.dart';
+import 'package:hiddify/features/chain/notifier/active_chain.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/data/proxy_data_providers.dart';
@@ -61,14 +62,14 @@ class DeepSearchPrompt extends _$DeepSearchPrompt with AppLogger {
     ref.listen(mainOutboundsNotifierProvider, (_, next) {
       final list = next.value;
       if (list == null || !ref.read(serviceRunningProvider)) return;
-      final chain = ref.read(ConfigOptions.chainStatus);
-      final candidate = deepSearchCandidate(list, chain);
+      final chain = ref.read(activeChainProvider);
+      final candidate = deepSearchCandidate(list, chain.status);
       if (candidate == null) return;
       final region = fixedRegionToOffer(
         candidate,
         list,
-        chain,
-        ref.read(ConfigOptions.unblockerMode),
+        chain.status,
+        chain.unblockerMode,
         ref.read(ConfigOptions.unblockerPsiphonRegion),
       );
       _offer(candidate, region);

@@ -379,7 +379,9 @@
         "adminPreferenceAskEachTime": "Demander à chaque fois",
         "adminPreferencePreferAdmin": "Toujours utiliser l’autorisation administrateur",
         "adminPreferencePreferNoAdmin": "Toujours continuer sans autorisation administrateur",
-        "adminPreferenceReset": "Demander à chaque fois l’autorisation administrateur"
+        "adminPreferenceReset": "Demander à chaque fois l’autorisation administrateur",
+        "chainAppSetting": "Réglage de l’app ($value)",
+        "chainProfileDefault": "Valeur par défaut du profil ($value)"
       },
       "filter": {
         "keepNames": "Seulement les noms correspondants",
@@ -803,7 +805,8 @@
             "msg": "Ajoute un bouclier supplémentaire pour garder vos données privées, même si votre profil principal n'est pas fiable"
           },
           "mainProfile": {
-            "title": "Profil principal"
+            "title": "Profil principal",
+            "ownChain": "Ce profil a son propre réglage"
           },
           "unblocker": {
             "title": "Débloqueur",

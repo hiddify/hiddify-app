@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
+import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/features/profile/config_editor/config_editor_data.dart';
 import 'package:hiddify/features/profile/config_editor/model/config_schema.dart';
 import 'package:hiddify/features/profile/config_editor/model/field_docs.dart';
@@ -17,6 +18,7 @@ import 'package:hiddify/features/profile/model/profile_protection.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// A profile whose save ends when the test says so.
 class _Details extends ProfileDetailsNotifier {
@@ -74,6 +76,7 @@ class _Remote extends _Details {
 void main() {
   late Translations t;
   late _Details details;
+  late SharedPreferences preferences;
   late _Notifications notifications;
   final editorData = ConfigEditorData(
     ConfigSchema.decode(File('assets/config_editor/config_schema.json').readAsStringSync()),
@@ -83,6 +86,8 @@ void main() {
   setUp(() async {
     t = await AppLocale.en.build();
     details = _Details();
+    SharedPreferences.setMockInitialValues({});
+    preferences = await SharedPreferences.getInstance();
     notifications = _Notifications();
   });
 
@@ -101,6 +106,7 @@ void main() {
       ProviderScope(
         overrides: [
           translationsProvider.overrideWith((ref) => t),
+          sharedPreferencesProvider.overrideWithValue(AsyncData(preferences)),
           profileDetailsNotifierProvider('p').overrideWith(() => details),
           profileLockProvider.overrideWith((ref, profile) => Future.value(ProfileLock.open)),
           profileProxyListProvider('p').overrideWith((ref) => Future.value(const <ProfileProxy>[])),

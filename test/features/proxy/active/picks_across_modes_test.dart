@@ -6,6 +6,7 @@ import 'package:grpc/grpc.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/data/proxy_data_providers.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
@@ -27,6 +28,7 @@ void main() {
       overrides: [
         serviceRunningProvider.overrideWith((ref) => ref.watch(_running)),
         hiddifyCoreServiceProvider.overrideWithValue(core),
+        activeProfileProvider.overrideWithBuild((ref, _) => Stream.value(null)),
       ],
     );
     addTearDown(() async {

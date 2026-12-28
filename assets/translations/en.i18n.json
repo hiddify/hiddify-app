@@ -671,7 +671,9 @@
         "adminPreferenceAskEachTime": "Ask each time",
         "adminPreferencePreferAdmin": "Always use administrator permission",
         "adminPreferencePreferNoAdmin": "Always continue without administrator permission",
-        "adminPreferenceReset": "Ask each time about administrator permission"
+        "adminPreferenceReset": "Ask each time about administrator permission",
+        "chainAppSetting": "App setting ($value)",
+        "chainProfileDefault": "Profile default ($value)"
       },
       "filter": {
         "keepNames": "Only names matching",
@@ -1429,7 +1431,8 @@
             "msg": "Adds an extra shield to keep your data private, even if your main profile is untrusted"
           },
           "mainProfile": {
-            "title": "Main profile"
+            "title": "Main profile",
+            "ownChain": "This profile has its own setting"
           },
           "unblocker": {
             "title": "Unblocker",

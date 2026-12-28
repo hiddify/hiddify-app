@@ -7,6 +7,7 @@ import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/utils/throttler.dart';
+import 'package:hiddify/features/chain/notifier/active_chain.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/proxy/data/proxy_data_providers.dart';
 import 'package:hiddify/features/proxy/data/proxy_repository.dart';
@@ -64,7 +65,7 @@ class MainOutboundsNotifier extends _$MainOutboundsNotifier with AppLogger {
           // The first event is the core service's cached list, sent even when
           // the call fails; only a later one shows the stream really works.
           if (++received > 1) _resubscribeDelay = _minResubscribeDelay;
-          _handleConnectionHaptic(_activeOf(list, ref.read(ConfigOptions.chainStatus)).urlTestDelay);
+          _handleConnectionHaptic(_activeOf(list, ref.read(activeChainProvider).status).urlTestDelay);
           unawaited(_applyPicks(list));
         })
         .doOnDone(() {
@@ -173,7 +174,7 @@ class ActiveProxyNotifier extends _$ActiveProxyNotifier with AppLogger {
   // they saw when this notifier owned the stream.
   @override
   AsyncValue<OutboundInfo> build() {
-    final chain = ref.watch(ConfigOptions.chainStatus);
+    final chain = ref.watch(activeChainProvider).status;
     return ref.watch(mainOutboundsNotifierProvider).whenData((list) => _activeOf(list, chain));
   }
 
@@ -245,18 +246,18 @@ class ActiveProxyCard extends _$ActiveProxyCard {
   ActiveProxyCardData? build() {
     final list = ref.watch(mainOutboundsNotifierProvider).value;
     if (list == null) return null;
-    final chain = ref.watch(ConfigOptions.chainStatus);
+    final chain = ref.watch(activeChainProvider);
     final card = ActiveProxyCardData.from(
       list,
-      chain: chain,
-      hopMode: ref.watch(chain.isUnblocker() ? ConfigOptions.unblockerMode : ConfigOptions.extraSecurityMode),
+      chain: chain.status,
+      hopMode: chain.hopMode,
     );
     if (card == null || card.hopStatus != StepStatus.connecting) {
       _connecting = null;
       return card;
     }
     // Another chain or mode is another hop: its wait starts over.
-    final hop = '${chain.name}/${card.hopMode.name}';
+    final hop = '${chain.status.name}/${card.hopMode.name}';
     if (_connecting?.hop != hop) _connecting = (hop: hop, since: now());
     final waited = now().difference(_connecting!.since);
     // build again when the hop turns slow, then failed
@@ -280,5 +281,5 @@ ConnectionHealth? connectionHealth(Ref ref) {
   if (status == null || !status.isRunning) return null;
   final list = ref.watch(mainOutboundsNotifierProvider).value;
   if (list == null) return null;
-  return ConnectionHealth.from(status, list, ref.watch(ConfigOptions.chainStatus));
+  return ConnectionHealth.from(status, list, ref.watch(activeChainProvider).status);
 }

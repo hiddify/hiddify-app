@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 
 void main() {
   /// Build a stored v1 record (the shape written before extraSecurity/fragment).
@@ -80,6 +81,19 @@ void main() {
 
     test("null input returns null", () {
       expect(UserOverride.fromStr(null), isNull);
+    });
+  });
+
+  group("UserOverride.chain", () {
+    test("a record from before it, or with one this version does not know, has no choice", () {
+      expect(UserOverride.fromStr(jsonEncode({'version': 3}))!.chain, isNull);
+      expect(UserOverride.fromStr(jsonEncode({'version': 3, 'chain': 'later'}))!.chain, isNull);
+    });
+
+    test("each choice survives a save", () {
+      for (final chain in ChainStatus.values) {
+        expect(UserOverride.fromStr(UserOverride(chain: chain).toStr())!.chain, chain);
+      }
     });
   });
 

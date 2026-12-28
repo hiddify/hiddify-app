@@ -2,9 +2,9 @@ import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/widget/adaptive_menu.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
+import 'package:hiddify/features/chain/notifier/active_chain.dart';
 import 'package:hiddify/features/chain/notifier/chain_switch.dart';
 import 'package:hiddify/features/chain/overview/chain_mode_icon.dart';
-import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,11 +21,9 @@ class ChainModeMenu extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     // the current choice carries a check, so the menu also says what is set
-    final on = type.isEnable(ref.watch(ConfigOptions.chainStatus));
-    final current = switch (type) {
-      ChainType.extraSecurity => ref.watch(ConfigOptions.extraSecurityMode),
-      ChainType.unblocker => ref.watch(ConfigOptions.unblockerMode),
-    };
+    final chain = ref.watch(activeChainProvider);
+    final on = type.isEnable(chain.status);
+    final current = chain.modeOf(type);
     const check = Icon(Icons.check_rounded, size: 16);
 
     final menuItems = [
@@ -34,8 +32,9 @@ class ChainModeMenu extends HookConsumerWidget {
         title: t.common.disable,
         trailingIcon: on ? null : check,
         onTap: () async {
-          final status = ref.read(ConfigOptions.chainStatus);
-          if (type.isEnable(status)) await ref.read(ConfigOptions.chainStatus.notifier).update(ChainStatus.off);
+          if (type.isEnable(ref.read(activeChainProvider).status)) {
+            await ref.read(chainSwitchProvider).set(ChainStatus.off);
+          }
         },
       ),
       ...ChainMode.selectable.map((e) {

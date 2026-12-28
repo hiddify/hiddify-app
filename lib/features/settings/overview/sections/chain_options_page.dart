@@ -1,5 +1,6 @@
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
+import 'package:hiddify/features/chain/notifier/active_chain.dart';
 import 'package:hiddify/features/chain/notifier/chain_profile_notifier.dart';
 import 'package:hiddify/features/chain/overview/chain_timeline.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
@@ -21,10 +22,8 @@ class ChainOptionsPage extends HookConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     final theme = Theme.of(context);
     final profiles = ref.watch(profilesNotifierProvider).value ?? [];
-    final chainStatus = ref.watch(ConfigOptions.chainStatus);
-    final psiphonHop =
-        (chainStatus.isExtraSecurity() && ref.watch(ConfigOptions.extraSecurityMode) == ChainMode.psiphon) ||
-        (chainStatus.isUnblocker() && ref.watch(ConfigOptions.unblockerMode) == ChainMode.psiphon);
+    final chain = ref.watch(activeChainProvider);
+    final psiphonHop = !chain.status.isOff() && chain.hopMode == ChainMode.psiphon;
     return Scaffold(
       appBar: AppBar(title: Text(t.pages.settings.chain.title)),
       body: ListView(
@@ -32,8 +31,8 @@ class ChainOptionsPage extends HookConsumerWidget {
           const ChainTimeline(level: ChainTimelineLevel.app),
           ChainTimeline(
             level: ChainTimelineLevel.extraSecurity,
-            childeren: ref.watch(ConfigOptions.chainStatus).isExtraSecurity()
-                ? switch (ref.watch(ConfigOptions.extraSecurityMode)) {
+            childeren: chain.status.isExtraSecurity()
+                ? switch (chain.extraSecurityMode) {
                     ChainMode.psiphon => [
                       ChoicePreferenceWidget(
                         selected: ref.watch(ConfigOptions.extraSecurityPsiphonRegion),
@@ -96,6 +95,15 @@ class ChainOptionsPage extends HookConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              // the switches of this page then change the profile, not the settings of the others
+              if (ref.watch(activeProfileProvider).value?.chain != null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 16, end: 16, bottom: 10),
+                  child: Text(
+                    t.pages.settings.chain.levels.mainProfile.ownChain,
+                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary),
+                  ),
+                ),
               // for a Psiphon of the profile: shown here while no chain hop is Psiphon, which
               // shows it in its own options
               if (!psiphonHop) const PsiphonKeepServerTile(),
@@ -103,8 +111,8 @@ class ChainOptionsPage extends HookConsumerWidget {
           ),
           ChainTimeline(
             level: ChainTimelineLevel.unblocker,
-            childeren: ref.watch(ConfigOptions.chainStatus).isUnblocker()
-                ? switch (ref.watch(ConfigOptions.unblockerMode)) {
+            childeren: chain.status.isUnblocker()
+                ? switch (chain.unblockerMode) {
                     ChainMode.psiphon => [
                       ChoicePreferenceWidget(
                         selected: ref.watch(ConfigOptions.unblockerPsiphonRegion),

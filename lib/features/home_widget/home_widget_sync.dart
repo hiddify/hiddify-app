@@ -10,6 +10,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/core/router/go_router/routing_config_notifier.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
+import 'package:hiddify/features/chain/notifier/active_chain.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/home_widget/home_widget_actions.dart';
@@ -82,13 +83,10 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
   // the widget and the notification name it by that goal: Gaming, Streaming, Most stable, ...
   final balanceName = ref.watch(ConfigOptions.defaultProxy).balanceGroupMode.present(t);
   String groupName(String group) => group == balanceGroupTag ? balanceName : groupDisplayName(group, t);
-  // the chain hop, as the badge on the app's button: its kind and mode from the settings, its state
-  // from the core while it runs
-  final chain = ref.watch(ConfigOptions.chainStatus);
-  final hopMode = chain.isOff()
-      ? null
-      : ref.watch(chain.isUnblocker() ? ConfigOptions.unblockerMode : ConfigOptions.extraSecurityMode);
-  final hopStatus = running && !chain.isOff()
+  // the chain hop, as the badge on the app's button: its kind and mode from the active profile's chain,
+  // its state from the core while it runs
+  final chain = ref.watch(activeChainProvider);
+  final hopStatus = running && !chain.status.isOff()
       ? ref.watch(activeProxyCardProvider.select((card) => card?.hopStatus))
       : null;
   final delay = running ? ref.watch(activeProxyNotifierProvider.select((p) => p.value?.urlTestDelay ?? 0)) : 0;
@@ -124,7 +122,7 @@ final homeWidgetSnapshotProvider = Provider<String?>((ref) {
         if (_flagOf(proxy.country, proxy.name) case final flag?) 'flag': flag,
         if (proxy.insecure) 'insecure': true,
       },
-      ...widgetChainKeys(t, chain, hopMode, hopStatus: hopStatus, running: running),
+      ...widgetChainKeys(t, chain, hopStatus: hopStatus, running: running),
       if (Bidi.isRtlLanguage(languageCode)) 'rtl': true,
       // the app's Persian font (Shabnam), as AppLocaleX.preferredFontFamily
       if (languageCode == 'fa') 'fa': true,
@@ -226,21 +224,21 @@ List<Map<String, Object?>> widgetProfileList(TranslationsEn t, List<ProfileEntit
     },
 ];
 
-/// The chain hop's keys, as the badge on the app's button: its kind and [hopMode] from the settings,
-/// its state from the core's [hopStatus] while it runs; all null while the chain is off.
+/// The chain hop's keys, as the badge on the app's button: its kind and mode from [active], its
+/// state from the core's [hopStatus] while it runs; all null while the chain is off.
 Map<String, Object?> widgetChainKeys(
   TranslationsEn t,
-  ChainStatus chain,
-  ChainMode? hopMode, {
+  ActiveChain active, {
   StepStatus? hopStatus,
   required bool running,
 }) {
-  final on = hopMode != null;
+  final chain = active.status;
+  final on = !chain.isOff();
   final type = chain.isUnblocker() ? ChainType.unblocker : ChainType.extraSecurity;
   return {
     'chain': on ? (chain.isUnblocker() ? 'unblocker' : 'extra') : null,
     'chainName': on ? type.present(t) : null,
-    'chainText': on ? '${type.present(t)} · ${hopMode.present(t)}' : null,
+    'chainText': on ? '${type.present(t)} · ${active.hopMode.present(t)}' : null,
     'chainState': on
         ? switch (hopStatus) {
             StepStatus.connected => 'on',
