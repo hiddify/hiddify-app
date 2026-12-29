@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/services.dart';
@@ -17,6 +18,7 @@ import 'package:hiddify/features/leak_test/data/region_hints.dart';
 import 'package:hiddify/features/leak_test/model/leak_test_result.dart';
 import 'package:hiddify/features/leak_test/notifier/leak_test_notifier.dart';
 import 'package:hiddify/features/leak_test/widget/leak_shield.dart';
+import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/active/ip_widget.dart';
 import 'package:hiddify/features/proxy/keep_top/country_names.dart';
 import 'package:hiddify/features/proxy/service_check/service_check_dialog.dart';
@@ -34,6 +36,8 @@ final _browserTestUrl = Uri.parse('https://coveryourtracks.eff.org/');
 
 /// ipleak.net in the browser: what the browser itself gives away, which the app cannot measure.
 final _ipLeakUrl = Uri.parse('https://ipleak.net/');
+
+const _platform = MethodChannel('com.hiddify.app/platform');
 
 /// The color of a verdict, with the connect button's green for safe.
 Color leakColor(BuildContext context, LeakVerdict verdict) {
@@ -80,6 +84,40 @@ class LeakTestPage extends HookConsumerWidget {
       Future.microtask(connected ? notifier.run : notifier.reset);
       return null;
     }, [connected]);
+
+    // off by default: the user turns it on in the kill switch page
+    final suggestZone = ref.watch(ConfigOptions.suggestExitTimeZone);
+
+    // with it, also once the exit changes during a connection, as when another server is picked. It waits a
+    // moment: switching through servers runs it once. An address kept from an earlier run of the core
+    // is not the exit yet.
+    final exitIp = !suggestZone
+        ? ''
+        : ref.watch(
+            activeProxyNotifierProvider.select((p) {
+              final info = p.value?.ipinfo;
+              return info == null || info.fromCache ? '' : info.ip;
+            }),
+          );
+    final testedExit = useRef<String?>(null);
+    useEffect(() {
+      if (!connected) testedExit.value = null;
+      if (!connected || exitIp.isEmpty || exitIp == testedExit.value) return null;
+      if (testedExit.value == null) {
+        testedExit.value = exitIp;
+        return null;
+      }
+      final timer = Timer(const Duration(seconds: 3), () {
+        testedExit.value = exitIp;
+        notifier.run();
+      });
+      return timer.cancel;
+    }, [connected, exitIp]);
+
+    // back from the system's settings, where the user may have set the suggested time zone
+    useOnAppLifecycleStateChange((_, now) {
+      if (suggestZone && now == AppLifecycleState.resumed) notifier.refreshTimeZone();
+    });
 
     final report = connected ? state.report : null;
 
@@ -1376,6 +1414,7 @@ class _MoreCard extends ConsumerWidget {
     final zoneCountry = report.region.hints.where((h) => h.source == RegionSource.timeZone).firstOrNull?.country;
     final exitCountries = report.exit.map((e) => e.countryCode).where((c) => c.isNotEmpty).toSet();
     final mismatch = zoneCountry != null && exitCountries.isNotEmpty && !exitCountries.contains(zoneCountry);
+    final suggested = ref.watch(ConfigOptions.suggestExitTimeZone) ? report.suggestedTimeZone : null;
 
     Widget row(IconData icon, String label, String value) => Padding(
       padding: const EdgeInsets.only(top: 12),
@@ -1407,10 +1446,22 @@ class _MoreCard extends ConsumerWidget {
       children: [
         row(Icons.schedule_rounded, m.timeZone, zone),
         row(Icons.translate_rounded, m.languages, languages),
-        if (mismatch)
+        if (mismatch || suggested != null)
           _Fix(
-            text: m.mismatch(country: _countryName(zoneCountry, t)),
-            color: leakColor(context, LeakVerdict.unsure),
+            text: [
+              if (mismatch) m.mismatch(country: _countryName(zoneCountry, t)),
+              if (suggested != null) m.suggestZone(zone: suggested),
+            ].join('\n\n'),
+            color: mismatch ? leakColor(context, LeakVerdict.unsure) : theme.colorScheme.primary,
+            actions: [
+              // Android has a page for it that apps may open; elsewhere the text says what to set
+              if (suggested != null && PlatformUtils.isAndroid)
+                OutlinedButton.icon(
+                  onPressed: () => _platform.invokeMethod<bool>('open_date_settings'),
+                  icon: const Icon(Icons.schedule_rounded, size: 18),
+                  label: Text(m.dateSettings),
+                ),
+            ],
           ),
         Padding(
           padding: const EdgeInsets.only(top: 12),

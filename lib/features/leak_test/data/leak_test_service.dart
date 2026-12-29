@@ -367,15 +367,7 @@ class LeakTestService with InfraLogger {
             responseType: ResponseType.plain,
           )
           .timeout(_stepTimeout);
-      final json = jsonDecode(response.data ?? '') as Map<String, dynamic>;
-      final ip = json['ip'] as String?;
-      if (ip == null) return null;
-      return IpGeo(
-        ip: ip,
-        countryCode: (json['country_code'] as String? ?? '').toLowerCase(),
-        asn: (json['asn'] as num?)?.toInt() ?? 0,
-        org: json['asn_organization'] as String? ?? json['organization'] as String? ?? '',
-      );
+      return IpGeo.fromIpSb(jsonDecode(response.data ?? '') as Map<String, dynamic>);
     } catch (e) {
       if (!cancel.isCancelled) loggy.debug('leak test: lookup failed', e);
       return null;

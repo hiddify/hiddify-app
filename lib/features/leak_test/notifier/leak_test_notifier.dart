@@ -130,10 +130,23 @@ class LeakTestNotifier extends Notifier<LeakTestState> with AppLogger {
     return socks;
   }
 
+  /// Reads the device's time zone again, as the user may have changed it in the system's settings, and
+  /// puts it in the finished report; nothing is measured again.
+  Future<void> refreshTimeZone() async {
+    final report = state.report;
+    if (report == null || state.running) return;
+    final hints = await readHints();
+    // a run that started meanwhile reads it itself
+    if (!ref.mounted || !identical(state.report, report) || hints.timeZone == report.region.timeZone) return;
+    state = LeakTestState(report: report.copyWith(region: hints));
+  }
+
+  @visibleForTesting
+  Future<RegionHints> readHints() => const RegionHintsReader().read(ref.read(ConfigOptions.region));
+
   Future<void> run() async {
     _cancel?.cancel();
     final cancel = _cancel = CancelToken();
-    final region = ref.read(ConfigOptions.region);
     // the mode the connection runs in: with the kill switch, a proxy mode runs as the VPN
     final mode = ref.read(ConfigOptions.serviceMode).effective(killSwitch: ref.read(ConfigOptions.killSwitch));
     final proxyMode = mode == ServiceMode.proxy || mode == ServiceMode.systemProxy;
@@ -146,7 +159,7 @@ class LeakTestNotifier extends Notifier<LeakTestState> with AppLogger {
       state = const LeakTestState(noTestPort: true);
       return;
     }
-    final hints = await const RegionHintsReader().read(region);
+    final hints = await readHints();
     if (cancel.isCancelled) return;
     final options = _options();
     var report = LeakTestReport(

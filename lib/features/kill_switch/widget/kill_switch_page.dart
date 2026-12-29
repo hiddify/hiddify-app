@@ -39,7 +39,7 @@ class KillSwitchSection extends ConsumerWidget {
 
 /// The kill switch and its options: the switch on a card that turns rose while on, how it protects,
 /// the firewall rule and its check (desktop), the local network, the only DNS, holding to stop, the quick
-/// settings row, Android's Always-on VPN, and the leak test.
+/// settings row, the time zone suggestion, Android's Always-on VPN, and the leak test.
 class KillSwitchPage extends ConsumerWidget {
   const KillSwitchPage({super.key});
 
@@ -145,6 +145,14 @@ class KillSwitchPage extends ConsumerWidget {
             subtitle: k.quickSubtitle,
             value: ref.watch(ConfigOptions.killSwitchInQuickSettings),
             onChanged: ref.read(ConfigOptions.killSwitchInQuickSettings.notifier).update,
+          ),
+          // off until the user asks for it; the leak test page does it, with the kill switch off too
+          option(
+            icon: Icons.schedule_rounded,
+            title: k.exitTimeZone,
+            subtitle: k.exitTimeZoneSubtitle,
+            value: ref.watch(ConfigOptions.suggestExitTimeZone),
+            onChanged: ref.read(ConfigOptions.suggestExitTimeZone.notifier).update,
           ),
           // only Android itself keeps the traffic in while Hiddify is not running at all
           if (PlatformUtils.isAndroid)

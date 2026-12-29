@@ -56,6 +56,7 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
             CanInstallApks("can_install_apks"),
             RegionHints("region_hints"),
             OpenVpnSettings("open_vpn_settings"),
+            OpenDateSettings("open_date_settings"),
             OpenFile("open_file"),
             AppCrashesRecorded("app_crashes_recorded"),
             OpenAppSettings("open_app_settings"),
@@ -220,6 +221,22 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
                     context.startActivity(
                         Intent(android.provider.Settings.ACTION_VPN_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
+                    true
+                }
+            }
+
+            // Android's date and time settings: only the system may change the time zone, so the leak test
+            // points the user there. Some TVs have no such page, and their settings open instead
+            Trigger.OpenDateSettings.method -> {
+                result.answerNow(call.method) {
+                    val context = activity ?: Application.application
+                    fun open(action: String) =
+                        context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    try {
+                        open(android.provider.Settings.ACTION_DATE_SETTINGS)
+                    } catch (e: android.content.ActivityNotFoundException) {
+                        open(android.provider.Settings.ACTION_SETTINGS)
+                    }
                     true
                 }
             }

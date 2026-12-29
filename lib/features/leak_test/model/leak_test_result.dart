@@ -1,5 +1,6 @@
 import 'package:hiddify/core/model/region.dart';
 import 'package:hiddify/features/leak_test/data/region_hints.dart';
+import 'package:hiddify/features/leak_test/data/zone_countries.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 
@@ -57,6 +58,22 @@ class IpGeo {
           timeZone: geo.timeZone,
           registeredCountry: geo.registeredCountry,
         );
+
+  /// An answer of ip.sb's GeoIP API (https://api.ip.sb/geoip), or null without an address. It leaves out
+  /// the time zone where it does not know the place, as for an anycast address.
+  static IpGeo? fromIpSb(Map<String, dynamic> json) {
+    final ip = json['ip'];
+    if (ip is! String || ip.isEmpty) return null;
+    String text(String key) => json[key] is String ? json[key] as String : '';
+    final org = text('asn_organization');
+    return IpGeo(
+      ip: ip,
+      countryCode: text('country_code').toLowerCase(),
+      asn: (json['asn'] as num?)?.toInt() ?? 0,
+      org: org.isNotEmpty ? org : text('organization'),
+      timeZone: text('timezone'),
+    );
+  }
 
   /// An answer of ipleak.net's JSON API (https://ipleak.net/json/), or null without an address.
   static IpGeo? fromIpLeak(Map<String, dynamic> json) {
@@ -316,6 +333,25 @@ class LeakTestReport {
   /// What the routing settings send around the proxy, as they were when the run started.
   final RoutingRisk routing;
 
+  /// The IANA time zone to set on the device for it to match the exit, as Europe/Berlin; null when it
+  /// already does, and where that can not be told: no lookup knew the exit's zone, the exits are in
+  /// different places (IPv4 and IPv6, or IPv6 going around the proxy), or the device's own zone is not
+  /// known by an IANA name (Windows' names cover many zones) and its country does not tell either.
+  String? get suggestedTimeZone {
+    final device = region.timeZone;
+    if (device == null) return null;
+    String current(String zone) => zoneCurrentNames[zone] ?? zone;
+    final zones = {for (final e in exit) if (e.timeZone.isNotEmpty) current(e.timeZone)};
+    final countries = {for (final e in exit) if (e.countryCode.isNotEmpty) e.countryCode};
+    if (zones.length != 1 || countries.length > 1) return null;
+    final zone = zones.single;
+    if (device.contains('/') || device == 'UTC' || zoneCountries.containsKey(device)) {
+      return current(device) == zone ? null : zone;
+    }
+    final (deviceCountry, zoneCountry) = (windowsZoneCountries[device], zoneCountries[zone]);
+    return deviceCountry == null || zoneCountry == null || deviceCountry == zoneCountry ? null : zone;
+  }
+
   LeakVerdict get dnsVerdict => dnsError ? LeakVerdict.unknown : dns?.verdict ?? LeakVerdict.pending;
   LeakVerdict get webRtcVerdict => webRtc?.verdict ?? LeakVerdict.pending;
   LeakVerdict get ipv6Verdict => families?.verdict ?? LeakVerdict.pending;
@@ -327,6 +363,7 @@ class LeakTestReport {
     bool? dnsError,
     WebRtcLeakResult? webRtc,
     IpFamilyResult? families,
+    RegionHints? region,
   }) => LeakTestReport(
     exit: exit ?? this.exit,
     real: real ?? this.real,
@@ -334,7 +371,7 @@ class LeakTestReport {
     dnsError: dnsError ?? this.dnsError,
     webRtc: webRtc ?? this.webRtc,
     families: families ?? this.families,
-    region: region,
+    region: region ?? this.region,
     proxyMode: proxyMode,
     routing: routing,
   );

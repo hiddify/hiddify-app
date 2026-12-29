@@ -1849,6 +1849,8 @@
         "languages": "语言",
         "unknown": "未知",
         "mismatch": "你的时区位于 ${country}，但你的地址在别处：网站可以判断你使用了代理。",
+        "suggestZone": "你的地址看起来位于 ${zone} 时区，这是根据你的 IP 推测的。如需保持一致，请将此设备设为该时区，并在断开连接后改回。",
+        "dateSettings": "日期和时间设置",
         "tipLocation": "不要让浏览器使用你的位置，或设为每次询问。",
         "test": "在 ipleak.net 进行完整检查"
       },
@@ -1942,6 +1944,8 @@
       "holdSubtitle": "点按连接按钮、托盘、通知或快捷设置磁贴不会停止 VPN。",
       "quick": "在快速设置中显示",
       "quickSubtitle": "断网保护开启期间，始终显示在那里。",
+      "exitTimeZone": "建议匹配的时区",
+      "exitTimeZoneSubtitle": "泄漏测试会将此设备的时区与服务器的时区进行比较，并在服务器更换时重新检查。它不会自行更改时区。",
       "alwaysOn": "始终开启的 VPN",
       "alwaysOnSubtitle": "同时请在 Android 设置中开启“在没有 VPN 的情况下屏蔽连接”，这样即使 Hiddify 未运行，流量也保持被封锁。",
       "leakTest": "检查是否存在泄漏",

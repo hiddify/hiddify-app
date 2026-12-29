@@ -63,7 +63,11 @@ the sing-box config from it. App-only preferences (window, language, intro, …)
    NextDNS over DoH can stop being used after one failure (#3058). With it, names do not resolve while
    that server does not answer. The direct DNS keeps its fallbacks. A profile cannot change it, and its own
    `remote-dns-address` is not applied while it is on.
-9. `tls-tricks` (the TLS tricks page): the fragment (`enable-fragment`, with `fragment-packets`: `tlshello` for the
+9. `suggest-exit-time-zone` (off by default, `ConfigOptions.suggestExitTimeZone`, on the kill switch page;
+   app only, the core has no such option): the leak test names the time zone of the exit when the
+   device's differs, and runs again when the exit changes while its page is open. It works with the kill
+   switch off too, and an imported options file never turns it on. The app never changes the time zone.
+10. `tls-tricks` (the TLS tricks page): the fragment (`enable-fragment`, with `fragment-packets`: `tlshello` for the
    ClientHello alone or `1-1` to `1-5` for the first packets of a connection, `fragment-size`, `fragment-sleep`)
    and the mixed-case SNI go on every proxy with TLS over TCP, with or without a transport. QUIC proxies and
    VLESS REALITY are left out, and a fragment in a proxy's own link wins. The SNI spoof is left out of a

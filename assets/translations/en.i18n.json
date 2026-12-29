@@ -1850,6 +1850,8 @@
         "languages": "Languages",
         "unknown": "Unknown",
         "mismatch": "Your time zone is in ${country}, but your address is elsewhere: sites can tell you use a proxy.",
+        "suggestZone": "Your address looks like it’s in the ${zone} time zone. This is a guess from your IP. To match it, set this device to that time zone, and set it back when you disconnect.",
+        "dateSettings": "Date and time settings",
         "tipLocation": "Don’t let browsers use your location, or let them ask each time.",
         "test": "Full check at ipleak.net"
       },
@@ -1943,6 +1945,8 @@
       "holdSubtitle": "A tap on the connect button, the tray, the notification or the tile doesn't stop the VPN.",
       "quick": "Show in quick settings",
       "quickSubtitle": "While the kill switch is on, it's always shown there.",
+      "exitTimeZone": "Suggest a matching time zone",
+      "exitTimeZoneSubtitle": "The leak test compares this device’s time zone with your server’s, and checks again when the server changes. It never changes the time zone itself.",
       "alwaysOn": "Always-on VPN",
       "alwaysOnSubtitle": "Also turn on Block connections without VPN in Android's settings, so traffic stays blocked even when Hiddify isn't running.",
       "leakTest": "Check for leaks",

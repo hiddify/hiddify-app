@@ -296,6 +296,57 @@ void main() {
     });
   });
 
+  group('the suggested time zone', () {
+    String? suggest(String? device, List<IpGeo> exit) =>
+        LeakTestReport(exit: exit, region: RegionHints(const [], timeZone: device)).suggestedTimeZone;
+    IpGeo at(String zone, String country, {String ip = '1.1.1.1'}) =>
+        IpGeo(ip: ip, countryCode: country, timeZone: zone);
+    final berlin = at('Europe/Berlin', 'de');
+
+    test("is the exit's where the device's differs, in the same country too", () {
+      expect(suggest('Asia/Tehran', [berlin]), 'Europe/Berlin');
+      expect(suggest('America/New_York', [at('America/Los_Angeles', 'us')]), 'America/Los_Angeles');
+      expect(suggest('UTC', [berlin]), 'Europe/Berlin');
+      expect(suggest('Europe/Oslo', [berlin]), 'Europe/Berlin');
+    });
+
+    test('is none where they match, by an old name too', () {
+      expect(suggest('Europe/Berlin', [berlin]), isNull);
+      expect(suggest('Asia/Calcutta', [at('Asia/Kolkata', 'in')]), isNull);
+      expect(suggest('Asia/Kolkata', [at('Asia/Calcutta', 'in')]), isNull);
+    });
+
+    test('is none where it can not be told', () {
+      expect(suggest(null, [berlin]), isNull);
+      expect(suggest('Asia/Tehran', []), isNull);
+      expect(suggest('Asia/Tehran', [at('', 'de')]), isNull);
+      // IPv4 and IPv6 leave from different places
+      expect(suggest('Asia/Tehran', [berlin, at('Europe/London', 'gb', ip: '2a00::1')]), isNull);
+      expect(suggest('Asia/Tehran', [berlin, at('', 'gb', ip: '2a00::1')]), isNull);
+    });
+
+    test("compares countries for Windows' names", () {
+      expect(suggest('Iran Standard Time', [berlin]), 'Europe/Berlin');
+      expect(suggest('Iran Standard Time', [at('Asia/Tehran', 'ir')]), isNull);
+      // used by many countries: it may be the exit's own
+      expect(suggest('W. Europe Standard Time', [berlin]), isNull);
+    });
+  });
+
+  test("ip.sb's JSON gives the time zone where it knows the place", () {
+    final geo = IpGeo.fromIpSb({
+      'ip': '192.0.2.1',
+      'country_code': 'DE',
+      'asn': 64500,
+      'asn_organization': '',
+      'organization': 'Example',
+      'timezone': 'Europe/Berlin',
+    })!;
+    expect((geo.countryCode, geo.asn, geo.org, geo.timeZone), ('de', 64500, 'Example', 'Europe/Berlin'));
+    expect(IpGeo.fromIpSb({'ip': '192.0.2.1'})!.timeZone, isEmpty);
+    expect(IpGeo.fromIpSb({}), isNull);
+  });
+
   group('IPv6 exit', () {
     const v4 = IpGeo(ip: '203.0.113.7', countryCode: 'de', asn: 24940);
     const home = {'ir'};

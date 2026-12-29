@@ -262,6 +262,11 @@ abstract class ConfigOptions {
   /// The kill switch has a row in the quick settings also while off; while on it always has one.
   static final killSwitchInQuickSettings = PreferencesNotifier.create<bool, bool>("kill-switch-quick", false);
 
+  /// The leak test suggests the time zone of the exit, and runs again as the exit changes (hiddify-core
+  /// #294). On the kill switch page, and it works with the kill switch off too. Off by default, and
+  /// not in [preferences]: only the user turns it on, never an imported settings file.
+  static final suggestExitTimeZone = PreferencesNotifier.create<bool, bool>("suggest-exit-time-zone", false);
+
   /// The kill switch is on and only a hold stops the VPN.
   static final killSwitchHoldToStop = Provider<bool>((ref) => ref.watch(killSwitch) && ref.watch(killSwitchHold));
 
