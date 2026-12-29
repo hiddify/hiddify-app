@@ -23,10 +23,38 @@ void main() {
   final skip = executable == null ? 'no Chromium here' : null;
   const arguments = ['--headless=new', '--no-sandbox', '--disable-gpu'];
 
-  Future<AuthBrowserResult?> signIn(HttpServer site, AuthBrowser request) =>
-      ChromiumSignIn(request, proxyPort: site.port, arguments: arguments)
-          .run(executable!)
-          .timeout(const Duration(seconds: 60));
+  Future<AuthBrowserResult?> signIn(HttpServer site, AuthBrowser request) => ChromiumSignIn(
+    request,
+    proxyPort: site.port,
+    arguments: arguments,
+  ).run(executable!).timeout(const Duration(seconds: 60));
+
+  test('the snap of Chromium gets its profile where the app can read it too', () async {
+    final home = await Directory.systemTemp.createTemp('home-');
+    addTearDown(() => home.delete(recursive: true));
+    Future<String> parent(String executable) async =>
+        (await ChromiumSignIn.profileParent(executable, home: home.path)).path;
+    final common = '${home.path}/snap/chromium/common';
+    expect(await parent('/snap/bin/chromium'), common);
+    expect(Directory(common).existsSync(), isTrue);
+
+    final script = File(
+      '${home.path}/chromium-browser',
+    )..writeAsStringSync('#!/bin/sh\nif ! [ -x /snap/bin/chromium ]; then exit 1; fi\nexec /snap/bin/chromium "\$@"\n');
+    expect(await parent(script.path), common);
+    final chrome = File('${home.path}/google-chrome')..writeAsStringSync('#!/bin/bash\nexec "\$HERE/chrome" "\$@"\n');
+    expect(await parent(chrome.path), Directory.systemTemp.path);
+  });
+
+  test('the browser does not wait for the keyring of the desktop', () async {
+    final folder = await Directory.systemTemp.createTemp('browser-');
+    addTearDown(() => folder.delete(recursive: true));
+    final browser = File('${folder.path}/chrome')
+      ..writeAsStringSync('#!/bin/sh\nprintf "%s\\n" "\$@" > "${folder.path}/arguments"\n');
+    await Process.run('chmod', ['755', browser.path]);
+    expect(await ChromiumSignIn(AuthBrowser(url: 'http://vpn.test/'), proxyPort: 1).run(browser.path), isNull);
+    expect(File('${folder.path}/arguments').readAsLinesSync(), contains('--password-store=basic'));
+  });
 
   test('the cookies of the last page, also those a script cannot read', () async {
     final site = await _site((request) {

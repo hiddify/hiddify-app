@@ -61,6 +61,28 @@ class ChromiumSignIn {
     return candidates.where((path) => File(path).existsSync()).firstOrNull;
   }
 
+  /// Where the folder of the browser's empty profile goes: the system's temporary folder, but for the snap
+  /// of Chromium, Ubuntu's own. A snap has a `/tmp` of its own, so the app never saw the port its DevTools
+  /// listen on; the snap's folder in the user's home both can use.
+  static Future<Directory> profileParent(String executable, {String? home}) async {
+    final userHome = home ?? Platform.environment['HOME'];
+    final snap = Platform.isLinux && userHome != null ? await _snapOf(executable) : null;
+    if (snap == null) return Directory.systemTemp;
+    return Directory(p.join(userHome!, 'snap', snap, 'common')).create(recursive: true);
+  }
+
+  /// The name of the snap [executable] starts; null when it is none.
+  static Future<String?> _snapOf(String executable) async {
+    final inSnap = RegExp(r'^/snap/bin/([\w-]+)$');
+    if (inSnap.firstMatch(executable)?[1] case final name?) return name;
+    // Ubuntu's package chromium-browser is a script that starts the snap; the browsers themselves are large
+    final file = File(executable);
+    if (await file.length() > 65536) return null;
+    final script = utf8.decode(await file.readAsBytes(), allowMalformed: true);
+    if (!script.startsWith('#!')) return null;
+    return RegExp(r'/snap/bin/([\w-]+)').firstMatch(script)?[1];
+  }
+
   /// Closes the browser; [run] then answers null.
   void cancel() => _finish(null);
 
@@ -70,7 +92,7 @@ class ChromiumSignIn {
 
   /// Opens [executable] and waits for the sign-in: null when the user closed the browser, or [cancel].
   Future<AuthBrowserResult?> run(String executable) async {
-    final profile = await Directory.systemTemp.createTemp('hiddify-sign-in-');
+    final profile = await (await profileParent(executable)).createTemp('hiddify-sign-in-');
     Process? process;
     Timer? poll;
     try {
@@ -82,6 +104,9 @@ class ChromiumSignIn {
         '--no-default-browser-check',
         '--disable-extensions',
         '--disable-sync',
+        // on Linux it waits for the desktop's keyring otherwise, before the first page: one that is locked, as after
+        // an automatic login, asks for a password, and one that does not answer kept the page empty
+        '--password-store=basic',
         '--new-window',
         ...arguments,
         'about:blank',

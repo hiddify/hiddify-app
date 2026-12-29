@@ -463,7 +463,8 @@
         "challengeFailed": "The server no longer waits for this answer. Reconnect to try again.",
         "browserMsg": "Sign in to “${name}” in the browser window that opened.",
         "browserMissing": "To sign in, install Chrome, Edge, or Chromium, then reconnect.",
-        "browserFailed": "The sign-in page did not open. Reconnect to try again."
+        "browserFailed": "The sign-in page did not open. Reconnect to try again.",
+        "browserOldSystem": "If this page does not load, update your system: in VPN mode, signing in needs ${system} or later."
       },
       "protection": {
         "fullMsg": "This profile is encrypted by its provider. You can connect with it, but its config cannot be viewed, edited or shared.",

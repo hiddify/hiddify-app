@@ -463,7 +463,8 @@
         "challengeFailed": "服务器已不再等待此回答。请重新连接后再试。",
         "browserMsg": "请在打开的浏览器窗口中登录“${name}”。",
         "browserMissing": "要登录，请安装 Chrome、Edge 或 Chromium，然后重新连接。",
-        "browserFailed": "登录页面未能打开。请重新连接后再试。"
+        "browserFailed": "登录页面未能打开。请重新连接后再试。",
+        "browserOldSystem": "如果此页面无法加载，请更新系统：在 VPN 模式下，登录需要 ${system} 或更高版本。"
       },
       "protection": {
         "fullMsg": "此配置文件已由服务商加密。你可以用它连接，但无法查看、编辑或分享其配置。",

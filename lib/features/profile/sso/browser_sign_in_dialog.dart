@@ -6,7 +6,9 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/features/profile/sso/chromium_sign_in.dart';
 import 'package:hiddify/features/profile/sso/sign_in_watch.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
+import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -38,6 +40,16 @@ class BrowserSignInDialog extends ConsumerStatefulWidget {
   /// Whether the app shows the page itself.
   static bool get embedded => PlatformUtils.isMobile || PlatformUtils.isMacOS;
 
+  /// Why the page may stay empty in VPN mode where the web view is too old to take the core's proxy: it goes into
+  /// the VPN that waits for this sign-in. It loads all the same while another proxy is in use.
+  static String oldSystemHint(Translations t) => t.pages.profiles.credentials.browserOldSystem(
+    system: PlatformUtils.isIOS
+        ? 'iOS 17'
+        : PlatformUtils.isMacOS
+        ? 'macOS 14'
+        : 'Android System WebView 72',
+  );
+
   @override
   ConsumerState<BrowserSignInDialog> createState() => _BrowserSignInDialogState();
 }
@@ -54,6 +66,9 @@ class _BrowserSignInDialogState extends ConsumerState<BrowserSignInDialog> with 
   bool _started = false;
   bool _closed = false;
   int _progress = 0;
+
+  /// The page takes the way of the connection that waits for it, see [oldSystemHint].
+  bool _throughVpn = false;
   String? _error;
 
   @override
@@ -115,7 +130,11 @@ class _BrowserSignInDialogState extends ConsumerState<BrowserSignInDialog> with 
         if (!_started) await _runBrowser(port);
         return;
       }
-      if (!await _useProxy(port)) loggy.warning("this web view takes no proxy: the sign-in page goes directly");
+      if (!await _useProxy(port)) {
+        loggy.warning("this web view takes no proxy: the sign-in page goes as the app does");
+        final mode = ref.read(ConfigOptions.serviceMode).effective(killSwitch: ref.read(ConfigOptions.killSwitch));
+        _throughVpn = mode != ServiceMode.proxy && mode != ServiceMode.systemProxy;
+      }
       if (!_started) await _openPage();
     } catch (error, stackTrace) {
       loggy.warning("could not open the sign-in page", error, stackTrace);
@@ -253,7 +272,18 @@ class _BrowserSignInDialogState extends ConsumerState<BrowserSignInDialog> with 
               child: _progress < 100 ? LinearProgressIndicator(value: _progress / 100) : const SizedBox(height: 4),
             ),
           ),
-          body: SafeArea(child: WebViewWidget(controller: web)),
+          body: SafeArea(
+            child: Column(
+              children: [
+                if (_throughVpn)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Text(BrowserSignInDialog.oldSystemHint(t), style: Theme.of(context).textTheme.bodySmall),
+                  ),
+                Expanded(child: WebViewWidget(controller: web)),
+              ],
+            ),
+          ),
         ),
       ),
     );
