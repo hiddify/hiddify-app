@@ -237,7 +237,7 @@ void main() {
     final t = await show(tester);
     final a = t.dialogs.serviceCheck.address;
     final address = ServiceCheckAddress(
-      ip: '62.210.91.10',
+      ip: '203.0.113.10',
       countryCode: 'FR',
       country: 'France',
       region: 'Île-de-France',
@@ -277,14 +277,14 @@ void main() {
     );
     await tester.pump();
     // at the head: the address, its place and network, and its kind
-    expect(find.text('62.210.91.10'), findsOneWidget);
+    expect(find.text('203.0.113.10'), findsOneWidget);
     expect(find.text('Paris, Île-de-France, France · Scaleway SAS'), findsOneWidget);
     expect(find.text(a.kinds.datacenter), findsOneWidget);
     // Google takes the address for a country without Gemini: the verdict is unknown, and says why
     expect(find.text(t.dialogs.serviceCheck.details.googlePlaces(country: 'IR')), findsOneWidget);
     expect(find.text(t.dialogs.serviceCheck.status.unknown), findsOneWidget);
 
-    await tester.tap(find.text('62.210.91.10'));
+    await tester.tap(find.text('203.0.113.10'));
     await tester.pumpAndSettle();
     final sheet = find.byType(ServiceCheckDetails);
     expect(find.descendant(of: sheet, matching: find.text('AS12876 · Scaleway SAS')), findsOneWidget);
