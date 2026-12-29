@@ -24,6 +24,12 @@ import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// How a [ProfileTile] looks while it is dragged in a reorderable list: only the card itself. The
+/// list's default puts the whole item on a square, raised surface, which shows behind the round
+/// corners of the card and in the gap below it.
+Widget profileDragDecorator(Widget child, int index, Animation<double> animation) =>
+    Material(type: MaterialType.transparency, child: child);
+
 class ProfileTile extends HookConsumerWidget {
   const ProfileTile({
     super.key,

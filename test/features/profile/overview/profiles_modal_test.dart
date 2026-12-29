@@ -53,6 +53,15 @@ void main() {
       await drag.moveBy(const Offset(0, 12));
       await tester.pump(const Duration(milliseconds: 50));
     }
+    // #3158: the dragged card lay on a square, raised surface that showed around it
+    final behindCard = tester.widgetList<Material>(
+      find.ancestor(
+        of: find.ancestor(of: find.text('A'), matching: find.byType(Card)),
+        matching: find.byType(Material),
+      ),
+    );
+    expect(behindCard, isNotEmpty);
+    expect(behindCard.where((m) => m.elevation > 0), isEmpty);
     await drag.up();
     await tester.pumpAndSettle();
     expect(notifier.moves, [(1, 2)]);

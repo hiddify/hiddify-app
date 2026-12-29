@@ -73,6 +73,7 @@ class ProfilesPage extends HookConsumerWidget {
         data: (data) => ReorderableListView.builder(
           padding: const EdgeInsets.all(12).copyWith(bottom: 84),
           buildDefaultDragHandles: false,
+          proxyDecorator: profileDragDecorator,
           // onReorderItem reports newIndex already adjusted for the dragged item's removal
           onReorderItem: (oldIndex, newIndex) =>
               ref.read(profilesNotifierProvider.notifier).reorder(oldIndex, newIndex),

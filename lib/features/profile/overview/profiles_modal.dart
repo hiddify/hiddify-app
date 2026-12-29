@@ -39,6 +39,7 @@ class ProfilesModal extends HookConsumerWidget {
                   padding: const EdgeInsets.all(12).copyWith(bottom: 12 + 8 + 32),
                   scrollController: scrollController,
                   buildDefaultDragHandles: false,
+                  proxyDecorator: profileDragDecorator,
                   onReorderItem: (oldIndex, newIndex) =>
                       ref.read(profilesNotifierProvider.notifier).reorder(oldIndex, newIndex),
                   itemBuilder: (context, index) => Padding(
