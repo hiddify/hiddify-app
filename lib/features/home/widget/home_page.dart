@@ -249,12 +249,27 @@ class HomeTitle extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     return Row(
+      // the name's letters and the logo stand on one line (centred, the name was some pixels higher)
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
       children: [
         // Both sides: bootstrap precaches the SVG (#2800), but when that fails or times out it is
         // decoded after the first frame, and until then flutter_svg lays out an empty box of the
         // given size. With the height alone that box had no width, so the title moved right when
         // the logo arrived (#2789).
-        Assets.images.logo.svg(width: 24, height: 24),
+        // In a text of its own: only a text has a baseline for the row to align.
+        Text.rich(
+          WidgetSpan(
+            alignment: PlaceholderAlignment.aboveBaseline,
+            baseline: TextBaseline.alphabetic,
+            child: Transform.translate(
+              // the drawing ends 1.6 of its 64 units above the bottom of its box
+              offset: const Offset(0, 24 * 1.6 / 64),
+              child: Assets.images.logo.svg(width: 24, height: 24),
+            ),
+          ),
+          textScaler: TextScaler.noScaling,
+        ),
         const Gap(8),
         Text.rich(
           TextSpan(

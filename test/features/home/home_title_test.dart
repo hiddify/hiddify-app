@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/app_info/app_info_provider.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -47,6 +49,48 @@ void main() {
     expect(tester.getTopLeft(title), first);
     expect(first.dx, greaterThanOrEqualTo(24 + 8));
   });
+
+  for (final (locale, direction) in [(AppLocale.en, TextDirection.ltr), (AppLocale.fa, TextDirection.rtl)]) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('the name stands on the bottom of the logo (${locale.name}, text x$scale)', (tester) async {
+        final t = (await tester.runAsync(() => locale.build()))!;
+        final container = ProviderContainer(
+          overrides: [
+            translationsProvider.overrideWith((ref) => t),
+            appInfoProvider.overrideWith(_AppInfo.new),
+          ],
+        );
+        addTearDown(container.dispose);
+        await container.read(appInfoProvider.future);
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              home: MediaQuery(
+                data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+                child: Directionality(
+                  textDirection: direction,
+                  child: Scaffold(appBar: AppBar(title: const HomeTitle())),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final logo = tester.getRect(find.byType(SvgPicture));
+        final title = find.textContaining(t.common.appTitle, findRichText: true);
+        final paragraph = tester.renderObject<RenderParagraph>(title);
+        final baseline =
+            tester.getTopLeft(title).dy +
+            paragraph.getDryBaseline(paragraph.constraints, TextBaseline.alphabetic)!;
+
+        expect(logo.size, const Size(24, 24));
+        // the drawing ends 1.6 of its 64 units above the bottom of its box
+        expect(logo.bottom - 24 * 1.6 / 64, moreOrLessEquals(baseline, epsilon: .5));
+      });
+    }
+  }
 }
 
 class _AppInfo extends AppInfo {
