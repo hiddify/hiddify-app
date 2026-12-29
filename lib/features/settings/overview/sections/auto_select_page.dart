@@ -74,6 +74,7 @@ class _RealSpeedTest extends ConsumerWidget {
     final a = t.pages.settings.autoSelect;
     final theme = Theme.of(context);
     final enabled = ref.watch(ConfigOptions.realSpeedTest);
+    final goal = ref.watch(ConfigOptions.defaultProxy);
     final upload = ref.watch(ConfigOptions.realSpeedTestUploadBytes);
     final download = ref.watch(ConfigOptions.realSpeedTestDownloadBytes);
     String present(int bytes) => bytes == 0 ? a.realSpeedTestNone : a.realSpeedTestKb(size: bytes >> 10);
@@ -124,6 +125,12 @@ class _RealSpeedTest extends ConsumerWidget {
               upload == 0 && download == 0 ? a.realSpeedTestNoSize : a.realSpeedTestWarning,
               style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
             ),
+          ),
+        // where to see that the check ran: the "Highest speed" goal runs it whatever the switch says
+        if (goal == DefaultProxy.speed || (enabled && (upload > 0 || download > 0)))
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Text(a.realSpeedTestMark, style: theme.textTheme.bodySmall),
           ),
       ],
     );

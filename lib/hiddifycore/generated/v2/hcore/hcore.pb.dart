@@ -625,6 +625,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
     $core.bool? uploadQueued,
     $core.bool? downloadQueued,
     AuthChallenge? authChallenge,
+    TransferCheck? transferCheck,
   }) {
     final result = create();
     if (tag != null) result.tag = tag;
@@ -662,6 +663,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
     if (uploadQueued != null) result.uploadQueued = uploadQueued;
     if (downloadQueued != null) result.downloadQueued = downloadQueued;
     if (authChallenge != null) result.authChallenge = authChallenge;
+    if (transferCheck != null) result.transferCheck = transferCheck;
     return result;
   }
 
@@ -710,6 +712,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
     ..aOB(33, _omitFieldNames ? '' : 'uploadQueued')
     ..aOB(34, _omitFieldNames ? '' : 'downloadQueued')
     ..aOM<AuthChallenge>(35, _omitFieldNames ? '' : 'authChallenge', subBuilder: AuthChallenge.create)
+    ..aOM<TransferCheck>(36, _omitFieldNames ? '' : 'transferCheck', subBuilder: TransferCheck.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1046,6 +1049,17 @@ class OutboundInfo extends $pb.GeneratedMessage {
   void clearAuthChallenge() => $_clearField(35);
   @$pb.TagNumber(35)
   AuthChallenge ensureAuthChallenge() => $_ensure(34);
+
+  @$pb.TagNumber(36)
+  TransferCheck get transferCheck => $_getN(35);
+  @$pb.TagNumber(36)
+  set transferCheck(TransferCheck value) => $_setField(36, value);
+  @$pb.TagNumber(36)
+  $core.bool hasTransferCheck() => $_has(35);
+  @$pb.TagNumber(36)
+  void clearTransferCheck() => $_clearField(36);
+  @$pb.TagNumber(36)
+  TransferCheck ensureTransferCheck() => $_ensure(35);
 }
 
 /// AuthChallenge is a form a VPN server (OpenConnect, OpenVPN) shows during the login, such as one for
@@ -7958,6 +7972,85 @@ class DownloadFileProgress extends $pb.GeneratedMessage {
   $core.bool hasVia() => $_has(6);
   @$pb.TagNumber(7)
   void clearVia() => $_clearField(7);
+}
+
+/// TransferCheck is a result of the automatic transfer check: a small upload, download or both through
+/// the fastest proxies after the periodic URL tests. It is not a speed test: time_ms includes connecting.
+class TransferCheck extends $pb.GeneratedMessage {
+  factory TransferCheck({
+    $core.bool? passed,
+    $core.int? timeMs,
+    $fixnum.Int64? at,
+  }) {
+    final result = create();
+    if (passed != null) result.passed = passed;
+    if (timeMs != null) result.timeMs = timeMs;
+    if (at != null) result.at = at;
+    return result;
+  }
+
+  TransferCheck._();
+
+  factory TransferCheck.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory TransferCheck.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'TransferCheck',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
+ createEmptyInstance: create)
+    ..aOB(1, _omitFieldNames ? '' : 'passed')
+    ..aI(2, _omitFieldNames ? '' : 'timeMs')
+    ..aInt64(3, _omitFieldNames ? '' : 'at')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TransferCheck clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TransferCheck copyWith(void Function(TransferCheck) updates) =>
+      super.copyWith((message) => updates(message as TransferCheck)) as TransferCheck;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static TransferCheck create() => TransferCheck._();
+  @$core.override
+  TransferCheck createEmptyInstance() => create();
+  static $pb.PbList<TransferCheck> createRepeated() => $pb.PbList<TransferCheck>();
+  @$core.pragma('dart2js:noInline')
+  static TransferCheck getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TransferCheck>(create);
+  static TransferCheck? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.bool get passed => $_getBF(0);
+  @$pb.TagNumber(1)
+  set passed($core.bool value) => $_setBool(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPassed() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPassed() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get timeMs => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set timeMs($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTimeMs() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTimeMs() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get at => $_getI64(2);
+  @$pb.TagNumber(3)
+  set at($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasAt() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearAt() => $_clearField(3);
 }
 
 const $core.bool _omitFieldNames = $core.bool.fromEnvironment('protobuf.omit_field_names');

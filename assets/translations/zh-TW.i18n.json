@@ -192,6 +192,11 @@
         "hint": "點按：上傳速度 · 長按：下載速度",
         "hintBoth": "點按：兩個速度 · 長按：下載速度"
       },
+      "speedCheck": {
+        "title": "自動速度檢查",
+        "passed": "通過，用時 ${seconds} 秒",
+        "failed": "未通過"
+      },
       "speedTest": {
         "title": "測速",
         "what": "測試項目",

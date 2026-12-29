@@ -189,6 +189,11 @@
         "hint": "Toucher : débit montant · Maintenir : débit descendant",
         "hintBoth": "Toucher : les deux débits · Maintenir : débit descendant"
       },
+      "speedCheck": {
+        "title": "Vérification automatique de la vitesse",
+        "passed": "Réussie en ${seconds} s",
+        "failed": "Échouée"
+      },
       "speedTest": {
         "title": "Test de débit",
         "what": "Que tester",

@@ -261,6 +261,11 @@
         "hintBoth": "Tap: both speeds · Hold: download speed",
         "queued": "Waiting for its turn to be tested"
       },
+      "speedCheck": {
+        "title": "Automatic speed check",
+        "passed": "Passed in ${seconds} s",
+        "failed": "Failed"
+      },
       "speedTest": {
         "title": "Speed test",
         "what": "What to test",
@@ -1036,6 +1041,7 @@
         "realSpeedTestNoSize": "Choose an upload or download size: with both at none nothing is tested.",
         "realSpeedTestUpload": "Upload size",
         "realSpeedTestDownload": "Download size",
+        "realSpeedTestMark": "After each test, the servers checked this way get a speedometer mark on the proxies page: green if they passed, red if they failed.",
         "realSpeedTestNone": "None",
         "realSpeedTestKb": "$size KB",
         "manualNote": "A server you pick by hand on the proxies page is kept until you choose a goal here again.",

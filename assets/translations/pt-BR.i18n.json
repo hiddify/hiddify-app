@@ -189,6 +189,11 @@
         "hint": "Toque: velocidade de upload · Segure: velocidade de download",
         "hintBoth": "Toque: as duas velocidades · Segure: velocidade de download"
       },
+      "speedCheck": {
+        "title": "Verificação automática de velocidade",
+        "passed": "Aprovado em ${seconds} s",
+        "failed": "Reprovado"
+      },
       "speedTest": {
         "title": "Teste de velocidade",
         "what": "O que testar",

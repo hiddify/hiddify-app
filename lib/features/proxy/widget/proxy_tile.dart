@@ -16,6 +16,7 @@ import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
 import 'package:hiddify/features/proxy/widget/proxy_type_label.dart';
 import 'package:hiddify/features/proxy/widget/server_upgrade.dart';
+import 'package:hiddify/features/proxy/widget/transfer_check.dart';
 import 'package:hiddify/features/proxy/widget/upload_speed.dart';
 import 'package:hiddify/gen/assets.gen.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
@@ -159,6 +160,8 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
           // (a time past what a DateTime holds, from a damaged marks file, would throw in build)
           if (proxy.lastUse > 0 && proxy.lastUse <= _maxDateTimeMs)
             _UsedBeforeBadge(lastUse: proxy.lastUse.toInt(), faded: faded),
+          // its speed was checked automatically: whether the check ran, and what it found
+          if (proxy.hasTransferCheck()) TransferCheckBadge(proxy.transferCheck, faded: faded),
           Flexible(
             child: ProxyTypeLabel(
               proxy.typeWithoutStatus,
@@ -481,13 +484,7 @@ class _UsedBeforeBadge extends ConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     final color = Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: faded ? _fadedAlpha : 1);
     final at = DateTime.fromMillisecondsSinceEpoch(lastUse);
-    final local = MaterialLocalizations.of(context);
-    // 14:05 on a device set to the 24-hour clock, which formatTimeOfDay alone does not follow
-    final time = local.formatTimeOfDay(
-      TimeOfDay.fromDateTime(at),
-      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    );
-    final when = '${local.formatShortDate(at)} $time';
+    final when = shortDateTime(context, at);
     return Tooltip(
       message: '${t.pages.proxies.usedBefore} · $when',
       // the tooltip is also what a screen reader says

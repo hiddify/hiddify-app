@@ -189,6 +189,11 @@
         "hint": "Dokun: yükleme hızı · Basılı tut: indirme hızı",
         "hintBoth": "Dokun: iki hız · Basılı tut: indirme hızı"
       },
+      "speedCheck": {
+        "title": "Otomatik hız denetimi",
+        "passed": "${seconds} sn içinde geçti",
+        "failed": "Başarısız"
+      },
       "speedTest": {
         "title": "Hız testi",
         "what": "Ne test edilsin",

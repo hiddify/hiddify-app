@@ -41,6 +41,11 @@ hiddify-sing-box.
   `OutboundGroup.in_use`, one for `lowest`, up to three for `balance` as it spreads, and none for a strategy
   that chooses among all of them for each connection. `selected` is not enough: of a mode that spreads,
   it is only the fastest one. A tap on a marked row picks that proxy, which then stays.
+- A speedometer (`TransferCheckBadge`) marks the proxies the core's automatic transfer check went through,
+  green when they passed and red when not; its tooltip and the proxy dialog say how long the transfer took and
+  when (`OutboundInfo.transfer_check`). Only the fastest few proxies and the one in use are checked, after each
+  round of URL tests, so the others have no mark. When none passed, the core takes the test site for down and
+  marks none.
 
 ## Actions
 

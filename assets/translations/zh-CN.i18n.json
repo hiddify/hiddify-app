@@ -261,6 +261,11 @@
         "hintBoth": "点按：两个速度 · 长按：下载速度",
         "queued": "排队等待测试"
       },
+      "speedCheck": {
+        "title": "自动速度检查",
+        "passed": "通过，用时 ${seconds} 秒",
+        "failed": "未通过"
+      },
       "speedTest": {
         "title": "测速",
         "what": "测试项目",
@@ -1035,6 +1040,7 @@
         "realSpeedTestNoSize": "请选择上传或下载大小：两者都为“无”时不会进行测试。",
         "realSpeedTestUpload": "上传大小",
         "realSpeedTestDownload": "下载大小",
+        "realSpeedTestMark": "每次测试后，经过此检查的服务器会在代理页面显示速度表标记：绿色表示通过，红色表示未通过。",
         "realSpeedTestNone": "无",
         "realSpeedTestKb": "$size KB",
         "manualNote": "在代理页面手动选择的服务器会一直保留，直到你在这里再次选择目标。",

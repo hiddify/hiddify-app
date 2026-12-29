@@ -499,6 +499,16 @@ const OutboundInfo$json = {
       '10': 'authChallenge',
       '17': true
     },
+    {
+      '1': 'transfer_check',
+      '3': 36,
+      '4': 1,
+      '5': 11,
+      '6': '.hcore.TransferCheck',
+      '9': 5,
+      '10': 'transferCheck',
+      '17': true
+    },
   ],
   '8': [
     {'1': '_ipinfo'},
@@ -506,6 +516,7 @@ const OutboundInfo$json = {
     {'1': '_group_selected_tag_display'},
     {'1': '_server_ipinfo'},
     {'1': '_auth_challenge'},
+    {'1': '_transfer_check'},
   ],
 };
 
@@ -535,8 +546,10 @@ final $typed_data.Uint8List outboundInfoDescriptor =
         '9yZS5JcEluZm9IA1IMc2VydmVySXBpbmZviAEBEiMKDXVwbG9hZF9xdWV1ZWQYISABKAhSDHVw'
         'bG9hZFF1ZXVlZBInCg9kb3dubG9hZF9xdWV1ZWQYIiABKAhSDmRvd25sb2FkUXVldWVkEkAKDm'
         'F1dGhfY2hhbGxlbmdlGCMgASgLMhQuaGNvcmUuQXV0aENoYWxsZW5nZUgEUg1hdXRoQ2hhbGxl'
-        'bmdliAEBQgkKB19pcGluZm9CFQoTX2dyb3VwX3NlbGVjdGVkX3RhZ0IdChtfZ3JvdXBfc2VsZW'
-        'N0ZWRfdGFnX2Rpc3BsYXlCEAoOX3NlcnZlcl9pcGluZm9CEQoPX2F1dGhfY2hhbGxlbmdl');
+        'bmdliAEBEkAKDnRyYW5zZmVyX2NoZWNrGCQgASgLMhQuaGNvcmUuVHJhbnNmZXJDaGVja0gFUg'
+        '10cmFuc2ZlckNoZWNriAEBQgkKB19pcGluZm9CFQoTX2dyb3VwX3NlbGVjdGVkX3RhZ0IdChtf'
+        'Z3JvdXBfc2VsZWN0ZWRfdGFnX2Rpc3BsYXlCEAoOX3NlcnZlcl9pcGluZm9CEQoPX2F1dGhfY2'
+        'hhbGxlbmdlQhEKD190cmFuc2Zlcl9jaGVjaw==');
 
 @$core.Deprecated('Use authChallengeDescriptor instead')
 const AuthChallenge$json = {
@@ -2044,3 +2057,18 @@ final $typed_data.Uint8List downloadFileProgressDescriptor =
         '90YWwYAiABKANSBXRvdGFsEhIKBGRvbmUYAyABKAhSBGRvbmUSKgoFZXJyb3IYBCABKA4yFC5o'
         'Y29yZS5GZXRjaFVybEVycm9yUgVlcnJvchIhCgxlcnJvcl9kZXRhaWwYBSABKAlSC2Vycm9yRG'
         'V0YWlsEh8KC3N0YXR1c19jb2RlGAYgASgFUgpzdGF0dXNDb2RlEhAKA3ZpYRgHIAEoCVIDdmlh');
+
+@$core.Deprecated('Use transferCheckDescriptor instead')
+const TransferCheck$json = {
+  '1': 'TransferCheck',
+  '2': [
+    {'1': 'passed', '3': 1, '4': 1, '5': 8, '10': 'passed'},
+    {'1': 'time_ms', '3': 2, '4': 1, '5': 5, '10': 'timeMs'},
+    {'1': 'at', '3': 3, '4': 1, '5': 3, '10': 'at'},
+  ],
+};
+
+/// Descriptor for `TransferCheck`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List transferCheckDescriptor =
+    $convert.base64Decode('Cg1UcmFuc2ZlckNoZWNrEhYKBnBhc3NlZBgBIAEoCFIGcGFzc2VkEhcKB3RpbWVfbXMYAiABKA'
+        'VSBnRpbWVNcxIOCgJhdBgDIAEoA1ICYXQ=');

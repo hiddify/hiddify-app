@@ -21,6 +21,7 @@ import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/features/proxy/service_check/service_check_dialog.dart';
 import 'package:hiddify/features/proxy/widget/insecure_proxy.dart';
 import 'package:hiddify/features/proxy/widget/server_upgrade.dart';
+import 'package:hiddify/features/proxy/widget/transfer_check.dart';
 import 'package:hiddify/features/proxy/widget/upload_speed.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/widget/preference_tile.dart';
@@ -395,6 +396,8 @@ class OutboundInfoWidget extends ConsumerWidget {
         ),
       if (ip.org.isNotEmpty) (Icons.business_outlined, info.organization, ip.org),
       if (server.isNotEmpty) (Icons.dns_outlined, info.server, server),
+      if (proxy.hasTransferCheck())
+        (Icons.speed_rounded, t.pages.proxies.speedCheck.title, transferCheckText(context, t, proxy.transferCheck)),
       if (proxy.tag != proxy.tagDisplay) (Icons.sell_outlined, info.fullTag, proxy.tag),
     ];
     return Column(

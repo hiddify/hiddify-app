@@ -189,6 +189,11 @@
         "hint": "Toca: velocidad de subida · Mantén: velocidad de descarga",
         "hintBoth": "Toca: ambas velocidades · Mantén: velocidad de descarga"
       },
+      "speedCheck": {
+        "title": "Comprobación automática de velocidad",
+        "passed": "Superada en ${seconds} s",
+        "failed": "No superada"
+      },
       "speedTest": {
         "title": "Prueba de velocidad",
         "what": "Qué probar",

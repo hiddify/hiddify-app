@@ -189,6 +189,11 @@
         "hint": "Ketuk: kecepatan unggah · Tahan: kecepatan unduh",
         "hintBoth": "Ketuk: kedua kecepatan · Tahan: kecepatan unduh"
       },
+      "speedCheck": {
+        "title": "Pemeriksaan kecepatan otomatis",
+        "passed": "Lulus dalam ${seconds} dtk",
+        "failed": "Gagal"
+      },
       "speedTest": {
         "title": "Tes kecepatan",
         "what": "Yang dites",
