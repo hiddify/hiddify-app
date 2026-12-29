@@ -75,7 +75,8 @@ not send. Any browser on the network can also open the address and send through 
    settings. Lines that are themselves subscription links are fetched too.
 3. Headers are read from the HTTP response and from `#key: value` lines at the top of the body
    (`populateHeaders`, only `allowedProfileHeaders`). They give the name (`profile-title`, …),
-   `subscription-userinfo` (traffic and expiry), `profile-update-interval` (hours, 1–8760) and
+   `subscription-userinfo` (traffic and expiry; only `upload` and `download` are required — an omitted
+   `total` means unlimited and an omitted `expire` means no expiry), `profile-update-interval` (hours, 1–8760) and
    profile overrides (`fragment`, `keep-top`, `extra-security`, `block-quic`). The user's own choice of extra
    security, the unblocker or neither for the profile wins over `extra-security` (see
    [settings.md](settings.md), "A chain per subscription").

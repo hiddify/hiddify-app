@@ -448,7 +448,9 @@ class ProfileParser with InfraLogger {
       final value = num.tryParse(parts[1].trim());
       map[key] = (value == null || !value.isFinite || value < 0) ? null : value.toInt();
     }
-    if (map case {"upload": final upload?, "download": final download?, "total": final total, "expire": var expire}) {
+    if (map case {"upload": final upload?, "download": final download?}) {
+      final total = map["total"];
+      var expire = map["expire"];
       final total1 = (total == null || total == 0) ? infiniteTrafficThreshold + 1 : total;
       // An expiry past the threshold is no expiry; it may also be beyond what DateTime holds.
       // One below [minimumExpireTimestamp] is no instant either (e.g. a duration such as `expire=7`):
