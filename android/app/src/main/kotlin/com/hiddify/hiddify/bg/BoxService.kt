@@ -445,7 +445,11 @@ class BoxService(
             return
         }
         if (status.value == Status.Stopping) {
-            if (byUser) userStopped = true
+            if (byUser) {
+                userStopped = true
+                // written now too: the stop under way is the app's own, which leaves it to teardown
+                GlobalScope.launch(Dispatchers.IO) { Settings.startedByUser = false }
+            }
             return
         }
         status.value = Status.Stopping
@@ -706,9 +710,11 @@ class BoxService(
      */
     private fun stopAfterCrash(): Int {
         Log.w(TAG, "restarted by Android after the process crashed: not starting the core again")
-        Settings.startedByUser = false
         val block = KillSwitch.on && service is VPNService
+        // first: the next line writes both to the disk, and one without the other would let the traffic out
+        // after another restart
         Settings.killSwitchBlocked = block
+        Settings.startedByUser = false
         if (block) return restoreBlock()
         service.stopSelf()
         return StartCommand.NOT_RUNNING
