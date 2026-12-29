@@ -14,6 +14,9 @@ part 'window_notifier.g.dart';
 const minimumWindowSize = Size(368, 568);
 const defaultWindowSize = Size(868, 668);
 
+/// The title of the window of an app that is quitting: any but the one windows/runner looks for.
+const exitingTitle = 'Hiddify (closing)';
+
 @Riverpod(keepAlive: true)
 class WindowNotifier extends _$WindowNotifier with AppLogger {
   /// A silent start leaves the window hidden, so the saved maximized state waits for [show].
@@ -183,7 +186,22 @@ class WindowNotifier extends _$WindowNotifier with AppLogger {
     }
   }
 
+  bool _exiting = false;
+
+  /// Quits the app. The window goes at once: what follows waits for the VPN service or the core, seconds when
+  /// one is slow, and the window stood there meanwhile as if the app had frozen (#3145).
   Future<void> exit() async {
+    if (_exiting) return;
+    _exiting = true;
+    seeWindow(hidden: true);
+    try {
+      // Windows: a copy started meanwhile looks for the window by its title. It must not bring this one back,
+      // but wait for this copy to end (windows/runner/main.cpp)
+      if (PlatformUtils.isWindows) await windowManager.setTitle(exitingTitle);
+      await windowManager.hide();
+    } catch (e) {
+      loggy.warning("error hiding the window on quit", e);
+    }
     // A system VPN belongs to macOS and remains connected after the UI quits.
     // The Disconnect action still explicitly stops it and disables on demand.
     if (!ref.read(hiddifyCoreServiceProvider).core.persistsAfterAppExit) {

@@ -79,9 +79,24 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   }
 
   HANDLE hMutexInstance = CreateMutex(NULL, TRUE, L"HiddifyMutex");
+  // read at once: any call after it may set another one
+  bool other_copy = GetLastError() == ERROR_ALREADY_EXISTS;
   HWND handle = FindWindowA(NULL, "Hiddify");
 
-  if (GetLastError() == ERROR_ALREADY_EXISTS)
+  // Another copy without a window of that title starts, and will have one, or quits: its window is gone at
+  // once, the process a few seconds later (WindowNotifier.exit). Once it has ended, this copy takes its place.
+  for (int waited = 0; other_copy && handle == NULL && waited < 20000; waited += 100)
+  {
+    const DWORD taken = ::WaitForSingleObject(hMutexInstance, 100);
+    if (taken == WAIT_OBJECT_0 || taken == WAIT_ABANDONED)
+    {
+      other_copy = false;
+      break;
+    }
+    handle = FindWindowA(NULL, "Hiddify");
+  }
+
+  if (other_copy)
   {
     // Another copy took the mutex after this one looked for it (Explorer starts one copy per
     // file at once): hand the files to it, waiting for its window, or they are lost.

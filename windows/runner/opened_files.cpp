@@ -39,12 +39,13 @@ HWND FindAppWindow() {
   if (hwnd) {
     return hwnd;
   }
-  HANDLE running = ::OpenMutexW(SYNCHRONIZE, FALSE, L"HiddifyMutex");
-  if (!running) {
-    return nullptr;
-  }
-  ::CloseHandle(running);
   for (int waited = 0; waited < kWaitForWindowMs && !hwnd; waited += 100) {
+    // looked for each time: that copy may be quitting
+    HANDLE running = ::OpenMutexW(SYNCHRONIZE, FALSE, L"HiddifyMutex");
+    if (!running) {
+      return nullptr;
+    }
+    ::CloseHandle(running);
     ::Sleep(100);
     hwnd = ::FindWindow(kWindowClass, kWindowTitle);
   }

@@ -351,6 +351,10 @@ the submodule with `make build-ios-libs`.
   it reopens the window (`AppDelegate.applicationShouldHandleReopen`). Windows and Linux minimize
   instead of hiding, since a hidden window has no taskbar button; `show` restores a minimized
   window and `showOrHide` treats a minimized window as hidden.
+- Quitting (`WindowNotifier.exit`) hides the window first, then disconnects and stops the core, which
+  takes seconds when the VPN service is slow. On Windows the window gets another title
+  (`exitingTitle`), so that a copy started meanwhile does not bring it back: it waits for the old one to
+  end and starts then (`windows/runner/main.cpp`, by the mutex `HiddifyMutex`).
 - The app does not pin itself. Windows forbids it, and macOS and most Linux desktops have no
   supported way; the user pins with the system's own menu.
 
