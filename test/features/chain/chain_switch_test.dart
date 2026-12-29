@@ -5,6 +5,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/chain/notifier/active_chain.dart';
+import 'package:hiddify/features/chain/notifier/chain_profile_notifier.dart';
 import 'package:hiddify/features/chain/notifier/chain_switch.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
@@ -23,10 +24,11 @@ class _Repo implements ProfileRepository {
   _Repo(this.saved);
 
   ProfileEntity saved;
+  final others = <String, ProfileEntity>{};
   final changes = StreamController<ProfileEntity?>.broadcast();
 
   @override
-  TaskEither<ProfileFailure, ProfileEntity?> getById(String id) => TaskEither.of(saved);
+  TaskEither<ProfileFailure, ProfileEntity?> getById(String id) => TaskEither.of(others[id] ?? saved);
 
   @override
   TaskEither<ProfileFailure, Unit> setUserOverride(String id, UserOverride userOverride) => TaskEither(() async {
@@ -143,6 +145,41 @@ void main() {
     await c.read(chainSwitchProvider).set(ChainStatus.extraSecurity, mode: ChainMode.psiphon);
     expect(repo.saved.userOverride?.chain, ChainStatus.extraSecurity);
     expect(c.read(activeChainProvider).hopMode, ChainMode.psiphon);
+  });
+
+  // #3133: the hop of one profile may go through a profile of its own
+  test("a hop picked for the profile stays through off and on, and leaves the settings alone", () async {
+    final c = await containerFor(own: const UserOverride(chain: ChainStatus.unblocker, chainProfileId: 'b'));
+    expect(c.read(ConfigOptions.unblockerMode), isNot(ChainMode.profile));
+    final settingsMode = c.read(ConfigOptions.unblockerMode);
+    expect(c.read(activeChainProvider).hopMode, ChainMode.profile);
+
+    await c.read(chainSwitchProvider).set(ChainStatus.off);
+    await c.read(chainSwitchProvider).set(ChainStatus.unblocker);
+    await c.read(chainSwitchProvider).set(ChainStatus.unblocker, mode: ChainMode.profile);
+    expect(repo.saved.userOverride, const UserOverride(chain: ChainStatus.unblocker, chainProfileId: 'b'));
+    expect(c.read(ConfigOptions.unblockerMode), settingsMode);
+
+    await c.read(chainSwitchProvider).setOwnHopProfile('c');
+    expect(repo.saved.userOverride?.chainProfileId, 'c');
+    expect(connection.reconnected.last?.userOverride?.chainProfileId, 'c');
+  });
+
+  test('another mode takes the place of the hop picked for the profile', () async {
+    final c = await containerFor(own: const UserOverride(chain: ChainStatus.unblocker, chainProfileId: 'b'));
+    await c.read(chainSwitchProvider).set(ChainStatus.unblocker, mode: ChainMode.warp);
+    expect(repo.saved.userOverride, const UserOverride(chain: ChainStatus.unblocker));
+    expect(c.read(activeChainProvider).hopMode, ChainMode.warp);
+  });
+
+  test("the hop's profile is the one picked for the active profile, and the settings keep theirs", () async {
+    final c = await containerFor(own: const UserOverride(chain: ChainStatus.unblocker, chainProfileId: 'b'));
+    await c.read(ConfigOptions.unblockerProfileId.notifier).update('a');
+    await c.read(profileRepositoryProvider.future);
+    repo.others['b'] = ProfileEntity.local(id: 'b', active: false, name: 'b', lastUpdate: DateTime(2026));
+    final hop = await c.listen(chainProfileNotifierProvider(ChainType.unblocker).future, (_, _) {}).read();
+    expect(hop?.id, 'b');
+    expect(c.read(ConfigOptions.unblockerProfileId), 'a');
   });
 
   test('without the app (a tap on the widget) no connection is made for the change', () async {

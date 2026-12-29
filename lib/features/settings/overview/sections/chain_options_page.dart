@@ -2,7 +2,9 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/chain/notifier/active_chain.dart';
 import 'package:hiddify/features/chain/notifier/chain_profile_notifier.dart';
+import 'package:hiddify/features/chain/notifier/chain_switch.dart';
 import 'package:hiddify/features/chain/overview/chain_timeline.dart';
+import 'package:hiddify/features/profile/details/profile_chain_section.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
@@ -24,6 +26,11 @@ class ChainOptionsPage extends HookConsumerWidget {
     final profiles = ref.watch(profilesNotifierProvider).value ?? [];
     final chain = ref.watch(activeChainProvider);
     final psiphonHop = !chain.status.isOff() && chain.hopMode == ChainMode.psiphon;
+    final active = ref.watch(activeProfileProvider).value;
+    // a hop picked for the active profile alone is changed there, not in the settings of the others
+    final ownHop = active?.chain?.profileId == null
+        ? null
+        : OwnHopProfileTile(profile: active!, onChanged: ref.read(chainSwitchProvider).setOwnHopProfile);
     return Scaffold(
       appBar: AppBar(title: Text(t.pages.settings.chain.title)),
       body: ListView(
@@ -64,6 +71,7 @@ class ChainOptionsPage extends HookConsumerWidget {
                       const PsiphonKeepServerTile(),
                     ],
                     ChainMode.warp => [WarpHopOptions(ConfigOptions.extraSecurityWarp)],
+                    ChainMode.profile when ownHop != null => [ownHop],
                     ChainMode.profile => [
                       ChoicePreferenceWidget(
                         selected: ref.watch(chainProfileNotifierProvider(ChainType.extraSecurity)).value,
@@ -160,6 +168,7 @@ class ChainOptionsPage extends HookConsumerWidget {
                       const PsiphonKeepServerTile(),
                     ],
                     ChainMode.warp => [WarpHopOptions(ConfigOptions.unblockerWarp)],
+                    ChainMode.profile when ownHop != null => [ownHop],
                     ChainMode.profile => [
                       ChoicePreferenceWidget(
                         selected: ref.watch(chainProfileNotifierProvider(ChainType.unblocker)).value,

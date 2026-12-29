@@ -191,7 +191,12 @@ A profile can have its own chain, over the settings' one (`ConfigOptions.chainSt
   unblocker or for off.
 
 `ProfileParser.profileOverride` sends it to the core as `chain-status`. A chain the user chose takes its mode
-(WARP, Psiphon, a profile) and that mode's options from the settings.
+(WARP, Psiphon, a profile) and that mode's options from the settings, unless the user also picked a profile for
+its hop there (`OwnHopProfileTile`, saved as `UserOverride.chainProfileId`). That one is sent as `mode: profile` and
+`profile.id` of the chain that is on, over the settings' hop, so two profiles can go through two different ones. It
+stays saved while the chain is off. Choosing WARP or Psiphon in the quick settings drops it, and deleting the
+picked profile puts the settings' hop back (`ProfilesNotifier`). While the active profile has one, the chain page
+shows and changes that one and `ChainProfileNotifier` gives it; neither writes it to the settings.
 
 `activeChainProvider` is the chain the active profile runs with. Everything that shows or acts on the chain (the
 quick settings, the chain page, the home card and its ping, the widgets) reads it, not `ConfigOptions.chainStatus`.
@@ -201,8 +206,8 @@ choice is made (`askChainTerms`), and again at connect while they are not agreed
 
 ## Chain hop from another subscription
 
-Extra Security and Unblocker offer a third mode, `ChainMode.profile` (chain options page), that takes the
-hop's proxies from another subscription. The setting keeps only the profile's id
+Extra Security and Unblocker offer a third mode, `ChainMode.profile` (chain options page, or one profile's
+details), that takes the hop's proxies from another subscription. The setting keeps only the profile's id
 (`extra-security.profile.id`, `unblocker.profile.id`). As the options are sent to the core,
 `ConnectionRepositoryImpl.withChainProfileContent` adds that profile's stored config
 (`configs/<id>.json`, the output of the core's `Parse`) as `profile.content`: the desktop service and

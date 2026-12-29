@@ -802,6 +802,46 @@ void main() {
     test("a subscription can not choose it", () {
       final o = decodeOverride(headers: {"chain": "unblocker", "unblocker": "warp"});
       expect(o.containsKey("chain-status"), isFalse);
+      expect(o.containsKey("unblocker"), isFalse);
+    });
+
+    // #3133: the profile the hop goes through, for this profile alone
+    test("the profile picked for the hop is sent for the chain that is on, and only then", () {
+      const hop = {
+        "mode": "profile",
+        "profile": {"id": "b"},
+      };
+      Map<String, dynamic> sent(ChainStatus? chain) =>
+          decodeOverride(userOverride: UserOverride(chain: chain, chainProfileId: "b"));
+      expect(sent(ChainStatus.extraSecurity)["extra-security"], equals(hop));
+      expect(sent(ChainStatus.extraSecurity).containsKey("unblocker"), isFalse);
+      expect(sent(ChainStatus.unblocker)["unblocker"], equals(hop));
+      expect(sent(ChainStatus.unblocker).containsKey("extra-security"), isFalse);
+      for (final chain in [ChainStatus.off, null]) {
+        expect(sent(chain).containsKey("unblocker"), isFalse);
+        expect(sent(chain).containsKey("extra-security"), isFalse);
+      }
+    });
+
+    test("the picked hop keeps the settings' other options of the chain", () {
+      final merged = ProfileParser.applyProfileOverride(
+        {
+          "unblocker": {
+            "mode": "warp_auto",
+            "warp": {"mtu": 1280},
+            "profile": {"id": "a"},
+          },
+        },
+        ProfileParser.profileOverride(
+          populatedHeaders: null,
+          userOverride: const UserOverride(chain: ChainStatus.unblocker, chainProfileId: "b"),
+        ),
+      );
+      expect(merged["unblocker"], {
+        "mode": "profile",
+        "warp": {"mtu": 1280},
+        "profile": {"id": "b"},
+      });
     });
   });
 

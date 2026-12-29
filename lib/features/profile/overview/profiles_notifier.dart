@@ -199,13 +199,43 @@ class ProfilesNotifier extends _$ProfilesNotifier with AppLogger {
       throw err;
     }, (_) => loggy.info('successfully deleted profile, was active? [${profile.active}]'));
 
-    // A hop that took its proxies from it takes the active profile. From the database:
-    // activeProfileProvider may still have the one just deleted, and the hop then kept a profile that
-    // is gone, which the core refused at every start (#3085).
+    final follows = await _forgetOwnHop(profile.id);
+    await _replaceSettingsHop(profile.id);
+    if (follows != null) {
+      final connection = ref.read(connectionNotifierProvider.notifier);
+      connection.following(() => connection.reconnect(follows)).ignore();
+    }
+  }
+
+  /// The profiles whose own hop was the deleted profile [id] take the settings' hop: the core refuses
+  /// to start with a hop that is gone. Returns the active one when its chain runs otherwise now.
+  Future<ProfileEntity?> _forgetOwnHop(String id) async {
+    final profiles = (await _profilesRepo.watchAll().first).match((err) {
+      loggy.warning('failed to read the profiles', err);
+      throw err;
+    }, (profiles) => profiles);
+    ProfileEntity? follows;
+    for (final profile in profiles) {
+      final override = profile.userOverride;
+      if (override == null || override.chainProfileId != id) continue;
+      final updated = profile.copyWith(userOverride: override.copyWith(chainProfileId: null));
+      (await _profilesRepo.setUserOverride(profile.id, updated.userOverride!).run()).match((err) {
+        loggy.warning('failed to clear the deleted hop of a profile', err);
+        throw err;
+      }, (_) {});
+      if (profile.active && updated.profileOverride() != profile.profileOverride()) follows = updated;
+    }
+    return follows;
+  }
+
+  /// A hop of the settings that took its proxies from the deleted profile [id] takes the active one.
+  Future<void> _replaceSettingsHop(String id) async {
+    // From the database: activeProfileProvider may still have the one just deleted, and the hop then
+    // kept a profile that is gone, which the core refused at every start (#3085).
     final hops = [
       ConfigOptions.extraSecurityProfileId,
       ConfigOptions.unblockerProfileId,
-    ].where((hop) => ref.read(hop) == profile.id).toList();
+    ].where((hop) => ref.read(hop) == id).toList();
     if (hops.isEmpty) return;
     final active = (await _profilesRepo.getActiveProfile().run()).match((err) {
       loggy.warning('failed to read the active profile', err);

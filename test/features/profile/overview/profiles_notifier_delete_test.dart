@@ -13,6 +13,7 @@ import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -43,6 +44,12 @@ class _Repo implements ProfileRepository {
   });
 
   @override
+  TaskEither<ProfileFailure, Unit> setUserOverride(String id, UserOverride userOverride) => TaskEither(() async {
+    stored[id] = stored[id]!.copyWith(userOverride: userOverride);
+    return right(unit);
+  });
+
+  @override
   TaskEither<ProfileFailure, ProfileEntity?> getActiveProfile() =>
       TaskEither(() async => right(stored.values.where((p) => p.active).firstOrNull));
 
@@ -58,6 +65,11 @@ class _Connection extends ConnectionNotifier {
 
   @override
   Future<void> abortConnection() async => aborted++;
+
+  final reconnected = <ProfileEntity?>[];
+
+  @override
+  Future<void> reconnect(ProfileEntity? profile, {bool restart = false}) async => reconnected.add(profile);
 }
 
 /// Has not heard of the deletion yet: it still has the profile active before it.
@@ -134,6 +146,22 @@ void main() {
     await notifier.deleteProfiles([_p('A', active: true)]);
     expect(container.read(ConfigOptions.unblockerProfileId), 'B');
     expect(container.read(ConfigOptions.extraSecurityProfileId), 'B');
+  });
+
+  // #3133
+  test("the profiles whose own hop was the deleted one take the settings' hop", () async {
+    const own = UserOverride(chain: ChainStatus.unblocker, chainProfileId: 'A', keepTop: 7);
+    final notifier = await setUpWith([
+      _p('A', active: false),
+      _p('B', active: true).copyWith(userOverride: own),
+      _p('C', active: false).copyWith(userOverride: own.copyWith(chain: ChainStatus.off)),
+      _p('D', active: false).copyWith(userOverride: own.copyWith(chainProfileId: 'B')),
+    ]);
+    await notifier.deleteProfiles([_p('A', active: false)]);
+    expect(repo.stored['B']!.userOverride, const UserOverride(chain: ChainStatus.unblocker, keepTop: 7));
+    expect(repo.stored['C']!.userOverride, const UserOverride(chain: ChainStatus.off, keepTop: 7));
+    expect(repo.stored['D']!.userOverride!.chainProfileId, 'B');
+    expect(connection.reconnected.single?.id, 'B', reason: 'the running chain lost its hop');
   });
 
   test('a hop that used the only profile has none after it is deleted', () async {

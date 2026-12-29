@@ -73,6 +73,7 @@ class ProfileParser with InfraLogger {
     'tls-tricks',
     'chain-status',
     'extra-security',
+    'unblocker',
     'keep-top',
     'keep-top-quick',
     'keep-top-first-found',
@@ -794,6 +795,7 @@ class ProfileParser with InfraLogger {
     // keys, so these string values must not leak through unchanged.
     final fragmentInput = headers.remove('fragment')?.toString();
     headers.remove('extra-security');
+    headers.remove('unblocker');
     final keepTopInput = headers.remove('keep-top')?.toString();
     final blockQuicInput = headers.remove('block-quic')?.toString();
     // the user's choices only, never a subscription's
@@ -808,11 +810,18 @@ class ProfileParser with InfraLogger {
     headers.remove('keep-top-pinned');
     filterKeys.forEach(headers.remove);
 
-    // chain-status: what the user chose for the profile wins, with the hop's mode from the settings.
+    // chain-status: what the user chose for the profile wins, with the hop from the settings, or from
+    // the profile they picked for it.
     // Otherwise extra-security: exactly one documented mode. The app's own setting takes
     // precedence over the subscription; an unrecognised value is ignored.
     if (userOverride?.chain case final chain?) {
       headers['chain-status'] = chain.key;
+      if (userOverride?.chainProfileId case final id? when !chain.isOff()) {
+        headers[chain.isUnblocker() ? 'unblocker' : 'extra-security'] = {
+          'mode': ChainMode.profile.key,
+          'profile': {'id': id},
+        };
+      }
     } else if (askedExtraSecurity(populatedHeaders: populatedHeaders, userOverride: userOverride) case final mode?) {
       headers['chain-status'] = ChainStatus.extraSecurity.key;
       headers['extra-security'] = {'mode': mode.key};

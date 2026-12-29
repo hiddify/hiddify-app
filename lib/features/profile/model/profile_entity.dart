@@ -11,9 +11,10 @@ part 'profile_entity.g.dart';
 
 enum ProfileType { remote, local }
 
-/// A profile's own chain: what the user [chosen] for it ([UserOverride.chain]), and the extra security
-/// mode the profile itself [asked] for, which counts while the user chose nothing.
-typedef ProfileChain = ({ChainStatus? chosen, ChainMode? asked});
+/// A profile's own chain: what the user [chosen] for it ([UserOverride.chain]), the extra security
+/// mode the profile itself [asked] for, which counts while the user chose nothing, and the profile the
+/// user picked for the chosen chain's hop ([UserOverride.chainProfileId]), null for the settings' hop.
+typedef ProfileChain = ({ChainStatus? chosen, ChainMode? asked, String? profileId});
 
 @freezed
 sealed class ProfileEntity with _$ProfileEntity {
@@ -54,7 +55,9 @@ sealed class ProfileEntity with _$ProfileEntity {
   ProfileChain? get chain {
     final chosen = userOverride?.chain;
     final asked = ProfileParser.askedExtraSecurity(populatedHeaders: populatedHeaders, userOverride: userOverride);
-    return chosen == null && asked == null ? null : (chosen: chosen, asked: asked);
+    if (chosen == null && asked == null) return null;
+    // the picked profile belongs to the user's own choice of a chain, never to one the subscription asks for
+    return (chosen: chosen, asked: asked, profileId: chosen == null ? null : userOverride?.chainProfileId);
   }
 
   /// Every proxy of the profile is serverless: it connects straight to the sites, with no server between
@@ -127,6 +130,11 @@ abstract class UserOverride with _$UserOverride {
     /// hop runs (WARP, Psiphon, ...) comes from the settings. Null until the user chose. Never set from a
     /// subscription.
     @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) ChainStatus? chain,
+
+    /// The profile the hop of [chain] takes its proxies from, for this profile alone: the hop then runs
+    /// in [ChainMode.profile], whatever the settings say. Null takes the settings' hop. Kept while
+    /// [chain] is off, for when it is turned on again. Never set from a subscription.
+    String? chainProfileId,
 
     /// Enables TLS fragmentation using the user's own configured size/sleep.
     /// Unlike the `fragment` subscription header it carries no values, since

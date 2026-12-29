@@ -17,14 +17,18 @@ class ActiveChain {
   factory ActiveChain.of(T Function<T>(ProviderListenable<T>) read, ProfileChain? own) {
     final settings = read(ConfigOptions.chainStatus);
     final asked = own?.asked;
+    // the profile picked for this one's hop: whichever chain is on takes its proxies from it
+    final ownHop = own?.profileId != null;
     return ActiveChain(
       status: own?.chosen ?? (asked != null ? ChainStatus.extraSecurity : settings),
       // a mode the profile asks for counts until the user chose for the profile. While that choice has
       // extra security off, it is the mode turning it on goes back to (ChainSwitch.set)
-      extraSecurityMode: own?.chosen == ChainStatus.extraSecurity || asked == null
+      extraSecurityMode: ownHop
+          ? ChainMode.profile
+          : own?.chosen == ChainStatus.extraSecurity || asked == null
           ? read(ConfigOptions.extraSecurityMode)
           : asked,
-      unblockerMode: read(ConfigOptions.unblockerMode),
+      unblockerMode: ownHop ? ChainMode.profile : read(ConfigOptions.unblockerMode),
     );
   }
 

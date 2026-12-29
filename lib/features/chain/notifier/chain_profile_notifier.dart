@@ -8,12 +8,18 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'chain_profile_notifier.g.dart';
 
+/// The profile the hop of a chain takes its proxies from in [ChainMode.profile]: the one picked for the
+/// active profile alone ([UserOverride.chainProfileId]), else the settings' one.
 @Riverpod(keepAlive: true)
 class ChainProfileNotifier extends _$ChainProfileNotifier {
   ProfileRepository get _profilesRepo => ref.read(profileRepositoryProvider).requireValue;
   @override
   Future<ProfileEntity?> build(ChainType type) async {
     final activeProfile = await ref.watch(activeProfileProvider.future);
+    // never written to the settings, which the other profiles share
+    if (activeProfile?.chain?.profileId case final own?) {
+      return (await _profilesRepo.getById(own).run()).fold<ProfileEntity?>((l) => throw l, (r) => r);
+    }
     final id = switch (type) {
       ChainType.extraSecurity => ref.watch(ConfigOptions.extraSecurityProfileId),
       ChainType.unblocker => ref.watch(ConfigOptions.unblockerProfileId),
