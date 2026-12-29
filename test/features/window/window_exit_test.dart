@@ -8,6 +8,7 @@ import 'package:hiddify/features/window/notifier/window_notifier.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
+import 'package:hiddify/utils/platform_utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 class _Window extends WindowNotifier {
@@ -51,12 +52,15 @@ class _Service extends Fake implements HiddifyCoreService {
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('quitting hides the window before it waits for anything, and quits once', () async {
+  Future<List<String>> quit({required bool hides}) async {
+    WindowNotifier.hidesOnExit = hides;
+    addTearDown(() => WindowNotifier.hidesOnExit = PlatformUtils.isWindows);
     final log = <String>[];
     for (final name in ['window_manager', 'tray_manager']) {
       final channel = MethodChannel(name);
       binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
         log.add('$name ${call.method}');
+        if (name == 'tray_manager') throw PlatformException(code: 'no tray');
         return null;
       });
       addTearDown(() => binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
@@ -74,9 +78,20 @@ void main() {
 
     final exits = [window.exit(), window.exit()];
     await pumpEventQueue();
-    expect(log, ['window_manager hide', 'disconnect', 'core'], reason: 'the core is still stopping');
+    log.add('the core has stopped');
     stopped.complete();
     await Future.wait(exits);
-    expect(log.skip(3), ['tray_manager destroy', 'window_manager destroy']);
+    return log;
+  }
+
+  const stop = ['disconnect', 'core', 'the core has stopped', 'tray_manager destroy', 'window_manager destroy'];
+
+  test('on Windows the window goes before anything is waited for, and the app quits once', () async {
+    expect(await quit(hides: true), ['window_manager setTitle', 'window_manager hide', ...stop]);
+  });
+
+  // Flutter for Linux aborts when a window is destroyed just after it was hidden
+  test('elsewhere the window is not hidden just before it is destroyed', () async {
+    expect(await quit(hides: false), stop);
   });
 }
