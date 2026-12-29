@@ -1,7 +1,27 @@
 import NetworkExtension
+import Testing
 import XCTest
 
 @testable import Hiddify
+
+struct VPNStopTests {
+  @Test func cleanupAfterTheTunnelEndedKeepsOnDemand() {
+    let cleanup = VPNStop(arguments: ["byUser": NSNumber(value: false)])
+    #expect(!cleanup.shouldStop(status: .disconnected))
+  }
+
+  @Test func aManualStopAndLegacyCallsDisarmOnDemand() {
+    #expect(VPNStop(arguments: ["byUser": true]).shouldStop(status: .disconnected))
+    #expect(VPNStop(arguments: nil).shouldStop(status: .disconnected))
+  }
+
+  @Test func stoppingALiveTunnelStillPreventsAnAutomaticRestart() {
+    let cleanup = VPNStop(arguments: ["byUser": false])
+    for status in [NEVPNStatus.connecting, .connected, .reasserting, .disconnecting] {
+      #expect(cleanup.shouldStop(status: status))
+    }
+  }
+}
 
 /// The home screen widget's Hi button: its tap ends with what the tunnel came to, as iOS redraws the
 /// widget for free only then.

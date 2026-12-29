@@ -209,6 +209,7 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   app last saved. A new ping can show up to a quarter of an hour late, later when iOS puts the look off. The
   4x2 leaves an active chain to the badge on the Hi button.
 - `VPNManager` owns the VPN profile: the kill switch is `includeAllNetworks`, always-on is On-Demand.
+- When the tunnel has already disconnected, a cleanup call with `byUser: false` leaves On-Demand in place. A manual stop still clears it. Before stopping a live tunnel, the app asks iOS to disable On-Demand to prevent a restart during a profile switch or after a failed start.
 - `VPNManager` throws what goes wrong, and `MethodHandler` answers the app with its code: `VPN_PERMISSION` (the user, or a
   restriction, did not let the app add its VPN profile), `SETUP_CONNECTION` or `RESET`. `CoreInterfaceMobile` shows
   it as the reason that the core stopped. "Reset VPN profile" waits until iOS removed the profile, so a connect

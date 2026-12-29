@@ -32,6 +32,21 @@ struct VPNManagerAlert {
     let message: String?
 }
 
+struct VPNStop {
+    private let byUser: Bool
+
+    init(arguments: Any? = nil) {
+        let args = arguments as? [String: Any]
+        byUser = args?["byUser"] as? Bool ?? true
+    }
+
+    func shouldStop(status: NEVPNStatus) -> Bool {
+        // Cleanup can arrive after the extension has already ended. A live tunnel must
+        // still be disarmed before a profile switch or a failed start, or iOS restarts it.
+        byUser || status != .disconnected
+    }
+}
+
 class VPNManager: ObservableObject {
     private var observer: NSObjectProtocol?
     private var manager = NEVPNManager.shared()
@@ -215,7 +230,7 @@ class VPNManager: ObservableObject {
     }
 
     /// Always-on is On-Demand (NEVPNManager.setOnDemand). It is turned on only by connect, and
-    /// disconnect() turns it off, so the system never brings the tunnel back after the user
+    /// a manual disconnect turns it off, so the system never brings the tunnel back after the user
     /// stopped it. The widget's own connect and disconnect do the same (WidgetVPN).
     func setAlwaysOn(_ on: Bool) async {
         VPNConfig.shared.alwaysOn = on
@@ -333,11 +348,15 @@ class VPNManager: ObservableObject {
     }
     
     /// [done] is called once the stop was asked for; in the simulator, once the core is closed.
-    func disconnect(done: @escaping () -> Void = {}) {
+    func disconnect(_ stop: VPNStop = VPNStop(), done: @escaping () -> Void = {}) {
 #if targetEnvironment(simulator)
         stopSimulatorCore(done: done)
 #else
         let manager = self.manager
+        guard stop.shouldStop(status: manager.connection.status) else {
+            done()
+            return
+        }
         guard manager.isOnDemandEnabled else {
             manager.connection.stopVPNTunnel()
             done()
@@ -348,7 +367,7 @@ class VPNManager: ObservableObject {
         manager.saveToPreferences { error in
             if let error = error {
                 NSLog("hiddify: On-Demand was not turned off, iOS may connect again: %@", error.localizedDescription)
-                // it is still on in the saved profile: the next disconnect turns it off
+                // The saved profile still has On-Demand enabled. A manual stop can retry.
                 manager.setOnDemand(true)
             }
             manager.connection.stopVPNTunnel()
