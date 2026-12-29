@@ -1561,6 +1561,10 @@
       "missingPrivilegeMsg": "O modo VPN não pode iniciar. Reinicie o aplicativo como administrador ou altere o modo de serviço.",
       "tunAddressInUse": "Outra VPN está ativa",
       "tunAddressInUseMsg": "O modo VPN não pode iniciar. Desative a outra VPN ou altere o modo de serviço.",
+      "portUnavailable": "A porta ${port} não está disponível",
+      "portUnavailableMsg": "O sistema ou outro aplicativo está usando essa porta. Escolha outra porta nas configurações.",
+      "portUnavailableOffer": "O sistema ou outro aplicativo está usando essa porta. O Hiddify pode usar a porta ${newPort} no lugar dela. Os aplicativos e dispositivos configurados com a porta ${port} precisam da nova.",
+      "usePort": "Usar a porta ${port}",
       "invalidConfigOptions": "Opções de configuração inválidas",
       "invalidConfig": "Configuração inválida",
       "missingConfig": "A configuração deste perfil está ausente. Atualize o perfil ou adicione-o novamente."

@@ -1478,6 +1478,10 @@
       "missingPrivilegeMsg": "VPN rejimi ishga tushmadi. Ilovani administrator sifatida qayta ishga tushiring yoki xizmat rejimini o‘zgartiring.",
       "tunAddressInUse": "Boshqa VPN faol",
       "tunAddressInUseMsg": "VPN rejimi ishga tushmadi. Boshqa VPN’ni o‘chiring yoki xizmat rejimini o‘zgartiring.",
+      "portUnavailable": "${port} porti mavjud emas",
+      "portUnavailableMsg": "Undan tizim yoki boshqa ilova foydalanmoqda. Sozlamalarda boshqa portni tanlang.",
+      "portUnavailableOffer": "Undan tizim yoki boshqa ilova foydalanmoqda. Hiddify o‘rniga ${newPort} portidan foydalanishi mumkin. ${port} porti bilan sozlangan ilova va qurilmalarga yangi port kerak.",
+      "usePort": "${port} portidan foydalanish",
       "invalidConfigOptions": "Konfiguratsiya sozlamalari noto‘g‘ri",
       "invalidConfig": "Konfiguratsiya noto‘g‘ri",
       "missingConfig": "Bu profilning konfiguratsiyasi topilmadi. Profilni yangilang yoki qayta qo‘shing."

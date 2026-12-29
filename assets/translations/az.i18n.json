@@ -1478,6 +1478,10 @@
       "missingPrivilegeMsg": "VPN rejimi başlaya bilmir. Tətbiqi administrator kimi yenidən işə salın və ya xidmət rejimini dəyişin.",
       "tunAddressInUse": "Başqa VPN aktivdir",
       "tunAddressInUseMsg": "VPN rejimi başlaya bilmir. Digər VPN-i söndürün və ya xidmət rejimini dəyişin.",
+      "portUnavailable": "${port} portu əlçatan deyil",
+      "portUnavailableMsg": "Onu sistem və ya başqa tətbiq istifadə edir. Ayarlarda başqa port seçin.",
+      "portUnavailableOffer": "Onu sistem və ya başqa tətbiq istifadə edir. Hiddify əvəzinə ${newPort} portundan istifadə edə bilər. ${port} portu ilə qurduğunuz tətbiq və cihazlara yeni port lazımdır.",
+      "usePort": "${port} portundan istifadə et",
       "invalidConfigOptions": "Yanlış konfiqurasiya parametrləri",
       "invalidConfig": "Yanlış konfiqurasiya",
       "missingConfig": "Bu profilin konfiqurasiyası tapılmadı. Profili yeniləyin və ya yenidən əlavə edin."

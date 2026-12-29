@@ -65,7 +65,8 @@ instead of failing or talking to a core that is not its own (`CorePorts.pick` in
   `Started` status (`grpcPort` in the event), which then replaces its background client.
 - The Clash API (16756 by default) moves to a free port too when its own is taken at a start; the
   core does that (`v2/hcore/clash_port.go`) and logs the port. The local proxy port (12334) is not
-  moved: the user sets it, and gives it to other programs.
+  moved by itself: the user sets it, and gives it to other programs. When it cannot be opened, the app
+  offers another one (`LocalPortOffer`, [connection.md](connection.md)).
 - The core moves its gRPC server when `Setup` asks for another address than it listens on (a core
   that outlived the app's Dart side). `hcore.GrpcListenAddress` tells the address; port 0 takes a
   free one.

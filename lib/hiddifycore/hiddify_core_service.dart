@@ -673,9 +673,10 @@ class HiddifyCoreService with InfraLogger {
   /// The failure for a start that ended stopped with an alert.
   ConnectionFailure _startFailure(CoreStopped stopped) {
     final message = stopped.message ?? "";
-    // before the "denied" below, which would take Windows' refusal for a missing VPN permission
-    final tunFailure = ConnectionFailure.fromTunError(message);
-    if (tunFailure != null) return tunFailure;
+    // before the "denied" below, which would take the system's refusal of the TUN or a port for a missing
+    // VPN permission
+    final refused = ConnectionFailure.fromCoreMessage(message);
+    if (refused != null) return refused;
     final alert = message.contains("denied") ? CoreAlert.requestVPNPermission : stopped.alert;
     return CoreStatus.stopped(alert: alert, message: message).getCoreAlert() ??
         ConnectionFailure.unexpected("failed to start core: $message");

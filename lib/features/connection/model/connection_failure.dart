@@ -26,6 +26,11 @@ sealed class ConnectionFailure with _$ConnectionFailure, Failure {
   @With<ExpectedMeasuredFailure>()
   const factory ConnectionFailure.tunAddressInUse([String? message]) = TunAddressInUse;
 
+  /// The core could not listen on [port], the local proxy's or the one shared with the network: the
+  /// system reserved it or another program has it. [message] is the core's own text, for the log.
+  @With<ExpectedMeasuredFailure>()
+  const factory ConnectionFailure.localPortUnavailable(int port, [String? message]) = LocalPortUnavailable;
+
   @With<ExpectedMeasuredFailure>()
   const factory ConnectionFailure.invalidConfigOption([String? message, ConfigOptionFailure? configOptionFailure]) =
       InvalidConfigOption;
@@ -53,7 +58,7 @@ sealed class ConnectionFailure with _$ConnectionFailure, Failure {
       message,
     ),
     PlatformException(code: 'MACOS_VPN', message: final message?) => ConnectionFailure.unexpected(message, stackTrace),
-    _ => fromTunError(error.toString()) ?? ConnectionFailure.unexpected(error, stackTrace),
+    _ => fromCoreMessage(error.toString()) ?? ConnectionFailure.unexpected(error, stackTrace),
   };
 
   // Another adapter already has the address the core gives its TUN (172.19.0.1). Between the step
@@ -62,15 +67,28 @@ sealed class ConnectionFailure with _$ConnectionFailure, Failure {
     r'configure tun interface: set ipv[46] address: .*The object already exists\.',
   );
 
-  /// The failure behind a core [message] that says Windows refused the TUN, or null for any other.
+  // The two inbounds on ports the user sets (hiddify-core proxyListeners). Windows gives the first
+  // text for a port it reserved (Hyper-V, WinNAT) or one another program holds for itself alone.
+  static final _localPortUnavailable = RegExp(
+    r'inbound/mixed\[(?:mixed-in|lan-sharing-in)[^\]]*\]: listen tcp\d? \S*:(\d+): bind: '
+    '(?:An attempt was made to access a socket in a way forbidden by its access permissions'
+    '|Only one usage of each socket address'
+    '|address already in use'
+    '|permission denied)',
+  );
+
+  /// The failure behind a core [message] that says the system refused the TUN or a port, or null for any other.
   /// The core reports it only as text, on the status stream and as the error of a start, so both
   /// read it here. Go words Windows errors in English, so the texts match on every system language.
-  static ConnectionFailure? fromTunError(String message) {
+  static ConnectionFailure? fromCoreMessage(String message) {
     // Windows refuses the TUN adapter to a process that is not elevated.
     if (message.contains('configure tun interface: Access is denied.')) {
       return const ConnectionFailure.missingPrivilege();
     }
     if (_tunAddressInUse.hasMatch(message)) return ConnectionFailure.tunAddressInUse(message);
+    if (_localPortUnavailable.firstMatch(message) case final match?) {
+      return ConnectionFailure.localPortUnavailable(int.parse(match[1]!), message);
+    }
     return null;
   }
 
@@ -101,6 +119,10 @@ sealed class ConnectionFailure with _$ConnectionFailure, Failure {
       ),
       MissingPrivilege() => (type: t.errors.singbox.missingPrivilege, message: t.errors.singbox.missingPrivilegeMsg),
       TunAddressInUse() => (type: t.errors.singbox.tunAddressInUse, message: t.errors.singbox.tunAddressInUseMsg),
+      LocalPortUnavailable(:final port) => (
+        type: t.errors.singbox.portUnavailable(port: port),
+        message: t.errors.singbox.portUnavailableMsg,
+      ),
       InvalidConfigOption(:final message, :final configOptionFailure) =>
         configOptionFailure?.present(t) ?? (type: t.errors.singbox.invalidConfigOptions, message: message),
       InvalidConfig(:final message) => (type: t.errors.singbox.invalidConfig, message: message),

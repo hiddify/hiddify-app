@@ -1478,6 +1478,10 @@
       "missingPrivilegeMsg": "د VPN حالت نه شي پیلېدای. اپ د مدیر په توګه بیا پیل کړئ یا د خدمت حالت بدل کړئ.",
       "tunAddressInUse": "بل VPN فعال دی",
       "tunAddressInUseMsg": "د VPN حالت نه شي پیلېدای. بل VPN بند کړئ یا د خدمت حالت بدل کړئ.",
+      "portUnavailable": "پورټ ${port} د لاسرسي وړ نه دی",
+      "portUnavailableMsg": "سیستم یا بل اپ یې کاروي. په تنظیماتو کې بل پورټ وټاکئ.",
+      "portUnavailableOffer": "سیستم یا بل اپ یې کاروي. Hiddify کولی شي پر ځای یې پورټ ${newPort} وکاروي. هغه اپونه او وسایل چې په پورټ ${port} مو تنظیم کړي، نوي پورټ ته اړتیا لري.",
+      "usePort": "پورټ ${port} وکاروئ",
       "invalidConfigOptions": "د ترتیب ناسم انتخابونه",
       "invalidConfig": "ناسم ترتیب",
       "missingConfig": "د دې پروفایل تنظیمات نشته. پروفایل تازه کړئ یا بیا یې زیات کړئ."

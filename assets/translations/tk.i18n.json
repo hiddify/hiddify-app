@@ -1478,6 +1478,10 @@
       "missingPrivilegeMsg": "VPN rejimi başlap bilmeýär. Programmany administrator hökmünde täzeden işlediň ýa-da hyzmat rejimini üýtgediň.",
       "tunAddressInUse": "Başga VPN işjeň",
       "tunAddressInUseMsg": "VPN rejimi başlap bilmeýär. Beýleki VPN-i öçüriň ýa-da hyzmat rejimini üýtgediň.",
+      "portUnavailable": "${port} porty elýeterli däl",
+      "portUnavailableMsg": "Ony ulgam ýa-da başga programma ulanýar. Sazlamalarda başga port saýlaň.",
+      "portUnavailableOffer": "Ony ulgam ýa-da başga programma ulanýar. Hiddify onuň ýerine ${newPort} portuny ulanyp biler. ${port} porty bilen sazlan programmalaryňyza we enjamlaryňyza täze port gerek.",
+      "usePort": "${port} portuny ulan",
       "invalidConfigOptions": "Nädogry konfigurasiýa sazlamalary",
       "invalidConfig": "Nädogry konfigurasiýa",
       "missingConfig": "Bu profiliň konfigurasiýasy ýok. Profili täzeläň ýa-da täzeden goşuň."

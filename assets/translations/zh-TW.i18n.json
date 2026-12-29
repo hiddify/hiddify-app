@@ -1587,6 +1587,10 @@
       "missingPrivilegeMsg": "VPN 模式無法啟動。請以管理員身份重新啟動應用，或更改服務模式。",
       "tunAddressInUse": "另一個 VPN 正在執行",
       "tunAddressInUseMsg": "VPN 模式無法啟動。請關閉另一個 VPN，或更改服務模式。",
+      "portUnavailable": "連接埠 ${port} 無法使用",
+      "portUnavailableMsg": "系統或其他應用程式正在使用該連接埠。請在設定中選擇其他連接埠。",
+      "portUnavailableOffer": "系統或其他應用程式正在使用該連接埠。Hiddify 可以改用連接埠 ${newPort}。使用連接埠 ${port} 設定過的應用程式和裝置需要改為新的連接埠。",
+      "usePort": "使用連接埠 ${port}",
       "invalidConfigOptions": "設定選項無效",
       "invalidConfig": "設定無效",
       "missingConfig": "此設定檔的設定遺失。請更新設定檔，或重新新增。"

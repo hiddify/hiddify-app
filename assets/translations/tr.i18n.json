@@ -1561,6 +1561,10 @@
       "missingPrivilegeMsg": "VPN modu başlatılamıyor. Uygulamayı yönetici olarak yeniden başlatın veya servis modunu değiştirin.",
       "tunAddressInUse": "Başka bir VPN etkin",
       "tunAddressInUseMsg": "VPN modu başlatılamıyor. Diğer VPN'i kapatın veya servis modunu değiştirin.",
+      "portUnavailable": "${port} numaralı bağlantı noktası kullanılamıyor",
+      "portUnavailableMsg": "Sistem veya başka bir uygulama onu kullanıyor. Ayarlardan başka bir bağlantı noktası seçin.",
+      "portUnavailableOffer": "Sistem veya başka bir uygulama onu kullanıyor. Hiddify bunun yerine ${newPort} numaralı bağlantı noktasını kullanabilir. ${port} ile ayarladığınız uygulama ve cihazlara yeni numarayı girmeniz gerekir.",
+      "usePort": "${port} numarasını kullan",
       "invalidConfigOptions": "Geçersiz yapılandırma seçenekleri",
       "invalidConfig": "Geçersiz yapılandırma",
       "missingConfig": "Bu profilin yapılandırması eksik. Profili güncelleyin veya yeniden ekleyin."

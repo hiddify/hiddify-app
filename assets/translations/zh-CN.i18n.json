@@ -2808,6 +2808,10 @@
       "missingPrivilegeMsg": "VPN 模式无法启动。请以管理员身份重新启动应用，或更改服务模式。",
       "tunAddressInUse": "另一个 VPN 正在运行",
       "tunAddressInUseMsg": "VPN 模式无法启动。请关闭另一个 VPN，或更改服务模式。",
+      "portUnavailable": "端口 ${port} 不可用",
+      "portUnavailableMsg": "系统或其他应用正在使用该端口。请在设置中选择其他端口。",
+      "portUnavailableOffer": "系统或其他应用正在使用该端口。Hiddify 可以改用端口 ${newPort}。使用端口 ${port} 设置过的应用和设备需要改为新端口。",
+      "usePort": "使用端口 ${port}",
       "invalidConfigOptions": "配置选项无效",
       "invalidConfig": "配置无效",
       "missingConfig": "此配置文件的配置缺失。请更新配置文件，或重新添加。"

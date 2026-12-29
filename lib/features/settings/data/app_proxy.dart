@@ -1,8 +1,8 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/utils/proxy_secret.dart';
+import 'package:hiddify/features/settings/data/free_port.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_ports.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -22,10 +22,6 @@ const _secretKey = 'app_proxy_secret';
 
 final _logger = appLogger('AppProxy');
 
-/// A new port for the [AppProxy], out of the ranges the app's own ports use (12334…, 16756,
-/// 17078…18021).
-int _randomPort() => 20000 + Random.secure().nextInt(20000);
-
 /// The [AppProxy]: made once and kept, so the options of a running connection do
 /// not change when the app starts again. [ensureAppProxyPortFree] moves it before a connection
 /// when another app took its port.
@@ -34,7 +30,7 @@ final appProxyProvider = Provider<AppProxy>((ref) {
   final port = prefs.getInt(_portKey) ?? 0;
   final secret = prefs.getString(_secretKey) ?? '';
   if (port > 0 && secret.isNotEmpty) return (port: port, secret: secret);
-  final made = (port: _randomPort(), secret: generateProxySecret(length: 24));
+  final made = (port: randomAppPort(), secret: generateProxySecret(length: 24));
   // the cache holds them at once; they reach the disk a moment later
   unawaited(prefs.setInt(_portKey, made.port));
   unawaited(prefs.setString(_secretKey, made.secret));
@@ -60,12 +56,11 @@ Future<void> moveAppProxyPortIfTaken(
   int port, {
   required Future<bool> Function(int port) isFree,
   required void Function() onMoved,
-  int Function() nextPort = _randomPort,
+  int Function() nextPort = randomAppPort,
 }) async {
   if (await isFree(port)) return;
-  for (var i = 0; i < 8; i++) {
-    final candidate = nextPort();
-    if (candidate == port || !await isFree(candidate)) continue;
+  final candidate = await findFreePort(except: {port}, isFree: isFree, nextPort: nextPort);
+  if (candidate != null) {
     _logger.info('the app port $port is taken by another app; using $candidate');
     await prefs.setInt(_portKey, candidate);
     onMoved();

@@ -1478,6 +1478,10 @@
       "missingPrivilegeMsg": "የVPN ሁነታ መጀመር አይችልም። መተግበሪያውን እንደ አስተዳዳሪ እንደገና ያስጀምሩት ወይም የአገልግሎት ሁነታን ይቀይሩ።",
       "tunAddressInUse": "ሌላ VPN ንቁ ነው",
       "tunAddressInUseMsg": "የVPN ሁነታ መጀመር አይችልም። ሌላውን VPN ያጥፉ ወይም የአገልግሎት ሁነታን ይቀይሩ።",
+      "portUnavailable": "ወደብ ${port} አይገኝም",
+      "portUnavailableMsg": "ስርዓቱ ወይም ሌላ መተግበሪያ እየተጠቀመበት ነው። በቅንብሮች ውስጥ ሌላ ወደብ ይምረጡ።",
+      "portUnavailableOffer": "ስርዓቱ ወይም ሌላ መተግበሪያ እየተጠቀመበት ነው። Hiddify በምትኩ ወደብ ${newPort} መጠቀም ይችላል። በወደብ ${port} ያዋቀሯቸው መተግበሪያዎች እና መሣሪያዎች አዲሱን ወደብ ይፈልጋሉ።",
+      "usePort": "ወደብ ${port} ተጠቀም",
       "invalidConfigOptions": "ልክ ያልሆኑ የውቅር አማራጮች",
       "invalidConfig": "ልክ ያልሆነ ውቅር",
       "missingConfig": "የዚህ መገለጫ ውቅር ጠፍቷል። መገለጫውን ያዘምኑ ወይም እንደገና ያክሉት።"
