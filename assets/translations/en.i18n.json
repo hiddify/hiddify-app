@@ -596,7 +596,8 @@
         "skippedLinks": "Configs that couldn’t be read: ${count}\n${reason}",
         "add": {
           "failure": "Failed to add profile",
-          "filesPartial": "${added} added\n${failed} failed: ${names}"
+          "filesPartial": "${added} added\n${failed} failed: ${names}",
+          "tooManyLinks": "Too many links: ${count}\nAdd up to ${max} at a time."
         },
         "update": {
           "success": "Profile updated",

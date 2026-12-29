@@ -36,6 +36,10 @@ sealed class ProfileFailure with _$ProfileFailure, Failure {
   @With<ExpectedFailure>()
   const factory ProfileFailure.cancelByUser([String? message]) = ProfileCancelByUserFailure;
 
+  /// A text holds [count] subscription links, more than the [max] one text may add.
+  @With<ExpectedFailure>()
+  const factory ProfileFailure.tooManyLinks({required int count, required int max}) = ProfileTooManyLinksFailure;
+
   /// Whether [error] is the server of the subscription [url] saying that there is no such subscription (any
   /// more). Another status says less: a server or a CDN that is down, busy or refuses this country answers too,
   /// and may be well again. Without TLS a page of the network, its filter or its sign-in, looks the same.
@@ -53,6 +57,10 @@ sealed class ProfileFailure with _$ProfileFailure, Failure {
       ProfileInvalidConfigFailure(:final message, :final configOptionFailure) =>
         configOptionFailure?.present(t) ?? (type: t.errors.profiles.invalidConfig, message: message),
       ProfileCancelByUserFailure(:final message) => (type: t.errors.profiles.canceledByUser, message: message),
+      ProfileTooManyLinksFailure(:final count, :final max) => (
+        type: t.pages.profiles.msg.add.tooManyLinks(count: count, max: max),
+        message: null,
+      ),
       ProfileDownloadFailure(:final problem, :final statusCode, :final detail) => _presentDownload(
         t,
         problem,

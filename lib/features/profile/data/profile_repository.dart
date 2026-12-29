@@ -61,7 +61,7 @@ abstract interface class ProfileRepository {
 
   /// Adds the profile at [url], or updates it when one with that URL exists, or the one with id [profileId] when
   /// given: two profiles may share a link, and an update must reach the one it is for. With [activate] (the user
-  /// adding a profile, not an update), an existing one becomes the active profile, as a new one does; when
+  /// adding a profile, not an update), it becomes the active profile, new or existing; without, the active one stays; when
   /// [onDuplicate] is given, the user is asked first whether to use it or to add a copy of it, a new profile.
   /// [onRetry] is told when a failed download is tried again. [replaces] is the link [url] stands for now, such as
   /// the same one without the credentials its server asks for: a profile with that link is updated from [url], in
@@ -391,7 +391,9 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                         .flatMap((_) => _markServerless(profEntity, file))
                         .flatMap(
                           (profEntity) => TaskEither.tryCatch(() async {
-                            await _profileDataSource.insert(profEntity);
+                            await _profileDataSource.insert(
+                              activate ? profEntity : profEntity.copyWith(active: const Value(false)),
+                            );
                             return unit;
                           }, ProfileFailure.unexpected),
                         ),

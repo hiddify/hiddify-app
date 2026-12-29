@@ -178,10 +178,49 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
         .show<DuplicateProfileChoice>(DuplicateProfileDialog(name: existing.name));
   }
 
+  /// The most subscription links one text may add: each becomes a profile, and the text may be a stranger's.
+  static const maxLinks = 20;
+
+  /// The profiles the lists of links in the add under way added, beyond the one a text is counted as, and the
+  /// links of them that failed.
+  var _moreAdded = 0;
+  var _failedLinks = const <({String name, Object error})>[];
+
+  /// Adds the profile [rawInput] is, or, when it is a list of subscription links and nothing else, a profile for
+  /// each. Every text the user adds comes here or to [addFiles], whichever way it came.
   Future<void> addClipboard(String rawInput) async {
     if (state.isLoading) return;
-    state = const AsyncLoading();
+    _start();
     state = await AsyncValue.guard(() => _addText(rawInput));
+    _tellFailed(added: 1, failed: const []);
+  }
+
+  void _start() {
+    state = const AsyncLoading();
+    _moreAdded = 0;
+    _failedLinks = const [];
+  }
+
+  /// Names what failed of an add that succeeded for the rest: the [failed] ones, and links of a list. It is called
+  /// after the state is set: the success toast the new state shows would replace this one.
+  void _tellFailed({required int added, required List<({String name, Object error})> failed}) {
+    final all = [...failed, ..._failedLinks];
+    if (all.isEmpty || !ref.mounted) return;
+    final t = ref.read(translationsProvider).requireValue;
+    ref
+        .read(inAppNotificationControllerProvider)
+        .showErrorToast(
+          t.pages.profiles.msg.add.filesPartial(
+            added: added + _moreAdded,
+            failed: all.length,
+            names: all.map((f) => f.name).join(', '),
+          ),
+        );
+  }
+
+  /// Fails with the first failure of [result] when nothing was added.
+  static void _throwIfNoneAdded(ProfilesAddResult result) {
+    if (result.added == 0) throw result.failed.firstOrNull?.error ?? const ProfileFailure.cancelByUser();
   }
 
   /// Adds the [files] the user picked, one after another, each as [addClipboard] would or, a zip, as
@@ -190,7 +229,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
   /// the first failure.
   Future<void> addFiles(List<ProfileFile> files) async {
     if (files.isEmpty || state.isLoading) return;
-    state = const AsyncLoading();
+    _start();
     var failed = const <({String name, Object error})>[];
     var added = 0;
     state = await AsyncValue.guard(() async {
@@ -206,35 +245,58 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           return _addArchive(file.bytes, name: zipProfileName(file));
         },
       );
-      if (result.added == 0) throw result.failed.firstOrNull?.error ?? const ProfileFailure.cancelByUser();
+      _throwIfNoneAdded(result);
       failed = result.failed;
       added = result.added;
       return unit;
     });
     _file = null;
-    // after the state is set: the success toast the new state shows would replace this one
-    if (failed.isNotEmpty && ref.mounted) {
-      final t = ref.read(translationsProvider).requireValue;
-      ref
-          .read(inAppNotificationControllerProvider)
-          .showErrorToast(
-            t.pages.profiles.msg.add.filesPartial(
-              added: added,
-              failed: failed.length,
-              names: failed.map((f) => f.name).join(', '),
-            ),
-          );
-    }
+    _tellFailed(added: added, failed: failed);
   }
 
-  /// Adds the profile [rawInput] is: a subscription link, or a config's content.
+  /// Adds what [rawInput] holds: a profile, or one for each link of a list of subscription links ([LinkParser.list]).
+  /// A list with an HTTP proxy in it is a list of servers: one profile.
   Future<Unit> _addText(String rawInput) async {
+    // an encodify text is decoded first (a password asked for when it is locked), as the invisible characters
+    // that [LinkParser.list] drops may be what holds it
+    final input = await _unwrapEncoded(rawInput);
+    final links = LinkParser.list(input);
+    if (links.length == 1) return _addOne(links.single);
+    if (links.isEmpty || links.any(HttpProxyLink.mayBeProxy)) return _addOne(input);
+    if (links.length > maxLinks) throw ProfileFailure.tooManyLinks(count: links.length, max: maxLinks);
+    return _addLinks(links);
+  }
+
+  /// Adds a remote profile for each of [links]; the first that is added becomes the active one. A link that is a
+  /// profile already is updated, with no question for each.
+  Future<Unit> _addLinks(List<String> links) async {
+    final file = _file;
+    // the host alone: the rest of a link holds the user's token
+    String nameOf((int, String) link) => '${link.$1 + 1}. ${Uri.tryParse(LinkParser.parse(link.$2)!.url)?.host ?? ''}';
+    var activate = true;
+    final result = await addEach(
+      links.indexed.toList(),
+      nameOf: nameOf,
+      add: (link) async {
+        ref.read(addProfileRetryProvider.notifier).set(null);
+        _file = [?file, nameOf(link)].join(', ');
+        await _addOne(link.$2, activate: activate, askDuplicate: false);
+        activate = false;
+      },
+    );
+    _file = file;
+    _throwIfNoneAdded(result);
+    _moreAdded += result.added - 1;
+    _failedLinks = [..._failedLinks, ...result.failed];
+    return unit;
+  }
+
+  /// Adds the one profile [input] is: a subscription link, or a config's content.
+  Future<Unit> _addOne(String input, {bool activate = true, bool askDuplicate = true}) async {
     // final activeProfile = await ref.read(activeProfileProvider.future);
     // final markAsActive = activeProfile == null || ref.read(Preferences.markNewProfileActive);
     final TaskEither<ProfileFailure, Unit> task;
-    // an encodify text is decoded first (a password asked for when it is locked); a link
-    // encrypted with the app key is a subscription the core alone opens
-    final input = await _unwrapEncoded(rawInput);
+    // a link encrypted with the app key is a subscription the core alone opens
     if (isEncryptedLink(input) && await _isEncryptedLink(input)) {
       loggy.debug("adding remote profile, encrypted link");
       task = _profilesRepo.upsertRemote(
@@ -249,7 +311,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     } else if (LinkParser.parse(input) case (final rs)?) {
       loggy.debug("adding remote profile");
       final userOverride = rs.name.isNotEmpty ? UserOverride(name: rs.name) : null;
-      final onDuplicate = _askDuplicate();
+      final onDuplicate = askDuplicate ? _askDuplicate() : null;
       final download = _withBasicAuth(
         rs.url,
         (link, replaces) => _profilesRepo.upsertRemote(
@@ -257,7 +319,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           replaces: replaces,
           userOverride: userOverride,
           cancelToken: _cancelToken = CancelToken(),
-          activate: true,
+          activate: activate,
           onDuplicate: onDuplicate,
           onRetry: _onRetry,
           onSkipped: _onSkipped,

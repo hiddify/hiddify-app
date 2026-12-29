@@ -604,7 +604,8 @@
         "skippedLinks": "Не удалось прочитать конфигураций: ${count}\n${reason}",
         "add": {
           "failure": "Не удалось добавить профиль",
-          "filesPartial": "Добавлено: ${added}\nНе удалось: ${failed}: ${names}"
+          "filesPartial": "Добавлено: ${added}\nНе удалось: ${failed}: ${names}",
+          "tooManyLinks": "Слишком много ссылок: ${count}\nДобавляйте не больше ${max} за раз."
         },
         "update": {
           "success": "Профиль обновлён",

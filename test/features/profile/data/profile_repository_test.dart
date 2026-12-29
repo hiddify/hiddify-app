@@ -417,6 +417,16 @@ void main() {
     });
   });
 
+  // the other links of a list are added without taking the place of the first (#3156)
+  test("a new profile becomes the active one only when it is told to", () async {
+    for (final activate in [true, false]) {
+      final source = _FakeDataSource();
+      final parser = _FakeParser()..saved = const ProfileEntriesCompanion(active: Value(true));
+      await _Repo(source, paths, parser: parser).upsertRemote('https://example.com/sub', activate: activate).run();
+      expect(source.inserts.single.active, Value(activate));
+    }
+  });
+
   group("updating a profile by its id", () {
     test("updates that profile and does not ask", () async {
       final source = _FakeDataSource(remoteEntry);

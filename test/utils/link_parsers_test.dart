@@ -98,6 +98,63 @@ void main() {
     });
   });
 
+  // hiddify-app#3156
+  group("LinkParser.list", () {
+    const a = 'https://a.com/sub/1?token=x';
+    const b = 'https://b.com/sub/2';
+
+    test("one link, whatever is around it, with its name", () {
+      expect(LinkParser.list('  \n\t $a#Name \u00a0\n\n'), ['$a#Name']);
+      expect(LinkParser.list('\u200f\u200b$a\u200e'), [a]);
+      expect(LinkParser.list('$a#My name'), ['$a#My name']);
+    });
+
+    test("several links, however they are spaced", () {
+      expect(LinkParser.list('$a      $b'), [a, b]);
+      expect(LinkParser.list('   $a\r\n\r\n      $b\n'), [a, b]);
+      expect(LinkParser.list('$a hiddify://import/$b#Name'), [a, 'hiddify://import/$b#Name']);
+    });
+
+    test("names with spaces", () {
+      expect(LinkParser.list('$a#My name\n$b#نام دوم'), ['$a#My name', '$b#نام دوم']);
+      expect(LinkParser.list('$a#My name $b'), ['$a#My name', b]);
+    });
+
+    test("a link is there once, whatever its name; the case of its path tells it from another", () {
+      expect(LinkParser.list('$a $a#Name\nhttps://A.com/sub/1?token=x hiddify://import/$a'), [a]);
+      expect(LinkParser.list('$b/x $b/X'), ['$b/x', '$b/X']);
+    });
+
+    test("anything else is no list", () {
+      for (final text in [
+        '',
+        'hello',
+        'see $a',
+        '$a is a link',
+        '$a#Name\nhello',
+        '$a\nvless://id@c.com:443#s',
+        '$a#x vless://id@c.com:443#s',
+        '{"url": "$a"}',
+        'proxy-providers:\n  a:\n    url: $a',
+        '#profile-title: A\n$a\n$b',
+      ]) {
+        expect(LinkParser.list(text), isEmpty, reason: text);
+      }
+    });
+
+    test("a link with another one escaped in it, as a link opened from outside comes, is one link", () {
+      final opened = Uri.parse('hiddify://import/$a $b').toString();
+      expect(LinkParser.list(opened), [opened]);
+    });
+
+    test("a long text is read at once", () {
+      final watch = Stopwatch()..start();
+      LinkParser.list('$a#n${' ' * 200000}x');
+      LinkParser.list('$a#n${' word' * 100000}');
+      expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+    });
+  });
+
   group("LinkParser.generateSubShareLink", () {
     test("keeps a non-default port", () {
       expect(

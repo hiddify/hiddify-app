@@ -596,7 +596,8 @@
         "skippedLinks": "کانفیگ‌هایی که خوانده نشدند: ${count}\n${reason}",
         "add": {
           "failure": "افزودن پروفایل ناموفق بود",
-          "filesPartial": "${added} پروفایل افزوده شد\n${failed} فایل ناموفق بود: ${names}"
+          "filesPartial": "${added} پروفایل افزوده شد\n${failed} مورد ناموفق بود: ${names}",
+          "tooManyLinks": "تعداد لینک‌ها زیاد است: ${count}\nهر بار حداکثر ${max} لینک اضافه کنید."
         },
         "update": {
           "success": "پروفایل به‌روز شد",

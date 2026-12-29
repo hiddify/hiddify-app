@@ -17,8 +17,8 @@ connected.
 | `lib/features/profile/data/profile_path_resolver.dart` | `configs/<id>.json` and the temporary `configs/<id>.tmp.json` |
 | `lib/features/profile/data/subscription_identity.dart` | the User-Agent and `x-hwid` sent with a download |
 | `lib/features/profile/model/profile_entity.dart` | `ProfileEntity` (`remote`, `local`), `UserOverride`, `SubscriptionInfo` |
-| `lib/utils/link_parsers.dart` | `LinkParser`: which text is a subscription link |
-| `lib/features/profile/add/profile_files.dart` | `addProfileFiles`: several picked or opened files, one after another |
+| `lib/utils/link_parsers.dart` | `LinkParser`: which text is a subscription link, or a list of them (`list`) |
+| `lib/features/profile/add/profile_files.dart` | `addProfileFiles`: several picked or opened files, one after another; `addEach`: the loop, for a list of links too |
 | `lib/features/profile/add/opened_files.dart`, `opened_file_reader.dart` | files the system opens with the app (channel `com.hiddify.app/opened_files`) |
 | `android/.../OpenFileActivity.kt` | Android: takes a file opened with the app (`ACTION_VIEW`, `content://`) |
 | `windows/runner/opened_files.cpp` | Windows: a file path given to `Hiddify.exe`, handed to the running copy |
@@ -32,12 +32,24 @@ is optional (`AddProfileManual`): left empty, the name comes from the subscripti
 link (`ProfileParser.parse`: `profile-title`, `content-disposition`, the link's `#fragment`, the last
 part of its path, else "Remote Profile").
 
-### From the clipboard
+### Several links in one text
 
-`addFromClipboard` adds what is pasted as one profile. A list of subscription links and nothing else
-(`pastedContent`, `LinkParser.list`), however they are spaced or indented, is given one a line, each once,
-and `ProfileParser.expandLinks` puts the content of each link in its place: one local profile with the
-servers of all of them. It keeps the servers, not the links, so it is not updated; a link that can not be
+A text that is a list of subscription links and nothing else (http(s) links and import deep links,
+`LinkParser.list`), however they are spaced or indented, adds a remote profile for each, updated by itself
+(`AddProfileNotifier._addLinks`). `_addText` tells it for every way in (clipboard, QR code, file, another device), after an encodify
+text is decoded.
+
+- A link is added once, also when only its name (`#fragment`) differs. A name may have spaces.
+- The first link that is added becomes the active profile; the others do not (`upsertRemote` without `activate`).
+- A link that is a profile already is updated, with no question: not one dialog for each.
+- One that fails does not stop the others: a toast tells how many were added, and the place in the list and the host
+  of the failed ones. When all fail, the first failure is shown.
+- More than `AddProfileNotifier.maxLinks` (20) add nothing, and an error says so: the text may be a stranger's.
+- A link opened from outside is always one link (its spaces come escaped), the one whose host was confirmed.
+
+A text with anything else in it (a server's link, a config, a `#profile-title` line, an HTTP proxy
+that `HttpProxyLink.mayBeProxy` tells) is one local profile: `ProfileParser.expandLinks` puts the content of each
+subscription link line in its place. It keeps the servers, not the links, so it is not updated; a link that can not be
 downloaded is left out. A pasted text with no sign of a link or a config is told to be plain text
 (`ReceivedKind.text`).
 
@@ -63,9 +75,10 @@ not send. Any browser on the network can also open the address and send through 
    the body of a subscription link.
 2. A link encrypted with the app key (`isEncryptedLink`, then the core's `ConfigInspect`) →
    `upsertRemote`.
-3. A subscription link (`LinkParser.parse`: http(s), or `hiddify://`, `clash://`, `sing-box://`, …
+3. Several subscription links and nothing else → step 4 for each (above).
+4. A subscription link (`LinkParser.parse`: http(s), or `hiddify://`, `clash://`, `sing-box://`, …
    with `?url=`) → `upsertRemote`, with the name from the link's fragment.
-4. Anything else is content → `addLocal`.
+5. Anything else is content → `addLocal`.
 
 `ProfileRepositoryImpl.upsertRemote`:
 
@@ -107,7 +120,7 @@ not send. Any browser on the network can also open the address and send through 
    `serverless: true` header, and the profile tile shows a small "Serverless" mark (`ServerlessMark`);
    otherwise the header is removed. A subscription's own `serverless` header counts only when the
    stored config can not be read (an encrypted one). The same runs after a local add and an offline edit.
-6. The database row is inserted (a new profile is made active; a name that is taken gets a number,
+6. The database row is inserted (a new profile is made active when `activate` is given; a name that is taken gets a number,
    `Name (2)`, `Name (3)`, …) or updated (`active` and `pinned`
    are kept). The temporary file is deleted.
 
@@ -115,7 +128,7 @@ not send. Any browser on the network can also open the address and send through 
 
 The File button picks one or more files (`pickProfileFiles`); `AddProfileNotifier.addFiles` adds
 them one after another in one loading state (`addProfileFiles`), since an add may ask for a password or
-OpenVPN credentials and the core parses one profile at a time. A text file goes the `addClipboard` way;
+OpenVPN credentials and the core parses one profile at a time. A text file goes the `addClipboard` way, also with several links in it;
 a `.zip` becomes one profile of all its files (`readZipText`), named after the zip. A failed file does
 not stop the others: when some were added, a toast names the failed ones; when none was, the first
 failure is shown. A picked image (`qrImageExtensions`: png, jpg, bmp, gif, webp) is not a file

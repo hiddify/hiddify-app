@@ -596,7 +596,8 @@
         "skippedLinks": "无法读取的配置：${count}\n${reason}",
         "add": {
           "failure": "添加配置文件失败",
-          "filesPartial": "已添加 ${added} 个\n${failed} 个失败：${names}"
+          "filesPartial": "已添加 ${added} 个\n${failed} 个失败：${names}",
+          "tooManyLinks": "链接过多：${count} 个\n每次最多添加 ${max} 个。"
         },
         "update": {
           "success": "配置文件已更新",
