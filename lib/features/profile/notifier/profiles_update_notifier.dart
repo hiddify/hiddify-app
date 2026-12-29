@@ -9,6 +9,7 @@ import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
 import 'package:hiddify/features/profile/notifier/profiles_update_run.dart';
+import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:meta/meta.dart';
 import 'package:neat_periodic_task/neat_periodic_task.dart';
@@ -95,21 +96,19 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
   static bool gaveUp(DateTime? since, DateTime now) => since != null && now.difference(since) >= giveUpAfter;
 
   /// The failures to keep after a run at [now] in which the profiles [updated] succeeded and [failed]
-  /// did not. A run in which none succeeded counts for nothing: the device was offline, or its network
-  /// blocks them all, which says nothing about a subscription. It does count for the ones in [gone],
-  /// whose server says that they are gone ([ProfileFailure.saysGone]): the network works for them.
+  /// did not. A run of a device that is not [online] counts for nothing: it says nothing about a subscription.
   @visibleForTesting
   static Map<String, UpdateFailures> failuresAfter(
     Map<String, UpdateFailures> before, {
     required Set<String> updated,
     required Set<String> failed,
     required DateTime now,
-    Set<String> gone = const {},
+    required bool online,
   }) => {
     for (final MapEntry(:key, :value) in before.entries)
       if (!updated.contains(key)) key: value,
     for (final id in failed)
-      if (updated.isNotEmpty || gone.contains(id)) id: (first: before[id]?.first ?? now, last: now),
+      if (online) id: (first: before[id]?.first ?? now, last: now),
   };
 
   /// The failures the last update run saved, by profile id.
@@ -133,6 +132,23 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
     for (final MapEntry(:key, :value) in readFailures(prefs).entries)
       if (gaveUp(value.first, value.last)) key: value.first,
   };
+
+  /// Pages that answer 204 (no content) to everyone, over https: a network's sign-in page or filter can not.
+  static const _onlineChecks = ['https://cp.cloudflare.com/generate_204', 'https://www.gstatic.com/generate_204'];
+
+  Future<bool> _isOnline() async {
+    for (final url in _onlineChecks) {
+      try {
+        final answer = await ref
+            .read(hiddifyCoreServiceProvider)
+            .fetchUrl(url, userAgent: 'Mozilla/5.0', timeout: const Duration(seconds: 10));
+        if (answer.statusCode == 204) return true;
+      } catch (e) {
+        loggy.debug('not online by $url: $e');
+      }
+    }
+    return false;
+  }
 
   Future<void> _saveFailures(Map<String, UpdateFailures> failures) async {
     final prefs = ref.read(sharedPreferencesProvider).requireValue;
@@ -203,31 +219,34 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
       // one native core that is not safe to call concurrently (it can hang).
       final updated = <String>{};
       final errors = <String, Object>{};
-      final gone = <String>{};
+      var online = false;
       for (final profile in toUpdate) {
         run?.step(profile.id, ProfileUpdateStep.updating);
         final updater = ref.read(updateProfileNotifierProvider(profile.id).notifier);
         await updater.updateProfile(profile, isBulk: true);
         if (ref.read(updateProfileNotifierProvider(profile.id)) case AsyncError(:final error)) {
           errors[profile.id] = error;
-          if (ProfileFailure.saysGone(profile.url, error)) gone.add(profile.id);
+          online |= ProfileFailure.isAnswer(profile.url, error);
           run?.step(profile.id, ProfileUpdateStep.failed, error: error);
         } else {
           updated.add(profile.id);
+          online = true;
           run?.step(profile.id, ProfileUpdateStep.updated);
         }
       }
+      // the only subscription, or every one, failed without an answer: a dead server, or a device that is offline
+      if (!online && errors.isNotEmpty) online = await _isOnline();
       final kept = failuresAfter(
         failures,
         updated: updated,
         failed: errors.keys.toSet(),
-        gone: gone,
+        online: online,
         now: DateTime.now(),
       );
       await _saveFailures(kept);
       // only now is it known whether this run's failures count; without one, none is offered for deleting
-      for (final MapEntry(key: id, value: error) in errors.entries) {
-        if (updated.isNotEmpty || gone.contains(id)) {
+      if (online) {
+        for (final MapEntry(key: id, value: error) in errors.entries) {
           run?.step(id, ProfileUpdateStep.failed, error: error, failingSince: kept[id]?.first);
         }
       }

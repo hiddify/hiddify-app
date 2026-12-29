@@ -7,6 +7,7 @@ import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/config_editor/model/config_document.dart';
+import 'package:hiddify/features/profile/config_editor/model/device_fields.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
 import 'package:hiddify/features/profile/details/profile_details_state.dart';
@@ -57,6 +58,8 @@ class ProfileDetailsNotifier extends _$ProfileDetailsNotifier with AppLogger {
 
   Future<EditableConfig> _loadConfig(String id) async {
     String content;
+    // read before the core does, which writes the profile again without them
+    final raw = (await _profilesRepo.getRawConfig(id).run()).getOrElse((_) => '');
     try {
       content = (await _profilesRepo.generateConfig(id).run()).match(
         (l) => throw Exception('Failed to generate config: $l'),
@@ -64,10 +67,17 @@ class ProfileDetailsNotifier extends _$ProfileDetailsNotifier with AppLogger {
       );
     } catch (e, st) {
       loggy.error('Error generating config for profile $id', e, st);
-      content = await _profilesRepo.getRawConfig(id).run().then((e) => e.getOrElse((f) => ""));
+      content = raw;
     }
     // decoding and encoding a large config takes long: off the UI thread
-    return Isolate.run(() => _editableConfig(content));
+    final (config, fields) = await Isolate.run(() => (_editableConfig(content), deviceFieldsOf(raw)));
+    if (fields.isNotEmpty && ref.mounted) {
+      final t = await ref.read(translationsProvider.future);
+      ref
+          .read(inAppNotificationControllerProvider)
+          .showInfoToast(t.pages.configEditor.deviceFields(fields: fields.join(', ')));
+    }
+    return config;
   }
 
   Future<T?> doAsync<T>(Future<T> Function() operation) async {

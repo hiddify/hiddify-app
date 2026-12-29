@@ -28,19 +28,28 @@ Future<ProfilesAddResult> addProfileFiles(
   List<ProfileFile> files, {
   required Future<void> Function(ProfileFile file) addText,
   required Future<void> Function(ProfileFile file) addArchive,
-}) => addEach(files, nameOf: (file) => file.name, add: (file) => isZipProfileFile(file) ? addArchive(file) : addText(file));
+  bool Function()? cancelled,
+}) => addEach(
+  files,
+  nameOf: (file) => file.name,
+  add: (file) => isZipProfileFile(file) ? addArchive(file) : addText(file),
+  cancelled: cancelled,
+);
 
 /// Adds [items] one after another with [add], and waits for each before the next: an add may ask the user something
 /// (a password, OpenVPN credentials) and the core parses one profile at a time. One that fails does not stop the
-/// others.
+/// others. An add the user declined (its password, say) leaves out that item alone; [cancelled] tells that they
+/// cancelled the whole, and no other item is added.
 Future<ProfilesAddResult> addEach<T>(
   List<T> items, {
   required String Function(T item) nameOf,
   required Future<void> Function(T item) add,
+  bool Function()? cancelled,
 }) async {
   var added = 0;
   final failed = <({String name, Object error})>[];
   for (final item in items) {
+    if (cancelled?.call() ?? false) break;
     try {
       await add(item);
       added++;

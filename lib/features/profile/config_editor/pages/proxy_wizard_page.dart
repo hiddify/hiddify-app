@@ -117,7 +117,7 @@ class ProxyWizardPage extends HookConsumerWidget {
       }
       showErrors.value = false;
       if (step == _Step.review) {
-        Navigator.of(context).pop(_withoutEmptyStrings(_withUsedUtls(draft)));
+        Navigator.of(context).pop(_withoutEmptyStrings(withUsedUtls(draft)));
         return;
       }
       index.value++;
@@ -312,12 +312,23 @@ const _withoutUtls = {'hysteria', 'hysteria2', 'tuic', 'juicity', 'shadowquic', 
 bool _takesUtls(Map<String, dynamic> draft) =>
     !_withoutUtls.contains(draft['type']) && !(draft['transport'] is Map && (draft['transport'] as Map)['type'] == 'quic');
 
-/// [draft] with `utls` only where the core takes it and a fingerprint was picked.
-Map<String, dynamic> _withUsedUtls(Map<String, dynamic> draft) {
+/// [draft] with `utls` only where the core takes it and a fingerprint was picked. REALITY does not work without it
+/// ("uTLS is required by reality client"), so there it takes Chrome's when none was.
+@visibleForTesting
+Map<String, dynamic> withUsedUtls(Map<String, dynamic> draft) {
   final tls = draft['tls'];
   if (tls is! Map<String, dynamic> || tls['utls'] is! Map) return draft;
   final fingerprint = (tls['utls'] as Map)['fingerprint'];
   if (_takesUtls(draft) && fingerprint is String && fingerprint.isNotEmpty) return draft;
+  if (tls['reality'] case {'enabled': true}) {
+    return {
+      ...draft,
+      'tls': {
+        ...tls,
+        'utls': {...tls['utls'] as Map<String, dynamic>, 'enabled': true, 'fingerprint': 'chrome'},
+      },
+    };
+  }
   return {...draft, 'tls': {...tls}..remove('utls')};
 }
 
@@ -338,7 +349,7 @@ List<Widget> _tlsFields(FormScope scope, Map<String, dynamic> tls, SchemaNode tl
           path: at(path),
           removable: false,
         );
-  // the field needs it in the draft; _withUsedUtls takes it out again when no fingerprint is picked
+  // the field needs it in the draft; withUsedUtls settles it when no fingerprint is picked
   final fingerprint = utls ? tls.putIfAbsent('utls', () => <String, dynamic>{'enabled': true}) as Map<String, dynamic> : null;
   return [
     const Gap(8),

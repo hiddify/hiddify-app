@@ -139,4 +139,17 @@ void main() {
     final endpoints = (jsonDecode(saved!) as Map)['endpoints'] as List;
     expect((endpoints[1] as Map)['detour'], (endpoints[0] as Map)['tag']);
   });
+
+  testWidgets('a wrong value left behind with Back does not lock the steps before it', (tester) async {
+    await openWizard(tester);
+    await tap(tester, 'Next');
+    await tester.enterText(find.byKey(const ValueKey('aether_endpoint')), '188.114.97.1');
+    await tester.pumpAndSettle();
+    await tap(tester, 'Back');
+    await tap(tester, 'WireGuard');
+    await tap(tester, 'Next');
+    expect(find.text('Step 2 of 4'), findsOneWidget);
+    await tap(tester, 'Next');
+    expect(find.text('Step 2 of 4'), findsOneWidget, reason: 'it is corrected where it is');
+  });
 }

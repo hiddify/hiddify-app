@@ -63,6 +63,13 @@ abstract class LinkParser {
     return links.values.toList();
   }
 
+  static final _linkInName = RegExp(r'#\S*\s+(?:[^\r\n]*\s)?https?://', caseSensitive: false);
+
+  /// Whether [list] split [text] where the link after a name may be a part of it: `https://a.com/sub#My VPN
+  /// https://t.me/channel` on one line. Only the user can tell that from two links. An import link of an app is
+  /// never a part of a name.
+  static bool nameMayHoldLink(String text) => text.split(RegExp(r'[\r\n]+')).any(_linkInName.hasMatch);
+
   static ProfileLink? simple(String link) {
     if (!isUrl(link)) return null;
     final uri = Uri.parse(link.trim());

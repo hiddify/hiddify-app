@@ -432,6 +432,12 @@
         "clipboardEmpty": "Copy a link, a config or a QR code image first",
         "fileEmpty": "No profile or QR code in this file"
       },
+      "severalLinks": {
+        "title": "Add ${n} profiles?",
+        "message": "The text has links to:\n${hosts}",
+        "all": "Add all",
+        "one": "Only the first"
+      },
       "duplicate": {
         "title": "Profile already added",
         "message": "“${name}” is already in your profiles. Use that profile, or add a copy of it as a new profile?",
@@ -796,6 +802,7 @@
       "addManuallyHint": "Pick a protocol and fill in the server",
       "importEmpty": "No proxy link found.",
       "importFailed": "Could not read the links: $error",
+      "deviceFields": "Files and network interfaces of this device aren’t used: ${fields}. Put certificates and keys in the config itself.",
       "importProtected": "A protected profile cannot be added to another profile.",
       "imported(plural, param=count)": {
         "one": "$count proxy added",

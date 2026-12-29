@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
@@ -12,6 +13,7 @@ import 'package:hiddify/features/profile/data/profile_repository.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
+import 'package:hiddify/features/profile/widget/several_links_dialog.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
@@ -26,6 +28,9 @@ class _Repo implements ProfileRepository {
   final locals = <String>[];
   Set<String> failing = {};
 
+  /// The first download goes on until it completes, and then ends as cancelled.
+  Completer<void>? cancelled;
+
   @override
   dynamic noSuchMethod(Invocation invocation) {
     final args = invocation.namedArguments;
@@ -33,6 +38,11 @@ class _Repo implements ProfileRepository {
       case #upsertRemote:
         final url = invocation.positionalArguments.first as String;
         return TaskEither<ProfileFailure, Unit>(() async {
+          if (cancelled case final wait? when remotes.isEmpty) {
+            remotes.add((url: url, name: null, activate: true, asks: false));
+            await wait.future;
+            return left(const ProfileFailure.cancelByUser());
+          }
           if (failing.contains(url)) return left(const ProfileFailure.invalidConfig('bad'));
           remotes.add((
             url: url,
@@ -74,7 +84,13 @@ class _Dialogs extends DialogNotifier {
   void build() {}
 
   @override
-  Future<T?> show<T>(Widget child, {bool barrierDismissible = true}) => throw UnimplementedError();
+  Future<T?> show<T>(Widget child, {bool barrierDismissible = true}) async {
+    asked.add((child as SeveralLinksDialog).hosts);
+    return choice as T?;
+  }
+
+  final asked = <List<String>>[];
+  SeveralLinksChoice? choice;
 
   @override
   Future<void> showCustomAlertFromErr(({String type, String? message}) err) async => errors.add(err.message);
@@ -85,6 +101,9 @@ class _Notifications extends InAppNotificationController {
 
   @override
   void showSuccessToast(String message, {ToastAction? action}) => shown.add(('success', message));
+
+  @override
+  void showInfoToast(String message, {ToastAction? action}) => shown.add(('info', message));
 
   @override
   void showErrorToast(String message) => shown.add(('error', message));
@@ -166,6 +185,49 @@ void main() {
     expect(container.read(addProfileNotifierProvider).hasError, isTrue);
     expect(dialogs.errors, hasLength(1));
     expect(notifications.shown, isEmpty);
+  });
+
+  test('Cancel ends the add of all the links', () async {
+    repo.cancelled = Completer();
+    final add = notifier().addClipboard('$a $b $c');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    // as the sheet's Cancel does
+    container.invalidate(addProfileNotifierProvider);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    repo.cancelled!.complete();
+    await add;
+    expect(urls(), [a]);
+    expect(notifications.shown, isEmpty);
+    expect(dialogs.errors, isEmpty);
+  });
+
+  test('a link after a name on the same line may be of the name: the user is asked', () async {
+    const text = '$b#My VPN https://t.me/channel';
+    await notifier().addClipboard(text);
+    expect(dialogs.asked, [
+      ['b.com', 't.me'],
+    ]);
+    expect(repo.remotes, isEmpty, reason: 'cancelled');
+
+    dialogs.choice = SeveralLinksChoice.one;
+    await notifier().addClipboard(text);
+    expect(repo.remotes, hasLength(1));
+
+    repo.remotes.clear();
+    dialogs.choice = SeveralLinksChoice.all;
+    await notifier().addClipboard(text);
+    expect(repo.remotes, hasLength(2));
+
+    // on lines of their own they are two
+    dialogs.asked.clear();
+    await notifier().addClipboard('$a#One\n$b#Two');
+    expect(dialogs.asked, isEmpty);
+  });
+
+  test('a config that names a file of the device says that it is not used', () async {
+    await notifier().addClipboard('{"outbounds": [{"type": "ssh", "private_key_path": "/k"}]}');
+    expect(notifications.shown.single.$1, 'info');
+    expect(notifications.shown.single.$2, contains('private_key_path'));
   });
 
   test('too many links add nothing and say why', () async {

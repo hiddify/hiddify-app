@@ -320,7 +320,10 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
       await _connect();
       return;
     }
-    if (!(state.value?.isRunning ?? false)) return;
+    if (!(state.value?.isRunning ?? false)) {
+      _restartWished = false;
+      return;
+    }
     final restarts = _restartWished;
     _restartWished = false;
     final portOffer = ref.read(localPortOfferProvider);
@@ -451,6 +454,7 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
     }
     if (epoch != _connectEpoch) return null;
     _failedForWish = false;
+    _restartWished = false;
     final wish = _wishes;
     // Read before connecting: a failed start sends the core restart signal, which marks this
     // notifier out of date until the next frame, and debug builds refuse any ref call until then.
@@ -534,6 +538,8 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
     // Free a stuck connect lock so the next tap can start again.
     _connectEpoch++;
     _singleStart.reset();
+    // the next connect starts the core anew
+    _restartWished = false;
     // The core often goes Started → Stopped with no Stopping in between, and the
     // button would hold green "connected" until then. Mirror connect: show
     // disconnecting from the tap.

@@ -15,29 +15,37 @@ void main() {
     expect(gaveUp(const Duration(days: 10)), isTrue);
   });
 
-  test('failures count from the first one, and only of a run in which another profile was updated', () {
+  test('failures count from the first one, and only of a run of a device that is online', () {
     const after = ForegroundProfilesUpdateNotifier.failuresAfter;
     final day1 = DateTime(2026, 12);
     final day5 = DateTime(2026, 12, 5);
 
     // offline: every subscription fails, which says nothing about them
-    expect(after({}, updated: {}, failed: {'a', 'b'}, now: day1), isEmpty);
+    expect(after({}, updated: {}, failed: {'a', 'b'}, now: day1, online: false), isEmpty);
 
-    final first = after({}, updated: {'a'}, failed: {'b'}, now: day1);
+    final first = after({}, updated: {'a'}, failed: {'b'}, now: day1, online: true);
     expect(first, {'b': (first: day1, last: day1)});
     // an offline run later neither counts nor forgets
-    expect(after(first, updated: {}, failed: {'a', 'b'}, now: day5), first);
-    expect(after(first, updated: {'a'}, failed: {'b'}, now: day5), {'b': (first: day1, last: day5)});
-    expect(after(first, updated: {'b'}, failed: {'a'}, now: day5), {'a': (first: day5, last: day5)});
+    expect(after(first, updated: {}, failed: {'a', 'b'}, now: day5, online: false), first);
+    expect(after(first, updated: {'a'}, failed: {'b'}, now: day5, online: true), {'b': (first: day1, last: day5)});
+    expect(after(first, updated: {'b'}, failed: {'a'}, now: day5, online: true), {'a': (first: day5, last: day5)});
   });
 
-  // a deleted subscription that is the only one was asked for forever
-  test('a subscription its server says is gone counts without another profile', () {
+  // a dead subscription that is the only one was asked for forever, unless its server said 404 or 410
+  test('an answer of a server, whatever it says, tells that the device is online', () {
     const after = ForegroundProfilesUpdateNotifier.failuresAfter;
-    const saysGone = ProfileFailure.saysGone;
     final day1 = DateTime(2026, 12);
-    expect(after({}, updated: {}, failed: {'a', 'b'}, gone: {'a'}, now: day1), {'a': (first: day1, last: day1)});
+    expect(after({}, updated: {}, failed: {'a'}, now: day1, online: true), {'a': (first: day1, last: day1)});
 
+    const isAnswer = ProfileFailure.isAnswer;
+    const denied = ProfileFailure.download(DownloadProblem.denied, statusCode: 403);
+    expect(isAnswer('https://example.com/sub', denied), isTrue);
+    expect(isAnswer('http://example.com/sub', denied), isFalse, reason: 'maybe a page of the network');
+    expect(isAnswer('https://example.com/sub', const ProfileFailure.download(DownloadProblem.dns)), isFalse);
+  });
+
+  test('a server says that a subscription is gone', () {
+    const saysGone = ProfileFailure.saysGone;
     const notFound = ProfileFailure.download(DownloadProblem.notFound, statusCode: 404);
     expect(saysGone('https://example.com/sub', notFound), isTrue);
     expect(saysGone('http://example.com/sub', notFound), isFalse, reason: 'maybe a page of the network');

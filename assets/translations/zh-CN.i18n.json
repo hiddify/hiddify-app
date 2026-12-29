@@ -432,6 +432,12 @@
         "clipboardEmpty": "请先复制链接、配置或二维码图片",
         "fileEmpty": "此文件中没有配置或二维码"
       },
+      "severalLinks": {
+        "title": "添加 ${n} 个配置文件？",
+        "message": "文本中包含指向以下地址的链接：\n${hosts}",
+        "all": "全部添加",
+        "one": "仅第一个"
+      },
       "duplicate": {
         "title": "配置文件已存在",
         "message": "“${name}”已在你的配置文件中。是使用该配置文件，还是将其副本添加为新配置文件？",
@@ -768,6 +774,7 @@
       "addManuallyHint": "选择一种协议并填写服务器",
       "importEmpty": "未找到代理链接。",
       "importFailed": "无法读取链接：$error",
+      "deviceFields": "不会使用此设备的文件和网络接口：${fields}。请将证书和密钥直接写入配置。",
       "importProtected": "受保护的配置文件不能添加到另一个配置文件。",
       "imported(plural, param=count)": {
         "one": "已添加 $count 个代理",

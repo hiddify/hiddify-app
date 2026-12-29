@@ -123,6 +123,10 @@ void main() {
     }
 
     final container = await device();
+    expect(
+      ConfigOptions.privatePreferencesKeys,
+      containsAll(['lan-sharing-trusted-wifi', 'lan-sharing-allowed-ips', 'unblocker.psiphon.conduit-pairing-id']),
+    );
     expect(missing(await export(container)), isEmpty);
     final anonymous = await container.read(configOptionNotifierProvider.notifier).exportJson();
     expect(

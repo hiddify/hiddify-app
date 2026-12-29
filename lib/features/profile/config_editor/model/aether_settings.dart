@@ -119,13 +119,16 @@ class AetherSettings {
 
   static bool isServerNames(String value) => _serverNames.hasMatch(value.trim());
 
+  static bool _ok(String value, bool Function(String) check) => value.trim().isEmpty || check(value);
+
+  // Whether the fields [link] uses of a step are empty or well formed.
+  bool get isEndpointValid => _ok(endpoint, isEndpoint);
+  bool get isNoiseValid =>
+      !usesNoiseDetails || [noiseCount, noiseSize, noiseDelay].every((range) => _ok(range, isRange));
+  bool get isServerNameValid => !protocol.outerMasque || _ok(serverName, isServerNames);
+
   /// Whether every field [link] uses is empty or well formed.
-  bool get isValid {
-    bool ok(String value, bool Function(String) check) => value.trim().isEmpty || check(value);
-    return ok(endpoint, isEndpoint) &&
-        (!usesNoiseDetails || [noiseCount, noiseSize, noiseDelay].every((range) => ok(range, isRange))) &&
-        (!protocol.outerMasque || ok(serverName, isServerNames));
-  }
+  bool get isValid => isEndpointValid && isNoiseValid && isServerNameValid;
 
   String get link {
     final address = endpoint.trim();

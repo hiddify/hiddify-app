@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -67,12 +68,16 @@ class _Active extends ActiveProfile {
 
 class _Connection extends ConnectionNotifier {
   final reconnects = <ProfileEntity?>[];
+  Future<void>? busy;
 
   @override
   Stream<ConnectionStatus> build() => const Stream.empty();
 
   @override
-  Future<void> reconnect(ProfileEntity? profile, {bool restart = false}) async => reconnects.add(profile);
+  Future<void> reconnect(ProfileEntity? profile, {bool restart = false}) {
+    reconnects.add(profile);
+    return busy ?? Future.value();
+  }
 }
 
 class _Main extends MainOutboundsNotifier {
@@ -160,6 +165,18 @@ void main() {
     dialogs.answer = const UserOverride(keepTop: 3);
     await keepTop.choose(_profile('active', const UserOverride(keepTop: 3)));
     expect(repo.saves, isEmpty);
+  });
+
+  test('a choice is saved while the one before waits for the connection', () async {
+    final connecting = Completer<void>();
+    connection.busy = connecting.future;
+    dialogs.answer = const UserOverride(keepTop: 5);
+    final first = keepTop.choose(_profile('active', const UserOverride(keepTop: 3)));
+    dialogs.answer = const UserOverride(keepTop: 7);
+    await keepTop.choose(_profile('other')).timeout(const Duration(seconds: 5));
+    expect(repo.saves.map((s) => s.$1), ['active', 'other']);
+    connecting.complete();
+    await first;
   });
 
   test('a picker runs all the proxies of the connection, and what the profile saved is never touched', () async {

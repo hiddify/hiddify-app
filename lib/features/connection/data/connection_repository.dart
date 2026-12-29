@@ -424,7 +424,8 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
       return (restart
               ? singbox.restart(path, activeProfile.name, disableMemoryLimit)
               : singbox.reload(path, activeProfile.name, disableMemoryLimit))
-          .mapLeft(UnexpectedConnectionFailure.new);
+          // the core's own text, which may say that the system refused the port or the TUN
+          .mapLeft(ConnectionFailure.fromError);
     }));
   }
 

@@ -101,6 +101,22 @@ void main() {
     await waiting;
     expect(repo.calls, ['disconnect']);
   });
+
+  test('a restart a disconnect ended is not made by a later change', () async {
+    await start(const ConnectionStatus.connecting());
+    final waiting = notifier.reconnect(profile('B'), restart: true);
+    await settle();
+    await notifier.abortConnection();
+    await waiting;
+    repo.status.add(const ConnectionStatus.connected());
+    await settle();
+    unawaited(notifier.reconnect(profile('C')));
+    await settle();
+    expect(repo.calls, ['disconnect', 'reconnect C']);
+    expect(repo.restarts, [false]);
+    repo.answers.removeAt(0).complete(right(unit));
+    await settle();
+  });
 }
 
 class _NoProfile extends ActiveProfile {
@@ -121,6 +137,7 @@ class _Dialogs extends DialogNotifier {
 class _Repo implements ConnectionRepository {
   final status = StreamController<ConnectionStatus>();
   final calls = <String>[];
+  final restarts = <bool>[];
   final answers = <Completer<Either<ConnectionFailure, Unit>>>[];
 
   @override
@@ -133,6 +150,7 @@ class _Repo implements ConnectionRepository {
   TaskEither<ConnectionFailure, Unit> reconnect(ProfileEntity activeProfile, bool disableMemoryLimit, {bool restart = false}) =>
       TaskEither(() {
         calls.add('reconnect ${activeProfile.name}');
+        restarts.add(restart);
         answers.add(Completer());
         return answers.last.future;
       });

@@ -48,6 +48,11 @@ sealed class ProfileFailure with _$ProfileFailure, Failure {
       const [404, 410].contains(error.statusCode) &&
       Uri.tryParse(url.trim())?.scheme == 'https';
 
+  /// Whether [error] is an answer of the server of the subscription [url], whatever it says: the device is online,
+  /// and its network lets the server through. Without TLS the network itself may have answered.
+  static bool isAnswer(String url, Object? error) =>
+      error is ProfileDownloadFailure && error.statusCode != null && Uri.tryParse(url.trim())?.scheme == 'https';
+
   @override
   ({String type, String? message}) present(TranslationsEn t) {
     return switch (this) {

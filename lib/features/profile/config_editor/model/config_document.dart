@@ -359,7 +359,6 @@ const protocolCatalog = <String, ProtocolCategory>{
   'trusttunnel': ProtocolCategory.unblock,
   'gooserelay': ProtocolCategory.unblock,
   'call': ProtocolCategory.unblock,
-  'tor': ProtocolCategory.unblock,
   'dnstt': ProtocolCategory.dnsTunnel,
   'masterdns': ProtocolCategory.dnsTunnel,
   'soar': ProtocolCategory.dnsTunnel,
@@ -367,6 +366,8 @@ const protocolCatalog = <String, ProtocolCategory>{
 
 /// The types the picker never offers.
 const hiddenProtocols = {
+  // it runs a program of the device, which the core refuses to every profile (hiddify-core config.noPrograms)
+  'tor',
   'selector',
   'urltest',
   'balancer',
@@ -429,10 +430,8 @@ const dialFields = {
   'inet4_bind_address',
   'inet6_bind_address',
   'bind_address_no_port',
-  'protect_path',
   'routing_mark',
   'reuse_addr',
-  'netns',
   'connect_timeout',
   'tcp_fast_open',
   'tcp_multi_path',

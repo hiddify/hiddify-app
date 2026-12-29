@@ -6,7 +6,6 @@
 #### New
 
 * Read links with the Decoy222 dial mode, name the configs left out.
-* Encrypt a shared config for one device's public key.
 * Ask for the one-time code of an OpenConnect server.
 * Offer "Start at login" in router mode, and fix it for the AppImage.
 * Choose extra security or the unblocker for each profile.
@@ -29,6 +28,10 @@
 * Let combine internet connections be added to the quick settings.
 * A running app notices a new release, betas within hours.
 * Betas of a version, v6.3.0.b1, that TestFlight takes as builds of it.
+
+#### Changed
+
+* For safety, a profile can no longer run a program or read a file of your device. Tor proxies stop working, and so do certificates and keys given as a file path (`certificate_path`, `private_key_path`): put their content in the config itself.
 
 #### Fix
 
@@ -146,7 +149,6 @@
 * Merge GitHub's main into hiddify-core.
 * Update hiddify-core.
 * Bump hiddify-core.
-* Remove the device key, one key encrypts configs.
 * Bump FilterNet to v2.6.0.
 * Update hiddify-core.
 * Update hiddify-core.

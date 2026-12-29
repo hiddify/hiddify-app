@@ -46,8 +46,14 @@ class AetherWizardPage extends HookConsumerWidget {
       _Step.review,
     ];
     final step = steps[index.value];
-    // a step is left only when it is well formed, so what is not is on this one
-    final valid = settings.isValid;
+    // the fields of this step alone: Back leaves a step as it is, and what is wrong there can be corrected only there
+    final valid = switch (step) {
+      _Step.protocol || _Step.transport => true,
+      _Step.endpoint => settings.isEndpointValid,
+      _Step.obfuscation => settings.isNoiseValid,
+      _Step.security => settings.isServerNameValid,
+      _Step.review => settings.isValid,
+    };
 
     Future<void> next() async {
       if (!valid) {

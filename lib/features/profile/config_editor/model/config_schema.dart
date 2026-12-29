@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:hiddify/features/profile/config_editor/model/device_fields.dart';
+
 /// The part of hiddify-sing-box's JSON schema the config editor needs: the `Outbound` and `Endpoint` defs and
 /// every def they refer to (assets/config_editor/config_schema.json, made by `make config-editor-assets`).
 class ConfigSchema {
@@ -147,10 +149,15 @@ class SchemaNode {
   /// A server address, credential, key or certificate, which a provider may encrypt (`x-sensitive`).
   bool get isSensitive => raw['x-sensitive'] == true;
 
-  late final Map<String, SchemaNode> properties = {
-    for (final MapEntry(:key, :value) in ((raw['properties'] as Map?) ?? const {}).entries)
-      key as String: _child(value),
-  };
+  /// The fields of an object, without those the core takes out of every profile ([reachesDevice]).
+  late final Map<String, SchemaNode> properties = () {
+    final all = (raw['properties'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+    final nodes = {for (final MapEntry(:key, :value) in all.entries) key: _child(value)};
+    return nodes..removeWhere(
+      (name, node) =>
+          reachesDevice(name, isSwitch: node.type == 'boolean', besideSystem: all.containsKey('system')),
+    );
+  }();
 
   List<String> get required => (raw['required'] as List?)?.cast<String>() ?? const [];
 

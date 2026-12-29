@@ -733,6 +733,9 @@ abstract class ConfigOptions {
     "lan-sharing-password",
     "app-proxy-secret",
     "github-proxy",
+    "lan-sharing-trusted-wifi",
+    "lan-sharing-allowed-ips",
+    "unblocker.psiphon.conduit-pairing-id",
   };
 
   static final Map<String, StateNotifierProvider<PreferencesNotifier, dynamic>> preferences = {

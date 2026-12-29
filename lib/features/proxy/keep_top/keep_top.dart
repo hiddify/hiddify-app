@@ -369,10 +369,20 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
   /// choice saved right after it.
   Future<void> _last = Future.value();
 
-  Future<void> _inOrder(Future<void> Function() write) {
-    final done = _last.then((_) => write());
+  /// Runs [write] after those before it, then the connection with the profile it gives, if any. Only the write is
+  /// waited for by the next one: a reconnect waits for a connection on its way, or for a dialog, and a choice made
+  /// meanwhile was not saved until then. They are asked for in the order of the writes, and the newest wins
+  /// (`ConnectionNotifier.reconnect`).
+  Future<void> _inOrder(Future<ProfileEntity?> Function() write) async {
+    Future<void>? applied;
+    final done = _last.then((_) async {
+      final profile = await write();
+      if (profile == null) return;
+      applied = ref.read(connectionNotifierProvider.notifier).reconnect(profile)..ignore();
+    });
     _last = done.catchError((Object e, StackTrace st) => loggy.warning('could not apply keep top', e, st));
-    return done;
+    await done;
+    await applied;
   }
 
   /// Keeps the proxies of any region in [profile] again, at once.
@@ -422,14 +432,15 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
 
   Future<void> _save(ProfileEntity profile, UserOverride override) => _inOrder(() => _write(profile, override));
 
-  Future<void> _write(ProfileEntity profile, UserOverride override) async {
+  /// Saves [override]; gives the profile with it when it is the one connected.
+  Future<ProfileEntity?> _write(ProfileEntity profile, UserOverride override) async {
     final updated = profile.copyWith(userOverride: override);
     final saved = await ref.read(profileRepositoryProvider).requireValue.setUserOverride(profile.id, override).run();
     if (saved.isLeft()) {
       loggy.warning('could not save keep top for the profile: $saved');
-      return;
+      return null;
     }
-    if (await _isActive(profile)) await ref.read(connectionNotifierProvider.notifier).reconnect(updated);
+    return await _isActive(profile) ? updated : null;
   }
 
   /// Shows [KeepTopDialog] for [profile], saves its answer in one change, and applies it at once when
@@ -464,19 +475,15 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
   /// saved, also when the system ends the app meanwhile.
   Future<void> wakeAll(String id) => _inOrder(() async {
     final profile = await _saved(id);
-    if (profile == null || !await _isActive(profile)) return;
+    if (profile == null || !await _isActive(profile)) return null;
     final override = profile.userOverride ?? const UserOverride();
-    await ref
-        .read(connectionNotifierProvider.notifier)
-        .reconnect(profile.copyWith(userOverride: override.copyWith(keepTop: -1, keepTags: null)));
+    return profile.copyWith(userOverride: override.copyWith(keepTop: -1, keepTags: null));
   });
 
   /// Runs what the profile [id] has saved again, after [wakeAll].
   Future<void> restore(String id) => _inOrder(() async {
     final profile = await _saved(id);
-    if (profile != null && await _isActive(profile)) {
-      await ref.read(connectionNotifierProvider.notifier).reconnect(profile);
-    }
+    return profile != null && await _isActive(profile) ? profile : null;
   });
 
   Future<ProfileEntity?> _saved(String id) async =>

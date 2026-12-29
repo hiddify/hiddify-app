@@ -42,6 +42,9 @@ text is decoded.
 - A link is added once, also when only its name (`#fragment`) differs. A name may have spaces.
 - The first link that is added becomes the active profile; the others do not (`upsertRemote` without `activate`).
 - A link that is a profile already is updated, with no question: not one dialog for each.
+- `https://a.com/sub#My VPN https://t.me/channel` on one line may be one link whose name holds another, or two:
+  `SeveralLinksDialog` asks (`LinkParser.nameMayHoldLink`).
+- Cancel ends the add: links that are not added yet are not (`addEach`'s `cancelled`).
 - One that fails does not stop the others: a toast tells how many were added, and the place in the list and the host
   of the failed ones. When all fail, the first failure is shown.
 - More than `AddProfileNotifier.maxLinks` (20) add nothing, and an error says so: the text may be a stranger's.
@@ -180,10 +183,10 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   update; a profile without an interval is never updated on its own. Updates run one after another,
   because the core does not parse two profiles at once. A profile that has failed for 3 days is
   skipped until it is updated by hand ("update all" ignores that). The days run from its first failure
-  to its last one (`failuresAfter`), and a run in which no profile was updated counts for nothing: the
-  device was offline, or its network blocks them all. A subscription whose own server says that it is gone
-  (404 or 410 over https: `ProfileFailure.saysGone`) counts in every run. The summary of "update all" offers the profiles
-  that failed that long for deleting, and at once the ones that are gone (`ProfilesUpdateRun.gone`), none
+  to its last one (`failuresAfter`), and a run of a device that is offline counts for
+  nothing. It is online when another profile was updated, when a server answered over https, whatever it said
+  (`ProfileFailure.isAnswer`), or when a page that answers 204 to everyone does (`_isOnline`). The summary of "update all" offers the profiles
+  that failed that long for deleting, and at once the ones that are gone (404 or 410 over https: `ProfileFailure.saysGone`, `ProfilesUpdateRun.gone`), none
   checked, and asks before it deletes. An update by hand of a profile that is gone offers the same in its
   failure dialog (`DownloadFailureDialog.gone`).
 - **In the list:** each remote profile in the profiles list (`ProfileTile`, not the home card) shows
@@ -274,10 +277,13 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   filter leaves duplicates and insecure ones out, and that holds after every update.
 - **The protocol picker** offers every outbound and endpoint type in
   `assets/config_editor/config_schema.json` (made by `make config-editor-assets` from
-  hiddify-sing-box's `docs/schema.json`), except `hiddenProtocols` (groups and server-side
-  endpoints). The picker groups types by `protocolCatalog`, and the wizard asks for the fields in
+  hiddify-sing-box's `docs/schema.json`), except `hiddenProtocols` (Tor, which the core
+  refuses as it runs a program of the device, groups and server-side endpoints). The picker groups types by `protocolCatalog`, and the wizard asks for the fields in
   `essentialFields`. A type only works if the core is built with its tag in hiddify-core's
   `Makefile` (e.g. `with_ikev2` for `ikev2-client`).
+- **Fields that reach into the device** (`reachesDevice`: `certificate_path`, `netns`, ...) are taken out of every
+  profile by the core, which says it only in its log. The editor does not offer them, and a toast names them when a config
+  that has some is added, opened or edited as JSON (`deviceFieldsOf`).
 - **SSTP:** `sstp-client` (Microsoft SSTP VPN over TLS, `with_sstp`) is a core endpoint like `ikev2-client`: the
   core imports an `sstp://user:pass@host:port?sni=&insecure=1&auth=mschapv2&mppe=1#name` link, and the app only
   lists it (`protocolCatalog` leaves it in "other", `essentialFields` asks for username, password, host and TLS,
