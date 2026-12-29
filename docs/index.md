@@ -21,6 +21,8 @@ and name; when a page and the code disagree, the code is right and the page need
   of proxy that can get out.
 - [FilterNet report](filternet.md): Settings → Advanced → "Analyse filternet", a full report on the
   network and its filtering, made by FilterNet.
+- [Navigation and layout](navigation.md): the routes, the phone and the wide layout, and what stays open
+  when a phone is rotated or a window resized.
 - [Platforms](platforms.md): Android, iOS, macOS, Windows and Linux: processes, VPN services,
   native channels.
 - [Desktop control](desktop-control.md): the tray menu, `HiddifyCli app`, the terminal proxy

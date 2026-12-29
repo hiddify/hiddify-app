@@ -406,6 +406,12 @@ class ProfileActionsMenu extends HookConsumerWidget {
     // a protected profile must not offer is left out until then, and Share asks for it when tapped
     final lock = ref.watch(profileLockProvider(profile)).value;
 
+    // the tile is in the profiles sheet or on a page; the sheet stays open when the window changes its
+    // width, so the layout does not tell which
+    void closeSheet() {
+      if (ModalRoute.of(context) is PopupRoute) context.pop();
+    }
+
     final menuItems = [
       AdaptiveMenuItem(
         title: profile.pinned ? t.common.unpin : t.common.pin,
@@ -454,7 +460,7 @@ class ProfileActionsMenu extends HookConsumerWidget {
           leadingIcon: const Icon(Icons.edit_rounded),
           title: t.common.edit,
           onTap: () {
-            if (Breakpoint(context).isMobile()) context.pop();
+            closeSheet();
             context.goNamed('profileDetails', pathParameters: {'id': profile.id});
           },
         ),
@@ -464,7 +470,7 @@ class ProfileActionsMenu extends HookConsumerWidget {
         title: t.pages.proxies.filter.title,
         onTap: () {
           final keepTop = ref.read(keepTopNotifierProvider.notifier);
-          if (Breakpoint(context).isMobile()) context.pop();
+          closeSheet();
           keepTop.choose(profile);
         },
       ),
