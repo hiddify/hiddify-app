@@ -573,4 +573,64 @@ void main() {
     expect(container.read(proxiesOverviewNotifierProvider).requireValue!.tag, 'select');
     expect(notifier().groups.map((g) => g.tag), ['select']);
   });
+
+  group('the proxies in use', () {
+    OutboundGroupList list(String selected) => OutboundGroupList(
+      items: [
+        OutboundGroup(
+          tag: 'select',
+          selectable: true,
+          selected: selected,
+          inUse: [selected],
+          items: [
+            proxy('lowest', 100, group: true),
+            proxy('balance', 100, group: true),
+            for (final tag in ['a', 'b', 'c', 'd']) proxy(tag, 100),
+          ],
+        ),
+        OutboundGroup(tag: 'lowest', selected: 'b', inUse: ['b'], items: [proxy('b', 100)]),
+        OutboundGroup(tag: 'balance', selected: 'a', inUse: ['a', 'c', 'd'], items: [proxy('a', 100)]),
+        OutboundGroup(tag: 'turns', selected: 'a', items: [proxy('a', 100)]),
+        OutboundGroup(tag: 'nested', selected: 'lowest', inUse: ['lowest'], items: [proxy('lowest', 100)]),
+        OutboundGroup(tag: 'loop', selected: 'loop', inUse: ['loop'], items: [proxy('loop', 100)]),
+      ],
+    );
+    Set<String> inUse(String selected) => proxiesInUse(list(selected).items.first, list(selected).items);
+
+    test('are those of the automatic mode selected', () {
+      expect(inUse('lowest'), {'b'});
+      expect(inUse('balance'), {'a', 'c', 'd'}, reason: 'all it spreads over, not only the one it shows');
+      expect(inUse('nested'), {'b'});
+    });
+
+    test('are none for a pick of the user, or a mode that turns with every connection', () {
+      expect(inUse('b'), isEmpty);
+      expect(inUse('turns'), isEmpty);
+      expect(inUse('loop'), isEmpty);
+    });
+
+    testWidgets('have a border on the page, which goes when the user picks one', (tester) async {
+      await open(tester);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: ProxiesOverviewPage()),
+        ),
+      );
+      repository.updates.add(right(list('balance')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      final border = find.byKey(const ValueKey('in-use'));
+      Set<String> marked() => {
+        for (final tile in tester.widgetList<ProxyTile>(find.ancestor(of: border, matching: find.byType(ProxyTile))))
+          tile.proxy.tag,
+      };
+      expect(marked(), {'a', 'c', 'd'});
+
+      await notifier().changeProxy('select', 'c');
+      await tester.pump();
+      expect(marked(), isEmpty, reason: 'the row picked is filled');
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
 }

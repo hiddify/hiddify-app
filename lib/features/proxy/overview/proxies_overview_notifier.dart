@@ -224,6 +224,9 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
   /// shows: what keep top reads to know what the core runs. Null while there is no list.
   OutboundGroup? get mainGroup => state.value == null ? null : groups.firstOrNull ?? state.value;
 
+  /// The proxies in use behind the automatic mode selected in [shown] ([proxiesInUse]).
+  Set<String> inUse(OutboundGroup shown) => proxiesInUse(shown, _last?.items ?? const []);
+
   /// The group of [list] the page shows, and the ones it can switch to ([groups]).
   OutboundGroup? _shown(OutboundGroupList list) {
     _last = list;
@@ -554,6 +557,30 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
     final notifications = ref.read(inAppNotificationControllerProvider);
     return () => notifications.showErrorToast(t.pages.proxies.testFailed);
   }
+}
+
+/// The proxies that carry the traffic of [shown], a group the page shows, when its selection is one
+/// of its automatic modes: the server "Fastest" is on, or the few "Auto" spreads the connections
+/// over. [groups] are all the groups the core sent, which say what each uses
+/// ([OutboundGroup.inUse]). Empty when the user picked a proxy, whose row is the selected one, and
+/// when the mode chooses among all its proxies for each connection.
+Set<String> proxiesInUse(OutboundGroup shown, List<OutboundGroup> groups) {
+  final byTag = {for (final group in groups) group.tag: group};
+  if (!byTag.containsKey(shown.selected)) return const {};
+  final proxies = <String>{};
+  final seen = <String>{};
+  void follow(String tag) {
+    if (!seen.add(tag)) return;
+    final group = byTag[tag];
+    if (group == null) {
+      proxies.add(tag);
+    } else {
+      group.inUse.forEach(follow);
+    }
+  }
+
+  follow(shown.selected);
+  return proxies;
 }
 
 /// When each proxy of [items] that a test of the group reaches was last tested. The groups have no

@@ -1952,6 +1952,7 @@ class OutboundGroup extends $pb.GeneratedMessage {
     $core.bool? isExpand,
     $core.Iterable<OutboundInfo>? items,
     $core.bool? keepTopPicking,
+    $core.Iterable<$core.String>? inUse,
   }) {
     final result = create();
     if (tag != null) result.tag = tag;
@@ -1961,6 +1962,7 @@ class OutboundGroup extends $pb.GeneratedMessage {
     if (isExpand != null) result.isExpand = isExpand;
     if (items != null) result.items.addAll(items);
     if (keepTopPicking != null) result.keepTopPicking = keepTopPicking;
+    if (inUse != null) result.inUse.addAll(inUse);
     return result;
   }
 
@@ -1981,6 +1983,7 @@ class OutboundGroup extends $pb.GeneratedMessage {
     ..aOB(5, _omitFieldNames ? '' : 'IsExpand', protoName: 'Is_expand')
     ..pPM<OutboundInfo>(6, _omitFieldNames ? '' : 'items', subBuilder: OutboundInfo.create)
     ..aOB(7, _omitFieldNames ? '' : 'keepTopPicking')
+    ..pPS(8, _omitFieldNames ? '' : 'inUse')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2057,6 +2060,9 @@ class OutboundGroup extends $pb.GeneratedMessage {
   $core.bool hasKeepTopPicking() => $_has(6);
   @$pb.TagNumber(7)
   void clearKeepTopPicking() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $pb.PbList<$core.String> get inUse => $_getList(7);
 }
 
 class OutboundGroupList extends $pb.GeneratedMessage {

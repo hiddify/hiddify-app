@@ -36,6 +36,11 @@ hiddify-sing-box.
 
   `OutboundInfoFlag.flagCountries` chooses the countries and `proxyCountryFlag` draws them, on the
   proxies page, the home card and the proxy dialog.
+- The filled row is the user's pick. When that is an automatic mode, a thin border marks the proxies the
+  traffic goes through now (`proxiesInUse`, `ProxyTile.inUse`): the core names them for each group in
+  `OutboundGroup.in_use`, one for `lowest`, up to three for `balance` as it spreads, and none for a strategy
+  that chooses among all of them for each connection. `selected` is not enough: of a mode that spreads,
+  it is only the fastest one. A tap on a marked row picks that proxy, which then stays.
 
 ## Actions
 

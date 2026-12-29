@@ -94,6 +94,8 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
                       .where((e) => !(e.isGroup && (e.tagDisplay == lowestGroupTag || e.tagDisplay == balanceGroupTag)))
                       .length;
                   final groups = ref.read(proxiesOverviewNotifierProvider.notifier).groups;
+                  // the servers behind the automatic mode selected
+                  final carrying = ref.read(proxiesOverviewNotifierProvider.notifier).inUse(group);
                   Widget grid(List<OutboundInfo> items) => SliverGrid.builder(
                     itemCount: items.length,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -107,6 +109,7 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
                         // a row keeps its own proxy when the list re-sorts, so a pop plays only on arrival
                         key: ValueKey(proxy.tag),
                         selected: group.selected == proxy.tag,
+                        inUse: carrying.contains(proxy.tag),
                         // a pick goes through hundreds of proxies, a row or two change every second:
                         // their values change in place, nothing pops or loops
                         quiet: group.keepTopPicking,
