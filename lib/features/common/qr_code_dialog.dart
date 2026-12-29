@@ -363,7 +363,9 @@ class _StealthShare extends HookConsumerWidget {
     // the prefix is never shown or shared: the receiving app knows a sealed text without it
     final bare = lockedText == null ? null : stripEncPrefix(lockedText);
     final envelope = opened.data == null ? null : stripEncPrefix(opened.data!);
-    final disguised = needEnvelope ? envelope : bare; // what the methods write
+    // what the methods write: with the prefix, which they keep out of sight, and which tells the
+    // receiving app what the text is once the disguise is off
+    final disguised = needEnvelope ? opened.data : lockedText;
     final plain = sealed ? envelope : bare; // what normal shows
     final eager = disguised != null && disguised.length <= eagerEncodeChars;
     final encoded = useFuture(
@@ -433,11 +435,11 @@ class _StealthShare extends HookConsumerWidget {
       final shown = compact(text);
       if (fits(shown)) return shown;
       // of what the picked form holds: the sealed text for a disguise
-      final base = o.method == null ? plain : disguised;
+      final base = o.method == null || !needEnvelope ? plain : envelope;
       final shorter = [if (base != null) compact(base), ?variants?.texts[compressedMethod]].where(fits).toList()
         ..sort((a, b) => utf8.encode(a).length.compareTo(utf8.encode(b).length));
       return shorter.firstOrNull;
-    }, [text, plain, disguised, variants]);
+    }, [text, plain, envelope, needEnvelope, variants]);
     // said under the code when it is not the text shown (a JSON's indentation aside)
     final qrDiffers = qrData != null && text != null && qrData != text && !isJson;
     final rtl = o.method != null && o.lang == 'fa';

@@ -148,7 +148,11 @@ void main() {
     await tester.tap(find.text(mode.openNone).last); // the lock has a none too
     await tester.pumpAndSettle(const Duration(milliseconds: 400));
     expect(find.text(mode.openNoneDisguisedHint), findsOneWidget);
-    expect(find.text('letters:full'), findsOneWidget, reason: 'sealed whole by the lock: not wrapped again, no prefix');
+    expect(
+      find.text('letters:henc://full'),
+      findsOneWidget,
+      reason: 'sealed whole by the lock: not wrapped again, and marked as sealed inside the disguise',
+    );
     await tester.tap(find.text(mode.disguiseNone));
     await tester.pumpAndSettle();
     expect(find.text(mode.openNoneHint), findsOneWidget);
@@ -488,7 +492,11 @@ void main() {
     expect(find.text(mode.lockStep), findsNothing);
     expect(find.text(mode.noLockEncrypted), findsOneWidget);
     expect(find.text(mode.openStep), findsOneWidget);
-    expect(find.text('letters:AAAA'), findsOneWidget, reason: 'already sealed: disguised as it is, without its prefix');
+    expect(
+      find.text('letters:henc://AAAA'),
+      findsOneWidget,
+      reason: 'already sealed: disguised as it is, still marked as sealed',
+    );
     await tester.tap(find.text(mode.disguiseNone));
     await tester.pumpAndSettle();
     expect(find.text('AAAA'), findsOneWidget, reason: 'the prefix is never shown');

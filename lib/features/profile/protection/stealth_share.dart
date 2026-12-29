@@ -234,8 +234,8 @@ Future<String> lockStage(HiddifyCoreService core, String source, ShareLock lock,
 }
 
 /// [text] without the prefix that marks a sealed text ([encryptedConfigPrefix], or the legacy one).
-/// It is never shown or shared: the receiving app knows a sealed text without it, and a text is
-/// less told apart without it.
+/// It is never shown: the receiving app knows a sealed text without it, and a text is less told apart
+/// without it. A disguise is given the text with it, and hides it.
 String stripEncPrefix(String text) {
   for (final prefix in const [encryptedConfigPrefix, legacyEncryptedConfigPrefix]) {
     if (text.startsWith(prefix)) return text.substring(prefix.length);

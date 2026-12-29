@@ -49,7 +49,9 @@ computer types the address it shows (`parseTvImportCode` takes it without `http:
 not send. Any browser on the network can also open the address and send through the page.
 
 1. `_unwrapEncoded`: a text that is not a link is tried with the core's `EncodifyDecode`; a locked
-   one asks for its password.
+   one asks for its password. A config the share dialog encrypted ("Lock: All") is shared without `henc://`: the
+   core puts it back when the text opens with the app key, here and in `Parse`, so the same text also works as
+   the body of a subscription link.
 2. A link encrypted with the app key (`isEncryptedLink`, then the core's `ConfigInspect`) →
    `upsertRemote`.
 3. A subscription link (`LinkParser.parse`: http(s), or `hiddify://`, `clash://`, `sing-box://`, …
