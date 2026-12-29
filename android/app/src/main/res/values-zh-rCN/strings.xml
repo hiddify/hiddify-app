@@ -6,6 +6,7 @@
     <string name="shortcut_disconnect">断开</string>
     <string name="status_starting">正在连接…</string>
     <string name="status_started">已连接</string>
+    <string name="status_stopping">正在断开…</string>
     <string name="status_blocked">断网保护：流量已被拦截，直到你重新连接</string>
     <string name="mode_vpn">VPN</string>
     <string name="mode_proxy">代理</string>

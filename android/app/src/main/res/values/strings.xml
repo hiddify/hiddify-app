@@ -6,6 +6,7 @@
     <string name="shortcut_disconnect">Disconnect</string>
     <string name="status_starting">Connecting…</string>
     <string name="status_started">Connected</string>
+    <string name="status_stopping">Disconnecting…</string>
     <!-- the kill switch holds all traffic back while the core is down -->
     <string name="status_blocked">Kill switch: traffic blocked until you connect again</string>
     <string name="mode_vpn">VPN</string>

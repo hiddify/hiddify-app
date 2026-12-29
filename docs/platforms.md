@@ -65,6 +65,11 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   crash again in the background, over and over. The VPN stays stopped (with the kill switch on, the
   block comes back) and the crash is offered when the app opens. Below Android 11 there is no exit
   reason, so a restart always starts the core.
+- A stop keeps the service in the foreground until the core is closed: the notification says
+  "Disconnecting…" (`ServiceNotification.stopping`) and goes last, with the service. Out of the foreground
+  but not stopped yet, the process counts as a background service, and MIUI's memory cleaner ended it in
+  the middle of the stop (#3160). A stop by the user is also written to the disk first of all
+  (`Settings.startedByUser`): the restart above, and the one after a reboot (`bg/BootReceiver.kt`), go by it.
 - The status goes from `BoxService` through AIDL (`IServiceCallback`) to `MainActivity` and the event
   channels. Alerts cross AIDL as enum ordinals: never reorder `constant/Alert.kt`.
 - Per-app proxy: `VPNService` reads the `per_app_proxy_*` preferences itself.

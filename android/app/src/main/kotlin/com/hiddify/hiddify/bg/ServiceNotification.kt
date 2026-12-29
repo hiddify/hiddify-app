@@ -82,10 +82,10 @@ class ServiceNotification(private val status: MutableLiveData<Status>, private v
     private var holdWatch: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
 
     /**
-     * Whether the service notification is up: from [show] until [close]. A poll whose blocking
-     * SystemInfo call was already in flight when the service stopped returns after [close]; with
-     * this cleared, it is dropped instead of posting the notification again, which then stayed,
-     * ongoing, after the VPN was stopped. Guarded by [lock], with [shown].
+     * Whether the service notification follows the core: from [show] until [stopping] or [close]. A
+     * poll whose blocking SystemInfo call was already in flight when the service stopped returns after
+     * [close]; with this cleared, it is dropped instead of posting the notification again, which then
+     * stayed, ongoing, after the VPN was stopped. Guarded by [lock], with [shown].
      */
     private var active = false
     private val lock = Any()
@@ -209,17 +209,46 @@ class ServiceNotification(private val status: MutableLiveData<Status>, private v
         }
     }
 
+    /**
+     * The service is stopping: the notification says so, without its Stop button, and is not
+     * refreshed any more. The service stays in the foreground until [close], once the core is closed:
+     * out of it but not stopped yet, it counts as a background service, and MIUI's memory cleaner
+     * ended the process there, less than a second into the stop (hiddify-app#3160).
+     */
+    fun stopping() {
+        stopRefreshing()
+        synchronized(lock) {
+            if (!active) return
+            active = false
+            shown = null
+            val built = notificationBuilder
+                .setContentText(service.getString(R.string.status_stopping))
+                .clearActions()
+                .build()
+            // an update, not startForeground again: from the background Android 12+ can refuse that
+            Application.notification.notify(notificationId, built)
+        }
+    }
+
+    /** Takes the notification down, and the service out of the foreground. */
     fun close() {
-        stopPolling()
-        coreClient = null // the next start sets up a new core server
+        stopRefreshing()
         synchronized(lock) {
             active = false
             shown = null
-            holdWatch?.let { Settings.unwatch(it) }
-            holdWatch = null
             ServiceCompat.stopForeground(service, ServiceCompat.STOP_FOREGROUND_REMOVE)
             // and by its id, in case a refresh reposted it with notify()
             Application.notification.cancel(notificationId)
+        }
+    }
+
+    /** Ends all that refreshes the notification: the polls, the screen's broadcasts, the kill switch's watch. */
+    private fun stopRefreshing() {
+        stopPolling()
+        coreClient = null // the next start sets up a new core server
+        synchronized(lock) {
+            holdWatch?.let { Settings.unwatch(it) }
+            holdWatch = null
         }
         if (receiverRegistered) {
             service.unregisterReceiver(this)

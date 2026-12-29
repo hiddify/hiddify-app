@@ -137,9 +137,21 @@ object Settings {
         set(value) =
             preferences.edit().putBoolean(SettingsKey.SYSTEM_PROXY_ENABLED, value).apply()
 
+    /**
+     * The user wants the connection. Android's restart of the sticky service and the start after a
+     * reboot go by it (StartCommand.isUnwantedRestart, BootReceiver), so a stop is written at once:
+     * `apply` writes 100 ms later, and a phone's memory cleaner can end the process in the middle of
+     * a stop (hiddify-app#3160). The VPN would then come back though the user stopped it.
+     */
     var startedByUser: Boolean
         get() = preferences.getBoolean(SettingsKey.STARTED_BY_USER, false)
-        set(value) = preferences.edit().putBoolean(SettingsKey.STARTED_BY_USER, value).apply()
+        set(value) = saveStartedByUser(preferences, value)
+
+    internal fun saveStartedByUser(preferences: SharedPreferences, value: Boolean) {
+        val edit = preferences.edit().putBoolean(SettingsKey.STARTED_BY_USER, value)
+        // a start reaches the disk later: it is set on the main thread too, which must not wait for it
+        if (value) edit.apply() else edit.commit()
+    }
 
     /**
      * The kill switch blocks all traffic in place of a core that went down. Kept across the

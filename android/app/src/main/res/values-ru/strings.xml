@@ -6,6 +6,7 @@
     <string name="shortcut_disconnect">Отключить</string>
     <string name="status_starting">Подключение…</string>
     <string name="status_started">Подключено</string>
+    <string name="status_stopping">Отключение…</string>
     <string name="status_blocked">Kill switch: трафик заблокирован, пока Вы не подключитесь снова</string>
     <string name="mode_vpn">VPN</string>
     <string name="mode_proxy">Прокси</string>

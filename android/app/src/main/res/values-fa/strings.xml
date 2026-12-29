@@ -6,6 +6,7 @@
     <string name="shortcut_disconnect">قطع اتصال</string>
     <string name="status_starting">در حال اتصال…</string>
     <string name="status_started">متصل شد</string>
+    <string name="status_stopping">در حال قطع اتصال…</string>
     <string name="status_blocked">کیل سوییچ: تا اتصال دوباره، ترافیک مسدود است</string>
     <string name="mode_vpn">VPN</string>
     <string name="mode_proxy">پروکسی</string>

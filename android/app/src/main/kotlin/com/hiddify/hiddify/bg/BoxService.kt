@@ -428,7 +428,7 @@ class BoxService(
         if (status.value != Status.Started) return
         Log.w(TAG, "the core stopped by itself: $message")
         status.value = Status.Stopping
-        notification.close()
+        notification.stopping()
         GlobalScope.launch(Dispatchers.IO) { teardown(StartFailure(Alert.StartService, message)) }
     }
 
@@ -449,9 +449,13 @@ class BoxService(
             return
         }
         status.value = Status.Stopping
-        notification.close()
+        notification.stopping()
         val start = startJob
         GlobalScope.launch(Dispatchers.IO) {
+            // Before anything that takes time: if Android ends the process during the stop, its
+            // restart of the service must not connect again (Settings.startedByUser). A stop of the
+            // app's own leaves it to teardown, which first says whether the kill switch blocks.
+            if (byUser) Settings.startedByUser = false
             // A start still calling into the core finishes that call first: closing the core
             // under it raced its setup. Cancelling the job does not reach into the core, so the
             // core is asked to give the start up; without it, a start that hung kept this stop
@@ -469,10 +473,10 @@ class BoxService(
     }
 
     /**
-     * Takes everything down: the receiver, the notification, the TUN, the core and its gRPC
-     * servers, the network monitor, and the service. A stop and a failed start both end here; a
-     * failed start used to only set Stopped, leaving the core, the TUN and the service up.
-     * Running it twice is harmless. [keepBlock]: the app stops to connect again.
+     * Takes everything down: the receiver, the TUN, the core and its gRPC servers, the network
+     * monitor, the notification and, with it, the foreground, and the service. A stop and a failed
+     * start both end here; a failed start used to only set Stopped, leaving the core, the TUN and
+     * the service up. Running it twice is harmless. [keepBlock]: the app stops to connect again.
      */
     private suspend fun teardown(failure: StartFailure?, keepBlock: Boolean = false) = withContext(NonCancellable) {
         // The kill switch: the core went down without the user stopping it (a crash, a failed
@@ -489,7 +493,7 @@ class BoxService(
                 service.unregisterReceiver(receiver)
                 receiverRegistered = false
             }
-            notification.close()
+            notification.stopping()
         }
         fileDescriptor?.let {
             it.close()
