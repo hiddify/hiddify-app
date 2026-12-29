@@ -79,6 +79,8 @@ offered as a report on the next start; a report is a diagnostics zip built by th
 2. The report is built by the core's `ExportDiagnostics` (crash reports, logs, the sanitized config;
    the sensitive part encrypted, see [diagnostics-encryption.md](diagnostics-encryption.md)) plus
    the app's own part (`app_diagnostics.dart`).
+   `coreState` in `metadata.json` is of the core that writes the report; on desktop the tunnel may run in
+   another one (the background service), whose state is `core.state`.
    Of each core log, the earlier runs' among them, it holds the last 2 MB (of a crash log the first),
    and the core keeps the whole zip under 10 MB by taking less of each file when it must.
 3. It is sent to Sentry, or by the user (`crash_report_dialog.dart`). For Telegram the bot is opened first, as it
