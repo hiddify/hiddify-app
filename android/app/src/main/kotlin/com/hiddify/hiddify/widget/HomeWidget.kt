@@ -534,7 +534,7 @@ object HomeWidget {
         FITS.filter { it.size == size && (buttons || !it.row || it.sub) }.map { if (it.row) it.copy(rows = rows, perRow = perRow) else it }
 
     /** The forms of every size for the [actions]. */
-    private fun fitsFor(actions: List<WidgetAction>) =
+    internal fun fitsFor(actions: List<WidgetAction>) =
         WidgetSize.values().flatMap { fitsOf(it, actions.isNotEmpty(), rowsOf(actions), perRowOf(actions)) }
 
     /** The rows the [actions] and the button that opens the app take ([compose]). */
@@ -565,7 +565,8 @@ object HomeWidget {
     internal fun room(fit: Fit, s: WidgetState): Room {
         // never less than a form before it: the launcher shows the largest that fits, and the
         // user's row of buttons is worth more than the use, though without its padding it is lower
-        val before = FITS.takeWhile { it != fit.copy(rows = 1) }.filter { it.size == fit.size }
+        // (FITS has the forms without the count of the buttons, which fitsOf adds)
+        val before = FITS.takeWhile { it != fit.copy(rows = 1, perRow = 0) }.filter { it.size == fit.size }
         val own = ownRoom(fit, s)
         return own.copy(height = (before.map { ownRoom(it, s).height } + own.height).max())
     }

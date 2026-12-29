@@ -149,6 +149,24 @@ class HomeWidgetFitTest {
     }
 
     @Test
+    fun `the 4x2 shows the buttons the user picked, as the widget gets its forms`() {
+        val off = WidgetState(JSONObject(profile), "off", "Tap to connect", null)
+        fun shown(count: Int, height: Float, s: WidgetState) =
+            HomeWidget.pick(HomeWidget.fitsFor(WidgetAction.values().take(count)), 352f, height, s)
+        for (s in listOf(off, connected)) {
+            // one row on the lowest 4x2 seen; two on the reporter's, 202 dp high
+            for ((counts, height) in listOf(1..4 to 170f, 1..7 to 202f)) for (count in counts) {
+                val fit = shown(count, height, s)
+                assertEquals("$count buttons, $height", WidgetSize.Medium, fit.size)
+                assertTrue("$count buttons, $height", fit.row)
+                assertWhole(fit, 352f, height, s)
+            }
+            // the use comes back where both fit
+            assertTrue(shown(3, 210f, s).let { it.row && it.sub })
+        }
+    }
+
+    @Test
     fun `the widget keeps its form when it connects`() {
         val off = WidgetState(JSONObject(profile), "off", "Tap to connect", null)
         for (buttons in listOf(false, true)) {
