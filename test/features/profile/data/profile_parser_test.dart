@@ -473,6 +473,61 @@ void main() {
       );
     });
 
+    test("missing expire keeps usage info with no expiry", () {
+      // A real panel header: upload, download and total, no expire.
+      expectRemote(
+        parseRemoteWithHeaders({
+          "profile-title": "p",
+          "subscription-userinfo": "upload=322882069;download=32991859727;total=137438953472",
+        }),
+        (rp) {
+          expect(rp.subInfo!.upload, equals(322882069));
+          expect(rp.subInfo!.download, equals(32991859727));
+          expect(rp.subInfo!.total, equals(137438953472));
+          expect(rp.subInfo!.hasNoExpiry, isTrue);
+          expect(rp.subInfo!.isExpired, isFalse);
+          expect(
+            rp.subInfo!.expire,
+            equals(DateTime.fromMillisecondsSinceEpoch(ProfileParser.infiniteTimeThreshold * 1000)),
+          );
+        },
+      );
+    });
+
+    test("missing total is treated as unlimited", () {
+      expectRemote(
+        parseRemoteWithHeaders({
+          "profile-title": "p",
+          "subscription-userinfo": "upload=100;download=200;expire=1704054600",
+        }),
+        (rp) {
+          expect(rp.subInfo!.upload, equals(100));
+          expect(rp.subInfo!.download, equals(200));
+          expect(rp.subInfo!.total, equals(ProfileParser.infiniteTrafficThreshold + 1));
+          expect(rp.subInfo!.expire, equals(DateTime.fromMillisecondsSinceEpoch(1704054600 * 1000)));
+        },
+      );
+    });
+
+    test("only upload and download keep usage info and provider links", () {
+      expectRemote(
+        parseRemoteWithHeaders({
+          "profile-title": "p",
+          "subscription-userinfo": "upload=100;download=200",
+          "profile-web-page-url": validBaseUrl,
+          "support-url": validSupportUrl,
+        }),
+        (rp) {
+          expect(rp.subInfo!.upload, equals(100));
+          expect(rp.subInfo!.download, equals(200));
+          expect(rp.subInfo!.total, equals(ProfileParser.infiniteTrafficThreshold + 1));
+          expect(rp.subInfo!.hasNoExpiry, isTrue);
+          expect(rp.webPageUrl, equals(validBaseUrl));
+          expect(rp.supportUrl, equals(validSupportUrl));
+        },
+      );
+    });
+
     test("missing upload/download yields null subInfo but still parses", () {
       expectRemote(
         parseRemoteWithHeaders({"profile-title": "p", "subscription-userinfo": "total=1000;expire=1704054600"}),
