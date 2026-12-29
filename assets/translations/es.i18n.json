@@ -213,6 +213,7 @@
         "which": "Qué proxies",
         "shown": "Mostrados ($n)",
         "chosen": "Elegidos ($n)",
+        "untested": "Sin probar ($n)",
         "parallel": "Proxies a la vez",
         "parallelNote": "Probar varios a la vez es más rápido, pero comparten tu conexión a internet y cada uno muestra una velocidad menor. De uno en uno es lo más preciso."
       },

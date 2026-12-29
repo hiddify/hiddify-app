@@ -213,6 +213,7 @@
         "which": "Proksi mana",
         "shown": "Ditampilkan ($n)",
         "chosen": "Dipilih ($n)",
+        "untested": "Belum diuji ($n)",
         "parallel": "Proksi sekaligus",
         "parallelNote": "Menguji beberapa sekaligus lebih cepat, tetapi semuanya berbagi internet Anda, sehingga kecepatan masing-masing tampak lebih rendah. Satu per satu paling akurat."
       },

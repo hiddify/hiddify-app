@@ -213,6 +213,7 @@
         "which": "Hangi proxy'ler",
         "shown": "Gösterilen ($n)",
         "chosen": "Seçilen ($n)",
+        "untested": "Test edilmeyen ($n)",
         "parallel": "Aynı anda proxy sayısı",
         "parallelNote": "Birkaçını aynı anda test etmek daha hızlıdır, ancak internetinizi paylaşırlar ve her biri daha düşük hız gösterir. En doğru sonuç tek tek testtedir."
       },

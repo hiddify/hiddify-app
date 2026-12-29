@@ -8,20 +8,23 @@ import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Which proxies a speed test from the proxy picker runs on.
-enum SpeedTestTarget { shown, chosen }
+/// Which proxies a speed test runs on: those listed, those of them with no result yet, or, in the
+/// proxy picker, those the user chose.
+enum SpeedTestTarget { shown, untested, chosen }
 
 /// How a speed test of the proxy list runs: download or upload, how much through each proxy, how
 /// many of the fastest proxies, and how many at once; with the data that takes at a glance. Saves
-/// the choices and pops the proxies it runs on (always [SpeedTestTarget.shown] without [chosen]); the button starts
-/// the test when [start], else saves. [count] is how many proxies the list shows, when known;
-/// [chosen], how many the user chose, offers to test those instead. Not [limited], it tests every
+/// the choices and pops the proxies it runs on; the button starts the test when [start], else saves.
+/// [count] is how many proxies the list shows, when known; [chosen], how many the user chose, offers to
+/// test those instead; [untested], how many have no result yet in a direction, offers to go on with
+/// those once some have one. Not [limited], it tests every
 /// one of them, and the limit, which it does not offer, stays as it is saved.
 class SpeedTestDialog extends HookConsumerWidget {
-  const SpeedTestDialog({super.key, this.count, this.chosen, this.start = true, this.limited = true});
+  const SpeedTestDialog({super.key, this.count, this.chosen, this.untested, this.start = true, this.limited = true});
 
   final int? count;
   final int? chosen;
+  final int Function(SpeedTestDirection direction)? untested;
   final bool start;
   final bool limited;
 
@@ -40,7 +43,18 @@ class SpeedTestDialog extends HookConsumerWidget {
     final size = useState(ref.read(ConfigOptions.uploadTestSize));
     final target = useState(SpeedTestTarget.shown);
     final cleared = useState(false);
-    final count = target.value == SpeedTestTarget.chosen ? chosen : this.count;
+    final left = untested?.call(direction.value);
+    // with no result yet, those left are all of them: nothing to choose
+    final offersLeft = left != null && left < (this.count ?? 0);
+    // the other direction may have nothing left, or nothing tested
+    final which = target.value == SpeedTestTarget.untested && (!offersLeft || left == 0)
+        ? SpeedTestTarget.shown
+        : target.value;
+    final count = switch (which) {
+      SpeedTestTarget.shown => this.count,
+      SpeedTestTarget.untested => left,
+      SpeedTestTarget.chosen => chosen,
+    };
     // 0: all of them
     final limit = useState(ref.read(ConfigOptions.uploadTestLimit));
     // a limit at or above what there is to test is all of it
@@ -63,7 +77,7 @@ class SpeedTestDialog extends HookConsumerWidget {
       await ref.read(ConfigOptions.uploadTestSize.notifier).update(size.value);
       await ref.read(ConfigOptions.speedTestParallel.notifier).update(parallel.value);
       if (limited) await ref.read(ConfigOptions.uploadTestLimit.notifier).update(limit.value);
-      if (context.mounted) Navigator.of(context).pop(target.value);
+      if (context.mounted) Navigator.of(context).pop(which);
     }
 
     return AlertDialog(
@@ -101,7 +115,7 @@ class SpeedTestDialog extends HookConsumerWidget {
                   onSelectionChanged: (value) => direction.value = value.first,
                 ),
               ),
-              if (chosen case final chosen?) ...[
+              if (chosen != null || offersLeft) ...[
                 const Gap(10),
                 _Section(
                   label: text.which,
@@ -113,14 +127,22 @@ class SpeedTestDialog extends HookConsumerWidget {
                         icon: const Icon(Icons.filter_list_rounded),
                         label: Text(text.shown(n: this.count ?? 0)),
                       ),
-                      ButtonSegment(
-                        value: SpeedTestTarget.chosen,
-                        icon: const Icon(Icons.check_circle_outline_rounded),
-                        label: Text(text.chosen(n: chosen)),
-                        enabled: chosen > 0,
-                      ),
+                      if (offersLeft)
+                        ButtonSegment(
+                          value: SpeedTestTarget.untested,
+                          icon: const Icon(Icons.skip_next_rounded),
+                          label: Text(text.untested(n: left)),
+                          enabled: left > 0,
+                        ),
+                      if (chosen case final chosen?)
+                        ButtonSegment(
+                          value: SpeedTestTarget.chosen,
+                          icon: const Icon(Icons.check_circle_outline_rounded),
+                          label: Text(text.chosen(n: chosen)),
+                          enabled: chosen > 0,
+                        ),
                     ],
-                    selected: {target.value},
+                    selected: {which},
                     onSelectionChanged: (value) => target.value = value.first,
                   ),
                 ),

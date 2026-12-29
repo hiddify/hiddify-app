@@ -285,6 +285,7 @@
         "which": "Which proxies",
         "shown": "Shown ($n)",
         "chosen": "Chosen ($n)",
+        "untested": "Not tested ($n)",
         "parallel": "Proxies at once",
         "parallelNote": "Testing several at once is faster, but they share your internet, so each shows a lower speed. One at a time is the most accurate."
       },

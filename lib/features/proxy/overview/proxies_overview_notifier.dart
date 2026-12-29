@@ -501,13 +501,23 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
   }
 
   /// Tests the speed of the proxies in the list as the speed test is set: all of them, or the
-  /// fastest by their ping up to its limit, one after the other.
-  Future<void> speedTestAll() async {
+  /// fastest by their ping up to its limit, one after the other. [untestedOnly] leaves out those
+  /// that have a result or wait for one, so each such test goes on with the next fastest.
+  Future<void> speedTestAll({bool untestedOnly = false}) async {
     final group = state.value;
     if (group == null) return;
     // the ones keep top left at rest are not tested: a test would load each of them
     final proxies = group.items.where((e) => !e.isGroup && !e.resting).toList();
     final limit = ref.read(ConfigOptions.uploadTestLimit);
+    if (untestedOnly) {
+      final untested = withoutSpeed(proxies, ref.read(ConfigOptions.speedTestDirection));
+      // once those that answered a ping are done, the others: it goes on until none is left
+      final tags = {...fastestProxies(untested, untested.length), for (final e in untested) e.tag};
+      for (final tag in limit <= 0 ? tags : tags.take(limit)) {
+        await speedTest(tag);
+      }
+      return;
+    }
     if (limit <= 0 || proxies.length <= limit) return speedTest(group.tag);
     for (final tag in fastestProxies(proxies, limit)) {
       await speedTest(tag);
@@ -616,6 +626,22 @@ int compareBySpeeds(OutboundInfo a, OutboundInfo b, {required bool uploadFirst})
   final (x, y) = (a.urlTestDelay, b.urlTestDelay);
   if (answers(x) != answers(y)) return answers(x) ? -1 : 1;
   return answers(x) ? x.compareTo(y) : 0;
+}
+
+/// The [proxies] with no speed test result yet in [direction], of this run or an earlier one, and none
+/// on its way; a failed test is a result. For both directions, those that lack either.
+List<OutboundInfo> withoutSpeed(List<OutboundInfo> proxies, SpeedTestDirection direction) {
+  bool upload(OutboundInfo e) => e.uploadSpeed.toInt() == 0 && !e.uploadTesting && !e.uploadQueued;
+  bool download(OutboundInfo e) => e.downloadSpeed.toInt() == 0 && !e.downloadTesting && !e.downloadQueued;
+  return proxies
+      .where(
+        (e) => switch (direction) {
+          SpeedTestDirection.upload => upload(e),
+          SpeedTestDirection.download => download(e),
+          SpeedTestDirection.both => upload(e) || download(e),
+        },
+      )
+      .toList();
 }
 
 /// The tags of the [count] proxies with the lowest ping that answered. A proxy not tested in this

@@ -452,6 +452,23 @@ void main() {
     expect(repository.uploaded, isEmpty);
   });
 
+  testWidgets('a speed test of the ones not tested yet goes on with the next fastest', (tester) async {
+    await open(tester);
+    // p5 did not answer its ping
+    final items = [proxy('p5', 65535), for (var i = 1; i <= 4; i++) proxy('p$i', i * 100)];
+    await stream(tester, items);
+    await tester.runAsync(() => container.read(ConfigOptions.uploadTestLimit.notifier).update(2));
+    await notifier().speedTestAll(untestedOnly: true);
+    expect(repository.uploaded.map((e) => e.$1), ['p1', 'p2']);
+    items[1].uploadSpeed = Int64(1000);
+    items[2].uploadSpeed = Int64(-1);
+    items[3].uploadQueued = true;
+    await stream(tester, items);
+    repository.uploaded.clear();
+    await notifier().speedTestAll(untestedOnly: true);
+    expect(repository.uploaded.map((e) => e.$1), ['p4', 'p5']);
+  });
+
   testWidgets('a speed test set to all of them tests the group', (tester) async {
     await open(tester);
     await stream(tester, [proxy('a', 300), proxy('b', 100), proxy('c', 200)]);
