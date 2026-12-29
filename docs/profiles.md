@@ -238,6 +238,12 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   same dialog as the proxies page (copy JSON, QR, save), with that proxy alone and the proxies it dials through.
   A protected profile has no "Share" there (`ConfigEditor.canShare` from `ProfileLock.canShareConfig`), as on
   the proxies page.
+- **Sharing or editing a running proxy** (`ProxyInfoDialog`, `RunningProxyConfig` in `single_proxy_config.dart`):
+  its tag is not looked up in the saved profile. A proxy that an update renamed or renumbered keeps the tag it
+  runs with (hiddify-core `StableProxyTags`), and another one may have that tag in the file. The core's
+  `TagInProfile` tells its tag in the saved profile by its options. A proxy of a chain hop's profile is looked
+  up in that profile (`chainProfileMemberOf`), and is not shared when either profile is protected. One the
+  profile no longer has is an error, never another proxy.
 - **Duplicate and unreadable proxies:** the config editor marks them (`ConfigProblems.of` in
   `config_document.dart`): a duplicate has every field but `tag` the same, key order ignored; an unreadable
   one has no `type`, is not a JSON object, or has a type the schema does not have. Nothing is deleted: the

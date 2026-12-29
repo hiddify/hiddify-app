@@ -1862,6 +1862,34 @@ final $typed_data.Uint8List closeConnectionRequestDescriptor =
     $convert.base64Decode('ChZDbG9zZUNvbm5lY3Rpb25SZXF1ZXN0Eg4KAmlkGAEgASgJUgJpZBIQCgNhbGwYAiABKAhSA2'
         'FsbA==');
 
+@$core.Deprecated('Use tagInProfileRequestDescriptor instead')
+const TagInProfileRequest$json = {
+  '1': 'TagInProfileRequest',
+  '2': [
+    {'1': 'tag', '3': 1, '4': 1, '5': 9, '10': 'tag'},
+    {'1': 'config_content', '3': 2, '4': 1, '5': 9, '10': 'configContent'},
+  ],
+};
+
+/// Descriptor for `TagInProfileRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List tagInProfileRequestDescriptor = $convert.base64Decode(
+    'ChNUYWdJblByb2ZpbGVSZXF1ZXN0EhAKA3RhZxgBIAEoCVIDdGFnEiUKDmNvbmZpZ19jb250ZW'
+    '50GAIgASgJUg1jb25maWdDb250ZW50');
+
+@$core.Deprecated('Use tagInProfileResponseDescriptor instead')
+const TagInProfileResponse$json = {
+  '1': 'TagInProfileResponse',
+  '2': [
+    {'1': 'tag', '3': 1, '4': 1, '5': 9, '10': 'tag'},
+    {'1': 'error', '3': 2, '4': 1, '5': 9, '10': 'error'},
+  ],
+};
+
+/// Descriptor for `TagInProfileResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List tagInProfileResponseDescriptor = $convert.base64Decode(
+    'ChRUYWdJblByb2ZpbGVSZXNwb25zZRIQCgN0YWcYASABKAlSA3RhZxIUCgVlcnJvchgCIAEoCV'
+    'IFZXJyb3I=');
+
 @$core.Deprecated('Use routeTestRequestDescriptor instead')
 const RouteTestRequest$json = {
   '1': 'RouteTestRequest',

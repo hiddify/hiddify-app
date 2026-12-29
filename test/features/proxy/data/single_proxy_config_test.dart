@@ -1,7 +1,43 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:hiddify/features/profile/data/profile_repository.dart';
+import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/profile/model/profile_failure.dart';
+import 'package:hiddify/features/proxy/data/proxy_repository.dart';
 import 'package:hiddify/features/proxy/data/single_proxy_config.dart';
+import 'package:hiddify/features/proxy/model/proxy_failure.dart';
+
+ProfileEntity _profile(String id) =>
+    ProfileEntity.local(id: id, active: true, name: id, lastUpdate: DateTime(2026));
+
+class _Profiles implements ProfileRepository {
+  _Profiles(this.configs);
+  final Map<String, String> configs;
+
+  @override
+  TaskEither<ProfileFailure, String> getRawConfig(String id) => TaskEither.right(configs[id]!);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The core's side: the tag each running proxy has in the saved profile.
+class _Proxies implements ProxyRepository {
+  _Proxies(this.saved);
+  final Map<String, String> saved;
+  String? asked;
+
+  @override
+  TaskEither<ProxyFailure, String> tagInProfile(String tag, String config) {
+    asked = config;
+    return TaskEither.fromNullable(saved[tag], () => const ProxyFailure.unexpected('no such proxy'));
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   Map<String, dynamic> decode(String? json) => jsonDecode(json!) as Map<String, dynamic>;
@@ -29,7 +65,7 @@ void main() {
   });
 
   test('takes the proxy from the generated config, without what only the app knows', () {
-    expect(decode(singleProxyConfig('a § 0', generated: generated)), {
+    expect(decode(singleProxyConfig('a § 0', generated)), {
       'outbounds': [
         {'type': 'vless', 'tag': 'a', 'server': '1.2.3.4'},
       ],
@@ -37,7 +73,7 @@ void main() {
   });
 
   test('keeps the proxies it dials through', () {
-    expect(decode(singleProxyConfig('b § 1', generated: generated)), {
+    expect(decode(singleProxyConfig('b § 1', generated)), {
       'outbounds': [
         {'type': 'trojan', 'tag': 'b', 'server': '5.6.7.8', 'detour': 'a § 0'},
         {'type': 'vless', 'tag': 'a § 0', 'server': '1.2.3.4'},
@@ -46,50 +82,59 @@ void main() {
   });
 
   test('an endpoint stays an endpoint, its detour an outbound', () {
-    final config = decode(singleProxyConfig('wg § 2', generated: generated));
+    final config = decode(singleProxyConfig('wg § 2', generated));
     expect((config['endpoints'] as List).single, {'type': 'wireguard', 'tag': 'wg', 'detour': 'a § 0'});
     expect((config['outbounds'] as List).single, containsPair('tag', 'a § 0'));
   });
 
-  test('takes the proxy from the saved profile by name first', () {
-    final raw = jsonEncode({
-      'outbounds': [
-        {'type': 'vless', 'tag': 'a ', 'server': '9.9.9.9', 'server_port': 443},
-      ],
-    });
-    expect(decode(singleProxyConfig('a § 0', raw: raw, generated: generated)), {
-      'outbounds': [
-        {'type': 'vless', 'tag': 'a', 'server': '9.9.9.9', 'server_port': 443},
-      ],
-    });
+  test('only the exact tag is the proxy', () {
+    expect(singleProxyConfig('a', generated), isNull);
+    expect(singleProxyConfig('a § 1', generated), isNull);
+    expect(singleProxyConfig('a', 'not json'), isNull);
   });
 
-  test('tells proxies of the same name apart by port, then by server', () {
-    final raw = jsonEncode({
+  group('the config of a running proxy', () {
+    String profile(Map<String, String> servers) => jsonEncode({
       'outbounds': [
-        {'type': 'vmess', 'tag': 'dup', 'server': '1.1.1.1', 'server_port': 80},
-        {'type': 'vmess', 'tag': 'dup', 'server': '2.2.2.2', 'server_port': 443},
-        {'type': 'vmess', 'tag': 'dup', 'server': '3.3.3.3', 'server_port': 443},
+        for (final MapEntry(:key, :value) in servers.entries) {'type': 'vless', 'tag': key, 'server': value},
       ],
     });
-    String? server(String? json) =>
-        json == null ? null : ((decode(json)['outbounds'] as List).single as Map)['server'] as String?;
-    expect(server(singleProxyConfig('dup § 2', port: 80, raw: raw)), '1.1.1.1');
-    expect(server(singleProxyConfig('dup § 2', host: '3.3.3.3', port: 443, raw: raw)), '3.3.3.3');
-    // the core names the address, the profile a domain: still two of them
-    expect(singleProxyConfig('dup § 2', host: 'example.com', port: 443, raw: raw), isNull);
-  });
+    late _Profiles profiles;
+    late _Proxies proxies;
+    RunningProxyConfig source() => RunningProxyConfig(
+      profiles: profiles,
+      proxies: proxies,
+      activeProfile: () async => _profile('active'),
+      chainProfile: (hop) async => _profile('chain-${hop.name}'),
+    );
+    Object? server(String config) => ((decode(config)['outbounds'] as List).single as Map)['server'];
 
-  test('the generated config counts only when the port agrees', () {
-    final withPort = jsonEncode({
-      'outbounds': [
-        {'type': 'vless', 'tag': 'x § 3', 'server': '1.2.3.4', 'server_port': 443},
-      ],
+    setUp(() {
+      profiles = _Profiles({
+        // an update renamed NL, and gave the tag that b runs with to another server
+        'active': profile({'NL | 12358': 'nl', 'x § 1': 'new', 'x § 2': 'b'}),
+        'chain-unblocker': profile({'x § 1': 'hop'}),
+      });
+      proxies = _Proxies({'NL | 12357': 'NL | 12358', 'x § 1': 'x § 2'});
     });
-    expect(singleProxyConfig('x § 3', port: 443, generated: withPort), isNotNull);
-    expect(singleProxyConfig('x § 3', port: 8443, generated: withPort), isNull);
-    expect(singleProxyConfig('missing', generated: generated), isNull);
-    expect(singleProxyConfig('a', generated: 'not json'), isNull);
+
+    // #3154: it was looked up by the tag it runs with, which the saved profile no longer had
+    test('is found after an update renamed it', () async {
+      expect(server(await source().load('NL | 12357')), 'nl');
+      expect(proxies.asked, profiles.configs['active']);
+    });
+
+    test('is not that of another proxy which has its tag now', () async {
+      expect(server(await source().load('x § 1')), 'b');
+    });
+
+    test('is an error when the profile no longer has it', () {
+      expect(source().load('gone'), throwsA(isA<ProxyFailure>()));
+    });
+
+    test("comes from the hop's profile for a proxy of a chain hop", () async {
+      expect(server(await source().load('x § 1 § 🔓 Unblocker · Profile')), 'hop');
+    });
   });
 
   test('singleProxyConfigOf takes a proxy of an editor config with its detour and endpoints', () {

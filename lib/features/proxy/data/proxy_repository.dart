@@ -45,6 +45,9 @@ abstract interface class ProxyRepository {
   /// Checks which services work through [tag], on request only; the report comes again as each
   /// service answers.
   Stream<ServiceCheckReport> checkServices(String tag);
+
+  /// The tag the running proxy [tag] has in [config], the content of its profile as saved.
+  TaskEither<ProxyFailure, String> tagInProfile(String tag, String config);
 }
 
 class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRepository {
@@ -162,4 +165,12 @@ class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRep
 
   @override
   Stream<ServiceCheckReport> checkServices(String tag) => singbox.checkServices(tag);
+
+  @override
+  TaskEither<ProxyFailure, String> tagInProfile(String tag, String config) {
+    return exceptionHandler(
+      () => singbox.tagInProfile(tag, config).mapLeft(ProxyUnexpectedFailure.new).run(),
+      ProxyUnexpectedFailure.new,
+    );
+  }
 }

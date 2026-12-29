@@ -1033,6 +1033,22 @@ class HiddifyCoreService with InfraLogger {
     yield* client.filternetReport(request).cancelOnUnsubscribe;
   }
 
+  /// The tag that [config], the content of the profile as saved, has for the proxy that runs as [tag]. The two
+  /// differ once an update of the profile renamed or renumbered the proxy: it keeps the tag it runs with.
+  TaskEither<String, String> tagInProfile(String tag, String config) {
+    return TaskEither(() async {
+      try {
+        final res = await core.bgClient.tagInProfile(
+          TagInProfileRequest(tag: tag, configContent: config),
+          options: CallOptions(timeout: const Duration(seconds: 15)),
+        );
+        return res.tag.isEmpty ? left(res.error) : right(res.tag);
+      } on GrpcError catch (e) {
+        return left(e.message ?? e.codeName);
+      }
+    });
+  }
+
   /// Forgets every speed test result, of this run and the earlier ones the core kept.
   TaskEither<String, Unit> clearSpeedTests() {
     return TaskEither(() async {

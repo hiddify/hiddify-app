@@ -6961,6 +6961,142 @@ class CloseConnectionRequest extends $pb.GeneratedMessage {
   void clearAll() => $_clearField(2);
 }
 
+class TagInProfileRequest extends $pb.GeneratedMessage {
+  factory TagInProfileRequest({
+    $core.String? tag,
+    $core.String? configContent,
+  }) {
+    final result = create();
+    if (tag != null) result.tag = tag;
+    if (configContent != null) result.configContent = configContent;
+    return result;
+  }
+
+  TagInProfileRequest._();
+
+  factory TagInProfileRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory TagInProfileRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TagInProfileRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'tag')
+    ..aOS(2, _omitFieldNames ? '' : 'configContent')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TagInProfileRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TagInProfileRequest copyWith(void Function(TagInProfileRequest) updates) =>
+      super.copyWith((message) => updates(message as TagInProfileRequest))
+          as TagInProfileRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static TagInProfileRequest create() => TagInProfileRequest._();
+  @$core.override
+  TagInProfileRequest createEmptyInstance() => create();
+  static $pb.PbList<TagInProfileRequest> createRepeated() =>
+      $pb.PbList<TagInProfileRequest>();
+  @$core.pragma('dart2js:noInline')
+  static TagInProfileRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TagInProfileRequest>(create);
+  static TagInProfileRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get tag => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set tag($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasTag() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearTag() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get configContent => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set configContent($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasConfigContent() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearConfigContent() => $_clearField(2);
+}
+
+class TagInProfileResponse extends $pb.GeneratedMessage {
+  factory TagInProfileResponse({
+    $core.String? tag,
+    $core.String? error,
+  }) {
+    final result = create();
+    if (tag != null) result.tag = tag;
+    if (error != null) result.error = error;
+    return result;
+  }
+
+  TagInProfileResponse._();
+
+  factory TagInProfileResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory TagInProfileResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TagInProfileResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'tag')
+    ..aOS(2, _omitFieldNames ? '' : 'error')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TagInProfileResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TagInProfileResponse copyWith(void Function(TagInProfileResponse) updates) =>
+      super.copyWith((message) => updates(message as TagInProfileResponse))
+          as TagInProfileResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static TagInProfileResponse create() => TagInProfileResponse._();
+  @$core.override
+  TagInProfileResponse createEmptyInstance() => create();
+  static $pb.PbList<TagInProfileResponse> createRepeated() =>
+      $pb.PbList<TagInProfileResponse>();
+  @$core.pragma('dart2js:noInline')
+  static TagInProfileResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TagInProfileResponse>(create);
+  static TagInProfileResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get tag => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set tag($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasTag() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearTag() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get error => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set error($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasError() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearError() => $_clearField(2);
+}
+
 /// Where a connection to a domain or an address would go, without opening it.
 class RouteTestRequest extends $pb.GeneratedMessage {
   factory RouteTestRequest({

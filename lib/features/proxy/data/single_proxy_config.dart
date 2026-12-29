@@ -1,33 +1,53 @@
 import 'dart:convert';
 
-/// A config that holds only one proxy, to share it or edit it as a profile of its own: the proxy,
-/// and the proxies it dials through (its `detour`), so it still connects alone.
-///
-/// The proxy is the one the core runs as [tag], at [host] and [port] when it says (empty and 0
-/// when not). It is looked up first in [raw], the profile as saved, by its name: the tag without
-/// the core's numbering (`name § 3`), and among proxies of the same name by its port and server.
-/// Then in [generated], the profile's generated config, by the exact tag, which matches the
-/// running one unless the core renumbered it on a reload, so only when the port agrees. Returns
-/// null when neither tells which proxy it is.
+import 'package:hiddify/features/chain/model/chain_enum.dart';
+import 'package:hiddify/features/profile/data/profile_repository.dart';
+import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/proxy/data/proxy_repository.dart';
+import 'package:hiddify/features/proxy/model/proxy_entity.dart';
+
+/// Finds the config of a running proxy in the saved profile it comes from: the active one, or the one a chain
+/// hop takes its proxies from.
+class RunningProxyConfig {
+  const RunningProxyConfig({
+    required this.profiles,
+    required this.proxies,
+    required this.activeProfile,
+    required this.chainProfile,
+  });
+
+  final ProfileRepository profiles;
+  final ProxyRepository proxies;
+  final Future<ProfileEntity?> Function() activeProfile;
+  final Future<ProfileEntity?> Function(ChainType hop) chainProfile;
+
+  /// The config of the proxy that runs as [tag] alone ([singleProxyConfig]). Throws when the profile does not
+  /// have it: another proxy is never given for it.
+  Future<String> load(String tag) async {
+    final member = chainProfileMemberOf(tag);
+    final profile = await (member == null ? activeProfile() : chainProfile(member.hop));
+    if (profile == null) throw StateError('no profile for the proxy [$tag]');
+    final saved = await profiles.getRawConfig(profile.id).getOrElse((failure) => throw failure).run();
+    // only the core can tell which of the saved proxies this one is: it may run under the tag it had before an
+    // update. A hop's proxy is named after its tag in its profile
+    final savedTag = member?.tag ?? await proxies.tagInProfile(tag, saved).getOrElse((failure) => throw failure).run();
+    final config = singleProxyConfig(savedTag, saved);
+    if (config == null) throw StateError('proxy [$tag] not found in the profile');
+    return config;
+  }
+}
+
+/// A config that holds only one proxy, to share it or edit it as a profile of its own: the one with [tag] in
+/// [profile], a profile as saved, and the proxies it dials through (its `detour`), so it still connects alone.
+/// Null when the profile has no such proxy.
 ///
 /// What only the running app knows is left out: a detour to one of the app's own hidden outbounds
 /// (such as the TLS fragment one), and `domain_resolver`, which names a DNS server of the app.
-String? singleProxyConfig(String tag, {String host = '', int port = 0, String? raw, String? generated}) {
-  bool portAgrees(Map<String, dynamic> item) => port == 0 || item['server_port'] == null || item['server_port'] == port;
-  bool hostAgrees(Map<String, dynamic> item) => host.isEmpty || item['server'] == null || item['server'] == host;
-
-  if (_decode(raw) case final config?) {
-    final name = baseTag(tag);
-    var matches = _items(config).where((item) => baseTag('${item['tag']}') == name).toList();
-    if (matches.length > 1) matches = matches.where(portAgrees).toList();
-    if (matches.length > 1) matches = matches.where(hostAgrees).toList();
-    if (matches.length == 1) return _extract(config, matches.single);
-  }
-  if (_decode(generated) case final config?) {
-    final match = _items(config).where((item) => item['tag'] == tag).firstOrNull;
-    if (match != null && portAgrees(match)) return _extract(config, match);
-  }
-  return null;
+String? singleProxyConfig(String tag, String profile) {
+  final config = _decode(profile);
+  if (config == null) return null;
+  final match = _items(config).where((item) => item['tag'] == tag).firstOrNull;
+  return match == null ? null : _extract(config, match);
 }
 
 /// The config of [proxy] alone, with the proxies it dials through, where [config] is a config (JSON)

@@ -468,6 +468,17 @@ class CoreClient extends $grpc.Client {
         options: options);
   }
 
+  /// Tells the tag a running proxy has in its profile as saved, to share or edit it: a proxy keeps the tag
+  /// it runs with when an update of the profile renames or renumbers it. Not for the proxies a chain hop
+  /// took from another profile, which run under the tag of that one with the hop's name after it. A proxy
+  /// not found is a response with its error set, not a gRPC error.
+  $grpc.ResponseFuture<$0.TagInProfileResponse> tagInProfile(
+    $0.TagInProfileRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$tagInProfile, request, options: options);
+  }
+
   // method descriptors
 
   static final _$start = $grpc.ClientMethod<$0.StartRequest, $0.CoreInfoResponse>(
@@ -608,6 +619,11 @@ class CoreClient extends $grpc.Client {
           '/hcore.Core/SignInProxy',
           ($0.SignInProxyRequest value) => value.writeToBuffer(),
           $0.SignInProxyInfo.fromBuffer);
+  static final _$tagInProfile =
+      $grpc.ClientMethod<$0.TagInProfileRequest, $0.TagInProfileResponse>(
+          '/hcore.Core/TagInProfile',
+          ($0.TagInProfileRequest value) => value.writeToBuffer(),
+          $0.TagInProfileResponse.fromBuffer);
 }
 
 @$pb.GrpcServiceName('hcore.Core')
@@ -944,6 +960,15 @@ abstract class CoreServiceBase extends $grpc.Service {
         ($core.List<$core.int> value) =>
             $0.SignInProxyRequest.fromBuffer(value),
         ($0.SignInProxyInfo value) => value.writeToBuffer()));
+    $addMethod(
+        $grpc.ServiceMethod<$0.TagInProfileRequest, $0.TagInProfileResponse>(
+            'TagInProfile',
+            tagInProfile_Pre,
+            false,
+            false,
+            ($core.List<$core.int> value) =>
+                $0.TagInProfileRequest.fromBuffer(value),
+            ($0.TagInProfileResponse value) => value.writeToBuffer()));
   }
 
   $async.Future<$0.CoreInfoResponse> start_Pre($grpc.ServiceCall $call, $async.Future<$0.StartRequest> $request) async {
@@ -1296,4 +1321,13 @@ abstract class CoreServiceBase extends $grpc.Service {
 
   $async.Stream<$0.SignInProxyInfo> signInProxy(
       $grpc.ServiceCall call, $0.SignInProxyRequest request);
+
+  $async.Future<$0.TagInProfileResponse> tagInProfile_Pre(
+      $grpc.ServiceCall $call,
+      $async.Future<$0.TagInProfileRequest> $request) async {
+    return tagInProfile($call, await $request);
+  }
+
+  $async.Future<$0.TagInProfileResponse> tagInProfile(
+      $grpc.ServiceCall call, $0.TagInProfileRequest request);
 }
