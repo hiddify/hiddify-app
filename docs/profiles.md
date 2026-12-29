@@ -32,6 +32,15 @@ is optional (`AddProfileManual`): left empty, the name comes from the subscripti
 link (`ProfileParser.parse`: `profile-title`, `content-disposition`, the link's `#fragment`, the last
 part of its path, else "Remote Profile").
 
+### From the clipboard
+
+`addFromClipboard` adds what is pasted as one profile. A list of subscription links and nothing else
+(`pastedContent`, `LinkParser.list`), however they are spaced or indented, is given one a line, each once,
+and `ProfileParser.expandLinks` puts the content of each link in its place: one local profile with the
+servers of all of them. It keeps the servers, not the links, so it is not updated; a link that can not be
+downloaded is left out. A pasted text with no sign of a link or a config is told to be plain text
+(`ReceivedKind.text`).
+
 ### From another device on the local network
 
 A TV or a computer can receive a link from another device on the same network.

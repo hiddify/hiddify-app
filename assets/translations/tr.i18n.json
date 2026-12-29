@@ -293,6 +293,7 @@
         "clipboardTip": "Bağlantı, yapılandırma veya QR kod görüntüsü · $shortcut",
         "fileTip": "Profil dosyası veya QR kod görüntüsü",
         "screenTip": "Ekranda bir QR kod seçin",
+        "clipboardNoText": "Önce bir bağlantı veya yapılandırma kopyalayın",
         "clipboardEmpty": "Önce bir bağlantı, yapılandırma veya QR kod görüntüsü kopyalayın",
         "fileEmpty": "Bu dosyada profil veya QR kod yok"
       },

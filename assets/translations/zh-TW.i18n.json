@@ -311,6 +311,7 @@
         "clipboardTip": "連結、設定或 QR Code 圖片 · $shortcut",
         "fileTip": "設定檔或 QR Code 圖片",
         "screenTip": "在螢幕上選取 QR Code",
+        "clipboardNoText": "請先複製連結或設定",
         "clipboardEmpty": "請先複製連結、設定或 QR Code 圖片",
         "fileEmpty": "此檔案中沒有設定檔或 QR Code"
       },

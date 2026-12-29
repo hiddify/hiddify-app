@@ -11,6 +11,7 @@ import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/profile/add/phone_import/phone_import_panel.dart';
 import 'package:hiddify/features/profile/add/profile_files.dart';
 import 'package:hiddify/features/profile/add/widgets/widgets.dart';
+import 'package:hiddify/features/profile/data/http_proxy_link.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
 import 'package:hiddify/features/qr_image/notifier/qr_image_notifier.dart';
 import 'package:hiddify/utils/utils.dart';
@@ -41,11 +42,27 @@ Future<List<PlatformFile>> pickProfileFiles({TargetPlatform? platform}) {
   );
 }
 
-/// What the clipboard holds: a link or a config, or on desktop the image of a QR code.
+/// The pasted [text] as a profile's content. Subscription links alone, whatever space is between and around
+/// them, are given one a line, each once: one profile of all their servers. Anything else is returned as it
+/// is, and so is a list with an HTTP proxy in it, which is a list of servers.
+String pastedContent(String text) {
+  final links = LinkParser.list(text);
+  if (links.isEmpty || links.any(HttpProxyLink.mayBeProxy)) return text;
+  // one link keeps its form: it may name the profile
+  if (links.length == 1) return links.single;
+  return {for (final link in links) LinkParser.parse(link)!.url}.join('\n');
+}
+
+/// What the clipboard holds: a link, several subscription links or a config, or on desktop the image of a
+/// QR code. It becomes one profile.
 Future<void> addFromClipboard(WidgetRef ref) async {
   final add = ref.read(addProfileNotifierProvider.notifier);
   final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
-  if (text.trim().isNotEmpty || !PlatformUtils.isDesktop) return add.addClipboard(text);
+  if (text.trim().isNotEmpty) return add.addClipboard(pastedContent(text));
+  if (!PlatformUtils.isDesktop) {
+    final t = ref.read(translationsProvider).requireValue;
+    return ref.read(inAppNotificationControllerProvider).showInfoToast(t.pages.profiles.addFrom.clipboardNoText);
+  }
   final codes = await ref.read(qrImageNotifierProvider.notifier).clipboard();
   if (codes == null) {
     final t = ref.read(translationsProvider).requireValue;

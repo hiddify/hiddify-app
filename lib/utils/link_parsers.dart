@@ -35,6 +35,26 @@ abstract class LinkParser {
     return target != null && (uri.queryParameters.containsKey('url') || isUrl(target));
   }
 
+  /// Marks a copied text may carry around a link, which are not seen and [String.trim] keeps: zero-width
+  /// characters and the direction marks of right-to-left texts.
+  static final _invisibleEdges = RegExp(
+    r'^[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]+|[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]+$',
+  );
+
+  /// The subscription links [text] is a list of, each once, with any space or line break between and around
+  /// them; empty when anything else is in it, such as a server's link, a config or a link's name.
+  static List<String> list(String text) {
+    final links = <String>{};
+    for (final part in text.split(RegExp(r'\s+'))) {
+      final link = part.replaceAll(_invisibleEdges, '');
+      if (link.isEmpty) continue;
+      final parsed = parse(link);
+      if (parsed == null || !isUrl(parsed.url)) return const [];
+      links.add(link);
+    }
+    return links.toList();
+  }
+
   static ProfileLink? simple(String link) {
     if (!isUrl(link)) return null;
     final uri = Uri.parse(link.trim());

@@ -343,7 +343,7 @@ class ProfileParser with InfraLogger {
         }
 
         try {
-          final link = line.trimRight();
+          final link = line.trim();
           final response = await _coreFetch(link, identity, cancel: cancelToken.whenCancel.then((_) {}));
           if (cancelToken.isCancelled) return;
           if (DownloadProblem.ofCore(response) case final problem?) throw StateError(problem.name);
@@ -352,7 +352,7 @@ class ProfileParser with InfraLogger {
           if (cancelToken.isCancelled) return;
           // the full url carries the user's token, so only the host is logged
           loggy.warning(
-            'dropped an inner subscription link that failed to download: ${Uri.tryParse(line.trimRight())?.host}',
+            'dropped an inner subscription link that failed to download: ${Uri.tryParse(line.trim())?.host}',
           );
           results[currentIndex] = '';
         }
@@ -370,8 +370,9 @@ class ProfileParser with InfraLogger {
   /// An http(s) line is a subscription link only when its URL has a path. HTTP proxy links have none: the core reads
   /// their options from the query.
   static bool _isSubscriptionLink(String line) {
-    if (!line.startsWith('http://') && !line.startsWith('https://')) return false;
-    final path = Uri.tryParse(line.trimRight())?.path ?? '';
+    final link = line.trim();
+    if (!link.startsWith('http://') && !link.startsWith('https://')) return false;
+    final path = Uri.tryParse(link)?.path ?? '';
     return path.isNotEmpty && path != '/';
   }
 

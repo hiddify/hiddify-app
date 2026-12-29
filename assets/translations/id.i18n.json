@@ -291,6 +291,7 @@
         "clipboardTip": "Tautan, konfigurasi, atau gambar kode QR · $shortcut",
         "fileTip": "File profil atau gambar kode QR",
         "screenTip": "Pilih kode QR di layar",
+        "clipboardNoText": "Salin dulu tautan atau konfigurasi",
         "clipboardEmpty": "Salin dulu tautan, konfigurasi, atau gambar kode QR",
         "fileEmpty": "Tidak ada profil atau kode QR di file ini"
       },

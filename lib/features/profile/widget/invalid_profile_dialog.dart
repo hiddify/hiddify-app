@@ -10,7 +10,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A profile that was received but holds no config the app can read: what it is instead (empty, a
-/// web page, or links none of which could be read), the steps to try, the core's reason, and what was
+/// web page, a plain text, or links none of which could be read), the steps to try, the core's reason, and what was
 /// received, its headers and its content, folded away for the user to look at.
 class InvalidProfileDialog extends HookConsumerWidget {
   const InvalidProfileDialog({super.key, required this.failure, required this.received, this.action});
@@ -31,6 +31,7 @@ class InvalidProfileDialog extends HookConsumerWidget {
     final (title, why) = switch (received.kind) {
       ReceivedKind.empty => (texts.empty.title, texts.empty.why),
       ReceivedKind.html => (texts.html.title, texts.html.why),
+      ReceivedKind.text => (texts.text.title, texts.text.why),
       ReceivedKind.other => (texts.unreadable.title, texts.unreadable.why),
     };
     final reason = failure.message;

@@ -423,6 +423,7 @@
         "clipboardTip": "A link, a config or a QR code image · $shortcut",
         "fileTip": "A profile file or a QR code image",
         "screenTip": "Pick a QR code on the screen",
+        "clipboardNoText": "Copy a link or a config first",
         "clipboardEmpty": "Copy a link, a config or a QR code image first",
         "fileEmpty": "No profile or QR code in this file"
       },
@@ -2651,6 +2652,10 @@
         "html": {
           "title": "The link opened a web page",
           "why": "The VPN provider’s server sent a web page, not a subscription. The link may be wrong, or the page asks you to sign in."
+        },
+        "text": {
+          "title": "This is plain text",
+          "why": "It has no link or config. Copy the whole link or config and try again."
         },
         "unreadable": {
           "title": "No server found in the subscription",

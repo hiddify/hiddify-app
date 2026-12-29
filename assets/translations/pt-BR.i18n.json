@@ -293,6 +293,7 @@
         "clipboardTip": "Um link, uma configuração ou uma imagem de código QR · $shortcut",
         "fileTip": "Um arquivo de perfil ou uma imagem de código QR",
         "screenTip": "Escolha um código QR na tela",
+        "clipboardNoText": "Primeiro copie um link ou uma configuração",
         "clipboardEmpty": "Primeiro copie um link, uma configuração ou uma imagem de código QR",
         "fileEmpty": "Nenhum perfil ou código QR neste arquivo"
       },

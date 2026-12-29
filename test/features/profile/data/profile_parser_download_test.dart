@@ -178,6 +178,17 @@ void main() {
     expect(sent?.userAgent, 'Custom/2');
   });
 
+  // hiddify-app#3156
+  test('an indented inner link is downloaded, without the spaces', () async {
+    String? sentLink;
+    final text = await parser((link, identity, {required cancel}) async {
+      sentLink = link;
+      return coreResponse(body: 'vless://inner');
+    }).expandLinks('vless://kept\n   $link  ', CancelToken());
+    expect(text, 'vless://kept\nvless://inner');
+    expect(sentLink, link);
+  });
+
   test('an inner link that fails is dropped', () async {
     final text = await parser(
       (link, identity, {required cancel}) async => coreResponse(status: 404),
