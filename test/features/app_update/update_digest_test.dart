@@ -208,7 +208,10 @@ void main() {
       for (final s in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
         binding.handleAppLifecycleStateChanged(s);
       }
-      await pumpEventQueue();
+      // the app looks at the file on disk first, which no number of pumps waits for
+      for (var waited = 0; installations.isEmpty && waited < 500; waited++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
       expect(installations, [_payload]);
       expect(client.downloads, 1);
     });
