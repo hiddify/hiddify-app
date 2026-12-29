@@ -3,6 +3,8 @@ void openLogFile(String path) {}
 
 void writeLogLine(String line) {}
 
+void writeLogLineLater(String line) {}
+
 bool get isLogFileOpen => false;
 
 Future<void> closeLogFile() async {}

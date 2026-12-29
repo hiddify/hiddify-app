@@ -78,8 +78,41 @@ void main() {
     expect(file.readAsStringSync(), startsWith('an old line\n'));
   });
 
+  test("a burst of the core's lines does not write on the UI isolate", () async {
+    openLogFile(file.path);
+    for (var i = 0; i < 1000; i++) {
+      writeLogLineLater('core $i');
+    }
+    expect(file.lengthSync(), 0, reason: 'nothing is written while the lines come (#3145)');
+
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    final lines = file.readAsLinesSync();
+    expect(lines.first, 'core 0');
+    expect(lines[199], 'core 199');
+    expect(lines.last, contains('800 more lines'));
+
+    writeLogLineLater('later');
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    expect(file.readAsLinesSync().last, 'later');
+  });
+
+  test("an error of the app takes the core's lines before it along", () {
+    openLogFile(file.path);
+    writeLogLineLater('core');
+    writeLogLine('app');
+    expect(file.readAsStringSync(), 'core\napp\n');
+  });
+
+  test('closing writes what waits', () async {
+    openLogFile(file.path);
+    writeLogLineLater('core');
+    await closeLogFile();
+    expect(file.readAsStringSync(), 'core\n');
+  });
+
   test('writing before opening does nothing', () {
     writeLogLine('dropped');
+    writeLogLineLater('dropped');
     expect(file.existsSync(), isFalse);
   });
 }

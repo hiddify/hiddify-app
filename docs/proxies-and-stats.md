@@ -121,6 +121,8 @@ touched changed (a count from the subscription's header is not made the user's o
   read, and move to the keep top ones when the user changes them.
 - A proxy the filters leave out but a kept one connects through (its detour) still runs, only for that: the
   core puts it in no group (`config.HelperProxies`), so neither the list nor the automatic modes have it.
+- A row that is only a message of the panel (traffic or days left, on port 1 or 0.0.0.0) is in the list, but in no
+  automatic group. With one real server beside it there is no automatic group either, as in a profile of one server.
 - Region and highest ping rest only the proxies the core can start when needed. Psiphon, Tor and the DNS
   tunnels run all the time and stay in the automatic modes whatever their region.
 - Exit in the server's country: `keepTopSameCountry`, sent as `keep-top-same-country`; the core sets sing-box

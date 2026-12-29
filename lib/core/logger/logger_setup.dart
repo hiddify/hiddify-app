@@ -166,9 +166,17 @@ void _toConsole(LogRecord r) {
 /// keeps its own complete log in data/box.log. Narrowing it to errors is also
 /// what lets a small file span many runs — it grows by the handful, not by the
 /// thousand, and the sink cuts it to its newest part when it is full.
+///
+/// The core's errors are the exception: without internet every connection of every app is one, so they
+/// are written in the background (see [writeLogLineLater]).
 void _toFile(LogRecord r) {
   if (r.level < Level.SEVERE) return;
-  writeLogLine(formatRecord(r));
+  final line = formatRecord(r);
+  if (r.loggerName.startsWith('core.')) {
+    writeLogLineLater(line);
+  } else {
+    writeLogLine(line);
+  }
 }
 
 /// Marks where a run begins, since the file now spans several of them.

@@ -25,7 +25,9 @@ offered as a report on the next start; a report is a diagnostics zip built by th
 ## The app's log
 
 - Sinks: the console (DevTools, INFO and up by default); the ring, which the logs page reads;
-  `app.log` keeps SEVERE and up only, and never passes 1 MiB: it is cut to its newest 256 KiB; Sentry when analytics is on.
+  `app.log` keeps SEVERE and up only, and never passes 1 MiB: it is cut to its newest 256 KiB. The app's own errors are written at once; the core's in the
+  background, twice a second and up to 200 at a time, as without internet they come by the dozen each second and a file write
+  each froze the UI on Windows; Sentry when analytics is on.
 - A class logs through a mixin: `class X with AppLogger { … loggy.warning(…) }`.
 - Uncaught errors are logged and written to `app_crashes/` (`recordAppCrash`).
 - Android writes its own there too (`AppCrashRecorder.kt`): uncaught Kotlin exceptions, and how earlier
