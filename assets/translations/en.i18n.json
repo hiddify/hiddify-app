@@ -648,6 +648,10 @@
         },
         "allGood": "Every subscription is up to date",
         "none": "There are no subscriptions to update",
+        "gone": {
+          "title": "No longer exist",
+          "hint": "The provider’s server says these subscriptions don’t exist. Delete them?"
+        },
         "stale": {
           "title": "Failing for over 3 days",
           "hint": "These subscriptions have not updated for more than 3 days. Delete them?",

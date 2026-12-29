@@ -4,8 +4,11 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
+import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/profile/model/download_problem.dart';
+import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
+import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,12 +16,15 @@ import 'package:material_ui/material_ui.dart';
 /// a title for the problem, its error number, what happened, where on the way to the provider it
 /// stopped, the steps to try, and the technical details folded away for support.
 class DownloadFailureDialog extends HookConsumerWidget {
-  const DownloadFailureDialog({super.key, required this.failure, this.action, this.showDetails = false});
+  const DownloadFailureDialog({super.key, required this.failure, this.action, this.gone, this.showDetails = false});
 
   final ProfileDownloadFailure failure;
 
   /// What failed, such as "Failed to add profile"; shown above the title.
   final String? action;
+
+  /// The profile whose subscription is gone, as its server says; the dialog offers to delete it.
+  final ProfileEntity? gone;
 
   /// Whether the technical details start unfolded.
   final bool showDetails;
@@ -33,11 +39,35 @@ class DownloadFailureDialog extends HookConsumerWidget {
     final surface = DialogTheme.of(context).backgroundColor ?? colors.surfaceContainerHigh;
     final code = failure.problem.code(failure.statusCode);
     final detailsOpen = useState(showDetails);
+    final deleting = useState(false);
     // the error number first, then what each download met
     final detail = [
       '${t.errors.download.errorCode}: $code',
       if (failure.detail case final d? when d.isNotEmpty) d,
     ].join('\n');
+
+    Future<void> delete(ProfileEntity profile) async {
+      final confirmed = await ref
+          .read(dialogNotifierProvider.notifier)
+          .showConfirmation(
+            title: t.dialogs.confirmation.profile.delete.title,
+            message: '${profile.name}\n\n${t.dialogs.confirmation.profile.delete.msg}',
+            icon: Icons.delete_outline_rounded,
+            positiveBtnTxt: t.common.delete,
+          );
+      if (!confirmed || !context.mounted) return;
+      deleting.value = true;
+      // The profiles provider lives only while it is listened to. By the container, not by this
+      // widget: the dialog can be closed while the connection of the active profile stops.
+      final keep = ProviderScope.containerOf(context, listen: false).listen(profilesNotifierProvider, (_, _) {});
+      try {
+        // the bulk one: it tells of a failure too
+        await ref.read(profilesNotifierProvider.notifier).deleteProfiles([profile]);
+      } finally {
+        keep.close();
+      }
+      if (context.mounted) Navigator.of(context).pop();
+    }
 
     return Dialog(
       // the card is drawn below: the icon stands half out of its top edge
@@ -241,6 +271,24 @@ class DownloadFailureDialog extends HookConsumerWidget {
                                   : const SizedBox(width: double.infinity),
                             ),
                             const Gap(16),
+                            if (gone case final profile?) ...[
+                              FilledButton.tonalIcon(
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(44),
+                                  backgroundColor: colors.errorContainer,
+                                  foregroundColor: colors.onErrorContainer,
+                                ),
+                                onPressed: deleting.value ? null : () => delete(profile),
+                                icon: deleting.value
+                                    ? const SizedBox.square(
+                                        dimension: 16,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : const Icon(Icons.delete_outline_rounded, size: 18),
+                                label: Text(t.dialogs.confirmation.profile.delete.title),
+                              ),
+                              const Gap(8),
+                            ],
                             Row(
                               children: [
                                 Expanded(

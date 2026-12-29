@@ -380,8 +380,9 @@ class DialogNotifier extends _$DialogNotifier {
   }
 
   /// Why a subscription could not be downloaded, in plain words; [action] is what failed.
-  Future<void> showDownloadFailure(ProfileDownloadFailure failure, {String? action}) async {
-    return await _show<void>(DownloadFailureDialog(failure: failure, action: action));
+  /// [gone] is the profile of it, when the dialog offers to delete that.
+  Future<void> showDownloadFailure(ProfileDownloadFailure failure, {String? action, ProfileEntity? gone}) async {
+    return await _show<void>(DownloadFailureDialog(failure: failure, action: action, gone: gone));
   }
 
   /// A profile that holds no config the app can read, with what was received in its details.

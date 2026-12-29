@@ -289,7 +289,7 @@ class _StepIcon extends StatelessWidget {
 }
 
 /// What the run did: how many were updated, could not be (files), or failed; and the subscriptions
-/// failing for days, to pick and delete here.
+/// that are gone or failing for days, to pick and delete here.
 class _Summary extends HookConsumerWidget {
   const _Summary({super.key, required this.run});
 
@@ -302,7 +302,9 @@ class _Summary extends HookConsumerWidget {
     final theme = Theme.of(context);
     final localizations = MaterialLocalizations.of(context);
     final failures = run.failures.toList();
+    final gone = run.gone;
     final stale = run.stale(_isStale);
+    final deletable = [...gone, ...stale];
     // none is checked: which ones go is the user's to say
     final checked = useState(const <String>{});
     final deleting = useState(false);
@@ -314,7 +316,7 @@ class _Summary extends HookConsumerWidget {
           .showConfirmation(
             title: strings.stale.delete(count: ids.length),
             message: [
-              for (final item in stale)
+              for (final item in deletable)
                 if (ids.contains(item.profile.id)) item.profile.name,
             ].join('\n'),
             icon: Icons.delete_sweep_rounded,
@@ -327,7 +329,7 @@ class _Summary extends HookConsumerWidget {
       final keep = ref.listenManual(profilesNotifierProvider, (_, _) {});
       try {
         await ref.read(profilesNotifierProvider.notifier).deleteProfiles([
-          for (final item in stale)
+          for (final item in deletable)
             if (ids.contains(item.profile.id)) item.profile,
         ]);
       } finally {
@@ -336,6 +338,42 @@ class _Summary extends HookConsumerWidget {
       runNotifier.forget(ids);
       if (context.mounted) deleting.value = false;
     }
+
+    // one reason to delete, and the subscriptions it is about to pick from
+    List<Widget> group(IconData icon, String title, String hint, List<ProfileUpdateItem> items) => [
+      Row(
+        children: [
+          Icon(icon, size: 20, color: theme.colorScheme.error),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(title, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.error)),
+          ),
+        ],
+      ),
+      const SizedBox(height: 4),
+      Text(hint, style: theme.textTheme.bodySmall),
+      for (final item in items)
+        CheckboxListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          value: checked.value.contains(item.profile.id),
+          onChanged: deleting.value
+              ? null
+              : (value) => checked.value = value ?? false
+                    ? {...checked.value, item.profile.id}
+                    : ({...checked.value}..remove(item.profile.id)),
+          title: Text(item.profile.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text(
+            [
+              if (item.failingSince case final since? when _isStale(since))
+                strings.stale.since(date: localizations.formatMediumDate(since)),
+              t.presentShortError(item.error!),
+            ].join(' · '),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+    ];
 
     return SingleChildScrollView(
       child: Column(
@@ -372,7 +410,7 @@ class _Summary extends HookConsumerWidget {
               text: strings.local(count: run.localCount),
             ),
           for (final item in failures)
-            if (!stale.contains(item))
+            if (!deletable.contains(item))
               ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
@@ -385,7 +423,7 @@ class _Summary extends HookConsumerWidget {
                   style: TextStyle(color: theme.colorScheme.error),
                 ),
               ),
-          if (stale.isNotEmpty) ...[
+          if (deletable.isNotEmpty) ...[
             const SizedBox(height: 8),
             // a Material, not a DecoratedBox: the check tiles draw their ink on it
             Material(
@@ -399,41 +437,11 @@ class _Summary extends HookConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        Icon(Icons.history_toggle_off_rounded, size: 20, color: theme.colorScheme.error),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            strings.stale.title,
-                            style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.error),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(strings.stale.hint, style: theme.textTheme.bodySmall),
-                    for (final item in stale)
-                      CheckboxListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        value: checked.value.contains(item.profile.id),
-                        onChanged: deleting.value
-                            ? null
-                            : (value) => checked.value = value ?? false
-                                  ? {...checked.value, item.profile.id}
-                                  : ({...checked.value}..remove(item.profile.id)),
-                        title: Text(item.profile.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        subtitle: Text(
-                          [
-                            if (item.failingSince case final since?)
-                              strings.stale.since(date: localizations.formatMediumDate(since)),
-                            t.presentShortError(item.error!),
-                          ].join(' · '),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
+                    if (gone.isNotEmpty)
+                      ...group(Icons.link_off_rounded, strings.gone.title, strings.gone.hint, gone),
+                    if (gone.isNotEmpty && stale.isNotEmpty) const SizedBox(height: 12),
+                    if (stale.isNotEmpty)
+                      ...group(Icons.history_toggle_off_rounded, strings.stale.title, strings.stale.hint, stale),
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: FilledButton.tonalIcon(

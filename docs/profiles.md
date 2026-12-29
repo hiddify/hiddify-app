@@ -158,8 +158,10 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   skipped until it is updated by hand ("update all" ignores that). The days run from its first failure
   to its last one (`failuresAfter`), and a run in which no profile was updated counts for nothing: the
   device was offline, or its network blocks them all. A subscription whose own server says that it is gone
-  (404 or 410 over https: `saysGone`) counts in every run. The summary of "update all" offers the profiles
-  that failed that long for deleting, none checked, and asks before it deletes.
+  (404 or 410 over https: `ProfileFailure.saysGone`) counts in every run. The summary of "update all" offers the profiles
+  that failed that long for deleting, and at once the ones that are gone (`ProfilesUpdateRun.gone`), none
+  checked, and asks before it deletes. An update by hand of a profile that is gone offers the same in its
+  failure dialog (`DownloadFailureDialog.gone`).
 - **In the list:** each remote profile in the profiles list (`ProfileTile`, not the home card) shows
   how long ago it last updated, short beside its name (`ProfileUpdatedAgo`: an icon and `2m`, `3h`,
   `5d`; the whole sentence of `profileUpdatedAgo` on hover), so one that keeps failing stands out.

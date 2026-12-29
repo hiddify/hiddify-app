@@ -34,7 +34,7 @@ void main() {
   // a deleted subscription that is the only one was asked for forever
   test('a subscription its server says is gone counts without another profile', () {
     const after = ForegroundProfilesUpdateNotifier.failuresAfter;
-    const saysGone = ForegroundProfilesUpdateNotifier.saysGone;
+    const saysGone = ProfileFailure.saysGone;
     final day1 = DateTime(2026, 12);
     expect(after({}, updated: {}, failed: {'a', 'b'}, gone: {'a'}, now: day1), {'a': (first: day1, last: day1)});
 

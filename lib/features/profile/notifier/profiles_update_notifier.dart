@@ -97,7 +97,7 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
   /// The failures to keep after a run at [now] in which the profiles [updated] succeeded and [failed]
   /// did not. A run in which none succeeded counts for nothing: the device was offline, or its network
   /// blocks them all, which says nothing about a subscription. It does count for the ones in [gone],
-  /// whose server says that they are gone ([saysGone]): the network works for them.
+  /// whose server says that they are gone ([ProfileFailure.saysGone]): the network works for them.
   @visibleForTesting
   static Map<String, UpdateFailures> failuresAfter(
     Map<String, UpdateFailures> before, {
@@ -111,15 +111,6 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
     for (final id in failed)
       if (updated.isNotEmpty || gone.contains(id)) id: (first: before[id]?.first ?? now, last: now),
   };
-
-  /// Whether [error] is the server of the subscription [url] saying that there is no such subscription (any
-  /// more). Another status says less: a server or a CDN that is down, busy or refuses this country answers too,
-  /// and may be well again. Without TLS a page of the network, its filter or its sign-in, looks the same.
-  @visibleForTesting
-  static bool saysGone(String url, Object error) =>
-      error is ProfileDownloadFailure &&
-      const [404, 410].contains(error.statusCode) &&
-      Uri.tryParse(url.trim())?.scheme == 'https';
 
   /// The failures the last update run saved, by profile id.
   @visibleForTesting
@@ -219,7 +210,7 @@ class ForegroundProfilesUpdateNotifier extends _$ForegroundProfilesUpdateNotifie
         await updater.updateProfile(profile, isBulk: true);
         if (ref.read(updateProfileNotifierProvider(profile.id)) case AsyncError(:final error)) {
           errors[profile.id] = error;
-          if (saysGone(profile.url, error)) gone.add(profile.id);
+          if (ProfileFailure.saysGone(profile.url, error)) gone.add(profile.id);
           run?.step(profile.id, ProfileUpdateStep.failed, error: error);
         } else {
           updated.add(profile.id);

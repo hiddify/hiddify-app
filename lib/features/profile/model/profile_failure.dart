@@ -36,6 +36,14 @@ sealed class ProfileFailure with _$ProfileFailure, Failure {
   @With<ExpectedFailure>()
   const factory ProfileFailure.cancelByUser([String? message]) = ProfileCancelByUserFailure;
 
+  /// Whether [error] is the server of the subscription [url] saying that there is no such subscription (any
+  /// more). Another status says less: a server or a CDN that is down, busy or refuses this country answers too,
+  /// and may be well again. Without TLS a page of the network, its filter or its sign-in, looks the same.
+  static bool saysGone(String url, Object? error) =>
+      error is ProfileDownloadFailure &&
+      const [404, 410].contains(error.statusCode) &&
+      Uri.tryParse(url.trim())?.scheme == 'https';
+
   @override
   ({String type, String? message}) present(TranslationsEn t) {
     return switch (this) {

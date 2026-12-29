@@ -39,11 +39,19 @@ part 'profile_notifier.g.dart';
 
 /// The failure dialog of an add or an update: a download that failed explains itself in its own
 /// dialog, with its problem as the title, and so does a profile that holds no config, with what was
-/// received in its details.
-void showProfileFailure(Ref ref, TranslationsEn t, Object error, {required String action}) {
+/// received in its details. [updated] is the profile whose update failed: when its server says that the
+/// subscription is gone, the dialog offers to delete it.
+void showProfileFailure(
+  Ref ref,
+  TranslationsEn t,
+  Object error, {
+  required String action,
+  RemoteProfileEntity? updated,
+}) {
   final dialogs = ref.read(dialogNotifierProvider.notifier);
   if (error is ProfileDownloadFailure) {
-    dialogs.showDownloadFailure(error, action: action);
+    final gone = updated != null && ProfileFailure.saysGone(updated.url, error);
+    dialogs.showDownloadFailure(error, action: action, gone: gone ? updated : null);
   } else if (error case ProfileInvalidConfigFailure(:final received?)) {
     dialogs.showInvalidProfile(error, received: received, action: action);
   } else {
@@ -547,7 +555,7 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
     if (!isBulk) {
       final t = ref.read(translationsProvider).requireValue;
       if (state case AsyncError(:final error)) {
-        showProfileFailure(ref, t, error, action: t.pages.profiles.msg.update.failure);
+        showProfileFailure(ref, t, error, action: t.pages.profiles.msg.update.failure, updated: profile);
       } else {
         _showSaved(ref, t.pages.profiles.msg.update.success, _skipped);
       }
