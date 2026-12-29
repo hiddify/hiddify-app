@@ -67,7 +67,8 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         // Kept, not deleted: when iOS ended the extension and the tunnel came up again, the start
         // removed the only record of the run that ended (#2838).
         Self.trimErrorFile()
-        writeMessage("(packet-tunnel) starting, \(options == nil ? "by the system" : "by the app")")
+        let start = TunnelStart(options: options)
+        writeMessage("(packet-tunnel) starting, \(start == .system ? "by the system" : "by the app")")
         applyStartOptions(options)
 
         let grpcServiceModePort = (options?["GrpcServiceModePort"] as? NSNumber)?.intValue ?? Self.savedGrpcServiceModePort()
@@ -127,7 +128,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
 
         // The app passes options; the system passes none, and no app is there to start the core.
         // An empty request makes the core start from the last one the app made, as on Android.
-        if options == nil {
+        if start == .system {
             writeMessage("(packet-tunnel) started by the system, starting the core from the last request")
             do {
                 try HiddifyCore.start("", "")

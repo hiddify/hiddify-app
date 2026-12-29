@@ -440,6 +440,15 @@ public enum WidgetShared {
     }
 }
 
+/// Only the app supplies start options and follows up with a gRPC Start.
+enum TunnelStart {
+    case system, app
+
+    init(options: [String: NSObject]?) {
+        self = options?.isEmpty == false ? .app : .system
+    }
+}
+
 extension NEVPNManager {
     /// Always-on is iOS On-Demand with a rule that connects on any network. It has no probeURL: iOS
     /// would then not connect where that address is blocked, and leave the traffic out of the VPN.

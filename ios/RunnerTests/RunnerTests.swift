@@ -1,4 +1,5 @@
 import NetworkExtension
+import Testing
 import XCTest
 
 @testable import Hiddify
@@ -157,5 +158,16 @@ class WidgetTapTests: XCTestCase {
     XCTAssertEqual(shown, snapshot("on", holdToStop: true))
     XCTAssertFalse(shown.tap(armed: true))
     XCTAssertEqual(shown.status, "disconnecting")
+  }
+}
+
+struct TunnelStartTests {
+  @Test func noAppOptionsRestoresTheLastRequest() {
+    #expect(TunnelStart(options: nil) == .system)
+    #expect(TunnelStart(options: [:]) == .system)
+  }
+
+  @Test func theAppStartsItsOwnCore() {
+    #expect(TunnelStart(options: ["GrpcServiceModePort": NSNumber(value: 17079)]) == .app)
   }
 }

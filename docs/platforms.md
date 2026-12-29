@@ -144,8 +144,7 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   `ios/Base.xcconfig`.
 - `ScreenStateObserver` runs its display-on callback under the observer lock and does nothing after
   `stop()`.
-- The extension starts its own core when iOS starts it (On-Demand, Settings, the widget); otherwise
-  it waits for the app's `Start`.
+- With missing or empty start options (On-Demand, Settings, the widget), the extension restores the last request. With app options it waits for the app's `Start`.
 - `WidgetVPN` (`ios/Shared/WidgetIntents.swift`) starts and stops the saved VPN profile without the app's
   screen: for the home screen widget's Hi button (`ToggleVPNIntent`, iOS 17) and the Control Center toggle
   `HiddifyControl` (`SetVPNIntent`, iOS 18). iOS runs both intents in the app's process, in the background
