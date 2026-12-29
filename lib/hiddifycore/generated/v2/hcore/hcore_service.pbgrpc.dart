@@ -457,6 +457,17 @@ class CoreClient extends $grpc.Client {
     return $createUnaryCall(_$answerAuthChallenge, request, options: options);
   }
 
+  /// Opens an HTTP proxy on 127.0.0.1 for the page of AuthChallenge.browser, for as long as the call is open. The
+  /// page takes the way of the VPN's own login: without it, it would go into the VPN that waits for it.
+  $grpc.ResponseStream<$0.SignInProxyInfo> signInProxy(
+    $0.SignInProxyRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createStreamingCall(
+        _$signInProxy, $async.Stream.fromIterable([request]),
+        options: options);
+  }
+
   // method descriptors
 
   static final _$start = $grpc.ClientMethod<$0.StartRequest, $0.CoreInfoResponse>(
@@ -592,6 +603,11 @@ class CoreClient extends $grpc.Client {
       '/hcore.Core/AnswerAuthChallenge',
       ($0.AnswerAuthChallengeRequest value) => value.writeToBuffer(),
       $1.Response.fromBuffer);
+  static final _$signInProxy =
+      $grpc.ClientMethod<$0.SignInProxyRequest, $0.SignInProxyInfo>(
+          '/hcore.Core/SignInProxy',
+          ($0.SignInProxyRequest value) => value.writeToBuffer(),
+          $0.SignInProxyInfo.fromBuffer);
 }
 
 @$pb.GrpcServiceName('hcore.Core')
@@ -920,6 +936,14 @@ abstract class CoreServiceBase extends $grpc.Service {
         ($core.List<$core.int> value) =>
             $0.AnswerAuthChallengeRequest.fromBuffer(value),
         ($1.Response value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.SignInProxyRequest, $0.SignInProxyInfo>(
+        'SignInProxy',
+        signInProxy_Pre,
+        false,
+        true,
+        ($core.List<$core.int> value) =>
+            $0.SignInProxyRequest.fromBuffer(value),
+        ($0.SignInProxyInfo value) => value.writeToBuffer()));
   }
 
   $async.Future<$0.CoreInfoResponse> start_Pre($grpc.ServiceCall $call, $async.Future<$0.StartRequest> $request) async {
@@ -1262,5 +1286,14 @@ abstract class CoreServiceBase extends $grpc.Service {
     return answerAuthChallenge($call, await $request);
   }
 
-  $async.Future<$1.Response> answerAuthChallenge($grpc.ServiceCall call, $0.AnswerAuthChallengeRequest request);
+  $async.Future<$1.Response> answerAuthChallenge(
+      $grpc.ServiceCall call, $0.AnswerAuthChallengeRequest request);
+
+  $async.Stream<$0.SignInProxyInfo> signInProxy_Pre($grpc.ServiceCall $call,
+      $async.Future<$0.SignInProxyRequest> $request) async* {
+    yield* signInProxy($call, await $request);
+  }
+
+  $async.Stream<$0.SignInProxyInfo> signInProxy(
+      $grpc.ServiceCall call, $0.SignInProxyRequest request);
 }

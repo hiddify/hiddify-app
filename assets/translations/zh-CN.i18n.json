@@ -460,7 +460,10 @@
         "saveFailed": "无法保存到配置文件中",
         "challengeMsg": "登录“${name}”还需要一步。您的回答不会被保存。",
         "challengeAnswer": "验证码",
-        "challengeFailed": "服务器已不再等待此回答。请重新连接后再试。"
+        "challengeFailed": "服务器已不再等待此回答。请重新连接后再试。",
+        "browserMsg": "请在打开的浏览器窗口中登录“${name}”。",
+        "browserMissing": "要登录，请安装 Chrome、Edge 或 Chromium，然后重新连接。",
+        "browserFailed": "登录页面未能打开。请重新连接后再试。"
       },
       "protection": {
         "fullMsg": "此配置文件已由服务商加密。你可以用它连接，但无法查看、编辑或分享其配置。",

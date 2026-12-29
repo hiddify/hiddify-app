@@ -460,7 +460,10 @@
         "saveFailed": "Could not save it in the profile",
         "challengeMsg": "“${name}” needs one more step to sign in. Your answer is not saved.",
         "challengeAnswer": "Code",
-        "challengeFailed": "The server no longer waits for this answer. Reconnect to try again."
+        "challengeFailed": "The server no longer waits for this answer. Reconnect to try again.",
+        "browserMsg": "Sign in to “${name}” in the browser window that opened.",
+        "browserMissing": "To sign in, install Chrome, Edge, or Chromium, then reconnect.",
+        "browserFailed": "The sign-in page did not open. Reconnect to try again."
       },
       "protection": {
         "fullMsg": "This profile is encrypted by its provider. You can connect with it, but its config cannot be viewed, edited or shared.",

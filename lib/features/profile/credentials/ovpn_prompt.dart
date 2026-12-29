@@ -10,6 +10,7 @@ import 'package:hiddify/features/profile/data/profile_credentials.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
+import 'package:hiddify/features/profile/sso/browser_sign_in_dialog.dart';
 import 'package:hiddify/features/profile/widget/auth_challenge_dialog.dart';
 import 'package:hiddify/features/profile/widget/credentials_dialog.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
@@ -60,7 +61,7 @@ class OvpnTrustNeed extends OvpnNeed {
 }
 
 /// The server took the user name and password and waits, with the login open, for something more: a
-/// one-time code, a group. The answer goes to that login and is kept nowhere, as a code works once.
+/// one-time code, a group, a sign-in on a web page. The answer goes to that login and is kept nowhere, as a code works once.
 class OvpnAnswerNeed extends OvpnNeed {
   const OvpnAnswerNeed(super.proxy);
 
@@ -174,23 +175,34 @@ class OvpnPrompt extends _$OvpnPrompt with AppLogger {
     _open = (need: need, withdrawn: withdrawn);
     loggy.info("VPN [${proxy.tag}] waits for an answer to its server, asking the user");
     final t = ref.read(translationsProvider).requireValue;
-    final values = await ref
-        .read(dialogNotifierProvider.notifier)
-        .show<Map<String, String>>(
-          AuthChallengeDialog(
-            title: vpnSignInTitle(t, vpnServerOf(proxy.type)),
-            name: proxy.tagDisplay.isNotEmpty ? proxy.tagDisplay : proxy.tag,
-            challenge: need.challenge,
-            withdrawn: withdrawn.future,
-          ),
-          // the user may leave for the message with the code: a tap on the way back must not lose the login
-          barrierDismissible: false,
-        );
+    final title = vpnSignInTitle(t, vpnServerOf(proxy.type));
+    final name = proxy.tagDisplay.isNotEmpty ? proxy.tagDisplay : proxy.tag;
+    final dialogs = ref.read(dialogNotifierProvider.notifier);
+    final repo = ref.read(proxyRepositoryProvider);
+    AuthBrowserResult? browser;
+    Map<String, String>? values;
+    if (need.challenge.hasBrowser()) {
+      browser = await dialogs.show<AuthBrowserResult>(
+        BrowserSignInDialog(
+          title: title,
+          name: name,
+          request: need.challenge.browser,
+          openProxy: () => repo.signInProxy(proxy.tag, need.challenge.id),
+          withdrawn: withdrawn.future,
+        ),
+        barrierDismissible: false,
+      );
+    } else {
+      values = await dialogs.show<Map<String, String>>(
+        AuthChallengeDialog(title: title, name: name, challenge: need.challenge, withdrawn: withdrawn.future),
+        // the user may leave for the message with the code: a tap on the way back must not lose the login
+        barrierDismissible: false,
+      );
+    }
     _open = null;
-    if (values == null || !ref.read(serviceRunningProvider)) return;
-    final answered = await ref
-        .read(proxyRepositoryProvider)
-        .answerAuthChallenge(proxy.tag, need.challenge.id, values)
+    if (values == null && browser == null || !ref.read(serviceRunningProvider)) return;
+    final answered = await repo
+        .answerAuthChallenge(proxy.tag, need.challenge.id, values ?? const {}, browser: browser)
         .run();
     answered.getLeft().map((failure) {
       loggy.warning("the login no longer waits for the answer", failure);

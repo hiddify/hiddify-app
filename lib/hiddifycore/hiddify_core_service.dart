@@ -964,12 +964,18 @@ class HiddifyCoreService with InfraLogger {
   }
 
   /// Gives [values], the user's answers by their field's key, to the VPN server of [tag] that waits for
-  /// them with the form [id] (OutboundInfo.authChallenge). They are never logged.
-  TaskEither<String, Unit> answerAuthChallenge(String tag, String id, Map<String, String> values) {
+  /// them with the form [id] (OutboundInfo.authChallenge), or [browser], what the page of its sign-in ended with.
+  /// They are never logged.
+  TaskEither<String, Unit> answerAuthChallenge(
+    String tag,
+    String id,
+    Map<String, String> values, {
+    AuthBrowserResult? browser,
+  }) {
     return TaskEither(() async {
       try {
         final res = await core.bgClient.answerAuthChallenge(
-          AnswerAuthChallengeRequest(tag: tag, id: id, values: values.entries),
+          AnswerAuthChallengeRequest(tag: tag, id: id, values: values.entries, browser: browser),
           options: CallOptions(timeout: const Duration(seconds: 5)),
         );
         if (res.code != ResponseCode.OK) return left("${res.code} ${res.message}");
@@ -979,6 +985,11 @@ class HiddifyCoreService with InfraLogger {
       }
     });
   }
+
+  /// The port, on this device, of the HTTP proxy the sign-in page of [tag] (AuthChallenge.browser) goes through: the
+  /// connection itself waits for that sign-in. It is open while the stream is listened to.
+  Stream<int> signInProxy(String tag, String id) =>
+      core.bgClient.signInProxy(SignInProxyRequest(tag: tag, id: id)).cancelOnUnsubscribe.map((info) => info.port);
 
   /// Turns IPv4 forwarding off on the adapter that keeps the VPN from working
   /// (CoreStatus.noAvailableProxies), until the core stops. The core then tests the proxies again.

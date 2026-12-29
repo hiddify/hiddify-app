@@ -31,8 +31,16 @@ abstract interface class ProxyRepository {
   TaskEither<ProxyFailure, Unit> startDeepSearch(String tag);
 
   /// Answers the form [id] the VPN server of [tag] waits with (OutboundInfo.authChallenge); [values] are by
-  /// their field's key.
-  TaskEither<ProxyFailure, Unit> answerAuthChallenge(String tag, String id, Map<String, String> values);
+  /// their field's key; [browser] instead for a sign-in on a web page.
+  TaskEither<ProxyFailure, Unit> answerAuthChallenge(
+    String tag,
+    String id,
+    Map<String, String> values, {
+    AuthBrowserResult? browser,
+  });
+
+  /// The port of the proxy the sign-in page of [tag] goes through, open while the stream is listened to.
+  Stream<int> signInProxy(String tag, String id);
 
   /// Checks which services work through [tag], on request only; the report comes again as each
   /// service answers.
@@ -137,12 +145,20 @@ class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRep
   }
 
   @override
-  TaskEither<ProxyFailure, Unit> answerAuthChallenge(String tag, String id, Map<String, String> values) {
+  TaskEither<ProxyFailure, Unit> answerAuthChallenge(
+    String tag,
+    String id,
+    Map<String, String> values, {
+    AuthBrowserResult? browser,
+  }) {
     return exceptionHandler(
-      () => singbox.answerAuthChallenge(tag, id, values).mapLeft(ProxyUnexpectedFailure.new).run(),
+      () => singbox.answerAuthChallenge(tag, id, values, browser: browser).mapLeft(ProxyUnexpectedFailure.new).run(),
       ProxyUnexpectedFailure.new,
     );
   }
+
+  @override
+  Stream<int> signInProxy(String tag, String id) => singbox.signInProxy(tag, id);
 
   @override
   Stream<ServiceCheckReport> checkServices(String tag) => singbox.checkServices(tag);

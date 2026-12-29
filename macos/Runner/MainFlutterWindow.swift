@@ -2,6 +2,8 @@ import Cocoa
 import FlutterMacOS
 import window_manager
 import LaunchAtLogin
+import Network
+import WebKit
 
 class MainFlutterWindow: NSWindow {
   private var vpnController: MacOSVPNController?
@@ -47,6 +49,28 @@ class MainFlutterWindow: NSWindow {
         let connected = (call.arguments as? [String: Any])?["connected"] as? Bool ?? false
         DesktopStatusBadge.setConnected(connected)
         result(nil)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+
+    // the pages of the web views (a VPN server's sign-in page) go through the HTTP proxy on this port
+    // of 127.0.0.1; no port: directly again. False before macOS 14, which cannot.
+    FlutterMethodChannel(
+      name: "com.hiddify.app/platform",
+      binaryMessenger: flutterViewController.engine.binaryMessenger
+    ).setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
+      switch call.method {
+      case "sign_in_proxy":
+        guard #available(macOS 14.0, *) else { return result(false) }
+        var proxies: [ProxyConfiguration] = []
+        if let port = (call.arguments as? [String: Any])?["port"] as? Int,
+          let port = NWEndpoint.Port(rawValue: UInt16(clamping: port))
+        {
+          proxies = [ProxyConfiguration(httpCONNECTProxy: .hostPort(host: "127.0.0.1", port: port))]
+        }
+        WKWebsiteDataStore.default().proxyConfigurations = proxies
+        result(true)
       default:
         result(FlutterMethodNotImplemented)
       }

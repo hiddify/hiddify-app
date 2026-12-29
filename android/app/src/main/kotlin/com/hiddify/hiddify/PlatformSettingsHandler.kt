@@ -11,9 +11,15 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.telephony.TelephonyManager
 import android.util.Base64
 import android.view.Display
+import android.webkit.CookieManager
+import androidx.webkit.ProxyConfig
+import androidx.webkit.ProxyController
+import androidx.webkit.WebViewFeature
 import com.hiddify.hiddify.Application.Companion.packageManager
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
@@ -60,6 +66,8 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
             OpenFile("open_file"),
             AppCrashesRecorded("app_crashes_recorded"),
             OpenAppSettings("open_app_settings"),
+            SignInProxy("sign_in_proxy"),
+            SignInCookies("sign_in_cookies"),
         }
     }
 
@@ -278,6 +286,32 @@ class PlatformSettingsHandler : FlutterPlugin, MethodChannel.MethodCallHandler, 
                     } catch (e: android.content.ActivityNotFoundException) {
                         false
                     }
+                }
+            }
+
+            // Sends the pages of this app's WebViews (a VPN server's sign-in page) through the HTTP proxy
+            // on this port of 127.0.0.1; no port: directly again. False on a WebView too old for it.
+            Trigger.SignInProxy.method -> {
+                val port = call.argument<Int>("port")
+                val controls = WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)
+                Handler(Looper.getMainLooper()).post {
+                    result.runCatching {
+                        if (!controls) {
+                            success(false)
+                        } else if (port == null) {
+                            ProxyController.getInstance().clearProxyOverride({ it.run() }) { success(true) }
+                        } else {
+                            val config = ProxyConfig.Builder().addProxyRule("127.0.0.1:$port").build()
+                            ProxyController.getInstance().setProxyOverride(config, { it.run() }) { success(true) }
+                        }
+                    }.onFailure { result.error(call.method, it.message ?: it.toString(), null) }
+                }
+            }
+
+            // The Cookie header for a URL as it is: the webview plugin cuts a value at its last "=".
+            Trigger.SignInCookies.method -> {
+                result.answerNow(call.method) {
+                    CookieManager.getInstance().getCookie(call.argument<String>("url") ?: error("no url")) ?: ""
                 }
             }
 

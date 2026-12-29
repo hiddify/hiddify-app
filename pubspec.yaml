@@ -55,6 +55,8 @@ dependencies:
   package_info_plus: ^10.2.2
 
   url_launcher: ^6.2.5
+  # the sign-in page of a VPN server with single sign-on (features/profile/sso): Android, iOS and macOS
+  webview_flutter: ^4.14.1
   launch_at_startup: ^0.5.1
   sentry: ^10.3.0
   sentry_dart_plugin: ^2.4.1

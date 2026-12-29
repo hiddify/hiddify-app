@@ -6,6 +6,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/credentials/ovpn_prompt.dart';
+import 'package:hiddify/features/profile/sso/browser_sign_in_dialog.dart';
 import 'package:hiddify/features/profile/widget/auth_challenge_dialog.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/data/proxy_data_providers.dart';
@@ -25,10 +26,19 @@ class _Main extends MainOutboundsNotifier {
 
 class _Repo implements ProxyRepository {
   final answers = <(String, String, Map<String, String>)>[];
+  final pages = <(String, String, AuthBrowserResult)>[];
 
   @override
-  TaskEither<ProxyFailure, Unit> answerAuthChallenge(String tag, String id, Map<String, String> values) =>
-      TaskEither(() async {
+  TaskEither<ProxyFailure, Unit> answerAuthChallenge(
+    String tag,
+    String id,
+    Map<String, String> values, {
+    AuthBrowserResult? browser,
+  }) => TaskEither(() async {
+    if (browser != null) {
+      pages.add((tag, id, browser));
+      return right(unit);
+    }
         answers.add((tag, id, values));
         return right(unit);
       });
@@ -50,6 +60,17 @@ class _Dialogs extends DialogNotifier {
     answers.add(answer);
     unawaited(child.withdrawn!.then((_) => answer.complete(null)));
     return await answers.last.future as T?;
+  }
+}
+
+class _BrowserDialogs extends DialogNotifier {
+  final shown = <BrowserSignInDialog>[];
+  final result = AuthBrowserResult(finalUrl: 'https://vpn/done');
+
+  @override
+  Future<T?> show<T>(Widget child, {bool barrierDismissible = true}) async {
+    shown.add(child as BrowserSignInDialog);
+    return result as T;
   }
 }
 
@@ -138,6 +159,40 @@ void main() {
     expect(dialogs.answers[2].isCompleted, isTrue);
     expect(dialogs.shown.last.challenge.id, '4');
     expect(repo.answers, hasLength(1));
+  });
+
+  test('a sign-in on a web page is shown, and its result given to the login', () async {
+    final lists = StreamController<OutboundGroupList>();
+    final repo = _Repo();
+    final dialogs = _BrowserDialogs();
+    final container = ProviderContainer(
+      overrides: [
+        translationsProvider.overrideWith((ref) => AppLocale.en.build()),
+        serviceRunningProvider.overrideWithValue(true),
+        mainOutboundsNotifierProvider.overrideWith(() => _Main(lists.stream)),
+        proxyRepositoryProvider.overrideWithValue(repo),
+        dialogNotifierProvider.overrideWith(() => dialogs),
+      ],
+    );
+    addTearDown(container.dispose);
+    addTearDown(lists.close);
+    await container.read(translationsProvider.future);
+    container.listen(ovpnPromptProvider, (_, _) {});
+
+    lists.add(
+      _list(
+        OutboundInfo(
+          tag: 'office',
+          type: 'OpenConnect',
+          error: '${_dynamic}sign in with a browser',
+          authChallenge: AuthChallenge(id: '9', browser: AuthBrowser(url: 'https://vpn/saml')),
+        ),
+      ),
+    );
+    await pumpEventQueue();
+    expect(dialogs.shown.single.request.url, 'https://vpn/saml');
+    expect(repo.answers, isEmpty);
+    expect(repo.pages.single, ('office', '9', dialogs.result));
   });
 
   test('a VPN that the proxy in use goes through is asked for too', () async {

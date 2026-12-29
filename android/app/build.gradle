@@ -209,6 +209,8 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.8.7'
     // the widget's taps without the app are WorkManager work (WidgetTapWorker, HomeWidget.keepWorkPending)
     implementation 'androidx.work:work-runtime-ktx:2.11.2'
+    // the way out and the cookies of a VPN server's sign-in page (PlatformSettingsHandler)
+    implementation 'androidx.webkit:webkit:1.15.0'
     implementation "androidx.compose.ui:ui:1.7.8"
     implementation("com.squareup.wire:wire-grpc-client:6.4.7")
 

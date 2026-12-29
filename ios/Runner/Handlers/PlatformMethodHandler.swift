@@ -8,6 +8,8 @@
 import Flutter
 import Combine
 import CoreTelephony
+import Network
+import WebKit
 
 public class PlatformMethodHandler: NSObject, FlutterPlugin {
         
@@ -28,11 +30,25 @@ public class PlatformMethodHandler: NSObject, FlutterPlugin {
             result(getPaths(args: call.arguments) as NSDictionary)
         case "region_hints":
             result(regionHints() as NSDictionary)
+        case "sign_in_proxy":
+            result(setSignInProxy(port: (call.arguments as? [String: Any])?["port"] as? Int))
         default:
             result(FlutterMethodNotImplemented)
         }
     }
     
+    /// Sends the pages of this app's web views (a VPN server's sign-in page) through the HTTP proxy on
+    /// `port` of 127.0.0.1; nil: directly again. False before iOS 17, which cannot.
+    public func setSignInProxy(port: Int?) -> Bool {
+        guard #available(iOS 17.0, *) else { return false }
+        var proxies: [ProxyConfiguration] = []
+        if let port, let port = NWEndpoint.Port(rawValue: UInt16(clamping: port)) {
+            proxies = [ProxyConfiguration(httpCONNECTProxy: .hostPort(host: "127.0.0.1", port: port))]
+        }
+        WKWebsiteDataStore.default().proxyConfigurations = proxies
+        return true
+    }
+
     /// Hints at the user's country for the leak test, which never leave the device: the time zone's
     /// IANA name, which Dart does not give, and the SIM's country, which iOS 16 and later no longer
     /// tell ("--").
