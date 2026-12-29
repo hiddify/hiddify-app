@@ -22,7 +22,7 @@ enum InstallKind {
   /// Linux, an AppImage: the new AppImage takes the place of the running one
   linuxAppImage,
 
-  /// Linux, the Debian package: the system's package installer installs the new one
+  /// Linux, the Debian package: the app installs the new one with apt-get, as root through pkexec
   linuxDeb,
 
   /// Linux, some other way

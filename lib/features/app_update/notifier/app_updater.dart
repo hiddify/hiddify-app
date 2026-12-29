@@ -9,6 +9,7 @@ import 'package:hiddify/core/http_client/github_download.dart';
 import 'package:hiddify/core/http_client/http_client_provider.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/utils/preferences_utils.dart';
+import 'package:hiddify/features/app_update/data/deb_installer.dart';
 import 'package:hiddify/features/app_update/model/install_kind.dart';
 import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
 import 'package:hiddify/features/window/notifier/window_notifier.dart';
@@ -69,8 +70,9 @@ class AppUpdaterFailed extends AppUpdaterState {
 }
 
 /// Downloads the update for this install and starts its installer: the APK for the device, the
-/// Windows setup, the AppImage (which takes the running one's place), the Debian package or the
-/// macOS disk image. Other installs, and a release without the file, open the release page.
+/// Windows setup, the AppImage (which takes the running one's place) or the macOS disk image;
+/// the Debian package it installs itself (DebInstaller). Other installs, and a release without the
+/// file, open the release page.
 ///
 /// A download that breaks is continued by the next one: the core keeps what came beside the file
 /// (`<file>.part`) and asks the server only for the rest. Each release has a folder named by its
@@ -78,6 +80,9 @@ class AppUpdaterFailed extends AppUpdaterState {
 @Riverpod(keepAlive: true)
 class AppUpdater extends _$AppUpdater with AppLogger {
   static const _platform = MethodChannel('com.hiddify.app/platform');
+
+  /// The link to the app that the Debian package makes.
+  static const _debExecutable = '/usr/bin/hiddify';
 
   CancelToken? _cancel;
   AppLifecycleListener? _resumeListener;
@@ -376,11 +381,18 @@ class AppUpdater extends _$AppUpdater with AppLogger {
         await file.copy(next.path);
         await Process.run('chmod', ['755', next.path]);
         await next.rename(running);
-        await Process.start(running, const [], mode: ProcessStartMode.detached);
-        await _quit();
+        await ref.read(restartIntoProvider)(running);
       case InstallKind.linuxDeb:
-        await Process.start('xdg-open', [file.path], mode: ProcessStartMode.detached);
-        state = AppUpdaterReady(file);
+        // its folder is named by its SHA-256 (_fileFor)
+        switch (await ref.read(debInstallerProvider).install(file, p.basename(file.parent.path))) {
+          case DebInstallResult.installed:
+            await ref.read(restartIntoProvider)(_debExecutable);
+          case DebInstallResult.refused:
+            state = AppUpdaterReady(file);
+          case DebInstallResult.unavailable:
+            await Process.start('xdg-open', [file.path], mode: ProcessStartMode.detached);
+            state = AppUpdaterReady(file);
+        }
       case InstallKind.macOS:
         await Process.start('open', [file.path], mode: ProcessStartMode.detached);
         state = AppUpdaterReady(file);

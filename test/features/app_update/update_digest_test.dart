@@ -13,6 +13,7 @@ import 'package:hiddify/core/http_client/http_client_provider.dart';
 import 'package:hiddify/core/model/app_info_entity.dart';
 import 'package:hiddify/core/model/environment.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/features/app_update/data/deb_installer.dart';
 import 'package:hiddify/features/app_update/data/github_release_parser.dart';
 import 'package:hiddify/features/app_update/model/install_kind.dart';
 import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
@@ -21,6 +22,7 @@ import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
+import 'package:hiddify/utils/native_abi.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
@@ -30,7 +32,11 @@ const _payload = 'trusted update';
 const _sha256 = '3e815a6f9d8c44b0c2fc5d26f77545bb0d4378f1693d3dc425e654261f8780fc';
 
 String _assetName(InstallKind kind) =>
-    kind == InstallKind.androidApk ? 'Hiddify-Android-arm64.apk' : 'Hiddify-Linux-x64.AppImage';
+    switch (kind) {
+      InstallKind.androidApk => 'Hiddify-Android-arm64.apk',
+      InstallKind.linuxDeb => 'Hiddify-Debian-${isLinuxArm64 ? 'arm64' : 'x64'}.deb',
+      _ => 'Hiddify-Linux-x64.AppImage',
+    };
 
 RemoteVersionEntity _release(InstallKind kind, Object? digest, {int size = 14}) => GithubReleaseParser.parse({
   'tag_name': 'v9.9.9',
@@ -57,12 +63,16 @@ void main() {
   late List<AppUpdaterState> states;
   late SharedPreferences preferences;
   late bool allowed; // to install apps
+  late int pkexecExit;
+  late List<String> restarts;
   ProviderContainer? container;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     preferences = await SharedPreferences.getInstance();
     allowed = true;
+    pkexecExit = 0;
+    restarts = [];
     temporary = await Directory.systemTemp.createTemp('hiddify-update-digest-');
     originalPaths = PathProviderPlatform.instance;
     PathProviderPlatform.instance = _Paths(temporary.path);
@@ -103,6 +113,12 @@ void main() {
         httpClientProvider.overrideWithValue(client),
         // the update is downloaded by the core, not by this HTTP client
         hiddifyCoreServiceProvider.overrideWith((ref) => _Core(ref, client)),
+        debInstallerProvider.overrideWithValue(DebInstaller(run: (_, arguments) async {
+          expect(arguments.last, _sha256);
+          installations.add(await File(arguments[arguments.length - 2]).readAsString());
+          return ProcessResult(1, pkexecExit, '', 'E: broken');
+        })),
+        restartIntoProvider.overrideWithValue((executable) async => restarts.add(executable)),
       ],
     );
     container!.listen(appUpdaterProvider, (_, next) => states.add(next));
@@ -312,6 +328,36 @@ void main() {
       await updater(InstallKind.androidApk).resumeInstall();
       expect(installations, isEmpty);
       expect(container!.read(appUpdaterProvider), isA<AppUpdaterIdle>());
+    });
+  });
+
+  group('the Debian package is installed by the app (hiddify-app#3140)', () {
+    final release = _release(InstallKind.linuxDeb, 'sha256:$_sha256');
+
+    test('installed: the new version is started', () async {
+      await updater(InstallKind.linuxDeb).update(release);
+      expect(installations, [_payload]);
+      expect(restarts, ['/usr/bin/hiddify']);
+    });
+
+    test('the password prompt closed: still ready, and installs again without a download', () async {
+      pkexecExit = 126;
+      final notifier = updater(InstallKind.linuxDeb);
+      await notifier.update(release);
+      expect(container!.read(appUpdaterProvider), isA<AppUpdaterReady>());
+      expect(restarts, isEmpty);
+
+      pkexecExit = 0;
+      await notifier.update(release);
+      expect(client.downloads, 1);
+      expect(restarts, hasLength(1));
+    });
+
+    test('apt-get failed: the failure is shown and the app goes on', () async {
+      pkexecExit = 100;
+      await updater(InstallKind.linuxDeb).update(release);
+      expect(container!.read(appUpdaterProvider), isA<AppUpdaterFailed>());
+      expect(restarts, isEmpty);
     });
   });
 

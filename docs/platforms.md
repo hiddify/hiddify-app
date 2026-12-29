@@ -242,6 +242,11 @@ version may skip that. So the betas of a version carry its number from the start
   preference `pending_update_install`, and `AppUpdater.resumeInstall` opens the installer at the next start,
   once. The share button of `NewVersionDialog` gives the direct link of the file for this device
   (`AppUpdater.downloadLink`), or the release page where the app can not update itself.
+- On Linux the Debian package is installed by the app: `DebInstaller` runs `apt-get install` as root through
+  `pkexec`, on a copy of the package whose SHA-256 root checks again. Ubuntu's App Center refuses a package
+  opened from a file; `xdg-open` is used only where pkexec can not ask or apt-get is missing. The updated app
+  (this one or the AppImage) starts after the running one has ended (`restartIntoProvider`), since the app
+  has one instance.
 - Once the App Store approves 6.3.0 it takes no more builds: the next beta needs a new version, `v6.3.1.b1`.
 
 ### iOS Simulator
