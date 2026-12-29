@@ -29,8 +29,8 @@ class RunningProxyConfig {
     if (profile == null) throw StateError('no profile for the proxy [$tag]');
     final saved = await profiles.getRawConfig(profile.id).getOrElse((failure) => throw failure).run();
     // only the core can tell which of the saved proxies this one is: it may run under the tag it had before an
-    // update. A hop's proxy is named after its tag in its profile
-    final savedTag = member?.tag ?? await proxies.tagInProfile(tag, saved).getOrElse((failure) => throw failure).run();
+    // update, a hop's proxy too, whose profile is updated without a reconnection
+    final savedTag = await proxies.tagInProfile(tag, saved).getOrElse((failure) => throw failure).run();
     final config = singleProxyConfig(savedTag, saved);
     if (config == null) throw StateError('proxy [$tag] not found in the profile');
     return config;

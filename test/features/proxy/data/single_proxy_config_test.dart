@@ -113,9 +113,14 @@ void main() {
       profiles = _Profiles({
         // an update renamed NL, and gave the tag that b runs with to another server
         'active': profile({'NL | 12358': 'nl', 'x § 1': 'new', 'x § 2': 'b'}),
-        'chain-unblocker': profile({'x § 1': 'hop'}),
+        // and so did one of the hop's profile
+        'chain-unblocker': profile({'x § 1': 'new', 'x § 2': 'hop'}),
       });
-      proxies = _Proxies({'NL | 12357': 'NL | 12358', 'x § 1': 'x § 2'});
+      proxies = _Proxies({
+        'NL | 12357': 'NL | 12358',
+        'x § 1': 'x § 2',
+        'x § 1 § 🔓 Unblocker · Profile': 'x § 2',
+      });
     });
 
     // #3154: it was looked up by the tag it runs with, which the saved profile no longer had
@@ -134,6 +139,7 @@ void main() {
 
     test("comes from the hop's profile for a proxy of a chain hop", () async {
       expect(server(await source().load('x § 1 § 🔓 Unblocker · Profile')), 'hop');
+      expect(proxies.asked, profiles.configs['chain-unblocker']);
     });
   });
 

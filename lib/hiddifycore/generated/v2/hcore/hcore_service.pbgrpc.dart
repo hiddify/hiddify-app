@@ -469,8 +469,8 @@ class CoreClient extends $grpc.Client {
   }
 
   /// Tells the tag a running proxy has in its profile as saved, to share or edit it: a proxy keeps the tag
-  /// it runs with when an update of the profile renames or renumbers it. Not for the proxies a chain hop
-  /// took from another profile, which run under the tag of that one with the hop's name after it. A proxy
+  /// it runs with when an update of the profile renames or renumbers it. For a proxy a chain hop
+  /// took from another profile, that profile's content is given. A proxy
   /// not found is a response with its error set, not a gRPC error.
   $grpc.ResponseFuture<$0.TagInProfileResponse> tagInProfile(
     $0.TagInProfileRequest request, {

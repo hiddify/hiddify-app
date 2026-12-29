@@ -266,7 +266,7 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   its tag is not looked up in the saved profile. A proxy that an update renamed or renumbered keeps the tag it
   runs with (hiddify-core `StableProxyTags`), and another one may have that tag in the file. The core's
   `TagInProfile` tells its tag in the saved profile by its options. A proxy of a chain hop's profile is looked
-  up in that profile (`chainProfileMemberOf`), and is not shared when either profile is protected. One the
+  up the same way in that profile (`chainProfileMemberOf`), whose updates do not reconnect, and is not shared when either profile is protected. One the
   profile no longer has is an error, never another proxy.
 - **Duplicate and unreadable proxies:** the config editor marks them (`ConfigProblems.of` in
   `config_document.dart`): a duplicate has every field but `tag` the same, key order ignored; an unreadable
