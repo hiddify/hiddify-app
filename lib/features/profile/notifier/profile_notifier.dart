@@ -114,6 +114,51 @@ void _showSaved(Ref ref, String saved, SkippedLinks? skipped, [Set<String> devic
   );
 }
 
+/// Whether [body] is plainly a config already (JSON, a list of server links, Clash YAML, an
+/// OpenVPN or WireGuard file), so the core is not asked to decode every subscription download.
+/// An encodify text is none of these: it is letters, words, or a carrier text.
+bool _looksLikeConfig(String body) {
+  final text = body.trimLeft();
+  if (text.startsWith('{') || text.startsWith('[')) return true;
+  return RegExp(
+    r'^[a-z][a-z0-9+.-]*://|^proxies\s*:|^\[Interface\]|^(client|remote)\s',
+    multiLine: true,
+  ).hasMatch(text);
+}
+
+/// [input] decoded when it is an encodify text, trying this device's HWID, then asking for a
+/// password while it is locked; anything else as it is. Cancelling the password ends the add or
+/// the update. The `#key: value` lines a subscription body may carry at its top are kept around
+/// the decoded text: they are the profile's headers, not part of the locked text.
+Future<String> unwrapEncodifyText(Ref ref, String input) async {
+  final lines = input.split('\n');
+  var first = 0;
+  while (first < lines.length &&
+      (lines[first].trim().isEmpty || RegExp(r'^\s*#[a-zA-Z-]+\s*:').hasMatch(lines[first]))) {
+    first++;
+  }
+  final headers = first == 0 ? '' : '${lines.take(first).join('\n')}\n';
+  final body = first == 0 ? input : lines.skip(first).join('\n');
+  if (body.trim().isEmpty || LinkParser.parse(body) != null || _looksLikeConfig(body)) return input;
+  final core = ref.read(hiddifyCoreServiceProvider);
+  final hwid = ref.read(SubscriptionPreferences.hwid);
+  // the core answers not-encoded for any other text; failing to reach it is the add's failure,
+  // or a locked text went on undecoded and failed later for another reason
+  var response = await core.encodifyDecode(body, [hwid]);
+  String? error;
+  while (response.status == EncodifyStatus.ENCODIFY_NEED_PASSWORD) {
+    final t = ref.read(translationsProvider).requireValue;
+    final password = await ref
+        .read(dialogNotifierProvider.notifier)
+        .show<String>(PasswordDialog(message: t.pages.profiles.protection.cannotUnderstand, error: error));
+    if (password == null) throw const ProfileFailure.cancelByUser();
+    response = await core.encodifyDecode(body, [hwid, password]);
+    error = t.pages.profiles.protection.wrongPassword;
+  }
+  if (response.status != EncodifyStatus.ENCODIFY_DECODED) return input;
+  return headers + utf8.decode(response.content, allowMalformed: true);
+}
+
 @riverpod
 class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
   @override
@@ -348,7 +393,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
         onDuplicate: _askDuplicate(),
         onRetry: _onRetry,
         onSkipped: _onSkipped,
-        completeContent: _withSubscriptionCredentials,
+        completeContent: _completeSubscriptionContent,
       );
     } else if (LinkParser.parse(input) case (final rs)?) {
       loggy.debug("adding remote profile");
@@ -365,7 +410,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           onDuplicate: onDuplicate,
           onRetry: _onRetry,
           onSkipped: _onSkipped,
-          completeContent: _withSubscriptionCredentials,
+          completeContent: _completeSubscriptionContent,
         ),
       );
       // an http(s) link the user gave, not the subscription of a deep link, may be an HTTP(S) proxy.
@@ -425,13 +470,17 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     }
   });
 
-  /// [_withOvpnCredentials] for the [content] of a subscription being added. One with several servers without
+  /// The [content] of a subscription being added, ready for the core: an encodify text is decoded
+  /// first, as a pasted one is in [_addText] (a password asked for when it is locked, #3185), then
+  /// [_withOvpnCredentials] asks for what its servers need. One with several servers without
   /// credentials is added as it is: they may not share an account, and one answer would go to all of them.
   /// `OvpnPrompt` then asks for each server that refuses the connection.
-  Future<String> _withSubscriptionCredentials(String content) async {
+  Future<String> _completeSubscriptionContent(String content) async {
     // the user left while it was downloading: nobody is there to answer
-    if (!ref.mounted || ProfileCredentials.vpnJsonCountWithoutCredentials(content) > 1) return content;
-    return _withOvpnCredentials(content);
+    if (!ref.mounted) return content;
+    final unwrapped = await _unwrapEncoded(content);
+    if (!ref.mounted || ProfileCredentials.vpnJsonCountWithoutCredentials(unwrapped) > 1) return unwrapped;
+    return _withOvpnCredentials(unwrapped);
   }
 
   /// [content] with the user name and password the user gives, when it is an OpenVPN profile that
@@ -461,29 +510,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     return ProfileCredentials.ovpnWithCredentials(content, credentials);
   }
 
-  /// [input] decoded when it is an encodify text, trying this device's HWID, then asking for a
-  /// password while it is locked; anything else as it is. Cancelling the password ends the add.
-  Future<String> _unwrapEncoded(String input) async {
-    if (LinkParser.parse(input) != null) return input;
-    final core = ref.read(hiddifyCoreServiceProvider);
-    final hwid = ref.read(SubscriptionPreferences.hwid);
-    // the core answers not-encoded for any other text; failing to reach it is the add's failure,
-    // or a locked text went on undecoded and failed later for another reason
-    var response = await core.encodifyDecode(input, [hwid]);
-    String? error;
-    while (response.status == EncodifyStatus.ENCODIFY_NEED_PASSWORD) {
-      final t = ref.read(translationsProvider).requireValue;
-      final password = await ref
-          .read(dialogNotifierProvider.notifier)
-          .show<String>(PasswordDialog(message: t.pages.profiles.protection.cannotUnderstand, error: error));
-      if (password == null) throw const ProfileFailure.cancelByUser();
-      response = await core.encodifyDecode(input, [hwid, password]);
-      error = t.pages.profiles.protection.wrongPassword;
-    }
-    if (response.status != EncodifyStatus.ENCODIFY_DECODED) return input;
-    loggy.debug("decoded an encodify text (${response.method}, ${response.lang})");
-    return utf8.decode(response.content, allowMalformed: true);
-  }
+  Future<String> _unwrapEncoded(String input) => unwrapEncodifyText(ref, input);
 
   /// Whether [content], encrypted with the app key, holds a subscription link. An encrypted
   /// content this build cannot open fails the add with the reason.
@@ -556,7 +583,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           onDuplicate: onDuplicate,
           onRetry: _onRetry,
           onSkipped: _onSkipped,
-          completeContent: _withSubscriptionCredentials,
+          completeContent: _completeSubscriptionContent,
         ),
       );
       return await task
@@ -599,7 +626,17 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
   TaskEither<ProfileFailure, Unit> _update(RemoteProfileEntity profile, {required bool isBulk}) => TaskEither(() async {
     var url = profile.url;
     while (true) {
-      final result = await _profilesRepo.upsertRemote(url, profileId: profile.id, onSkipped: (s) => _skipped = s).run();
+      final result = await _profilesRepo
+          .upsertRemote(
+            url,
+            profileId: profile.id,
+            onSkipped: (s) => _skipped = s,
+            // a subscription whose body is a locked encodify text asks for its password again on a
+            // manual update; a bulk update runs unattended and does not ask, so it fails and the
+            // stored config is kept
+            completeContent: isBulk ? null : (content) async => ref.mounted ? unwrapEncodifyText(ref, content) : content,
+          )
+          .run();
       final failure = result.getLeft().toNullable();
       // a link encrypted with the app key is the core's alone to open: credentials can not be put in it
       if (isBulk || isEncryptedLink(url)) return result;
@@ -661,7 +698,9 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
     if (!isBulk) {
       final t = ref.read(translationsProvider).requireValue;
       if (state case AsyncError(:final error)) {
-        showProfileFailure(ref, t, error, action: t.pages.profiles.msg.update.failure, updated: profile);
+        if (error is! ProfileCancelByUserFailure) {
+          showProfileFailure(ref, t, error, action: t.pages.profiles.msg.update.failure, updated: profile);
+        }
       } else {
         _showSaved(ref, t.pages.profiles.msg.update.success, _skipped);
       }
