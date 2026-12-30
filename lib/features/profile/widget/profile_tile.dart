@@ -18,6 +18,7 @@ import 'package:hiddify/features/profile/model/profile_protection.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/profile/protection/unlock_profile.dart';
+import 'package:hiddify/features/profile/tools/profile_tools_widgets.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hiddify/features/proxy/widget/server_upgrade.dart';
 import 'package:hiddify/utils/utils.dart';
@@ -37,6 +38,10 @@ class ProfileTile extends HookConsumerWidget {
     this.isMain = false,
     this.margin = EdgeInsets.zero,
     this.dragIndex,
+    this.selectionMode = false,
+    this.selected = false,
+    this.onToggleSelection,
+    this.onLongPress,
   });
 
   final ProfileEntity profile;
@@ -49,9 +54,19 @@ class ProfileTile extends HookConsumerWidget {
   /// end of the tile then moves it; without this the tile has no handle.
   final int? dragIndex;
 
+  /// Multi-selection (the profiles page's power tools): the tile shows a
+  /// checkbox, a tap toggles instead of activating, and the action menu and
+  /// drag handle stand down until selection ends.
+  final bool selectionMode;
+  final bool selected;
+  final VoidCallback? onToggleSelection;
+
+  /// Long-press outside selection mode enters it with this profile picked.
+  final VoidCallback? onLongPress;
+
   /// Whether this profile can be moved: not the active one, and not a pinned one, which both
   /// always stand first.
-  bool get _canDrag => dragIndex != null && !profile.active && !profile.pinned;
+  bool get _canDrag => dragIndex != null && !selectionMode && !profile.active && !profile.pinned;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -75,6 +90,10 @@ class ProfileTile extends HookConsumerWidget {
     final showActionButton = profile is RemoteProfileEntity || !isMain;
 
     void handleTap() {
+      if (selectionMode) {
+        onToggleSelection?.call();
+        return;
+      }
       if (isMain) {
         if (Breakpoint(context).isMobile()) {
           ref.read(bottomSheetsNotifierProvider.notifier).showProfilesOverview();
@@ -104,7 +123,11 @@ class ProfileTile extends HookConsumerWidget {
     final card = Card(
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        side: profile.active ? BorderSide(color: theme.colorScheme.outline) : BorderSide.none,
+        side: selected
+            ? BorderSide(color: theme.colorScheme.primary, width: 2)
+            : profile.active
+            ? BorderSide(color: theme.colorScheme.outline)
+            : BorderSide.none,
         borderRadius: showLinks ? ProfileTileConst.topOnlyBorderRadius : ProfileTileConst.cardBorderRadius,
       ),
       elevation: profile.active ? 0 : 1,
@@ -114,7 +137,17 @@ class ProfileTile extends HookConsumerWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (showActionButton) ...[
+              if (selectionMode) ...[
+                SizedBox(
+                  width: 48,
+                  child: Semantics(
+                    checked: selected,
+                    label: profile.name,
+                    child: Checkbox(value: selected, onChanged: (_) => onToggleSelection?.call()),
+                  ),
+                ),
+                const Gap(1),
+              ] else if (showActionButton) ...[
                 SizedBox(
                   width: 48,
                   child: Semantics(
@@ -186,6 +219,7 @@ class ProfileTile extends HookConsumerWidget {
             ? ProfileTileConst.endBorderRadius(Directionality.of(context), squareBottom: squareBottom)
             : (squareBottom ? ProfileTileConst.topOnlyBorderRadius : ProfileTileConst.cardBorderRadius),
         onTap: onTap,
+        onLongPress: selectionMode ? null : onLongPress,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           child: Column(
@@ -237,12 +271,17 @@ class ProfileTile extends HookConsumerWidget {
       RemoteProfileEntity(:final lastUpdate) when !isMain => ProfileUpdatedAgo(lastUpdate, t: t),
       _ => null,
     };
-    if (trailing == null && upgrade == null && serverless == null && updated == null) return nameText;
+    if (isMain && trailing == null && upgrade == null && serverless == null && updated == null) return nameText;
 
     final row = Row(
       children: [
         Expanded(child: nameText),
         if (updated != null) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: updated),
+        if (!isMain)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 8),
+            child: ProfileHealthBadge(profile: profile),
+          ),
         if (serverless != null) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: serverless),
         ?upgrade,
         if (trailing != null) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: trailing),
