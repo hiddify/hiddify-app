@@ -1,7 +1,7 @@
 # Changelog
 
 
-## 6.2.2.b5 (2026-12-30)
+## 6.2.2.b6 (2026-12-30)
 
 #### New
 
@@ -39,6 +39,7 @@
 
 #### Fix
 
+* See the end of a VPN's web sign-in when Chrome does not tell it.
 * Save a stop at once also while the app itself disconnects.
 * No crash on quit on Linux, and a hidden start stays hidden.
 * Make the Russian speed check and port texts clearer.
