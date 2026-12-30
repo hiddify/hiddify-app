@@ -293,6 +293,33 @@ void main() {
     expect(find.descendant(of: sheet, matching: find.text(a.source(source: 'ipquery.io'))), findsOneWidget);
   });
 
+  testWidgets('the details sheet keeps its last buttons above the navigation bar', (tester) async {
+    // Android edge-to-edge: the sheet draws behind the system navigation
+    // bar, reported as a bottom view padding the content must clear.
+    tester.view.viewPadding = FakeViewPadding(bottom: 48 * tester.view.devicePixelRatio);
+    addTearDown(tester.view.resetViewPadding);
+    final t = await show(tester);
+    reports.add(
+      ServiceCheckReport(
+        tag: 'proxy',
+        done: true,
+        results: [
+          _result('gemini', ServiceCategory.SERVICE_CATEGORY_AI, ServiceStatus.SERVICE_STATUS_AVAILABLE, region: 'FR'),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Gemini'));
+    await tester.pumpAndSettle();
+
+    final list = tester.widget<ListView>(
+      find.descendant(of: find.byType(ServiceCheckDetails), matching: find.byType(ListView)),
+    );
+    // the usual 24 of breathing room, plus the navigation bar's 48
+    expect(list.padding!.resolve(TextDirection.ltr).bottom, 72);
+    expect(find.text(t.dialogs.serviceCheck.sheet.report), findsOneWidget);
+  });
+
   testWidgets('a check that cannot run says why', (tester) async {
     final t = await show(tester);
     reports.addError('the core is not running');

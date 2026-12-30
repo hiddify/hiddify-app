@@ -375,7 +375,10 @@ class ServiceCheckDetails extends ConsumerWidget {
 
     return ListView(
       controller: controller,
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      // The sheet draws behind the system navigation bar (useSafeArea only
+      // guards the top), so the last buttons need the bottom inset added or
+      // they end up clipped behind it on Android.
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 24 + MediaQuery.viewPaddingOf(context).bottom),
       children: [
         Row(
           children: [
