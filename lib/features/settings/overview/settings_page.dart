@@ -188,6 +188,12 @@ class SettingsPage extends HookConsumerWidget {
             namedLocation: context.namedLocation('tlsTricks'),
           ),
           SettingsSection(
+            title: t.pages.settings.backup.title,
+            icon: Icons.backup_rounded,
+            subtitle: Text(t.pages.settings.backup.subtitle),
+            namedLocation: context.namedLocation('backup'),
+          ),
+          SettingsSection(
             title: t.pages.settings.advanced.title,
             icon: Icons.construction_rounded,
             subtitle: Text(t.pages.settings.advanced.subtitle),
