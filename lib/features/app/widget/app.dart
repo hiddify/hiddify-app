@@ -16,6 +16,9 @@ import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/core/router/go_router/helper/active_breakpoint_notifier.dart';
 import 'package:hiddify/core/theme/app_theme.dart';
+import 'package:hiddify/core/theme/app_theme_mode.dart';
+import 'package:hiddify/core/theme/auto_time.dart';
+import 'package:hiddify/core/theme/glass.dart';
 import 'package:hiddify/core/theme/system_color_schemes.dart';
 import 'package:hiddify/core/theme/theme_preferences.dart';
 import 'package:hiddify/core/utils/low_battery.dart';
@@ -73,7 +76,43 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
     final router = ref.watch(goRouterNotiferProvider);
     final locale = ref.watch(localePreferencesProvider);
     final themeMode = ref.watch(themePreferencesProvider);
-    final theme = AppTheme(themeMode, locale.preferredFontFamily);
+    final palette = ref.watch(palettePreferencesProvider);
+    final glass = ref.watch(glassPreferencesProvider);
+    final autoHours = ref.watch(autoTimePreferencesProvider);
+    // auto-by-time: resolve against the local clock, wake at the next
+    // boundary, and re-check whenever the app comes back to the foreground
+    final clockTick = useState(0);
+    useEffect(() {
+      if (themeMode != AppThemeMode.autoTime) return null;
+      Timer? timer;
+      void arm() {
+        final now = DateTime.now();
+        timer = Timer(
+          nextTimeBoundary(
+            now,
+            lightFromHour: autoHours.lightFromHour,
+            darkFromHour: autoHours.darkFromHour,
+          ).difference(now) + const Duration(seconds: 1),
+          () {
+            clockTick.value++;
+            arm();
+          },
+        );
+      }
+
+      arm();
+      final listener = AppLifecycleListener(onResume: () => clockTick.value++);
+      return () {
+        timer?.cancel();
+        listener.dispose();
+      };
+    }, [themeMode, autoHours]);
+    final effectiveThemeMode = themeMode == AppThemeMode.autoTime
+        ? (isDarkByTime(DateTime.now(), lightFromHour: autoHours.lightFromHour, darkFromHour: autoHours.darkFromHour)
+              ? ThemeMode.dark
+              : ThemeMode.light)
+        : themeMode.flutterThemeMode;
+    final theme = AppTheme(themeMode, locale.preferredFontFamily, palette: palette, glass: glass);
     // read by bootstrap before the first frame, so the app does not start in the default blue (#2862)
     final systemColors = ref.watch(systemColorSchemesProvider).value;
     final upgrader = ref.watch(upgraderProvider);
@@ -201,7 +240,7 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
                 supportedLocales: AppLocaleUtils.supportedLocales,
                 localizationsDelegates: appLocalizationsDelegates,
                 debugShowCheckedModeBanner: false,
-                themeMode: themeMode.flutterThemeMode,
+                themeMode: effectiveThemeMode,
                 theme: theme.lightTheme(systemColors?.light),
                 darkTheme: theme.darkTheme(systemColors?.dark),
                 title: Constants.appName,
@@ -216,21 +255,23 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
                   // ignore: deprecated_member_use
                   final page = MaterialUiCompatibilityBridge(delegates: const [], child: child ?? const SizedBox());
                   final content = SnackBarHost(
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        if (upgrader == null)
-                          page
-                        else
-                          UpgradeAlert(
-                            upgrader: upgrader,
-                            navigatorKey: router.routerDelegate.navigatorKey,
-                            child: page,
-                          ),
-                        // a manual "update all" sent to the background, above every page and
-                        // under the SnackBars, which show where it sits
-                        const ProfilesUpdatePill(),
-                      ],
+                    child: AppBackground(
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (upgrader == null)
+                            page
+                          else
+                            UpgradeAlert(
+                              upgrader: upgrader,
+                              navigatorKey: router.routerDelegate.navigatorKey,
+                              child: page,
+                            ),
+                          // a manual "update all" sent to the background, above every page and
+                          // under the SnackBars, which show where it sits
+                          const ProfilesUpdatePill(),
+                        ],
+                      ),
                     ),
                   );
                   if (kDebugMode && _debugAccessibility) {
@@ -243,9 +284,7 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
                     // (#2532).
                     value: SystemUiOverlayStyle(
                       systemNavigationBarColor: theme.scaffoldBackgroundColor,
-                      statusBarIconBrightness: theme.brightness == Brightness.dark
-                          ? Brightness.light
-                          : Brightness.dark,
+                      statusBarIconBrightness: theme.brightness == Brightness.dark ? Brightness.light : Brightness.dark,
                       systemNavigationBarIconBrightness: theme.brightness == Brightness.dark
                           ? Brightness.light
                           : Brightness.dark,
@@ -292,7 +331,7 @@ class App extends HookConsumerWidget with WidgetsBindingObserver, PresLogger {
   //                         material: (context, platform) => MaterialAppRouterData(
   //                           theme: theme.lightTheme(lightColorScheme),
   //                           darkTheme: theme.darkTheme(darkColorScheme),
-  //                           themeMode: themeMode.flutterThemeMode,
+  //                           themeMode: effectiveThemeMode,
   //                         ),
   //                         cupertino: (context, platform) {
   //                           final sysDark = MediaQuery.of(context).platformBrightness == Brightness.dark;

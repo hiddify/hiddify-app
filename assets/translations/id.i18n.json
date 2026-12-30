@@ -462,7 +462,8 @@
           "system": "Default sistem",
           "dark": "Mode gelap",
           "light": "Mode terang",
-          "black": "Mode hitam"
+          "black": "Mode hitam",
+          "autoTime": "Auto by time of day"
         },
         "enableAnalytics": "Aktifkan analitik",
         "enableAnalyticsMsg": "Kirim analitik dan laporan kerusakan dari perangkat Anda untuk membantu meningkatkan aplikasi",
@@ -487,7 +488,28 @@
         "useSystemTlsEngineMsg": "Koneksi tanpa sidik jari TLS menggunakan TLS macOS, iOS, atau Windows setelah lolos pemeriksaan di perangkat ini; jika tidak, koneksi akan terlihat seperti Chrome.",
         "uploadTestSize": "Ukuran uji unggah",
         "megabytes": "$n MB",
-        "speedTest": "Tes kecepatan"
+        "speedTest": "Tes kecepatan",
+        "palette": "Color palette",
+        "palettes": {
+          "system": "System colors",
+          "hiddify": "Hiddify blue",
+          "ocean": "Ocean",
+          "aurora": "Aurora",
+          "sunset": "Sunset",
+          "rose": "Rose",
+          "forest": "Forest",
+          "lavender": "Lavender",
+          "sand": "Sand"
+        },
+        "glass": "Translucent surfaces",
+        "glassMsg": "Frosted, see-through cards and bars over a soft color wash",
+        "glassLevels": {
+          "off": "Off",
+          "subtle": "Subtle",
+          "full": "Full"
+        },
+        "autoLightFrom": "Light theme from",
+        "autoDarkFrom": "Dark theme from"
       },
       "routing": {
         "title": "Perutean",

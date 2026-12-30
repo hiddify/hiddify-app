@@ -481,7 +481,8 @@
           "system": "سمة النظام الافتراضية",
           "dark": "الوضع الداكن",
           "light": "الوضع الفاتح",
-          "black": "الوضع الأسود"
+          "black": "الوضع الأسود",
+          "autoTime": "Auto by time of day"
         },
         "enableAnalytics": "تفعيل التحليلات",
         "enableAnalyticsMsg": "إرسال بيانات التحليل وتقارير الأعطال من جهازك للمساعدة في تحسين التطبيق",
@@ -506,7 +507,28 @@
         "useSystemTlsEngineMsg": "تستخدم الاتصالات التي ليس لها بصمة TLS بروتوكول TLS الخاص بـ macOS أو iOS أو Windows بعد اجتيازه فحصًا على هذا الجهاز؛ وإلا فإنها تبدو مثل Chrome.",
         "uploadTestSize": "حجم اختبار الرفع",
         "megabytes": "$n ميغابايت",
-        "speedTest": "اختبار السرعة"
+        "speedTest": "اختبار السرعة",
+        "palette": "Color palette",
+        "palettes": {
+          "system": "System colors",
+          "hiddify": "Hiddify blue",
+          "ocean": "Ocean",
+          "aurora": "Aurora",
+          "sunset": "Sunset",
+          "rose": "Rose",
+          "forest": "Forest",
+          "lavender": "Lavender",
+          "sand": "Sand"
+        },
+        "glass": "Translucent surfaces",
+        "glassMsg": "Frosted, see-through cards and bars over a soft color wash",
+        "glassLevels": {
+          "off": "Off",
+          "subtle": "Subtle",
+          "full": "Full"
+        },
+        "autoLightFrom": "Light theme from",
+        "autoDarkFrom": "Dark theme from"
       },
       "routing": {
         "title": "التوجيه",

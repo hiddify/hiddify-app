@@ -978,7 +978,8 @@
           "system": "跟随系统",
           "dark": "深色模式",
           "light": "浅色模式",
-          "black": "纯黑模式"
+          "black": "纯黑模式",
+          "autoTime": "Auto by time of day"
         },
         "enableAnalytics": "开启分析",
         "enableAnalyticsMsg": "从您的设备发送分析数据和崩溃报告，帮助改进应用",
@@ -1021,7 +1022,28 @@
         "hwidMsg": "每个订阅域名都会基于它生成各自的 ID。可设置为任意值，或重置以生成新的随机 ID。",
         "hwidAsIsMsg": "原样发送给每个订阅。可设置为任意值，例如另一个应用的 HWID，或重置以生成新的随机 ID。",
         "uniqueHwid": "为每个服务商使用不同的设备 ID",
-        "uniqueHwidMsg": "两个服务商无法得知它们看到的是同一台设备。关闭后将原样发送下方的设备 ID。"
+        "uniqueHwidMsg": "两个服务商无法得知它们看到的是同一台设备。关闭后将原样发送下方的设备 ID。",
+        "palette": "Color palette",
+        "palettes": {
+          "system": "System colors",
+          "hiddify": "Hiddify blue",
+          "ocean": "Ocean",
+          "aurora": "Aurora",
+          "sunset": "Sunset",
+          "rose": "Rose",
+          "forest": "Forest",
+          "lavender": "Lavender",
+          "sand": "Sand"
+        },
+        "glass": "Translucent surfaces",
+        "glassMsg": "Frosted, see-through cards and bars over a soft color wash",
+        "glassLevels": {
+          "off": "Off",
+          "subtle": "Subtle",
+          "full": "Full"
+        },
+        "autoLightFrom": "Light theme from",
+        "autoDarkFrom": "Dark theme from"
       },
       "autoSelect": {
         "title": "自动选择",

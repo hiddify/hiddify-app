@@ -994,7 +994,8 @@
           "system": "Системная",
           "dark": "Тёмная",
           "light": "Светлая",
-          "black": "Чёрная"
+          "black": "Чёрная",
+          "autoTime": "Auto by time of day"
         },
         "enableAnalytics": "Включить аналитику",
         "enableAnalyticsMsg": "Отправлять аналитику и отчёты о сбоях с Вашего устройства, чтобы помочь улучшить приложение",
@@ -1037,7 +1038,28 @@
         "hwidMsg": "Для каждого домена подписки создаётся свой ID. Можно задать любое значение или сбросить, чтобы создать новый случайный.",
         "hwidAsIsMsg": "Отправляется как есть во все подписки. Можно задать любое значение, например HWID другого приложения, или сбросить, чтобы создать новый случайный.",
         "uniqueHwid": "Свой ID устройства для каждого провайдера",
-        "uniqueHwidMsg": "Разные провайдеры не смогут понять, что это одно устройство. Выключите, чтобы отправлять ID ниже как есть."
+        "uniqueHwidMsg": "Разные провайдеры не смогут понять, что это одно устройство. Выключите, чтобы отправлять ID ниже как есть.",
+        "palette": "Color palette",
+        "palettes": {
+          "system": "System colors",
+          "hiddify": "Hiddify blue",
+          "ocean": "Ocean",
+          "aurora": "Aurora",
+          "sunset": "Sunset",
+          "rose": "Rose",
+          "forest": "Forest",
+          "lavender": "Lavender",
+          "sand": "Sand"
+        },
+        "glass": "Translucent surfaces",
+        "glassMsg": "Frosted, see-through cards and bars over a soft color wash",
+        "glassLevels": {
+          "off": "Off",
+          "subtle": "Subtle",
+          "full": "Full"
+        },
+        "autoLightFrom": "Light theme from",
+        "autoDarkFrom": "Dark theme from"
       },
       "autoSelect": {
         "title": "Автовыбор",

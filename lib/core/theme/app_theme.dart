@@ -1,14 +1,18 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:hiddify/core/theme/app_palette.dart';
 import 'package:hiddify/core/theme/app_theme_mode.dart';
+import 'package:hiddify/core/theme/glass.dart';
 import 'package:hiddify/core/theme/theme_extensions.dart';
 import 'package:hiddify/gen/fonts.gen.dart';
 import 'package:hiddify/utils/platform_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AppTheme {
-  AppTheme(this.mode, this.fontFamily);
+  AppTheme(this.mode, this.fontFamily, {this.palette = AppPalette.system, this.glass = GlassIntensity.subtle});
   final AppThemeMode mode;
   final String? fontFamily;
+  final AppPalette palette;
+  final GlassIntensity glass;
 
   /// Fonts tried, before the system's, for what a style's own font has no glyph for: the app's font,
   /// so Persian in a text with another font (monospace) is still Shabnam, then the flag font, so a
@@ -27,27 +31,127 @@ class AppTheme {
     if (apple) FontFamily.emojiApple else FontFamily.emoji,
   ];
 
-  ThemeData lightTheme(ColorScheme? lightColorScheme) {
-    final ColorScheme scheme = lightColorScheme ?? ColorScheme.fromSeed(seedColor: const Color(0xFF293CA0));
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: scheme,
-      fontFamily: fontFamily,
-      fontFamilyFallback: fontFamilyFallback,
-      extensions: const <ThemeExtension<dynamic>>{ConnectionButtonTheme.light},
-    );
-  }
+  ThemeData lightTheme(ColorScheme? lightColorScheme) => _theme(palette.scheme(Brightness.light, lightColorScheme));
 
   ThemeData darkTheme(ColorScheme? darkColorScheme) {
-    final ColorScheme scheme =
-        darkColorScheme ?? ColorScheme.fromSeed(seedColor: const Color(0xFF293CA0), brightness: Brightness.dark);
+    var scheme = palette.scheme(Brightness.dark, darkColorScheme);
+    if (mode.trueBlack) {
+      scheme = scheme.copyWith(surface: Colors.black, surfaceContainerLow: const Color(0xFF0A0A0A));
+    }
+    return _theme(scheme);
+  }
+
+  /// One builder for both brightnesses: soft translucent surfaces, hairline
+  /// edges, generous radii, quiet shadows. Blur itself lives in the chrome
+  /// widgets (GlassSurface); here surfaces only carry the translucency.
+  ThemeData _theme(ColorScheme scheme) {
+    final g = GlassTheme.of(scheme, glass);
+    final radius = BorderRadius.circular(glass.radius);
+    final shape = RoundedRectangleBorder(borderRadius: radius, side: g.borderSide);
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: mode.trueBlack ? Colors.black : scheme.surface,
+      // the wash behind the screens is painted by AppBackground
+      scaffoldBackgroundColor: glass.enabled ? Colors.transparent : scheme.surface,
       fontFamily: fontFamily,
       fontFamilyFallback: fontFamilyFallback,
-      extensions: const <ThemeExtension<dynamic>>{ConnectionButtonTheme.light},
+      extensions: <ThemeExtension<dynamic>>{ConnectionButtonTheme.light, g},
+      cardTheme: CardThemeData(
+        color: g.surface,
+        elevation: 0,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        shape: shape,
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: glass.enabled ? Colors.transparent : scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: g.chrome,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        height: 68,
+        indicatorColor: scheme.primaryContainer.withValues(alpha: 0.75),
+        indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        labelTextStyle: WidgetStatePropertyAll(TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+      ),
+      navigationRailTheme: NavigationRailThemeData(
+        backgroundColor: g.chrome,
+        indicatorColor: scheme.primaryContainer.withValues(alpha: 0.75),
+        indicatorShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: g.chrome,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(glass.radius + 4), side: g.borderSide),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: g.chrome,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(glass.radius + 4)),
+          side: g.borderSide,
+        ),
+        showDragHandle: true,
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: g.chrome,
+        surfaceTintColor: Colors.transparent,
+        elevation: 2,
+        shape: shape,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: scheme.inverseSurface.withValues(alpha: 0.92),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: g.surface,
+        side: g.borderSide,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      listTileTheme: ListTileThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        iconColor: scheme.onSurfaceVariant,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: g.surface,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: g.borderSide),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: g.borderSide),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: scheme.primary, width: 1.4),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          side: g.borderSide,
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+      ),
+      dividerTheme: DividerThemeData(color: g.edge, thickness: 0.7, space: 1),
+      sliderTheme: SliderThemeData(
+        trackHeight: 5,
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 9),
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
+      ),
+      switchTheme: SwitchThemeData(trackOutlineColor: WidgetStatePropertyAll(g.edge)),
     );
   }
 
@@ -57,6 +161,8 @@ class AppTheme {
       AppThemeMode.light => false,
       AppThemeMode.dark => true,
       AppThemeMode.black => true,
+      // App resolves the clock before building; sysDark is the fallback here
+      AppThemeMode.autoTime => sysDark,
     };
     final def = CupertinoThemeData(brightness: isDark ? Brightness.dark : Brightness.light);
     // final def = CupertinoThemeData(brightness: Brightness.dark);

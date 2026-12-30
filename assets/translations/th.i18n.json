@@ -706,7 +706,8 @@
           "system": "ตามระบบ",
           "dark": "โหมดมืด",
           "light": "โหมดสว่าง",
-          "black": "โหมดดำ"
+          "black": "โหมดดำ",
+          "autoTime": "Auto by time of day"
         },
         "enableAnalytics": "เปิดใช้งานการวิเคราะห์",
         "enableAnalyticsMsg": "อนุญาตให้เก็บข้อมูลการวิเคราะห์และส่งรายงานข้อขัดข้องเพื่อปรับปรุงแอป",
@@ -741,7 +742,28 @@
         "hwidMsg": "แต่ละโดเมนการสมัครใช้งานจะได้รหัสของตัวเองที่สร้างจากรหัสนี้ ตั้งเป็นค่าใดก็ได้ หรือรีเซ็ตเพื่อสร้างรหัสสุ่มใหม่",
         "hwidAsIsMsg": "ส่งตามเดิมไปยังทุกการสมัครใช้งาน ตั้งเป็นค่าใดก็ได้ เช่น HWID ของแอปอื่น หรือรีเซ็ตเพื่อสร้างรหัสสุ่มใหม่",
         "uniqueHwid": "รหัสอุปกรณ์แยกสำหรับแต่ละผู้ให้บริการ",
-        "uniqueHwidMsg": "ผู้ให้บริการสองรายจะไม่รู้ว่าเห็นอุปกรณ์เดียวกัน ปิดเพื่อส่งรหัสอุปกรณ์ด้านล่างตามเดิม"
+        "uniqueHwidMsg": "ผู้ให้บริการสองรายจะไม่รู้ว่าเห็นอุปกรณ์เดียวกัน ปิดเพื่อส่งรหัสอุปกรณ์ด้านล่างตามเดิม",
+        "palette": "Color palette",
+        "palettes": {
+          "system": "System colors",
+          "hiddify": "Hiddify blue",
+          "ocean": "Ocean",
+          "aurora": "Aurora",
+          "sunset": "Sunset",
+          "rose": "Rose",
+          "forest": "Forest",
+          "lavender": "Lavender",
+          "sand": "Sand"
+        },
+        "glass": "Translucent surfaces",
+        "glassMsg": "Frosted, see-through cards and bars over a soft color wash",
+        "glassLevels": {
+          "off": "Off",
+          "subtle": "Subtle",
+          "full": "Full"
+        },
+        "autoLightFrom": "Light theme from",
+        "autoDarkFrom": "Dark theme from"
       },
       "autoSelect": {
         "title": "เลือกอัตโนมัติ",
