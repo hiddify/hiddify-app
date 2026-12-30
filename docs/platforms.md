@@ -349,6 +349,12 @@ the submodule with `make build-ios-libs`.
   screen QR. fastforge's .deb and .rpm configs have no Recommends, so the packages do not pull it in;
   without a Screenshot backend the screen QR reads the whole X11 screen itself (`LinuxScreenCapture`);
   on Wayland it needs the portal.
+- Linux: `use_software_renderer_without_opengl` (`linux/my_application.cc`) tries GTK's OpenGL before
+  Flutter starts and picks the software renderer when there is none. GTK leaves desktop OpenGL bound to the
+  thread (`eglBindAPI`), while Flutter makes its contexts there expecting EGL's default, OpenGL ES, so the
+  check binds OpenGL ES again. Any GTK OpenGL call added before `fl_view_new` must do the same: without it
+  the app can abort on Wayland at its first frame (`No provider of eglWaitSyncKHR found`, #3170).
+  `FLUTTER_LINUX_RENDERER=opengl` or `software` skips the check.
 
 ## Desktop window: tray, Dock and taskbar
 

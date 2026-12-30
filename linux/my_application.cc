@@ -2,6 +2,7 @@
 
 #include <cstring>
 
+#include <epoxy/egl.h>
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
@@ -47,6 +48,7 @@ static gboolean is_gnome_desktop()
 // configurations for the given pixel format", for hardware and software GL.
 // The engine reads FLUTTER_LINUX_RENDERER when fl_view_new creates it, so this
 // must run before that, on a realized window. A value the user set is kept.
+// The check leaves OpenGL ES as this thread's EGL API, which the engine relies on.
 // Returns whether the software renderer is used.
 static gboolean use_software_renderer_without_opengl(GtkWindow *window)
 {
@@ -58,7 +60,16 @@ static gboolean use_software_renderer_without_opengl(GtkWindow *window)
   g_autoptr(GdkGLContext) context = gdk_window_create_gl_context(
       gtk_widget_get_window(GTK_WIDGET(window)), &error);
   if (context != nullptr && gdk_gl_context_realize(context, &error))
+  {
+    // GTK bound desktop OpenGL to this thread for its context. The engine makes its contexts on
+    // this thread without binding an API: it counts on EGL's default, OpenGL ES. With desktop
+    // OpenGL left bound, the OpenGL ES context of its Wayland subsurface had to share with a
+    // desktop one, which EGL lets a driver refuse (EGL_BAD_CONTEXT). Mesa accepts it; elsewhere
+    // the app aborted at its first frame ("Failed to create EGL context for subsurface",
+    // hiddify-app#3170).
+    eglBindAPI(EGL_OPENGL_ES_API);
     return FALSE;
+  }
 
   g_warning("OpenGL is not available (%s), so Flutter's software renderer is used",
             error != nullptr ? error->message : "unknown error");
