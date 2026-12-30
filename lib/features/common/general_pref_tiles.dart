@@ -4,7 +4,9 @@ import 'package:hiddify/core/localization/locale_preferences.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/core/theme/app_palette.dart';
 import 'package:hiddify/core/theme/app_theme_mode.dart';
+import 'package:hiddify/core/theme/glass.dart';
 import 'package:hiddify/core/theme/theme_preferences.dart';
 import 'package:hiddify/features/proxy/active/ip_widget.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -104,6 +106,7 @@ class ThemeModePrefTile extends ConsumerWidget {
         AppThemeMode.light => Icons.light_mode_rounded,
         AppThemeMode.dark => Icons.dark_mode_rounded,
         AppThemeMode.black => Icons.contrast_rounded,
+        AppThemeMode.autoTime => Icons.schedule_rounded,
       }),
       onTap: () async {
         final selectedThemeMode = await ref
@@ -142,6 +145,115 @@ class ClosingPrefTile extends ConsumerWidget {
           await ref.read(Preferences.actionAtClose.notifier).update(selectedAction);
         }
       },
+    );
+  }
+}
+
+class PalettePrefTile extends ConsumerWidget {
+  const PalettePrefTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final palette = ref.watch(palettePreferencesProvider);
+    return ListTile(
+      title: Text(t.pages.settings.general.palette),
+      subtitle: Text(palette.present(t)),
+      leading: const Icon(Icons.palette_rounded),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final p in AppPalette.values.skip(1).take(5))
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 4),
+              child: CircleAvatar(radius: 7, backgroundColor: p.swatch),
+            ),
+        ],
+      ),
+      onTap: () async {
+        final selected = await ref
+            .read(dialogNotifierProvider.notifier)
+            .showSettingPicker<AppPalette>(
+              title: t.pages.settings.general.palette,
+              selected: palette,
+              onReset: () => ref.read(palettePreferencesProvider.notifier).change(AppPalette.system),
+              options: AppPalette.values,
+              getTitle: (e) => e.present(t),
+              getSecondary: (e) => CircleAvatar(radius: 11, backgroundColor: e.swatch),
+            );
+        if (selected != null) await ref.read(palettePreferencesProvider.notifier).change(selected);
+      },
+    );
+  }
+}
+
+class GlassPrefTile extends ConsumerWidget {
+  const GlassPrefTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final glass = ref.watch(glassPreferencesProvider);
+    return ListTile(
+      title: Text(t.pages.settings.general.glass),
+      subtitle: Text('${glass.present(t)} — ${t.pages.settings.general.glassMsg}'),
+      leading: const Icon(Icons.blur_on_rounded),
+      onTap: () async {
+        final selected = await ref
+            .read(dialogNotifierProvider.notifier)
+            .showSettingPicker<GlassIntensity>(
+              title: t.pages.settings.general.glass,
+              selected: glass,
+              onReset: () => ref.read(glassPreferencesProvider.notifier).change(GlassIntensity.subtle),
+              options: GlassIntensity.values,
+              getTitle: (e) => e.present(t),
+            );
+        if (selected != null) await ref.read(glassPreferencesProvider.notifier).change(selected);
+      },
+    );
+  }
+}
+
+/// The two boundary hours of the auto-by-time mode; shown only in that mode.
+class AutoTimeHoursTiles extends ConsumerWidget {
+  const AutoTimeHoursTiles({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    if (ref.watch(themePreferencesProvider) != AppThemeMode.autoTime) return const SizedBox.shrink();
+    final hours = ref.watch(autoTimePreferencesProvider);
+    String fmt(int h) => '${h.toString().padLeft(2, '0')}:00';
+    Future<void> pick({required bool light}) async {
+      final selected = await ref
+          .read(dialogNotifierProvider.notifier)
+          .showSettingPicker<int>(
+            title: light ? t.pages.settings.general.autoLightFrom : t.pages.settings.general.autoDarkFrom,
+            selected: light ? hours.lightFromHour : hours.darkFromHour,
+            options: List.generate(24, (i) => i),
+            getTitle: fmt,
+          );
+      if (selected == null) return;
+      await ref
+          .read(autoTimePreferencesProvider.notifier)
+          .change(lightFromHour: light ? selected : null, darkFromHour: light ? null : selected);
+    }
+
+    return Column(
+      children: [
+        ListTile(
+          title: Text(t.pages.settings.general.autoLightFrom),
+          subtitle: Text(fmt(hours.lightFromHour)),
+          leading: const Icon(Icons.wb_sunny_rounded),
+          onTap: () => pick(light: true),
+        ),
+        ListTile(
+          title: Text(t.pages.settings.general.autoDarkFrom),
+          subtitle: Text(fmt(hours.darkFromHour)),
+          leading: const Icon(Icons.nightlight_round),
+          onTap: () => pick(light: false),
+        ),
+      ],
     );
   }
 }
