@@ -1,11 +1,19 @@
 # Changelog
 
 
-## 6.2.2.b3 (2026-12-28)
+## 6.2.2.b4 (2026-12-30)
 
 #### New
 
+* Mark the servers whose speed was checked automatically.
+* Remember working proxies across profiles, and test the speed of the untested ones.
+* Mark the servers an automatic mode uses now.
+* Offer to delete a subscription that no longer exists.
+* Choose the profile a profile's own chain goes through.
+* Sign in to a VPN server on its web page.
+* Suggest the time zone of the exit.
 * Read links with the Decoy222 dial mode, name the configs left out.
+* Encrypt a shared config for one device's public key.
 * Ask for the one-time code of an OpenConnect server.
 * Offer "Start at login" in router mode, and fix it for the AppImage.
 * Choose extra security or the unblocker for each profile.
@@ -29,12 +37,34 @@
 * A running app notices a new release, betas within hours.
 * Betas of a version, v6.3.0.b1, that TestFlight takes as builds of it.
 
-#### Changed
-
-* For safety, a profile can no longer run a program or read a file of your device. Tor proxies stop working, and so do certificates and keys given as a file path (`certificate_path`, `private_key_path`): put their content in the config itself.
-
 #### Fix
 
+* Save a stop at once also while the app itself disconnects.
+* No crash on quit on Linux, and a hidden start stays hidden.
+* Make the Russian speed check and port texts clearer.
+* What the release review of v6.2.1..main found.
+* Finish and save a stop before the phone can end the app.
+* Tell the state of the core that runs the tunnel.
+* The window goes at once when the app is closed.
+* Share the right proxy of a chain's profile after its update.
+* Add a profile for each of several links, whichever way they come.
+* Keep dialogs and pages open when the phone is rotated.
+* Read pasted subscription links however they are spaced.
+* Read a locked shared profile again after its disguise.
+* Drag only the card when reordering profiles.
+* Share and edit the right proxy after a profile update.
+* Stop the battery drain of a nearly full VPN and idle WARP.
+* Test servers every interval, not every other one.
+* The Unblocker no longer shows as failed after one lost ping.
+* Put the logo and the app's name on one line.
+* Connect again after an internet outage, and do not freeze during it.
+* Open a VPN's sign-in page in Chrome and Chromium on Linux.
+* Uploads no longer fill the memory of an iOS VPN.
+* Show the picked buttons on the 4x2 home widget.
+* Open sites through Soar and other DNS tunnels.
+* Accept subscription-userinfo without total or expire.
+* Install the Debian package from the app on Linux.
+* Offer another port when the local proxy's cannot be opened.
 * Do not mix up upload and download in Persian.
 * Always ask about an import link on the desktop.
 * Leave a server that loses a part of its connections.
@@ -146,9 +176,16 @@
 #### Other
 
 * Bump hiddify-core.
+* Bump hiddify-core.
+* Wait for the installer instead of a number of pumps.
+* Update hiddify-core.
+* Bump hiddify-core.
+* Use an example address.
+* Bump hiddify-core.
 * Merge GitHub's main into hiddify-core.
 * Update hiddify-core.
 * Bump hiddify-core.
+* Remove the device key, one key encrypts configs.
 * Bump FilterNet to v2.6.0.
 * Update hiddify-core.
 * Update hiddify-core.
