@@ -679,6 +679,69 @@
             "other": "حذف $count"
           }
         }
+      },
+      "tools": {
+        "searchHint": "جستجوی پروفایل با نام یا لینک",
+        "clearSearch": "پاک کردن جستجو",
+        "clearFilters": "پاک کردن فیلترها",
+        "showingFiltered": "نمایش $count پروفایل",
+        "noMatches": "پروفایلی پیدا نشد",
+        "noMatchesHint": "جستجوی دیگری را امتحان کنید یا فیلترها را پاک کنید تا همه پروفایل‌ها دیده شوند.",
+        "filter": {
+          "all": "همه",
+          "remote": "اشتراک‌ها",
+          "local": "فایل‌ها",
+          "pinned": "سنجاق‌شده",
+          "expired": "منقضی",
+          "lowTraffic": "حجم کم",
+          "expiringSoon": "رو به اتمام"
+        },
+        "health": {
+          "expired": "منقضی",
+          "noTraffic": "بدون حجم",
+          "expiringSoon": "رو به اتمام",
+          "lowTraffic": "حجم کم"
+        },
+        "selection": {
+          "action": "انتخاب پروفایل‌ها",
+          "count": "$count انتخاب شده",
+          "all": "همه",
+          "none": "هیچ‌کدام",
+          "invert": "معکوس",
+          "done": "پایان انتخاب"
+        },
+        "bulk": {
+          "update": "به‌روزرسانی",
+          "pin": "سنجاق",
+          "unpin": "برداشتن سنجاق",
+          "copyLinks": "کپی لینک‌ها",
+          "delete": "حذف",
+          "deleteTitle": "$count پروفایل حذف شود؟",
+          "deleteMessage": "این پروفایل‌ها حذف می‌شوند: $names",
+          "deleteKeepsActive": "«$name» فعال است و نگه داشته می‌شود تا اتصال قطع نشود.",
+          "deleteSkippedActive": "پروفایل فعال «$name» نگه داشته شد.",
+          "updateTitle": "به‌روزرسانی اشتراک‌های انتخاب‌شده",
+          "updatePreparing": "در حال آماده‌سازی…",
+          "updateProgress": "$done از $total · $name",
+          "updateSuccess": "$count اشتراک به‌روزرسانی شد",
+          "updatePartial": "$done به‌روزرسانی شد، $failed ناموفق، $skipped بدون لینک رد شد",
+          "pinSuccess": "$count پروفایل سنجاق شد",
+          "unpinSuccess": "سنجاق $count پروفایل برداشته شد",
+          "pinPartial": "$done انجام شد، $failed ناموفق",
+          "copyLinksSuccess": "$count لینک کپی شد، $skipped پروفایل بدون لینک رد شد",
+          "copyLinksNone": "هیچ‌کدام از پروفایل‌های انتخاب‌شده لینک اشتراک برای کپی ندارند"
+        },
+        "duplicates": {
+          "action": "پیدا کردن پروفایل‌های تکراری",
+          "title": "پروفایل‌های تکراری",
+          "hint": "این پروفایل‌ها تکراری‌اند. مورد تیک‌خورده هر گروه نگه داشته و بقیه حذف می‌شوند.",
+          "none": "پروفایل تکراری پیدا نشد.",
+          "sameLink": "لینک اشتراک یکسان",
+          "sameContent": "کانفیگ یکسان",
+          "keep": "نگه داشته می‌شود",
+          "willRemove": "حذف می‌شود",
+          "remove": "حذف $count مورد تکراری"
+        }
       }
     },
     "profileDetails": {
@@ -2053,11 +2116,18 @@
       "sort": {
         "name": "بر اساس نام",
         "lastUpdate": "آخرین به‌روزرسانی",
-        "manual": "ترتیب دلخواه من"
+        "manual": "ترتیب دلخواه من",
+        "expiry": "تاریخ انقضا",
+        "trafficUsed": "حجم مصرف‌شده",
+        "trafficRemaining": "حجم باقی‌مانده"
       },
       "direction": {
         "newestFirst": "جدیدترین اول",
-        "oldestFirst": "قدیمی‌ترین اول"
+        "oldestFirst": "قدیمی‌ترین اول",
+        "soonestFirst": "نزدیک‌ترین اول",
+        "latestFirst": "دورترین اول",
+        "mostFirst": "بیشترین اول",
+        "leastFirst": "کمترین اول"
       }
     },
     "warpLicense": {

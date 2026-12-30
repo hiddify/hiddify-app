@@ -41,7 +41,9 @@ class ProfileDao extends DatabaseAccessor<Db> with _$ProfileDaoMixin, InfraLogge
     // capital letter would not find its own profile. Of those, only the link with the same path and query
     // is the same: a subscription's path and token tell its account, in their own case; only the scheme
     // and the host have none
-    final candidates = await (select(profileEntries)..where((tbl) => tbl.url.collate(Collate.noCase).equals(url))).get();
+    final candidates = await (select(
+      profileEntries,
+    )..where((tbl) => tbl.url.collate(Collate.noCase).equals(url))).get();
     return candidates.where((entry) => entry.url != null && sameSubscriptionLink(entry.url!, url)).firstOrNull;
   }
 
@@ -103,6 +105,12 @@ class ProfileDao extends DatabaseAccessor<Db> with _$ProfileDaoMixin, InfraLogge
             switch (sort) {
               ProfilesSort.name => (tbl) => OrderingTerm(expression: tbl.name, mode: orderMap[sortMode]!),
               ProfilesSort.lastUpdate => (tbl) => OrderingTerm(expression: tbl.lastUpdate, mode: orderMap[sortMode]!),
+              // expiry and traffic orders are applied in Dart (sortProfiles), where the
+              // subscription info is already parsed; the database order is only the tie-break
+              ProfilesSort.expiry || ProfilesSort.trafficUsed || ProfilesSort.trafficRemaining => (tbl) => OrderingTerm(
+                expression: tbl.lastUpdate,
+                mode: OrderingMode.desc,
+              ),
               // not reached: the manual order is handled above
               ProfilesSort.manual => (tbl) => OrderingTerm(expression: tbl.sortIndex, nulls: NullsOrder.last),
             },
@@ -157,10 +165,11 @@ class ProfileDao extends DatabaseAccessor<Db> with _$ProfileDaoMixin, InfraLogge
       if (entry.name.present) {
         final name = entry.name.value;
         if (name != profile.name && profile.name.replaceFirst(_numbered, '') == name) {
-          final other = await (select(profileEntries)
-                ..where((tbl) => tbl.name.equals(name) & tbl.id.equals(id).not())
-                ..limit(1))
-              .getSingleOrNull();
+          final other =
+              await (select(profileEntries)
+                    ..where((tbl) => tbl.name.equals(name) & tbl.id.equals(id).not())
+                    ..limit(1))
+                  .getSingleOrNull();
           if (other != null) write = entry.copyWith(name: Value(profile.name));
         }
       }

@@ -7,6 +7,7 @@ import 'package:hiddify/core/preferences/actions_at_closing.dart';
 import 'package:hiddify/core/utils/preferences_utils.dart';
 import 'package:hiddify/features/app_based_routing/model/per_app_proxy_mode.dart';
 import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
+import 'package:hiddify/features/profile/tools/profile_tools.dart';
 import 'package:hiddify/features/window/notifier/window_notifier.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/platform_utils.dart';
@@ -250,8 +251,21 @@ abstract class Preferences {
     (by: ProfilesSort.lastUpdate, mode: SortMode.descending),
     mapFrom: (value) {
       final parts = value.split(":");
-      return (by: ProfilesSort.values.byName(parts.first), mode: SortMode.values.byName(parts.last));
+      return (
+        by: ProfilesSort.values.asNameMap()[parts.first] ?? ProfilesSort.lastUpdate,
+        mode: SortMode.values.asNameMap()[parts.last] ?? SortMode.descending,
+      );
     },
     mapTo: (value) => "${value.by.name}:${value.mode.name}",
+  );
+
+  /// The quick filter above the profiles list. The search text is not kept:
+  /// coming back to a list that is silently narrowed by an old search reads
+  /// as profiles having vanished.
+  static final profilesFilter = PreferencesNotifier.create<ProfileListFilter, String>(
+    "profiles_filter",
+    ProfileListFilter.all,
+    mapFrom: (value) => ProfileListFilter.values.asNameMap()[value] ?? ProfileListFilter.all,
+    mapTo: (value) => value.name,
   );
 }

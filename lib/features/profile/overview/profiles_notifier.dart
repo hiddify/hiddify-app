@@ -12,6 +12,7 @@ import 'package:hiddify/features/profile/data/profile_repository.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
 import 'package:hiddify/features/profile/notifier/profiles_update_notifier.dart';
+import 'package:hiddify/features/profile/tools/profile_tools.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -29,6 +30,9 @@ class ProfilesSortNotifier extends _$ProfilesSortNotifier with AppLogger {
       mode: switch (sortBy) {
         ProfilesSort.name => SortMode.ascending, // A → Z
         ProfilesSort.lastUpdate => SortMode.descending, // newest first
+        ProfilesSort.expiry => SortMode.ascending, // soonest first
+        ProfilesSort.trafficUsed => SortMode.descending, // most used first
+        ProfilesSort.trafficRemaining => SortMode.ascending, // least left first
         ProfilesSort.manual => SortMode.ascending,
       },
     ));
@@ -76,7 +80,11 @@ class ProfilesNotifier extends _$ProfilesNotifier with AppLogger {
   @override
   Stream<List<ProfileEntity>> build() {
     final sort = ref.watch(profilesSortNotifierProvider);
-    return _profilesRepo.watchAll(sort: sort.by, sortMode: sort.mode).map((event) => event.getOrElse((l) => throw l));
+    // expiry and traffic orders are applied here, where the subscription info is parsed;
+    // name, last-update and manual orders arrive sorted from the database
+    return _profilesRepo
+        .watchAll(sort: sort.by, sortMode: sort.mode)
+        .map((event) => sortProfiles(event.getOrElse((l) => throw l), sort: sort.by, mode: sort.mode));
   }
 
   ProfileRepository get _profilesRepo => ref.read(profileRepositoryProvider).requireValue;

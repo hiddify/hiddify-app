@@ -9,6 +9,7 @@ and name; when a page and the code disagree, the code is right and the page need
 - [Core link](core-link.md): how the app talks to hiddify-core (gRPC, ports, setup, streams).
 - [Connection](connection.md): connect, disconnect, the status, reconnect and restore at startup.
 - [Profiles](profiles.md): adding, downloading, parsing and updating profiles and subscriptions.
+- [Profile power tools](profile-tools.md): search, filters, health sorting and badges, multi-selection with bulk actions, duplicate cleanup.
 - [Settings](settings.md): from a preference to the core's options, and how a change reaches a
   running core; how to add a setting.
 - [Proxies and stats](proxies-and-stats.md): the server list, selection, ping and speed tests,
