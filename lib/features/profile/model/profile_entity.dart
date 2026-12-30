@@ -241,6 +241,19 @@ abstract class UserOverride with _$UserOverride {
 
   String toStr() => jsonEncode(toJson());
 
+  /// This one, as it is stored now, with only what the user changed between [opened] and [edited]: a page may be
+  /// open for long, and the rest may have been changed elsewhere meanwhile.
+  UserOverride withEdits({required UserOverride? opened, required UserOverride edited}) {
+    Map<String, dynamic> fields(UserOverride override) => jsonDecode(override.toStr()) as Map<String, dynamic>;
+    final before = fields(opened ?? const UserOverride());
+    final after = fields(edited);
+    final merged = fields(this);
+    for (final key in {...before.keys, ...after.keys}) {
+      if (jsonEncode(before[key]) != jsonEncode(after[key])) merged[key] = after[key];
+    }
+    return UserOverride.fromJson(merged);
+  }
+
   static UserOverride? fromStr(String? str) {
     if (str != null) {
       final m = (jsonDecode(str) as Map).cast<String, Object?>();

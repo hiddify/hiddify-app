@@ -97,7 +97,11 @@ abstract interface class ProfileRepository {
     UserOverride? userOverride,
     SkippedLinksCallback? onSkipped,
   });
-  TaskEither<ProfileFailure, Unit> offlineUpdate(ProfileEntity nProfile, String nContent);
+
+  /// Saves the profile's content and its [UserOverride]. [opened] is the profile as it was before the user edited
+  /// it: only what they changed since is saved then, and what was changed elsewhere meanwhile stays (such as extra
+  /// security from the home screen widget).
+  TaskEither<ProfileFailure, Unit> offlineUpdate(ProfileEntity nProfile, String nContent, {ProfileEntity? opened});
   TaskEither<ProfileFailure, Unit> validateConfig(
     String path,
     String tempPath,
@@ -474,7 +478,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
       }, (err, st) => err is ProfileFailure ? err : ProfileFailure.unexpected(err, st));
 
   @override
-  TaskEither<ProfileFailure, Unit> offlineUpdate(ProfileEntity profile, String nContent) =>
+  TaskEither<ProfileFailure, Unit> offlineUpdate(ProfileEntity profile, String nContent, {ProfileEntity? opened}) =>
       TaskEither.tryCatch(
         () async => await _profileDataSource.getById(profile.id).then((profEntry) => profEntry?.toEntity()),
         ProfileFailure.unexpected,
@@ -482,6 +486,12 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
         if (oProfile == null || oProfile.runtimeType != profile.runtimeType) throw const ProfileFailure.notFound();
         if (profile.userOverride == null) loggy.warning('Updaing profile content with "userOverride" == null');
         final id = oProfile.id;
+        UserOverride? overrideOver(UserOverride? stored) {
+          final edited = profile.userOverride;
+          if (opened == null || edited == null) return edited;
+          return (stored ?? const UserOverride()).withEdits(opened: opened.userOverride, edited: edited);
+        }
+
         final file = _profilePathResolver.file(id);
         final tempFile = _profilePathResolver.tempFile(id);
         final task = TaskEither.tryCatch(() async => await tempFile.writeAsString(nContent), ProfileFailure.unexpected)
@@ -489,7 +499,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
               (_) =>
                   TaskEither.fromEither(
                     _profileParser.offlineUpdate(
-                      profile: oProfile.copyWith(userOverride: profile.userOverride),
+                      profile: oProfile.copyWith(userOverride: overrideOver(oProfile.userOverride)),
                       tempFilePath: tempFile.path,
                     ),
                   ).flatMap(
@@ -504,12 +514,18 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                             .flatMap((_) => _markServerless(profEntity, file))
                             .flatMap(
                               (profEntity) => TaskEither.tryCatch(() async {
+                                var entry = profEntity;
+                                if (opened != null) {
+                                  // the check of a large config takes seconds, in which it may be changed too
+                                  final now = (await _profileDataSource.getById(id))?.toEntity();
+                                  entry = entry.copyWith(userOverride: Value(overrideOver(now?.userOverride)?.toStr()));
+                                }
                                 // nothing was downloaded: a subscription is as old as it was
                                 await _profileDataSource.edit(
                                   id,
                                   oProfile is RemoteProfileEntity
-                                      ? profEntity.copyWith(lastUpdate: const Value.absent())
-                                      : profEntity,
+                                      ? entry.copyWith(lastUpdate: const Value.absent())
+                                      : entry,
                                 );
                                 return unit;
                               }, ProfileFailure.unexpected),

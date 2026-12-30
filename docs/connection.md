@@ -92,6 +92,9 @@ turns it off without the button, since that can end the user's hotspot.
 - **One at a time, the newest wins:** a connect or a reconnect runs alone (`SingleCall`). A change that comes
   meanwhile, also while the app still connects, waits for its end; when several wait, only the newest is made,
   with the settings as they are then. A disconnect waits for nothing and ends those that wait.
+- **A change that needs a new start** (the service mode, combined connections) stops the core and connects
+  again (`ConnectionRepositoryImpl._startAnew`). The connect knows how many stops there should be by then, the
+  app's own among them: one more is the user's, and the VPN stays off.
 - **One that is refused** before the core changed anything (terms not agreed, an invalid option) shows its
   dialog and leaves the status of the connection that still runs.
 - **Desktop service lost:** `CoreInterfaceDesktopTun._watchService` checks the service every 2 s.

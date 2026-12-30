@@ -327,6 +327,9 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   were before it (`_keepingChanges`). Adding a link that is a profile already changes its name and update
   interval, and keeps the rest of the override (`_withGiven`). Saving a profile's page is no update:
   `lastUpdate` of a subscription stays.
+- A profile's page may be open while the profile is changed elsewhere (extra security from the home screen
+  widget): `offlineUpdate` gets the profile as it was `opened`, and saves only the fields of the override that
+  the user changed since (`UserOverride.withEdits`).
 - `getByUrl` matches the whole link, in any letter case: a link that is part of another profile's link is
   another profile. An update of a known profile goes by its id, never by its link.
 - The update interval is in hours in `UserOverride`, and in seconds in the database column.

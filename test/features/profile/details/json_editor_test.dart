@@ -94,6 +94,54 @@ void main() {
     expect(edited, {'note': 'new'});
   });
 
+  // Done did nothing from then on, whatever was edited after the mistake
+  testWidgets('a typing mistake is gone with the text it was in', (tester) async {
+    dynamic edited;
+    final controller = JsonEditorController();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: JsonEditor(controller: controller, json: '{"note": "old"}', onChanged: (value) => edited = value),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> show(String editor) async {
+      await tester.tap(find.byTooltip('Change editor'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(editor).last);
+      await tester.pumpAndSettle();
+    }
+
+    Future<bool?> flush() async {
+      final fine = tester.runAsync(controller.flush);
+      await tester.pump();
+      return fine;
+    }
+
+    // the switch comes before the editor has read what was typed, or after
+    for (final wait in [Duration.zero, const Duration(milliseconds: 501)]) {
+      await show('Text');
+      await tester.enterText(find.byType(EditableText), '{"note": "old",,}');
+      await tester.pump(wait);
+      await show('Tree');
+      expect(await flush(), isTrue);
+    }
+    await tester.tap(find.text('old'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).last, 'new');
+    expect(await flush(), isTrue);
+    expect(edited, {'note': 'new'});
+
+    await show('Text');
+    await tester.enterText(find.byType(EditableText), '{"note": ');
+    await tester.pump(const Duration(milliseconds: 501));
+    await tester.tap(find.byTooltip('Format'));
+    await tester.pumpAndSettle();
+    expect(await flush(), isTrue);
+    expect(edited, {'note': 'new'});
+  });
+
   final appTheme = AppTheme(AppThemeMode.system, null);
   for (final (name, theme) in [('light', appTheme.lightTheme(null)), ('dark', appTheme.darkTheme(null))]) {
     testWidgets('the header and the search field are readable in the $name theme', (tester) async {

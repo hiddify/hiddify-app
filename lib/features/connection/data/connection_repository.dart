@@ -115,17 +115,31 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
   /// administrator prompt (or stopped waiting for it), the choice is offered again instead of an
   /// error, so they can try again or switch to system proxy mode.
   @override
-  TaskEither<ConnectionFailure, Unit> connect(ProfileEntity activeProfile, bool disableMemoryLimit) => setup().flatMap(
-    (_) => TaskEither(() async {
-      while (true) {
-        _vpnChoiceShown = false;
-        _adminRefused = false;
-        final result = await _connectOnce(activeProfile, disableMemoryLimit).run();
-        if (result.isRight() || !_vpnChoiceShown || !_adminRefused) return result;
-        loggy.info("administrator permission was not given, offering the choice again");
-      }
-    }),
-  );
+  TaskEither<ConnectionFailure, Unit> connect(ProfileEntity activeProfile, bool disableMemoryLimit) =>
+      TaskEither(() => _connectSince(activeProfile, disableMemoryLimit, singbox.stopRequests).run());
+
+  /// [connect], which any stop after the first [stops] of them ends.
+  TaskEither<ConnectionFailure, Unit> _connectSince(ProfileEntity activeProfile, bool disableMemoryLimit, int stops) =>
+      setup().flatMap(
+        (_) => TaskEither(() async {
+          while (true) {
+            _vpnChoiceShown = false;
+            _adminRefused = false;
+            final result = await _connectWith(activeProfile, disableMemoryLimit, stops).run();
+            if (result.isRight() || !_vpnChoiceShown || !_adminRefused) return result;
+            loggy.info("administrator permission was not given, offering the choice again");
+          }
+        }),
+      );
+
+  /// Stops the connection and makes it again, unless it was stopped more than the first [stops] times and this
+  /// once: the user may turn the VPN off while this stop runs, and it then stays off.
+  TaskEither<ConnectionFailure, Unit> _startAnew(
+    ProfileEntity activeProfile,
+    bool disableMemoryLimit,
+    int stops, {
+    required bool byUser,
+  }) => disconnect(byUser: byUser).flatMap((_) => _connectSince(activeProfile, disableMemoryLimit, stops + 1));
 
   /// [step], unless the connection was stopped since [stops]: what the user asked for is done then.
   TaskEither<ConnectionFailure, Unit> _unlessStopped(int stops, TaskEither<ConnectionFailure, Unit> Function() step) {
@@ -133,9 +147,6 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
     loggy.info("stopped while it connected, not going on");
     return TaskEither.of(unit);
   }
-
-  TaskEither<ConnectionFailure, Unit> _connectOnce(ProfileEntity activeProfile, bool disableMemoryLimit) =>
-      TaskEither(() => _connectWith(activeProfile, disableMemoryLimit, singbox.stopRequests).run());
 
   TaskEither<ConnectionFailure, Unit> _connectWith(ProfileEntity activeProfile, bool disableMemoryLimit, int stops) =>
       TaskEither<ConnectionFailure, Unit>.tryCatch(() async {
@@ -364,7 +375,7 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
         loggy.warning('could not persist admin preference: $l');
       },
       (content) async {
-        final result = await profiles.offlineUpdate(updated, content).run();
+        final result = await profiles.offlineUpdate(updated, content, opened: profile).run();
         result.match((l) => loggy.warning('could not persist admin preference: $l'), (_) {});
       },
     );
@@ -407,7 +418,7 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
       if (before != null && after != null && _needsNewStart(before, after)) {
         loggy.info("service mode changed from ${_serviceMode(before)} to ${_serviceMode(after)}, reconnecting");
         // a mode without the kill switch was the user's choice, which ends it
-        return disconnect(byUser: !(after.enableTun && after.killSwitch)).flatMap((_) => connect(activeProfile, disableMemoryLimit));
+        return _startAnew(activeProfile, disableMemoryLimit, stops, byUser: !(after.enableTun && after.killSwitch));
       }
       // an app that runs as administrator has its VPN in its own engine, where nothing sets the kill
       // switch's firewall: turned on now, it moves the VPN to the service
@@ -418,7 +429,7 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
               after.killSwitchFirewall &&
               !core.usesVpnService) {
         loggy.info("the kill switch's firewall was turned on, reconnecting through the VPN service");
-        return disconnect(byUser: false).flatMap((_) => connect(activeProfile, disableMemoryLimit));
+        return _startAnew(activeProfile, disableMemoryLimit, stops, byUser: false);
       }
       final path = profilePathResolver.file(activeProfile.id).path;
       // hot reload when possible, restart otherwise

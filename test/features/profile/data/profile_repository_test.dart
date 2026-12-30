@@ -19,6 +19,7 @@ import 'package:hiddify/features/profile/model/received_subscription.dart';
 import 'package:hiddify/features/profile/model/skipped_links.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
+import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 
 /// Writes the temp file inside the task, like the real download does.
 class _FakeParser implements ProfileParser {
@@ -571,6 +572,27 @@ void main() {
       final parser = _FakeParser()..saved = ProfileEntriesCompanion(lastUpdate: Value(DateTime(2027)));
       expect((await _Repo(source, paths, parser: parser).offlineUpdate(remoteEntry.toEntity(), '{}').run()).isRight(), true);
       expect(source.edits.single.$2.lastUpdate.present, false);
+    });
+
+    test("saving its page keeps what was changed elsewhere while it was open", () async {
+      ProfileEntry withOverride(UserOverride override) => remoteEntry.copyWith(userOverride: Value(override.toStr()));
+      const before = UserOverride(name: 'old', chain: ChainStatus.off, keepTags: ['a'], updateInterval: 5);
+      final opened = withOverride(before).toEntity();
+      final source = _FakeDataSource(
+        withOverride(before.copyWith(chain: ChainStatus.extraSecurity, hopFilter: const UserOverride(keepTop: 3))),
+      );
+      final edited = opened.copyWith(userOverride: before.copyWith(name: 'new', keepTags: ['b'], updateInterval: null));
+
+      expect((await _Repo(source, paths).offlineUpdate(edited, '{}', opened: opened).run()).isRight(), true);
+      expect(
+        UserOverride.fromStr(source.edits.single.$2.userOverride.value),
+        const UserOverride(
+          name: 'new',
+          chain: ChainStatus.extraSecurity,
+          keepTags: ['b'],
+          hopFilter: UserOverride(keepTop: 3),
+        ),
+      );
     });
 
     test("a profile removed since is not added again", () async {
