@@ -331,6 +331,69 @@
           "updateFailing": "Абнаўленні заўсёды з памылкай",
           "updateFailingSince": "Абнаўленні з памылкай з ${date}"
         }
+      },
+      "tools": {
+        "searchHint": "Search profiles by name or link",
+        "clearSearch": "Clear search",
+        "clearFilters": "Clear filters",
+        "showingFiltered": "Showing $count profiles",
+        "noMatches": "No profiles match",
+        "noMatchesHint": "Try another search, or clear the filters to see every profile.",
+        "filter": {
+          "all": "All",
+          "remote": "Subscriptions",
+          "local": "Files",
+          "pinned": "Pinned",
+          "expired": "Expired",
+          "lowTraffic": "Low traffic",
+          "expiringSoon": "Expiring soon"
+        },
+        "health": {
+          "expired": "Expired",
+          "noTraffic": "No traffic",
+          "expiringSoon": "Expiring soon",
+          "lowTraffic": "Low traffic"
+        },
+        "selection": {
+          "action": "Select profiles",
+          "count": "$count selected",
+          "all": "All",
+          "none": "None",
+          "invert": "Invert",
+          "done": "Done selecting"
+        },
+        "bulk": {
+          "update": "Update",
+          "pin": "Pin",
+          "unpin": "Unpin",
+          "copyLinks": "Copy links",
+          "delete": "Delete",
+          "deleteTitle": "Delete $count profiles?",
+          "deleteMessage": "These profiles will be deleted: $names",
+          "deleteKeepsActive": "“$name” is active and will be kept, so the connection stays up.",
+          "deleteSkippedActive": "Kept the active profile “$name”.",
+          "updateTitle": "Updating selected subscriptions",
+          "updatePreparing": "Getting ready…",
+          "updateProgress": "$done of $total · $name",
+          "updateSuccess": "$count subscriptions updated",
+          "updatePartial": "$done updated, $failed failed, $skipped without a link skipped",
+          "pinSuccess": "$count profiles pinned",
+          "unpinSuccess": "$count profiles unpinned",
+          "pinPartial": "$done done, $failed failed",
+          "copyLinksSuccess": "$count links copied, $skipped profiles without a link skipped",
+          "copyLinksNone": "None of the selected profiles has a subscription link to copy"
+        },
+        "duplicates": {
+          "action": "Find duplicate profiles",
+          "title": "Duplicate profiles",
+          "hint": "These profiles duplicate each other. The checked one of each group is kept; the rest are removed.",
+          "none": "No duplicate profiles found.",
+          "sameLink": "Same subscription link",
+          "sameContent": "Same config",
+          "keep": "Keep",
+          "willRemove": "Will be removed",
+          "remove": "Remove $count duplicates"
+        }
       }
     },
     "profileDetails": {
@@ -901,11 +964,18 @@
       "title": "Сартаваць",
       "sort": {
         "name": "Па алфавіце",
-        "lastUpdate": "Нядаўна абноўленыя"
+        "lastUpdate": "Нядаўна абноўленыя",
+        "expiry": "Expiry date",
+        "trafficUsed": "Traffic used",
+        "trafficRemaining": "Traffic left"
       },
       "direction": {
         "newestFirst": "Спачатку новыя",
-        "oldestFirst": "Спачатку старыя"
+        "oldestFirst": "Спачатку старыя",
+        "soonestFirst": "Soonest first",
+        "latestFirst": "Latest first",
+        "mostFirst": "Most first",
+        "leastFirst": "Least first"
       }
     },
     "warpLicense": {
