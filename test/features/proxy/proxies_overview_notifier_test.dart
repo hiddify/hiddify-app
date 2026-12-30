@@ -6,6 +6,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/core/widget/ambient_motion.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
@@ -626,7 +627,7 @@ void main() {
       expect(inUse('loop'), isEmpty);
     });
 
-    testWidgets('have a border on the page, which goes when the user picks one', (tester) async {
+    testWidgets('have a dot on their flag, which goes when the user picks one', (tester) async {
       await open(tester);
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -637,12 +638,23 @@ void main() {
       repository.updates.add(right(list('balance')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
-      final border = find.byKey(const ValueKey('in-use'));
+      final dot = find.byKey(const ValueKey('in-use'));
       Set<String> marked() => {
-        for (final tile in tester.widgetList<ProxyTile>(find.ancestor(of: border, matching: find.byType(ProxyTile))))
+        for (final tile in tester.widgetList<ProxyTile>(find.ancestor(of: dot, matching: find.byType(ProxyTile))))
           tile.proxy.tag,
       };
       expect(marked(), {'a', 'c', 'd'});
+
+      // it blinks for as long as it is seen, past the time the decoration runs
+      final light = find.descendant(of: dot.first, matching: find.byType(Opacity));
+      expect(light, findsNothing, reason: 'nothing may move yet');
+      allowAmbientMotion(true);
+      await tester.pump(ambientFor + const Duration(seconds: 1));
+      expect(ambientMotion.value, isFalse);
+      expect(light, findsOneWidget);
+      allowAmbientMotion(false);
+      await tester.pump();
+      expect(light, findsNothing);
 
       await notifier().changeProxy('select', 'c');
       await tester.pump();

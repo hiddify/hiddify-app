@@ -178,18 +178,20 @@ abstract final class AmbientClock {
 
 /// Builds [moving] while endless decoration may run (see [ambientMotion]), the system does not ask
 /// for reduced motion, and the widget can be seen (TickerMode, off under another route), [still]
-/// otherwise.
+/// otherwise. With [lasting] it does not stop after [ambientFor], as the light around the connect
+/// button: only for something small that says what is on now.
 class AmbientMotionBuilder extends StatelessWidget {
-  const AmbientMotionBuilder({super.key, required this.moving, required this.still});
+  const AmbientMotionBuilder({super.key, required this.moving, required this.still, this.lasting = false});
 
   final WidgetBuilder moving;
   final WidgetBuilder still;
+  final bool lasting;
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: TickerMode.getValuesNotifier(context),
     builder: (context, ticker, _) => ValueListenableBuilder<bool>(
-      valueListenable: ambientMotion,
+      valueListenable: lasting ? ambientMotionAllowed : ambientMotion,
       builder: (context, ambient, _) =>
           ticker.enabled && ambient && !MediaQuery.disableAnimationsOf(context) ? moving(context) : still(context),
     ),
@@ -197,17 +199,19 @@ class AmbientMotionBuilder extends StatelessWidget {
 }
 
 /// An endless loop of [period] on the [AmbientClock], while [AmbientMotionBuilder] lets it move;
-/// [still] otherwise. [builder] gets the loop's phase, from 0 to 1, as a notifier: drive an
-/// [Animate] with a `ValueNotifierAdapter` of it, so no ticker of its own runs.
+/// [still] otherwise; [lasting] as there. [builder] gets the loop's phase, from 0 to 1, as a
+/// notifier: drive an [Animate] with a `ValueNotifierAdapter` of it, so no ticker of its own runs.
 class AmbientLoop extends StatelessWidget {
-  const AmbientLoop({super.key, required this.period, required this.builder, required this.still});
+  const AmbientLoop({super.key, required this.period, required this.builder, required this.still, this.lasting = false});
 
   final Duration period;
   final Widget Function(BuildContext context, ValueNotifier<double> phase) builder;
   final WidgetBuilder still;
+  final bool lasting;
 
   @override
   Widget build(BuildContext context) => AmbientMotionBuilder(
+    lasting: lasting,
     still: still,
     moving: (context) => _AmbientLoopRunner(period: period, builder: builder),
   );

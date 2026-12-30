@@ -40,8 +40,8 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
   final OutboundInfo proxy;
   final bool selected;
 
-  /// Whether the automatic mode selected sends the traffic through this proxy now: a thin border
-  /// marks it, as the filled row is the user's own pick.
+  /// Whether the automatic mode selected sends the traffic through this proxy now: a small
+  /// blinking dot on its flag marks it, as the filled row is the user's own pick.
   final bool inUse;
   final GestureTapCallback? onTap;
 
@@ -144,6 +144,19 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
                 top: -3,
                 child: Tooltip(message: t.dialogs.proxyInfo.keepLoaded, child: const _PinBadge()),
               ),
+            // the corner the pin, the server's bubble, the network's logo and the sync leave free
+            if (inUse)
+              PositionedDirectional(
+                key: const ValueKey('in-use'),
+                start: 1,
+                bottom: 1,
+                child: Tooltip(
+                  message: t.pages.proxies.activeProxy,
+                  // the row's name says it already
+                  excludeFromSemantics: true,
+                  child: const _InUseBadge(),
+                ),
+              ),
           ],
         ),
       ),
@@ -229,31 +242,7 @@ class ProxyTile extends HookConsumerWidget with PresLogger {
       onLongPress: () async => await ref.read(dialogNotifierProvider.notifier).showProxyInfo(outboundInfo: proxy),
       horizontalTitleGap: 4,
     );
-    return _Quiet(
-      quiet: quiet,
-      // the stack is there either way, so the row keeps its state when the mark comes or goes
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          tile,
-          // over the row, not the tile's own shape: that one moves the content by its width; and
-          // inside it, so two marked rows side by side keep their own borders
-          if (inUse)
-            Positioned.fill(
-              key: const ValueKey('in-use'),
-              child: IgnorePointer(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: theme.colorScheme.primary),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
+    return _Quiet(quiet: quiet, child: tile);
   }
 
   Widget _ping(
@@ -536,6 +525,40 @@ class _PinBadge extends StatelessWidget {
       child: Icon(Icons.push_pin_rounded, size: 11, color: s.onPrimary),
     );
   }
+}
+
+/// The dot of a proxy the automatic mode uses now: green, slowly blinking, as the mark of who is
+/// online in a messenger. A ring of the surface parts it from the flag. It blinks for as long as
+/// the row is seen, not only at first: standing still it would say less. In a quiet row, or where
+/// nothing may move, it is just lit.
+class _InUseBadge extends StatelessWidget {
+  const _InUseBadge();
+
+  static const _dot = DecoratedBox(
+    decoration: BoxDecoration(color: Color(0xFF4DCD5E), shape: BoxShape.circle),
+    child: SizedBox.square(dimension: 9),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(2),
+    decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, shape: BoxShape.circle),
+    child: _Quiet.of(context)
+        ? _dot
+        : AmbientLoop(
+            period: const Duration(seconds: 2),
+            lasting: true,
+            still: (_) => _dot,
+            // each step repaints the dot alone, not its row
+            builder: (_, phase) => RepaintBoundary(
+              child: ValueListenableBuilder<double>(
+                valueListenable: phase,
+                builder: (_, t, child) => Opacity(opacity: .25 + .75 * (1 + cos(t * 2 * pi)) / 2, child: child),
+                child: _dot,
+              ),
+            ),
+          ),
+  );
 }
 
 /// The Hiddify logo as the signal: its three columns light like a phone's three bars.
