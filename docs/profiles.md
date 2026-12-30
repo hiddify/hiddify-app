@@ -196,7 +196,7 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   text the same way.
 - **OpenVPN, SSTP and OpenConnect credentials when added:** a config added as content, or from a subscription link,
   is asked for a user name and password before it is parsed (`AddProfileNotifier._withOvpnCredentials`; for a link, the
-  `completeContent` of `upsertRemote`, called on the downloaded content of a new profile only, never on an update) when it does not carry them:
+  `completeContent` of `upsertRemote`, called on the downloaded content of a new profile) when it does not carry them:
   an `.ovpn` with a bare `auth-user-pass` (`ProfileCredentials.ovpnNeedsCredentials`), or a sing-box
   JSON, whole or one endpoint alone, with an `openvpn-client`, `sstp-client` or `openconnect` endpoint and no
   `username` (`ProfileCredentials.vpnJsonNeedsCredentials`; an OpenVPN `static_key` endpoint, an
@@ -204,6 +204,13 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   (`#profile-title: …`) are skipped and kept. The answer is written into the profile. A subscription with several such
   JSON endpoints is not asked for, as they may not share an account. Cancelling adds the profile
   without them, and `OvpnPrompt` asks when the server refuses the connection.
+- **A locked encodify body from a link:** a subscription whose downloaded body is an encodify text
+  (the share dialog's disguises) is decoded before the core reads it, as a pasted one is
+  (`unwrapEncodifyText`, through the same `completeContent`): this device's HWID first, then the
+  opening password is asked for while it is locked, and cancelling cancels the add. The
+  `#key: value` headers at the body's top are kept around the decoded text. A manual update asks
+  for the password again (`completeContent` on an update by profile id); a bulk or automatic
+  update does not ask, fails, and keeps the stored config. The password is not stored.
 - **OpenVPN, SSTP and OpenConnect answers:** what the user gave an endpoint (`OvpnPrompt`: credentials, or trust in a
   server certificate the profile does not trust) is carried into each update where the server sends none
   (`ProfileCredentials.carryOvpnEdits`). Trusting a certificate puts the endpoint's certificate authority

@@ -445,11 +445,15 @@ class ProfileParser with InfraLogger {
 
   static Map<String, dynamic> _parseHeadersFromContent(String content) {
     final headers = <String, dynamic>{};
-    final content_ = safeDecodeBase64(content);
-    final lines = content_.split("\n");
-    final linesToProcess = lines.length < 10 ? lines.length : 10;
-    for (int i = 0; i < linesToProcess; i++) {
-      final line = lines[i];
+    // a body saved on Windows may open with a byte order mark, and blank lines before the
+    // headers are not headers: neither may hide the `#key: value` lines at the top
+    final content_ = safeDecodeBase64(content).replaceFirst('\uFEFF', '');
+    var processed = 0;
+    for (final rawLine in content_.split("\n")) {
+      if (processed >= 10) break;
+      final line = rawLine.trimLeft();
+      if (line.isEmpty) continue;
+      processed++;
       if (line.startsWith("#") || line.startsWith("//")) {
         final index = line.indexOf(':');
         if (index == -1) continue;
@@ -524,6 +528,10 @@ class ProfileParser with InfraLogger {
     if (RegExp('filename="([^"]*)"').firstMatch(header) case final m?) {
       return m.group(1) ?? '';
     }
+    // the plain token form many servers send: filename=MyProfile.txt
+    if (RegExp(r'filename\s*=\s*([^;\s]+)', caseSensitive: false).firstMatch(header) case final m?) {
+      return m.group(1) ?? '';
+    }
     return '';
   }
 
@@ -562,14 +570,15 @@ class ProfileParser with InfraLogger {
         }
         if (profile case RemoteProfileEntity(:final url) when !isEncryptedLink(url)) {
           final uri = Uri.parse(url);
-          if (uri.fragment case final fragment when name.isBlank) {
-            name = fragment;
+          if (uri.fragment case final fragment when name.isBlank && fragment.isNotEmpty) {
+            // the fragment as the user wrote it, not percent-encoded (My%20VPN)
+            name = Uri.decodeComponent(fragment);
           }
-          // a link without a path ends with its host, and the user name and password before it
-          // (https://user:pass@host): a password is not shown as the name
-          final shown = uri.userInfo.isEmpty ? url : uri.replace(userInfo: '').toString();
-          if (shown.split("/").lastOrNull case final part? when name.isBlank) {
-            final pattern = RegExp(r"\.(json|yaml|yml|txt)[\s\S]*");
+          // the last part of the path alone: the query may carry the subscription's token, and
+          // the user name and password before the host are not shown as the name either
+          if (name.isBlank) {
+            final part = uri.pathSegments.lastOrNull ?? '';
+            final pattern = RegExp(r"\.(json|yaml|yml|txt)$");
             name = part.replaceFirst(pattern, "");
           }
         }
