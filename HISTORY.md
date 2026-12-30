@@ -1,10 +1,14 @@
 # Changelog
 
 
-## 6.2.2.b6 (2026-12-30)
+## 6.2.2.b7 (2026-12-30)
 
 #### New
 
+* OpenConnect links take the camouflage secret and the MTU.
+* Limit how many working proxies run.
+* Tell the connection's state by the icon's color.
+* Give the unblocker and extra security their own proxy filter.
 * Mark the servers whose speed was checked automatically.
 * Remember working proxies across profiles, and test the speed of the untested ones.
 * Mark the servers an automatic mode uses now.
@@ -39,6 +43,26 @@
 
 #### Fix
 
+* Keep the link's token out of the profile name.
+* Do not log a closed connection to the core as an error.
+* Ask for the password of a locked subscription.
+* Keep the end of long pages above the system navigation bar.
+* Connect with Hiddify Manager's XHTTP links when its mux is on.
+* End the speed check when the device sleeps.
+* Show the card's text in regular weight and a smaller size.
+* Stop IP lookups when the device sleeps.
+* Handle state changes during ticker registration.
+* Do not stop videos with the speed check, nor stay on a slow server.
+* Carry Telegram and sites through Soar on filtered networks.
+* Smooth the small text on Windows, and show sizes in GB.
+* Test no servers for a network change while the device sleeps.
+* Import XHTTP links that name the REALITY key "password".
+* Start the core from the last request in an On-Demand start.
+* Give Flutter an OpenGL ES context again on Wayland.
+* Keep tickers stopped until both device and network wake.
+* Keep On-Demand when cleanup finds a disconnected tunnel.
+* Mark the servers in use with a blinking dot, not a border.
+* Keep a start and a stop quick with thousands of proxies.
 * See the end of a VPN's web sign-in when Chrome does not tell it.
 * Save a stop at once also while the app itself disconnects.
 * No crash on quit on Linux, and a hidden start stays hidden.
@@ -176,6 +200,9 @@
 
 #### Other
 
+* Update VayDNS to v0.4.0.
+* Bump FilterNet to v3.0.1.
+* Bump hiddify-core.
 * Start the second choice once the first waits for the connection.
 * Bump hiddify-core.
 * Bump hiddify-core.
