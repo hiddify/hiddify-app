@@ -74,7 +74,7 @@ class KillSwitchPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(k.title)),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           _Hero(on: on),
           _Heading(k.how.title),

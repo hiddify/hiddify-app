@@ -177,6 +177,7 @@ class AboutPage extends HookConsumerWidget {
               ),
             ]),
           ),
+          SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom)),
         ],
       ),
     );

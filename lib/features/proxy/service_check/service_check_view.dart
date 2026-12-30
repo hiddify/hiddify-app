@@ -375,7 +375,9 @@ class ServiceCheckDetails extends ConsumerWidget {
 
     return ListView(
       controller: controller,
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      // a padding of its own turns off the room a list leaves for the system's navigation bar, and
+      // the sheet's useSafeArea leaves out the bottom (#3184)
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 24 + MediaQuery.paddingOf(context).bottom),
       children: [
         Row(
           children: [

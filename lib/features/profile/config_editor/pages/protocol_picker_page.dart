@@ -121,7 +121,7 @@ class ProtocolPickerPage extends HookConsumerWidget {
                     ),
                   ),
                 ],
-              const SliverToBoxAdapter(child: Gap(32)),
+              SliverToBoxAdapter(child: Gap(32 + MediaQuery.paddingOf(context).bottom)),
             ],
           ),
         ),
