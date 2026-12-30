@@ -1,7 +1,10 @@
+// a browser that starts for the first time, on a busy computer, may take longer than the 30 seconds of a test
+@Timeout(Duration(seconds: 90))
 @TestOn('linux')
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -54,6 +57,58 @@ void main() {
     await Process.run('chmod', ['755', browser.path]);
     expect(await ChromiumSignIn(AuthBrowser(url: 'http://vpn.test/'), proxyPort: 1).run(browser.path), isNull);
     expect(File('${folder.path}/arguments').readAsLinesSync(), contains('--password-store=basic'));
+  });
+
+  // on a busy computer Chrome did not send `Page.frameNavigated` for one of twelve sign-ins
+  test('the last page is seen also when the browser does not tell that it went there', () async {
+    final folder = await Directory.systemTemp.createTemp('browser-');
+    addTearDown(() => folder.delete(recursive: true));
+    final devTools = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => devTools.close(force: true));
+    var page = 'about:blank';
+    devTools.transform(WebSocketTransformer()).listen((socket) {
+      void send(Map<String, dynamic> message) => socket.add(jsonEncode(message));
+      socket.listen((text) {
+        final {'id': int id, 'method': String method} = jsonDecode(text as String) as Map<String, dynamic>;
+        if (method == 'Page.navigate') page = 'http://vpn.test/done';
+        final target = {'type': 'page', 'url': page};
+        send({
+          'id': id,
+          'result': switch (method) {
+            'Target.getTargets' => {
+              'targetInfos': [target],
+            },
+            'Storage.getCookies' => {
+              'cookies': [
+                {'name': 'token', 'value': 'ab==', 'domain': 'vpn.test', 'path': '/'},
+              ],
+            },
+            _ => const <String, dynamic>{},
+          },
+        });
+        if (method == 'Target.setAutoAttach') {
+          send({
+            'method': 'Target.attachedToTarget',
+            'params': {'sessionId': 's', 'targetInfo': target},
+          });
+        }
+        if (method == 'Browser.close') File('${folder.path}/closed').createSync();
+      });
+    });
+    final browser = File('${folder.path}/chrome')
+      ..writeAsStringSync(
+        '#!/bin/sh\nfor a in "\$@"; do case "\$a" in --user-data-dir=*) profile="\${a#*=}";; esac; done\n'
+        'printf "${devTools.port}\\n/devtools" > "\$profile/DevToolsActivePort"\n'
+        'while [ ! -e "${folder.path}/closed" ]; do sleep 0.1; done\n',
+      );
+    await Process.run('chmod', ['755', browser.path]);
+    final signIn = ChromiumSignIn(
+      AuthBrowser(url: 'http://vpn.test/login', finalUrl: 'http://vpn.test/done', cookies: ['token']),
+      proxyPort: 1,
+    );
+    final result = await signIn.run(browser.path).timeout(const Duration(seconds: 20));
+    expect(result?.finalUrl, 'http://vpn.test/done');
+    expect(result?.cookies, {'token': 'ab=='});
   });
 
   test('the cookies of the last page, also those a script cannot read', () async {
@@ -111,8 +166,13 @@ void main() {
       proxyPort: site.port,
       arguments: arguments,
     );
+    Set<String> profiles() => {
+      for (final entry in Directory.systemTemp.listSync())
+        if (entry.path.contains('hiddify-sign-in-')) entry.path,
+    };
+    final before = profiles(); // of a test that failed
     Timer(const Duration(seconds: 3), browser.cancel);
     expect(await browser.run(executable!).timeout(const Duration(seconds: 60)), isNull);
-    expect(Directory.systemTemp.listSync().where((entry) => entry.path.contains('hiddify-sign-in-')), isEmpty);
+    expect(profiles().difference(before), isEmpty);
   }, skip: skip);
 }

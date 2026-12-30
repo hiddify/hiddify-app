@@ -300,7 +300,8 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   A sign-in on a web page (single sign-on, SAML) comes as `authChallenge.browser`: `BrowserSignInDialog` (`lib/features/profile/sso/`) shows the
   page, `SignInWatch` tells when it has what the server waits for (cookies, response headers or a callback address), and the result goes to the same
   login. Android, iOS and macOS show it in the app (`webview_flutter`); Windows and Linux in a window of an installed Chrome, Edge or Chromium with an
-  empty profile of its own, deleted after it (`ChromiumSignIn`, over the DevTools protocol). The page goes through the core's
+  empty profile of its own, deleted after it (`ChromiumSignIn`, over the DevTools protocol). Which page is
+  open is asked each time the cookies are read, as Chrome does not always tell a navigation. The page goes through the core's
   `SignInProxy`, as the connection itself waits for the sign-in; a web view takes that proxy from iOS 17 and macOS 14 on, so
   in VPN mode the page does not load on older ones, and the dialog says so (`oldSystemHint`). A snap has its own `/tmp`, so the
   snap of Chromium gets its profile in `~/snap/chromium/common` (`ChromiumSignIn.profileParent`). On Android read cookies with `sign_in_cookies`: the plugin's `getCookies` cuts a value at its last `=`.

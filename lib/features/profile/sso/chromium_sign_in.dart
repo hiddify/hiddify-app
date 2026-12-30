@@ -24,8 +24,8 @@ class ChromiumSignIn {
   late final _watch = SignInWatch(request);
   final _result = Completer<AuthBrowserResult?>();
 
-  /// The page each tab is on, by its DevTools session.
-  final _pages = <String, String>{};
+  /// The DevTools session of each tab.
+  final _tabs = <String>{};
   WebSocket? _socket;
   var _lastId = 0;
   final _replies = <int, Completer<Map<String, dynamic>>>{};
@@ -161,18 +161,12 @@ class ChromiumSignIn {
       return;
     }
     final params = message['params'] as Map<String, dynamic>? ?? const {};
-    final session = message['sessionId'] as String? ?? '';
     switch (message['method']) {
       case 'Target.attachedToTarget':
-        _onTab(params['sessionId'] as String, params['targetInfo'] as Map<String, dynamic>);
+        unawaited(_onTab(params['sessionId'] as String, params['targetInfo'] as Map<String, dynamic>));
       case 'Target.detachedFromTarget':
         // on a Mac or with a background app the browser stays after its last tab
-        if (_pages.remove(params['sessionId']) != null && _pages.isEmpty) _finish(null);
-      case 'Page.frameNavigated':
-        final frame = params['frame'] as Map<String, dynamic>;
-        if (frame['parentId'] == null) _pages[session] = frame['url'] as String;
-      case 'Page.navigatedWithinDocument':
-        _pages[session] = params['url'] as String;
+        if (_tabs.remove(params['sessionId']) && _tabs.isEmpty) _finish(null);
       case 'Network.requestWillBeSent' when params['type'] == 'Document':
         _onHeaders(params['redirectResponse']);
         final result = _watch.onNavigation((params['request'] as Map<String, dynamic>)['url'] as String);
@@ -182,14 +176,14 @@ class ChromiumSignIn {
     }
   }
 
-  void _onTab(String session, Map<String, dynamic> target) {
+  Future<void> _onTab(String session, Map<String, dynamic> target) async {
     if (target['type'] != 'page') return;
-    _pages[session] = target['url'] as String;
-    unawaited(_send('Page.enable', const {}, session));
-    unawaited(_send('Network.enable', const {}, session));
-    if (_opened) return;
+    _tabs.add(session);
+    final first = !_opened;
     _opened = true;
-    unawaited(_send('Page.navigate', {'url': request.url}, session));
+    // before the page is opened, as its first response may be the answer
+    await _send('Network.enable', const {}, session);
+    if (first) unawaited(_send('Page.navigate', {'url': request.url}, session));
   }
 
   void _onHeaders(Object? response) {
@@ -199,7 +193,10 @@ class ChromiumSignIn {
     if (result != null) _finish(result);
   }
 
+  /// Asks which pages are open too, each time: on a busy computer the browser never tells some of the navigations
+  /// (`Page.frameNavigated`), and a user who had signed in waited for good.
   Future<void> _readCookies() async {
+    final targets = await _send('Target.getTargets');
     final reply = await _send('Storage.getCookies');
     final of = _watch.cookiesOf;
     final cookies = <String, String>{};
@@ -211,8 +208,9 @@ class ChromiumSignIn {
         cookies[cookie['name'] as String] = cookie['value'] as String;
       }
     }
-    for (final page in _pages.values) {
-      final result = _watch.onCookies(page, cookies);
+    for (final target in (targets['targetInfos'] as List? ?? const []).cast<Map<String, dynamic>>()) {
+      if (target['type'] != 'page') continue;
+      final result = _watch.onCookies(target['url'] as String, cookies);
       if (result != null) return _finish(result);
     }
   }
