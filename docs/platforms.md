@@ -144,8 +144,9 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
   `ios/Base.xcconfig`.
 - `ScreenStateObserver` runs its display-on callback under the observer lock and does nothing after
   `stop()`.
-- The extension starts its own core when iOS starts it (On-Demand, Settings, the widget); otherwise
-  it waits for the app's `Start`.
+- The extension starts its own core from the last request when iOS starts it (On-Demand, Settings, the
+  widget); otherwise it waits for the app's `Start`. `TunnelStart` tells them apart by the port option only
+  the app passes: iOS passes options of its own in an On-Demand start (`is-on-demand`).
 - `WidgetVPN` (`ios/Shared/WidgetIntents.swift`) starts and stops the saved VPN profile without the app's
   screen: for the home screen widget's Hi button (`ToggleVPNIntent`, iOS 17) and the Control Center toggle
   `HiddifyControl` (`SetVPNIntent`, iOS 18). iOS runs both intents in the app's process, in the background
@@ -212,7 +213,8 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
 - The user's stop always turns On-Demand off. The app's own stop (`byUser: false`: a clean-up, or the one before each
   connect) turns it off for a live tunnel, which iOS would start again at once, and leaves it on when the tunnel is
   already down. iOS can then bring the tunnel up, with the last profile, just before a connect: `VPNManager.connect`
-  turns On-Demand off and ends that tunnel before it starts its own, with On-Demand on again.
+  turns On-Demand off and ends that tunnel before it starts its own, and turns On-Demand on again only after that
+  start, or iOS could start the tunnel first once more.
 - `VPNManager` throws what goes wrong, and `MethodHandler` answers the app with its code: `VPN_PERMISSION` (the user, or a
   restriction, did not let the app add its VPN profile), `SETUP_CONNECTION` or `RESET`. `CoreInterfaceMobile` shows
   it as the reason that the core stopped. "Reset VPN profile" waits until iOS removed the profile, so a connect

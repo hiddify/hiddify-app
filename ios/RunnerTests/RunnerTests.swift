@@ -180,3 +180,21 @@ class WidgetTapTests: XCTestCase {
     XCTAssertEqual(shown.status, "disconnecting")
   }
 }
+
+/// Whether the tunnel starts its core from the last request or waits for the app's Start.
+class TunnelStartTests: XCTestCase {
+
+  func testStartsWithoutTheAppRestoreTheLastRequest() {
+    XCTAssertEqual(TunnelStart(options: nil), .system)
+    XCTAssertEqual(TunnelStart(options: [:]), .system)
+  }
+
+  /// iOS passes options of its own in an On-Demand start.
+  func testAnOnDemandStartRestoresTheLastRequest() {
+    XCTAssertEqual(TunnelStart(options: ["is-on-demand": NSNumber(value: 1)]), .system)
+  }
+
+  func testTheAppStartsTheCoreItself() {
+    XCTAssertEqual(TunnelStart(options: [TunnelStart.portOption: NSNumber(value: 17079)]), .app)
+  }
+}

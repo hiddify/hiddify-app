@@ -67,10 +67,11 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         // Kept, not deleted: when iOS ended the extension and the tunnel came up again, the start
         // removed the only record of the run that ended (#2838).
         Self.trimErrorFile()
-        writeMessage("(packet-tunnel) starting, \(options == nil ? "by the system" : "by the app")")
+        let start = TunnelStart(options: options)
+        writeMessage("(packet-tunnel) starting, \(start == .system ? "by the system" : "by the app")")
         applyStartOptions(options)
 
-        let grpcServiceModePort = (options?["GrpcServiceModePort"] as? NSNumber)?.intValue ?? Self.savedGrpcServiceModePort()
+        let grpcServiceModePort = (options?[TunnelStart.portOption] as? NSNumber)?.intValue ?? Self.savedGrpcServiceModePort()
 
         do {
             try createRequiredDirectories()
@@ -125,9 +126,9 @@ open class ExtensionProvider: NEPacketTunnelProvider {
         // the screen turning on ends the core's sleep pause (see wake())
         screenObserver.start()
 
-        // The app passes options; the system passes none, and no app is there to start the core.
+        // Started by the system (TunnelStart), no app is there to start the core.
         // An empty request makes the core start from the last one the app made, as on Android.
-        if options == nil {
+        if start == .system {
             writeMessage("(packet-tunnel) started by the system, starting the core from the last request")
             do {
                 try HiddifyCore.start("", "")
@@ -202,7 +203,7 @@ open class ExtensionProvider: NEPacketTunnelProvider {
 
     /// The port the app chose for this core when it last started it (17079, or a free one when
     /// another program holds that: lib/hiddifycore/core_interface/core_ports.dart). A start by the
-    /// system (On-Demand, Settings) has no options, and the app looks for the core there.
+    /// system (On-Demand, Settings) does not pass it, and the app looks for the core there.
     private static func savedGrpcServiceModePort() -> Int {
         let file = FilePath.sharedDirectory.appendingPathComponent("grpc_ports.json")
         guard

@@ -440,6 +440,19 @@ public enum WidgetShared {
     }
 }
 
+/// Who started the tunnel. Only the app passes the port of the tunnel's core, and only the app sends that
+/// core a Start next. Other options do not tell: iOS passes its own in an On-Demand start
+/// ("is-on-demand"), and none in a start from the Settings or the widget.
+enum TunnelStart {
+    static let portOption = "GrpcServiceModePort"
+
+    case system, app
+
+    init(options: [String: NSObject]?) {
+        self = options?[Self.portOption] == nil ? .system : .app
+    }
+}
+
 extension NEVPNManager {
     /// Always-on is iOS On-Demand with a rule that connects on any network. It has no probeURL: iOS
     /// would then not connect where that address is blocked, and leave the traffic out of the VPN.

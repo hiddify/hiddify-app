@@ -188,7 +188,9 @@ class VPNManager: ObservableObject {
     
     private func enableVPNManager() async throws {
         manager.isEnabled = true
-        manager.setOnDemand(VPNConfig.shared.alwaysOn)
+        // not before the app's own start (turnOnAlwaysOn): iOS would start the tunnel at once, with the
+        // last profile and not the one the app is connecting
+        manager.setOnDemand(false)
         applyKillSwitch()
         try await manager.saveToPreferences()
         try await manager.loadFromPreferences()
@@ -197,7 +199,7 @@ class VPNManager: ObservableObject {
     /// The stop before a connect leaves On-Demand on when the tunnel is already down (VPNStop), so iOS
     /// can bring the tunnel up between the two. That one runs the last profile and never gets this
     /// connect's options, and the core then answers the app that it is started already: the VPN would
-    /// stay on the old profile. So On-Demand goes off until enableVPNManager turns it on again, and a
+    /// stay on the old profile. So On-Demand goes off until the app's own start (turnOnAlwaysOn), and a
     /// tunnel that iOS started meanwhile ends first.
     private func endSystemStart() async throws {
         guard manager.isOnDemandEnabled else { return }
@@ -210,6 +212,18 @@ class VPNManager: ObservableObject {
         // a tunnel that hangs does not hold the connect back for longer, as in reset
         for _ in 0..<50 where connection.status != .disconnected {
             try await Task.sleep(nanoseconds: 100_000_000)
+        }
+    }
+
+    /// On-Demand for a connection the app has just started, when Always-on is set.
+    private func turnOnAlwaysOn() async {
+        guard VPNConfig.shared.alwaysOn else { return }
+        manager.setOnDemand(true)
+        do {
+            try await manager.saveToPreferences()
+        } catch {
+            NSLog("hiddify: On-Demand was not turned on, iOS will not connect again by itself: %@", error.localizedDescription)
+            manager.setOnDemand(false)
         }
     }
 
@@ -362,10 +376,11 @@ class VPNManager: ObservableObject {
         try await enableVPNManager()
         let options: [String: NSObject] = [
             "Config": config as NSString,
-            "GrpcServiceModePort": NSNumber(value: grpcServiceModePort),
+            TunnelStart.portOption: NSNumber(value: grpcServiceModePort),
             "DisableMemoryLimit": (disableMemoryLimit ? "YES" : "NO") as NSString,
         ]
         try manager.connection.startVPNTunnel(options: options)
+        await turnOnAlwaysOn()
 #endif
         connectTime = .now
     }
