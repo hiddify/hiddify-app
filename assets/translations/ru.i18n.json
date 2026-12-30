@@ -2113,9 +2113,9 @@
     },
     "newVersion": {
       "title": "Доступно обновление",
-      "msg": "Новая версия @:common.appTitle доступна. Обновить сейчас?",
-      "currentVersion": "Текущая версия",
-      "newVersion": "Новая версия",
+      "msg": "Доступна новая версия @:common.appTitle. Обновить сейчас?",
+      "currentVersion": "Текущая версия:",
+      "newVersion": "Новая версия:",
       "changelog": "Что нового",
       "updateNow": "Обновить сейчас",
       "downloading": "Загрузка…",
