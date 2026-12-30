@@ -60,9 +60,10 @@ hiddify-sing-box.
   `chooseAutoMode` also selects the `lowest` or `balance` group on the next list
   (`_applyPendingAutoMode`), because the core keeps the last manual selection across restarts.
   The `speed` goal ("Highest speed", #2939) makes the core turn its transfer check on (a download
-  of at least 512 KB through the fastest servers by ping, one at a time) and pick the server whose
-  transfers took least; the "Check servers with a real transfer" switch only drops servers that
-  fail it, and its sizes, when larger, are the ones the goal uses.
+  of at least 512 KB through the fastest servers by ping, one at a time, with the line left to the
+  user for a while after each, #3178) and pick the server whose transfers took least; the "Check
+  servers with a real transfer" switch only drops servers that fail it, and its sizes, when larger,
+  are the ones the goal uses.
 - **URL test:** `ActiveProxyNotifier.urlTest` (once a second at most) → `UrlTest(tag)`. The core answers
   before the tests end: the proxies page's test button turns until each proxy's `url_test_time` has
   changed, or no new result came for 30 seconds. It shows only while there is a list.
