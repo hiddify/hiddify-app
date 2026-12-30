@@ -384,6 +384,24 @@ void main() {
       expect(ProfileParser.filenameFromContentDisposition(header), equals(persian));
     });
 
+    test("reads the plain unquoted form", () {
+      expect(
+        ProfileParser.filenameFromContentDisposition("attachment; filename=MyProfile.txt"),
+        equals("MyProfile.txt"),
+      );
+      expect(
+        ProfileParser.filenameFromContentDisposition("attachment; filename=My Profile.txt; size=3"),
+        equals("My Profile.txt"),
+      );
+    });
+
+    test("reads the quoted form in any case and with spaces around =", () {
+      expect(
+        ProfileParser.filenameFromContentDisposition('attachment; Filename = "My Profile.txt"'),
+        equals("My Profile.txt"),
+      );
+    });
+
     test("returns empty when no filename is present", () {
       expect(ProfileParser.filenameFromContentDisposition("attachment"), equals(""));
     });
@@ -712,6 +730,59 @@ void main() {
         parseRemoteWithHeaders({"profile-title": "RealTitle"}, userOverride: const UserOverride(name: "   ")),
         (rp) => expect(rp.name, equals("RealTitle")),
       );
+    });
+
+    test("the url fragment is shown decoded, not percent-encoded", () {
+      expectRemote(parseRemoteWithHeaders({}, url: "https://example.com/sub#My%20VPN"), (rp) {
+        expect(rp.name, equals("My VPN"));
+      });
+    });
+
+    test("the name from the url path does not carry its query token", () {
+      expectRemote(parseRemoteWithHeaders({}, url: "https://example.com/sub?token=secret123"), (rp) {
+        expect(rp.name, equals("sub"));
+      });
+      expectRemote(parseRemoteWithHeaders({}, url: "https://example.com/?token=secret123"), (rp) {
+        expect(rp.name, equals("Remote Profile"));
+      });
+    });
+
+    test("a name from the url path is decoded, without its extension and query", () {
+      expectRemote(parseRemoteWithHeaders({}, url: "https://example.com/My%20VPN.txt?token=a/secret123"), (rp) {
+        expect(rp.name, equals("My VPN"));
+      });
+    });
+
+    test("a link without a path is named after its host alone", () {
+      expectRemote(parseRemoteWithHeaders({}, url: "https://user:pass@example.com:8443?token=secret123"), (rp) {
+        expect(rp.name, equals("example.com:8443"));
+      });
+    });
+
+    test("a name that is not percent-encoded UTF-8 does not fail the profile", () {
+      expectRemote(parseRemoteWithHeaders({}, url: "https://example.com/sub#%D3%E6"), (rp) {
+        expect(rp.name, equals("%D3%E6"));
+      });
+      expectRemote(parseRemoteWithHeaders({}, url: "https://example.com/%D3%E6?token=secret123"), (rp) {
+        expect(rp.name, equals("%D3%E6"));
+      });
+    });
+
+    test("a header right after a byte order mark is read", () {
+      final headers = ProfileParser.populateHeaders(content: "\uFEFF#profile-title: Marked\nvless://id@example.com:443");
+      expect(headers.getOrElse((l) => fail('populate failed: $l'))['profile-title'], equals('Marked'));
+    });
+
+    test("headers after many blank lines and spaces are read", () {
+      final headers = ProfileParser.populateHeaders(
+        content:
+            "${'\n' * 12}  #profile-title: Marked\n#subscription-userinfo: upload=1; download=2\nvless://id@example.com:443",
+      );
+      expect(headers.isRight(), isTrue);
+      headers.match((l) => fail('populate failed: $l'), (h) {
+        expect(h['profile-title'], equals('Marked'));
+        expect(h['subscription-userinfo'], equals('upload=1; download=2'));
+      });
     });
 
     test("all-blank sources fall back to Remote Profile", () {

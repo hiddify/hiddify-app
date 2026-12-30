@@ -30,7 +30,7 @@ a deep link (`hiddify://import/…`, after a confirmation dialog that names the 
 from another device on the local network (below). The manual form calls `addManual`; its name field
 is optional (`AddProfileManual`): left empty, the name comes from the subscription as for a pasted
 link (`ProfileParser.parse`: `profile-title`, `content-disposition`, the link's `#fragment`, the last
-part of its path, else "Remote Profile").
+part of its path without the query, which may carry a token, or its host when it has no path, else "Remote Profile").
 
 ### Several links in one text
 

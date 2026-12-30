@@ -445,11 +445,9 @@ class ProfileParser with InfraLogger {
 
   static Map<String, dynamic> _parseHeadersFromContent(String content) {
     final headers = <String, dynamic>{};
-    final content_ = safeDecodeBase64(content);
-    final lines = content_.split("\n");
-    final linesToProcess = lines.length < 10 ? lines.length : 10;
-    for (int i = 0; i < linesToProcess; i++) {
-      final line = lines[i];
+    // blank lines, and what trimLeft drops before a line (spaces, a byte order mark), do not hide a header
+    final lines = safeDecodeBase64(content).split("\n").map((line) => line.trimLeft()).where((line) => line.isNotEmpty);
+    for (final line in lines.take(10)) {
       if (line.startsWith("#") || line.startsWith("//")) {
         final index = line.indexOf(':');
         if (index == -1) continue;
@@ -505,8 +503,8 @@ class ProfileParser with InfraLogger {
   ///
   /// Prefers the RFC 5987 extended form `filename*=UTF-8''<percent-encoded>`,
   /// which is how servers send non-ASCII names (Persian, Chinese, emoji …),
-  /// and falls back to the plain quoted form `filename="name.txt"`. Returns ''
-  /// when neither is present or the extended value can't be decoded.
+  /// and falls back to the plain form, quoted (`filename="name.txt"`) or not. Returns ''
+  /// when none is present or the extended value can't be decoded.
   @visibleForTesting
   static String filenameFromContentDisposition(String header) {
     // filename*=charset'lang'<percent-encoded-value>; charset'lang' is optional here to
@@ -521,8 +519,12 @@ class ProfileParser with InfraLogger {
         }
       }
     }
-    if (RegExp('filename="([^"]*)"').firstMatch(header) case final m?) {
+    if (RegExp(r'filename\s*=\s*"([^"]*)"', caseSensitive: false).firstMatch(header) case final m?) {
       return m.group(1) ?? '';
+    }
+    // many servers leave the quotes out, also around a name with spaces
+    if (RegExp(r'filename\s*=\s*([^;"]+)', caseSensitive: false).firstMatch(header) case final m?) {
+      return m.group(1)?.trim() ?? '';
     }
     return '';
   }
@@ -538,6 +540,16 @@ class ProfileParser with InfraLogger {
       return utf8.decode(base64.decode(base64.normalize(value.trim()))).trim();
     } on FormatException {
       return '';
+    }
+  }
+
+  /// [part] of a link as its user reads it (`My%20VPN` is "My VPN"); as it is written when it is not
+  /// percent-encoded UTF-8, for a name must not fail the profile.
+  static String _decodedPart(String part) {
+    try {
+      return Uri.decodeComponent(part).trim();
+    } catch (_) {
+      return part;
     }
   }
 
@@ -562,15 +574,14 @@ class ProfileParser with InfraLogger {
         }
         if (profile case RemoteProfileEntity(:final url) when !isEncryptedLink(url)) {
           final uri = Uri.parse(url);
-          if (uri.fragment case final fragment when name.isBlank) {
-            name = fragment;
-          }
-          // a link without a path ends with its host, and the user name and password before it
-          // (https://user:pass@host): a password is not shown as the name
-          final shown = uri.userInfo.isEmpty ? url : uri.replace(userInfo: '').toString();
-          if (shown.split("/").lastOrNull case final part? when name.isBlank) {
-            final pattern = RegExp(r"\.(json|yaml|yml|txt)[\s\S]*");
-            name = part.replaceFirst(pattern, "");
+          if (name.isBlank) name = _decodedPart(uri.fragment);
+          // the last part of the path alone: the query may carry the subscription's token. A link without a path
+          // is named after its host, without the user name and password before it
+          if (name.isBlank) {
+            final part = uri.path.isEmpty
+                ? uri.replace(userInfo: '').authority
+                : _decodedPart(uri.path.split("/").last);
+            name = part.replaceFirst(RegExp(r"\.(json|yaml|yml|txt)$"), "");
           }
         }
         if (name.isBlank) {
