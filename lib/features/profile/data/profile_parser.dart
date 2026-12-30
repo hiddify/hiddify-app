@@ -429,18 +429,21 @@ class ProfileParser with InfraLogger {
     Map<String, dynamic> contentHeaders,
     Map<String, dynamic> remoteHeaders,
   ) {
-    for (final entry in contentHeaders.entries) {
-      if (!remoteHeaders.keys.contains(entry.key)) {
-        remoteHeaders[entry.key] = entry.value;
-      }
-    }
     final headers = <String, dynamic>{};
-    for (final entry in remoteHeaders.entries) {
-      if (allowedProfileHeaders.contains(entry.key) && entry.value != null && entry.value.toString().isNotEmpty) {
-        headers[entry.key] = entry.value;
+    for (final key in allowedProfileHeaders) {
+      // a blank remote value says nothing: the body's own header still counts
+      if (_headerValue(remoteHeaders[key]) ?? _headerValue(contentHeaders[key]) case final value?) {
+        headers[key] = value;
       }
     }
     return headers;
+  }
+
+  /// The value of a header, null when it is blank: of one sent more than once (a list, see [_flattenHeaders]),
+  /// the first that is not blank.
+  static Object? _headerValue(Object? value) {
+    if (value is List) return value.map(_headerValue).nonNulls.firstOrNull;
+    return value is String && value.trim().isEmpty ? null : value;
   }
 
   static Map<String, dynamic> _parseHeadersFromContent(String content) {
@@ -575,12 +578,12 @@ class ProfileParser with InfraLogger {
         if (profile case RemoteProfileEntity(:final url) when !isEncryptedLink(url)) {
           final uri = Uri.parse(url);
           if (name.isBlank) name = _decodedPart(uri.fragment);
-          // the last part of the path alone: the query may carry the subscription's token. A link without a path
-          // is named after its host, without the user name and password before it
+          // the last part of the path alone, also before a trailing slash: the query may carry the subscription's
+          // token. A link without a path is named after its host, without the user name and password before it
           if (name.isBlank) {
             final part = uri.path.isEmpty
                 ? uri.replace(userInfo: '').authority
-                : _decodedPart(uri.path.split("/").last);
+                : _decodedPart(uri.path.split("/").lastWhere((part) => part.isNotEmpty, orElse: () => ''));
             name = part.replaceFirst(RegExp(r"\.(json|yaml|yml|txt)$"), "");
           }
         }

@@ -785,6 +785,42 @@ void main() {
       });
     });
 
+    test("a trailing slash does not hide the last path segment", () {
+      expectRemote(parseRemoteWithHeaders({}, url: "https://example.com/sub/"), (rp) {
+        expect(rp.name, equals("sub"));
+      });
+      expectRemote(parseRemoteWithHeaders({}, url: "https://example.com/My%20VPN//?token=secret123"), (rp) {
+        expect(rp.name, equals("My VPN"));
+      });
+    });
+
+    test("a repeated remote header keeps its first value that is not blank", () {
+      final headers = ProfileParser.populateHeaders(
+        content: '',
+        remoteHeaders: {
+          "profile-title": ["First", "Second"],
+          "support-url": ["", "https://example.com/help"],
+        },
+      ).getOrElse((l) => fail('populate failed: $l'));
+      expect(headers, equals({"profile-title": "First", "support-url": "https://example.com/help"}));
+    });
+
+    test("a blank remote header does not hide the one in the body, another does", () {
+      final cases = <(Object, String)>[
+        ("", "Body"),
+        ("  ", "Body"),
+        (["", " "], "Body"),
+        ("Remote", "Remote"),
+      ];
+      for (final (remote, title) in cases) {
+        final headers = ProfileParser.populateHeaders(
+          content: "#profile-title: Body\nvless://id@example.com:443",
+          remoteHeaders: {"profile-title": remote},
+        ).getOrElse((l) => fail('populate failed: $l'));
+        expect(headers['profile-title'], equals(title), reason: "remote: $remote");
+      }
+    });
+
     test("all-blank sources fall back to Remote Profile", () {
       expectRemote(
         parseRemoteWithHeaders({"content-disposition": whitespaceContentDisposition}),
