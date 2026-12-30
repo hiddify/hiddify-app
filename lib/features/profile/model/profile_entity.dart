@@ -228,6 +228,10 @@ abstract class UserOverride with _$UserOverride {
     /// until the user chose: then as a profile whose filter was never touched.
     UserOverride? hopFilter,
 
+    /// The password that opens the content of the subscription, when its server sends it locked with one:
+    /// the user gave it once, and every update needs it. Never sent to the core as an option.
+    String? openingPassword,
+
     /// Windows/Linux: whether to prefer elevated admin_bgservice for privileged
     /// proxy features. Subscription sync must not overwrite this field.
     @Default(UserAdminPreference.unset) UserAdminPreference adminPreference,

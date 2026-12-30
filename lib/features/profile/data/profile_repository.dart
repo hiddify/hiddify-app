@@ -36,6 +36,10 @@ typedef DuplicateProfileCallback = Future<DuplicateProfileChoice?> Function(Prof
 /// password of its VPN server; returns it as it is when there is nothing to ask.
 typedef CompleteContentCallback = Future<String> Function(String content);
 
+/// Asks the user for the password a downloaded subscription is locked with; [wrong] when the one they just gave did
+/// not open it. Null when they cancelled.
+typedef OpeningPasswordCallback = Future<String?> Function({required bool wrong});
+
 abstract interface class ProfileRepository {
   TaskEither<ProfileFailure, Unit> init();
   TaskEither<ProfileFailure, ProfileEntity?> getById(String id);
@@ -70,6 +74,9 @@ abstract interface class ProfileRepository {
   /// [onSkipped] is told when some links of the subscription could not be read and are not in the profile.
   /// [completeContent] is given the downloaded content of a new profile before the core reads it. An update does not
   /// call it: it keeps what the user gave the profile before.
+  /// [askPassword] is asked when the content is locked with a password, and the one the profile keeps does not open it.
+  /// The one that opens it is kept with the profile ([UserOverride.openingPassword]), for its next updates; without
+  /// [askPassword] (an update nobody attends), or when the user cancels, a locked content is a failure.
   TaskEither<ProfileFailure, Unit> upsertRemote(
     String url, {
     String? replaces,
@@ -81,6 +88,7 @@ abstract interface class ProfileRepository {
     DownloadRetryCallback? onRetry,
     SkippedLinksCallback? onSkipped,
     CompleteContentCallback? completeContent,
+    OpeningPasswordCallback? askPassword,
   });
 
   /// Adds [content] as a local profile; returns its id.
@@ -95,6 +103,7 @@ abstract interface class ProfileRepository {
     String tempPath,
     String? profileOverride,
     bool debug, {
+    String? password,
     SkippedLinksCallback? onSkipped,
   });
   TaskEither<ProfileFailure, String> generateConfig(String id);
@@ -253,6 +262,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
     DownloadRetryCallback? onRetry,
     SkippedLinksCallback? onSkipped,
     CompleteContentCallback? completeContent,
+    OpeningPasswordCallback? askPassword,
   }) =>
       TaskEither.tryCatch(() async {
         // every way in (typed, pasted, a deep link) stores and fetches the host in ASCII (#2720)
@@ -337,29 +347,36 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                 // so a failure leaves the stored config and the profile's row as they were
                 (profEntity) => _storedConfig(file).flatMap(
                   (before) =>
-                      validateConfig(
+                      _validateOpening(
                             stagedFile.path,
                             tempFile.path,
                             ProfileParser.profileOverrideHelper(profile: profEntity),
-                            false,
+                            kept: read.userOverride?.openingPassword,
+                            ask: askPassword,
                             onSkipped: onSkipped,
                           )
                           .mapLeft((failure) => _withReceived(failure, received))
-                          .flatMap((_) => _keepOvpnUserEdits(id, stagedFile, before))
+                          .flatMap((password) => _keepOvpnUserEdits(id, stagedFile, before).map((_) => password))
                           .flatMap(
-                            (_) => TaskEither.tryCatch(() async {
+                            (password) => TaskEither.tryCatch(() async {
                               await stagedFile.rename(file.path);
-                              return unit;
+                              return password;
                             }, ProfileFailure.unexpected),
                           )
-                          .flatMap((_) => _markServerless(profEntity, file))
                           .flatMap(
-                            (profEntity) => TaskEither.tryCatch(() async {
+                            (password) => _markServerless(profEntity, file).map((profEntity) => (profEntity, password)),
+                          )
+                          .flatMap(
+                            (checked) => TaskEither.tryCatch(() async {
+                              final (profEntity, password) = checked;
                               // the download with the new link succeeded: the profile keeps it
                               if (takesLink) {
                                 await _profileDataSource.edit(id, ProfileEntriesCompanion(url: Value(remote.url)));
                               }
-                              await _profileDataSource.edit(id, await _keepingChanges(read, profEntity, userOverride));
+                              await _profileDataSource.edit(
+                                id,
+                                await _keepingChanges(read, profEntity, userOverride, password),
+                              );
                               return unit;
                             }, ProfileFailure.unexpected),
                           ),
@@ -380,15 +397,22 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
               .flatMap((profEntity) => _completeContent(tempFile, completeContent).map((_) => profEntity))
               .flatMap(
                 (profEntity) =>
-                    validateConfig(
+                    _validateOpening(
                           file.path,
                           tempFile.path,
                           ProfileParser.profileOverrideHelper(profile: profEntity),
-                          false,
+                          ask: askPassword,
                           onSkipped: onSkipped,
                         )
                         .mapLeft((failure) => _withReceived(failure, received))
-                        .flatMap((_) => _markServerless(profEntity, file))
+                        .flatMap(
+                          (password) => _markServerless(
+                            password == null
+                                ? profEntity
+                                : profEntity.copyWith(userOverride: Value(_withPassword(userOverride, password).toStr())),
+                            file,
+                          ),
+                        )
                         .flatMap(
                           (profEntity) => TaskEither.tryCatch(() async {
                             await _profileDataSource.insert(
@@ -514,18 +538,55 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
     );
   }
 
+  static UserOverride _withPassword(UserOverride? override, String password) =>
+      (override ?? const UserOverride()).copyWith(openingPassword: password);
+
+  /// [validateConfig] of a downloaded content. While it is locked with a password that [kept], the one the profile
+  /// keeps, does not open, [ask]s the user for it; ends with the password they gave, null when none was needed.
+  TaskEither<ProfileFailure, String?> _validateOpening(
+    String path,
+    String tempPath,
+    String? profileOverride, {
+    String? kept,
+    OpeningPasswordCallback? ask,
+    SkippedLinksCallback? onSkipped,
+  }) => TaskEither(() async {
+    String? given;
+    while (true) {
+      final result = await validateConfig(
+        path,
+        tempPath,
+        profileOverride,
+        false,
+        password: given ?? kept,
+        onSkipped: onSkipped,
+      ).run();
+      final failure = result.getLeft().toNullable();
+      if (failure is! ProfileInvalidConfigFailure || !failure.needPassword || ask == null) {
+        return result.map((_) => given);
+      }
+      final password = await ask(wrong: given != null);
+      if (password == null) return left(failure);
+      given = password;
+    }
+  });
+
   /// [updated], what an update saves for the profile that was [read] before its download. The download can take
-  /// a minute: what the user changed on the profile meanwhile stays.
+  /// a minute: what the user changed on the profile meanwhile stays. [password] opened the content, when the user
+  /// was asked for it.
   Future<ProfileEntriesCompanion> _keepingChanges(
     ProfileEntity read,
     ProfileEntriesCompanion updated,
     UserOverride? given,
+    String? password,
   ) async {
     final now = (await _profileDataSource.getById(read.id))?.toEntity();
     final renamed = now != null && now.name != read.name;
+    var override = given == null ? null : _withGiven(now?.userOverride, given);
+    if (password != null) override = _withPassword(override ?? now?.userOverride, password);
     return updated.copyWith(
       name: renamed ? const Value.absent() : updated.name,
-      userOverride: given == null ? const Value.absent() : Value(_withGiven(now?.userOverride, given).toStr()),
+      userOverride: override == null ? const Value.absent() : Value(override.toStr()),
     );
   }
 
@@ -581,6 +642,7 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
     String tempPath,
     String? profileOverride,
     bool debug, {
+    String? password,
     SkippedLinksCallback? onSkipped,
   }) =>
       TaskEither.fromEither(_configOptionRepo.fullOptionsOverrided(profileOverride))
@@ -594,9 +656,12 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                   options: overridedOptions,
                   connectionOptions: _connectionOptions,
                   hwid: _hwid?.call() ?? '',
+                  password: password ?? '',
                   onSkipped: onSkipped,
                 )
-                .mapLeft(ProfileFailure.invalidConfig),
+                .mapLeft(
+                  (failure) => ProfileFailure.invalidConfig(failure.message, null, null, failure.needPassword),
+                ),
           );
 
   /// The options the active profile connects with, null without one.

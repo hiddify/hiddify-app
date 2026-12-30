@@ -79,6 +79,16 @@ Future<Credentials?> askSubscriptionCredentials(Ref ref, String link) {
       );
 }
 
+/// Asks the user for the password the content of a subscription is locked with, and tells that it is kept with the
+/// profile; null when cancelled, or when the user left while it was downloading.
+Future<String?> _askOpeningPassword(Ref ref, {required bool wrong}) async {
+  if (!ref.mounted) return null;
+  final p = ref.read(translationsProvider).requireValue.pages.profiles.protection;
+  return await ref
+      .read(dialogNotifierProvider.notifier)
+      .show<String>(PasswordDialog(message: p.subscriptionLocked, error: wrong ? p.wrongPassword : null));
+}
+
 /// A download attempt that failed while the next one runs, for the add profile sheet to show why
 /// it takes longer; null while no attempt failed.
 typedef ProfileDownloadRetry = ({ProfileDownloadFailure failure, int next, int of});
@@ -349,6 +359,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
         onRetry: _onRetry,
         onSkipped: _onSkipped,
         completeContent: _withSubscriptionCredentials,
+        askPassword: _askPassword,
       );
     } else if (LinkParser.parse(input) case (final rs)?) {
       loggy.debug("adding remote profile");
@@ -366,6 +377,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           onRetry: _onRetry,
           onSkipped: _onSkipped,
           completeContent: _withSubscriptionCredentials,
+          askPassword: _askPassword,
         ),
       );
       // an http(s) link the user gave, not the subscription of a deep link, may be an HTTP(S) proxy.
@@ -424,6 +436,8 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
       link = ProfileCredentials.withBasicAuth(link, credentials);
     }
   });
+
+  Future<String?> _askPassword({required bool wrong}) => _askOpeningPassword(ref, wrong: wrong);
 
   /// [_withOvpnCredentials] for the [content] of a subscription being added. One with several servers without
   /// credentials is added as it is: they may not share an account, and one answer would go to all of them.
@@ -557,6 +571,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           onRetry: _onRetry,
           onSkipped: _onSkipped,
           completeContent: _withSubscriptionCredentials,
+          askPassword: _askPassword,
         ),
       );
       return await task
@@ -595,11 +610,19 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
 
   /// Updates [profile]; while its server asks for a user name and password, asks the user for them
   /// and keeps them in its link once the update with them succeeds: the link stays as it is when
-  /// they are refused. A bulk update runs unattended and does not ask.
+  /// they are refused. A content locked with a password that the profile does not keep asks for it too. A bulk
+  /// update runs unattended and does not ask.
   TaskEither<ProfileFailure, Unit> _update(RemoteProfileEntity profile, {required bool isBulk}) => TaskEither(() async {
     var url = profile.url;
     while (true) {
-      final result = await _profilesRepo.upsertRemote(url, profileId: profile.id, onSkipped: (s) => _skipped = s).run();
+      final result = await _profilesRepo
+          .upsertRemote(
+            url,
+            profileId: profile.id,
+            onSkipped: (s) => _skipped = s,
+            askPassword: isBulk ? null : ({required wrong}) => _askOpeningPassword(ref, wrong: wrong),
+          )
+          .run();
       final failure = result.getLeft().toNullable();
       // a link encrypted with the app key is the core's alone to open: credentials can not be put in it
       if (isBulk || isEncryptedLink(url)) return result;

@@ -52,6 +52,9 @@ Future<bool> hotReloadCore(CoreClient client, StartRequest request) async {
   return false;
 }
 
+/// Why the core could not read a profile. [needPassword]: it is locked with a password that was not given, or was wrong.
+typedef ConfigCheckFailure = ({String message, bool needPassword});
+
 class HiddifyCoreService with InfraLogger {
   HiddifyCoreService(this.ref, {CoreInterface? core}) : core = core ?? getCoreInterface();
   final Ref ref;
@@ -273,20 +276,23 @@ class HiddifyCoreService with InfraLogger {
   ///
   /// The connection does not wait for the check, which can take a minute: it sends its own options with
   /// each start and reload, and the core reads a profile (`Parse`) the same with any options.
-  TaskEither<String, Unit> validateConfigByPath(
+  ///
+  /// [password] opens a content locked with one; the failure tells when it needs it, or when it is wrong.
+  TaskEither<ConfigCheckFailure, Unit> validateConfigByPath(
     String path,
     String tempPath,
     bool debug, {
     required SingboxConfigOption options,
     Future<SingboxConfigOption?> Function()? connectionOptions,
     String hwid = '',
+    String password = '',
     SkippedLinksCallback? onSkipped,
   }) => TaskEither(
     () => _inChecksOrder(() async {
       final sent = await _inOptionsOrder(() => _sendToFront(options));
-      if (sent.isLeft()) return sent;
+      if (sent.getLeft().toNullable() case final error?) return left((message: error, needPassword: false));
       try {
-        return await _parse(path, tempPath, hwid, onSkipped);
+        return await _parse(path, tempPath, hwid, password, onSkipped);
       } finally {
         await _inOptionsOrder(() => _putConnectionOptionsBack(connectionOptions));
       }
@@ -305,16 +311,25 @@ class HiddifyCoreService with InfraLogger {
     }
   }
 
-  Future<Either<String, Unit>> _parse(
+  Future<Either<ConfigCheckFailure, Unit>> _parse(
     String path,
     String tempPath,
     String hwid,
+    String password,
     SkippedLinksCallback? onSkipped,
   ) async {
-      final request = ParseRequest(tempPath: tempPath, configPath: path, debug: false, hwid: hwid);
+      final request = ParseRequest(
+        tempPath: tempPath,
+        configPath: path,
+        debug: false,
+        hwid: hwid,
+        password: password,
+      );
       try {
         final response = await _onFront((c) => c.parse(request, options: CallOptions(timeout: _checkLimit)));
-        if (response.responseCode != ResponseCode.OK) return left(_parseFailure(response));
+        if (response.responseCode != ResponseCode.OK) {
+          return left((message: _parseFailure(response), needPassword: response.needPassword));
+        }
         if (response.skippedLinks > 0) {
           loggy.warning("${response.skippedLinks} links could not be read, the first: ${response.skippedReason}");
           onSkipped?.call((
@@ -327,7 +342,7 @@ class HiddifyCoreService with InfraLogger {
           ));
         }
       } catch (e) {
-        return left(e.toString());
+        return left((message: e.toString(), needPassword: false));
       }
       return right(unit);
   }

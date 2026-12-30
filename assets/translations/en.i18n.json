@@ -485,6 +485,7 @@
         "fullMsg": "This profile is encrypted by its provider. You can connect with it, but its config cannot be viewed, edited or shared.",
         "fieldsMsg": "The servers, addresses and secrets of this profile are encrypted. You can change its other settings.",
         "cannotUnderstand": "I do not understand this link. If it is encrypted content, enter its password.",
+        "subscriptionLocked": "This subscription looks locked. If it is, enter its password. The app keeps the password with the profile, for its next updates.",
         "wrongPassword": "The password is wrong. Try again.",
         "password": "Password",
         "showPassword": "Show password",

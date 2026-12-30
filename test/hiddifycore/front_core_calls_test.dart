@@ -124,7 +124,7 @@ void main() {
           options: container.read(ConfigOptions.singboxConfigOptions),
         )
         .run();
-    expect(result.getLeft().toNullable(), 'core setup failed');
+    expect(result.getLeft().toNullable()?.message, 'core setup failed');
     await expectLater(service.configInspect(''), throwsA(isA<CoreSetupFailure>()));
   });
 }

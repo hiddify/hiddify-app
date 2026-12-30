@@ -147,17 +147,28 @@ class _Repo extends ProfileRepositoryImpl {
   /// The links the core says it could not read.
   SkippedLinks? skipped;
 
+  /// The password that opens the content; null when it is not locked.
+  String? lockedWith;
+
+  /// The passwords the content was read with, in order.
+  final tried = <String?>[];
+
   @override
   TaskEither<ProfileFailure, Unit> validateConfig(
     String path,
     String tempPath,
     String? profileOverride,
     bool debug, {
+    String? password,
     SkippedLinksCallback? onSkipped,
   }) =>
       TaskEither(() async {
         tempFileSeen = File(tempPath).existsSync();
         given = await File(tempPath).readAsString();
+        tried.add(password);
+        if (lockedWith != null && password != lockedWith) {
+          return left(const ProfileFailure.invalidConfig('locked', null, null, true));
+        }
         if (!valid) return left(const ProfileFailure.invalidConfig());
         // as the core does: the converted config at the path it is given
         await File(path).writeAsString(converted);
@@ -224,6 +235,70 @@ void main() {
     expect((await updated.upsertRemote('https://example.com/sub', completeContent: complete).run()).isRight(), true);
     expect(asked, hasLength(1));
     expect(updated.given, _FakeParser.body);
+  });
+
+  // hiddify-app#3185: a subscription locked with an opening password failed as one with no server
+  group('a subscription locked with a password', () {
+    const url = 'https://example.com/sub';
+    UserOverride? kept(ProfileEntriesCompanion entry) => UserOverride.fromStr(entry.userOverride.value);
+
+    /// Answers with [passwords] in order; [asked] gets whether each question followed a wrong one.
+    OpeningPasswordCallback answers(List<String?> passwords, List<bool> asked) => ({required wrong}) async {
+      asked.add(wrong);
+      return passwords[asked.length - 1];
+    };
+
+    test('added: asks until it opens, and keeps the password with the name given', () async {
+      final source = _FakeDataSource();
+      final asked = <bool>[];
+      final repo = _Repo(source, paths)..lockedWith = 'secret';
+      final result = await repo
+          .upsertRemote(
+            url,
+            userOverride: const UserOverride(name: 'mine'),
+            askPassword: answers(['bad', 'secret'], asked),
+          )
+          .run();
+      expect(result.isRight(), true);
+      expect(asked, [false, true]);
+      expect(repo.tried, [null, 'bad', 'secret']);
+      expect(kept(source.inserts.single), const UserOverride(name: 'mine', openingPassword: 'secret'));
+    });
+
+    test('cancelled: nothing is added, and the failure carries what was received', () async {
+      final source = _FakeDataSource();
+      final repo = _Repo(source, paths)..lockedWith = 'secret';
+      final result = await repo.upsertRemote(url, askPassword: answers([null], [])).run();
+      final failure = result.getLeft().toNullable()! as ProfileInvalidConfigFailure;
+      expect(failure.needPassword, true);
+      expect(failure.received?.text, _FakeParser.body);
+      expect(source.inserts, isEmpty);
+      expect(leftTempFiles(), isEmpty);
+    });
+
+    test('updated: opens with the password kept, asking nobody', () async {
+      final source = _FakeDataSource(
+        remoteEntry.copyWith(userOverride: Value(const UserOverride(openingPassword: 'secret').toStr())),
+      );
+      final repo = _Repo(source, paths)..lockedWith = 'secret';
+      expect((await repo.upsertRemote(url, profileId: remoteEntry.id).run()).isRight(), true);
+      expect(repo.tried, ['secret']);
+      expect(source.edits.single.$2.userOverride.present, false);
+    });
+
+    test('updated after its password changed: fails with nobody to ask, else keeps the new one', () async {
+      final source = _FakeDataSource(
+        remoteEntry.copyWith(userOverride: Value(const UserOverride(keepTop: 3, openingPassword: 'old').toStr())),
+      );
+      final repo = _Repo(source, paths)..lockedWith = 'new';
+      expect((await repo.upsertRemote(url, profileId: remoteEntry.id).run()).isLeft(), true);
+      expect(source.edits, isEmpty);
+      final asked = <bool>[];
+      final result = await repo.upsertRemote(url, profileId: remoteEntry.id, askPassword: answers(['new'], asked)).run();
+      expect(result.isRight(), true);
+      expect(asked, [false]);
+      expect(kept(source.edits.single.$2), const UserOverride(keepTop: 3, openingPassword: 'new'));
+    });
   });
 
   test('a deleted profile is not made the active one, and that is told', () async {
