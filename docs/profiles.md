@@ -290,7 +290,8 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   `sstp-server` is hidden). The picker shows it once `assets/config_editor/config_schema.json` is regenerated.
 - **OpenConnect (AnyConnect):** `openconnect` (Cisco AnyConnect, ocserv, GlobalProtect, Fortinet, F5, Pulse, Juniper;
   `with_openconnect`) is a core endpoint too. The core imports an `openconnect://user:pass@host:port?flavor=&group=&sni=&insecure=1#name`
-  link. Its errors are in the words of OpenVPN's, so `OvpnPrompt` asks for the user name and password, or for trust; the fingerprint is of the
+  link, with `secret=` for an ocserv in camouflage (`camouflage_secret`, sent only to that server) and `bmtu=` for the MTU of the network
+  under it (`base_mtu`). Its errors are in the words of OpenVPN's, so `OvpnPrompt` asks for the user name and password, or for trust; the fingerprint is of the
   certificate's **public key** (`TrustCertificateDialog.publicKey`), pinned as `tls.peer_fingerprint: "sha256:<hex>"`. What the server asks
   beyond these (a one-time code, a group) is a form its login waits with, `OutboundInfo.authChallenge`: `OvpnPrompt` shows it
   (`OvpnAnswerNeed`, `AuthChallengeDialog`) and gives the answer to that same login (`HiddifyCoreService.answerAuthChallenge`).

@@ -251,6 +251,14 @@
    "description": "The login group, when the server lists several. Write it as the server names it.",
    "label": "Login group"
   },
+  "openconnect.base_mtu": {
+   "description": "The MTU of the network under the VPN. Set a lower one, such as `1300`, when the VPN connects but large pages do not load. The default is 1406.",
+   "label": "Network MTU"
+  },
+  "openconnect.camouflage_secret": {
+   "description": "The camouflage secret of an ocserv server that looks like a normal website: what comes after `?` in its address, such as `https://vpn.example.com/?secret`. Leave it empty for other servers.",
+   "label": "Camouflage secret"
+  },
   "openconnect.flavor": {
    "description": "The kind of server: `anyconnect` (Cisco AnyConnect and ocserv), `gp` (GlobalProtect), `fortinet`, `f5`, `pulse` or `nc` (Juniper Network Connect). `anyconnect` is used by default.",
    "label": "Server type"
