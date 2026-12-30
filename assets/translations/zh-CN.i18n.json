@@ -137,6 +137,7 @@
       "sort": "排序代理",
       "filter": {
         "title": "筛选代理",
+        "hopNote": "仅当“$hop”使用“$profile”中的代理时生效。",
         "subtitle": "仅运行匹配的代理，较慢的代理休眠。",
         "maxPing": "最高延迟 (ms)",
         "currentPing": "当前代理：$ping ms",

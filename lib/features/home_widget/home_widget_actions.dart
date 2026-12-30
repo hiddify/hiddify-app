@@ -5,6 +5,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/features/app_based_routing/overview/app_based_routing_notifier.dart';
+import 'package:hiddify/features/chain/notifier/chain_hop_filters.dart';
 import 'package:hiddify/features/chain/notifier/active_chain.dart';
 import 'package:hiddify/features/chain/notifier/chain_switch.dart';
 import 'package:hiddify/features/connection/data/connection_repository.dart';
@@ -192,6 +193,7 @@ Future<SingboxConfigOption> coreOptions(ProviderReader read, ProfileEntity profi
     configOptionRepositoryProvider,
   ).fullOptionsOverrided(profile.profileOverride()).getOrElse((l) => throw StateError('options: $l')),
   read(profilePathResolverProvider),
+  read(chainHopFiltersProvider).of,
 );
 
 /// Keeps [json] as the [coreStartOptionsFile], whole: the service never reads half of it.

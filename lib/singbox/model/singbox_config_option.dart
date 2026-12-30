@@ -398,6 +398,8 @@ abstract class SingboxExtraSecurityProfileOption with _$SingboxExtraSecurityProf
     // the profile's config, put in only as the options are sent to the core: a privileged engine
     // (desktop service, macOS extension) cannot read the app's configs folder
     @JsonKey(includeIfNull: false) String? content,
+    // which of the profile's proxies the hop runs (ProfileEntity.hopFilter), put in with the config
+    @JsonKey(includeIfNull: false) Map<String, dynamic>? filter,
   }) = _SingboxExtraSecurityProfileOption;
 
   factory SingboxExtraSecurityProfileOption.fromJson(Map<String, dynamic> json) =>
@@ -411,6 +413,8 @@ abstract class SingboxUnblockerProfileOption with _$SingboxUnblockerProfileOptio
     required String? id,
     // see [SingboxExtraSecurityProfileOption.content]
     @JsonKey(includeIfNull: false) String? content,
+    // see [SingboxExtraSecurityProfileOption.filter]
+    @JsonKey(includeIfNull: false) Map<String, dynamic>? filter,
   }) = _SingboxUnblockerProfileOption;
 
   factory SingboxUnblockerProfileOption.fromJson(Map<String, dynamic> json) =>

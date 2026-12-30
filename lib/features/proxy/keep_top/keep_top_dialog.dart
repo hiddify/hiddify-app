@@ -5,8 +5,8 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:gap/gap.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
-import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top_widgets.dart';
@@ -54,8 +54,9 @@ class ProxiesFilterAction extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
-    final profile = ref.watch(activeProfileProvider).value;
-    if (profile == null) return const SizedBox.shrink();
+    final shownFilter = ref.watch(shownFilterProvider);
+    if (shownFilter == null) return const SizedBox.shrink();
+    final (:profile, :hop) = shownFilter;
     final all = ref.watch(profileProxyListProvider(profile.id)).value ?? const <ProfileProxy>[];
     final keepTop = profile.keepTop;
     final total = countOfKinds(all, profile.keepTopProtocols, profile.keepTopTransports, profile.keepTopSecurity);
@@ -69,7 +70,7 @@ class ProxiesFilterAction extends ConsumerWidget {
       isSelected: filtered,
       icon: const Icon(Icons.filter_alt_outlined),
       selectedIcon: const Icon(Icons.filter_alt_rounded),
-      onPressed: () => ref.read(keepTopNotifierProvider.notifier).choose(profile),
+      onPressed: () => ref.read(keepTopNotifierProvider.notifier).choose(profile, hop: hop),
     );
   }
 }
@@ -97,7 +98,8 @@ List<String>? _orNull(Iterable<String> values) => values.isEmpty ? null : values
 /// ([regions]: the profile's, with how many proxies each has), the names, and leaving out insecure,
 /// duplicate and invalid ones. Pops the profile's override with the choices, for the caller to
 /// save in one change; null when dismissed. What the user did not touch stays as it was: a count
-/// from the subscription is not made the user's own.
+/// from the subscription is not made the user's own. With [hop], it is the filter for the proxies the
+/// hop takes from [profile] (ProfileEntity.asHop), and says so.
 class KeepTopDialog extends HookConsumerWidget {
   const KeepTopDialog({
     super.key,
@@ -105,12 +107,14 @@ class KeepTopDialog extends HookConsumerWidget {
     required this.proxies,
     this.regions = const [],
     this.currentPing,
+    this.hop,
   });
 
   final ProfileEntity profile;
   final List<ProfileProxy> proxies;
   final List<(String, int)> regions;
   final int? currentPing;
+  final ChainType? hop;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -192,6 +196,7 @@ class KeepTopDialog extends HookConsumerWidget {
           .showKeepTags(
             profile: profile.copyWith(userOverride: o.copyWith(keepTags: tags.value)),
             proxies: proxies,
+            hop: hop,
           );
       if (chosen != null && chosen.isNotEmpty && context.mounted) tags.value = chosen;
     }
@@ -355,6 +360,14 @@ class KeepTopDialog extends HookConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (hop case final hop?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    text.hopNote(hop: hop.present(t), profile: profile.name),
+                    style: theme.textTheme.bodyMedium?.copyWith(color: s.primary),
+                  ),
+                ),
               Text(text.subtitle, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
               section(keepText.howMany, [
                 for (final c in counts)

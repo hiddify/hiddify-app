@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
@@ -710,10 +711,10 @@ class _KeepTop extends KeepTopNotifier {
   final woken = <String>[];
 
   @override
-  Future<void> wakeAll(String id) async => woken.add(id);
+  Future<void> wakeAll(String id, {ChainType? hop}) async => woken.add(id);
 
   @override
-  Future<void> restore(String id) async {}
+  Future<void> restore(String id, {ChainType? hop}) async {}
 }
 
 /// The picker's note on why the proxies have no ping (#3108).

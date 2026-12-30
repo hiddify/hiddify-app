@@ -212,7 +212,9 @@ details), that takes the hop's proxies from another subscription. The setting ke
 `ConnectionRepositoryImpl.withChainProfileContent` adds that profile's stored config
 (`configs/<id>.json`, the output of the core's `Parse`) as `profile.content`: the desktop service and
 the macOS extension cannot read the app's folders. The kept snapshot (`configOptionsSnapshot`) has no
-content, so settings comparisons are not affected.
+content, so settings comparisons are not affected. Beside it goes `profile.filter`, which of that profile's proxies the
+hop runs: a filter of its own (see [proxies-and-stats.md](proxies-and-stats.md#filter)), set on the proxies page and in
+the chain options (`HopFilterTile`).
 
 The core (`chain_profile.go`) reads that config as it reads the main profile and patches its proxies
 with the same settings. It builds a group from them: a lowest-delay "auto" balancer and a selector over

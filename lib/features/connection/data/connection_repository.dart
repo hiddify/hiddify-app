@@ -8,6 +8,7 @@ import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/router/dialog/widgets/admin_bg_service_dialogs.dart';
 import 'package:hiddify/core/utils/exception_handler.dart';
+import 'package:hiddify/features/chain/notifier/chain_hop_filters.dart';
 import 'package:hiddify/features/connection/model/connection_failure.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
@@ -458,13 +459,18 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
   /// see [withChainProfileContentFrom].
   @visibleForTesting
   Future<SingboxConfigOption> withChainProfileContent(SingboxConfigOption options) =>
-      withChainProfileContentFrom(options, profilePathResolver);
+      withChainProfileContentFrom(options, profilePathResolver, ref.read(chainHopFiltersProvider).of);
 }
 
 /// [options] with the config of the profile a "profile" chain hop takes its proxies from, read from
 /// the app's configs folder: the engine that runs the hop may not reach that folder (the desktop
-/// service, the macOS extension). A missing file is left to the core, which refuses the start.
-Future<SingboxConfigOption> withChainProfileContentFrom(SingboxConfigOption options, ProfilePathResolver resolver) async {
+/// service, the macOS extension). A missing file is left to the core, which refuses the start. With it goes
+/// which of the profile's proxies the hop runs, by [filterOf] the profile's id.
+Future<SingboxConfigOption> withChainProfileContentFrom(
+  SingboxConfigOption options,
+  ProfilePathResolver resolver,
+  Future<Map<String, dynamic>?> Function(String id) filterOf,
+) async {
   if (options.chainModeInUse != ChainMode.profile) return options;
   Future<String?> read(String? id) async {
     if (id == null || id.isEmpty) return null;
@@ -472,11 +478,17 @@ Future<SingboxConfigOption> withChainProfileContentFrom(SingboxConfigOption opti
     return await file.exists() ? file.readAsString() : null;
   }
 
+  Future<Map<String, dynamic>?> filter(String? id) async => id == null || id.isEmpty ? null : filterOf(id);
+
   return switch (options.chainStatus) {
     ChainStatus.extraSecurity => options.copyWith.extraSecurity.profile(
       content: await read(options.extraSecurity.profile.id),
+      filter: await filter(options.extraSecurity.profile.id),
     ),
-    ChainStatus.unblocker => options.copyWith.unblocker.profile(content: await read(options.unblocker.profile.id)),
+    ChainStatus.unblocker => options.copyWith.unblocker.profile(
+      content: await read(options.unblocker.profile.id),
+      filter: await filter(options.unblocker.profile.id),
+    ),
     ChainStatus.off => options,
   };
 }

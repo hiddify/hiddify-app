@@ -115,6 +115,17 @@ touched changed (a count from the subscription's header is not made the user's o
 `KeepTopNotifier.choose` saves it in one change and a connected profile reconnects (a hot reload);
 `KeepTopNotifier.edit` only returns it, for the profile page, which saves it with its Save button.
 
+**The filter of a chain hop.** While extra security or the unblocker takes its proxies from another profile, which
+of them run is a filter of its own, `UserOverride.hopFilter`, kept on that other profile: the same fields, for the hop
+alone. The profile's own filter does not count in the hop, and the main profile's does not either; until the user
+chose, it is as a filter never touched (the subscription's `keep-top`, else 5). It is set in the same `KeepTopDialog`,
+which then says whose it is (`hopNote`): from the proxies page while the hop's group is shown (`shownFilterProvider`
+tells which filter the button and the card are for), and from the chain settings, connected or not (`HopFilterTile`). In
+code the profile is then `ProfileEntity.asHop`, with a `hop` beside it, and must not be saved as it is:
+`KeepTopNotifier` writes the answer into `hopFilter`. `ChainHopFilters` gives it to the core as `profile.filter` of the hop
+(hiddify-core `config.ChainProfileFilter`), with the profile's config. A hop's proxies run under other tags than in
+their profile: `ProxiesOverviewNotifier.running(hop)` has them by the profile's.
+
 - How many: `keepTop`, or `keepTags` picked by hand (`KeepTagsDialog`). With picks by hand the ping,
   protocol, transport and region sections are hidden: the core does not look at them then. The picker
   runs every proxy of the active profile while it is open (`wakeAll`) and what is saved again after it

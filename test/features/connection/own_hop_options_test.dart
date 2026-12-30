@@ -48,21 +48,39 @@ void main() {
           .read(configOptionRepositoryProvider)
           .fullOptionsOverrided(_profile('p', override).profileOverride())
           .getOrElse((failure) => throw failure);
-      final json = (await withChainProfileContentFrom(options, paths)).toJson();
+      final json = (await withChainProfileContentFrom(options, paths, (id) async => {'keep-names': [id]})).toJson();
       return jsonDecode(jsonEncode(json)) as Map<String, dynamic>;
     }
 
     final one = await sent(const UserOverride(chain: ChainStatus.unblocker, chainProfileId: 'a'));
     expect(one['chain-status'], 'unblocker');
     expect((one['unblocker'] as Map)['mode'], 'profile');
-    expect((one['unblocker'] as Map)['profile'], {'id': 'a', 'content': 'config-a'});
+    expect((one['unblocker'] as Map)['profile'], {
+      'id': 'a',
+      'content': 'config-a',
+      'filter': {
+        'keep-names': ['a'],
+      },
+    });
 
     final other = await sent(const UserOverride(chain: ChainStatus.extraSecurity, chainProfileId: 'b'));
     expect(other['chain-status'], 'extra_security');
     expect((other['extra-security'] as Map)['mode'], 'profile');
-    expect((other['extra-security'] as Map)['profile'], {'id': 'b', 'content': 'config-b'});
+    expect((other['extra-security'] as Map)['profile'], {
+      'id': 'b',
+      'content': 'config-b',
+      'filter': {
+        'keep-names': ['b'],
+      },
+    });
 
     final unset = await sent(const UserOverride(chain: ChainStatus.unblocker));
-    expect((unset['unblocker'] as Map)['profile'], {'id': 'settings', 'content': 'config-settings'});
+    expect((unset['unblocker'] as Map)['profile'], {
+      'id': 'settings',
+      'content': 'config-settings',
+      'filter': {
+        'keep-names': ['settings'],
+      },
+    });
   });
 }

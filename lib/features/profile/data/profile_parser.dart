@@ -101,6 +101,35 @@ class ProfileParser with InfraLogger {
     'drop-duplicates',
   ];
 
+  /// The core's keys of what a chain hop runs of its profile (hiddify-core config.ChainProfileFilter).
+  static const hopFilterKeys = [
+    'keep-top',
+    'keep-top-quick',
+    'keep-top-first-found',
+    'keep-top-countries',
+    'keep-top-same-country',
+    'keep-top-protocols',
+    'keep-top-transports',
+    'keep-top-security',
+    'keep-top-max-ping',
+    'keep-top-pinned',
+    'keep-tags',
+    ...filterKeys,
+  ];
+
+  /// [hopFilter] as the core takes it, read as a main profile's is: the subscription's `keep-top` counts
+  /// until the user chose.
+  static Map<String, dynamic> hopFilter({
+    required Map<String, dynamic>? populatedHeaders,
+    required UserOverride? hopFilter,
+  }) {
+    final all = jsonDecode(profileOverride(populatedHeaders: populatedHeaders, userOverride: hopFilter)) as Map;
+    return {
+      for (final key in hopFilterKeys)
+        if (all.containsKey(key)) key: all[key],
+    };
+  }
+
   /// The core's keys for the profile's filter in [userOverride] (hiddify-core config.FilteredProxies):
   /// only the rules that are set, the name patterns without blank ones.
   static Map<String, dynamic> filterOverride(UserOverride? userOverride) {

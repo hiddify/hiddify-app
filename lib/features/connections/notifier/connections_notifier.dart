@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fpdart/fpdart.dart';
+import 'package:hiddify/features/chain/notifier/chain_hop_filters.dart';
 import 'package:hiddify/features/connection/data/connection_repository.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/connections/model/route_test_query.dart';
@@ -134,7 +135,7 @@ class RouteTestNotifier extends _$RouteTestNotifier with AppLogger {
         .getOrElse((failure) => throw failure);
     return (
       configPath: paths.file(profile.id).path,
-      options: await withChainProfileContentFrom(options, paths),
+      options: await withChainProfileContentFrom(options, paths, ref.read(chainHopFiltersProvider).of),
     );
   }
 }

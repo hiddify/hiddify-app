@@ -8,6 +8,7 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/core/utils/preferences_utils.dart';
+import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/proxy/data/proxy_data_providers.dart';
 import 'package:hiddify/features/proxy/model/proxy_entity.dart';
@@ -223,6 +224,22 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
   /// The main group of the last list, with every proxy of the profile, whichever group the page
   /// shows: what keep top reads to know what the core runs. Null while there is no list.
   OutboundGroup? get mainGroup => state.value == null ? null : groups.firstOrNull ?? state.value;
+
+  /// The proxies the core runs of the main profile, or of the one [hop] takes its proxies from, by the
+  /// tag each has in that profile; none while there is no list.
+  Map<String, OutboundInfo> running(ChainType? hop) {
+    if (hop == null) {
+      return {
+        for (final e in mainGroup?.items ?? const <OutboundInfo>[])
+          if (!e.isGroup) e.tag: e,
+      };
+    }
+    final group = state.value == null ? null : groups.where((g) => chainProfileGroupHop(g.tag) == hop).firstOrNull;
+    return {
+      for (final e in group?.items ?? const <OutboundInfo>[])
+        if (chainProfileMemberOf(e.tag)?.tag case final tag?) tag: e,
+    };
+  }
 
   /// The proxies in use behind the automatic mode selected in [shown] ([proxiesInUse]).
   Set<String> inUse(OutboundGroup shown) => proxiesInUse(shown, _last?.items ?? const []);
@@ -567,6 +584,16 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
     final notifications = ref.read(inAppNotificationControllerProvider);
     return () => notifications.showErrorToast(t.pages.proxies.testFailed);
   }
+}
+
+/// How many of [items], rows of [shown], are proxies: its automatic modes are none. A routing rule's group has
+/// its own, "lowest §rule-1§", told by their shown name; in a chain hop's group every group is one, as the core
+/// takes no groups from the hop's profile.
+int proxiesListed(OutboundGroup shown, Iterable<OutboundInfo> items) {
+  final ofHop = isChainProfileGroupTag(shown.tag);
+  return items
+      .where((e) => !(e.isGroup && (ofHop || e.tagDisplay == lowestGroupTag || e.tagDisplay == balanceGroupTag)))
+      .length;
 }
 
 /// The proxies that carry the traffic of [shown], a group the page shows, when its selection is one

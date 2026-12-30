@@ -40,6 +40,9 @@ class ActiveChain {
 
   ChainMode modeOf(ChainType type) => type.isUnblocker() ? unblockerMode : extraSecurityMode;
 
+  /// Whether [type] is on and takes its proxies from a profile.
+  bool runsProfile(ChainType type) => type.isEnable(status) && modeOf(type).isProfile();
+
   /// The mode of the hop that runs; extra security's while the chain is off.
   ChainMode get hopMode => status.isUnblocker() ? unblockerMode : extraSecurityMode;
 

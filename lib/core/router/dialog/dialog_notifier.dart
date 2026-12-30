@@ -25,6 +25,7 @@ import 'package:hiddify/core/router/dialog/widgets/unknown_domains_warning_dialo
 import 'package:hiddify/core/router/dialog/widgets/window_closing_dialog.dart';
 import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/features/app_update/model/remote_version_entity.dart';
+import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/common/qr_code_dialog.dart';
 import 'package:hiddify/features/common/qr_code_scanner_screen.dart';
 import 'package:hiddify/features/crash_report/widget/crash_report_dialog.dart';
@@ -229,21 +230,26 @@ class DialogNotifier extends _$DialogNotifier {
   }
 
   /// Which of [profile]'s [proxies] run, all of it in one dialog ([KeepTopDialog]): its override with
-  /// the choices, not saved yet; null when dismissed.
+  /// the choices, not saved yet; null when dismissed. With [hop], those the hop runs of it.
   Future<UserOverride?> showKeepTop({
     required ProfileEntity profile,
     required List<ProfileProxy> proxies,
     List<(String, int)> regions = const [],
     int? currentPing,
+    ChainType? hop,
   }) async {
     return await _show<UserOverride?>(
-      KeepTopDialog(profile: profile, proxies: proxies, regions: regions, currentPing: currentPing),
+      KeepTopDialog(profile: profile, proxies: proxies, regions: regions, currentPing: currentPing, hop: hop),
     );
   }
 
   /// Which of [profile]'s [proxies] run, by their tags; null when dismissed.
-  Future<List<String>?> showKeepTags({required ProfileEntity profile, required List<ProfileProxy> proxies}) async {
-    return await _show<List<String>?>(KeepTagsDialog(profile: profile, proxies: proxies));
+  Future<List<String>?> showKeepTags({
+    required ProfileEntity profile,
+    required List<ProfileProxy> proxies,
+    ChainType? hop,
+  }) async {
+    return await _show<List<String>?>(KeepTagsDialog(profile: profile, proxies: proxies, hop: hop));
   }
 
   /// The ones of [proxies] a routing rule names, by their names; null when dismissed.

@@ -93,10 +93,7 @@ class ProxiesOverviewPage extends HookConsumerWidget with PresLogger {
                   // the proxies in use, then, folded, the ones keep top left at rest
                   final inUse = filter.apply(group.items.where((e) => !e.resting).toList(), selectedTag: group.selected);
                   final resting = filter.apply(group.items.where((e) => e.resting).toList(), selectedTag: group.selected);
-                  // a routing rule's group has its own auto groups, "lowest §rule-1§": by their shown name
-                  final listed = inUse
-                      .where((e) => !(e.isGroup && (e.tagDisplay == lowestGroupTag || e.tagDisplay == balanceGroupTag)))
-                      .length;
+                  final listed = proxiesListed(group, inUse);
                   final groups = ref.read(proxiesOverviewNotifierProvider.notifier).groups;
                   // the servers behind the automatic mode selected
                   final carrying = ref.read(proxiesOverviewNotifierProvider.notifier).inUse(group);

@@ -51,6 +51,15 @@ sealed class ProfileEntity with _$ProfileEntity {
   String profileOverride() =>
       ProfileParser.profileOverride(populatedHeaders: populatedHeaders, userOverride: userOverride);
 
+  /// The profile as a chain hop runs it: with the filter for that ([UserOverride.hopFilter]) in place of
+  /// the one it has as the main profile. Only to read or edit that filter, never to save as it is.
+  ProfileEntity get asHop => copyWith(userOverride: userOverride?.hopFilter);
+
+  /// Which of the profile's proxies a chain hop runs, as the core takes it (hiddify-core
+  /// config.ChainProfileFilter).
+  Map<String, dynamic> get hopFilter =>
+      ProfileParser.hopFilter(populatedHeaders: populatedHeaders, hopFilter: userOverride?.hopFilter);
+
   /// The profile's own chain; null when it takes the settings' one.
   ProfileChain? get chain {
     final chosen = userOverride?.chain;
@@ -208,6 +217,12 @@ abstract class UserOverride with _$UserOverride {
 
     /// Drops a proxy that is the same as one before it under another name. Null is off.
     bool? dropDuplicates,
+
+    /// Which of the profile's proxies run while a chain hop (extra security, the unblocker) takes its
+    /// proxies from this profile: the filter fields above, from [keepTop] on, for the hop alone. The
+    /// profile's own filter does not count there, nor this one while it is the main profile. Null
+    /// until the user chose: then as a profile whose filter was never touched.
+    UserOverride? hopFilter,
 
     /// Windows/Linux: whether to prefer elevated admin_bgservice for privileged
     /// proxy features. Subscription sync must not overwrite this field.

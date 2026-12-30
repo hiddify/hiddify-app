@@ -7,6 +7,9 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/chain/model/chain_enum.dart';
+import 'package:hiddify/features/chain/notifier/active_chain.dart';
+import 'package:hiddify/features/chain/notifier/chain_profile_notifier.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/keep_top/country_names.dart';
@@ -113,10 +116,13 @@ String flagOf(String code) => String.fromCharCodes(code.codeUnits.map((c) => c -
 /// fastest or all at once. Proxies keep top paused can be run for the while, and go back to how
 /// they were when the picker closes. Pops the chosen tags in the profile's order.
 class KeepTagsDialog extends HookConsumerWidget {
-  const KeepTagsDialog({super.key, required this.profile, required this.proxies});
+  const KeepTagsDialog({super.key, required this.profile, required this.proxies, this.hop});
 
   final ProfileEntity profile;
   final List<ProfileProxy> proxies;
+
+  /// The chain hop that takes [proxies] from [profile] and they are chosen for; null for the profile's own.
+  final ChainType? hop;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -166,14 +172,15 @@ class KeepTagsDialog extends HookConsumerWidget {
     final showChosen = useState(true);
 
     // what the core knows of the proxies it runs: ping, speeds
-    // the main group, with every proxy, even while the proxies page shows a routing rule's group
+    // the main group, or the hop's, with every proxy, even while the proxies page shows another group
     ref.watch(proxiesOverviewNotifierProvider);
-    // it is the active profile's: another profile's proxies are chosen without pings
-    final active = ref.watch(activeProfileProvider).value?.id == profile.id;
-    final running = {
-      for (final e in ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup?.items ?? const <OutboundInfo>[])
-        if (!e.isGroup) e.tag: e,
-    };
+    // it is the active profile's, or the hop's: another profile's proxies are chosen without pings
+    final hop = this.hop;
+    final active = hop == null
+        ? ref.watch(activeProfileProvider).value?.id == profile.id
+        : ref.watch(activeChainProvider).runsProfile(hop) &&
+              ref.watch(chainProfileNotifierProvider(hop)).value?.id == profile.id;
+    final running = ref.read(proxiesOverviewNotifierProvider.notifier).running(hop);
     // made the active one here, the list is still the profile's before until the core runs this one:
     // taken for this one's, all of its proxies would read asleep and be woken
     final others = useRef(const <String>{});
@@ -340,7 +347,7 @@ class KeepTagsDialog extends HookConsumerWidget {
       Future<void> worker() async {
         while (left.isNotEmpty && !stopped()) {
           final tag = left.removeAt(0);
-          await notifier.speedTest(tag);
+          await notifier.speedTest(liveNow.value[tag]?.tag ?? tag);
           // the core says it tests it a moment after it was asked, then that it is done
           final asked = DateTime.now();
           var seen = false;
@@ -369,7 +376,10 @@ class KeepTagsDialog extends HookConsumerWidget {
       // one that never answers, or was not tested, stops saying so
       pingTimeout.value?.cancel();
       pingTimeout.value = Timer(const Duration(seconds: 30), () => pinging.value = const {});
-      final started = await ref.read(proxiesOverviewNotifierProvider.notifier).urlTestProxies(targets);
+      // under the tags they run with: a hop's proxies have others than in their profile
+      final started = await ref.read(proxiesOverviewNotifierProvider.notifier).urlTestProxies([
+        for (final tag in targets) live[tag]!.tag,
+      ]);
       // a test the core did not take has no result to wait for; a later ping keeps its own rows
       if (!started && context.mounted && identical(pinging.value, asked)) {
         pingTimeout.value?.cancel();
@@ -416,7 +426,7 @@ class KeepTagsDialog extends HookConsumerWidget {
 
     Future<void> wake() async {
       woke.value = true;
-      await ref.read(keepTopNotifierProvider.notifier).wakeAll(profile.id);
+      await ref.read(keepTopNotifierProvider.notifier).wakeAll(profile.id, hop: hop);
     }
 
     final pausedCount = connected ? tags.where(paused).length : 0;
@@ -433,7 +443,7 @@ class KeepTagsDialog extends HookConsumerWidget {
       // the proxies run as they did before the picker woke them; what was chosen is saved by the caller
       onPopInvokedWithResult: (didPop, result) {
         if (didPop && woke.value) {
-          unawaited(ref.read(keepTopNotifierProvider.notifier).restore(profile.id));
+          unawaited(ref.read(keepTopNotifierProvider.notifier).restore(profile.id, hop: hop));
         }
       },
       child: Dialog(
@@ -577,9 +587,10 @@ class KeepTagsDialog extends HookConsumerWidget {
                     ),
                   ),
                   // why some rows have no ping
-                  if (!connected)
-                    _ConnectCard(compact: narrow, switchTo: active ? null : profile.id)
-                  else if (pausedCount > 0 && !woke.value)
+                  if (!connected) ...[
+                    // a hop that does not run is turned on in the chain settings, not by a connection
+                    if (active || hop == null) _ConnectCard(compact: narrow, switchTo: active ? null : profile.id),
+                  ] else if (pausedCount > 0 && !woke.value)
                     _Banner(
                       icon: Icons.bedtime_outlined,
                       text: text.paused(n: pausedCount),

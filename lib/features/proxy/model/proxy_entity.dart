@@ -52,10 +52,14 @@ bool isRuleGroupTag(String tag) => tag.contains('§rule-');
 /// Whether [tag] is the group of a chain hop that takes its proxies from another profile (hiddify-core
 /// chain_profile.go): "🔒 Extra Security · Profile §hide§" or "🔓 Unblocker · Profile §hide§". The
 /// user picks in it as in a rule's group: one of its proxies, or its auto group.
-bool isChainProfileGroupTag(String tag) {
-  final name = groupTagName(tag);
-  return name == '🔒 Extra Security · Profile' || name == '🔓 Unblocker · Profile';
-}
+bool isChainProfileGroupTag(String tag) => chainProfileGroupHop(tag) != null;
+
+/// The hop whose group [tag] is, as in [isChainProfileGroupTag]; null for any other group.
+ChainType? chainProfileGroupHop(String tag) => switch (groupTagName(tag)) {
+  '🔒 Extra Security · Profile' => ChainType.extraSecurity,
+  '🔓 Unblocker · Profile' => ChainType.unblocker,
+  _ => null,
+};
 
 /// The hop of a proxy that a chain hop took from another profile, and the proxy's own tag in that
 /// profile: the core names it after its tag there, with the hop after a §, "name § 🔓 Unblocker ·

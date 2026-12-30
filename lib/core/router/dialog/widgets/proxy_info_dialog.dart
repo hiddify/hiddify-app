@@ -31,7 +31,7 @@ import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// With keep top on for the active profile: whether this proxy stays loaded whatever its ping,
+/// With keep top on for the profile it is of, the active one or a chain hop's: whether this proxy stays loaded whatever its ping,
 /// beside the fastest. The core takes the change at once, without a restart.
 class _KeepLoaded extends HookConsumerWidget {
   const _KeepLoaded(this.proxy);
@@ -41,7 +41,13 @@ class _KeepLoaded extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
-    final profile = ref.watch(activeProfileProvider).value;
+    // one a chain hop took from another profile is kept by that hop's filter, under its tag there
+    final member = chainProfileMemberOf(proxy.tag);
+    final hop = member?.hop;
+    final tag = member?.tag ?? proxy.tag;
+    final profile = hop == null
+        ? ref.watch(activeProfileProvider).value
+        : ref.watch(chainProfileNotifierProvider(hop)).value?.asHop;
     final busy = useState(false);
     if (profile == null || !profile.keepsTop) return const SizedBox.shrink();
     final info = t.dialogs.proxyInfo;
@@ -51,13 +57,13 @@ class _KeepLoaded extends HookConsumerWidget {
         contentPadding: const EdgeInsetsDirectional.only(start: 4),
         title: Text(info.keepLoaded),
         subtitle: Text(info.keepLoadedBody),
-        value: profile.keepTopPinned.contains(proxy.tag),
+        value: profile.keepTopPinned.contains(tag),
         onChanged: busy.value
             ? null
             : (keep) async {
                 busy.value = true;
                 try {
-                  await ref.read(keepTopNotifierProvider.notifier).setPinned(profile, proxy.tag, keep: keep);
+                  await ref.read(keepTopNotifierProvider.notifier).setPinned(profile, tag, keep: keep, hop: hop);
                 } finally {
                   if (context.mounted) busy.value = false;
                 }

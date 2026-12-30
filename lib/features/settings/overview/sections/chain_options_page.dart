@@ -8,6 +8,7 @@ import 'package:hiddify/features/profile/details/profile_chain_section.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
+import 'package:hiddify/features/proxy/keep_top/hop_filter_tile.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/widget/preference_tile.dart';
 import 'package:hiddify/features/settings/widget/psiphon_keep_server_tile.dart';
@@ -71,7 +72,7 @@ class ChainOptionsPage extends HookConsumerWidget {
                       const PsiphonKeepServerTile(),
                     ],
                     ChainMode.warp => [WarpHopOptions(ConfigOptions.extraSecurityWarp)],
-                    ChainMode.profile when ownHop != null => [ownHop],
+                    ChainMode.profile when ownHop != null => [ownHop, const HopFilterTile(ChainType.extraSecurity)],
                     ChainMode.profile => [
                       ChoicePreferenceWidget(
                         selected: ref.watch(chainProfileNotifierProvider(ChainType.extraSecurity)).value,
@@ -87,6 +88,7 @@ class ChainOptionsPage extends HookConsumerWidget {
                           }
                         },
                       ),
+                      const HopFilterTile(ChainType.extraSecurity),
                     ],
                   }
                 : [],
@@ -168,7 +170,7 @@ class ChainOptionsPage extends HookConsumerWidget {
                       const PsiphonKeepServerTile(),
                     ],
                     ChainMode.warp => [WarpHopOptions(ConfigOptions.unblockerWarp)],
-                    ChainMode.profile when ownHop != null => [ownHop],
+                    ChainMode.profile when ownHop != null => [ownHop, const HopFilterTile(ChainType.unblocker)],
                     ChainMode.profile => [
                       ChoicePreferenceWidget(
                         selected: ref.watch(chainProfileNotifierProvider(ChainType.unblocker)).value,
@@ -184,6 +186,7 @@ class ChainOptionsPage extends HookConsumerWidget {
                           }
                         },
                       ),
+                      const HopFilterTile(ChainType.unblocker),
                     ],
                   }
                 : [],

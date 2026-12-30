@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/features/chain/model/chain_enum.dart';
 import 'package:hiddify/features/profile/details/profile_filter_section.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_top.dart';
@@ -13,7 +14,7 @@ class _KeepTop extends KeepTopNotifier {
   final asked = <ProfileEntity>[];
 
   @override
-  Future<UserOverride?> edit(ProfileEntity profile) async {
+  Future<UserOverride?> edit(ProfileEntity profile, {ChainType? hop}) async {
     asked.add(profile);
     return answer;
   }

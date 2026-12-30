@@ -6,6 +6,10 @@ import 'dart:math';
 
 import 'package:hiddify/core/model/constants.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/features/chain/model/chain_enum.dart';
+import 'package:hiddify/features/chain/notifier/active_chain.dart';
+import 'package:hiddify/features/chain/notifier/chain_hop_filters.dart';
+import 'package:hiddify/features/chain/notifier/chain_profile_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
@@ -13,9 +17,11 @@ import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/proxy/active/active_proxy_notifier.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart';
+import 'package:hiddify/features/proxy/model/proxy_entity.dart';
 import 'package:hiddify/features/proxy/overview/proxies_overview_notifier.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/utils/utils.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'keep_top.g.dart';
@@ -360,6 +366,22 @@ extension KeepTopProfile on ProfileEntity {
           (userOverride?.keepTopCountries?.isNotEmpty ?? false));
 }
 
+/// The filter behind the group the proxies page shows: of the profile whose proxies are in it. For the group of
+/// a chain hop that takes them from another profile, that is the hop's own filter for that profile, and
+/// `profile` has it in place of its own (ProfileEntity.asHop). Null while there is no profile.
+@riverpod
+({ProfileEntity profile, ChainType? hop})? shownFilter(Ref ref) {
+  final shown = ref.watch(proxiesOverviewNotifierProvider.select((group) => group.value?.tag));
+  final hop = shown == null ? null : chainProfileGroupHop(shown);
+  final profile = hop == null
+      ? ref.watch(activeProfileProvider).value
+      : ref.watch(chainProfileNotifierProvider(hop)).value?.asHop;
+  return profile == null ? null : (profile: profile, hop: hop);
+}
+
+/// Changes which proxies of a profile run: as the main profile, or, with a `hop`, in the chain hop that
+/// takes its proxies from it. The two are apart: each has its own filter (UserOverride.hopFilter), and
+/// the profile given with a `hop` is ProfileEntity.asHop, with the hop's.
 @Riverpod(keepAlive: true)
 class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
   @override
@@ -386,23 +408,24 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
   }
 
   /// Keeps the proxies of any region in [profile] again, at once.
-  Future<void> anyRegion(ProfileEntity profile) =>
-      _save(profile, (profile.userOverride ?? const UserOverride()).copyWith(keepTopCountries: null));
+  Future<void> anyRegion(ProfileEntity profile, {ChainType? hop}) =>
+      _save(profile, (profile.userOverride ?? const UserOverride()).copyWith(keepTopCountries: null), hop);
 
-  /// The profile whose proxies the core runs now.
-  Future<bool> _isActive(ProfileEntity profile) async => (await ref.read(activeProfileProvider.future))?.id == profile.id;
+  /// Whether the connection runs the proxies of the profile [id]: as the main one, or in [hop].
+  Future<bool> _isRun(String id, ChainType? hop) async {
+    if (hop == null) return (await ref.read(activeProfileProvider.future))?.id == id;
+    return ref.read(activeChainProvider).runsProfile(hop) &&
+        (await ref.read(chainProfileNotifierProvider(hop).future))?.id == id;
+  }
 
   /// The countries of [profile]'s proxies, with how many each has: where a running proxy's IP
   /// is, else the flag in its name. The most proxies first, then in [preferredCountries]' order.
-  Future<List<(String, int)>> countries(ProfileEntity profile) async {
+  Future<List<(String, int)>> countries(ProfileEntity profile, {ChainType? hop}) async {
     final proxies = await readProfileProxies(ref.read(profilePathResolverProvider).file(profile.id));
-    final live = {
-      // the main group: a routing rule's group, if the proxies page shows one, has only some proxies.
-      // Another profile's proxies say nothing of these
-      if (await _isActive(profile))
-        for (final e in ref.read(proxiesOverviewNotifierProvider.notifier).mainGroup?.items ?? const <OutboundInfo>[])
-          e.tag: e,
-    };
+    // another profile's proxies say nothing of these
+    final live = await _isRun(profile.id, hop)
+        ? ref.read(proxiesOverviewNotifierProvider.notifier).running(hop)
+        : const <String, OutboundInfo>{};
     final counts = <String, int>{};
     for (final proxy in proxies) {
       final looked = live[proxy.tag]?.ipinfo.countryCode.toUpperCase() ?? '';
@@ -424,13 +447,14 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
   /// Keeps the proxy [tag] of [profile] loaded whatever its ping ([keep]), or leaves it to keep
   /// top again, and applies it at once when the profile is connected: the core takes it without
   /// a restart.
-  Future<void> setPinned(ProfileEntity profile, String tag, {required bool keep}) {
+  Future<void> setPinned(ProfileEntity profile, String tag, {required bool keep, ChainType? hop}) {
     final pinned = {...profile.keepTopPinned};
     if (!(keep ? pinned.add(tag) : pinned.remove(tag))) return Future.value();
-    return _save(profile, (profile.userOverride ?? const UserOverride()).copyWith(keepTopPinned: pinned.toList()));
+    return _save(profile, (profile.userOverride ?? const UserOverride()).copyWith(keepTopPinned: pinned.toList()), hop);
   }
 
-  Future<void> _save(ProfileEntity profile, UserOverride override) => _inOrder(() => _write(profile, override));
+  Future<void> _save(ProfileEntity profile, UserOverride override, ChainType? hop) =>
+      _inOrder(() => hop == null ? _write(profile, override) : _writeHop(profile.id, override, hop));
 
   /// Saves [override]; gives the profile with it when it is the one connected.
   Future<ProfileEntity?> _write(ProfileEntity profile, UserOverride override) async {
@@ -440,50 +464,88 @@ class KeepTopNotifier extends _$KeepTopNotifier with AppLogger {
       loggy.warning('could not save keep top for the profile: $saved');
       return null;
     }
-    return await _isActive(profile) ? updated : null;
+    return await _isRun(profile.id, null) ? updated : null;
+  }
+
+  /// Saves [filter] as what [hop] runs of the profile [id], whose own filter stays; gives the profile
+  /// connected when it goes through that hop.
+  Future<ProfileEntity?> _writeHop(String id, UserOverride filter, ChainType hop) async {
+    // as saved now: the profile the dialog was given has the hop's filter, not its own
+    final profile = await _saved(id);
+    if (profile == null) return null;
+    final override = (profile.userOverride ?? const UserOverride()).copyWith(
+      hopFilter: filter == const UserOverride() ? null : filter,
+    );
+    final saved = await ref.read(profileRepositoryProvider).requireValue.setUserOverride(id, override).run();
+    if (saved.isLeft()) {
+      loggy.warning('could not save the filter of the hop: $saved');
+      return null;
+    }
+    // it read the profile once, and what it has is shown
+    ChainType.values.map(chainProfileNotifierProvider.call).forEach(ref.invalidate);
+    return _throughHop(id, hop);
+  }
+
+  /// The profile connected, when it goes through [hop] with the proxies of the profile [id].
+  Future<ProfileEntity?> _throughHop(String id, ChainType hop) async {
+    if (!await _isRun(id, hop)) return null;
+    final active = await ref.read(activeProfileProvider.future);
+    return active == null ? null : _saved(active.id);
   }
 
   /// Shows [KeepTopDialog] for [profile], saves its answer in one change, and applies it at once when
   /// the profile is connected. Nothing changes when the dialog is dismissed.
-  Future<void> choose(ProfileEntity profile) async {
-    final edited = await edit(profile);
+  Future<void> choose(ProfileEntity profile, {ChainType? hop}) async {
+    final edited = await edit(profile, hop: hop);
     if (edited == null || edited == (profile.userOverride ?? const UserOverride())) return;
-    await _save(profile, edited);
+    await _save(profile, edited, hop);
   }
 
   /// Shows [KeepTopDialog] for [profile], connected or not, and gives its override with the answer,
   /// not saved; null when dismissed.
-  Future<UserOverride?> edit(ProfileEntity profile) async => ref
+  Future<UserOverride?> edit(ProfileEntity profile, {ChainType? hop}) async => ref
       .read(dialogNotifierProvider.notifier)
       .showKeepTop(
         profile: profile,
         proxies: await readProfileProxies(ref.read(profilePathResolverProvider).file(profile.id)),
-        regions: await countries(profile),
-        currentPing: await _currentPing(profile),
+        regions: await countries(profile, hop: hop),
+        currentPing: await _currentPing(profile, hop),
+        hop: hop,
       );
 
   /// The ping of the proxy in use, in milliseconds; null when [profile] is not the one connected, or
   /// its proxy has not answered.
-  Future<int?> _currentPing(ProfileEntity profile) async {
-    if (!await _isActive(profile)) return null;
-    final ping = ref.read(mainOutboundsNotifierProvider).value?.items.firstOrNull?.items.firstOrNull?.urlTestDelay;
+  Future<int?> _currentPing(ProfileEntity profile, ChainType? hop) async {
+    if (!await _isRun(profile.id, hop)) return null;
+    final main = ref.read(mainOutboundsNotifierProvider).value;
+    final ping = hop == null
+        ? main?.items.firstOrNull?.items.firstOrNull?.urlTestDelay
+        : main?.chainHop.urlTestDelay;
     return ping != null && ConnectionConst.isValidDelay(ping) ? ping : null;
   }
 
   /// Runs all the proxies of the profile [id] for a while, so the paused ones can be pinged and tested
   /// while the user chooses; [restore] ends it. Only the connection has it: the profile keeps what is
   /// saved, also when the system ends the app meanwhile.
-  Future<void> wakeAll(String id) => _inOrder(() async {
+  Future<void> wakeAll(String id, {ChainType? hop}) => _inOrder(() async {
+    if (hop != null) {
+      ref.read(chainHopFiltersProvider).awake = id;
+      return _throughHop(id, hop);
+    }
     final profile = await _saved(id);
-    if (profile == null || !await _isActive(profile)) return null;
+    if (profile == null || !await _isRun(id, null)) return null;
     final override = profile.userOverride ?? const UserOverride();
     return profile.copyWith(userOverride: override.copyWith(keepTop: -1, keepTags: null));
   });
 
   /// Runs what the profile [id] has saved again, after [wakeAll].
-  Future<void> restore(String id) => _inOrder(() async {
+  Future<void> restore(String id, {ChainType? hop}) => _inOrder(() async {
+    if (hop != null) {
+      ref.read(chainHopFiltersProvider).awake = null;
+      return _throughHop(id, hop);
+    }
     final profile = await _saved(id);
-    return profile != null && await _isActive(profile) ? profile : null;
+    return profile != null && await _isRun(id, null) ? profile : null;
   });
 
   Future<ProfileEntity?> _saved(String id) async =>

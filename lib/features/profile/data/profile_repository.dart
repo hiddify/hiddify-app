@@ -604,7 +604,11 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
     final active = (await _profileDataSource.getActiveProfile())?.toEntity();
     if (active == null) return null;
     final options = _configOptionRepo.fullOptionsOverrided(active.profileOverride()).toNullable();
-    return options == null ? null : withChainProfileContentFrom(options, _profilePathResolver);
+    return options == null ? null : withChainProfileContentFrom(
+            options,
+            _profilePathResolver,
+            (id) async => (await _profileDataSource.getById(id))?.toEntity().hopFilter,
+          );
   }
 
   @override
