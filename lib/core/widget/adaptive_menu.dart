@@ -120,6 +120,8 @@ class AdaptiveMenu extends HookConsumerWidget {
         if (controller.isOpen) {
           controller.close();
         } else {
+          // SnackBars show above every route (SnackBarHost), so the one on screen would cover the menu
+          ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
           systemBars.value = _systemBars(context);
           controller.open();
         }

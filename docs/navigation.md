@@ -46,6 +46,8 @@ them while the app runs: a rotated phone, a resized window, a foldable. What is 
   every dialog: a page added to one layout only needs a `_movedTo` in the other.
 - A sheet opened on a phone may still be open on a wide window: ask `ModalRoute.of(context)` whether a
   widget is in a sheet, not `Breakpoint`.
+- SnackBars show above every route (`SnackBarHost`), so above an open menu too: `AdaptiveMenu` closes the
+  one on screen when it opens.
 - `onExit` of a route also runs when the routes are made again; the rule page's compares the config to
   see whether the page is really left.
 - `test/core/router/layout_change_test.dart` checks all of this with the real routes.
