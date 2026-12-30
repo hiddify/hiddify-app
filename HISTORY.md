@@ -1,7 +1,7 @@
 # Changelog
 
 
-## 6.2.2.b4 (2026-12-30)
+## 6.2.2.b5 (2026-12-30)
 
 #### New
 
@@ -175,6 +175,7 @@
 
 #### Other
 
+* Start the second choice once the first waits for the connection.
 * Bump hiddify-core.
 * Bump hiddify-core.
 * Wait for the installer instead of a number of pumps.
