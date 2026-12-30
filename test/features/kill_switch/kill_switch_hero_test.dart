@@ -12,7 +12,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The kill switch's card on a phone in Persian: what it does stays on one line.
+/// The kill switch's card on a phone in Persian: what it does stays on one line, in plain text.
 void main() {
   // the app's own font: the test's default one draws every letter a full square wide
   setUpAll(() async {
@@ -54,6 +54,10 @@ void main() {
       final text = tester.renderObject<RenderParagraph>(find.text(on ? k.heroOn : k.heroOff));
       final width = text.getMaxIntrinsicWidth(double.infinity);
       expect(width, lessThanOrEqualTo(text.constraints.maxWidth));
+      // no bolder and no larger than the page's other texts (#3181)
+      final style = text.text.style!;
+      expect(style.fontWeight, FontWeight.w400);
+      expect(style.fontSize, lessThanOrEqualTo(14));
     });
   }
 }
