@@ -3,6 +3,7 @@ import 'package:grpc/grpc.dart';
 import 'package:hiddify/core/utils/exception_handler.dart';
 import 'package:hiddify/features/proxy/model/proxy_failure.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
+import 'package:hiddify/hiddifycore/grpc_errors.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 
@@ -58,10 +59,20 @@ class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRep
   /// Keeps the pick of a group for the cores of the other service modes (Preferences.selectedProxies).
   final Future<void> Function(String groupTag, String outboundTag) rememberPick;
 
+  /// A core that went away under the stream is no error: iOS closes the connection of a suspended
+  /// app, and every reconnect closes it too. Who listens opens the stream again.
+  void _logWatchError(String what, Object error, StackTrace stackTrace) {
+    if (isCoreGoneError(error)) {
+      loggy.debug("stream of $what closed, the core is not reachable: ${(error as GrpcError).message}");
+    } else {
+      loggy.error("error watching $what", error, stackTrace);
+    }
+  }
+
   @override
   Stream<Either<ProxyFailure, OutboundGroupList>> watchProxies() {
     return singbox.watchGroups().handleExceptions((error, stackTrace) {
-      loggy.error("error watching proxies", error, stackTrace);
+      _logWatchError("proxies", error, stackTrace);
       return ProxyUnexpectedFailure(error, stackTrace);
     });
   }
@@ -69,7 +80,7 @@ class ProxyRepositoryImpl with ExceptionHandler, InfraLogger implements ProxyRep
   @override
   Stream<Either<ProxyFailure, OutboundGroupList>> watchActiveProxies() {
     return singbox.watchActiveGroups().handleExceptions((error, stackTrace) {
-      loggy.error("error watching active proxies", error, stackTrace);
+      _logWatchError("active proxies", error, stackTrace);
       return ProxyUnexpectedFailure(error, stackTrace);
     });
   }

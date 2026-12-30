@@ -188,7 +188,8 @@ class ProxiesOverviewNotifier extends _$ProxiesOverviewNotifier with AppLogger {
         // out left AsyncLoading forever when gRPC never delivered a good event.
         .map(
           (event) => event.fold((err) {
-            loggy.warning("error receiving proxies", err);
+            // the repository has logged it, at the level it deserves
+            loggy.debug("error receiving proxies", err);
             return null;
           }, (groups) => _shown(groups)),
         )
