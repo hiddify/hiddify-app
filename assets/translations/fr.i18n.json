@@ -464,7 +464,8 @@
           "system": "Thème du système par défaut",
           "dark": "Mode sombre",
           "light": "Mode clair",
-          "black": "Mode noir"
+          "black": "Mode noir",
+          "autoTime": "Auto by time of day"
         },
         "enableAnalytics": "Activer les statistiques",
         "enableAnalyticsMsg": "Envoyez des statistiques et des rapports d'erreurs depuis votre appareil pour aider à améliorer l'application",
@@ -489,7 +490,28 @@
         "useSystemTlsEngineMsg": "Les connexions sans empreinte TLS utilisent le TLS de macOS, iOS ou Windows une fois qu’il a réussi une vérification sur cet appareil ; sinon, elles ressemblent à Chrome.",
         "uploadTestSize": "Taille du test d'envoi",
         "megabytes": "$n Mo",
-        "speedTest": "Test de débit"
+        "speedTest": "Test de débit",
+        "palette": "Color palette",
+        "palettes": {
+          "system": "System colors",
+          "hiddify": "Hiddify blue",
+          "ocean": "Ocean",
+          "aurora": "Aurora",
+          "sunset": "Sunset",
+          "rose": "Rose",
+          "forest": "Forest",
+          "lavender": "Lavender",
+          "sand": "Sand"
+        },
+        "glass": "Translucent surfaces",
+        "glassMsg": "Frosted, see-through cards and bars over a soft color wash",
+        "glassLevels": {
+          "off": "Off",
+          "subtle": "Subtle",
+          "full": "Full"
+        },
+        "autoLightFrom": "Light theme from",
+        "autoDarkFrom": "Dark theme from"
       },
       "routing": {
         "title": "Routage",

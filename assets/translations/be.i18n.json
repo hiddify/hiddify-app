@@ -414,7 +414,8 @@
           "system": "Як у сістэме",
           "dark": "Цёмная",
           "light": "Светлая",
-          "black": "Чорная"
+          "black": "Чорная",
+          "autoTime": "Auto by time of day"
         },
         "enableAnalytics": "Уключыць аналітыку",
         "enableAnalyticsMsg": "Адпраўляць аналітыку і справаздачы пра збоі з вашай прылады, каб палепшыць праграму",
@@ -434,7 +435,28 @@
         "useSystemTlsEngineMsg": "Падключэнні без адбітка TLS выкарыстоўваюць TLS з macOS, iOS або Windows, калі ён прайшоў праверку на гэтай прыладзе; інакш яны выглядаюць як Chrome.",
         "uploadTestSize": "Памер праверкі адпраўкі",
         "megabytes": "$n МБ",
-        "speedTest": "Праверка хуткасці"
+        "speedTest": "Праверка хуткасці",
+        "palette": "Color palette",
+        "palettes": {
+          "system": "System colors",
+          "hiddify": "Hiddify blue",
+          "ocean": "Ocean",
+          "aurora": "Aurora",
+          "sunset": "Sunset",
+          "rose": "Rose",
+          "forest": "Forest",
+          "lavender": "Lavender",
+          "sand": "Sand"
+        },
+        "glass": "Translucent surfaces",
+        "glassMsg": "Frosted, see-through cards and bars over a soft color wash",
+        "glassLevels": {
+          "off": "Off",
+          "subtle": "Subtle",
+          "full": "Full"
+        },
+        "autoLightFrom": "Light theme from",
+        "autoDarkFrom": "Dark theme from"
       },
       "routing": {
         "title": "Маршрутызацыя",

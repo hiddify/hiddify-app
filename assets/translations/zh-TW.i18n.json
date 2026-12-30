@@ -489,7 +489,8 @@
           "system": "跟隨系統",
           "dark": "深色模式",
           "light": "淺色模式",
-          "black": "純黑模式"
+          "black": "純黑模式",
+          "autoTime": "Auto by time of day"
         },
         "enableAnalytics": "開啟分析",
         "enableAnalyticsMsg": "從您的裝置傳送分析資料和崩潰報告，協助改進應用程式",
@@ -514,7 +515,28 @@
         "useSystemTlsEngineMsg": "沒有 TLS 指紋的連線，會在系統 TLS 通過此裝置上的檢查後，使用 macOS、iOS 或 Windows 的 TLS；否則看起來會像 Chrome。",
         "uploadTestSize": "上傳測試大小",
         "megabytes": "$n MB",
-        "speedTest": "測速"
+        "speedTest": "測速",
+        "palette": "Color palette",
+        "palettes": {
+          "system": "System colors",
+          "hiddify": "Hiddify blue",
+          "ocean": "Ocean",
+          "aurora": "Aurora",
+          "sunset": "Sunset",
+          "rose": "Rose",
+          "forest": "Forest",
+          "lavender": "Lavender",
+          "sand": "Sand"
+        },
+        "glass": "Translucent surfaces",
+        "glassMsg": "Frosted, see-through cards and bars over a soft color wash",
+        "glassLevels": {
+          "off": "Off",
+          "subtle": "Subtle",
+          "full": "Full"
+        },
+        "autoLightFrom": "Light theme from",
+        "autoDarkFrom": "Dark theme from"
       },
       "routing": {
         "title": "路由",

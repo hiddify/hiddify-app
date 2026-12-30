@@ -485,6 +485,7 @@
         "fullMsg": "This profile is encrypted by its provider. You can connect with it, but its config cannot be viewed, edited or shared.",
         "fieldsMsg": "The servers, addresses and secrets of this profile are encrypted. You can change its other settings.",
         "cannotUnderstand": "I do not understand this link. If it is encrypted content, enter its password.",
+        "subscriptionLocked": "This subscription looks locked. If it is, enter its password. The app keeps the password with the profile, for its next updates.",
         "wrongPassword": "The password is wrong. Try again.",
         "password": "Password",
         "showPassword": "Show password",
@@ -977,7 +978,8 @@
           "system": "System default",
           "dark": "Dark mode",
           "light": "Light mode",
-          "black": "Black mode"
+          "black": "Black mode",
+          "autoTime": "Auto by time of day"
         },
         "enableAnalytics": "Turn on analytics",
         "enableAnalyticsMsg": "Send analytics and crash reports from your device to help improve the app",
@@ -1020,7 +1022,28 @@
         "hwidMsg": "Each subscription domain gets its own ID made from this one. Set it to any value, or reset to make a new random one.",
         "hwidAsIsMsg": "Sent as is to every subscription. Set it to any value, such as the HWID of another app, or reset to make a new random one.",
         "uniqueHwid": "A different device ID for each provider",
-        "uniqueHwidMsg": "Two providers cannot tell they see the same device. Turn off to send the device ID below as is."
+        "uniqueHwidMsg": "Two providers cannot tell they see the same device. Turn off to send the device ID below as is.",
+        "palette": "Color palette",
+        "palettes": {
+          "system": "System colors",
+          "hiddify": "Hiddify blue",
+          "ocean": "Ocean",
+          "aurora": "Aurora",
+          "sunset": "Sunset",
+          "rose": "Rose",
+          "forest": "Forest",
+          "lavender": "Lavender",
+          "sand": "Sand"
+        },
+        "glass": "Translucent surfaces",
+        "glassMsg": "Frosted, see-through cards and bars over a soft color wash",
+        "glassLevels": {
+          "off": "Off",
+          "subtle": "Subtle",
+          "full": "Full"
+        },
+        "autoLightFrom": "Light theme from",
+        "autoDarkFrom": "Dark theme from"
       },
       "autoSelect": {
         "title": "Auto select",
