@@ -182,7 +182,7 @@ struct WidgetData {
         s.flag = "🇩🇪"
         s.type = "VLESS · XHTTP · REALITY"
         s.usage = 0.38
-        s.usageText = "11.4 GiB / 30 GiB"
+        s.usageText = "11.4 GB / 30 GB"
         s.remainText = "18 days remaining"
         return WidgetData(snapshot: s)
     }()

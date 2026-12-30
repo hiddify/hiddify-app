@@ -115,7 +115,15 @@ class AboutPage extends HookConsumerWidget {
                     children: [
                       Text(t.common.appTitle, style: Theme.of(context).textTheme.titleLarge),
                       const Gap(4),
-                      Text("${t.common.version} ${appInfo.presentVersion}"),
+                      Text.rich(
+                        TextSpan(
+                          text: "${t.common.version} ",
+                          children: [
+                            // in English in every language: in Persian it was "b6.۶.۲.۲"
+                            TextSpan(text: "\u2066${appInfo.presentVersion}\u2069", locale: const Locale("en")),
+                          ],
+                        ),
+                      ),
                       const Gap(2),
                       const BuildVersions(),
                     ],
