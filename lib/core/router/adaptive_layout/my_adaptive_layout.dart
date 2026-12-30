@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
+import 'package:hiddify/core/theme/glass.dart';
 import 'package:hiddify/core/router/adaptive_layout/shell_route_action.dart';
 import 'package:hiddify/core/router/go_router/helper/active_breakpoint_notifier.dart';
 import 'package:hiddify/core/router/go_router/routing_config_notifier.dart';
@@ -99,7 +100,9 @@ class MyAdaptiveLayout extends HookConsumerWidget {
                     children: [
                       FocusScope(
                         node: navScopeNode,
-                        child: NavigationRail(
+                        child: GlassSurface(
+                          radius: BorderRadius.zero,
+                          child: NavigationRail(
                           extended: Breakpoint(context).isDesktop(),
                           destinations: _navRailDests(_actions(t, showProfilesAction, isMobileBreakpoint)),
                           selectedIndex: navigationShell.currentIndex,
@@ -127,10 +130,13 @@ class MyAdaptiveLayout extends HookConsumerWidget {
             bottomNavigationBar: isMobileBreakpoint
                 ? FocusScope(
                     node: navScopeNode,
-                    child: NavigationBar(
+                    child: GlassSurface(
+                      radius: BorderRadius.zero,
+                      child: NavigationBar(
                       selectedIndex: navigationShell.currentIndex <= 1 ? navigationShell.currentIndex : 0,
                       destinations: _navDests(_actions(t, showProfilesAction, isMobileBreakpoint)),
-                      onDestinationSelected: (index) => _onTap(context, index),
+                        onDestinationSelected: (index) => _onTap(context, index),
+                      ),
                     ),
                   )
                 : null,
