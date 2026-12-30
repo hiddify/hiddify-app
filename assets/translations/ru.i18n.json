@@ -2113,11 +2113,11 @@
     },
     "newVersion": {
       "title": "Доступно обновление",
-      "msg": "Доступна новая версия @:common.appTitle. Обновить сейчас?",
+      "msg": "Новая версия @:common.appTitle.",
       "currentVersion": "Текущая версия:",
       "newVersion": "Новая версия:",
       "changelog": "Что нового",
-      "updateNow": "Обновить сейчас",
+      "updateNow": "Обновить",
       "downloading": "Загрузка…",
       "installing": "Запуск установщика…",
       "allowInstall": "Разрешите Hiddify устанавливать приложения в открывшихся настройках и попробуйте снова.",
