@@ -172,9 +172,13 @@ void main() {
     connection.busy = connecting.future;
     dialogs.answer = const UserOverride(keepTop: 5);
     final first = keepTop.choose(_profile('active', const UserOverride(keepTop: 3)));
+    // it reads a file before it saves: started at once, the second choice could be saved first
+    while (connection.reconnects.isEmpty) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
     dialogs.answer = const UserOverride(keepTop: 7);
     await keepTop.choose(_profile('other')).timeout(const Duration(seconds: 5));
-    expect(repo.saves.map((s) => s.$1), ['active', 'other']);
+    expect(repo.saves, const [('active', UserOverride(keepTop: 5)), ('other', UserOverride(keepTop: 7))]);
     connecting.complete();
     await first;
   });
