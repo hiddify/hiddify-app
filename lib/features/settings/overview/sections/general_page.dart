@@ -25,6 +25,9 @@ class GeneralPage extends HookConsumerWidget {
         children: [
           const LocalePrefTile(),
           const ThemeModePrefTile(),
+          const AutoTimeHoursTiles(),
+          const PalettePrefTile(),
+          const GlassPrefTile(),
           const EnableAnalyticsPrefTile(),
           if (PlatformUtils.isAndroid) ...[
             SwitchListTile.adaptive(
