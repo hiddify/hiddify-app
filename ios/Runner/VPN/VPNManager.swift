@@ -32,6 +32,23 @@ struct VPNManagerAlert {
     let message: String?
 }
 
+/// A stop the app asked for: the user's, or its own, to clean up or before it connects again.
+struct VPNStop {
+    private let byUser: Bool
+
+    init(arguments: Any? = nil) {
+        let args = arguments as? [String: Any]
+        byUser = args?["byUser"] as? Bool ?? true
+    }
+
+    func shouldStop(status: NEVPNStatus) -> Bool {
+        // The app's own stop can come after the tunnel has already ended: the user did not turn
+        // Always-on off, so On-Demand stays. A live tunnel must still be disarmed, or iOS starts it
+        // again at once.
+        byUser || status != .disconnected
+    }
+}
+
 class VPNManager: ObservableObject {
     private var observer: NSObjectProtocol?
     private var manager = NEVPNManager.shared()
@@ -177,6 +194,25 @@ class VPNManager: ObservableObject {
         try await manager.loadFromPreferences()
     }
     
+    /// The stop before a connect leaves On-Demand on when the tunnel is already down (VPNStop), so iOS
+    /// can bring the tunnel up between the two. That one runs the last profile and never gets this
+    /// connect's options, and the core then answers the app that it is started already: the VPN would
+    /// stay on the old profile. So On-Demand goes off until enableVPNManager turns it on again, and a
+    /// tunnel that iOS started meanwhile ends first.
+    private func endSystemStart() async throws {
+        guard manager.isOnDemandEnabled else { return }
+        manager.setOnDemand(false)
+        try await manager.saveToPreferences()
+        try await manager.loadFromPreferences()
+        let connection = manager.connection
+        guard connection.status != .disconnected else { return }
+        connection.stopVPNTunnel()
+        // a tunnel that hangs does not hold the connect back for longer, as in reset
+        for _ in 0..<50 where connection.status != .disconnected {
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+    }
+
     /// The kill switch, the way Apple provides one to a VPN app: with includeAllNetworks, iOS sends
     /// all traffic into the tunnel and drops it while the tunnel is down, until the user
     /// disconnects; excludeLocalNetworks lets the local network through when the user allows it.
@@ -215,8 +251,9 @@ class VPNManager: ObservableObject {
     }
 
     /// Always-on is On-Demand (NEVPNManager.setOnDemand). It is turned on only by connect, and
-    /// disconnect() turns it off, so the system never brings the tunnel back after the user
-    /// stopped it. The widget's own connect and disconnect do the same (WidgetVPN).
+    /// disconnect() turns it off, so the system never brings the tunnel back after the user stopped
+    /// it; only the app's own stop of a tunnel that is already down leaves it on (VPNStop). The
+    /// widget's own connect and disconnect do the same (WidgetVPN).
     func setAlwaysOn(_ on: Bool) async {
         VPNConfig.shared.alwaysOn = on
         WidgetShared.alwaysOn = on
@@ -321,6 +358,7 @@ class VPNManager: ObservableObject {
         if !(manager is NETunnelProviderManager) {
             try await loadVPNPreference()
         }
+        try await endSystemStart()
         try await enableVPNManager()
         let options: [String: NSObject] = [
             "Config": config as NSString,
@@ -333,11 +371,15 @@ class VPNManager: ObservableObject {
     }
     
     /// [done] is called once the stop was asked for; in the simulator, once the core is closed.
-    func disconnect(done: @escaping () -> Void = {}) {
+    func disconnect(_ stop: VPNStop = VPNStop(), done: @escaping () -> Void = {}) {
 #if targetEnvironment(simulator)
         stopSimulatorCore(done: done)
 #else
         let manager = self.manager
+        guard stop.shouldStop(status: manager.connection.status) else {
+            done()
+            return
+        }
         guard manager.isOnDemandEnabled else {
             manager.connection.stopVPNTunnel()
             done()
@@ -348,7 +390,7 @@ class VPNManager: ObservableObject {
         manager.saveToPreferences { error in
             if let error = error {
                 NSLog("hiddify: On-Demand was not turned off, iOS may connect again: %@", error.localizedDescription)
-                // it is still on in the saved profile: the next disconnect turns it off
+                // it is still on in the saved profile: the next disconnect or connect turns it off
                 manager.setOnDemand(true)
             }
             manager.connection.stopVPNTunnel()

@@ -3,6 +3,27 @@ import XCTest
 
 @testable import Hiddify
 
+/// Which stops turn On-Demand off and stop the tunnel.
+class VPNStopTests: XCTestCase {
+
+  func testCleanupAfterTheTunnelEndedKeepsOnDemand() {
+    let cleanup = VPNStop(arguments: ["byUser": NSNumber(value: false)])
+    XCTAssertFalse(cleanup.shouldStop(status: .disconnected))
+  }
+
+  func testAStopByTheUserAlwaysStops() {
+    XCTAssertTrue(VPNStop(arguments: ["byUser": true]).shouldStop(status: .disconnected))
+    XCTAssertTrue(VPNStop(arguments: nil).shouldStop(status: .disconnected))
+  }
+
+  func testCleanupOfALiveTunnelStopsIt() {
+    let cleanup = VPNStop(arguments: ["byUser": false])
+    for status in [NEVPNStatus.connecting, .connected, .reasserting, .disconnecting] {
+      XCTAssertTrue(cleanup.shouldStop(status: status))
+    }
+  }
+}
+
 /// The home screen widget's Hi button: its tap ends with what the tunnel came to, as iOS redraws the
 /// widget for free only then.
 class WidgetVPNTests: XCTestCase {

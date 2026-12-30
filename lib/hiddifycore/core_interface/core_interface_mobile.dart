@@ -426,7 +426,8 @@ class CoreInterfaceMobile extends CoreInterface with InfraLogger {
     }
   }
 
-  /// Android keeps the kill switch's block when the stop is not the user's.
+  /// When the stop is not the user's, Android keeps the kill switch's block, and iOS keeps On-Demand if the
+  /// tunnel is already down.
   Future stopMethodChannel({required bool byUser}) async {
     await methodChannel.invokeMethod('stop', {'byUser': byUser});
   }
