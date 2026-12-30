@@ -68,8 +68,10 @@ abstract interface class ProfileRepository {
   /// place of a second profile being added, and takes [url] when that update succeeds; it keeps its own link when
   /// it fails. A profile updated by [profileId] takes [url] the same way.
   /// [onSkipped] is told when some links of the subscription could not be read and are not in the profile.
-  /// [completeContent] is given the downloaded content of a new profile before the core reads it. An update does not
-  /// call it: it keeps what the user gave the profile before.
+  /// [completeContent] is given the downloaded content before the core reads it: of a new profile, and of an
+  /// update by [profileId] when the caller gives one (a manual update asks for a locked body's password; what
+  /// the user gave the profile before, such as OpenVPN credentials, is still carried over). Re-adding a link
+  /// that is already a profile does not call it.
   TaskEither<ProfileFailure, Unit> upsertRemote(
     String url, {
     String? replaces,
@@ -329,6 +331,11 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
                 cancelToken: cancelToken,
                 onRetry: onRetry,
                 onReceived: (r) => received = r,
+              )
+              .flatMap(
+                (profEntity) => profileId == null
+                    ? TaskEither<ProfileFailure, ProfileEntriesCompanion>.right(profEntity)
+                    : _completeContent(tempFile, completeContent).map((_) => profEntity),
               )
               .flatMap(
                 // what the user gave its OpenVPN servers is in the profile as stored now, not in what the

@@ -226,6 +226,24 @@ void main() {
     expect(updated.given, _FakeParser.body);
   });
 
+  // hiddify-app#3185: a manual update of a locked subscription asks for its password through
+  // completeContent; re-adding its link (no profileId) still does not complete the content
+  test("the content of an update by profile id is completed before the core reads it", () async {
+    final asked = <String>[];
+    Future<String> complete(String content) async {
+      asked.add(content);
+      return 'completed';
+    }
+
+    final updated = _Repo(_FakeDataSource(remoteEntry), paths);
+    final result = await updated
+        .upsertRemote('https://example.com/sub', profileId: remoteEntry.id, completeContent: complete)
+        .run();
+    expect(result.isRight(), true);
+    expect(asked, [_FakeParser.body]);
+    expect(updated.given, 'completed');
+  });
+
   test('a deleted profile is not made the active one, and that is told', () async {
     final result = await _Repo(_FakeDataSource(), paths).setAsActive('gone').run();
     expect(result.getLeft().toNullable(), const ProfileFailure.notFound());
