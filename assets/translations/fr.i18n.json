@@ -443,6 +443,42 @@
     "settings": {
       "title": "Paramètres",
       "resetTunnel": "Réinitialiser le profil VPN",
+        "backup": {
+          "title": "Sauvegarde et restauration",
+          "subtitle": "Profils et paramètres dans un seul fichier",
+          "intro": "Enregistrez tous vos profils et vos paramètres dans un seul fichier, puis restaurez-les sur un nouvel appareil ou après une réinstallation.",
+          "secretWarning": "Une sauvegarde contient vos liens d'abonnement et les identifiants de vos profils. Gardez le fichier privé, comme un mot de passe.",
+          "export": {
+            "title": "Créer une sauvegarde",
+            "subtitle": "Tous les profils et paramètres dans un fichier JSON",
+            "confirm": "Le fichier de sauvegarde contiendra vos liens d'abonnement (avec leurs jetons) et le contenu de vos profils locaux. Toute personne disposant du fichier pourra utiliser vos profils. Continuer ?",
+            "success": "Sauvegarde enregistrée avec $count profils"
+          },
+          "restore": {
+            "title": "Restaurer une sauvegarde",
+            "subtitle": "Ajouter des profils et des paramètres depuis un fichier de sauvegarde",
+            "previewTitle": "Restaurer cette sauvegarde ?",
+            "createdAt": "Créée le $date",
+            "appVersion": "Créée par Hiddify $version",
+            "profiles": "$count profils ($remote abonnements, $local locaux)",
+            "duplicates": "$count déjà présents, ils seront ignorés",
+            "withSettings": "Les paramètres sont inclus et seront appliqués",
+            "withoutSettings": "Aucun paramètre dans cette sauvegarde",
+            "previewNote": "Les profils existants sont conservés. Rien n'est supprimé.",
+            "action": "Restaurer",
+            "success": "Restauration terminée : $added ajoutés, $skipped ignorés, $failed en échec",
+            "notJson": "Ce fichier n'est pas une sauvegarde (pas du JSON).",
+            "notBackup": "Ce fichier n'est pas une sauvegarde Hiddify.",
+            "newerVersion": "Cette sauvegarde a été créée par une version plus récente de Hiddify. Mettez l'application à jour et réessayez.",
+            "tooLarge": "Ce fichier de sauvegarde est trop volumineux pour être une sauvegarde Hiddify."
+          },
+          "reset": {
+            "title": "Réinitialiser les paramètres",
+            "subtitle": "Retour aux valeurs par défaut, les profils sont conservés",
+            "confirm": "Tous les paramètres reviendront à leurs valeurs par défaut. Vos profils ne seront pas supprimés. Continuer ?",
+            "success": "Paramètres réinitialisés aux valeurs par défaut"
+          }
+        },
       "options": {
         "import": {
           "clipboard": "Importer les options depuis le presse-papiers",

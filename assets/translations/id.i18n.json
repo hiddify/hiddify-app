@@ -441,6 +441,42 @@
     "settings": {
       "title": "Pengaturan",
       "resetTunnel": "Setel ulang profil VPN",
+        "backup": {
+          "title": "Cadangan & pemulihan",
+          "subtitle": "Profil dan pengaturan dalam satu file",
+          "intro": "Simpan semua profil dan pengaturan Anda dalam satu file, lalu pulihkan di perangkat baru atau setelah memasang ulang.",
+          "secretWarning": "Cadangan berisi tautan langganan dan kredensial profil Anda. Jaga kerahasiaan file ini, seperti kata sandi.",
+          "export": {
+            "title": "Buat cadangan",
+            "subtitle": "Semua profil dan pengaturan dalam satu file JSON",
+            "confirm": "File cadangan akan berisi tautan langganan Anda (beserta tokennya) dan isi profil lokal Anda. Siapa pun yang memiliki file ini dapat menggunakan profil Anda. Lanjutkan?",
+            "success": "Cadangan tersimpan dengan $count profil"
+          },
+          "restore": {
+            "title": "Pulihkan cadangan",
+            "subtitle": "Tambahkan profil dan pengaturan dari file cadangan",
+            "previewTitle": "Pulihkan cadangan ini?",
+            "createdAt": "Dibuat pada $date",
+            "appVersion": "Dibuat oleh Hiddify $version",
+            "profiles": "$count profil ($remote langganan, $local lokal)",
+            "duplicates": "$count sudah ada di sini dan akan dilewati",
+            "withSettings": "Pengaturan disertakan dan akan diterapkan",
+            "withoutSettings": "Tidak ada pengaturan dalam cadangan ini",
+            "previewNote": "Profil yang ada tetap dipertahankan. Tidak ada yang dihapus.",
+            "action": "Pulihkan",
+            "success": "Dipulihkan: $added ditambahkan, $skipped dilewati, $failed gagal",
+            "notJson": "File itu bukan cadangan (bukan JSON).",
+            "notBackup": "File itu bukan cadangan Hiddify.",
+            "newerVersion": "Cadangan ini dibuat oleh Hiddify versi yang lebih baru. Perbarui aplikasi lalu coba lagi.",
+            "tooLarge": "File cadangan itu terlalu besar untuk menjadi cadangan Hiddify."
+          },
+          "reset": {
+            "title": "Atur ulang pengaturan",
+            "subtitle": "Kembali ke default, profil tetap dipertahankan",
+            "confirm": "Semua pengaturan akan kembali ke nilai default. Profil Anda tidak akan dihapus. Lanjutkan?",
+            "success": "Pengaturan diatur ulang ke default"
+          }
+        },
       "options": {
         "import": {
           "clipboard": "Impor opsi dari papan klip",

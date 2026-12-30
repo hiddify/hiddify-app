@@ -485,6 +485,7 @@
         "fullMsg": "此配置文件已由服务商加密。你可以用它连接，但无法查看、编辑或分享其配置。",
         "fieldsMsg": "此配置文件的服务器、地址和密钥已加密。你可以更改其他设置。",
         "cannotUnderstand": "我无法理解此链接。如果它是加密内容，请输入其密码。",
+        "subscriptionLocked": "此订阅似乎已锁定。如果是，请输入其密码。应用会将密码与配置文件一起保存，供后续更新使用。",
         "wrongPassword": "密码错误。请重试。",
         "password": "密码",
         "showPassword": "显示密码",
@@ -940,6 +941,42 @@
     "settings": {
       "title": "设置",
       "resetTunnel": "重置 VPN 配置文件",
+        "backup": {
+          "title": "备份与恢复",
+          "subtitle": "配置文件和设置都在一个文件中",
+          "intro": "将所有配置文件和设置保存到一个文件中，并在新设备上或重新安装后恢复它们。",
+          "secretWarning": "备份包含您的订阅链接和配置文件凭据。请像保管密码一样保密该文件。",
+          "export": {
+            "title": "创建备份",
+            "subtitle": "所有配置文件和设置都在一个 JSON 文件中",
+            "confirm": "备份文件将包含您的订阅链接（及其令牌）和本地配置文件内容。任何拥有该文件的人都可以使用您的配置文件。是否继续？",
+            "success": "已保存包含 $count 个配置文件的备份"
+          },
+          "restore": {
+            "title": "恢复备份",
+            "subtitle": "从备份文件添加配置文件和设置",
+            "previewTitle": "要恢复此备份吗？",
+            "createdAt": "创建于 $date",
+            "appVersion": "由 Hiddify $version 创建",
+            "profiles": "$count 个配置文件（$remote 个订阅，$local 个本地）",
+            "duplicates": "已有 $count 个，将跳过它们",
+            "withSettings": "包含设置并将应用",
+            "withoutSettings": "此备份中没有设置",
+            "previewNote": "现有配置文件将被保留，不会删除任何内容。",
+            "action": "恢复",
+            "success": "已恢复：添加 $added 个，跳过 $skipped 个，失败 $failed 个",
+            "notJson": "该文件不是备份（不是 JSON）。",
+            "notBackup": "该文件不是 Hiddify 备份。",
+            "newerVersion": "此备份由更新版本的 Hiddify 创建。请更新应用后重试。",
+            "tooLarge": "该备份文件太大，不可能是 Hiddify 备份。"
+          },
+          "reset": {
+            "title": "重置设置",
+            "subtitle": "恢复默认值，保留配置文件",
+            "confirm": "所有设置将恢复为默认值。您的配置文件不会被删除。是否继续？",
+            "success": "设置已重置为默认值"
+          }
+        },
       "hotkeys": {
         "title": "键盘快捷键",
         "toggleConnection": "连接或断开连接",
