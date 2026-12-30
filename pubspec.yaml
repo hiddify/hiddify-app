@@ -194,8 +194,10 @@ flutter:
     - assets/images/tray_icon_connected_router.png
     - assets/images/tray_icon_connected_light.png
     - assets/images/tray_icon_connected_dark.png
-    - assets/images/tray_icon_disconnected.ico
-    - assets/images/tray_icon_disconnected.png
+    - assets/images/tray_icon_pending.ico
+    - assets/images/tray_icon_pending.png
+    - assets/images/tray_icon_failed.ico
+    - assets/images/tray_icon_failed.png
     - assets/images/connect_norouz.PNG
     - assets/images/disconnect_norouz.PNG
     - assets/images/world_map.png

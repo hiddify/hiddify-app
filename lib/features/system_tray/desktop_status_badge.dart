@@ -1,14 +1,31 @@
 import 'package:flutter/services.dart';
+import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/utils/platform_utils.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-/// Dock / taskbar status mark for desktop.
+/// What the color of the tray icon and of the Dock icon / taskbar button tells. The names are sent to
+/// the native code.
 ///
-/// - [none]: disconnected — no mark
-/// - [error]: connected but no usable ping — error (red) mark
-/// - [ok]: connected with a valid ping — green mark
+/// - [none]: disconnected — blue, the app's own icon
+/// - [pending]: on the way, or the core is up but no proxy answers — amber
+/// - [ok]: connected with a valid ping — green
+/// - [error]: the connection failed — red, until the next one starts
 ///
 /// Linux: no-op (no standard taskbar badge API).
-enum DesktopBadgeStatus { none, error, ok }
+enum DesktopBadgeStatus {
+  none,
+  pending,
+  ok,
+  error;
+
+  factory DesktopBadgeStatus.of(AsyncValue<ConnectionStatus> connection) => switch (connection) {
+    AsyncError() || AsyncValue(value: Disconnected(connectionFailure: _?)) => error,
+    AsyncValue(value: Connected()) => ok,
+    AsyncValue(value: Connecting() || Waiting() || NoAvailableProxies() || HotReloading() || Disconnecting()) =>
+      pending,
+    _ => none,
+  };
+}
 
 class DesktopStatusBadge {
   DesktopStatusBadge._();

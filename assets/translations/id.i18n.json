@@ -474,6 +474,8 @@
         "autoStart": "Mulai saat masuk",
         "autoStartMsg": "Tersambung lagi jika tersambung saat Anda keluar dari aplikasi",
         "silentStart": "Mulai diminimalkan",
+        "trayModeLetter": "Tampilkan mode di ikon baki sistem",
+        "trayModeLetterMsg": "Saat terhubung, huruf kecil menunjukkan mode: V untuk VPN, P untuk proxy, S untuk proxy sistem, R untuk router",
         "ignoreBatteryOptimizations": "Nonaktifkan optimasi baterai",
         "ignoreBatteryOptimizationsMsg": "Hapus batasan untuk kinerja VPN yang optimal",
         "memoryLimit": "Batas memori",

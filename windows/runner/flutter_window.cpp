@@ -3,64 +3,23 @@
 #include <flutter/method_channel.h>
 #include <flutter/plugin_registrar_windows.h>
 #include <flutter/standard_method_codec.h>
+#include <flutter_windows.h>
 
-#include <cmath>
 #include <optional>
 #include <string>
-#include <shobjidl.h>
 
 #include "flutter/generated_plugin_registrant.h"
 #include "opened_files.h"
+#include "resource.h"
 
 namespace {
 
-// 16x16 status overlay for the Windows taskbar button (thin white ring + fill).
-HICON CreateStatusOverlayIcon(UINT32 fill_argb) {
-  const int size = 16;
-  BITMAPINFO bmi = {};
-  bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-  bmi.bmiHeader.biWidth = size;
-  bmi.bmiHeader.biHeight = -size;  // top-down
-  bmi.bmiHeader.biPlanes = 1;
-  bmi.bmiHeader.biBitCount = 32;
-  bmi.bmiHeader.biCompression = BI_RGB;
-
-  void* bits = nullptr;
-  HDC screen = GetDC(nullptr);
-  HBITMAP color = CreateDIBSection(screen, &bmi, DIB_RGB_COLORS, &bits, nullptr, 0);
-  ReleaseDC(nullptr, screen);
-  if (!color || !bits) {
-    return nullptr;
+// Replaces |*icon|, which this window owns, once nothing uses it any more.
+void ReplaceIcon(HICON* icon, HICON replacement) {
+  if (*icon) {
+    DestroyIcon(*icon);
   }
-
-  auto* pixels = static_cast<UINT32*>(bits);
-  const float r = size * 0.28f;
-  // Pinned to the top-right corner, where Windows 11 draws the overlay, so the
-  // smaller dot stays on the icon's edge and covers less of it.
-  const float cx = size - 0.5f - r;
-  const float cy = r - 0.5f;
-  for (int y = 0; y < size; ++y) {
-    for (int x = 0; x < size; ++x) {
-      const float dx = x - cx;
-      const float dy = y - cy;
-      const float d = sqrtf(dx * dx + dy * dy);
-      UINT32 px = 0x00000000u;
-      if (d <= r) {
-        // Thin white ring keeps the dot readable on light and dark taskbars.
-        px = d >= r - 1.0f ? 0xFFFFFFFFu : fill_argb;
-      }
-      pixels[y * size + x] = px;
-    }
-  }
-
-  ICONINFO info = {};
-  info.fIcon = TRUE;
-  info.hbmColor = color;
-  info.hbmMask = CreateBitmap(size, size, 1, 1, nullptr);
-  HICON icon = CreateIconIndirect(&info);
-  DeleteObject(info.hbmMask);
-  DeleteObject(color);
-  return icon;
+  *icon = replacement;
 }
 
 constexpr UINT_PTR kEndSessionTimer = 0x4844;  // "HD"
@@ -149,14 +108,8 @@ FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
 
 FlutterWindow::~FlutterWindow() {
-  if (overlay_icon_ok_) {
-    DestroyIcon(overlay_icon_ok_);
-    overlay_icon_ok_ = nullptr;
-  }
-  if (overlay_icon_error_) {
-    DestroyIcon(overlay_icon_error_);
-    overlay_icon_error_ = nullptr;
-  }
+  ReplaceIcon(&window_icon_big_, nullptr);
+  ReplaceIcon(&window_icon_small_, nullptr);
 }
 
 bool FlutterWindow::OnCreate() {
@@ -226,7 +179,7 @@ void FlutterWindow::RegisterDesktopStatusChannel() {
               }
             }
           }
-          SetTaskbarStatusOverlay(status);
+          SetTaskbarStatus(status);
           result->Success();
           return;
         }
@@ -334,47 +287,40 @@ void FlutterWindow::UnregisterHotkeys() {
   registered_hotkeys_.clear();
 }
 
-void FlutterWindow::SetTaskbarStatusOverlay(const std::string& status) {
+void FlutterWindow::SetTaskbarStatus(const std::string& status) {
+  if (status == taskbar_status_) {
+    return;
+  }
+  taskbar_status_ = status;
+  ApplyWindowIcon();
+}
+
+void FlutterWindow::ApplyWindowIcon() {
   HWND hwnd = GetHandle();
   if (!hwnd) {
     return;
   }
-
-  std::string normalized = status;
-  if (normalized != "ok" && normalized != "error") {
-    normalized = "none";
+  int resource = IDI_APP_ICON_WINDOW;
+  if (taskbar_status_ == "ok") {
+    resource = IDI_APP_ICON_CONNECTED;
+  } else if (taskbar_status_ == "pending") {
+    resource = IDI_APP_ICON_PENDING;
+  } else if (taskbar_status_ == "error") {
+    resource = IDI_APP_ICON_FAILED;
   }
-  if (normalized == overlay_status_) {
-    return;
-  }
-  overlay_status_ = normalized;
-
-  ITaskbarList3* taskbar = nullptr;
-  if (FAILED(CoCreateInstance(CLSID_TaskbarList, nullptr, CLSCTX_INPROC_SERVER,
-                              IID_PPV_ARGS(&taskbar))) ||
-      !taskbar) {
-    return;
-  }
-  taskbar->HrInit();
-
-  if (normalized == "ok") {
-    if (!overlay_icon_ok_) {
-      overlay_icon_ok_ = CreateStatusOverlayIcon(0xFF34C759u);  // green
+  const int dpi = static_cast<int>(FlutterDesktopGetDpiForHWND(hwnd));
+  const auto apply = [&](WPARAM type, int size, HICON* current) {
+    const int pixels = MulDiv(size, dpi, 96);
+    auto icon = static_cast<HICON>(LoadImageW(GetModuleHandle(nullptr), MAKEINTRESOURCEW(resource),
+                                              IMAGE_ICON, pixels, pixels, LR_DEFAULTCOLOR));
+    if (!icon) {
+      return;
     }
-    if (overlay_icon_ok_) {
-      taskbar->SetOverlayIcon(hwnd, overlay_icon_ok_, L"Connected");
-    }
-  } else if (normalized == "error") {
-    if (!overlay_icon_error_) {
-      overlay_icon_error_ = CreateStatusOverlayIcon(0xFFE53935u);  // red
-    }
-    if (overlay_icon_error_) {
-      taskbar->SetOverlayIcon(hwnd, overlay_icon_error_, L"No ping");
-    }
-  } else {
-    taskbar->SetOverlayIcon(hwnd, nullptr, L"");
-  }
-  taskbar->Release();
+    SendMessage(hwnd, WM_SETICON, type, reinterpret_cast<LPARAM>(icon));
+    ReplaceIcon(current, icon);
+  };
+  apply(ICON_BIG, 32, &window_icon_big_);
+  apply(ICON_SMALL, 16, &window_icon_small_);
 }
 
 void FlutterWindow::EndSession(HWND hwnd) {
@@ -392,7 +338,7 @@ void FlutterWindow::EndSession(HWND hwnd) {
 }
 
 void FlutterWindow::OnDestroy() {
-  SetTaskbarStatusOverlay("none");
+  SetTaskbarStatus("none");
   UnregisterHotkeys();
   hotkeys_.clear();
   hotkeys_channel_ = nullptr;
@@ -443,6 +389,10 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       if (!hotkeys_.empty()) {
         SetHotkeys(hotkeys_);
       }
+      break;
+    // The window moved to a screen with another scale: the icon is loaded again for it.
+    case WM_DPICHANGED:
+      ApplyWindowIcon();
       break;
     // A global hotkey Dart registered (SetHotkeys) was pressed, whichever window has the focus.
     case WM_HOTKEY:

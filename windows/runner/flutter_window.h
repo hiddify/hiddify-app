@@ -30,8 +30,11 @@ class FlutterWindow : public Win32Window {
   void RegisterDesktopStatusChannel();
   // com.hiddify.app/opened_files: Dart takes the files opened with the app (opened_files.h).
   void RegisterOpenedFilesChannel();
-  // status: "none" | "ok" | "error"
-  void SetTaskbarStatusOverlay(const std::string& status);
+  // The window's icon, which the taskbar button shows, tells the connection's status by its color:
+  // "none" blue, "pending" amber, "ok" green, "error" red (DesktopBadgeStatus in Dart).
+  void SetTaskbarStatus(const std::string& status);
+  // Sets the icon of |taskbar_status_|, at the window's scale.
+  void ApplyWindowIcon();
   // Windows ends the session, or a setup closes the app through the Restart Manager.
   void EndSession(HWND hwnd);
 
@@ -59,9 +62,9 @@ class FlutterWindow : public Win32Window {
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
 
-  HICON overlay_icon_ok_ = nullptr;
-  HICON overlay_icon_error_ = nullptr;
-  std::string overlay_status_ = "none";
+  HICON window_icon_big_ = nullptr;
+  HICON window_icon_small_ = nullptr;
+  std::string taskbar_status_ = "none";
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

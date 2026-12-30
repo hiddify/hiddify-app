@@ -54,13 +54,21 @@ list is not kept while the window is hidden and the proxies page closed. The men
 does not rebuild it. Menu keys carry a prefix (`profile:`, `proxy:`, `mode:`, `copy:`): a profile
 or a proxy named like a fixed key can not be taken for it.
 
-The icon shows the state: idle when disconnected, red while connecting or with no ping, and once
-connected green with the mode's letter in a badge at the top left: V (VPN), P (proxy), S (system
-proxy), R (router) (`SystemTrayNotifier.connectedIconPath`, icons
-`assets/images/tray_icon_connected_<vpn|proxy|system_proxy|router>.{ico,png}`). The color stays
-green because blue is the idle icon's. The kill switch connects in VPN mode whatever the mode setting
-says, so it shows V (`effectiveServiceMode`). The tooltip (not on Linux) adds the mode's short name
-and the ping. At 16 px (Windows at 100% scale) the letter is hard to read; the tooltip tells it.
+The icon's color tells the state (`DesktopBadgeStatus.of`): blue when disconnected, amber on the way
+or while no proxy answers, green once connected, and red when the connection failed, until the next
+one starts. The taskbar button and the Dock icon have the same colors.
+
+With "Show mode on the tray icon" in Settings > General (`Preferences.trayModeLetter`, key
+`tray_mode_letter`, off by default) the connected icon also has the mode's small letter at the top
+left, each in its own color: V (VPN), P (proxy), S (system proxy), R (router)
+(`SystemTrayNotifier.connectedIconPath`, icons
+`assets/images/tray_icon_connected_<vpn|proxy|system_proxy|router>.{ico,png}`). The kill switch
+connects in VPN mode whatever the mode setting says, so it shows V (`effectiveServiceMode`). The
+tooltip (not on Linux) always adds the mode's short name and the ping.
+
+`go run tool/icons/main.go .` draws the tray and window icons from the logo, each size on its own with
+the edges on whole pixels, so they are sharp at every scale. Change a color or a letter there, not in
+the files.
 
 ### Command line
 

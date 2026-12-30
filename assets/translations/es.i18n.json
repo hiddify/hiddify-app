@@ -476,6 +476,8 @@
         "autoStart": "Iniciar al arrancar",
         "autoStartMsg": "Se vuelve a conectar si estaba conectado al salir",
         "silentStart": "Iniciar minimizado",
+        "trayModeLetter": "Mostrar el modo en el icono de la bandeja",
+        "trayModeLetterMsg": "Al estar conectado, una letra pequeña indica el modo: V para VPN, P para proxy, S para proxy del sistema, R para router",
         "ignoreBatteryOptimizations": "Desactivar optimización de batería",
         "ignoreBatteryOptimizationsMsg": "Eliminar restricciones para un rendimiento óptimo de la VPN",
         "memoryLimit": "Límite de memoria",

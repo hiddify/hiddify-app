@@ -493,6 +493,8 @@
         "autoStart": "البدء عند تسجيل الدخول",
         "autoStartMsg": "يتصل من جديد إذا كان متصلًا عند إغلاق التطبيق",
         "silentStart": "البدء في الخلفية",
+        "trayModeLetter": "إظهار الوضع على أيقونة شريط النظام",
+        "trayModeLetterMsg": "عند الاتصال، يُظهر حرف صغير الوضع: V لوضع VPN، وP للبروكسي، وS لبروكسي النظام، وR للراوتر",
         "ignoreBatteryOptimizations": "تجاهل تحسينات البطارية",
         "ignoreBatteryOptimizationsMsg": "إزالة القيود للحصول على أفضل أداء للـ VPN",
         "memoryLimit": "حد الذاكرة",

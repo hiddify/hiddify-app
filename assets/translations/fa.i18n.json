@@ -992,6 +992,8 @@
         "keepInDock": "ماندن در Dock",
         "keepInTaskbar": "ماندن در نوار وظیفه",
         "keepInDockMsg": "وقتی پنجره پنهان است آیکون می‌ماند؛ با کلیک روی آن پنجره باز می‌شود",
+        "trayModeLetter": "نمایش حالت روی آیکون کنار ساعت",
+        "trayModeLetterMsg": "هنگام اتصال، حرفی کوچک حالت را نشان می‌دهد: V برای VPN، P برای پروکسی، S برای پروکسی سیستم، R برای روتر",
         "ignoreBatteryOptimizations": "غیرفعال کردن بهینه‌سازی باتری",
         "ignoreBatteryOptimizationsMsg": "حذف محدودیت‌ها برای عملکرد بهینه VPN",
         "memoryLimit": "محدودیت حافظه",

@@ -476,6 +476,8 @@
         "autoStart": "Lancer au démarrage",
         "autoStartMsg": "Se reconnecte s’il était connecté quand vous avez quitté l’app",
         "silentStart": "Démarrer réduit",
+        "trayModeLetter": "Afficher le mode sur l’icône de la zone de notification",
+        "trayModeLetterMsg": "Une fois connecté, une petite lettre indique le mode : V pour VPN, P pour proxy, S pour proxy système, R pour routeur",
         "ignoreBatteryOptimizations": "Désactiver l'optimisation de la batterie",
         "ignoreBatteryOptimizationsMsg": "Supprimer les restrictions pour une performance VPN optimale",
         "memoryLimit": "Limite de mémoire",

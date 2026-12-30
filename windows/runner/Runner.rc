@@ -53,6 +53,12 @@ END
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
 IDI_APP_ICON            ICON                    "resources\\app_icon.ico"
+// The window's icon, drawn for each size (tool/icons/main.go), as the one above has a single size.
+IDI_APP_ICON_WINDOW     ICON                    "resources\\app_icon_window.ico"
+// The same icon in the colors of the connection's status (FlutterWindow::SetTaskbarStatus).
+IDI_APP_ICON_CONNECTED  ICON                    "resources\\app_icon_connected.ico"
+IDI_APP_ICON_PENDING    ICON                    "resources\\app_icon_pending.ico"
+IDI_APP_ICON_FAILED     ICON                    "resources\\app_icon_failed.ico"
 
 
 /////////////////////////////////////////////////////////////////////////////

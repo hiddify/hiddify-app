@@ -75,6 +75,13 @@ class GeneralPage extends HookConsumerWidget {
               value: ref.watch(Preferences.keepInDock),
               onChanged: ref.read(Preferences.keepInDock.notifier).update,
             ),
+            SwitchListTile.adaptive(
+              title: Text(t.pages.settings.general.trayModeLetter),
+              subtitle: Text(t.pages.settings.general.trayModeLetterMsg),
+              secondary: const Icon(Icons.abc_rounded),
+              value: ref.watch(Preferences.trayModeLetter),
+              onChanged: ref.read(Preferences.trayModeLetter.notifier).update,
+            ),
           ],
           if (PlatformUtils.isAndroid) const BatteryOptimizationWidget(),
           // iOS ends a VPN that outgrows its memory budget: the limit is always on there

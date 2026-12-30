@@ -129,6 +129,9 @@ abstract class Preferences {
   /// Desktop: a hidden window keeps its Dock icon (macOS) or its taskbar button (Windows, Linux).
   static final keepInDock = PreferencesNotifier.create<bool, bool>("keep_in_dock", false);
 
+  /// Desktop: the connected tray icon carries the service mode's letter.
+  static final trayModeLetter = PreferencesNotifier.create<bool, bool>("tray_mode_letter", false);
+
   static final disableMemoryLimit = PreferencesNotifier.create<bool, bool>(
     "disable_memory_limit",
     // only iOS needs the limit (the Network Extension is killed above its memory cap); elsewhere

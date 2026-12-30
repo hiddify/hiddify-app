@@ -368,6 +368,11 @@ the submodule with `make build-ios-libs`.
   it reopens the window (`AppDelegate.applicationShouldHandleReopen`). Windows and Linux minimize
   instead of hiding, since a hidden window has no taskbar button; `show` restores a minimized
   window and `showOrHide` treats a minimized window as hidden.
+- `DesktopStatusBadge` tells the connection's status by the color of the Dock icon or taskbar button,
+  the same as the tray icon's (`DesktopBadgeStatus`, see [desktop-control.md](desktop-control.md)).
+  macOS recolors the app icon's own pixels (`macos/Runner/DesktopStatusBadge.swift`). Windows
+  (`FlutterWindow::SetTaskbarStatus`) sets the window's icon to `app_icon_window.ico` or
+  `app_icon_<connected|pending|failed>.ico`, made by `tool/icons/main.go`. Linux has no way to.
 - Quitting (`WindowNotifier.exit`) disconnects and stops the core, which takes seconds when the VPN service
   is slow. On Windows the window is hidden first. Not on Linux: Flutter aborts now and then when a window
   is destroyed just after it was hidden. The hidden window gets another title (`exitingTitle`), so that a

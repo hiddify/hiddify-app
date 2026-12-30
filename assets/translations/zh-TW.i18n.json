@@ -501,6 +501,8 @@
         "autoStart": "開機自啟",
         "autoStartMsg": "如果結束時處於連線狀態，會自動重新連線",
         "silentStart": "靜默啟動",
+        "trayModeLetter": "在系統匣圖示上顯示模式",
+        "trayModeLetterMsg": "連線後，以一個小字母表示模式：V 為 VPN，P 為代理，S 為系統代理，R 為路由器",
         "ignoreBatteryOptimizations": "關閉電池最佳化",
         "ignoreBatteryOptimizationsMsg": "移除限制以獲得最佳 VPN 效能",
         "memoryLimit": "記憶體限制",

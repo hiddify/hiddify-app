@@ -992,6 +992,8 @@
         "keepInDock": "Keep in the Dock",
         "keepInTaskbar": "Keep in the taskbar",
         "keepInDockMsg": "The icon stays while the window is hidden; click it to open the window",
+        "trayModeLetter": "Show mode on the tray icon",
+        "trayModeLetterMsg": "When connected, a small letter shows the mode: V for VPN, P for proxy, S for system proxy, R for router",
         "ignoreBatteryOptimizations": "Turn off battery optimization",
         "ignoreBatteryOptimizationsMsg": "Remove restrictions for optimal VPN performance",
         "memoryLimit": "Memory limit",

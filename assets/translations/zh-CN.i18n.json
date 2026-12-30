@@ -992,6 +992,8 @@
         "keepInDock": "在 Dock 中保留",
         "keepInTaskbar": "在任务栏中保留",
         "keepInDockMsg": "窗口隐藏时图标仍会保留；点击图标可打开窗口",
+        "trayModeLetter": "在托盘图标上显示模式",
+        "trayModeLetterMsg": "连接后，用一个小字母表示模式：V 为 VPN，P 为代理，S 为系统代理，R 为路由器",
         "ignoreBatteryOptimizations": "关闭电池优化",
         "ignoreBatteryOptimizationsMsg": "移除限制以获得最佳 VPN 性能",
         "memoryLimit": "内存限制",

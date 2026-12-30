@@ -476,6 +476,8 @@
         "autoStart": "Oturum açılışında başlat",
         "autoStartMsg": "Çıktığınızda bağlıysa yeniden bağlanır",
         "silentStart": "Simge durumunda başlat",
+        "trayModeLetter": "Modu tepsi simgesinde göster",
+        "trayModeLetterMsg": "Bağlıyken küçük bir harf modu gösterir: VPN için V, proxy için P, sistem proxy'si için S, yönlendirici için R",
         "ignoreBatteryOptimizations": "Pil optimizasyonunu kapat",
         "ignoreBatteryOptimizationsMsg": "Optimum VPN performansı için kısıtlamaları kaldırın",
         "memoryLimit": "Bellek sınırı",
