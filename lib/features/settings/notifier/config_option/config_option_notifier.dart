@@ -19,7 +19,6 @@ import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart' show Provider;
 import 'package:json_path/json_path.dart';
-import 'package:meta/meta.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'config_option_notifier.g.dart';
@@ -213,10 +212,10 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
     }
   }
 
-  @visibleForTesting
+  /// The options as JSON, for the backup file and for tests.
   Future<String?> exportJson({bool excludePrivate = true}) => _exportJson(excludePrivate);
 
-  @visibleForTesting
+  /// Applies options JSON, from a backup file or a test.
   Future<void> importJson(String input) => _importJson(input);
 
   Future<void> _importJson(String input) async {
