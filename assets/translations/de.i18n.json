@@ -393,6 +393,42 @@
     "settings": {
       "title": "Einstellungen",
       "resetTunnel": "VPN-Profil zurücksetzen",
+        "backup": {
+          "title": "Sicherung & Wiederherstellung",
+          "subtitle": "Profile und Einstellungen in einer Datei",
+          "intro": "Speichern Sie alle Profile und Ihre Einstellungen in einer Datei und stellen Sie sie auf einem neuen Gerät oder nach einer Neuinstallation wieder her.",
+          "secretWarning": "Eine Sicherung enthält Ihre Abonnement-Links und Profilzugangsdaten. Bewahren Sie die Datei geheim auf, wie ein Passwort.",
+          "export": {
+            "title": "Sicherung erstellen",
+            "subtitle": "Alle Profile und Einstellungen in einer JSON-Datei",
+            "confirm": "Die Sicherungsdatei enthält Ihre Abonnement-Links (mit ihren Tokens) und die Inhalte lokaler Profile. Jeder, der die Datei hat, kann Ihre Profile verwenden. Fortfahren?",
+            "success": "Sicherung mit $count Profilen gespeichert"
+          },
+          "restore": {
+            "title": "Sicherung wiederherstellen",
+            "subtitle": "Profile und Einstellungen aus einer Sicherungsdatei hinzufügen",
+            "previewTitle": "Diese Sicherung wiederherstellen?",
+            "createdAt": "Erstellt: $date",
+            "appVersion": "Erstellt mit Hiddify $version",
+            "profiles": "$count Profile ($remote Abonnements, $local lokal)",
+            "duplicates": "$count bereits vorhanden, sie werden übersprungen",
+            "withSettings": "Einstellungen sind enthalten und werden angewendet",
+            "withoutSettings": "Keine Einstellungen in dieser Sicherung",
+            "previewNote": "Vorhandene Profile bleiben erhalten. Es wird nichts gelöscht.",
+            "action": "Wiederherstellen",
+            "success": "Wiederhergestellt: $added hinzugefügt, $skipped übersprungen, $failed fehlgeschlagen",
+            "notJson": "Diese Datei ist keine Sicherung (kein JSON).",
+            "notBackup": "Diese Datei ist keine Hiddify-Sicherung.",
+            "newerVersion": "Diese Sicherung wurde mit einer neueren Version von Hiddify erstellt. Aktualisieren Sie die App und versuchen Sie es erneut.",
+            "tooLarge": "Diese Sicherungsdatei ist zu groß, um eine Hiddify-Sicherung zu sein."
+          },
+          "reset": {
+            "title": "Einstellungen zurücksetzen",
+            "subtitle": "Zurück zu den Standardwerten, Profile bleiben erhalten",
+            "confirm": "Alle Einstellungen werden auf ihre Standardwerte zurückgesetzt. Ihre Profile werden nicht gelöscht. Fortfahren?",
+            "success": "Einstellungen auf Standardwerte zurückgesetzt"
+          }
+        },
       "options": {
         "import": {
           "clipboard": "Optionen aus der Zwischenablage importieren",

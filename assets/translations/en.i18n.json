@@ -941,6 +941,42 @@
     "settings": {
       "title": "Settings",
       "resetTunnel": "Reset VPN profile",
+        "backup": {
+          "title": "Backup & restore",
+          "subtitle": "Profiles and settings in one file",
+          "intro": "Save every profile and your settings into one file, and restore them on a new device or after reinstalling.",
+          "secretWarning": "A backup contains your subscription links and profile credentials. Keep the file private, like a password.",
+          "export": {
+            "title": "Create backup",
+            "subtitle": "All profiles and settings in one JSON file",
+            "confirm": "The backup file will contain your subscription links (with their tokens) and local profile contents. Anyone with the file can use your profiles. Continue?",
+            "success": "Backup saved with $count profiles"
+          },
+          "restore": {
+            "title": "Restore backup",
+            "subtitle": "Add profiles and settings from a backup file",
+            "previewTitle": "Restore this backup?",
+            "createdAt": "Created $date",
+            "appVersion": "Made by Hiddify $version",
+            "profiles": "$count profiles ($remote subscriptions, $local local)",
+            "duplicates": "$count already here, they will be skipped",
+            "withSettings": "Settings are included and will be applied",
+            "withoutSettings": "No settings in this backup",
+            "previewNote": "Existing profiles are kept. Nothing is deleted.",
+            "action": "Restore",
+            "success": "Restored: $added added, $skipped skipped, $failed failed",
+            "notJson": "That file is not a backup (not JSON).",
+            "notBackup": "That file is not a Hiddify backup.",
+            "newerVersion": "This backup was made by a newer Hiddify. Update the app and try again.",
+            "tooLarge": "That backup file is too large to be a Hiddify backup."
+          },
+          "reset": {
+            "title": "Reset settings",
+            "subtitle": "Back to defaults, profiles are kept",
+            "confirm": "All settings go back to their defaults. Your profiles are not deleted. Continue?",
+            "success": "Settings reset to defaults"
+          }
+        },
       "hotkeys": {
         "title": "Keyboard shortcuts",
         "toggleConnection": "Connect or disconnect",

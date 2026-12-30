@@ -443,6 +443,42 @@
     "settings": {
       "title": "Ajustes",
       "resetTunnel": "Restablecer perfil de VPN",
+        "backup": {
+          "title": "Copia de seguridad y restauración",
+          "subtitle": "Perfiles y ajustes en un solo archivo",
+          "intro": "Guarda todos tus perfiles y ajustes en un solo archivo y restáuralos en un dispositivo nuevo o después de reinstalar.",
+          "secretWarning": "Una copia de seguridad contiene los enlaces de tus suscripciones y las credenciales de tus perfiles. Mantén el archivo en privado, como una contraseña.",
+          "export": {
+            "title": "Crear copia de seguridad",
+            "subtitle": "Todos los perfiles y ajustes en un archivo JSON",
+            "confirm": "El archivo de copia de seguridad contendrá los enlaces de tus suscripciones (con sus tokens) y el contenido de tus perfiles locales. Cualquiera que tenga el archivo podrá usar tus perfiles. ¿Continuar?",
+            "success": "Copia de seguridad guardada con $count perfiles"
+          },
+          "restore": {
+            "title": "Restaurar copia de seguridad",
+            "subtitle": "Añade perfiles y ajustes desde un archivo de copia de seguridad",
+            "previewTitle": "¿Restaurar esta copia de seguridad?",
+            "createdAt": "Creada el $date",
+            "appVersion": "Creada con Hiddify $version",
+            "profiles": "$count perfiles ($remote suscripciones, $local locales)",
+            "duplicates": "$count ya están aquí, se omitirán",
+            "withSettings": "Los ajustes están incluidos y se aplicarán",
+            "withoutSettings": "No hay ajustes en esta copia de seguridad",
+            "previewNote": "Los perfiles existentes se conservan. No se elimina nada.",
+            "action": "Restaurar",
+            "success": "Restaurado: $added añadidos, $skipped omitidos, $failed fallidos",
+            "notJson": "Ese archivo no es una copia de seguridad (no es JSON).",
+            "notBackup": "Ese archivo no es una copia de seguridad de Hiddify.",
+            "newerVersion": "Esta copia de seguridad se creó con una versión más reciente de Hiddify. Actualiza la aplicación e inténtalo de nuevo.",
+            "tooLarge": "Ese archivo de copia de seguridad es demasiado grande para ser una copia de Hiddify."
+          },
+          "reset": {
+            "title": "Restablecer ajustes",
+            "subtitle": "Volver a los valores predeterminados; los perfiles se conservan",
+            "confirm": "Todos los ajustes volverán a sus valores predeterminados. Tus perfiles no se eliminarán. ¿Continuar?",
+            "success": "Ajustes restablecidos a los valores predeterminados"
+          }
+        },
       "options": {
         "import": {
           "clipboard": "Importar opciones desde el portapapeles",

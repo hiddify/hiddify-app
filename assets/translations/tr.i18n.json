@@ -443,6 +443,42 @@
     "settings": {
       "title": "Ayarlar",
       "resetTunnel": "VPN profilini sıfırla",
+        "backup": {
+          "title": "Yedekleme ve geri yükleme",
+          "subtitle": "Profiller ve ayarlar tek dosyada",
+          "intro": "Tüm profillerinizi ve ayarlarınızı tek bir dosyaya kaydedin; yeni bir cihazda veya yeniden kurulumdan sonra geri yükleyin.",
+          "secretWarning": "Yedek, abonelik bağlantılarınızı ve profil kimlik bilgilerinizi içerir. Dosyayı bir parola gibi gizli tutun.",
+          "export": {
+            "title": "Yedek oluştur",
+            "subtitle": "Tüm profiller ve ayarlar tek bir JSON dosyasında",
+            "confirm": "Yedek dosyası, abonelik bağlantılarınızı (jetonlarıyla birlikte) ve yerel profil içeriklerinizi içerecek. Dosyaya sahip olan herkes profillerinizi kullanabilir. Devam edilsin mi?",
+            "success": "$count profil içeren yedek kaydedildi"
+          },
+          "restore": {
+            "title": "Yedeği geri yükle",
+            "subtitle": "Bir yedek dosyasından profil ve ayar ekleyin",
+            "previewTitle": "Bu yedek geri yüklensin mi?",
+            "createdAt": "Oluşturulma: $date",
+            "appVersion": "Hiddify $version ile oluşturuldu",
+            "profiles": "$count profil ($remote abonelik, $local yerel)",
+            "duplicates": "$count tanesi zaten burada, atlanacaklar",
+            "withSettings": "Ayarlar dahil ve uygulanacak",
+            "withoutSettings": "Bu yedekte ayar yok",
+            "previewNote": "Mevcut profiller korunur. Hiçbir şey silinmez.",
+            "action": "Geri yükle",
+            "success": "Geri yüklendi: $added eklendi, $skipped atlandı, $failed başarısız oldu",
+            "notJson": "Bu dosya bir yedek değil (JSON değil).",
+            "notBackup": "Bu dosya bir Hiddify yedeği değil.",
+            "newerVersion": "Bu yedek, Hiddify'ın daha yeni bir sürümüyle oluşturulmuş. Uygulamayı güncelleyip tekrar deneyin.",
+            "tooLarge": "Bu yedek dosyası, bir Hiddify yedeği olamayacak kadar büyük."
+          },
+          "reset": {
+            "title": "Ayarları sıfırla",
+            "subtitle": "Varsayılanlara dönülür, profiller korunur",
+            "confirm": "Tüm ayarlar varsayılan değerlerine dönecek. Profilleriniz silinmeyecek. Devam edilsin mi?",
+            "success": "Ayarlar varsayılanlara sıfırlandı"
+          }
+        },
       "options": {
         "import": {
           "clipboard": "Seçenekleri panodan içe aktar",

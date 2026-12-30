@@ -443,6 +443,42 @@
     "settings": {
       "title": "Configurações",
       "resetTunnel": "Redefinir perfil de VPN",
+        "backup": {
+          "title": "Backup e restauração",
+          "subtitle": "Perfis e configurações em um único arquivo",
+          "intro": "Salve todos os seus perfis e configurações em um único arquivo e restaure-os em um novo dispositivo ou após reinstalar.",
+          "secretWarning": "Um backup contém os links das suas assinaturas e as credenciais dos seus perfis. Mantenha o arquivo privado, como uma senha.",
+          "export": {
+            "title": "Criar backup",
+            "subtitle": "Todos os perfis e configurações em um arquivo JSON",
+            "confirm": "O arquivo de backup conterá os links das suas assinaturas (com os tokens) e o conteúdo dos seus perfis locais. Qualquer pessoa com o arquivo poderá usar seus perfis. Continuar?",
+            "success": "Backup salvo com $count perfis"
+          },
+          "restore": {
+            "title": "Restaurar backup",
+            "subtitle": "Adicione perfis e configurações de um arquivo de backup",
+            "previewTitle": "Restaurar este backup?",
+            "createdAt": "Criado em $date",
+            "appVersion": "Criado pelo Hiddify $version",
+            "profiles": "$count perfis ($remote assinaturas, $local locais)",
+            "duplicates": "$count já estão aqui e serão ignorados",
+            "withSettings": "As configurações estão incluídas e serão aplicadas",
+            "withoutSettings": "Nenhuma configuração neste backup",
+            "previewNote": "Os perfis existentes são mantidos. Nada é excluído.",
+            "action": "Restaurar",
+            "success": "Restaurado: $added adicionados, $skipped ignorados, $failed com falha",
+            "notJson": "Esse arquivo não é um backup (não é JSON).",
+            "notBackup": "Esse arquivo não é um backup do Hiddify.",
+            "newerVersion": "Este backup foi criado por uma versão mais recente do Hiddify. Atualize o aplicativo e tente novamente.",
+            "tooLarge": "Esse arquivo de backup é grande demais para ser um backup do Hiddify."
+          },
+          "reset": {
+            "title": "Redefinir configurações",
+            "subtitle": "Voltar aos padrões; os perfis são mantidos",
+            "confirm": "Todas as configurações voltarão aos valores padrão. Seus perfis não serão excluídos. Continuar?",
+            "success": "Configurações redefinidas para os padrões"
+          }
+        },
       "options": {
         "import": {
           "clipboard": "Importar opções da área de transferência",

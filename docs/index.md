@@ -11,6 +11,8 @@ and name; when a page and the code disagree, the code is right and the page need
 - [Profiles](profiles.md): adding, downloading, parsing and updating profiles and subscriptions.
 - [Settings](settings.md): from a preference to the core's options, and how a change reaches a
   running core; how to add a setting.
+- [Backup & restore](backup.md): every profile and the settings in one file, restoring them, and
+  resetting the settings to their defaults.
 - [Proxies and stats](proxies-and-stats.md): the server list, selection, ping and speed tests,
   traffic stats.
 - [Connections and route test](connections.md): the live connection list, closing a connection,
