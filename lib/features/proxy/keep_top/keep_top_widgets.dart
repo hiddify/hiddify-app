@@ -145,7 +145,7 @@ class KeepTopFooter extends HookConsumerWidget {
         : wanted > 0 && keeping
         ? _Fact(icon: Icons.bolt_rounded, label: text.modeTop(keep: wanted), onTap: onTap)
         : answering
-        ? _Fact(icon: Icons.check_circle_outline_rounded, label: text.modeWorking, onTap: onTap)
+        ? _Fact(icon: Icons.check_circle_outline_rounded, label: workingModeText(t, profile), onTap: onTap)
         : _Fact(icon: Icons.all_inclusive_rounded, label: t.dialogs.keepTop.everyOne, onTap: onTap);
     // the regions keep the slower ones: proxies elsewhere answered faster
     final faster = chosen || picking ? 0 : fasterOutsideRegions(proxies, regions);
@@ -585,7 +585,7 @@ class _Fact extends StatelessWidget {
 }
 
 /// The counts the keep top dialog offers, those below the profile's proxy count.
-const keepCounts = [3, 5, 10, 20, 50, 100];
+const keepCounts = [3, 5, 8, 10, 20, 50, 100];
 
 /// One count of "keep the fastest": a circle, filled in the accent when chosen.
 class KeepTopCountBubble extends StatelessWidget {

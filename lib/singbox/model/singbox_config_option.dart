@@ -83,6 +83,9 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     /// for all of them.
     @Default(-1) int keepTop,
 
+    /// The most proxies that run when only the working ones do (`keep-top-max`); 0 for no limit.
+    @Default(0) int keepTopMax,
+
     /// Whether keep top may pick before every proxy is tested (`keep-top-quick`).
     @Default(false) bool keepTopQuick,
 

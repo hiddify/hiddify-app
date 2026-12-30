@@ -135,6 +135,10 @@ their profile: `ProxiesOverviewNotifier.running(hop)` has them by the profile's.
   hide some of them. For a profile that is not the active one the note says so, and its button makes it
   the active one and connects (`ConnectionNotifier.connectWith`): the core runs only the active
   profile's proxies, so no connection of another one brings these a ping.
+- "Working" (`keepTop` -2) goes with a number or alone. With a number (`keepTopMax`, sent as `keep-top-max`)
+  the core keeps the first so many that answer and stops the test there; in a profile with no more proxies
+  than that, every one that answers. A number alone is the fastest so many. A line under the title says what
+  the choice does. The hourly test still gives a place to a faster one.
 - Highest ping: `keepTopMaxPing`, sent as `keep-top-max-ping` (ms); the core sets sing-box
   `keep_top.max_delay`. A slower proxy rests like one that does not answer, and another takes its
   place. The limits offered are five steps around the ping of the proxy in use (`pingLimits`), fixed

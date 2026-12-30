@@ -163,6 +163,10 @@ abstract class UserOverride with _$UserOverride {
     /// a large profile of which few work. Null is off.
     bool? keepTopFirstFound,
 
+    /// With only the working ones to run (`keepTop` -2), the most of them: the first that answer
+    /// (`keep-top-max`). Null for no limit.
+    int? keepTopMax,
+
     /// The countries keep top keeps proxies of (two-letter codes); null or empty for any.
     List<String>? keepTopCountries,
 

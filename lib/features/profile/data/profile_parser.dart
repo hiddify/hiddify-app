@@ -75,6 +75,7 @@ class ProfileParser with InfraLogger {
     'extra-security',
     'unblocker',
     'keep-top',
+    'keep-top-max',
     'keep-top-quick',
     'keep-top-first-found',
     'keep-top-countries',
@@ -104,6 +105,7 @@ class ProfileParser with InfraLogger {
   /// The core's keys of what a chain hop runs of its profile (hiddify-core config.ChainProfileFilter).
   static const hopFilterKeys = [
     'keep-top',
+    'keep-top-max',
     'keep-top-quick',
     'keep-top-first-found',
     'keep-top-countries',
@@ -829,6 +831,7 @@ class ProfileParser with InfraLogger {
     final keepTopInput = headers.remove('keep-top')?.toString();
     final blockQuicInput = headers.remove('block-quic')?.toString();
     // the user's choices only, never a subscription's
+    headers.remove('keep-top-max');
     headers.remove('keep-top-quick');
     headers.remove('keep-top-first-found');
     headers.remove('keep-top-countries');
@@ -881,6 +884,10 @@ class ProfileParser with InfraLogger {
 
     // keep-top: the user's choice, else the subscription's, else the fastest few; -1 runs every proxy
     headers['keep-top'] = userOverride?.keepTop ?? keepTopHeader(keepTopInput) ?? keepTopDefault;
+    // keep-top-max: of the working ones (keep-top -2), no more than this many run
+    if (userOverride?.keepTopMax case final most? when most > 0) {
+      headers['keep-top-max'] = most;
+    }
     // keep-top-quick: picks the fastest without testing every proxy, unless the user turned it off
     if (userOverride?.keepTopQuick ?? true) {
       headers['keep-top-quick'] = true;

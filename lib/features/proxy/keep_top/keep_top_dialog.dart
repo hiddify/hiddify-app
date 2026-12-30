@@ -132,6 +132,7 @@ class KeepTopDialog extends HookConsumerWidget {
     final listFilter = ref.watch(proxiesFilterNotifierProvider);
 
     final keep = useState(profile.keepTop);
+    final most = useState(profile.keepTopMax);
     final tags = useState(profile.keepTags);
     final maxPing = useState(profile.keepTopMaxPing);
     final protocols = useState(savedProtocols);
@@ -170,7 +171,25 @@ class KeepTopDialog extends HookConsumerWidget {
     // a count of as many proxies as there are, or more, runs them all
     final n = keep.value > 0 && total > 0 && keep.value >= total ? -1 : keep.value;
     final byHand = tags.value.isNotEmpty;
-    final counts = {...keepCounts.where((c) => total == 0 || c < total), if (n > 0) n}.toList()..sort();
+    // "Working" goes with a number, or alone: the first so many that work, or all that do
+    final working = !byHand && n == keepTopAnswering;
+    final limited = working && most.value > 0;
+    // no more than this many run; 0 or less for no such number
+    final cap = limited ? most.value : n;
+    // as many as there are is a number only beside "Working": without it, that is all of them
+    final counts = {
+      ...keepCounts.where((c) => total == 0 || c < total || (working && c == total)),
+      if (cap > 0) cap,
+    }.toList()..sort();
+
+    // what the choice does, in a line; with no more proxies than the limit, every working one runs
+    final keepHint = byHand || n == -1
+        ? null
+        : !working
+        ? keepText.keeping(keep: n)
+        : limited && most.value < kindCounts.kept
+        ? keepText.keepingFirst(n: most.value)
+        : keepText.keepingAnswering;
 
     final clear =
         maxPing.value == 0 &&
@@ -185,10 +204,19 @@ class KeepTopDialog extends HookConsumerWidget {
         keepNames.text.trim().isEmpty &&
         dropNames.text.trim().isEmpty;
 
-    void setKeep(int value) {
+    void setKeep(int value, {int limit = 0}) {
       keep.value = value;
+      most.value = limit;
       tags.value = const [];
     }
+
+    // beside "Working" a number is its limit, and a second tap takes it away
+    void tapCount(int count) =>
+        working ? setKeep(keepTopAnswering, limit: count == most.value ? 0 : count) : setKeep(count);
+
+    void tapWorking() => working
+        ? setKeep(limited ? most.value : -1)
+        : setKeep(keepTopAnswering, limit: byHand ? 0 : max(n, 0));
 
     Future<void> pickByHand() async {
       final chosen = await ref
@@ -211,6 +239,8 @@ class KeepTopDialog extends HookConsumerWidget {
           keepTop: tags.value.isEmpty ? keep.value : edited.keepTop,
         );
       }
+      final limit = keep.value == keepTopAnswering ? most.value : 0;
+      if (limit != profile.keepTopMax) edited = edited.copyWith(keepTopMax: limit > 0 ? limit : null);
       if (maxPing.value != profile.keepTopMaxPing) {
         edited = edited.copyWith(keepTopMaxPing: maxPing.value > 0 ? maxPing.value : null);
       }
@@ -348,7 +378,7 @@ class KeepTopDialog extends HookConsumerWidget {
         children: [
           Expanded(child: Text(text.title)),
           if (total > 0) KeepTopCountPill(
-              running: byHand ? tags.value.length : (n > 0 ? min(n, kindCounts.kept) : kindCounts.kept),
+              running: byHand ? tags.value.length : (cap > 0 ? min(cap, kindCounts.kept) : kindCounts.kept),
               total: total,
             ),
         ],
@@ -371,14 +401,15 @@ class KeepTopDialog extends HookConsumerWidget {
               Text(text.subtitle, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
               section(keepText.howMany, [
                 for (final c in counts)
-                  KeepTopCountBubble(n: c, chosen: !byHand && c == n, onTap: () => setKeep(c)),
-                for (final (value, label) in [(keepTopAnswering, keepText.answering), (-1, keepText.everyOne)])
-                  ChoiceChip(
-                    label: Text(label),
-                    selected: !byHand && n == value,
-                    showCheckmark: false,
-                    onSelected: (_) => setKeep(value),
-                  ),
+                  KeepTopCountBubble(n: c, chosen: !byHand && c == cap, onTap: () => tapCount(c)),
+                // the checkmark tells it goes with a number, unlike "All"
+                FilterChip(label: Text(keepText.answering), selected: working, onSelected: (_) => tapWorking()),
+                ChoiceChip(
+                  label: Text(keepText.everyOne),
+                  selected: !byHand && n == -1,
+                  showCheckmark: false,
+                  onSelected: (_) => setKeep(-1),
+                ),
                 if (proxies.isNotEmpty)
                   FilterChip(
                     avatar: const Icon(Icons.checklist_rounded, size: 18),
@@ -389,7 +420,7 @@ class KeepTopDialog extends HookConsumerWidget {
                     selected: byHand,
                     onSelected: (_) => pickByHand(),
                   ),
-              ]),
+              ], hint: keepHint),
               // the ones picked by hand run whatever their ping and kind: the core does not look at these
               if (!byHand) ...[
                 section(
@@ -563,6 +594,14 @@ int _found(int keep, int total) {
   return total > 0 && found > total ? total : found;
 }
 
+/// That only the working proxies of [profile] run, and how many at most.
+String workingModeText(Translations t, ProfileEntity profile) {
+  final text = t.pages.proxies.keepTop;
+  return profile.keepTop == keepTopAnswering && profile.keepTopMax > 0
+      ? text.modeWorkingMax(n: profile.keepTopMax)
+      : text.modeWorking;
+}
+
 /// What a profile's keep top and filter say, in a line: "Top 5 · ≤ 300 ms · VLESS · 🇩🇪".
 String keepTopSummary(Translations t, ProfileEntity profile) {
   final o = profile.userOverride ?? const UserOverride();
@@ -577,7 +616,7 @@ String keepTopSummary(Translations t, ProfileEntity profile) {
       '${text.modeChosen} (${profile.keepTags.length})'
     else
       switch (profile.keepTop) {
-        keepTopAnswering => text.modeWorking,
+        keepTopAnswering => workingModeText(t, profile),
         < 0 => t.dialogs.keepTop.everyOne,
         final n => text.modeTop(keep: n),
       },

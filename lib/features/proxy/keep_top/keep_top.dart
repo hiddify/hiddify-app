@@ -306,6 +306,9 @@ extension KeepTopProfile on ProfileEntity {
   /// How many of its proxies run, the fastest; -1 for all.
   int get keepTop => userOverride?.keepTop ?? keepTopHeader ?? keepTopDefault;
 
+  /// The most proxies that run when only the working ones do ([keepTopAnswering]); 0 for no limit.
+  int get keepTopMax => userOverride?.keepTopMax ?? 0;
+
   int? get keepTopHeader => ProfileParser.keepTopHeader(populatedHeaders?['keep-top']?.toString());
 
   /// The proxies the user chose to run, and only them; none when the user chose none.
