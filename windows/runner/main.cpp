@@ -1,6 +1,7 @@
 #include <flutter/dart_project.h>
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>
+#include <shobjidl.h>
 
 #include "flutter_window.h"
 #include "utils.h"
@@ -44,6 +45,25 @@ bool SendAppLinkToInstance(const std::wstring &title)
   }
 
   return false;
+}
+
+// Gives the app a taskbar identity of its own. Without one Windows takes the app for its Start menu
+// shortcut and the taskbar button keeps that shortcut's icon, whatever icon the window sets, so the
+// colors of the connection's status never showed (FlutterWindow::ApplyWindowIcon, hiddify-app#3204).
+// No shortcut may have this id, or its icon is back on the button. The MSIX has the identity of its
+// package, which must stay.
+void SetTaskbarIdentity()
+{
+  // looked up, as it is only in Windows 8 and later
+  using GetPackageName = LONG(WINAPI *)(UINT32 *, PWSTR);
+  const auto get_package_name = reinterpret_cast<GetPackageName>(
+      ::GetProcAddress(::GetModuleHandleW(L"kernel32.dll"), "GetCurrentPackageFullName"));
+  UINT32 length = 0;
+  if (get_package_name && get_package_name(&length, nullptr) != APPMODEL_ERROR_NO_PACKAGE)
+  {
+    return;
+  }
+  ::SetCurrentProcessExplicitAppUserModelID(L"Hiddify.Hiddify.Window");
 }
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
@@ -152,6 +172,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
   FlutterWindow window(project);
+  SetTaskbarIdentity();
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
   if (!window.Create(L"Hiddify", origin, size))

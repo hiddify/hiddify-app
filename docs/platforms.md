@@ -372,7 +372,10 @@ the submodule with `make build-ios-libs`.
   the same as the tray icon's (`DesktopBadgeStatus`, see [desktop-control.md](desktop-control.md)).
   macOS recolors the app icon's own pixels (`macos/Runner/DesktopStatusBadge.swift`). Windows
   (`FlutterWindow::SetTaskbarStatus`) sets the window's icon to `app_icon_window.ico` or
-  `app_icon_<connected|pending|failed>.ico`, made by `tool/icons/main.go`. Linux has no way to.
+  `app_icon_<connected|pending|failed>.ico`, made by `tool/icons/main.go`. The taskbar shows the window's
+  icon only while the app has a taskbar identity that no shortcut has (`SetTaskbarIdentity` in
+  `windows/runner/main.cpp`, #3204): do not give this id to a shortcut. A button pinned to the taskbar and
+  the MSIX keep their own icon. Linux has no way to.
 - Quitting (`WindowNotifier.exit`) disconnects and stops the core, which takes seconds when the VPN service
   is slow. On Windows the window is hidden first. Not on Linux: Flutter aborts now and then when a window
   is destroyed just after it was hidden. The hidden window gets another title (`exitingTitle`), so that a
