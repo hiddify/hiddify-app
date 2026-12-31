@@ -98,8 +98,12 @@ not send. Any browser on the network can also open the address and send through 
    usable proxies, none, or a refusal (4xx, but 401, 407 and 429) makes the core ask again as
    `fallbackUserAgents` (Happ, mihomo, v2rayNG; `FetchUrlRequest.other_user_agents`), all at once, and keep the
    answer with the most usable proxies; the first one stays on a tie. Entries that only carry a message (on
-   `0.0.0.0`, `127.0.0.1` or port 1) do not count. Not for GitHub, and not when the user set a user agent in the
-   settings. Lines that are themselves subscription links are fetched too.
+   `0.0.0.0`, `127.0.0.1` or port 1) do not count, and a proxy that is there more than once, under
+   any name, counts once. Not for GitHub, and not when the user set a user agent in the settings. Lines that are
+   themselves subscription links are fetched too.
+   The core, which reads what was downloaded (`Parse`), leaves out a proxy that repeats one before it: the same name,
+   options and hops (hiddify-core `dropRepeatedProxies`). The same server under another name stays, as names carry
+   messages and the filters pick by them; the filter can leave those out.
 3. Headers are read from the HTTP response and from `#key: value` lines at the top of the body
    (`populateHeaders`, only `allowedProfileHeaders`). The response's value wins unless it is blank; of a header
    sent more than once, the first value that is not blank counts. They give the name (`profile-title`, …),
@@ -278,8 +282,9 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   profile no longer has is an error, never another proxy.
 - **Duplicate and unreadable proxies:** the config editor marks them (`ConfigProblems.of` in
   `config_document.dart`): a duplicate has every field but `tag` the same, key order ignored; an unreadable
-  one has no `type`, is not a JSON object, or has a type the schema does not have. Nothing is deleted: the
-  filter leaves duplicates and insecure ones out, and that holds after every update.
+  one has no `type`, is not a JSON object, or has a type the schema does not have. The editor deletes
+  none of them, but the core leaves out a repeat with the same name when the profile is saved. The filter leaves
+  duplicates under any name and insecure ones out, and that holds after every update.
 - **The protocol picker** offers every outbound and endpoint type in
   `assets/config_editor/config_schema.json` (made by `make config-editor-assets` from
   hiddify-sing-box's `docs/schema.json`), except `hiddenProtocols` (Tor, which the core
