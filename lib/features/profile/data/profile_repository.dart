@@ -52,7 +52,7 @@ abstract interface class ProfileRepository {
 
   /// Saves the user's choices for the profile, without reading its configs again.
   TaskEither<ProfileFailure, Unit> setUserOverride(String id, UserOverride userOverride);
-  TaskEither<ProfileFailure, Unit> deleteById(String id, bool isActive);
+  TaskEither<ProfileFailure, Unit> deleteById(String id);
 
   /// The active profile as the database has it now; a watched one may still be the one before a change.
   TaskEither<ProfileFailure, ProfileEntity?> getActiveProfile();
@@ -197,9 +197,9 @@ class ProfileRepositoryImpl with ExceptionHandler, InfraLogger implements Profil
   }
 
   @override
-  TaskEither<ProfileFailure, Unit> deleteById(String id, bool isActive) {
+  TaskEither<ProfileFailure, Unit> deleteById(String id) {
     return TaskEither.tryCatch(() async {
-      await _profileDataSource.deleteById(id, isActive);
+      await _profileDataSource.deleteById(id);
       final file = _profilePathResolver.file(id);
       if (await file.exists()) await file.delete(); // gone already is deleted too
       await _ovpnTrust.delete(id);

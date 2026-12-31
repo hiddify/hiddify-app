@@ -1105,6 +1105,12 @@ void main() {
       expect(ProfileParser.protocol('vless://uuid@1.2.3.4:443#My%20Server'), 'My Server');
     });
 
+    // #3211
+    test('a name that is not percent-encoded UTF-8 is kept as it is, and does not fail the profile', () {
+      expect(ProfileParser.protocol('vless://uuid@1.2.3.4:443#Caf%E9'), 'Caf%E9');
+      expect(ProfileParser.protocol('vless://uuid@1.2.3.4:443#100%zz'), '100%zz');
+    });
+
     test('other link schemes use the scheme instead of Unknown', () {
       expect(ProfileParser.protocol('psiphon://'), 'Psiphon');
       expect(ProfileParser.protocol('anytls://pass@1.2.3.4:443'), 'Anytls');

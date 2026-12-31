@@ -382,6 +382,15 @@ class HiddifyCoreService with InfraLogger {
         ConfigEncryptRequest(content: utf8.encode(content), mode: mode, password: password),
       ));
 
+  /// The user's GitHub proxy for a download. With [httpsOnly], for what the app then runs (its update and the
+  /// SHA-256 that update is checked with), not one with an http address: anyone on the way could change both (#3211).
+  String _githubMirror({required bool httpsOnly}) {
+    final mirror = ref.read(ConfigOptions.githubProxy).trim();
+    if (!httpsOnly || mirror.isEmpty || Uri.tryParse(mirror)?.scheme == 'https') return mirror;
+    loggy.info('the GitHub proxy is not https, so the app update does not use it');
+    return '';
+  }
+
   /// How [content] is protected, without revealing it; empty content gives the app public key.
   Future<ConfigInspectResponse> configInspect(String content) =>
       _onFront((c) => c.configInspect(ConfigInspectRequest(content: utf8.encode(content))));
@@ -397,6 +406,7 @@ class HiddifyCoreService with InfraLogger {
   /// ClientHello fragmented (`FetchUrlResponse.via` tells which way it came).
   /// A subscription that comes with few proxies or none is asked for as [otherUserAgents] too, and the
   /// answer with the most is returned.
+  /// With [httpsMirrorOnly] a GitHub proxy with an http address is not used ([_githubMirror]).
   Future<FetchUrlResponse> fetchUrl(
     String url, {
     required String userAgent,
@@ -404,6 +414,7 @@ class HiddifyCoreService with InfraLogger {
     Map<String, String> headers = const {},
     List<String> otherUserAgents = const [],
     Future<void>? cancel,
+    bool httpsMirrorOnly = false,
   }) => _whileTransferring(() async {
     final front = _front();
     // a cancel that comes while waiting for the core ends the wait: the core is not asked at all
@@ -419,7 +430,7 @@ class HiddifyCoreService with InfraLogger {
         otherUserAgents: otherUserAgents,
         timeoutMs: timeout.inMilliseconds,
         headers: [for (final MapEntry(:key, :value) in headers.entries) HttpHeader(name: key, value: value)],
-        githubProxy: ref.read(ConfigOptions.githubProxy).trim(),
+        githubProxy: _githubMirror(httpsOnly: httpsMirrorOnly),
         proxy: route.proxy,
         vpn: route.vpn,
       ),
@@ -436,12 +447,14 @@ class HiddifyCoreService with InfraLogger {
   /// Downloads [url] to the file at [path] in the core, the ways [fetchUrl] tries, with no size
   /// limit; [onProgress] is told the bytes received and the size the server announced (-1: none).
   /// [cancel] completing stops it. Returns the last progress, which tells whether the file came.
+  /// [httpsMirrorOnly] is as in [fetchUrl].
   Future<DownloadFileProgress> downloadFile(
     String url,
     String path, {
     required String userAgent,
     void Function(int received, int total)? onProgress,
     Future<void>? cancel,
+    bool httpsMirrorOnly = false,
   }) => _whileTransferring(() async {
     final front = _front();
     final client = cancel == null
@@ -454,7 +467,7 @@ class HiddifyCoreService with InfraLogger {
         url: url,
         path: path,
         userAgent: userAgent,
-        githubProxy: ref.read(ConfigOptions.githubProxy).trim(),
+        githubProxy: _githubMirror(httpsOnly: httpsMirrorOnly),
         proxy: route.proxy,
         vpn: route.vpn,
       ),

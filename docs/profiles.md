@@ -44,7 +44,7 @@ text is decoded.
 - A link that is a profile already is updated, with no question: not one dialog for each.
 - `https://a.com/sub#My VPN https://t.me/channel` on one line may be one link whose name holds another, or two:
   `SeveralLinksDialog` asks (`LinkParser.nameMayHoldLink`).
-- Cancel ends the add: links that are not added yet are not (`addEach`'s `cancelled`).
+- Cancel ends the add, one typed by hand (`addManual`) too: links that are not added yet are not (`addEach`'s `cancelled`).
 - One that fails does not stop the others: a toast tells how many were added, and the place in the list and the host
   of the failed ones. When all fail, the first failure is shown.
 - More than `AddProfileNotifier.maxLinks` (20) add nothing, and an error says so: the text may be a stranger's.
@@ -180,7 +180,8 @@ in Explorer) take the same way, after a confirmation that lists their names
 ## Deleting
 
 `ProfilesNotifier.deleteProfile` removes the profile and its config file; deleting the active one disconnects and
-makes another one active. An unblocker or extra security hop that took its proxies from the deleted profile
+makes the one updated last active (`ProfileDao.deleteById` reads itself which one is active, as the user may choose
+another during the disconnect). A failure is shown in a dialog. An unblocker or extra security hop that took its proxies from the deleted profile
 (`ConfigOptions.unblockerProfileId`, `extraSecurityProfileId`) takes the active profile instead, read from the
 database, as `activeProfileProvider` may still have the deleted one. `ChainProfileNotifier` does the same for a hop
 with no profile, or one that is gone, whenever the active profile changes; `bootstrap.dart` keeps it listened to.
@@ -188,7 +189,8 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
 ## Updating
 
 - **By hand:** `UpdateProfileNotifier.updateProfile` → `upsertRemote(profile.url, profileId: profile.id)`; when the
-  profile is active, the connection is reloaded.
+  profile is active, the connection is reloaded. While a bulk update has the profile, the tap joins that one, which
+  then asks for what it needs and tells how it ended, as the user's own does.
 - **Automatically:** `ForegroundProfilesUpdateNotifier` looks every 15 minutes, only while the app is
   in the foreground. A remote profile is due when its update interval has passed since its last
   update; a profile without an interval is never updated on its own. Updates run one after another,

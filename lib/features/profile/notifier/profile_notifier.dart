@@ -539,8 +539,8 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
   /// Adds a config the user built in the config editor as a local profile named [name].
   Future<void> addConfig(String content, {required String name}) async {
     if (state.isLoading) return;
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(() async {
+    final cancelled = _start();
+    final result = await AsyncValue.guard(() async {
       return await _profilesRepo
           .addLocal(content, userOverride: UserOverride(name: name), onSkipped: _onSkipped)
           .match(
@@ -555,12 +555,14 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           )
           .run();
     });
+    if (_replaced(cancelled)) return;
+    state = result;
   }
 
   Future<void> addManual({required String url, required UserOverride userOverride}) async {
     if (state.isLoading) return;
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(() async {
+    final cancelled = _start();
+    final result = await AsyncValue.guard(() async {
       final onDuplicate = _askDuplicate();
       final task = _withBasicAuth(
         url,
@@ -568,6 +570,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           link,
           replaces: replaces,
           userOverride: userOverride,
+          cancelToken: _cancelToken = CancelToken(),
           activate: true,
           onDuplicate: onDuplicate,
           onRetry: _onRetry,
@@ -589,6 +592,8 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
           )
           .run();
     });
+    if (_replaced(cancelled)) return;
+    state = result;
   }
 }
 
@@ -613,8 +618,8 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
   /// Updates [profile]; while its server asks for a user name and password, asks the user for them
   /// and keeps them in its link once the update with them succeeds: the link stays as it is when
   /// they are refused. A content locked with a password that the profile does not keep asks for it too. A bulk
-  /// update runs unattended and does not ask.
-  TaskEither<ProfileFailure, Unit> _update(RemoteProfileEntity profile, {required bool isBulk}) => TaskEither(() async {
+  /// update runs unattended and does not ask, unless the user taps the profile's own update meanwhile ([_byUser]).
+  TaskEither<ProfileFailure, Unit> _update(RemoteProfileEntity profile) => TaskEither(() async {
     var url = profile.url;
     while (true) {
       final result = await _profilesRepo
@@ -622,12 +627,12 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
             url,
             profileId: profile.id,
             onSkipped: (s) => _skipped = s,
-            askPassword: isBulk ? null : ({required wrong}) => _askOpeningPassword(ref, wrong: wrong),
+            askPassword: ({required wrong}) async => _byUser ? await _askOpeningPassword(ref, wrong: wrong) : null,
           )
           .run();
       final failure = result.getLeft().toNullable();
       // a link encrypted with the app key is the core's alone to open: credentials can not be put in it
-      if (isBulk || isEncryptedLink(url)) return result;
+      if (!_byUser || isEncryptedLink(url)) return result;
       if (failure is! ProfileDownloadFailure || failure.problem != DownloadProblem.authRequired) return result;
       final credentials = await askSubscriptionCredentials(ref, url);
       if (credentials == null) return result;
@@ -638,27 +643,38 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
   /// The update under way, if any.
   Future<void>? _running;
 
+  /// Whether the user waits for the update under way: they started it, or tapped the profile's update while
+  /// a bulk one had it. It then asks them what it needs and tells how it ended.
+  bool _byUser = false;
+
   /// Updates [profile]. While an update of it is already under way, waits for that one instead of
   /// starting another: once this returns, [state] holds the outcome, which "update all" reads.
   Future<void> updateProfile(RemoteProfileEntity profile, {bool isBulk = false}) {
-    if (_running case final running?) return running;
-    return _running = _updateProfile(profile, isBulk: isBulk).whenComplete(() => _running = null);
+    if (_running case final running?) {
+      if (!isBulk && !_byUser) {
+        _byUser = true;
+        unawaited(ref.read(hapticServiceProvider.notifier).lightImpact());
+      }
+      return running;
+    }
+    _byUser = !isBulk;
+    return _running = _updateProfile(profile).whenComplete(() => _running = null);
   }
 
-  Future<void> _updateProfile(RemoteProfileEntity profile, {required bool isBulk}) async {
+  Future<void> _updateProfile(RemoteProfileEntity profile) async {
     // The bulk update reads this provider with no listener, so its disposeDelay runs from the start,
     // and a download that takes longer (slow or filtered networks, retries and fallbacks) would
     // find the provider disposed and fail on its next `ref` use.
-    await ref.keepAliveWhile(() => _updateAndReport(profile, isBulk: isBulk), linger: _idleDelay);
+    await ref.keepAliveWhile(() => _updateAndReport(profile), linger: _idleDelay);
   }
 
-  Future<void> _updateAndReport(RemoteProfileEntity profile, {required bool isBulk}) async {
+  Future<void> _updateAndReport(RemoteProfileEntity profile) async {
     _resetTimer?.cancel();
     _skipped = null;
     state = const AsyncLoading();
-    if (!isBulk) await ref.read(hapticServiceProvider.notifier).lightImpact();
+    if (_byUser) await ref.read(hapticServiceProvider.notifier).lightImpact();
     state = await AsyncValue.guard(() async {
-      return await _update(profile, isBulk: isBulk)
+      return await _update(profile)
           .match(
             (err) {
               loggy.warning("failed to update profile", err);
@@ -683,7 +699,7 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
     // A single update the user started reports its result: a failure in a dialog, a success in a
     // toast, as the button's flash is easy to miss (on the home card it is the only sign). A bulk
     // run stays silent here: its own dialog shows each profile's result.
-    if (!isBulk) {
+    if (_byUser) {
       final t = ref.read(translationsProvider).requireValue;
       if (state case AsyncError(:final error)) {
         showProfileFailure(ref, t, error, action: t.pages.profiles.msg.update.failure, updated: profile);

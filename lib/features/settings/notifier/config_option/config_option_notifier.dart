@@ -70,11 +70,14 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
       while (true) {
         final now = (options: ref.read(ConfigOptions.singboxConfigOptions), apps: ref.read(_routedApps));
         if (now == last || !ref.read(serviceRunningProvider)) return;
-        await _apply(last, now);
+        try {
+          await _apply(last, now);
+        } catch (e, st) {
+          // the ones that came meanwhile are still followed, with this one: all the settings are sent (#3211)
+          loggy.warning("error applying a changed setting", e, st);
+        }
         last = now;
       }
-    } catch (e, st) {
-      loggy.warning("error applying a changed setting", e, st);
     } finally {
       _following = false;
     }

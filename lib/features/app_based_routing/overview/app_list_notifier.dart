@@ -78,7 +78,7 @@ class AppList extends _$AppList with AppLogger {
       final picked = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['json']);
       if (picked == null) throw Exception('no file picked');
       final bytes = await picked.readAsBytes();
-      await _importJson(jsonDecode(utf8.decode(bytes)).toString());
+      await _importJson(utf8.decode(bytes));
       ref.read(inAppNotificationControllerProvider).showSuccessToast(t.common.msg.import.success);
       return true;
     } catch (e, st) {
@@ -109,7 +109,7 @@ class AppList extends _$AppList with AppLogger {
     final t = ref.read(translationsProvider).requireValue;
     try {
       final json = await _exportJson();
-      final bytes = utf8.encode(jsonEncode(json));
+      final bytes = utf8.encode(json);
       // the picker writes the bytes itself, on every platform
       final outputFile = await FilePicker.saveFile(fileName: 'app-based routing.json', bytes: bytes);
       if (outputFile == null) return false;
@@ -193,7 +193,7 @@ class AppList extends _$AppList with AppLogger {
   }
 
   Future<void> _importJson(String input) async {
-    final backup = PerAppProxyBackup.fromJson((jsonDecode(input) as Map).cast());
+    final backup = PerAppProxyBackup.parse(input);
     await ref.read(appProxyDataSourceProvider).importPkgs(backup: backup);
   }
 

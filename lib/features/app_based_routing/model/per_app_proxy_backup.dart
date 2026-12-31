@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'per_app_proxy_backup.freezed.dart';
@@ -11,6 +13,14 @@ abstract class PerAppProxyBackup with _$PerAppProxyBackup {
   }) = _PerAppProxyBackup;
 
   factory PerAppProxyBackup.fromJson(Map<String, Object?> json) => _$PerAppProxyBackupFromJson(json);
+
+  /// Reads an exported list, from the clipboard or a file. The files older versions saved hold the JSON as a
+  /// JSON string.
+  static PerAppProxyBackup parse(String input) {
+    Object? json = jsonDecode(input);
+    if (json is String) json = jsonDecode(json);
+    return PerAppProxyBackup.fromJson((json! as Map).cast());
+  }
 }
 
 @freezed

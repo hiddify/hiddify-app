@@ -660,7 +660,7 @@ class ProfileParser with InfraLogger {
     for (final line in lines) {
       final uri = Uri.tryParse(line);
       if (uri == null) continue;
-      final fragment = uri.hasFragment ? Uri.decodeComponent(uri.fragment.split(" -> ")[0]) : null;
+      final fragment = uri.hasFragment ? _decodedPart(uri.fragment.split(" -> ")[0]) : null;
       name ??= switch (uri.scheme) {
         'ss' => fragment ?? ProxyType.shadowsocks.label,
         'ssconf' => fragment ?? ProxyType.shadowsocks.label,

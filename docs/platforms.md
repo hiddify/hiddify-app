@@ -257,6 +257,8 @@ version may skip that. So the betas of a version carry its number from the start
   preference `pending_update_install`, and `AppUpdater.resumeInstall` opens the installer at the next start,
   once. The share button of `NewVersionDialog` gives the direct link of the file for this device
   (`AppUpdater.downloadLink`), or the release page where the app can not update itself.
+- The release's list, which has the SHA-256 the update is checked with, and the update itself do not come through a
+  GitHub proxy (`github-proxy`) with an http address: anyone on the way could change both. Other downloads do.
 - On Linux the Debian package is installed by the app: `DebInstaller` runs `apt-get install` as root through
   `pkexec`, on a copy of the package whose SHA-256 root checks again. Ubuntu's App Center refuses a package
   opened from a file; `xdg-open` is used only where pkexec can not ask or apt-get is missing. The updated app
@@ -344,7 +346,8 @@ the submodule with `make build-ios-libs`.
   destructor runs while Flutter's and the Go core's threads still use the library (a segfault in NVIDIA's
   EGL on quit). An `atexit` handler or a static destructor never runs: clean up before the window closes.
 - Linux: `linux/` (GTK runner, the `hotkeys` channel on X11, packaging). An AppImage cannot install a service, so
-  `AppImageService` runs a root `core-service` with pkexec while the app runs.
+  `AppImageService` runs a root `core-service` with pkexec while the app runs. pkexec, sudo and the password dialogs
+  are taken from the system's folders (`systemProgram`), never from PATH, which may start with a folder of the user.
   `linux/packaging/appimage/repackage.sh` writes the `X-AppImage-*` keys into the image's
   `hiddify.desktop` and the update information
   `gh-releases-zsync|hiddify|hiddify-app|latest|Hiddify-Linux-<x64|arm64>.AppImage.zsync`;

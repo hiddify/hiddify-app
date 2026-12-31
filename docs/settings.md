@@ -145,7 +145,8 @@ user just changed decides between the two ways below. A setting changed while di
 there, as on iOS such a start uses what the core was last sent. The reload sends all the options, so it is
 applied then too; when it changes the TUN the core refuses the hot reload and is restarted.
 
-Changes that come while one is applied (an options file sets many) are applied together after it. On Android
+Changes that come while one is applied (an options file sets many) are applied together after it, also when that one
+failed; the failed one alone is not tried again. On Android
 App-based routing is followed too: its switch, its mode and its list restart the core, which reads them as it opens the TUN.
 
 - A change of `enable-tun`, `router-mode` or `network-bonding`: a full stop, wait for Disconnected (at most 15 s),

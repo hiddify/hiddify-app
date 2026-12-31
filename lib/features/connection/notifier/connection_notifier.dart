@@ -16,6 +16,7 @@ import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_path_resolver.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/stats/notifier/stats_notifier.dart';
@@ -173,25 +174,37 @@ class ConnectionNotifier extends _$ConnectionNotifier with AppLogger {
   /// the change, as the connect reads the profile there and would start the one before.
   Future<void> connectWith(String id) async {
     final profiles = await ref.read(profileRepositoryProvider.future);
-    final before = ref.read(activeProfileProvider).value?.id;
     final failure = (await profiles.setAsActive(id).run()).getLeft().toNullable();
-    if (failure != null) {
-      loggy.warning("could not make [$id] the active profile", failure);
-      return ref
-          .read(dialogNotifierProvider.notifier)
-          .showCustomAlertFromErr(failure.present(ref.read(translationsProvider).requireValue));
+    if (failure != null) return _tellNotActivated(id, failure);
+    final switched = Completer<Either<ProfileFailure, bool>>();
+    void end(Either<ProfileFailure, bool> result) {
+      if (!switched.isCompleted) switched.complete(result);
     }
-    final switched = Completer<bool>();
+
     final watch = ref.listen(activeProfileProvider, (_, next) {
-      if (switched.isCompleted || !next.hasValue) return;
-      final active = next.value?.id;
-      // a third one: the user went on to another profile meanwhile, or deleted this one
-      if (active == id || active != before) switched.complete(active == id);
+      if (next.value?.id == id) end(right(true));
     }, fireImmediately: true);
-    final isActive = await switched.future;
+    // The database has the change already, so another one there means that the user went on to another
+    // profile meanwhile, or deleted this one. The provider alone does not tell: it skips what changed back
+    // before it looked, and this waited forever (#3211)
+    final saved = profiles.watchActiveProfile().listen(
+      (active) => active.match((failure) => end(left(failure)), (active) {
+        if (active?.id != id) end(right(false));
+      }),
+    );
+    final result = await switched.future;
     watch.close();
-    if (!isActive) return;
+    await saved.cancel();
+    if (result.getLeft().toNullable() case final failure?) return _tellNotActivated(id, failure);
+    if (!result.getOrElse((_) => false)) return;
     if (state case AsyncError() || AsyncData(value: Disconnected())) await toggleConnection();
+  }
+
+  Future<void> _tellNotActivated(String id, ProfileFailure failure) {
+    loggy.warning("could not make [$id] the active profile", failure);
+    return ref
+        .read(dialogNotifierProvider.notifier)
+        .showCustomAlertFromErr(failure.present(ref.read(translationsProvider).requireValue));
   }
 
   /// Restores the tunnel on desktop start when the user had it running before quitting,

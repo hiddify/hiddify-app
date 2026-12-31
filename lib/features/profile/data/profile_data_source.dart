@@ -19,7 +19,8 @@ abstract interface class ProfileDataSource {
 
   /// Saves the profiles' places in the user's own order, [byId] giving each one's place.
   Future<void> setSortIndexes(Map<String, int> byId);
-  Future<void> deleteById(String id, bool isActive);
+  /// Deletes the profile [id]; when it is the active one, the one updated last becomes active.
+  Future<void> deleteById(String id);
 }
 
 Map<SortMode, OrderingMode> orderMap = {SortMode.ascending: OrderingMode.asc, SortMode.descending: OrderingMode.desc};
@@ -182,18 +183,23 @@ class ProfileDao extends DatabaseAccessor<Db> with _$ProfileDaoMixin, InfraLogge
   }
 
   @override
-  Future<void> deleteById(String id, bool isActive) async {
+  Future<void> deleteById(String id) async {
     await transaction(() async {
+      // Read here, not told by the caller: another profile may have become active since the caller looked (it
+      // disconnects first, which takes seconds), and two were active then (#3211)
+      final wasActive = (await getById(id))?.active ?? false;
       await (delete(profileEntries)..where((tbl) => tbl.id.equals(id))).go();
+      if (!wasActive || await getActiveProfile() != null) return;
 
-      if (isActive) {
-        final profiles = await (profileEntries.select()..where((tbl) => tbl.id.equals(id).not())).get();
-        if (profiles.isEmpty) return;
-        final prof = profiles.first;
-        await (update(
-          profileEntries,
-        )..where((tbl) => tbl.id.equals(prof.id))).write(const ProfileEntriesCompanion(active: Value(true)));
-      }
+      final next =
+          await (profileEntries.select()
+                ..orderBy([(tbl) => OrderingTerm(expression: tbl.lastUpdate, mode: OrderingMode.desc)])
+                ..limit(1))
+              .getSingleOrNull();
+      if (next == null) return;
+      await (update(
+        profileEntries,
+      )..where((tbl) => tbl.id.equals(next.id))).write(const ProfileEntriesCompanion(active: Value(true)));
     });
   }
 }

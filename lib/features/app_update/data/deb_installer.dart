@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:hiddify/features/window/notifier/window_notifier.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/system_program.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 enum DebInstallResult {
@@ -44,7 +45,7 @@ DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=120 install -y "$d
   Future<DebInstallResult> install(File package, String sha256) async {
     final ProcessResult result;
     try {
-      result = await run('pkexec', ['/bin/sh', '-c', script, 'sh', package.path, sha256]);
+      result = await run(systemProgram('pkexec') ?? '/usr/bin/pkexec', ['/bin/sh', '-c', script, 'sh', package.path, sha256]);
     } on ProcessException catch (error) {
       loggy.warning('no pkexec to install the update with: $error');
       return DebInstallResult.unavailable;
