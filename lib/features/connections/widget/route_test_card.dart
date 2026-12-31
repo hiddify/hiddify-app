@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// The route test ([RouteTestNotifier]): the site, its IP address, the app, the port and the network of a
 /// connection, and where it would go: what DNS answers and through which DNS rules and servers, the route
 /// rule, and the proxies it goes through. Nothing here opens the site. The connections page's search box
-/// fills in the site too ([ConnectionsPage]).
+/// fills in the site, or the IP address, too ([ConnectionsPage]).
 class RouteTestCard extends HookConsumerWidget {
   const RouteTestCard({super.key});
 
