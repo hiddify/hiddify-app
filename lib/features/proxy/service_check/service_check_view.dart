@@ -47,6 +47,7 @@ ServiceBrand serviceBrand(Translations t, String id) {
     'tiktok' => (name: 'TikTok', icon: Icons.music_video_outlined, color: const Color(0xFF25F4EE)),
     'discord' => (name: 'Discord', icon: Icons.headset_mic_outlined, color: const Color(0xFF5865F2)),
     'telegram' => (name: 'Telegram', icon: Icons.telegram, color: const Color(0xFF26A5E4)),
+    'linkedin' => (name: 'LinkedIn', icon: Icons.work_outline_rounded, color: const Color(0xFF0A66C2)),
     'google_search' => (name: names.googleSearch, icon: Icons.search_rounded, color: const Color(0xFF4285F4)),
     'wikipedia_editing' => (
       name: names.wikipediaEditing,
@@ -88,6 +89,7 @@ String serviceAbout(Translations t, ServiceCheckResult result) {
     'tiktok' => about.tiktok,
     'discord' => about.discord,
     'telegram' => about.telegram,
+    'linkedin' => about.linkedin,
     'google_search' => about.googleSearch,
     'wikipedia_editing' => about.wikipediaEditing,
     'steam' => about.steam,
@@ -101,7 +103,18 @@ String serviceAbout(Translations t, ServiceCheckResult result) {
 final _googlePlaces = RegExp(r'^Google places the address in ([A-Z]{2})$');
 
 /// The services that go by the country of the address the services see.
-const _byAddress = {'gemini', 'antigravity', 'notebooklm', 'qwen', 'meta_ai', 'discord', 'telegram', 'aws', 'ip_type'};
+const _byAddress = {
+  'gemini',
+  'antigravity',
+  'notebooklm',
+  'qwen',
+  'meta_ai',
+  'discord',
+  'telegram',
+  'linkedin',
+  'aws',
+  'ip_type',
+};
 
 /// Whether [result] went by the country of the address: the services of [_byAddress], and TikTok
 /// when its page told no region (it is blocked only by the address's country).

@@ -194,6 +194,20 @@ void main() {
     expect(find.text(strings.about.aws), findsOneWidget);
   });
 
+  testWidgets('LinkedIn is listed by its name and tells how it is checked', (tester) async {
+    final t = await show(tester);
+    final linkedin = ServiceCheckResult(
+      id: 'linkedin',
+      category: ServiceCategory.SERVICE_CATEGORY_SOCIAL,
+      status: ServiceStatus.SERVICE_STATUS_AVAILABLE,
+    );
+    reports.add(ServiceCheckReport(tag: 'proxy', done: true, results: [linkedin]));
+    await tester.pump();
+    await tester.tap(find.text('LinkedIn'));
+    await tester.pumpAndSettle();
+    expect(find.text(t.dialogs.serviceCheck.about.linkedin), findsOneWidget);
+  });
+
   testWidgets("NotebookLM is listed by Google's new name and its old one", (tester) async {
     await show(tester);
     reports.add(

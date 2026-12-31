@@ -2326,6 +2326,7 @@
         "tiktok": "Opens tiktok.com and reads the region of the page. When the page tells none, as the short page TikTok first serves some addresses does, the country of the address decides: TikTok is not offered in China, Hong Kong and India.",
         "discord": "Asks Discord's API where its apps connect: it answers without an account. Voice and video calls are not checked.",
         "telegram": "Sends one of the servers Telegram's apps connect to the first message of a connection, which needs no account, and opens t.me. If only one of them answers, the result is Partly. Voice and video calls are not checked.",
+        "linkedin": "Opens linkedin.com, which must answer with LinkedIn's own page. LinkedIn turns away addresses it distrusts (HTTP 999). The country shown is the address's, and decides nothing. LinkedIn may still ask you to verify yourself when you sign in, which no check can see.",
         "googleSearch": "Searches Google: Google sends an address it takes for a bot to a CAPTCHA page, or refuses with \"too many requests\".",
         "wikipediaEditing": "Opens the edit page of Wikipedia's sandbox, which says when edits from the address are blocked, as Wikipedia blocks open proxies and hosting networks.",
         "steam": "Opens the Steam store and reads the country it shows prices for.",

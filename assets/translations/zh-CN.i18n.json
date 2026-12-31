@@ -2326,6 +2326,7 @@
         "tiktok": "打开 tiktok.com 并读取页面上的地区。当页面没有标明时（TikTok 最初为某些地址提供的简短页面就是如此），则根据地址所在国家判断：TikTok 在中国、香港和印度不提供。",
         "discord": "询问 Discord 的 API 其应用应连接到哪里：无需账号即可得到回答。不检查语音和视频通话。",
         "telegram": "向 Telegram 应用所连接的某一台服务器发送建立连接的第一条消息（无需账号），并打开 t.me。如果只有其中一个应答，结果为“部分可用”。不检查语音和视频通话。",
+        "linkedin": "打开 linkedin.com，必须返回 LinkedIn 自己的页面。LinkedIn 会拒绝它不信任的地址（HTTP 999）。显示的国家来自该地址，不影响结果。登录时 LinkedIn 仍可能要求您验证身份，这是任何检查都看不到的。",
         "googleSearch": "搜索 Google：Google 若认为该地址来自机器人，会把它送到人机验证页面，或以 \"too many requests\" 拒绝。",
         "wikipediaEditing": "打开 Wikipedia 沙盒的编辑页面，当该地址的编辑被封锁时页面会说明，因为 Wikipedia 会封锁开放代理和托管网络。",
         "steam": "打开 Steam 商店并读取其显示价格所用的国家。",
