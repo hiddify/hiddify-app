@@ -626,6 +626,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
     $core.bool? downloadQueued,
     AuthChallenge? authChallenge,
     TransferCheck? transferCheck,
+    $core.Iterable<FieldError>? fieldErrors,
   }) {
     final result = create();
     if (tag != null) result.tag = tag;
@@ -664,6 +665,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
     if (downloadQueued != null) result.downloadQueued = downloadQueued;
     if (authChallenge != null) result.authChallenge = authChallenge;
     if (transferCheck != null) result.transferCheck = transferCheck;
+    if (fieldErrors != null) result.fieldErrors.addAll(fieldErrors);
     return result;
   }
 
@@ -713,6 +715,7 @@ class OutboundInfo extends $pb.GeneratedMessage {
     ..aOB(34, _omitFieldNames ? '' : 'downloadQueued')
     ..aOM<AuthChallenge>(35, _omitFieldNames ? '' : 'authChallenge', subBuilder: AuthChallenge.create)
     ..aOM<TransferCheck>(36, _omitFieldNames ? '' : 'transferCheck', subBuilder: TransferCheck.create)
+    ..pPM<FieldError>(37, _omitFieldNames ? '' : 'fieldErrors', subBuilder: FieldError.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1060,6 +1063,72 @@ class OutboundInfo extends $pb.GeneratedMessage {
   void clearTransferCheck() => $_clearField(36);
   @$pb.TagNumber(36)
   TransferCheck ensureTransferCheck() => $_ensure(35);
+
+  @$pb.TagNumber(37)
+  $pb.PbList<FieldError> get fieldErrors => $_getList(36);
+}
+
+/// FieldError is a field of a proxy's link that could not be read and is not used.
+class FieldError extends $pb.GeneratedMessage {
+  factory FieldError({
+    $core.String? name,
+    $core.String? reason,
+  }) {
+    final result = create();
+    if (name != null) result.name = name;
+    if (reason != null) result.reason = reason;
+    return result;
+  }
+
+  FieldError._();
+
+  factory FieldError.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory FieldError.fromJson($core.String json, [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'FieldError',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'name')
+    ..aOS(2, _omitFieldNames ? '' : 'reason')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FieldError clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  FieldError copyWith(void Function(FieldError) updates) =>
+      super.copyWith((message) => updates(message as FieldError)) as FieldError;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static FieldError create() => FieldError._();
+  @$core.override
+  FieldError createEmptyInstance() => create();
+  static $pb.PbList<FieldError> createRepeated() => $pb.PbList<FieldError>();
+  @$core.pragma('dart2js:noInline')
+  static FieldError getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<FieldError>(create);
+  static FieldError? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get name => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set name($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasName() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearName() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get reason => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set reason($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasReason() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearReason() => $_clearField(2);
 }
 
 /// AuthChallenge is a form a VPN server (OpenConnect, OpenVPN) shows during the login, such as one for
@@ -1096,10 +1165,8 @@ class AuthChallenge extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'id')
     ..aOS(2, _omitFieldNames ? '' : 'message')
     ..aOS(3, _omitFieldNames ? '' : 'error')
-    ..pPM<AuthField>(4, _omitFieldNames ? '' : 'fields',
-        subBuilder: AuthField.create)
-    ..aOM<AuthBrowser>(5, _omitFieldNames ? '' : 'browser',
-        subBuilder: AuthBrowser.create)
+    ..pPM<AuthField>(4, _omitFieldNames ? '' : 'fields', subBuilder: AuthField.create)
+    ..aOM<AuthBrowser>(5, _omitFieldNames ? '' : 'browser', subBuilder: AuthBrowser.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1177,14 +1244,12 @@ class AuthBrowser extends $pb.GeneratedMessage {
   }) {
     final result = create();
     if (url != null) result.url = url;
-    if (callbackPrefixes != null)
-      result.callbackPrefixes.addAll(callbackPrefixes);
+    if (callbackPrefixes != null) result.callbackPrefixes.addAll(callbackPrefixes);
     if (finalUrl != null) result.finalUrl = finalUrl;
     if (cookies != null) result.cookies.addAll(cookies);
     if (earlyCookies != null) result.earlyCookies.addAll(earlyCookies);
     if (headers != null) result.headers.addAll(headers);
-    if (alternativeHeaders != null)
-      result.alternativeHeaders.addAll(alternativeHeaders);
+    if (alternativeHeaders != null) result.alternativeHeaders.addAll(alternativeHeaders);
     return result;
   }
 
@@ -1193,14 +1258,11 @@ class AuthBrowser extends $pb.GeneratedMessage {
   factory AuthBrowser.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory AuthBrowser.fromJson($core.String json,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+  factory AuthBrowser.fromJson($core.String json, [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'AuthBrowser',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
-      createEmptyInstance: create)
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'AuthBrowser',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'url')
     ..pPS(2, _omitFieldNames ? '' : 'callbackPrefixes')
     ..aOS(3, _omitFieldNames ? '' : 'finalUrl')
@@ -1214,8 +1276,7 @@ class AuthBrowser extends $pb.GeneratedMessage {
   AuthBrowser clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   AuthBrowser copyWith(void Function(AuthBrowser) updates) =>
-      super.copyWith((message) => updates(message as AuthBrowser))
-          as AuthBrowser;
+      super.copyWith((message) => updates(message as AuthBrowser)) as AuthBrowser;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
@@ -1226,8 +1287,7 @@ class AuthBrowser extends $pb.GeneratedMessage {
   AuthBrowser createEmptyInstance() => create();
   static $pb.PbList<AuthBrowser> createRepeated() => $pb.PbList<AuthBrowser>();
   @$core.pragma('dart2js:noInline')
-  static AuthBrowser getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<AuthBrowser>(create);
+  static AuthBrowser getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<AuthBrowser>(create);
   static AuthBrowser? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1463,8 +1523,7 @@ class AnswerAuthChallengeRequest extends $pb.GeneratedMessage {
         keyFieldType: $pb.PbFieldType.OS,
         valueFieldType: $pb.PbFieldType.OS,
         packageName: const $pb.PackageName('hcore'))
-    ..aOM<AuthBrowserResult>(4, _omitFieldNames ? '' : 'browser',
-        subBuilder: AuthBrowserResult.create)
+    ..aOM<AuthBrowserResult>(4, _omitFieldNames ? '' : 'browser', subBuilder: AuthBrowserResult.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1541,10 +1600,8 @@ class AuthBrowserResult extends $pb.GeneratedMessage {
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'AuthBrowserResult',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
-      createEmptyInstance: create)
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'AuthBrowserResult',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'finalUrl')
     ..m<$core.String, $core.String>(2, _omitFieldNames ? '' : 'cookies',
         entryClassName: 'AuthBrowserResult.CookiesEntry',
@@ -1562,8 +1619,7 @@ class AuthBrowserResult extends $pb.GeneratedMessage {
   AuthBrowserResult clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   AuthBrowserResult copyWith(void Function(AuthBrowserResult) updates) =>
-      super.copyWith((message) => updates(message as AuthBrowserResult))
-          as AuthBrowserResult;
+      super.copyWith((message) => updates(message as AuthBrowserResult)) as AuthBrowserResult;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
@@ -1572,11 +1628,10 @@ class AuthBrowserResult extends $pb.GeneratedMessage {
   static AuthBrowserResult create() => AuthBrowserResult._();
   @$core.override
   AuthBrowserResult createEmptyInstance() => create();
-  static $pb.PbList<AuthBrowserResult> createRepeated() =>
-      $pb.PbList<AuthBrowserResult>();
+  static $pb.PbList<AuthBrowserResult> createRepeated() => $pb.PbList<AuthBrowserResult>();
   @$core.pragma('dart2js:noInline')
-  static AuthBrowserResult getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<AuthBrowserResult>(create);
+  static AuthBrowserResult getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<AuthBrowserResult>(create);
   static AuthBrowserResult? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1615,10 +1670,8 @@ class SignInProxyRequest extends $pb.GeneratedMessage {
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'SignInProxyRequest',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
-      createEmptyInstance: create)
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'SignInProxyRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'tag')
     ..aOS(2, _omitFieldNames ? '' : 'id')
     ..hasRequiredFields = false;
@@ -1627,8 +1680,7 @@ class SignInProxyRequest extends $pb.GeneratedMessage {
   SignInProxyRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   SignInProxyRequest copyWith(void Function(SignInProxyRequest) updates) =>
-      super.copyWith((message) => updates(message as SignInProxyRequest))
-          as SignInProxyRequest;
+      super.copyWith((message) => updates(message as SignInProxyRequest)) as SignInProxyRequest;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
@@ -1637,11 +1689,10 @@ class SignInProxyRequest extends $pb.GeneratedMessage {
   static SignInProxyRequest create() => SignInProxyRequest._();
   @$core.override
   SignInProxyRequest createEmptyInstance() => create();
-  static $pb.PbList<SignInProxyRequest> createRepeated() =>
-      $pb.PbList<SignInProxyRequest>();
+  static $pb.PbList<SignInProxyRequest> createRepeated() => $pb.PbList<SignInProxyRequest>();
   @$core.pragma('dart2js:noInline')
-  static SignInProxyRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<SignInProxyRequest>(create);
+  static SignInProxyRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SignInProxyRequest>(create);
   static SignInProxyRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -1677,14 +1728,11 @@ class SignInProxyInfo extends $pb.GeneratedMessage {
   factory SignInProxyInfo.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory SignInProxyInfo.fromJson($core.String json,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+  factory SignInProxyInfo.fromJson($core.String json, [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'SignInProxyInfo',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
-      createEmptyInstance: create)
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'SignInProxyInfo',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aI(1, _omitFieldNames ? '' : 'port')
     ..hasRequiredFields = false;
 
@@ -1692,8 +1740,7 @@ class SignInProxyInfo extends $pb.GeneratedMessage {
   SignInProxyInfo clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   SignInProxyInfo copyWith(void Function(SignInProxyInfo) updates) =>
-      super.copyWith((message) => updates(message as SignInProxyInfo))
-          as SignInProxyInfo;
+      super.copyWith((message) => updates(message as SignInProxyInfo)) as SignInProxyInfo;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
@@ -1702,11 +1749,10 @@ class SignInProxyInfo extends $pb.GeneratedMessage {
   static SignInProxyInfo create() => SignInProxyInfo._();
   @$core.override
   SignInProxyInfo createEmptyInstance() => create();
-  static $pb.PbList<SignInProxyInfo> createRepeated() =>
-      $pb.PbList<SignInProxyInfo>();
+  static $pb.PbList<SignInProxyInfo> createRepeated() => $pb.PbList<SignInProxyInfo>();
   @$core.pragma('dart2js:noInline')
-  static SignInProxyInfo getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<SignInProxyInfo>(create);
+  static SignInProxyInfo getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SignInProxyInfo>(create);
   static SignInProxyInfo? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -6995,10 +7041,8 @@ class TagInProfileRequest extends $pb.GeneratedMessage {
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'TagInProfileRequest',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
-      createEmptyInstance: create)
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'TagInProfileRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'tag')
     ..aOS(2, _omitFieldNames ? '' : 'configContent')
     ..hasRequiredFields = false;
@@ -7007,8 +7051,7 @@ class TagInProfileRequest extends $pb.GeneratedMessage {
   TagInProfileRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   TagInProfileRequest copyWith(void Function(TagInProfileRequest) updates) =>
-      super.copyWith((message) => updates(message as TagInProfileRequest))
-          as TagInProfileRequest;
+      super.copyWith((message) => updates(message as TagInProfileRequest)) as TagInProfileRequest;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
@@ -7017,11 +7060,10 @@ class TagInProfileRequest extends $pb.GeneratedMessage {
   static TagInProfileRequest create() => TagInProfileRequest._();
   @$core.override
   TagInProfileRequest createEmptyInstance() => create();
-  static $pb.PbList<TagInProfileRequest> createRepeated() =>
-      $pb.PbList<TagInProfileRequest>();
+  static $pb.PbList<TagInProfileRequest> createRepeated() => $pb.PbList<TagInProfileRequest>();
   @$core.pragma('dart2js:noInline')
-  static TagInProfileRequest getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<TagInProfileRequest>(create);
+  static TagInProfileRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TagInProfileRequest>(create);
   static TagInProfileRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -7063,10 +7105,8 @@ class TagInProfileResponse extends $pb.GeneratedMessage {
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'TagInProfileResponse',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
-      createEmptyInstance: create)
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'TagInProfileResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'tag')
     ..aOS(2, _omitFieldNames ? '' : 'error')
     ..hasRequiredFields = false;
@@ -7075,8 +7115,7 @@ class TagInProfileResponse extends $pb.GeneratedMessage {
   TagInProfileResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   TagInProfileResponse copyWith(void Function(TagInProfileResponse) updates) =>
-      super.copyWith((message) => updates(message as TagInProfileResponse))
-          as TagInProfileResponse;
+      super.copyWith((message) => updates(message as TagInProfileResponse)) as TagInProfileResponse;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
@@ -7085,11 +7124,10 @@ class TagInProfileResponse extends $pb.GeneratedMessage {
   static TagInProfileResponse create() => TagInProfileResponse._();
   @$core.override
   TagInProfileResponse createEmptyInstance() => create();
-  static $pb.PbList<TagInProfileResponse> createRepeated() =>
-      $pb.PbList<TagInProfileResponse>();
+  static $pb.PbList<TagInProfileResponse> createRepeated() => $pb.PbList<TagInProfileResponse>();
   @$core.pragma('dart2js:noInline')
-  static TagInProfileResponse getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<TagInProfileResponse>(create);
+  static TagInProfileResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TagInProfileResponse>(create);
   static TagInProfileResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -7994,13 +8032,11 @@ class TransferCheck extends $pb.GeneratedMessage {
   factory TransferCheck.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory TransferCheck.fromJson($core.String json,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+  factory TransferCheck.fromJson($core.String json, [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'TransferCheck',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
- createEmptyInstance: create)
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
     ..aOB(1, _omitFieldNames ? '' : 'passed')
     ..aI(2, _omitFieldNames ? '' : 'timeMs')
     ..aInt64(3, _omitFieldNames ? '' : 'at')
@@ -8021,8 +8057,7 @@ class TransferCheck extends $pb.GeneratedMessage {
   TransferCheck createEmptyInstance() => create();
   static $pb.PbList<TransferCheck> createRepeated() => $pb.PbList<TransferCheck>();
   @$core.pragma('dart2js:noInline')
-  static TransferCheck getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TransferCheck>(create);
+  static TransferCheck getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TransferCheck>(create);
   static TransferCheck? _defaultInstance;
 
   @$pb.TagNumber(1)

@@ -2269,6 +2269,8 @@
       "country": "Land",
       "tapToTest": "Zum Testen tippen",
       "error": "Warum es fehlgeschlagen ist",
+      "errors": "Fehler",
+      "fieldNotRead": "Nicht lesbar, wird daher nicht verwendet",
       "realityRejected": "Der Server hat diese App nicht akzeptiert: Der Link ist wahrscheinlich veraltet (Schlüssel, Short-ID oder Servername wurden geändert). Holen Sie sich den Link erneut von Ihrem Anbieter und prüfen Sie, ob Datum und Uhrzeit des Geräts stimmen.",
       "keepLoaded": "Proxy anheften",
       "keepLoadedBody": "Er bleibt neben den schnellsten geladen und getestet, egal wie hoch sein Ping ist.",

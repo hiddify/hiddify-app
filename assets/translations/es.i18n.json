@@ -2269,6 +2269,8 @@
       "country": "País",
       "tapToTest": "Toca para probar",
       "error": "Por qué falló",
+      "errors": "Errores",
+      "fieldNotRead": "No se pudo leer, por eso no se usa",
       "realityRejected": "El servidor no aceptó esta app: es probable que el enlace esté desactualizado (cambió su clave, su short id o el nombre del servidor). Vuelve a pedir el enlace a tu proveedor y comprueba que la fecha y la hora del dispositivo sean correctas.",
       "keepLoaded": "Fijar proxy",
       "keepLoadedBody": "Se queda cargado y probado junto a los más rápidos, sea cual sea su ping.",

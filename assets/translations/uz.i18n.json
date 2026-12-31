@@ -2269,6 +2269,8 @@
       "country": "Davlat",
       "tapToTest": "Tekshirish uchun bosing",
       "error": "Nega muvaffaqiyatsiz bo‘ldi",
+      "errors": "Xatolar",
+      "fieldNotRead": "O‘qib bo‘lmadi, shuning uchun ishlatilmaydi",
       "realityRejected": "Server bu ilovani qabul qilmadi: havola ehtimol eskirgan (uning kaliti, short id yoki server nomi o‘zgargan). Havolani provayderingizdan qayta oling va qurilmaning sanasi va vaqti to‘g‘riligini tekshiring.",
       "keepLoaded": "Proksini mahkamlash",
       "keepLoadedBody": "Pingi qanday bo‘lishidan qat’i nazar, u eng tezlar yonida yuklangan va tekshirilgan holda qoladi.",

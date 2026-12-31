@@ -126,7 +126,9 @@ not send. Any browser on the network can also open the address and send through 
    number counts the configs, not the lines of the file, and is 0 when it is not known; the name is not logged). `onSkipped` carries it
    to `AddProfileNotifier` and `UpdateProfileNotifier`, and the toast of an add or a single update says so,
    with a Details button that lists them (`SkippedLinksDialog`). A background or bulk update
-   only logs it.
+   only logs it. An optional field of a link that can not be read (`fm`, `dialMode`, ...) does not
+   leave the server out: it runs without the field, and the "Errors" of the proxy's details name it with the reason
+   (`OutboundInfo.field_errors`).
 5. `ProfileParser.withServerless` reads the stored config: when every outbound is `direct`, at least
    one is masked (`finalmask` or `tls_fragment`) and there is no endpoint, the profile gets the
    `serverless: true` header, and the profile tile shows a small "Serverless" mark (`ServerlessMark`);

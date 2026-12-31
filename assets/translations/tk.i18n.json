@@ -2269,6 +2269,8 @@
       "country": "Ýurt",
       "tapToTest": "Barlamak üçin basyň",
       "error": "Näme üçin şowsuz boldy",
+      "errors": "Ýalňyşlyklar",
+      "fieldNotRead": "Okap bolmady, şonuň üçin ulanylmaýar",
       "realityRejected": "Serwer bu programmany kabul etmedi: baglanyşyk köne bolmagy mümkin (onuň açary, gysga id-si ýa-da serwer ady üýtgän). Baglanyşygy üpjün edijiňizden gaýtadan alyň we enjamyň senesiniň we wagtynyň dogrudygyny barlaň.",
       "keepLoaded": "Proksini berkit",
       "keepLoadedBody": "Pingi nähili bolsa-da, iň çaltlaryň ýanynda ýüklenen we barlanan bolup galýar.",

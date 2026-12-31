@@ -102,7 +102,7 @@ class AddProfileRetry extends _$AddProfileRetry {
   void set(ProfileDownloadRetry? retry) => state = retry;
 }
 
-/// Tells that a profile was saved: [done], or, when some links of it could not be read, that they are missing,
+/// Tells that a profile was saved: [saved], or, when some links of it could not be read, that they are missing,
 /// with a button that lists them; and the [deviceFields] of a config, which the core left out of it.
 void _showSaved(Ref ref, String saved, SkippedLinks? skipped, [Set<String> deviceFields = const {}]) {
   final notification = ref.read(inAppNotificationControllerProvider);
@@ -115,7 +115,9 @@ void _showSaved(Ref ref, String saved, SkippedLinks? skipped, [Set<String> devic
   }
   // read now: the toast outlives the provider this runs in
   final dialogs = ref.read(dialogNotifierProvider.notifier);
-  final missing = t.pages.profiles.msg.skippedLinks(count: skipped.count, reason: skipped.reason);
+  // why the first could not be read says little about the rest: the list behind the button has it for each
+  final reason = skipped.links.isEmpty ? skipped.reason : '';
+  final missing = t.pages.profiles.msg.skippedLinks(count: skipped.count, reason: reason).trim();
   notification.showInfoToast(
     "$done\n$missing",
     action: skipped.links.isEmpty

@@ -2269,6 +2269,8 @@
       "country": "Land",
       "tapToTest": "Tik om te testen",
       "error": "Waarom het mislukte",
+      "errors": "Fouten",
+      "fieldNotRead": "Kon niet worden gelezen en wordt dus niet gebruikt",
       "realityRejected": "De server heeft deze app niet geaccepteerd: de link is waarschijnlijk verouderd (de sleutel, short id of servernaam is gewijzigd). Haal de link opnieuw op bij je aanbieder en controleer of de datum en tijd van het apparaat kloppen.",
       "keepLoaded": "Proxy vastzetten",
       "keepLoadedBody": "Hij blijft geladen en getest naast de snelste, wat zijn ping ook is.",

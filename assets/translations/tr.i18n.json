@@ -2269,6 +2269,8 @@
       "country": "Ülke",
       "tapToTest": "Test için dokunun",
       "error": "Neden başarısız oldu",
+      "errors": "Hatalar",
+      "fieldNotRead": "Okunamadı, bu yüzden kullanılmıyor",
       "realityRejected": "Sunucu bu uygulamayı kabul etmedi: bağlantı büyük olasılıkla eski (anahtarı, short id'si veya sunucu adı değişti). Bağlantıyı sağlayıcınızdan yeniden alın ve cihazın tarih ile saatinin doğru olduğunu kontrol edin.",
       "keepLoaded": "Proxy'yi sabitle",
       "keepLoadedBody": "Pingi ne olursa olsun, en hızlıların yanında yüklü ve test edilmiş kalır.",
