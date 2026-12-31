@@ -128,7 +128,7 @@ code the profile is then `ProfileEntity.asHop`, with a `hop` beside it, and must
 their profile: `ProxiesOverviewNotifier.running(hop)` has them by the profile's.
 
 - How many: `keepTop`, or `keepTags` picked by hand (`KeepTagsDialog`). With picks by hand the ping,
-  protocol, transport and region sections are hidden: the core does not look at them then. The picker
+  protocol, transport, security, port and region sections are hidden: the core does not look at them then. The picker
   runs every proxy of the active profile while it is open (`wakeAll`) and what is saved again after it
   (`restore`): only the connection has that, never the profile, which the system may end the app before; saves run one after the other. Its title, search and buttons stay in place, and
   its filters and notes scroll with the list, so a phone has room for the rows. On a narrow screen the
@@ -159,12 +159,14 @@ their profile: `ProxiesOverviewNotifier.running(hop)` has them by the profile's.
   a proxy behind a CDN may be left out. When none fits, the core keeps a few in use anyway. A pinned or selected
   proxy, and the ones a routing rule keeps for itself, run wherever they are. It is the user's alone: a
   subscription can not set it.
-- Transports: `keepTopTransports`; `REALITY` is `keepTopSecurity` = `[reality]`. A proxy must be of a
-  ticked protocol and of a ticked transport. A protocol with no transport or security of its own
-  (Shadowsocks, Hysteria2, WireGuard, ...) runs when it is ticked itself, whatever the transports, and
-  not when only transports are ticked. The rule is the core's `config.KindProxies`; `isOfKinds` in
+- Transports: `keepTopTransports`. Security: `keepTopSecurity`, `reality` and `tls`, a section of its own. Port:
+  `keepTopPorts` (sent as `keep-top-ports`), the ports of the servers, the ones of the most proxies first and the rest
+  behind "Show more". A proxy must be of what is ticked in every section. One with no single port (WARP, port
+  hopping, a WireGuard of several peers) counts as having none (`proxyPort`, the core's `config.ProxyPort`).
+  A protocol with no transport or security of its own (Shadowsocks, Hysteria2, WireGuard, ...), or a proxy with
+  no port, runs when its protocol is ticked, whatever the other sections say, and not when only those are ticked. The rule is the core's `config.KindProxies`; `isOfKinds` in
   `keep_top.dart` is the app's one copy of it, for the counts and the config editor.
-- Beside each protocol and transport is how many proxies it brings with what is ticked in the other
+- Beside each protocol, transport, security and port is how many proxies it brings with what is ticked in the other
   sections (`countKinds`): `VMess 0` with gRPC ticked means the profile has no VMess over gRPC. The figure
   in the title follows them too; pings, regions and names are not counted in it.
 - Hide: insecure (`dropInsecure`), duplicates (`dropDuplicates`), and invalid, the list's own

@@ -107,6 +107,9 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     /// The security of the proxies that run (`keep-top-security`); empty for any.
     @Default(<String>[]) List<String> keepTopSecurity,
 
+    /// The ports of the servers of the proxies that run (`keep-top-ports`); empty for any.
+    @Default(<int>[]) List<int> keepTopPorts,
+
     /// The ping limit keep top keeps proxies within, in milliseconds (`keep-top-max-ping`); 0 for none.
     @Default(0) int keepTopMaxPing,
 

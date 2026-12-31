@@ -3,7 +3,8 @@ import 'package:hiddify/features/profile/config_editor/model/config_schema.dart'
 import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/proxy/keep_top/keep_tags_dialog.dart' show countryOf;
-import 'package:hiddify/features/proxy/keep_top/keep_top.dart' show isOfKinds, isUserProxy, proxySecurity, proxyTransport;
+import 'package:hiddify/features/proxy/keep_top/keep_top.dart' 
+    show isOfKinds, isUserProxy, proxyPort, proxySecurity, proxyTransport;
 
 /// What a profile's filter does to the proxies of its config: the ones it leaves out, of [total] proxies.
 /// With [noneLeft] its rules leave no proxy, so the core runs them all and nothing is left out.
@@ -22,7 +23,8 @@ ProfileFilterResult filterProfile(ConfigDocument doc, UserOverride? userOverride
   final kindProtocols = kinds(userOverride?.keepTopProtocols);
   final transports = kinds(userOverride?.keepTopTransports);
   final security = kinds(userOverride?.keepTopSecurity);
-  final ofKind = kindProtocols.isNotEmpty || transports.isNotEmpty || security.isNotEmpty;
+  final ports = {...?userOverride?.keepTopPorts};
+  final ofKind = kindProtocols.isNotEmpty || transports.isNotEmpty || security.isNotEmpty || ports.isNotEmpty;
   final byHand = userOverride?.keepTags ?? const <String>[];
   if (rules.isEmpty && !ofKind && byHand.isEmpty) return (dropped: const {}, total: 0, noneLeft: false);
   List<String> list(String key) => (rules[key] as List<String>?) ?? const [];
@@ -101,9 +103,11 @@ ProfileFilterResult filterProfile(ConfigDocument doc, UserOverride? userOverride
                   textOf(item['type']) ?? '',
                   proxyTransport(item),
                   proxySecurity(item),
+                  proxyPort(item),
                   protocols: kindProtocols,
                   transports: transports,
                   securities: security,
+                  ports: ports,
                 ))
           tag,
     };

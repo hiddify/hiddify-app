@@ -83,6 +83,7 @@ class ProfileParser with InfraLogger {
     'keep-top-protocols',
     'keep-top-transports',
     'keep-top-security',
+    'keep-top-ports',
     'keep-top-max-ping',
     'keep-top-pinned',
     'keep-tags',
@@ -113,6 +114,7 @@ class ProfileParser with InfraLogger {
     'keep-top-protocols',
     'keep-top-transports',
     'keep-top-security',
+    'keep-top-ports',
     'keep-top-max-ping',
     'keep-top-pinned',
     'keep-tags',
@@ -853,6 +855,7 @@ class ProfileParser with InfraLogger {
     headers.remove('keep-top-protocols');
     headers.remove('keep-top-transports');
     headers.remove('keep-top-security');
+    headers.remove('keep-top-ports');
     headers.remove('keep-top-max-ping');
     headers.remove('keep-top-pinned');
     filterKeys.forEach(headers.remove);
@@ -928,6 +931,10 @@ class ProfileParser with InfraLogger {
     // keep-top-security: only proxies of this security run (reality, tls, none)
     if (userOverride?.keepTopSecurity case final security? when security.isNotEmpty) {
       headers['keep-top-security'] = security;
+    }
+    // keep-top-ports: only proxies whose server is on one of these ports run
+    if (userOverride?.keepTopPorts case final ports? when ports.isNotEmpty) {
+      headers['keep-top-ports'] = ports;
     }
     // keep-top-max-ping: keep top keeps only the proxies that answer within it, the slower ones rest
     if (userOverride?.keepTopMaxPing case final ping? when ping > 0) {

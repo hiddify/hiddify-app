@@ -78,6 +78,17 @@ void main() {
       ['tcp'],
     );
     expect(droppedOfMixed(const UserOverride(keepTopTransports: ['grpc'])), ['ss', 'tcp']);
+    final ports = ConfigDocument({
+      'outbounds': [
+        {'type': 'vless', 'tag': 'a', 'server_port': 443},
+        {'type': 'vless', 'tag': 'b', 'server_port': 80},
+        {'type': 'psiphon', 'tag': 'c'},
+      ],
+    });
+    expect(
+      [for (final ref in filterProfile(ports, const UserOverride(keepTopPorts: [443])).dropped) ref.index],
+      [1, 2],
+    );
     // none of the kind is left: that rule is not applied, the others are
     expect(dropped(const UserOverride(keepTopSecurity: ['reality'], dropNames: ['^reality'])), ['reality', 'reality ws']);
     expect(filterProfile(doc, const UserOverride(keepTopTransports: ['grpc'])).noneLeft, isTrue);

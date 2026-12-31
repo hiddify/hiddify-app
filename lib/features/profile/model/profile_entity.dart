@@ -186,6 +186,10 @@ abstract class UserOverride with _$UserOverride {
     /// proxy with no security to choose is of none. Null or empty for any (`keep-top-security`).
     List<String>? keepTopSecurity,
 
+    /// The ports of the servers of the profile's proxies that run, and only them; a proxy with no single
+    /// port (WARP, port hopping) is on none. Null or empty for any (`keep-top-ports`).
+    List<int>? keepTopPorts,
+
     /// The ping limit in milliseconds: keep top keeps only the proxies that answer within it, and
     /// rests the slower ones like the ones that do not answer (`keep-top-max-ping`). Null for none.
     int? keepTopMaxPing,
