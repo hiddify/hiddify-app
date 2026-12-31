@@ -228,6 +228,7 @@
 
 #### Other
 
+* Record hiddify-core release 6.3.0.
 * Update hiddify-core.
 * Update hiddify-core.
 * Bump hiddify-core.
