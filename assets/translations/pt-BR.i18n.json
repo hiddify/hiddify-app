@@ -1129,6 +1129,15 @@
             "proxyFilterChoose": "Escolher proxies",
             "proxyFilterMissing": "Nenhum proxy do perfil ativo corresponde: $names",
             "proxyFilterMissingAll": "Nenhum proxy do perfil ativo corresponde, então esta regra usa o proxy principal.",
+            "proxyDnsTitle": "Servidor DNS desta regra",
+            "proxyDnsHint": "Opcional. Só este servidor consulta os domínios desta regra, pelos proxies escolhidos acima. Se nenhum estiver disponível ou a segurança extra estiver ativada, a regra é bloqueada.",
+            "proxyDnsInvalid": "Digite um endereço com IP, como https://1.1.1.1/dns-query ou tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Primeiro escolha pelo nome os proxies desta regra.",
+            "proxyDnsNeedsDomain": "Adicione um domínio a esta regra: o servidor DNS dela só consulta os domínios da própria regra.",
+            "proxyDnsOnlyDomains": "Uma regra com servidor DNS próprio só pode ter domínios. Remova: ${conditions}",
+            "proxyDnsFakeDns": "Uma regra não pode ter servidor DNS próprio enquanto o DNS falso está ativado. Desative-o nas configurações de DNS.",
+            "proxyFilterGroupBlocked": "Maiúsculas e minúsculas são iguais. Se nenhum corresponder, a regra é bloqueada.",
+            "proxyFilterMissingAllBlocked": "Nenhum proxy do perfil ativo corresponde, então esta regra é bloqueada.",
             "validProxyFilter": "Uma expressão regular válida, como 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Nome",
@@ -1147,7 +1156,8 @@
               "domain_suffixe": "Sufixo de domínio",
               "domain_keyword": "Palavra-chave de domínio",
               "domain_regex": "Expressão regular de domínio",
-              "proxy_filter": "Filtro de proxies"
+              "proxy_filter": "Filtro de proxies",
+              "proxy_dns": "Servidor DNS"
             },
             "outbound(map)": {
               "proxy": "Proxy",
@@ -1306,6 +1316,8 @@
         "blockQuic": "Bloquear QUIC",
         "blockQuicHelp": "O QUIC (HTTP/3) roda sobre UDP. Quando a conexão com o seu servidor roda sobre TCP (XHTTP, WebSocket ou gRPC, por exemplo), o QUIC dentro dela é lento, e os apps esperam antes de voltar ao TCP.\n\nBloquear o QUIC o recusa na hora, então os apps usam TCP imediatamente. O tráfego direto mantém o QUIC.\n\nAtivado por padrão. Uma assinatura que precisa de QUIC pode desativá-lo para os próprios servidores com um cabeçalho \"block-quic: false\".",
         "blockQuicHint": "Os apps usam TCP na hora; uma assinatura pode desativar isso para seus servidores",
+        "strictProxyFilter": "Bloquear regras sem proxy correspondente",
+        "strictProxyFilterHint": "Se nenhum proxy corresponder ao filtro de uma regra ou a segurança extra estiver ativada, o tráfego dela é bloqueado em vez de usar o proxy principal",
         "unownedTun": "Conexões sem app",
         "unownedTunHelp": "Um app deixado fora da VPN ainda pode vincular a conexão dele à rede VPN de propósito. O Android então informa que não há app para essa conexão, e ela sai pelo seu servidor, que mostra o endereço do servidor a esse app.\n\nBloquear recusa essas conexões. Ignorar as envia direto, fora do proxy. Somente Android 10 ou mais recente; se algum tráfego parar de funcionar, desative.",
         "unownedTunModes": {
@@ -1326,6 +1338,7 @@
         "directDns": "Resolvedor de servidor de saída (direto)",
         "directDnsDomainStrategy": "Estratégia de domínio de saída",
         "enableFakeDns": "Ativar DNS falso",
+        "fakeDnsRule": "Não é possível ativar: a regra “${rule}” tem servidor DNS próprio",
         "domainStrategy": {
           "auto": "Automático",
           "preferIpv6": "Preferir IPv6",
@@ -2857,6 +2870,7 @@
       "missingPrivilegeMsg": "O modo VPN não pode iniciar. Reinicie o aplicativo como administrador ou altere o modo de serviço.",
       "tunAddressInUse": "Outra VPN está ativa",
       "tunAddressInUseMsg": "O modo VPN não pode iniciar. Desative a outra VPN ou altere o modo de serviço.",
+      "ruleDns": "Não é possível conectar por causa da regra “${rule}”",
       "portUnavailable": "A porta ${port} não está disponível",
       "portUnavailableMsg": "O sistema ou outro aplicativo está usando essa porta. Escolha outra porta nas configurações.",
       "portUnavailableOffer": "O sistema ou outro aplicativo está usando essa porta. O Hiddify pode usar a porta ${newPort} no lugar dela. Os aplicativos e dispositivos configurados com a porta ${port} precisam da nova.",

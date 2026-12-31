@@ -1129,6 +1129,15 @@
             "proxyFilterChoose": "Pilih proxy",
             "proxyFilterMissing": "Tidak ada proxy di profil aktif yang cocok: $names",
             "proxyFilterMissingAll": "Tidak ada proxy di profil aktif yang cocok, jadi aturan ini memakai proxy utama.",
+            "proxyDnsTitle": "Server DNS aturan ini",
+            "proxyDnsHint": "Opsional. Hanya server ini yang mencari domain aturan ini, melalui proxy yang dipilih di atas. Jika tidak ada yang tersedia, atau keamanan tambahan aktif, aturan ini diblokir.",
+            "proxyDnsInvalid": "Masukkan alamat dengan IP, seperti https://1.1.1.1/dns-query atau tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Pilih dulu proxy aturan ini berdasarkan nama.",
+            "proxyDnsNeedsDomain": "Tambahkan domain ke aturan ini: server DNS-nya hanya mencari domain milik aturan ini.",
+            "proxyDnsOnlyDomains": "Aturan dengan server DNS sendiri hanya boleh berisi domain. Hapus: ${conditions}",
+            "proxyDnsFakeDns": "Aturan tidak bisa punya server DNS sendiri selama DNS palsu aktif. Matikan DNS palsu di pengaturan DNS.",
+            "proxyFilterGroupBlocked": "Huruf besar dan kecil dianggap sama. Jika tidak ada yang cocok, aturan ini diblokir.",
+            "proxyFilterMissingAllBlocked": "Tidak ada proxy di profil aktif yang cocok, jadi aturan ini diblokir.",
             "validProxyFilter": "Ekspresi reguler yang valid, seperti 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Nama",
@@ -1147,7 +1156,8 @@
               "domain_suffixe": "Sufiks domain",
               "domain_keyword": "Kata kunci domain",
               "domain_regex": "Regex domain",
-              "proxy_filter": "Filter proxy"
+              "proxy_filter": "Filter proxy",
+              "proxy_dns": "Server DNS"
             },
             "outbound(map)": {
               "proxy": "Proxy",
@@ -1306,6 +1316,8 @@
         "blockQuic": "Blokir QUIC",
         "blockQuicHelp": "QUIC (HTTP/3) berjalan melalui UDP. Saat koneksi ke server Anda berjalan melalui TCP (misalnya XHTTP, WebSocket, atau gRPC), QUIC di dalamnya lambat, dan aplikasi menunggu sebelum beralih ke TCP.\n\nMemblokir QUIC menolaknya seketika, sehingga aplikasi langsung memakai TCP. Lalu lintas yang berjalan langsung tetap memakai QUIC.\n\nAktif secara default. Langganan yang memerlukan QUIC dapat menonaktifkannya untuk servernya sendiri dengan header \"block-quic: false\".",
         "blockQuicHint": "Aplikasi langsung memakai TCP; langganan dapat menonaktifkannya untuk servernya",
+        "strictProxyFilter": "Blokir aturan tanpa proxy yang cocok",
+        "strictProxyFilterHint": "Jika tidak ada proxy yang cocok dengan filter aturan, atau keamanan tambahan aktif, lalu lintasnya diblokir alih-alih memakai proxy utama",
         "unownedTun": "Koneksi tanpa aplikasi",
         "unownedTunHelp": "Aplikasi yang dikecualikan dari VPN tetap dapat dengan sengaja mengikat koneksinya ke jaringan VPN. Android lalu melaporkan tidak ada aplikasi untuk koneksi itu, dan koneksi keluar melalui server Anda, yang menunjukkan alamat server ke aplikasi tersebut.\n\nBlokir menolak koneksi semacam itu. Lewati mengirimnya langsung, di luar proxy. Hanya untuk Android 10 atau lebih baru; jika ada lalu lintas yang berhenti berfungsi, nonaktifkan.",
         "unownedTunModes": {
@@ -1326,6 +1338,7 @@
         "directDns": "Penyelesai server keluar (langsung)",
         "directDnsDomainStrategy": "Strategi domain keluar",
         "enableFakeDns": "Aktifkan DNS palsu",
+        "fakeDnsRule": "Tidak bisa diaktifkan: aturan “${rule}” punya server DNS sendiri",
         "domainStrategy": {
           "auto": "Otomatis",
           "preferIpv6": "Pilih IPv6",
@@ -2857,6 +2870,7 @@
       "missingPrivilegeMsg": "Mode VPN tidak dapat dimulai. Mulai ulang aplikasi sebagai administrator atau ubah mode layanan.",
       "tunAddressInUse": "VPN lain sedang aktif",
       "tunAddressInUseMsg": "Mode VPN tidak dapat dimulai. Matikan VPN lain atau ubah mode layanan.",
+      "ruleDns": "Tidak bisa terhubung karena aturan “${rule}”",
       "portUnavailable": "Port ${port} tidak tersedia",
       "portUnavailableMsg": "Sistem atau aplikasi lain sedang menggunakannya. Pilih port lain di pengaturan.",
       "portUnavailableOffer": "Sistem atau aplikasi lain sedang menggunakannya. Hiddify dapat menggunakan port ${newPort} sebagai gantinya. Aplikasi dan perangkat yang Anda atur dengan port ${port} memerlukan port yang baru.",

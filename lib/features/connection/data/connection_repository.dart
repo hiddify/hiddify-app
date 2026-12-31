@@ -14,6 +14,7 @@ import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_path_resolver.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/route_rules/model/rule_dns.dart';
 import 'package:hiddify/features/settings/data/app_proxy.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/core_interface/admin_permission_refused.dart';
@@ -21,6 +22,7 @@ import 'package:hiddify/hiddifycore/core_interface/core_interface_desktop_tun.da
     if (dart.library.js_interop) 'package:hiddify/hiddifycore/core_interface/core_interface_native_web.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface_macos.dart'
     if (dart.library.js_interop) 'package:hiddify/hiddifycore/core_interface/core_interface_native_web.dart';
+import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pbenum.dart' as hcore;
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
 import 'package:hiddify/singbox/model/core_status.dart';
@@ -451,6 +453,7 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
           .mapLeft((l) => ConnectionFailure.invalidConfigOption(null, l))
           .flatMap(
             (overridedOptions) => TaskEither.tryCatch(() async {
+              if (ruleDnsFailure(overridedOptions) case final failure?) throw failure;
               // only the hop the chain status turns on runs: the other chain's mode is sent too,
               // and asking for its consent showed the WARP terms for a Psiphon unblocker
               final hop = overridedOptions.chainModeInUse;
@@ -471,6 +474,16 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
   @visibleForTesting
   Future<SingboxConfigOption> withChainProfileContent(SingboxConfigOption options) =>
       withChainProfileContentFrom(options, profilePathResolver, ref.read(chainHopFiltersProvider).of);
+}
+
+/// Why the core would refuse to start with the routing rules of [options], as they are sent: a profile may turn Fake DNS on.
+/// The core's own text names the rule by a number.
+ConnectionFailure? ruleDnsFailure(SingboxConfigOption options) {
+  final rules = (RouteRule.create()..mergeFromProto3Json(options.routeRule, ignoreUnknownFields: true)).rules;
+  final broken = brokenRuleDns(rules, fakeDns: options.enableFakeDns);
+  return broken == null
+      ? null
+      : ConnectionFailure.ruleDns(broken.rule.name, broken.problem, ruleDnsConflicts(broken.rule));
 }
 
 /// [options] with the config of the profile a "profile" chain hop takes its proxies from, read from

@@ -1129,6 +1129,15 @@
             "proxyFilterChoose": "選擇代理",
             "proxyFilterMissing": "目前設定檔中沒有代理符合：$names",
             "proxyFilterMissingAll": "目前設定檔中沒有代理符合，因此此規則使用主要代理。",
+            "proxyDnsTitle": "此規則的 DNS 伺服器",
+            "proxyDnsHint": "選填。此規則的網域只由該伺服器查詢，並經過上面選擇的代理。如果這些代理都無法使用，或開啟了額外安全，此規則會被封鎖。",
+            "proxyDnsInvalid": "請輸入含 IP 的位址，例如 https://1.1.1.1/dns-query 或 tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "請先依名稱選擇此規則的代理。",
+            "proxyDnsNeedsDomain": "請為此規則新增網域：它的 DNS 伺服器只查詢規則自己的網域。",
+            "proxyDnsOnlyDomains": "有自己 DNS 伺服器的規則只能包含網域。請移除：${conditions}",
+            "proxyDnsFakeDns": "開啟偽造 DNS 時，規則不能有自己的 DNS 伺服器。請在 DNS 設定中關閉偽造 DNS。",
+            "proxyFilterGroupBlocked": "不分大小寫。如果沒有符合的代理，此規則會被封鎖。",
+            "proxyFilterMissingAllBlocked": "目前設定檔中沒有代理符合，因此此規則會被封鎖。",
             "validProxyFilter": "有效的正規表示式，例如 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "名稱",
@@ -1147,7 +1156,8 @@
               "domain_suffixe": "網域後綴",
               "domain_keyword": "網域關鍵字",
               "domain_regex": "網域正規表示式",
-              "proxy_filter": "代理篩選"
+              "proxy_filter": "代理篩選",
+              "proxy_dns": "DNS 伺服器"
             },
             "outbound(map)": {
               "proxy": "代理",
@@ -1306,6 +1316,8 @@
         "blockQuic": "封鎖 QUIC",
         "blockQuicHelp": "QUIC（HTTP/3）基於 UDP。當連到伺服器的連線走 TCP 時（例如 XHTTP、WebSocket 或 gRPC），其中的 QUIC 會很慢，應用程式會等待一段時間才改用 TCP。\n\n封鎖 QUIC 會立即拒絕它，讓應用程式馬上改用 TCP。直連的流量仍保留 QUIC。\n\n預設為開啟。需要 QUIC 的訂閱可以用 \"block-quic: false\" 標頭，為自己的伺服器關閉此功能。",
         "blockQuicHint": "應用程式立即改用 TCP；訂閱可為其伺服器關閉此功能",
+        "strictProxyFilter": "封鎖沒有符合代理的規則",
+        "strictProxyFilterHint": "如果沒有代理符合規則的篩選條件，或開啟了額外安全，其流量會被封鎖，而不是使用主要代理",
         "unownedTun": "沒有應用程式的連線",
         "unownedTunHelp": "被排除在 VPN 之外的應用程式，仍可刻意將其連線綁定到 VPN 網路。此時 Android 會回報該連線沒有應用程式，連線會經由您的伺服器送出，並向該應用程式顯示伺服器位址。\n\n「封鎖」會拒絕這類連線。「繞過」會將它們直連送出，不經過代理。僅限 Android 10 或更新版本；如果部分流量無法運作，請關閉。",
         "unownedTunModes": {
@@ -1326,6 +1338,7 @@
         "directDns": "出站伺服器解析器（直連）",
         "directDnsDomainStrategy": "出站網域策略",
         "enableFakeDns": "開啟偽造 DNS",
+        "fakeDnsRule": "無法開啟：規則「${rule}」有自己的 DNS 伺服器",
         "domainStrategy": {
           "auto": "自動",
           "preferIpv6": "偏好 IPv6",
@@ -2857,6 +2870,7 @@
       "missingPrivilegeMsg": "VPN 模式無法啟動。請以管理員身份重新啟動應用，或更改服務模式。",
       "tunAddressInUse": "另一個 VPN 正在執行",
       "tunAddressInUseMsg": "VPN 模式無法啟動。請關閉另一個 VPN，或更改服務模式。",
+      "ruleDns": "因為規則「${rule}」，無法連線",
       "portUnavailable": "連接埠 ${port} 無法使用",
       "portUnavailableMsg": "系統或其他應用程式正在使用該連接埠。請在設定中選擇其他連接埠。",
       "portUnavailableOffer": "系統或其他應用程式正在使用該連接埠。Hiddify 可以改用連接埠 ${newPort}。使用連接埠 ${port} 設定過的應用程式和裝置需要改為新的連接埠。",

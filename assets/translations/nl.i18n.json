@@ -1129,6 +1129,15 @@
             "proxyFilterChoose": "Proxy’s kiezen",
             "proxyFilterMissing": "Geen enkele proxy van het actieve profiel komt overeen: $names",
             "proxyFilterMissingAll": "Geen enkele proxy van het actieve profiel komt overeen, dus deze regel gebruikt de hoofdproxy.",
+            "proxyDnsTitle": "DNS-server van deze regel",
+            "proxyDnsHint": "Optioneel. Alleen deze server zoekt de domeinen van deze regel op, via de hierboven gekozen proxy’s. Is geen daarvan beschikbaar of staat extra beveiliging aan, dan wordt de regel geblokkeerd.",
+            "proxyDnsInvalid": "Voer een adres met een IP in, zoals https://1.1.1.1/dns-query of tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Kies eerst de proxy’s van deze regel op naam.",
+            "proxyDnsNeedsDomain": "Voeg een domein toe aan deze regel: de DNS-server zoekt alleen de domeinen van de regel op.",
+            "proxyDnsOnlyDomains": "Een regel met een eigen DNS-server kan alleen domeinen hebben. Verwijder: ${conditions}",
+            "proxyDnsFakeDns": "Een regel kan geen eigen DNS-server hebben zolang nep-DNS aanstaat. Zet nep-DNS uit in de DNS-instellingen.",
+            "proxyFilterGroupBlocked": "Hoofdletters en kleine letters zijn gelijk. Komt er geen overeen, dan wordt de regel geblokkeerd.",
+            "proxyFilterMissingAllBlocked": "Geen enkele proxy van het actieve profiel komt overeen, dus deze regel wordt geblokkeerd.",
             "validProxyFilter": "Een geldige reguliere expressie, zoals 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Naam",
@@ -1147,7 +1156,8 @@
               "domain_suffixe": "Domeinachtervoegsel",
               "domain_keyword": "Domeintrefwoord",
               "domain_regex": "Domein-regex",
-              "proxy_filter": "Proxyfilter"
+              "proxy_filter": "Proxyfilter",
+              "proxy_dns": "DNS-server"
             },
             "outbound(map)": {
               "proxy": "Proxy",
@@ -1296,6 +1306,8 @@
         "blockQuic": "QUIC blokkeren",
         "blockQuicHelp": "QUIC (HTTP/3) draait via UDP. Als de verbinding met je server via TCP loopt (bijvoorbeeld XHTTP, WebSocket of gRPC), is QUIC daarbinnen traag en wachten apps voordat ze terugvallen op TCP.\n\nQUIC blokkeren weigert het meteen, zodat apps direct TCP gebruiken. Verkeer dat direct gaat, behoudt zijn QUIC.\n\nStaat standaard aan. Een abonnement dat QUIC nodig heeft, kan het voor zijn eigen servers uitschakelen met een \"block-quic: false\"-header.",
         "blockQuicHint": "Apps gebruiken meteen TCP. Een abonnement kan het voor zijn servers uitschakelen",
+        "strictProxyFilter": "Regels zonder passende proxy blokkeren",
+        "strictProxyFilterHint": "Als geen proxy bij het filter van een regel past of extra beveiliging aanstaat, wordt het verkeer geblokkeerd in plaats van de hoofdproxy te gebruiken",
         "unownedTun": "Verbindingen zonder app",
         "unownedTunHelp": "Een app die buiten de VPN is gelaten, kan zijn verbinding nog steeds bewust aan het VPN-netwerk binden. Android meldt dan geen app voor die verbinding, en ze gaat via je server naar buiten, waardoor die app het serveradres ziet.\n\nBlokkeren weigert zulke verbindingen. Omzeilen stuurt ze direct, buiten de proxy om. Alleen Android 10 of nieuwer. Als er verkeer niet meer werkt, schakel het dan uit.",
         "unownedTunModes": {
@@ -1326,6 +1338,7 @@
         "directDns": "Resolver voor uitgaande server (direct)",
         "directDnsDomainStrategy": "Uitgaande domeinstrategie",
         "enableFakeDns": "Nep-DNS inschakelen",
+        "fakeDnsRule": "Kan niet worden ingeschakeld: de regel ‘${rule}’ heeft een eigen DNS-server",
         "domainStrategy": {
           "auto": "Automatisch",
           "preferIpv6": "IPv6 verkiezen",
@@ -2857,6 +2870,7 @@
       "missingPrivilegeMsg": "De VPN-modus kan niet starten. Start de app opnieuw als beheerder of wijzig de servicemodus.",
       "tunAddressInUse": "Een andere VPN is actief",
       "tunAddressInUseMsg": "De VPN-modus kan niet starten. Schakel de andere VPN uit of wijzig de servicemodus.",
+      "ruleDns": "Kan geen verbinding maken door de regel ‘${rule}’",
       "portUnavailable": "Poort ${port} is niet beschikbaar",
       "portUnavailableMsg": "Het systeem of een andere app gebruikt deze. Kies een andere poort in de instellingen.",
       "portUnavailableOffer": "Het systeem of een andere app gebruikt deze. Hiddify kan in plaats daarvan poort ${newPort} gebruiken. Apps en apparaten die u met poort ${port} hebt ingesteld, hebben de nieuwe nodig.",

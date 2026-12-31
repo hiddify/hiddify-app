@@ -1129,6 +1129,15 @@
             "proxyFilterChoose": "Proxy seç",
             "proxyFilterMissing": "Etkin profilin hiçbir proxy'si eşleşmiyor: $names",
             "proxyFilterMissingAll": "Etkin profilin hiçbir proxy'si eşleşmiyor, bu yüzden bu kural ana proxy'yi kullanıyor.",
+            "proxyDnsTitle": "Bu kuralın DNS sunucusu",
+            "proxyDnsHint": "İsteğe bağlı. Bu kuralın alan adlarını yalnızca bu sunucu, yukarıda seçilen proxy'ler üzerinden arar. Hiçbiri kullanılamıyorsa veya ekstra güvenlik açıksa kural engellenir.",
+            "proxyDnsInvalid": "IP içeren bir adres girin, örneğin https://1.1.1.1/dns-query veya tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Önce bu kuralın proxy'lerini ada göre seçin.",
+            "proxyDnsNeedsDomain": "Bu kurala bir alan adı ekleyin: DNS sunucusu yalnızca kuralın kendi alan adlarını arar.",
+            "proxyDnsOnlyDomains": "Kendi DNS sunucusu olan bir kuralda yalnızca alan adları olabilir. Kaldırın: ${conditions}",
+            "proxyDnsFakeDns": "Sahte DNS açıkken bir kuralın kendi DNS sunucusu olamaz. DNS ayarlarından sahte DNS'i kapatın.",
+            "proxyFilterGroupBlocked": "Büyük ve küçük harf fark etmez. Hiçbiri eşleşmezse kural engellenir.",
+            "proxyFilterMissingAllBlocked": "Etkin profilin hiçbir proxy'si eşleşmiyor, bu yüzden bu kural engelleniyor.",
             "validProxyFilter": "Geçerli bir düzenli ifade, örn. 🇩🇪|almanya",
             "tileTitle(map)": {
               "name": "İsim",
@@ -1147,7 +1156,8 @@
               "domain_suffixe": "Alan adı son eki",
               "domain_keyword": "Alan adı anahtar kelimesi",
               "domain_regex": "Alan adı regex",
-              "proxy_filter": "Proxy filtresi"
+              "proxy_filter": "Proxy filtresi",
+              "proxy_dns": "DNS sunucusu"
             },
             "outbound(map)": {
               "proxy": "Proxy",
@@ -1306,6 +1316,8 @@
         "blockQuic": "QUIC'i engelle",
         "blockQuicHelp": "QUIC (HTTP/3) UDP üzerinden çalışır. Sunucunuza bağlantı TCP üzerinden çalışırken (örneğin XHTTP, WebSocket veya gRPC), onun içindeki QUIC yavaştır ve uygulamalar TCP'ye dönmeden önce bekler.\n\nQUIC'i engellemek onu hemen reddeder, böylece uygulamalar hemen TCP kullanır. Doğrudan giden trafik QUIC'ini korur.\n\nVarsayılan olarak açık. QUIC gerektiren bir abonelik, kendi sunucuları için bunu \"block-quic: false\" başlığıyla kapatabilir.",
         "blockQuicHint": "Uygulamalar hemen TCP kullanır; bir abonelik bunu kendi sunucuları için kapatabilir",
+        "strictProxyFilter": "Eşleşen proxy'si olmayan kuralları engelle",
+        "strictProxyFilterHint": "Bir kuralın filtresiyle hiçbir proxy eşleşmezse veya ekstra güvenlik açıksa trafiği ana proxy'yi kullanmak yerine engellenir",
         "unownedTun": "Uygulamasız bağlantılar",
         "unownedTunHelp": "VPN dışında bırakılan bir uygulama, bağlantısını yine de bilerek VPN ağına bağlayabilir. Android o zaman bu bağlantı için uygulama bildirmez ve bağlantı sunucunuz üzerinden çıkar; bu da sunucu adresini o uygulamaya gösterir.\n\nEngelle bu tür bağlantıları reddeder. Bypass bunları proxy dışında doğrudan gönderir. Yalnızca Android 10 veya üstü; bazı trafik çalışmayı bırakırsa kapatın.",
         "unownedTunModes": {
@@ -1326,6 +1338,7 @@
         "directDns": "Giden sunucu çözümleyicisi (doğrudan)",
         "directDnsDomainStrategy": "Giden alan adı stratejisi",
         "enableFakeDns": "Sahte DNS’i aç",
+        "fakeDnsRule": "Açılamaz: “${rule}” kuralının kendi DNS sunucusu var",
         "domainStrategy": {
           "auto": "Otomatik",
           "preferIpv6": "IPv6 tercih et",
@@ -2857,6 +2870,7 @@
       "missingPrivilegeMsg": "VPN modu başlatılamıyor. Uygulamayı yönetici olarak yeniden başlatın veya servis modunu değiştirin.",
       "tunAddressInUse": "Başka bir VPN etkin",
       "tunAddressInUseMsg": "VPN modu başlatılamıyor. Diğer VPN'i kapatın veya servis modunu değiştirin.",
+      "ruleDns": "“${rule}” kuralı nedeniyle bağlanılamıyor",
       "portUnavailable": "${port} numaralı bağlantı noktası kullanılamıyor",
       "portUnavailableMsg": "Sistem veya başka bir uygulama onu kullanıyor. Ayarlardan başka bir bağlantı noktası seçin.",
       "portUnavailableOffer": "Sistem veya başka bir uygulama onu kullanıyor. Hiddify bunun yerine ${newPort} numaralı bağlantı noktasını kullanabilir. ${port} ile ayarladığınız uygulama ve cihazlara yeni numarayı girmeniz gerekir.",

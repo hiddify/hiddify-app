@@ -1129,6 +1129,15 @@
             "proxyFilterChoose": "Choisir les proxys",
             "proxyFilterMissing": "Aucun proxy du profil actif ne correspond : $names",
             "proxyFilterMissingAll": "Aucun proxy du profil actif ne correspond, cette règle utilise donc le proxy principal.",
+            "proxyDnsTitle": "Serveur DNS de cette règle",
+            "proxyDnsHint": "Facultatif. Seul ce serveur recherche les domaines de cette règle, par les proxys choisis ci-dessus. Si aucun n’est disponible ou si la sécurité supplémentaire est activée, la règle est bloquée.",
+            "proxyDnsInvalid": "Saisissez une adresse avec une IP, comme https://1.1.1.1/dns-query ou tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Choisissez d’abord les proxys de cette règle par leur nom.",
+            "proxyDnsNeedsDomain": "Ajoutez un domaine à cette règle : son serveur DNS ne recherche que les domaines de la règle.",
+            "proxyDnsOnlyDomains": "Une règle avec son propre serveur DNS ne peut contenir que des domaines. Retirez : ${conditions}",
+            "proxyDnsFakeDns": "Une règle ne peut pas avoir son propre serveur DNS tant que le faux DNS est activé. Désactivez-le dans les réglages DNS.",
+            "proxyFilterGroupBlocked": "Majuscules et minuscules sont équivalentes. Si aucun ne correspond, la règle est bloquée.",
+            "proxyFilterMissingAllBlocked": "Aucun proxy du profil actif ne correspond, cette règle est donc bloquée.",
             "validProxyFilter": "Une expression régulière valide, comme 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Nom",
@@ -1147,7 +1156,8 @@
               "domain_suffixe": "Suffixe de domaine",
               "domain_keyword": "Mot-clé de domaine",
               "domain_regex": "Expression régulière de domaine",
-              "proxy_filter": "Filtre de proxys"
+              "proxy_filter": "Filtre de proxys",
+              "proxy_dns": "Serveur DNS"
             },
             "outbound(map)": {
               "proxy": "Proxy",
@@ -1306,6 +1316,8 @@
         "blockQuic": "Bloquer QUIC",
         "blockQuicHelp": "QUIC (HTTP/3) fonctionne sur UDP. Quand la connexion à votre serveur passe par TCP (XHTTP, WebSocket ou gRPC, par exemple), QUIC à l’intérieur est lent, et les applis attendent avant de se rabattre sur TCP.\n\nBloquer QUIC le refuse immédiatement, donc les applis utilisent TCP tout de suite. Le trafic direct garde son QUIC.\n\nActivé par défaut. Un abonnement qui a besoin de QUIC peut le désactiver pour ses propres serveurs avec un en-tête \"block-quic: false\".",
         "blockQuicHint": "Les applis utilisent TCP aussitôt ; un abonnement peut le désactiver pour ses serveurs",
+        "strictProxyFilter": "Bloquer les règles sans proxy correspondant",
+        "strictProxyFilterHint": "Si aucun proxy ne correspond au filtre d’une règle ou si la sécurité supplémentaire est activée, son trafic est bloqué au lieu de passer par le proxy principal",
         "unownedTun": "Connexions sans appli",
         "unownedTunHelp": "Une appli exclue du VPN peut quand même lier sa connexion au réseau VPN volontairement. Android signale alors qu’il n’y a aucune appli pour cette connexion, et elle sort par votre serveur, ce qui montre l’adresse du serveur à cette appli.\n\nBloquer refuse ces connexions. Contourner les envoie en direct, hors du proxy. Android 10 ou version ultérieure uniquement ; si une partie du trafic cesse de fonctionner, désactivez-le.",
         "unownedTunModes": {
@@ -1326,6 +1338,7 @@
         "directDns": "Résolveur de serveur sortant (direct)",
         "directDnsDomainStrategy": "Stratégie de domaine sortant",
         "enableFakeDns": "Activer le faux DNS",
+        "fakeDnsRule": "Activation impossible : la règle « ${rule} » a son propre serveur DNS",
         "domainStrategy": {
           "auto": "Auto",
           "preferIpv6": "Préférer IPv6",
@@ -2857,6 +2870,7 @@
       "missingPrivilegeMsg": "Le mode VPN ne peut pas démarrer. Relancez l'application en tant qu'administrateur ou changez le mode de service.",
       "tunAddressInUse": "Un autre VPN est actif",
       "tunAddressInUseMsg": "Le mode VPN ne peut pas démarrer. Désactivez l'autre VPN ou changez le mode de service.",
+      "ruleDns": "Connexion impossible à cause de la règle « ${rule} »",
       "portUnavailable": "Le port ${port} n'est pas disponible",
       "portUnavailableMsg": "Le système ou une autre application l'utilise. Choisissez un autre port dans les paramètres.",
       "portUnavailableOffer": "Le système ou une autre application l'utilise. Hiddify peut utiliser le port ${newPort} à la place. Les applications et appareils configurés avec le port ${port} ont besoin du nouveau.",

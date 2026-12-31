@@ -13,11 +13,15 @@ import 'package:material_ui/material_ui.dart';
 /// from the active profile's proxies), or matches an expression. The choice is written as the core's
 /// expression ([ProxyFilter.toRegex]); a sentence under it says what the rule then does.
 class ProxyFilterEditor extends HookConsumerWidget {
-  const ProxyFilterEditor({super.key, required this.value, required this.onChanged});
+  const ProxyFilterEditor({super.key, required this.value, required this.onChanged, this.blocksWithoutProxy = false});
 
   /// The saved expression.
   final String value;
   final ValueChanged<String> onChanged;
+
+  /// What the core does when none matches: blocks the rule (`strict-proxy-filter`, or a DNS server of its own), or
+  /// uses the main proxy.
+  final bool blocksWithoutProxy;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -312,7 +316,7 @@ class ProxyFilterEditor extends HookConsumerWidget {
                     Expanded(
                       child: Text(
                         missing.length == filter.texts.length
-                            ? strings.proxyFilterMissingAll
+                            ? (blocksWithoutProxy ? strings.proxyFilterMissingAllBlocked : strings.proxyFilterMissingAll)
                             : strings.proxyFilterMissing(names: missing.join(', ')),
                         style: theme.textTheme.bodySmall?.copyWith(color: colors.error),
                       ),
@@ -332,7 +336,9 @@ class ProxyFilterEditor extends HookConsumerWidget {
                   const Gap(8),
                   Expanded(
                     child: Text(
-                      filtered ? '$summary ${strings.proxyFilterGroup}' : summary,
+                      filtered
+                          ? '$summary ${blocksWithoutProxy ? strings.proxyFilterGroupBlocked : strings.proxyFilterGroup}'
+                          : summary,
                       style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                     ),
                   ),

@@ -102,6 +102,10 @@ abstract class ConfigOptions {
     mapTo: (value) => value.key,
   );
 
+  /// Blocks the traffic of a rule whose proxy filter can not be applied (no proxy matches it, or extra security is
+  /// on), where it goes through the main proxy otherwise. The user's alone: a subscription can not set it.
+  static final strictProxyFilter = PreferencesNotifier.create<bool, bool>("strict-proxy-filter", false);
+
   /// Uses Wi-Fi, mobile data and Ethernet at once. Off by default: it spends mobile data while Wi-Fi
   /// is on. Android reads the key too (Settings.combineNetworks), to keep mobile data up.
   /// The key keeps its first name: it is in the users' settings, and the core reads it.
@@ -751,6 +755,7 @@ abstract class ConfigOptions {
     "block-quic": blockQuic,
     "unowned-tun": unownedTun,
     "default-outbound": defaultOutbound,
+    "strict-proxy-filter": strictProxyFilter,
     "network-bonding": combineNetworks,
     "ipv6-mode": ipv6Mode,
     "remote-dns-address": remoteDnsAddress,
@@ -939,6 +944,7 @@ abstract class ConfigOptions {
       blockQuic: ref.watch(blockQuic),
       unownedTun: ref.watch(unownedTun),
       defaultOutbound: ref.watch(defaultOutbound),
+      strictProxyFilter: ref.watch(strictProxyFilter),
       combineNetworks: ref.watch(combineNetworks),
       ipv6Mode: ref.watch(ipv6Mode),
       remoteDnsAddress: ref.watch(remoteDnsAddress),

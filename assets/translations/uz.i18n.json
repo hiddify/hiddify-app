@@ -1129,6 +1129,15 @@
             "proxyFilterChoose": "Proksilarni tanlash",
             "proxyFilterMissing": "Faol profilning birorta proksisi mos kelmaydi: $names",
             "proxyFilterMissingAll": "Faol profilning birorta proksisi mos kelmaydi, shuning uchun bu qoida asosiy proksidan foydalanadi.",
+            "proxyDnsTitle": "Bu qoidaning DNS serveri",
+            "proxyDnsHint": "Ixtiyoriy. Bu qoidaning domenlarini faqat shu server yuqorida tanlangan proksilar orqali qidiradi. Ularning hech biri mavjud bo‘lmasa yoki qo‘shimcha xavfsizlik yoqilgan bo‘lsa, qoida bloklanadi.",
+            "proxyDnsInvalid": "IP bor manzilni kiriting, masalan https://1.1.1.1/dns-query yoki tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Avval bu qoidaning proksilarini nomi bo‘yicha tanlang.",
+            "proxyDnsNeedsDomain": "Bu qoidaga domen qo‘shing: uning DNS serveri faqat qoidaning o‘z domenlarini qidiradi.",
+            "proxyDnsOnlyDomains": "O‘z DNS serveri bor qoidada faqat domenlar bo‘lishi mumkin. Olib tashlang: ${conditions}",
+            "proxyDnsFakeDns": "Soxta DNS yoqilganda qoidaning o‘z DNS serveri bo‘la olmaydi. DNS sozlamalarida soxta DNS’ni o‘chiring.",
+            "proxyFilterGroupBlocked": "Katta va kichik harflar farqlanmaydi. Hech biri mos kelmasa, qoida bloklanadi.",
+            "proxyFilterMissingAllBlocked": "Faol profilning birorta proksisi mos kelmaydi, shuning uchun bu qoida bloklanadi.",
             "validProxyFilter": "Yaroqli muntazam ifoda, masalan 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Nomi",
@@ -1147,7 +1156,8 @@
               "domain_suffixe": "Domen qo‘shimchasi",
               "domain_keyword": "Domen kalit so‘zi",
               "domain_regex": "Domen regex",
-              "proxy_filter": "Proksi filtri"
+              "proxy_filter": "Proksi filtri",
+              "proxy_dns": "DNS serveri"
             },
             "outbound(map)": {
               "proxy": "Proksi",
@@ -1296,6 +1306,8 @@
         "blockQuic": "QUIC’ni bloklash",
         "blockQuicHelp": "QUIC (HTTP/3) UDP orqali ishlaydi. Serveringizga ulanish TCP orqali ishlaganda (masalan, XHTTP, WebSocket yoki gRPC), uning ichidagi QUIC sekin bo‘ladi va ilovalar TCP’ga o‘tishdan oldin kutadi.\n\nQUIC’ni bloklash uni darhol rad etadi, shunda ilovalar bevosita TCP’dan foydalanadi. To‘g‘ridan-to‘g‘ri ketadigan trafik o‘z QUIC’ini saqlaydi.\n\nStandart bo‘yicha yoqilgan. QUIC kerak bo‘lgan obuna uni o‘z serverlari uchun \"block-quic: false\" sarlavhasi bilan o‘chirishi mumkin.",
         "blockQuicHint": "Ilovalar darhol TCP’dan foydalanadi; obuna buni o‘z serverlari uchun o‘chirishi mumkin",
+        "strictProxyFilter": "Mos proksisi yo‘q qoidalarni bloklash",
+        "strictProxyFilterHint": "Qoida filtriga birorta proksi mos kelmasa yoki qo‘shimcha xavfsizlik yoqilgan bo‘lsa, trafigi asosiy proksidan o‘tish o‘rniga bloklanadi",
         "unownedTun": "Ilovasiz ulanishlar",
         "unownedTunHelp": "VPN’dan chiqarilgan ilova baribir o‘z ulanishini ataylab VPN tarmog‘iga bog‘lashi mumkin. Shunda Android bu ulanish uchun ilovani ko‘rsatmaydi va u serveringiz orqali chiqadi, bu esa o‘sha ilovaga server manzilini ko‘rsatadi.\n\n“Bloklash” bunday ulanishlarni rad etadi. “Chetlab o‘tish” ularni proksidan tashqari to‘g‘ridan-to‘g‘ri yuboradi. Faqat Android 10 va undan yangisida; ba’zi trafik ishlamay qolsa, buni o‘chiring.",
         "unownedTunModes": {
@@ -1326,6 +1338,7 @@
         "directDns": "Chiquvchi server resolveri (to‘g‘ridan-to‘g‘ri)",
         "directDnsDomainStrategy": "Chiquvchi domen strategiyasi",
         "enableFakeDns": "Soxta DNS’ni yoqish",
+        "fakeDnsRule": "Yoqib bo‘lmaydi: “${rule}” qoidasining o‘z DNS serveri bor",
         "domainStrategy": {
           "auto": "Avto",
           "preferIpv6": "IPv6 afzal",
@@ -2857,6 +2870,7 @@
       "missingPrivilegeMsg": "VPN rejimi ishga tushmadi. Ilovani administrator sifatida qayta ishga tushiring yoki xizmat rejimini o‘zgartiring.",
       "tunAddressInUse": "Boshqa VPN faol",
       "tunAddressInUseMsg": "VPN rejimi ishga tushmadi. Boshqa VPN’ni o‘chiring yoki xizmat rejimini o‘zgartiring.",
+      "ruleDns": "“${rule}” qoidasi sababli ulanib bo‘lmayapti",
       "portUnavailable": "${port} porti mavjud emas",
       "portUnavailableMsg": "Undan tizim yoki boshqa ilova foydalanmoqda. Sozlamalarda boshqa portni tanlang.",
       "portUnavailableOffer": "Undan tizim yoki boshqa ilova foydalanmoqda. Hiddify o‘rniga ${newPort} portidan foydalanishi mumkin. ${port} porti bilan sozlangan ilova va qurilmalarga yangi port kerak.",

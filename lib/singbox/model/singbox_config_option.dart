@@ -40,6 +40,9 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     /// Where the traffic no routing rule matches goes (`default-outbound`): the proxy, direct, or blocked.
     @Default(DefaultOutbound.proxy) DefaultOutbound defaultOutbound,
 
+    /// Blocks a rule whose proxy filter can not be applied, instead of the main proxy (`strict-proxy-filter`).
+    @Default(false) bool strictProxyFilter,
+
     /// Uses every network of the device at once: the core spreads the connections to the proxies over
     /// Wi-Fi, mobile data and Ethernet. `network-bonding` is the core's name for it.
     // ignore: invalid_annotation_target

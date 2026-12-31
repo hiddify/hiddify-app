@@ -207,7 +207,9 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
     for (final rule in saved) {
       final builtin = BuiltinRule.of(rule);
       if (builtin == null) {
-        rules.add(rule);
+        // the core refuses it on a rule that goes elsewhere, where it says nothing
+        final strayDns = rule.outbound != Outbound.proxy && rule.hasProxyDns();
+        rules.add(strayDns ? (rule.deepCopy()..clearProxyDns()) : rule);
       } else if (missing.remove(builtin)) {
         rules.add(builtin.rule..enabled = BuiltinRule.keepsSwitch(rule) ? rule.enabled : builtin.enabledByDefault);
       }

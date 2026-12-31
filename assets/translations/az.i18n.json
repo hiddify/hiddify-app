@@ -1129,6 +1129,15 @@
             "proxyFilterChoose": "Proksiləri seçin",
             "proxyFilterMissing": "Aktiv profilin heç bir proksisi uyğun gəlmir: $names",
             "proxyFilterMissingAll": "Aktiv profilin heç bir proksisi uyğun gəlmir, ona görə bu qayda əsas proksidən istifadə edir.",
+            "proxyDnsTitle": "Bu qaydanın DNS serveri",
+            "proxyDnsHint": "İstəyə bağlı. Bu qaydanın domenlərini yalnız bu server, yuxarıda seçilən proksilərdən keçərək axtarır. Heç biri əlçatan deyilsə və ya əlavə təhlükəsizlik aktivdirsə, qayda bloklanır.",
+            "proxyDnsInvalid": "IP olan ünvan daxil edin, məsələn https://1.1.1.1/dns-query və ya tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Əvvəlcə bu qaydanın proksilərini ada görə seçin.",
+            "proxyDnsNeedsDomain": "Bu qaydaya domen əlavə edin: DNS serveri yalnız qaydanın öz domenlərini axtarır.",
+            "proxyDnsOnlyDomains": "Öz DNS serveri olan qaydada yalnız domenlər ola bilər. Silin: ${conditions}",
+            "proxyDnsFakeDns": "Saxta DNS aktiv olduqda qaydanın öz DNS serveri ola bilməz. DNS ayarlarında saxta DNS-i söndürün.",
+            "proxyFilterGroupBlocked": "Böyük və kiçik hərflər fərqlənmir. Heç biri uyğun gəlməsə, qayda bloklanır.",
+            "proxyFilterMissingAllBlocked": "Aktiv profilin heç bir proksisi uyğun gəlmir, ona görə bu qayda bloklanır.",
             "validProxyFilter": "Düzgün requlyar ifadə, məsələn, 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Ad",
@@ -1147,7 +1156,8 @@
               "domain_suffixe": "Domen şəkilçisi",
               "domain_keyword": "Domen açar sözü",
               "domain_regex": "Domen regex",
-              "proxy_filter": "Proksi filtri"
+              "proxy_filter": "Proksi filtri",
+              "proxy_dns": "DNS serveri"
             },
             "outbound(map)": {
               "proxy": "Proksi",
@@ -1296,6 +1306,8 @@
         "blockQuic": "QUIC-i blokla",
         "blockQuicHelp": "QUIC (HTTP/3) UDP üzərindən işləyir. Serverinizə bağlantı TCP üzərindən getdikdə (məsələn, XHTTP, WebSocket və ya gRPC), onun içindəki QUIC yavaş işləyir və tətbiqlər TCP-yə keçməzdən əvvəl gözləyir.\n\nQUIC-i bloklamaq onu dərhal rədd edir, tətbiqlər dərhal TCP-dən istifadə edir. Birbaşa gedən trafik öz QUIC-ini saxlayır.\n\nStandart olaraq aktivdir. QUIC tələb edən abunəlik öz serverləri üçün onu \"block-quic: false\" başlığı ilə söndürə bilər.",
         "blockQuicHint": "Tətbiqlər dərhal TCP-dən istifadə edir; abunəlik öz serverləri üçün bunu söndürə bilər",
+        "strictProxyFilter": "Uyğun proksisi olmayan qaydaları blokla",
+        "strictProxyFilterHint": "Qaydanın filtrinə heç bir proksi uyğun gəlmirsə və ya əlavə təhlükəsizlik aktivdirsə, trafiki əsas proksidən keçmək əvəzinə bloklanır",
         "unownedTun": "Tətbiqsiz bağlantılar",
         "unownedTunHelp": "VPN-dən kənarda saxlanılan tətbiq bağlantısını qəsdən VPN şəbəkəsinə bağlaya bilər. Onda Android həmin bağlantı üçün heç bir tətbiq göstərmir və o, serverinizdən çıxır, bu da həmin tətbiqə server ünvanını göstərir.\n\nBlokla belə bağlantıları rədd edir. Yan keç onları proksidən kənarda birbaşa göndərir. Yalnız Android 10 və ya daha yeni; bəzi trafik işləməzsə, söndürün.",
         "unownedTunModes": {
@@ -1326,6 +1338,7 @@
         "directDns": "Çıxış serveri resolver-i (birbaşa)",
         "directDnsDomainStrategy": "Çıxış domen strategiyası",
         "enableFakeDns": "Saxta DNS-i aktiv et",
+        "fakeDnsRule": "Aktiv etmək olmur: “${rule}” qaydasının öz DNS serveri var",
         "domainStrategy": {
           "auto": "Avto",
           "preferIpv6": "IPv6-ya üstünlük ver",
@@ -2857,6 +2870,7 @@
       "missingPrivilegeMsg": "VPN rejimi başlaya bilmir. Tətbiqi administrator kimi yenidən işə salın və ya xidmət rejimini dəyişin.",
       "tunAddressInUse": "Başqa VPN aktivdir",
       "tunAddressInUseMsg": "VPN rejimi başlaya bilmir. Digər VPN-i söndürün və ya xidmət rejimini dəyişin.",
+      "ruleDns": "“${rule}” qaydasına görə qoşulmaq olmur",
       "portUnavailable": "${port} portu əlçatan deyil",
       "portUnavailableMsg": "Onu sistem və ya başqa tətbiq istifadə edir. Ayarlarda başqa port seçin.",
       "portUnavailableOffer": "Onu sistem və ya başqa tətbiq istifadə edir. Hiddify əvəzinə ${newPort} portundan istifadə edə bilər. ${port} portu ilə qurduğunuz tətbiq və cihazlara yeni port lazımdır.",

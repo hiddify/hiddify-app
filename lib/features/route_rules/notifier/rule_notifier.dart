@@ -31,7 +31,8 @@ enum RuleEnum {
   domainSuffix,
   domainKeyword,
   domainRegex,
-  proxyFilter;
+  proxyFilter,
+  proxyDns;
 
   int getIndex() => index + 1;
 
@@ -55,6 +56,7 @@ enum RuleEnum {
     domainKeyword => t.pages.settings.routing.routeRule.rule.tileTitle['domain_keyword']!,
     domainRegex => t.pages.settings.routing.routeRule.rule.tileTitle['domain_regex']!,
     proxyFilter => t.pages.settings.routing.routeRule.rule.tileTitle['proxy_filter']!,
+    proxyDns => t.pages.settings.routing.routeRule.rule.tileTitle['proxy_dns']!,
   };
 
   FormFieldValidator<String>? validator(Translations t) => switch (this) {
@@ -97,11 +99,15 @@ class RuleNotifier extends _$RuleNotifier {
         : value is List<ProtobufEnum>
         ? value.map((e) => '${e.value}').toList()
         : value;
+    // none is the same as never set
+    if (key == RuleEnum.proxyDns && value == '') map.remove('${key.getIndex()}');
     state = Rule.fromJson(jsonEncode(map));
   }
 
   Future save() async {
     assert(state.hasName() && state.hasOutbound());
+    // the editor shows it for a proxy rule alone
+    if (state.outbound != Outbound.proxy && state.hasProxyDns()) state = state.deepCopy()..clearProxyDns();
     if (isEditMode) {
       assert(state.hasListOrder() && state.hasEnabled());
       await ref.read(rulesNotifierProvider.notifier).updateRule(state);

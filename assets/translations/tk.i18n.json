@@ -1129,6 +1129,15 @@
             "proxyFilterChoose": "Proksileri saýla",
             "proxyFilterMissing": "Işjeň profiliň hiç bir proksisi gabat gelenok: $names",
             "proxyFilterMissingAll": "Işjeň profiliň hiç bir proksisi gabat gelenok, şonuň üçin bu düzgün esasy proksini ulanýar.",
+            "proxyDnsTitle": "Bu düzgüniň DNS serweri",
+            "proxyDnsHint": "Hökmany däl. Bu düzgüniň domenlerini diňe şu serwer ýokarda saýlanan proksileriň üsti bilen gözleýär. Olaryň hiç biri elýeterli bolmasa ýa-da goşmaça howpsuzlyk açyk bolsa, düzgün bloklanýar.",
+            "proxyDnsInvalid": "IP bolan salgy giriziň, meselem https://1.1.1.1/dns-query ýa-da tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Ilki bu düzgüniň proksilerini ady boýunça saýlaň.",
+            "proxyDnsNeedsDomain": "Bu düzgüne domen goşuň: onuň DNS serweri diňe düzgüniň öz domenlerini gözleýär.",
+            "proxyDnsOnlyDomains": "Öz DNS serweri bolan düzgünde diňe domenler bolup biler. Aýryň: ${conditions}",
+            "proxyDnsFakeDns": "Galp DNS açyk wagty düzgüniň öz DNS serweri bolup bilmez. DNS sazlamalarynda galp DNS-i öçüriň.",
+            "proxyFilterGroupBlocked": "Baş we setir harplar deňdir. Hiç biri gabat gelmese, düzgün bloklanýar.",
+            "proxyFilterMissingAllBlocked": "Işjeň profiliň hiç bir proksisi gabat gelenok, şonuň üçin bu düzgün bloklanýar.",
             "validProxyFilter": "Dogry regulýar aňlatma, mysal üçin 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Ady",
@@ -1147,7 +1156,8 @@
               "domain_suffixe": "Domen goşulmasy",
               "domain_keyword": "Domen açar sözi",
               "domain_regex": "Domen regex",
-              "proxy_filter": "Proksi süzgüji"
+              "proxy_filter": "Proksi süzgüji",
+              "proxy_dns": "DNS serweri"
             },
             "outbound(map)": {
               "proxy": "Proksi",
@@ -1296,6 +1306,8 @@
         "blockQuic": "QUIC-i petik",
         "blockQuicHelp": "QUIC (HTTP/3) UDP arkaly işleýär. Serweriňize baglanyşyk TCP arkaly işleýän bolsa (mysal üçin XHTTP, WebSocket ýa-da gRPC), onuň içindäki QUIC haýal bolýar we programmalar TCP-e geçmezden öň garaşýar.\n\nQUIC-i petiklemek ony derrew ret edýär, şonuň üçin programmalar TCP-ni gös-göni ulanýar. Göni gidýän trafik QUIC-ini saklaýar.\n\nAdaty ýagdaýda açyk. QUIC gerek bolan abunalyk \"block-quic: false\" sözbaşysy bilen ony öz serwerleri üçin öçürip biler.",
         "blockQuicHint": "Programmalar derrew TCP ulanýar; abunalyk ony öz serwerleri üçin öçürip biler",
+        "strictProxyFilter": "Gabat gelýän proksisi ýok düzgünleri blokla",
+        "strictProxyFilterHint": "Düzgüniň süzgüjine hiç bir proksi gabat gelmese ýa-da goşmaça howpsuzlyk açyk bolsa, onuň trafigi esasy proksini ulanmagyň ýerine bloklanýar",
         "unownedTun": "Programmasyz baglanyşyklar",
         "unownedTunHelp": "VPN-den çykarylan programma baglanyşygyny VPN ulgamyna bilkastlaýyn baglap biler. Onda Android şol baglanyşyk üçin programma barada habar bermeýär, we ol serweriňiz arkaly çykýar, bu bolsa şol programma serweriň salgysyny görkezýär.\n\nPetik şeýle baglanyşyklary ret edýär. Aýlaw olary proksiden daşarda göni iberýär. Diňe Android 10 ýa-da has täzesinde; käbir trafik işlemese, muny öçüriň.",
         "unownedTunModes": {
@@ -1326,6 +1338,7 @@
         "directDns": "Çykyş serwer çözüjisi (göni)",
         "directDnsDomainStrategy": "Çykyş domen strategiýasy",
         "enableFakeDns": "Galp DNS-i aç",
+        "fakeDnsRule": "Açyp bolmaýar: “${rule}” düzgüniniň öz DNS serweri bar",
         "domainStrategy": {
           "auto": "Awto",
           "preferIpv6": "IPv6-ny makul bil",
@@ -2857,6 +2870,7 @@
       "missingPrivilegeMsg": "VPN rejimi başlap bilmeýär. Programmany administrator hökmünde täzeden işlediň ýa-da hyzmat rejimini üýtgediň.",
       "tunAddressInUse": "Başga VPN işjeň",
       "tunAddressInUseMsg": "VPN rejimi başlap bilmeýär. Beýleki VPN-i öçüriň ýa-da hyzmat rejimini üýtgediň.",
+      "ruleDns": "“${rule}” düzgüni sebäpli birigip bolmaýar",
       "portUnavailable": "${port} porty elýeterli däl",
       "portUnavailableMsg": "Ony ulgam ýa-da başga programma ulanýar. Sazlamalarda başga port saýlaň.",
       "portUnavailableOffer": "Ony ulgam ýa-da başga programma ulanýar. Hiddify onuň ýerine ${newPort} portuny ulanyp biler. ${port} porty bilen sazlan programmalaryňyza we enjamlaryňyza täze port gerek.",

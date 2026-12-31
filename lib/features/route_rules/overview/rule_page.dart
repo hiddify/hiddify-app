@@ -5,9 +5,11 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
+import 'package:hiddify/features/route_rules/model/rule_dns.dart';
 import 'package:hiddify/features/route_rules/notifier/rule_notifier.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/route_rules/widget/proxy_filter_editor.dart';
+import 'package:hiddify/features/route_rules/widget/rule_dns_field.dart';
 import 'package:hiddify/features/route_rules/widget/setting_checkbox.dart';
 import 'package:hiddify/features/route_rules/widget/setting_divider.dart';
 import 'package:hiddify/features/route_rules/widget/setting_generic_list.dart';
@@ -33,8 +35,13 @@ class RulePage extends HookConsumerWidget {
     final t = ref.watch(translationsProvider).requireValue;
     final isRuleEdited = ref.watch(isRuleEditedProvider(ruleListOrder));
     // a built-in rule is shown as it is: its content comes from the app, so nothing here can be changed
-    final builtin = BuiltinRule.of(ref.watch(ruleNotifierProvider(ruleListOrder)));
+    final rule = ref.watch(ruleNotifierProvider(ruleListOrder));
+    final builtin = BuiltinRule.of(rule);
     final readOnly = builtin != null;
+    // on a rule that goes elsewhere it is not shown, and not saved
+    final dnsProblem = rule.outbound == Outbound.proxy
+        ? ruleDnsProblem(rule, fakeDns: ref.watch(ConfigOptions.enableFakeDns))?.present(t, ruleDnsConflicts(rule))
+        : null;
     // a built-in rule is saved under its key (builtin:…): show the name the list shows
     final region = ref.watch(ConfigOptions.region);
     // a tap on a read-only rule shakes a red "cannot be changed" notice in under the bar
@@ -75,6 +82,11 @@ class RulePage extends HookConsumerWidget {
             IconButton(
               onPressed: isRuleEdited
                   ? () async {
+                      // the core would not start with it
+                      if (dnsProblem != null) {
+                        ref.read(inAppNotificationControllerProvider).showErrorToast(dnsProblem);
+                        return;
+                      }
                       await ref.read(ruleNotifierProvider(ruleListOrder).notifier).save();
                       if (context.mounted) context.pop();
                     }
@@ -124,16 +136,29 @@ class RulePage extends HookConsumerWidget {
                   ),
                   // through the proxy: only the proxies whose name matches, in a group of their own
                   // (hiddify-core proxy_filter), shown next to the main group on the proxies page
-                  if (ref.watch(ruleNotifierProvider(ruleListOrder).select((value) => value.outbound)) ==
-                      Outbound.proxy)
+                  if (rule.outbound == Outbound.proxy)
                     _Guarded(
                       locked: readOnly,
                       onLockedTap: lock,
                       child: ProxyFilterEditor(
+                        blocksWithoutProxy: ref.watch(ConfigOptions.strictProxyFilter) || rule.proxyDns.isNotEmpty,
                         value: ref.watch(ruleNotifierProvider(ruleListOrder).select((value) => value.proxyFilter)),
                         onChanged: (value) => ref
                             .read(ruleNotifierProvider(ruleListOrder).notifier)
                             .update<String>(RuleEnum.proxyFilter, value),
+                      ),
+                    ),
+                  // only the proxies chosen above carry its queries, so it needs some
+                  if (rule.outbound == Outbound.proxy && (rule.proxyFilter.isNotEmpty || rule.proxyDns.isNotEmpty))
+                    _Guarded(
+                      locked: readOnly,
+                      onLockedTap: lock,
+                      child: RuleDnsField(
+                        value: rule.proxyDns,
+                        problem: dnsProblem,
+                        onChanged: (value) => ref
+                            .read(ruleNotifierProvider(ruleListOrder).notifier)
+                            .update<String>(RuleEnum.proxyDns, value),
                       ),
                     ),
                   const SettingDivider(),

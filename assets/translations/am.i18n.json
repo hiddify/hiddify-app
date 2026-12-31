@@ -1129,6 +1129,15 @@
             "proxyFilterChoose": "ፕሮክሲዎችን ምረጥ",
             "proxyFilterMissing": "የንቁ መገለጫው ምንም ፕሮክሲ አይዛመድም፦ $names",
             "proxyFilterMissingAll": "የንቁ መገለጫው ምንም ፕሮክሲ አይዛመድም፣ ስለዚህ ይህ ደንብ ዋናውን ፕሮክሲ ይጠቀማል።",
+            "proxyDnsTitle": "የዚህ ደንብ DNS አገልጋይ",
+            "proxyDnsHint": "አማራጭ። የዚህን ደንብ ዶሜይኖች ይህ አገልጋይ ብቻ ከላይ በተመረጡት ፕሮክሲዎች በኩል ይፈልጋል። አንዳቸውም ካልተገኙ ወይም ተጨማሪ ደህንነት ከበራ ደንቡ ይታገዳል።",
+            "proxyDnsInvalid": "IP ያለው አድራሻ ያስገቡ፣ ለምሳሌ https://1.1.1.1/dns-query ወይም tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "በመጀመሪያ የዚህን ደንብ ፕሮክሲዎች በስም ይምረጡ።",
+            "proxyDnsNeedsDomain": "ለዚህ ደንብ ዶሜይን ያክሉ፦ የDNS አገልጋዩ የደንቡን ዶሜይኖች ብቻ ይፈልጋል።",
+            "proxyDnsOnlyDomains": "የራሱ DNS አገልጋይ ያለው ደንብ ዶሜይኖችን ብቻ ሊይዝ ይችላል። ያስወግዱ፦ ${conditions}",
+            "proxyDnsFakeDns": "የሐሰት DNS በርቶ ሳለ ደንብ የራሱ DNS አገልጋይ ሊኖረው አይችልም። በDNS ቅንብሮች ውስጥ የሐሰት DNSን ያጥፉ።",
+            "proxyFilterGroupBlocked": "ትልቅና ትንሽ ፊደላት አንድ ናቸው። ምንም ካልተዛመደ ደንቡ ይታገዳል።",
+            "proxyFilterMissingAllBlocked": "የንቁ መገለጫው ምንም ፕሮክሲ አይዛመድም፣ ስለዚህ ይህ ደንብ ይታገዳል።",
             "validProxyFilter": "ልክ የሆነ መደበኛ አገላለጽ፣ እንደ 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "ስም",
@@ -1147,7 +1156,8 @@
               "domain_suffixe": "የዶሜይን ቅጥያ",
               "domain_keyword": "የዶሜይን ቁልፍ ቃል",
               "domain_regex": "የዶሜይን regex",
-              "proxy_filter": "የፕሮክሲ ማጣሪያ"
+              "proxy_filter": "የፕሮክሲ ማጣሪያ",
+              "proxy_dns": "DNS አገልጋይ"
             },
             "outbound(map)": {
               "proxy": "ፕሮክሲ",
@@ -1296,6 +1306,8 @@
         "blockQuic": "QUICን አግድ",
         "blockQuicHelp": "QUIC (HTTP/3) በUDP ላይ ይሠራል። ወደ አገልጋይዎ ያለው ግንኙነት በTCP ሲሠራ (ለምሳሌ XHTTP፣ WebSocket ወይም gRPC) በውስጡ ያለው QUIC ቀርፋፋ ነው፣ መተግበሪያዎችም ወደ TCP ከመመለሳቸው በፊት ይጠብቃሉ።\n\nQUICን ማገድ ወዲያውኑ ውድቅ ያደርገዋል፣ ስለዚህ መተግበሪያዎች ወዲያው TCP ይጠቀማሉ። በቀጥታ የሚሄድ ትራፊክ QUICውን ይይዛል።\n\nበነባሪ በርቷል። QUIC የሚፈልግ ምዝገባ ለራሱ አገልጋዮች \"block-quic: false\" በሚል ራስጌ ሊያጠፋው ይችላል።",
         "blockQuicHint": "መተግበሪያዎች ወዲያው TCP ይጠቀማሉ፤ ምዝገባ ለአገልጋዮቹ ሊያጠፋው ይችላል",
+        "strictProxyFilter": "የሚዛመድ ፕሮክሲ የሌላቸውን ደንቦች አግድ",
+        "strictProxyFilterHint": "ከደንቡ ማጣሪያ ጋር የሚዛመድ ፕሮክሲ ከሌለ ወይም ተጨማሪ ደህንነት ከበራ፣ ትራፊኩ ዋናውን ፕሮክሲ ከመጠቀም ይልቅ ይታገዳል",
         "unownedTun": "መተግበሪያ የሌላቸው ግንኙነቶች",
         "unownedTunHelp": "ከVPN የተገለለ መተግበሪያ ግንኙነቱን ሆን ብሎ ከVPN አውታረ መረብ ጋር ማያያዝ ይችላል። Android ከዚያ ለዚያ ግንኙነት ምንም መተግበሪያ እንደሌለ ሪፖርት ያደርጋል፣ እና በአገልጋይዎ በኩል ይወጣል፣ ይህም የአገልጋዩን አድራሻ ለዚያ መተግበሪያ ያሳያል።\n\nአግድ እንዲህ ያሉ ግንኙነቶችን ውድቅ ያደርጋል። እለፍ ከፕሮክሲው ውጭ በቀጥታ ይልካቸዋል። Android 10 ወይም አዲስ ብቻ፤ የተወሰነ ትራፊክ መሥራት ካቆመ ያጥፉት።",
         "unownedTunModes": {
@@ -1326,6 +1338,7 @@
         "directDns": "የወጪ አገልጋይ መፍቻ (ቀጥታ)",
         "directDnsDomainStrategy": "የወጪ ዶሜይን ስልት",
         "enableFakeDns": "የሐሰት DNSን አብራ",
+        "fakeDnsRule": "ሊበራ አይችልም፦ ደንቡ “${rule}” የራሱ DNS አገልጋይ አለው",
         "domainStrategy": {
           "auto": "በራስ-ሰር",
           "preferIpv6": "IPv6ን ይመረጥ",
@@ -2857,6 +2870,7 @@
       "missingPrivilegeMsg": "የVPN ሁነታ መጀመር አይችልም። መተግበሪያውን እንደ አስተዳዳሪ እንደገና ያስጀምሩት ወይም የአገልግሎት ሁነታን ይቀይሩ።",
       "tunAddressInUse": "ሌላ VPN ንቁ ነው",
       "tunAddressInUseMsg": "የVPN ሁነታ መጀመር አይችልም። ሌላውን VPN ያጥፉ ወይም የአገልግሎት ሁነታን ይቀይሩ።",
+      "ruleDns": "በደንቡ “${rule}” ምክንያት መገናኘት አልተቻለም",
       "portUnavailable": "ወደብ ${port} አይገኝም",
       "portUnavailableMsg": "ስርዓቱ ወይም ሌላ መተግበሪያ እየተጠቀመበት ነው። በቅንብሮች ውስጥ ሌላ ወደብ ይምረጡ።",
       "portUnavailableOffer": "ስርዓቱ ወይም ሌላ መተግበሪያ እየተጠቀመበት ነው። Hiddify በምትኩ ወደብ ${newPort} መጠቀም ይችላል። በወደብ ${port} ያዋቀሯቸው መተግበሪያዎች እና መሣሪያዎች አዲሱን ወደብ ይፈልጋሉ።",
