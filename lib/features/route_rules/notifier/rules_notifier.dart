@@ -345,15 +345,7 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
   }
 
   /// The rules of an exported options file, its `route-rule`, in place of the ones here.
-  Future<void> importOptions(Map<String, dynamic> routeRule) async {
-    final RouteRule imported;
-    try {
-      imported = RouteRule()..mergeFromProto3Json(routeRule, ignoreUnknownFields: true);
-    } catch (e) {
-      // the type alone: a rule can name the user's sites
-      loggy.warning("routing rules not imported: ${e.runtimeType}");
-      return;
-    }
+  Future<void> importOptions(RouteRule imported) async {
     state = _withBuiltins(imported.rules);
     await _updateFile();
   }

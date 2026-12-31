@@ -15,6 +15,7 @@ import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/model/tun_excluded_range.dart';
+import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart' show RouteRule;
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart' show Provider;
@@ -221,6 +222,22 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
 
   Future<void> _importJson(String input) async {
     if (jsonDecode(input) case final Map<String, dynamic> map) {
+      // A malformed rule list must not leave the old rules with a new fallback policy, or vice versa.
+      for (final key in ['strict-proxy-filter', 'enable-fake-dns']) {
+        if (map.containsKey(key) && map[key] is! bool) throw FormatException('Invalid setting: $key');
+      }
+      RouteRule? rules;
+      if (map.containsKey('route-rule')) {
+        final value = map['route-rule'];
+        if (value is! Map<String, dynamic>) throw const FormatException('Invalid routing rules');
+        try {
+          rules = RouteRule()..mergeFromProto3Json(value, ignoreUnknownFields: true);
+        } catch (_) {
+          // A parser error can include the user's private domains.
+          throw const FormatException('Invalid routing rules');
+        }
+      }
+
       for (final option in ConfigOptions.preferences.entries) {
         final query = option.key.split('.').map((e) => '["$e"]').join();
         final res = JsonPath('\$$query').read(map).firstOrNull;
@@ -240,7 +257,7 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
         }
       }
       // after the region, which decides whether the list has the region's rule
-      if (map['route-rule'] case final Map<String, dynamic> rules) {
+      if (rules != null) {
         await ref.read(rulesNotifierProvider.notifier).importOptions(rules);
       }
     }
