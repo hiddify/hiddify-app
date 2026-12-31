@@ -65,9 +65,9 @@ suggests protocols that can get through.
 - A run cut short (cancelled, or the 5 minute limit) sends no report: it would blame the network
   for the timeout.
 - FilterNet finds the router on Linux, Windows and macOS, and asks it on TCP 80, 443 and 53, then with
-  the system's `ping`. Phones do not tell an app the router: FilterNet then measures nothing there, but
-  its page shows that tier as an issue, so the core marks it as not measured (`dropUnknownGateway` in
-  `hiddify-core/v2/hcore/filternet_report.go`).
+  the system's `ping`. Phones do not tell an app the router: FilterNet then measures nothing there, shows
+  that tier as not measured, and does not blame the operator's access network for a loss that weak
+  Wi-Fi can cause too.
 - The report folder's name is shared with `res/xml/update_paths.xml`: a report written anywhere
   else cannot be opened on Android (a test checks the two match).
 - The report and its verdict are FilterNet's own, in Persian and English; the app shows only the
