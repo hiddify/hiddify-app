@@ -182,8 +182,11 @@ App-based routing is followed too: its switch, its mode and its list restart the
 - An options file is `SingboxConfigOption.toJson()` of the user's own options (`ownSingboxConfigOptions`,
   before the kill switch changes any), plus every key of the `preferences` map the core has no field for
   (`service-mode`, `github-proxy`, …). Import walks the `preferences` map, then takes the routing rules
-  (`RulesNotifier.importOptions`). A core option missing from `preferences` does not come back: the kill
-  switch's on purpose. Profiles, the app lists and the general settings (`Preferences`) are not in the file.
+  (`RulesNotifier.importOptions`). The routing policy is checked before anything is saved: a file whose
+  `route-rule`, `default-outbound`, `strict-proxy-filter` or `enable-fake-dns` has the wrong type or can not be
+  read is refused whole, so old rules never run with a new policy. Any other bad value skips its setting alone.
+  A core option missing from `preferences` does not come back: the kill switch's on purpose. Profiles, the app
+  lists and the general settings (`Preferences`) are not in the file.
 - Per-app proxy on Android does not go through the core: `VPNService` reads its preference lists.
 - An exported value is what the core gets, not always what is stored: a list kept as JSON text
   (`mapFrom: decodeStringList, mapTo: jsonEncode`) is a list there, `block-quic` a boolean.
