@@ -85,6 +85,12 @@ void main() {
       'windows/runner/resources/app_icon_connected.ico',
       'windows/runner/resources/app_icon_pending.ico',
       'windows/runner/resources/app_icon_failed.ico',
+      'windows/runner/resources/status_dot_connected.ico',
+      'windows/runner/resources/status_dot_pending.ico',
+      'windows/runner/resources/status_dot_failed.ico',
+      'windows/runner/resources/status_head_connected.ico',
+      'windows/runner/resources/status_head_pending.ico',
+      'windows/runner/resources/status_head_failed.ico',
     ];
     for (final path in icons) {
       final bytes = File(path).readAsBytesSync();

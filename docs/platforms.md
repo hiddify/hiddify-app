@@ -376,6 +376,19 @@ the submodule with `make build-ios-libs`.
   icon only while the app has a taskbar identity that no shortcut has (`SetTaskbarIdentity` in
   `windows/runner/main.cpp`, #3204): do not give this id to a shortcut. A button pinned to the taskbar and
   the MSIX keep their own icon. Linux has no way to.
+- When the user pins the running app's button, Windows makes a shortcut with the app's identity, and the
+  button then shows that shortcut's icon. A shortcut without it, as one pinned from the Start menu or by an
+  older version, stays a button of its own beside the running app's, which keeps the window's icon.
+- No API recolors the icon of a pinned button or of the MSIX, only a small picture on its corner is possible
+  (`ITaskbarList3::SetOverlayIcon`). There, and only there, the head of the logo's "i" gets the status color
+  instead (`FlutterWindow::ApplyTaskbarDot`, `status_head_<connected|pending|failed>.ico`): Windows 11 draws
+  the corner picture right over it (`TaskbarCornerIsOnLogoHead`; `head` in `tool/icons/main.go` has the
+  place). Where it would miss the head, on Windows 10, a right to left Windows and in the MSIX version, it is
+  a round dot (`status_dot_*.ico`). None when disconnected. A new app icon needs a new head.
+  `windows/runner/taskbar_pin.cpp` looks for a shortcut with the app's identity in the folder where Windows
+  keeps the pinned ones and watches it, so pinning or unpinning takes effect at once. The picture is set
+  again on `TaskbarButtonCreated`, as Windows forgets it with the button. Windows shows none on small taskbar
+  buttons.
 - Quitting (`WindowNotifier.exit`) disconnects and stops the core, which takes seconds when the VPN service
   is slow. On Windows the window is hidden first. Not on Linux: Flutter aborts now and then when a window
   is destroyed just after it was hidden. The hidden window gets another title (`exitingTitle`), so that a

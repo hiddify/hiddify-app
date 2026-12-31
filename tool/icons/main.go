@@ -287,6 +287,78 @@ func render(size, layout int, logo uint32, letter byte, letterColor uint32) *ima
 	return out
 }
 
+// head draws the head of the logo's "i" for the corner picture of the Windows taskbar button, where it
+// covers the blue one of the icon under it. Windows 11 puts that picture, 16 units wide, 13 units to the
+// right of the left edge of the 24 unit icon and 5 above its top. The head is drawn a little larger, so no
+// blue shows around it when Windows rounds the place to another pixel.
+func head(size int, fill uint32) *image.NRGBA {
+	const samples, grow = 8, 0.4
+	var shape []point
+	for _, p := range flatten(logoPaths[0]) {
+		shape = append(shape, point{p.x*24/64 - 13, p.y*24/64 + 5})
+	}
+	unit := 16 / float64(size)
+	out := image.NewNRGBA(image.Rect(0, 0, size, size))
+	for y := range size {
+		for x := range size {
+			covered := 0
+			for i := range samples * samples {
+				p := point{
+					(float64(x) + (float64(i%samples)+0.5)/samples) * unit,
+					(float64(y) + (float64(i/samples)+0.5)/samples) * unit,
+				}
+				inside, away := false, math.Inf(1)
+				for k, a := range shape {
+					b := shape[(k+1)%len(shape)]
+					if (a.y <= p.y) != (b.y <= p.y) && p.x < a.x+(p.y-a.y)*(b.x-a.x)/(b.y-a.y) {
+						inside = !inside
+					}
+					away = min(away, distance(p, a, b))
+				}
+				if inside || away <= grow {
+					covered++
+				}
+			}
+			if covered > 0 {
+				alpha := (covered*255 + samples*samples/2) / (samples * samples)
+				out.SetNRGBA(x, y, color.NRGBA{uint8(fill >> 16), uint8(fill >> 8), uint8(fill), uint8(alpha)})
+			}
+		}
+	}
+	return out
+}
+
+// dot draws the status dot of the Windows taskbar button, where head does not fit, with a white ring that keeps it apart from the
+// icon under it and from light and dark bars.
+func dot(size int, fill uint32) *image.NRGBA {
+	const samples, radius, ringRadius = 8, 4.2 / 16, 5.4 / 16
+	out := image.NewNRGBA(image.Rect(0, 0, size, size))
+	for y := range size {
+		for x := range size {
+			inside, ring := 0, 0
+			for i := range samples * samples {
+				dx := (float64(x)+(float64(i%samples)+0.5)/samples)/float64(size) - 0.5
+				dy := (float64(y)+(float64(i/samples)+0.5)/samples)/float64(size) - 0.5
+				if away := math.Hypot(dx, dy); away <= radius {
+					inside++
+				} else if away <= ringRadius {
+					ring++
+				}
+			}
+			covered := inside + ring
+			if covered == 0 {
+				continue
+			}
+			mix := func(shift uint) uint8 {
+				return uint8((int(fill>>shift&0xFF)*inside + 0xFF*ring + covered/2) / covered)
+			}
+			alpha := (covered*255 + samples*samples/2) / (samples * samples)
+			out.SetNRGBA(x, y, color.NRGBA{mix(16), mix(8), mix(0), uint8(alpha)})
+		}
+	}
+	return out
+}
+
 func encode(picture image.Image) []byte {
 	var out bytes.Buffer
 	check((&png.Encoder{CompressionLevel: png.BestCompression}).Encode(&out, picture))
@@ -339,4 +411,12 @@ func main() {
 	save(resources, "app_icon_connected.ico", ico(icon(connected, 0, 0)))
 	save(resources, "app_icon_pending.ico", ico(icon(pending, 0, 0)))
 	save(resources, "app_icon_failed.ico", ico(icon(failed, 0, 0)))
+	statusDot := func(fill uint32) []byte { return ico(func(size int) image.Image { return dot(size, fill) }) }
+	save(resources, "status_dot_connected.ico", statusDot(connected))
+	save(resources, "status_dot_pending.ico", statusDot(pending))
+	save(resources, "status_dot_failed.ico", statusDot(failed))
+	statusHead := func(fill uint32) []byte { return ico(func(size int) image.Image { return head(size, fill) }) }
+	save(resources, "status_head_connected.ico", statusHead(connected))
+	save(resources, "status_head_pending.ico", statusHead(pending))
+	save(resources, "status_head_failed.ico", statusHead(failed))
 }
