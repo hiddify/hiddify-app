@@ -51,7 +51,7 @@ offered as a report on the next start; a report is a diagnostics zip built by th
 - The core also writes `data/box.log` in the working directory: each run its own, with the last three
   runs before it zipped next to it (`box-<UTC time>.zip`), all together under 10 MB. The core sets it
   (`setLog` in hiddify-core `v2/config/builder.go`), sing-box rotates
-  (`hiddify-sing-box/docs/hiddify/features/log-rotation.en.md`). Its crashes are archived as
+  (`hiddify-sing-box/docs/hiddify/features/log-rotation.en.md`). Each line begins with its local time. Its crashes are archived as
   `crash_reports/<time>/go.log`.
 
 ## Reports
