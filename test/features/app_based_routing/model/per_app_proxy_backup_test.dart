@@ -24,4 +24,15 @@ void main() {
       expect(() => PerAppProxyBackup.parse(input), throwsA(anything), reason: input);
     }
   });
+
+  // the error goes to the log, which users send in reports
+  test('the error does not quote the text, as the clipboard may hold a link', () {
+    for (final input in ['vless://secret@example.com', '"vless://secret@example.com"', '["secret"]']) {
+      expect(
+        () => PerAppProxyBackup.parse(input),
+        throwsA(isA<FormatException>().having((e) => '$e', 'text', isNot(contains('secret')))),
+        reason: input,
+      );
+    }
+  });
 }
