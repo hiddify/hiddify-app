@@ -1,10 +1,17 @@
 # Changelog
 
 
-## 6.2.2.b7 (2026-12-30)
+## 6.2.2.b8 (2026-12-31)
 
 #### New
 
+* Cut the ClientHello only up to the server name.
+* A DNS server for a rule, and a switch to block rules without a proxy.
+* Cut the ClientHello only up to the server name, with a delay limit.
+* Keep the failure check's comparison to the route rules.
+* Support strict proxy filters and per-rule DNS.
+* Filter proxies by TLS and by server port.
+* Check LinkedIn.
 * OpenConnect links take the camouflage secret and the MTU.
 * Limit how many working proxies run.
 * Tell the connection's state by the icon's color.
@@ -43,6 +50,16 @@
 
 #### Fix
 
+* Put a searched IP address in the route test's IP field.
+* Leave out the proxies a subscription repeats.
+* Write the time into the lines of the core's log file.
+* Close the dialed socket on cancellation.
+* Keep concurrent profile builds independent.
+* Translate the LinkedIn check in the other 26 languages.
+* Fill the missing translations of all languages.
+* What the second release review of v6.2.1..main found.
+* Close the notification on screen when a menu opens.
+* Read repeated and blank subscription headers.
 * Keep the link's token out of the profile name.
 * Do not log a closed connection to the core as an error.
 * Ask for the password of a locked subscription.
@@ -200,6 +217,15 @@
 
 #### Other
 
+* Update hiddify-core.
+* Update hiddify-core.
+* Update hiddify-core.
+* Bump hiddify-core.
+* Update hiddify-core.
+* Bump hiddify-core.
+* CoreState is not the tunnel's on iOS either.
+* Bump hiddify-core.
+* Bump FilterNet to v3.0.2.
 * Update VayDNS to v0.4.0.
 * Bump FilterNet to v3.0.1.
 * Bump hiddify-core.
