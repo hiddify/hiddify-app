@@ -2332,6 +2332,7 @@
         "tiktok": "Membuka tiktok.com dan membaca wilayah halaman. Jika halaman tidak menyebutnya, seperti halaman pendek yang pertama disajikan TikTok untuk beberapa alamat, negara alamat yang menentukan: TikTok tidak ditawarkan di Tiongkok, Hong Kong, dan India.",
         "discord": "Menanyakan API Discord ke mana aplikasinya terhubung: API menjawab tanpa akun. Panggilan suara dan video tidak diperiksa.",
         "telegram": "Mengirim pesan pertama sebuah koneksi, yang tidak memerlukan akun, ke salah satu server tempat aplikasi Telegram terhubung, lalu membuka t.me. Jika hanya satu yang menjawab, hasilnya Sebagian. Panggilan suara dan video tidak diperiksa.",
+        "linkedin": "Membuka linkedin.com, yang harus menjawab dengan halaman LinkedIn sendiri. LinkedIn menolak alamat yang tidak dipercayainya (HTTP 999). Negara yang ditampilkan adalah negara alamat itu dan tidak menentukan apa pun. LinkedIn tetap bisa meminta verifikasi saat Anda masuk, dan itu tidak dapat dilihat oleh pemeriksaan apa pun.",
         "googleSearch": "Mencari di Google: Google mengirim alamat yang dianggapnya bot ke halaman CAPTCHA, atau menolak dengan \"terlalu banyak permintaan\".",
         "wikipediaEditing": "Membuka halaman edit sandbox Wikipedia, yang menyatakan jika suntingan dari alamat itu diblokir, karena Wikipedia memblokir proxy terbuka dan jaringan hosting.",
         "steam": "Membuka toko Steam dan membaca negara tempat harga ditampilkan.",

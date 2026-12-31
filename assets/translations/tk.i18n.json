@@ -2332,6 +2332,7 @@
         "tiktok": "tiktok.com-y açýar we sahypanyň sebitini okaýar. TikTok käbir salgylara ilki görkezýän gysga sahypa ýaly sahypa hiç zat aýtmasa, salgynyň ýurdy kesgitleýär: TikTok Hytaýda, Gonkongda we Hindistanda hödürlenmeýär.",
         "discord": "Discord-yň API-sinden programmalarynyň nirä baglanýandygyny soraýar: ol hasapsyz jogap berýär. Ses we wideo jaňlar barlanmaýar.",
         "telegram": "Telegram programmalarynyň baglanýan serwerleriniň birine baglanyşygyň ilkinji habaryny iberýär, hasap gerek däl, we t.me-ni açýar. Diňe biri jogap berse, netije Bölekleýin bolýar. Ses we wideo jaňlar barlanmaýar.",
+        "linkedin": "linkedin.com-y açýar, ol LinkedIn-iň öz sahypasy bilen jogap bermeli. LinkedIn ynanmaýan salgylaryny ret edýär (HTTP 999). Görkezilýän ýurt salgynyň ýurdudyr we hiç zady kesgitlemeýär. LinkedIn girilende şonda-da şahsyýetiňizi tassyklamagy sorap biler, muny hiç bir barlag görüp bilmeýär.",
         "googleSearch": "Google-da gözleýär: Google bot hasaplaýan salgysyny CAPTCHA sahypasyna iberýär ýa-da “gaty köp haýyş” bilen ret edýär.",
         "wikipediaEditing": "Wikipedia-nyň sandbox-yň redaktirleme sahypasyny açýar, ol Wikipedia açyk proksileri we hosting ulgamlaryny petikleýändigi üçin salgydan edilýän üýtgetmeleriň petiklenende aýdýar.",
         "steam": "Steam dükanyny açýar we onuň nyrhlary görkezýän ýurduny okaýar.",

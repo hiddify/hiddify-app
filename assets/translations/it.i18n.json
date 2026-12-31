@@ -2332,6 +2332,7 @@
         "tiktok": "Apre tiktok.com e legge la regione della pagina. Quando la pagina non ne indica nessuna, come fa la breve pagina che TikTok serve per prima ad alcuni indirizzi, decide il paese dell’indirizzo: TikTok non è offerto in Cina, a Hong Kong e in India.",
         "discord": "Chiede all’API di Discord dove si connettono le sue app: risponde senza un account. Le chiamate vocali e video non vengono controllate.",
         "telegram": "Invia a uno dei server a cui si connettono le app di Telegram il primo messaggio di una connessione, che non richiede un account, e apre t.me. Se risponde solo uno dei due, il risultato è In parte. Le chiamate vocali e video non vengono controllate.",
+        "linkedin": "Apre linkedin.com, che deve rispondere con la pagina di LinkedIn. LinkedIn respinge gli indirizzi di cui non si fida (HTTP 999). Il paese mostrato è quello dell'indirizzo e non decide nulla. LinkedIn può comunque chiedere una verifica all'accesso, cosa che nessun controllo può vedere.",
         "googleSearch": "Cerca su Google: Google invia a una pagina CAPTCHA un indirizzo che considera un bot, oppure rifiuta con \"too many requests\".",
         "wikipediaEditing": "Apre la pagina di modifica della sandbox di Wikipedia, che indica quando le modifiche dall’indirizzo sono bloccate, dato che Wikipedia blocca i proxy aperti e le reti di hosting.",
         "steam": "Apre il negozio Steam e legge il paese per cui mostra i prezzi.",

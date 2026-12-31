@@ -2332,6 +2332,7 @@
         "tiktok": "tiktok.com’ni ochadi va sahifaning hududini o‘qiydi. Sahifa hech qanday hududni aytmasa, TikTok ba’zi manzillarga birinchi beradigan qisqa sahifa kabi, manzil davlati hal qiladi: TikTok Xitoy, Gonkong va Hindistonda taklif etilmaydi.",
         "discord": "Discord API’sidan uning ilovalari qayerga ulanishini so‘raydi: u akkauntsiz javob beradi. Ovozli va video qo‘ng‘iroqlar tekshirilmaydi.",
         "telegram": "Telegram ilovalari ulanadigan serverlardan biriga ulanishning birinchi xabarini yuboradi, bunga akkaunt kerak emas, va t.me’ni ochadi. Ulardan faqat biri javob bersa, natija “Qisman” bo‘ladi. Ovozli va video qo‘ng‘iroqlar tekshirilmaydi.",
+        "linkedin": "linkedin.com saytini ochadi, u LinkedIn’ning o‘z sahifasi bilan javob berishi kerak. LinkedIn ishonmagan manzillarni rad etadi (HTTP 999). Ko‘rsatilgan mamlakat manzilniki bo‘lib, hech narsani hal qilmaydi. Kirishda LinkedIn baribir shaxsingizni tasdiqlashni so‘rashi mumkin, buni hech qanday tekshiruv ko‘ra olmaydi.",
         "googleSearch": "Google’da qidiradi: Google botga o‘xshagan manzilni CAPTCHA sahifasiga yuboradi yoki “juda ko‘p so‘rov” deb rad etadi.",
         "wikipediaEditing": "Wikipedia sinov maydonining tahrirlash sahifasini ochadi, u manzildan tahrirlash bloklanganda buni aytadi, chunki Wikipedia ochiq proksilar va xosting tarmoqlarini bloklaydi.",
         "steam": "Steam do‘konini ochadi va u narxlarni qaysi davlat uchun ko‘rsatayotganini o‘qiydi.",

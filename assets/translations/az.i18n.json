@@ -2332,6 +2332,7 @@
         "tiktok": "tiktok.com-u açır və səhifənin regionunu oxuyur. TikTok-un bəzi ünvanlara əvvəlcə verdiyi qısa səhifədə olduğu kimi səhifə region bildirmirsə, ünvanın ölkəsi həll edir: TikTok Çində, Honq Konqda və Hindistanda təklif olunmur.",
         "discord": "Discord API-sindən tətbiqlərinin harada qoşulduğunu soruşur: hesabsız cavab verir. Səsli və video zənglər yoxlanılmır.",
         "telegram": "Telegram tətbiqlərinin qoşulduğu serverlərdən birinə hesab tələb etməyən bağlantının ilk mesajını göndərir və t.me-ni açır. Yalnız biri cavab verirsə, nəticə Qismən olur. Səsli və video zənglər yoxlanılmır.",
+        "linkedin": "linkedin.com saytını açır, o, LinkedIn-in öz səhifəsi ilə cavab verməlidir. LinkedIn etibar etmədiyi ünvanları rədd edir (HTTP 999). Göstərilən ölkə ünvanın ölkəsidir və heç nəyi həll etmir. LinkedIn daxil olarkən yenə də kimliyinizi təsdiqləməyi istəyə bilər, bunu heç bir yoxlama görə bilməz.",
         "googleSearch": "Google-da axtarış edir: Google bot saydığı ünvanı CAPTCHA səhifəsinə göndərir və ya “çox sorğu” ilə rədd edir.",
         "wikipediaEditing": "Wikipedia sandbox-ının redaktə səhifəsini açır, Wikipedia açıq proksiləri və hosting şəbəkələrini blokladığı kimi, ünvandan redaktələr bloklananda bunu bildirir.",
         "steam": "Steam mağazasını açır və qiymətləri göstərdiyi ölkəni oxuyur.",

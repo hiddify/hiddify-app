@@ -2332,6 +2332,7 @@
         "tiktok": "開啟 tiktok.com 並讀取頁面的地區。當頁面沒有標示地區時（TikTok 對某些位址最初提供的簡短頁面就是如此），由位址所在的國家決定：TikTok 不在中國、香港和印度提供。",
         "discord": "向 Discord 的 API 詢問其應用程式連到哪裡：不需要帳號即可回應。不會檢查語音和視訊通話。",
         "telegram": "向 Telegram 應用程式連線的其中一台伺服器傳送連線的第一則訊息（不需要帳號），並開啟 t.me。如果只有其中一個有回應，結果為「部分可用」。不會檢查語音和視訊通話。",
+        "linkedin": "開啟 linkedin.com，必須回應 LinkedIn 自己的頁面。LinkedIn 會拒絕它不信任的位址（HTTP 999）。顯示的國家為該位址所在的國家，不影響結果。登入時 LinkedIn 仍可能要求您驗證身分，這是任何檢查都看不到的。",
         "googleSearch": "搜尋 Google：Google 會將它判定為機器人的位址導向 CAPTCHA 頁面，或以「請求過多」拒絕。",
         "wikipediaEditing": "開啟 Wikipedia 沙盒的編輯頁面，當來自該位址的編輯被封鎖時，頁面會說明，因為 Wikipedia 會封鎖開放代理和主機代管網路。",
         "steam": "開啟 Steam 商店，讀取它顯示價格所用的國家。",

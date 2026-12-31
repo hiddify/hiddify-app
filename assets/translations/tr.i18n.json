@@ -2332,6 +2332,7 @@
         "tiktok": "tiktok.com'u açar ve sayfanın bölgesini okur. Sayfa bölge belirtmediğinde, TikTok'un bazı adreslere ilk sunduğu kısa sayfada olduğu gibi, adresin ülkesi belirler: TikTok Çin, Hong Kong ve Hindistan'da sunulmuyor.",
         "discord": "Discord'un API'sine uygulamalarının nereye bağlandığını sorar: hesap olmadan yanıt verir. Sesli ve görüntülü aramalar kontrol edilmez.",
         "telegram": "Telegram uygulamalarının bağlandığı sunuculardan birine, hesap gerektirmeyen bir bağlantının ilk mesajını gönderir ve t.me'yi açar. Yalnızca biri yanıt verirse sonuç Kısmen olur. Sesli ve görüntülü aramalar kontrol edilmez.",
+        "linkedin": "linkedin.com'u açar; LinkedIn'in kendi sayfasıyla yanıt vermesi gerekir. LinkedIn güvenmediği adresleri geri çevirir (HTTP 999). Gösterilen ülke adresin ülkesidir ve hiçbir şeyi belirlemez. LinkedIn oturum açarken yine de doğrulama isteyebilir; bunu hiçbir denetim göremez.",
         "googleSearch": "Google'da arama yapar: Google, bot sandığı bir adresi CAPTCHA sayfasına gönderir veya “çok fazla istek” diyerek reddeder.",
         "wikipediaEditing": "Wikipedia kum havuzunun düzenleme sayfasını açar; Wikipedia açık proxy'leri ve barındırma ağlarını engellediği için, adresten yapılan düzenlemeler engellendiğinde bunu söyler.",
         "steam": "Steam mağazasını açar ve fiyatları hangi ülke için gösterdiğini okur.",

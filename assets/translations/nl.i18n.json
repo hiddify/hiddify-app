@@ -2332,6 +2332,7 @@
         "tiktok": "Opent tiktok.com en leest de regio van de pagina. Noemt de pagina er geen, zoals de korte pagina die TikTok eerst aan sommige adressen toont, dan beslist het land van het adres: TikTok wordt niet aangeboden in China, Hongkong en India.",
         "discord": "Vraagt de API van Discord waar de apps verbinden: die antwoordt zonder account. Spraak- en videogesprekken worden niet gecontroleerd.",
         "telegram": "Stuurt een van de servers waarmee de apps van Telegram verbinden het eerste bericht van een verbinding, waarvoor geen account nodig is, en opent t.me. Antwoordt maar een van beide, dan is het resultaat Gedeeltelijk. Spraak- en videogesprekken worden niet gecontroleerd.",
+        "linkedin": "Opent linkedin.com, dat moet antwoorden met de eigen pagina van LinkedIn. LinkedIn weigert adressen die het niet vertrouwt (HTTP 999). Het getoonde land is dat van het adres en bepaalt niets. LinkedIn kan bij het inloggen toch om verificatie vragen, wat geen enkele controle kan zien.",
         "googleSearch": "Zoekt op Google: Google stuurt een adres dat het voor een bot houdt naar een CAPTCHA-pagina, of weigert met \"te veel verzoeken\".",
         "wikipediaEditing": "Opent de bewerkpagina van de zandbak van Wikipedia, die zegt wanneer bewerkingen vanaf het adres zijn geblokkeerd, omdat Wikipedia open proxy’s en hostingnetwerken blokkeert.",
         "steam": "Opent de Steam-winkel en leest het land waarvoor hij prijzen toont.",
