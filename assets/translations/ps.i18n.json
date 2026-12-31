@@ -1536,7 +1536,10 @@
             "count": "د پلټلو پتې",
             "concurrency": "موازي پلټنې",
             "ports": "پورټونه",
-            "cidrs": "پراخوالي"
+            "cidrs": "پراخوالي",
+            "colos": "یوازې دا ډېټا مرکزونه",
+            "excludeColos": "ایستل شوي ډېټا مرکزونه",
+            "colosHint": "د هوايي ډګرونو کوډونه، لکه FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

@@ -1536,7 +1536,10 @@
             "count": "Tekshiriladigan manzillar",
             "concurrency": "Parallel tekshiruvlar",
             "ports": "Portlar",
-            "cidrs": "Diapazonlar"
+            "cidrs": "Diapazonlar",
+            "colos": "Faqat shu maʼlumot markazlari",
+            "excludeColos": "Chiqarib tashlangan maʼlumot markazlari",
+            "colosHint": "Aeroport kodlari, masalan FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

@@ -255,6 +255,9 @@ abstract class SingboxWarpScannerOption with _$SingboxWarpScannerOption {
     // empty: the tunnel's own ports and Cloudflare's ranges
     @Default(<int>[]) List<int> ports,
     @Default(<String>[]) List<String> cidrs,
+    // Cloudflare data centers by airport code: the only ones to use (empty: all), and those never used
+    @Default(<String>[]) List<String> colos,
+    @Default(<String>[]) List<String> excludeColos,
   }) = _SingboxWarpScannerOption;
 
   /// Null when it changes nothing, so the core keeps its own defaults.

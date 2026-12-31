@@ -1536,7 +1536,10 @@
             "count": "जाँचने वाले पते",
             "concurrency": "समानांतर प्रोब",
             "ports": "पोर्ट",
-            "cidrs": "रेंज"
+            "cidrs": "रेंज",
+            "colos": "सिर्फ़ ये डेटा सेंटर",
+            "excludeColos": "बाहर रखे गए डेटा सेंटर",
+            "colosHint": "हवाई अड्डे के कोड, जैसे FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

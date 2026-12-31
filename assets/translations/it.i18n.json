@@ -1536,7 +1536,10 @@
             "count": "Indirizzi da sondare",
             "concurrency": "Sonde parallele",
             "ports": "Porte",
-            "cidrs": "Intervalli"
+            "cidrs": "Intervalli",
+            "colos": "Solo questi data center",
+            "excludeColos": "Data center esclusi",
+            "colosHint": "Codici aeroportuali, come FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

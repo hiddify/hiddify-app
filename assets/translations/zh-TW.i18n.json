@@ -1536,7 +1536,10 @@
             "count": "探測的位址數量",
             "concurrency": "平行探測數",
             "ports": "連接埠",
-            "cidrs": "範圍"
+            "cidrs": "範圍",
+            "colos": "僅限這些資料中心",
+            "excludeColos": "排除的資料中心",
+            "colosHint": "機場代碼，例如 FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

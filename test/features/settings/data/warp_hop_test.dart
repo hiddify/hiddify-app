@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/preferences/preferences_migration.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
+import 'package:hiddify/features/settings/widget/warp_hop_options.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -11,7 +12,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // The JSON keys of hiddify-core's ChainWarpScannerOptions, ChainWarpMasqueOptions and
 // ChainWarpAwgOptions (v2/config/chain.go): a key the core does not read would change nothing.
-const _scannerKeys = {'search-noise', 'max-rtt', 'timeout', 'count', 'concurrency', 'ports', 'cidrs'};
+const _scannerKeys = {
+  'search-noise',
+  'max-rtt',
+  'timeout',
+  'count',
+  'concurrency',
+  'ports',
+  'cidrs',
+  'colos',
+  'exclude-colos',
+};
 const _masqueKeys = {
   'vhttp',
   'server-name',
@@ -43,6 +54,11 @@ void main() {
     expect(const SingboxWarpScannerOption().toJson().keys.toSet(), _scannerKeys);
     expect(const SingboxWarpMasqueOption().toJson().keys.toSet(), _masqueKeys);
     expect(const SingboxWarpAwgOption().toJson().keys.toSet(), _awgKeys);
+  });
+
+  test('data centers are typed as airport codes', () {
+    expect(parseColos('dme, FRA;ams  dme'), ['DME', 'FRA', 'AMS']);
+    expect(parseColos('Moscow, 1.1.1.1, D3E'), isEmpty);
   });
 
   test('a block that changes nothing is not sent, so the core keeps its defaults', () {

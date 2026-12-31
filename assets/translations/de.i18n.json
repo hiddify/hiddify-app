@@ -1536,7 +1536,10 @@
             "count": "Zu testende Adressen",
             "concurrency": "Parallele Tests",
             "ports": "Ports",
-            "cidrs": "Bereiche"
+            "cidrs": "Bereiche",
+            "colos": "Nur diese Rechenzentren",
+            "excludeColos": "Ausgeschlossene Rechenzentren",
+            "colosHint": "Flughafencodes, z. B. FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

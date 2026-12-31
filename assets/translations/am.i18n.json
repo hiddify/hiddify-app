@@ -1536,7 +1536,10 @@
             "count": "የሚመረመሩ አድራሻዎች",
             "concurrency": "ትይዩ ምርመራዎች",
             "ports": "ወደቦች",
-            "cidrs": "ክልሎች"
+            "cidrs": "ክልሎች",
+            "colos": "እነዚህ የዳታ ማዕከሎች ብቻ",
+            "excludeColos": "የማይካተቱ የዳታ ማዕከሎች",
+            "colosHint": "የአውሮፕላን ማረፊያ ኮዶች፣ እንደ FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

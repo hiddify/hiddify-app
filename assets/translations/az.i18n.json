@@ -1536,7 +1536,10 @@
             "count": "Yoxlanılacaq ünvanlar",
             "concurrency": "Paralel yoxlamalar",
             "ports": "Portlar",
-            "cidrs": "Aralıqlar"
+            "cidrs": "Aralıqlar",
+            "colos": "Yalnız bu məlumat mərkəzləri",
+            "excludeColos": "İstisna edilən məlumat mərkəzləri",
+            "colosHint": "Hava limanı kodları, məsələn FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

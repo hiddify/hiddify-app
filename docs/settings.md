@@ -222,6 +222,14 @@ quick settings, the chain page, the home card and its ping, the widgets) reads i
 The chain page says so when the active profile has its own. The terms of WARP and Psiphon are asked for as the
 choice is made (`askChainTerms`), and again at connect while they are not agreed to.
 
+## Data centers of the WARP scan
+
+The unblocker's WARP scanner (`WarpHopOptions`) has two lists of Cloudflare data centers, by airport code: the only
+ones to use (`colos`) and those to leave out (`excludeColos`). `parseColos` reads what the user typed. The app only
+passes them; the scanner in hiddify-sing-box asks each range of WARP addresses which data center it leads to
+(`hiddify/edgescan/h_colo.go`). They hold while the endpoint is `scan`. When every endpoint that answers is left out,
+WARP still connects, with the endpoint Cloudflare assigned.
+
 ## Chain hop from another subscription
 
 Extra Security and Unblocker offer a third mode, `ChainMode.profile` (chain options page, or one profile's

@@ -1536,7 +1536,10 @@
             "count": "Adresses à sonder",
             "concurrency": "Sondes en parallèle",
             "ports": "Ports",
-            "cidrs": "Plages"
+            "cidrs": "Plages",
+            "colos": "Uniquement ces centres de données",
+            "excludeColos": "Centres de données exclus",
+            "colosHint": "Codes d’aéroport, comme FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

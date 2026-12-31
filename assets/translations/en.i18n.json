@@ -1530,7 +1530,10 @@
             "count": "Addresses to probe",
             "concurrency": "Parallel probes",
             "ports": "Ports",
-            "cidrs": "Ranges"
+            "cidrs": "Ranges",
+            "colos": "Only these data centers",
+            "excludeColos": "Excluded data centers",
+            "colosHint": "Airport codes, such as FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

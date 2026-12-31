@@ -1530,7 +1530,10 @@
             "count": "探测的地址数",
             "concurrency": "并行探测数",
             "ports": "端口",
-            "cidrs": "范围"
+            "cidrs": "范围",
+            "colos": "仅限这些数据中心",
+            "excludeColos": "排除的数据中心",
+            "colosHint": "机场代码，例如 FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

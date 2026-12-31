@@ -1536,7 +1536,10 @@
             "count": "탐색할 주소 수",
             "concurrency": "동시 탐색 수",
             "ports": "포트",
-            "cidrs": "범위"
+            "cidrs": "범위",
+            "colos": "이 데이터 센터만",
+            "excludeColos": "제외할 데이터 센터",
+            "colosHint": "공항 코드(예: FRA, AMS)"
           },
           "masque": {
             "title": "MASQUE",

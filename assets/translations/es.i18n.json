@@ -1536,7 +1536,10 @@
             "count": "Direcciones a sondear",
             "concurrency": "Sondas en paralelo",
             "ports": "Puertos",
-            "cidrs": "Rangos"
+            "cidrs": "Rangos",
+            "colos": "Solo estos centros de datos",
+            "excludeColos": "Centros de datos excluidos",
+            "colosHint": "Códigos de aeropuerto, como FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

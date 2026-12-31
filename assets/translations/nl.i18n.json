@@ -1536,7 +1536,10 @@
             "count": "Te testen adressen",
             "concurrency": "Parallelle sondes",
             "ports": "Poorten",
-            "cidrs": "Bereiken"
+            "cidrs": "Bereiken",
+            "colos": "Alleen deze datacenters",
+            "excludeColos": "Uitgesloten datacenters",
+            "colosHint": "Luchthavencodes, zoals FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

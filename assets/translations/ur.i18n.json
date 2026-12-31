@@ -1536,7 +1536,10 @@
             "count": "جانچنے کے ایڈریس",
             "concurrency": "متوازی پروبز",
             "ports": "پورٹس",
-            "cidrs": "رینجز"
+            "cidrs": "رینجز",
+            "colos": "صرف یہ ڈیٹا سینٹرز",
+            "excludeColos": "خارج کردہ ڈیٹا سینٹرز",
+            "colosHint": "ہوائی اڈوں کے کوڈ، جیسے FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

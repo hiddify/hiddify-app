@@ -1536,7 +1536,10 @@
             "count": "Barlanjak salgylar",
             "concurrency": "Paralel barlaglar",
             "ports": "Portlar",
-            "cidrs": "Aralyklar"
+            "cidrs": "Aralyklar",
+            "colos": "Diňe şu maglumat merkezleri",
+            "excludeColos": "Aýrylan maglumat merkezleri",
+            "colosHint": "Aeroport kodlary, meselem FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

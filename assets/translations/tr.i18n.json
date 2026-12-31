@@ -1536,7 +1536,10 @@
             "count": "Yoklanacak adres sayısı",
             "concurrency": "Paralel yoklama",
             "ports": "Portlar",
-            "cidrs": "Aralıklar"
+            "cidrs": "Aralıklar",
+            "colos": "Yalnızca bu veri merkezleri",
+            "excludeColos": "Hariç tutulan veri merkezleri",
+            "colosHint": "Havalimanı kodları, örneğin FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",

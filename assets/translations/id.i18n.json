@@ -1536,7 +1536,10 @@
             "count": "Alamat yang diuji",
             "concurrency": "Uji paralel",
             "ports": "Port",
-            "cidrs": "Rentang"
+            "cidrs": "Rentang",
+            "colos": "Hanya pusat data ini",
+            "excludeColos": "Pusat data yang dikecualikan",
+            "colosHint": "Kode bandara, seperti FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",
