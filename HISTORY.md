@@ -1,6 +1,19 @@
 # Changelog
 
 
+## 6.4.0 (2026-12-31)
+
+#### New
+
+* Xray-core 26.12.31, Hysteria2 obfs webrtc, tsudoku mask.
+* Port the anti-filter work of GFW-knocker's Xray-core.
+
+#### Other
+
+* Record hiddify-core release 6.4.0.
+* Bump hiddify-core.
+* Wait for the bot's link, however long rpm takes.
+
 ## 6.3.0 (2026-12-31)
 
 #### New
