@@ -44,6 +44,7 @@
     "hide": "숨기기",
     "exit": "종료",
     "reset": "초기화",
+    "invalidValue": "올바른 값이 아닙니다",
     "done": "완료",
     "decline": "거부",
     "agree": "동의",
@@ -103,11 +104,53 @@
   "pages": {
     "home": {
       "title": "홈",
-      "quickSettings": "빠른 설정"
+      "quickSettings": "빠른 설정",
+      "quickSettingsEdit": "이 시트에 표시할 설정 선택",
+      "quickSettingsCustomize": "맞춤 설정",
+      "quickSettingsEditDone": "완료",
+      "tapProfileToSwitch": "프로필을 탭하면 프로필을 전환합니다"
+    },
+    "homeWidget": {
+      "openApp": "Hiddify 열기",
+      "tapAgainToStop": "다시 탭하면 중지합니다",
+      "actions": {
+        "update": "구독 업데이트",
+        "profile": "프로필 선택",
+        "extra": "추가 보안",
+        "unblocker": "차단 우회",
+        "ipv6": "IPv6",
+        "apps": "앱별 라우팅",
+        "lan": "연결 공유",
+        "killswitch": "킬 스위치",
+        "mode": "프록시 모드"
+      },
+      "config": {
+        "title": "위젯 설정",
+        "buttons": "버튼",
+        "buttonsHint": "위젯 아래에 한 줄로 표시됩니다",
+        "save": "저장",
+        "noProfiles": "Hiddify를 한 번 열면 프로필 목록이 여기에 표시됩니다."
+      }
     },
     "proxies": {
       "title": "프록시",
       "sort": "프록시 정렬",
+      "filter": {
+        "title": "프록시 필터",
+        "hopNote": "$hop이(가) “$profile”에서 프록시를 가져올 때만 사용됩니다.",
+        "subtitle": "조건에 맞는 프록시만 실행하고, 느린 프록시는 쉬게 합니다.",
+        "maxPing": "최대 핑 (ms)",
+        "currentPing": "현재 프록시: $ping ms",
+        "more": "옵션 더 보기",
+        "protocol": "프로토콜",
+        "any": "전체",
+        "clear": "지우기",
+        "noMatch": "필터와 일치하는 프록시가 없습니다",
+        "hide": "숨기기",
+        "insecure": "안전하지 않음",
+        "invalid": "잘못됨"
+      },
+      "invalidConfig": "이 구성에 오류가 있어 연결할 수 없습니다",
       "testDelay": "지연 시간 테스트",
       "empty": "사용할 수 있는 프록시가 없습니다",
       "connectToSeeProxies": "연결하면 프록시가 표시됩니다",
@@ -116,23 +159,40 @@
       "unknownIp": "알 수 없는 IP",
       "checkingIp": "IP 확인 중…",
       "switchFailed": "이 프록시로 전환하지 못했습니다. 다시 시도하세요.",
+      "testFailed": "프록시를 테스트하지 못했습니다. 다시 시도하세요.",
       "notResponding": "응답 없음",
       "noneResponding": "응답하는 프록시가 없습니다",
+      "mainGroup": "메인",
+      "ruleGroupNote": "라우팅 규칙이 해당 사이트를 이 그룹으로 보냅니다. 이름이 “${filter}”와(과) 일치하는 프록시가 대상입니다. 그중 하나를 고르거나 “가장 빠름”이 고르게 하세요.",
+      "deepSearch": {
+        "title": "계속 검색할까요?",
+        "message": "${name}이(가) 1분 동안 통과할 길(WARP 엔드포인트 또는 Psiphon 경로)을 찾았지만 찾지 못했습니다. 심층 검색은 시간 제한 없이 계속 찾습니다. 몇 시간이 걸릴 수 있고 배터리와 CPU를 많이 사용합니다.",
+        "start": "심층 검색",
+        "notNow": "나중에",
+        "failed": "심층 검색을 시작할 수 없습니다.",
+        "regionTitle": "${region}에 서버가 없나요?",
+        "regionMessage": "${name}이(가) 1분 동안 ${region}의 Psiphon 서버를 찾았지만 하나도 연결하지 못했습니다. 이 네트워크가 그곳의 모든 서버를 차단하고 있을 수 있습니다. 국가를 지정하지 않으면 Psiphon이 훨씬 많은 서버와 CDN 경유 경로를 사용할 수 있습니다. 심층 검색은 시간 제한 없이 ${region}에서만 계속 찾습니다. 몇 시간이 걸릴 수 있고 배터리와 CPU를 많이 사용합니다.",
+        "anyRegion": "모든 국가 사용"
+      },
       "sortOptions": {
         "unsorted": "기본",
         "name": "이름순",
         "delay": "지연 시간순",
         "usage": "사용량순",
         "upload": "업로드 속도순",
-        "download": "다운로드 속도순"
+        "download": "다운로드 속도순",
+        "lastUse": "최근 사용순"
       },
       "ipInfo": {
         "address": "IP 주소",
         "country": "국가",
-        "organization": "조직"
+        "organization": "조직",
+        "serverCountry": "서버 국가",
+        "exitCountry": "출구 국가"
       },
       "delay": {
         "result": "지연 시간: ${delay}ms",
+        "ping": "${ms} ms",
         "timeout": "지연 시간 테스트 시간 초과",
         "unavailable": "사용 불가",
         "testing": "지연 시간: 테스트 중…"
@@ -147,6 +207,16 @@
         "resting": "잠든 상태"
       },
       "signalStyle": "신호 표시 스타일",
+      "usedBefore": "사용한 적 있음",
+      "clearUsedMarks": "사용 표시 지우기",
+      "clearUsedMarksFailed": "사용 표시를 지우지 못했습니다. 다시 시도하세요.",
+      "flag": {
+        "title": "플래그 표시 항목",
+        "bubble": "출구 (서버는 말풍선으로)",
+        "both": "서버와 출구 (분할)",
+        "server": "서버 국가",
+        "exit": "출구 국가"
+      },
       "keepTop": {
         "picking": "$count개 중 가장 빠른 $keep개를 찾는 중…",
         "pickingBody": "모든 프록시를 한 번 테스트한 뒤 가장 빠른 것만 계속 실행합니다.",
@@ -171,6 +241,8 @@
         "restingHint": "잠든 프록시는 로드되지 않습니다. 탭하면 깨워서 로드하고 테스트합니다. 길게 누르면 고정됩니다.",
         "restingTitle": "프록시 ${n}개가 낮잠 중이에요",
         "restingWhy": "가장 빠른 프록시만 깨어 있어서 기기가 빠르게 유지되고 배터리와 데이터도 절약됩니다. 아무 프록시나 탭하면 깨울 수 있어요.",
+        "retest": "다시 테스트",
+        "retesting": "테스트 중… $n개 남음",
         "fasterElsewhere": "다른 지역의 프록시 ${n}개가 더 빠릅니다",
         "anyRegion": "모든 지역 보기",
         "running": "실행 중",
@@ -178,6 +250,7 @@
         "untested": "테스트 대기 중…",
         "modeTop": "상위 ${keep}개",
         "modeWorking": "작동하는 것만",
+        "modeWorkingMax": "작동 중 · 최대 $n개",
         "modeChosen": "내가 고른 것",
         "onlyAnswer": "상위 ${keep}개 · ${n}개만 응답",
         "working": "작동 중",
@@ -187,7 +260,13 @@
         "test": "업로드 속도 테스트",
         "failed": "속도 테스트를 시작할 수 없습니다",
         "hint": "탭: 업로드 속도 · 길게 누르기: 다운로드 속도",
-        "hintBoth": "탭: 두 속도 모두 · 길게 누르기: 다운로드 속도"
+        "hintBoth": "탭: 두 속도 모두 · 길게 누르기: 다운로드 속도",
+        "queued": "테스트 순서를 기다리는 중"
+      },
+      "speedCheck": {
+        "title": "자동 속도 확인",
+        "passed": "${seconds}초 만에 통과",
+        "failed": "실패"
       },
       "speedTest": {
         "title": "속도 테스트",
@@ -212,7 +291,10 @@
         "cleared": "지웠습니다",
         "which": "테스트할 프록시",
         "shown": "표시된 항목 ($n)",
-        "chosen": "선택한 항목 ($n)"
+        "chosen": "선택한 항목 ($n)",
+        "untested": "테스트 안 함 ($n)",
+        "parallel": "동시 테스트 수",
+        "parallelNote": "여러 개를 동시에 테스트하면 더 빠르지만 인터넷 회선을 나눠 쓰므로 속도가 각각 낮게 표시됩니다. 하나씩 테스트하는 것이 가장 정확합니다."
       },
       "single": {
         "share": "공유",
@@ -224,6 +306,24 @@
         "editConfirm": "복사해서 편집",
         "savedAsProfile": "새 프로필 “${name}”(으)로 복사했습니다",
         "failed": "이 프록시의 구성을 읽을 수 없습니다"
+      },
+      "insecure": {
+        "badge": "안전하지 않음",
+        "title": "이 프록시는 안전하지 않습니다",
+        "plaintext": "이 기기와 프록시 서버 사이의 트래픽을 암호화하는 것이 없습니다. TLS를 쓰지 않고 자체 암호화도 없습니다. 네트워크, 인터넷 제공업체, 또는 필터링하는 누구든 주고받는 내용을 읽고 바꿀 수 있습니다.",
+        "noCipher": "이 프록시의 암호화가 꺼져 있고(방식 \"none\") TLS도 대신하지 않습니다. 네트워크, 인터넷 제공업체, 또는 필터링하는 누구든 주고받는 내용을 읽고 바꿀 수 있습니다.",
+        "weakCipher": "이 프록시는 약한 방식(table, rc4, xor 등)으로만 트래픽을 뒤섞습니다. 경로상의 누구나 풀 수 있어 내용을 읽고 바꿀 수 있습니다.",
+        "tlsInsecure": "이 프록시는 인증서 고정 없이 안전하지 않은 모드로 TLS를 사용합니다. 어떤 인증서든 받아들이므로 경로상의 누구나 서버인 척하며 트래픽을 읽거나 바꿀 수 있습니다.",
+        "unknown": "코어가 이 프록시를 안전하지 않음으로 표시했습니다($reason).",
+        "advice": "HTTPS 사이트는 계속 보호되지만, DNS와 방문한 사이트를 포함한 나머지는 모두 노출될 수 있습니다. TLS, REALITY 또는 자체 암호화를 사용하는 프록시를 선택하거나 제공자에게 보안 구성을 요청하세요."
+      },
+      "serverUpgrade": {
+        "badge": "서버 업데이트 필요",
+        "title": "이 서버는 업데이트가 필요합니다",
+        "realityClassicalKeyShare": "이 REALITY 서버가 현재 Hiddify 버전의 핸드셰이크에 응답하지 않아, Hiddify가 더 오래되고 작은 핸드셰이크로 연결합니다. 이 대체 방식은 임시이며 ${date}에 제거됩니다. 그 이후에는 서버를 업데이트하지 않으면 Hiddify에서 작동하지 않습니다.",
+        "unknown": "이 서버는 ${date}에 제거될 호환 모드($id)에 의존합니다.",
+        "advice": "이 서버를 직접 운영한다면 Xray 코어를 최신 버전으로 업데이트하세요(3x-ui, Marzban 또는 사용하는 패널에서). 그렇지 않다면 이 메시지를 제공자에게 전달하세요.",
+        "profile": "이 프로필의 서버에 업데이트가 필요합니다"
       }
     },
     "profiles": {
@@ -267,14 +367,146 @@
           "footer": "이 페이지는 TV에서 “프로필 추가”가 열려 있는 동안, 로컬 네트워크에서만 작동합니다."
         }
       },
+      "fromDevice": {
+        "button": "다른 기기",
+        "title": "다른 기기에서 추가",
+        "scan": "Hiddify가 설치된 휴대폰에서 공유 › 다른 기기로 보내기의 이 코드를 스캔하세요. 아무 휴대폰 카메라로 스캔하거나, 다른 기기의 Hiddify 또는 브라우저에 아래 주소를 입력해도 됩니다.",
+        "sameNetwork": "두 기기가 같은 로컬 네트워크에 있어야 합니다. 방화벽이 묻는다면 비공개 네트워크에서 Hiddify를 허용하세요.",
+        "noNetwork": "이 컴퓨터가 로컬 네트워크에 연결되어 있지 않습니다. 다른 기기에서 링크를 추가하려면 Wi-Fi나 유선에 연결하세요.",
+        "locked": "잘못된 코드가 너무 많이 입력되어 잠겼습니다. 닫았다가 다시 열면 새 코드가 표시됩니다.",
+        "received": "다른 기기에서 받았습니다",
+        "from": "$address에서",
+        "page": {
+          "title": "컴퓨터의 Hiddify로 보내기",
+          "intro": "네 단계로 컴퓨터에 구독을 추가하세요.",
+          "steps": {
+            "network": {
+              "title": "같은 네트워크에 연결",
+              "body": "이 기기와 컴퓨터가 같은 로컬 네트워크에 있어야 합니다. 그렇지 않으면 이 페이지에서 컴퓨터에 연결할 수 없습니다."
+            },
+            "copy": {
+              "title": "링크 복사",
+              "body": "제공자에게 받은 구독 링크나 프록시 링크, 구성을 복사하세요."
+            },
+            "paste": {
+              "title": "여기에 붙여넣기",
+              "body": "아래 상자를 탭하고 링크를 붙여넣은 뒤 “보내기”를 탭하세요."
+            },
+            "confirm": {
+              "title": "컴퓨터에서 확인",
+              "body": "컴퓨터의 Hiddify에 링크가 표시됩니다. 거기서 가져오기를 클릭하세요. 클릭하기 전에는 아무것도 추가되지 않습니다."
+            }
+          },
+          "label": "구독 링크",
+          "hint": "구독 링크나 구성을 붙여넣으세요",
+          "send": "보내기",
+          "sentTitle": "컴퓨터로 보냈습니다",
+          "sent": "이제 컴퓨터에서 가져오기를 클릭해 추가하세요. 아래에서 다른 링크를 더 보낼 수 있습니다.",
+          "empty": "먼저 링크를 붙여넣으세요.",
+          "footer": "이 페이지는 컴퓨터의 Hiddify에서 “다른 기기”가 열려 있는 동안, 로컬 네트워크에서만 작동합니다."
+        }
+      },
+      "qrImage": {
+        "button": "화면의 QR",
+        "found": {
+          "one": "QR 코드 $n개를 찾았습니다",
+          "other": "QR 코드 $n개를 찾았습니다"
+        },
+        "add": {
+          "one": "프로필 $n개 추가",
+          "other": "프로필 $n개 추가"
+        },
+        "noCode": "QR 코드를 찾을 수 없습니다",
+        "unreadable": "이미지를 읽을 수 없습니다",
+        "failed": "화면을 캡처할 수 없습니다",
+        "unsupported": "이 데스크톱은 앱의 화면 캡처를 허용하지 않습니다. QR 코드를 이미지로 저장한 다음 파일로 추가하세요.",
+        "permission": {
+          "title": "화면 녹화 허용",
+          "message": "시스템 설정에서 Hiddify를 켜세요.",
+          "openSettings": "설정 열기"
+        }
+      },
+      "addFrom": {
+        "clipboardTip": "링크, 구성 또는 QR 코드 이미지 · $shortcut",
+        "fileTip": "프로필 파일 또는 QR 코드 이미지",
+        "screenTip": "화면에서 QR 코드 선택",
+        "clipboardNoText": "먼저 링크나 구성을 복사하세요",
+        "clipboardEmpty": "먼저 링크, 구성 또는 QR 코드 이미지를 복사하세요",
+        "fileEmpty": "이 파일에 프로필이나 QR 코드가 없습니다"
+      },
+      "severalLinks": {
+        "title": "프로필 ${n}개를 추가할까요?",
+        "message": "텍스트에 다음 링크가 있습니다.\n${hosts}",
+        "all": "모두 추가",
+        "one": "첫 번째만"
+      },
+      "duplicate": {
+        "title": "이미 추가된 프로필",
+        "message": "“${name}”은(는) 이미 프로필에 있습니다. 기존 프로필을 사용할까요, 아니면 사본을 새 프로필로 추가할까요?",
+        "useExisting": "기존 항목 사용",
+        "addCopy": "사본 추가"
+      },
       "update": "프로필 업데이트",
       "viewAllProfiles": "모든 프로필 보기",
       "activeProfileName": "활성 프로필 이름: “${name}”",
       "nonActiveProfileName": "“${name}”을(를) 활성 프로필로 선택",
+      "serverless": "서버 없음",
+      "serverlessHint": "서버 없는 방식 전용: 프록시가 중간 서버 없이 사이트에 바로 연결합니다. IP로 차단된 사이트에는 접속할 수 없습니다.",
       "freeSubNotFound": "무료 구독을 찾을 수 없습니다",
       "freeSubNotFoundForRegion": "“${region}”에 대한 무료 구독을 찾을 수 없습니다",
       "failedToLoad": "불러오지 못했습니다",
       "updateSubscriptions": "구독 업데이트",
+      "credentials": {
+        "subscriptionTitle": "구독에 로그인",
+        "subscriptionMsg": "이 링크의 서버가 사용자 이름과 비밀번호를 요구합니다. 프로필 링크에 저장됩니다.",
+        "openvpnTitle": "OpenVPN 서버에 로그인",
+        "openvpnMsg": "“${name}”이(가) 사용자 이름과 비밀번호를 요구합니다. 프로필에 저장됩니다.",
+        "sstpTitle": "SSTP 서버에 로그인",
+        "openconnectTitle": "OpenConnect 서버에 로그인",
+        "wrong": "사용자 이름 또는 비밀번호가 잘못되었습니다. 다시 시도하세요.",
+        "username": "사용자 이름",
+        "trustTitle": "이 서버를 신뢰할까요?",
+        "trustMsg": "“${name}”의 인증서가 프로필에 지정된 인증 기관의 서명이 아닙니다. 이 서버를 아는 경우에만, 예를 들어 제공자가 이 지문을 알려 준 경우에만 신뢰하세요. 그러면 프로필은 이 인증서만 받아들입니다.",
+        "trustChangedMsg": "“${name}”의 인증서가 신뢰했던 인증서와 다릅니다. 누군가 연결을 가로채고 있을 수 있습니다. 제공자가 변경되었다고 알려 준 경우에만 새 인증서를 신뢰하세요.",
+        "fingerprint": "SHA-256 지문",
+        "publicKeyFingerprint": "공개 키의 SHA-256 지문",
+        "trust": "신뢰",
+        "saved": "저장했습니다. 다시 연결하는 중",
+        "saveFailed": "프로필에 저장하지 못했습니다",
+        "challengeMsg": "“${name}”에 로그인하려면 한 단계가 더 필요합니다. 입력한 답은 저장되지 않습니다.",
+        "challengeAnswer": "코드",
+        "challengeFailed": "서버가 더 이상 이 답을 기다리지 않습니다. 다시 연결하여 재시도하세요.",
+        "browserMsg": "열린 브라우저 창에서 “${name}”에 로그인하세요.",
+        "browserMissing": "로그인하려면 Chrome, Edge 또는 Chromium을 설치한 뒤 다시 연결하세요.",
+        "browserFailed": "로그인 페이지가 열리지 않았습니다. 다시 연결하여 재시도하세요.",
+        "browserOldSystem": "이 페이지가 로드되지 않으면 시스템을 업데이트하세요. VPN 모드에서 로그인하려면 ${system} 이상이 필요합니다."
+      },
+      "protection": {
+        "fullMsg": "이 프로필은 제공자가 암호화했습니다. 연결할 수는 있지만 구성을 보거나 편집하거나 공유할 수 없습니다.",
+        "fieldsMsg": "이 프로필의 서버, 주소, 비밀 정보가 암호화되어 있습니다. 나머지 설정은 변경할 수 있습니다.",
+        "cannotUnderstand": "이 링크를 이해할 수 없습니다. 암호화된 내용이라면 비밀번호를 입력하세요.",
+        "subscriptionLocked": "이 구독은 잠겨 있는 것 같습니다. 잠겨 있다면 비밀번호를 입력하세요. 앱이 이후 업데이트를 위해 비밀번호를 프로필과 함께 보관합니다.",
+        "wrongPassword": "비밀번호가 틀렸습니다. 다시 시도하세요.",
+        "password": "비밀번호",
+        "showPassword": "비밀번호 표시",
+        "hidePassword": "비밀번호 숨기기",
+        "encryptedValue": "암호화됨",
+        "replace": "교체",
+        "unlock": "비밀번호로 잠금 해제",
+        "unlockMsg": "제공자가 알려 준 복호화 비밀번호를 입력하면 이 프로필이 일반 프로필로 바뀝니다.",
+        "unlocked": "이제 일반 프로필입니다",
+        "cannotOpen": "이 Hiddify 빌드는 앱용으로 암호화된 구성을 열 수 없습니다. 공식 빌드를 사용하세요.",
+        "notALinkOrConfig": "암호화된 내용을 열 수 없습니다: ${reason}",
+        "persian": "페르시아어",
+        "english": "영어",
+        "lockPassword": "비밀번호 (선택)",
+        "length": "${chars}자, SMS ${sms}건",
+        "decryptionPassword": "복호화 비밀번호 (선택)",
+        "decryptionPasswordHint": "이 비밀번호로만 구성을 일반 구성으로 되돌릴 수 있습니다",
+        "publicKey": "구성 암호화 공개 키",
+        "publicKeyMsg": "제공자는 이 키로 Hiddify용 구성을 암호화합니다 (HiddifyCli config encrypt)."
+      },
+      "reorder": "끌어서 순서 변경",
       "share": {
         "title": "프로필 공유",
         "scanHint": "다른 기기의 Hiddify로 스캔하면 이 프로필이 추가됩니다",
@@ -285,7 +517,91 @@
         "copy": "복사",
         "shareFile": "공유",
         "saveFile": "저장",
-        "tooLargeToCopy": "클립보드에 넣기에는 너무 큽니다. 파일로 공유하거나 저장하세요"
+        "tooLargeToCopy": "클립보드에 넣기에는 너무 큽니다. 파일로 공유하거나 저장하세요",
+        "toDevice": {
+          "button": "다른 기기로 보내기",
+          "scanHint": "다른 기기에서 Hiddify를 열고 +를 탭해 프로필을 추가하세요. TV는 코드를 거기에 표시하고, 컴퓨터는 “다른 기기” 아래에 표시합니다. 그런 다음 스캔하세요. 두 기기가 같은 네트워크에 있어야 합니다.",
+          "typeHint": "다른 기기에서 Hiddify를 열고 +를 탭해 프로필을 추가한 뒤 “다른 기기”를 선택하세요(TV는 자동으로 표시됩니다). 표시된 주소를 입력하세요. 두 기기가 같은 네트워크에 있어야 합니다.",
+          "typeLabel": "주소",
+          "send": "보내기",
+          "sent": "보냈습니다. 다른 기기에서 가져오기를 눌러 추가하세요.",
+          "notCode": "Hiddify가 이 용도로 표시하는 주소가 아닙니다. 다른 기기에서 +를 탭해 프로필을 추가하면 주소가 표시됩니다.",
+          "expired": "다른 기기가 이 주소로 링크를 받지 않습니다. 주소를 확인하거나, 그 기기에서 다시 열어 새 주소를 사용하세요.",
+          "busy": "다른 기기에 대기 중인 링크가 너무 많습니다. 그 기기에서 가져오거나 버린 뒤 다시 시도하세요.",
+          "unreachable": "다른 기기에 연결할 수 없습니다. 두 기기가 같은 네트워크에 있고 방화벽이 Hiddify를 허용하는지 확인하세요."
+        },
+        "mode": {
+          "lockStep": "잠금",
+          "lockStepHint": "Hiddify 앱용으로 암호화",
+          "lockNone": "없음",
+          "lockNoneHint": "누구나 읽을 수 있음",
+          "lockFields": "중요 부분",
+          "lockFieldsHint": "서버, 주소, 키는 암호화되고 나머지는 편집할 수 있습니다",
+          "lockWhole": "전체",
+          "lockWholeHint": "모든 내용이 암호화되며 Hiddify만 실행할 수 있습니다",
+          "linkOnly": "링크만 위장됩니다. 구독 내용은 서버에서 평문으로 전달됩니다",
+          "noLockEncrypted": "이미 암호화됨: 위장만 할 수 있습니다",
+          "disguiseStep": "위장",
+          "disguiseStepHint": "일반 텍스트처럼 보이게 합니다",
+          "disguiseNone": "일반",
+          "disguiseNoneHint": "텍스트 그대로",
+          "methodNames": {
+            "letters": "문자",
+            "mini": "미니",
+            "compact": "단어",
+            "sentence": "문장",
+            "stealth": "숨김",
+            "zwc": "보이지 않음",
+            "compressed": "압축"
+          },
+          "methodHints": {
+            "letters": "해당 언어의 문자와 숫자로, 가장 짧습니다",
+            "mini": "문장 속에 들어가는 짧은 코드",
+            "compact": "소리 내어 읽기 쉬운 단어 목록",
+            "sentence": "자연스러워 보이는 문장",
+            "stealth": "일반 텍스트 속의 비슷하게 생긴 문자로, 몇 바이트만 담을 수 있습니다",
+            "zwc": "일반 텍스트 속의 보이지 않는 문자: 메신저 전용이며 SMS에서는 지워질 수 있습니다",
+            "compressed": "표준 gz:// 또는 zstd:// 압축. 긴 텍스트일 때만 짧아지며 위장되지 않습니다"
+          },
+          "addDecryptionPassword": "복호화 비밀번호 추가",
+          "openStep": "열기 비밀번호",
+          "openStepHint": "텍스트를 열 때 필요합니다",
+          "openNone": "없음",
+          "openDevice": "기기 ID",
+          "openPassword": "비밀번호",
+          "openNoneHint": "Hiddify가 있으면 누구나 열 수 있음",
+          "openNoneReadableHint": "Hiddify가 있으면 누구나 열 수 있고 텍스트 자체도 읽을 수 있음",
+          "openNoneDisguisedHint": "위장된 텍스트는 항상 Hiddify 앱용으로 암호화됩니다. 어느 Hiddify든 열 수 있습니다",
+          "openDeviceHint": "이 ID의 기기에서만 Hiddify가 저절로 엽니다. 다른 곳에서는 ID가 비밀번호 역할을 합니다. 받는 사람의 ID를 붙여넣으면 그 사람 전용이 됩니다. 비워 두면 Hiddify 앱만 있으면 됩니다.",
+          "openPasswordHint": "이 비밀번호로만 Hiddify가 엽니다. 비워 두면 Hiddify 앱만 있으면 됩니다.",
+          "deviceId": "기기 ID (HWID)",
+          "shareText": "텍스트 보내기",
+          "shareTextHint": "메신저나 SMS로 보내는 텍스트 자체",
+          "shareFile": "파일 보내기",
+          "shareFileHint": "첨부 파일로 보내는 .${ext} 파일",
+          "saveDevice": "저장",
+          "saveDeviceHint": "이 기기에 .${ext} 파일로 저장",
+          "tooLongForMethod": "이 방식에는 텍스트가 너무 깁니다",
+          "qrShortest": "그대로는 QR 코드에 넣기에 너무 깁니다. 가장 짧은 형태로 같은 내용을 담은 코드입니다",
+          "miniBefore": "코드 앞 텍스트",
+          "miniAfter": "코드 뒤 텍스트",
+          "miniHint": "코드가 두 텍스트 사이에 들어갑니다. 완성된 문장을 쓰려면 비워 두세요.",
+          "carrierTitle": "전달용 텍스트",
+          "carrierZwcHint": "화면에 보이는 메시지이며 데이터는 그 안에 보이지 않게 숨습니다. 기본 문구를 쓰려면 비워 두세요.",
+          "carrierStealthHint": "비슷하게 생긴 문자로 데이터를 담는 일반 텍스트입니다. 길수록 더 많이 담습니다. 기본 문구를 쓰려면 비워 두세요.",
+          "langTitle": "텍스트 언어",
+          "langRu": "러시아어",
+          "langZh": "중국어",
+          "noGain": "이득 없음",
+          "result": "공유 준비 완료",
+          "chars": "${n}자",
+          "sms": "SMS ${n}건",
+          "smsUnsupported": "SMS에서는 지원되지 않습니다. 이동통신사가 보이지 않는 문자를 지웁니다. 메신저로 보내세요.",
+          "showAll": "탭하여 전체 텍스트 보기",
+          "fullText": "전체 텍스트",
+          "viewQr": "QR 코드",
+          "tooLongForQr": "QR 코드에 넣기에는 너무 깁니다. 복사하거나 보내거나 저장하세요"
+        }
       },
       "msg": {
         "save": {
@@ -294,7 +610,9 @@
         "invalidUrl": "잘못된 URL",
         "skippedLinks": "읽을 수 없는 구성: ${count}개\n${reason}",
         "add": {
-          "failure": "프로필을 추가하지 못했습니다"
+          "failure": "프로필을 추가하지 못했습니다",
+          "filesPartial": "${added}개 추가됨\n${failed}개 실패: ${names}",
+          "tooManyLinks": "링크가 너무 많습니다: ${count}개\n한 번에 최대 ${max}개까지 추가할 수 있습니다."
         },
         "update": {
           "success": "프로필을 업데이트했습니다",
@@ -331,6 +649,42 @@
           "updateFailing": "업데이트가 계속 실패함",
           "updateFailingSince": "${date}부터 업데이트 실패"
         }
+      },
+      "updateAll": {
+        "title": "구독 업데이트 중",
+        "doneTitle": "업데이트 완료",
+        "preparing": "준비 중…",
+        "progress": "${total}개 중 ${done}개",
+        "background": "백그라운드에서 계속",
+        "pill": "업데이트 중 ${done}/${total}",
+        "pillDone": "업데이트 완료",
+        "waiting": "대기 중",
+        "updating": "업데이트 중…",
+        "updated": "업데이트됨",
+        "local(plural, param=count)": {
+          "one": "파일에서 가져온 프로필 $count개에는 업데이트할 링크가 없습니다",
+          "other": "파일에서 가져온 프로필 $count개에는 업데이트할 링크가 없습니다"
+        },
+        "stat": {
+          "updated": "업데이트됨",
+          "files": "파일",
+          "failed": "실패"
+        },
+        "allGood": "모든 구독이 최신 상태입니다",
+        "none": "업데이트할 구독이 없습니다",
+        "gone": {
+          "title": "더 이상 존재하지 않음",
+          "hint": "제공자의 서버에 이 구독이 존재하지 않는다고 나옵니다. 삭제할까요?"
+        },
+        "stale": {
+          "title": "3일 넘게 실패 중",
+          "hint": "이 구독들은 3일 넘게 업데이트되지 않았습니다. 삭제할까요?",
+          "since": "${date}부터 실패 중",
+          "delete(plural, param=count)": {
+            "one": "$count개 삭제",
+            "other": "$count개 삭제"
+          }
+        }
       }
     },
     "profileDetails": {
@@ -338,6 +692,7 @@
       "lastUpdate": "마지막 업데이트",
       "form": {
         "nameHint": "프로필 이름",
+        "nameOptionalHint": "선택 사항. 비워 두면 구독에서 가져옵니다",
         "emptyName": "이름을 입력해야 합니다",
         "invalidUrl": "잘못된 URL",
         "urlHint": "전체 구성 URL",
@@ -350,7 +705,195 @@
         "adminPreferenceAskEachTime": "매번 묻기",
         "adminPreferencePreferAdmin": "항상 관리자 권한 사용",
         "adminPreferencePreferNoAdmin": "항상 관리자 권한 없이 계속",
-        "adminPreferenceReset": "관리자 권한을 매번 묻기"
+        "adminPreferenceReset": "관리자 권한을 매번 묻기",
+        "chainAppSetting": "앱 설정 ($value)",
+        "chainProfileDefault": "프로필 기본값 ($value)"
+      },
+      "filter": {
+        "keepNames": "이름이 일치하는 것만",
+        "dropNames": "이름이 일치하는 것 제거",
+        "namesHint": "한 줄에 하나씩: 텍스트 또는 정규식",
+        "onlyThese": "선택한 것만",
+        "removeThese": "선택한 것 제거",
+        "onlyTheseHint": "체크한 항목만 남고 나머지는 모두 제거됩니다.",
+        "removeTheseHint": "체크한 항목이 제거되고 나머지는 모두 남습니다.",
+        "noneLeft": "필터 결과 프록시가 하나도 남지 않으면 모든 프록시를 사용합니다.",
+        "noneLeftNow": "필터 결과 프록시가 하나도 남지 않아 모든 프록시를 사용합니다.",
+        "filteredOut": "필터링됨",
+        "filteredOutCount": "필터링됨: $total개 중 $count개. 프로필에는 남아 있지만 사용되지 않습니다."
+      }
+    },
+    "configEditor": {
+      "aether": {
+        "title": "Aether",
+        "hint": "무료 Cloudflare WARP를 원하는 대로 설정",
+        "protocol": "프로토콜",
+        "protocolHint": "이 프록시가 Cloudflare에 연결하는 방식입니다. 두 개를 선택하면 두 번째가 첫 번째 안에서 실행되어 더 잘 숨겨지지만 속도는 느려집니다.",
+        "wireGuardHint": "빠릅니다. 일부 네트워크에서는 이를 감지해 차단합니다.",
+        "masqueHint": "일반 웹 트래픽처럼 보입니다.",
+        "transportSubtitle": "트래픽이 Cloudflare로 전달되는 방식입니다.",
+        "http3Hint": "네트워크가 UDP를 허용하면 더 빠릅니다.",
+        "http2Hint": "UDP를 느리게 하거나 차단하는 네트워크용입니다.",
+        "exitCountry": "출구 국가",
+        "exitCountryPsiphonHint": "Psiphon이 이 국가에서 처음 접속한 뒤 트래픽은 직접 연결됩니다.",
+        "exitCountryNat64Hint": "트래픽이 이 국가의 공용 게이트웨이를 거칩니다. 게이트웨이는 내 트래픽을 읽을 수 없습니다.",
+        "obfuscation": "난독화",
+        "obfuscationHint": "연결의 시작 부분을 숨기는 추가 패킷입니다. 자동은 통과하는 방식을 찾습니다.",
+        "off": "꺼짐",
+        "endpointSubtitle": "이 프록시가 연결하는 Cloudflare 주소입니다.",
+        "endpointHint": "비워 두면 스캔해서 찾고, `162.159.198.2:443`처럼 직접 입력할 수도 있습니다.",
+        "scan": "스캔 깊이",
+        "scanHint": "시도할 주소 수입니다. 은밀함은 눈에 덜 띄도록 몇 개만 천천히 시도합니다.",
+        "scanFast": "빠름",
+        "scanBalanced": "균형",
+        "scanThorough": "철저",
+        "scanStealth": "은밀함",
+        "ipVersion": "IP 버전",
+        "reviewTwoSubtitle": "서로 안에 들어가는 엔드포인트 두 개가 추가됩니다. 목록에서 하나를 탭하면 옵션을 변경할 수 있습니다.",
+        "serverNameHint": "필터에 보이는 사이트 이름입니다. 여러 개는 쉼표로 구분하세요."
+      },
+      "proxies": "프록시",
+      "endpoints": "엔드포인트",
+      "addProxy": "프록시 추가",
+      "search": "프록시 검색",
+      "editAsJson": "JSON으로 편집",
+      "jsonTitle": "JSON 형식의 구성",
+      "emptyTitle": "아직 프록시가 없습니다",
+      "emptyBody": "프로토콜을 고르면 짧은 마법사가 서버, 전송, 보안을 설정해 줍니다. 이후 모든 옵션을 변경할 수 있습니다.",
+      "noMatch": "“$query”와(과) 일치하는 프록시가 없습니다.",
+      "duplicate": "복제",
+      "remove": "제거",
+      "removed": "$name을(를) 제거했습니다",
+      "removedDetour": "$name을(를) 제거했습니다. 이를 거쳐 연결하던 프록시는 이제 직접 연결합니다.",
+      "invalidJson": "올바른 JSON이 아닙니다: $error",
+      "notAnObject": "구성은 JSON 객체여야 합니다.",
+      "unparsable": "이 구성은 JSON이 아니므로 텍스트로 표시됩니다.",
+      "learnMore": "자세히 알아보기",
+      "docs": "문서",
+      "newItem": "새 $protocol",
+      "editItem": "프록시 편집",
+      "discardTitle": "변경 사항을 버릴까요?",
+      "discardBody": "이 프록시에 대한 변경 사항이 사라집니다.",
+      "general": "일반",
+      "security": "보안",
+      "transport": "전송",
+      "multiplex": "멀티플렉스",
+      "otherOptions": "기타 옵션",
+      "connectionOptions": "연결 옵션",
+      "connectionOptionsHint": "코어가 서버에 접속하는 방식입니다. 다른 프록시 경유, 인터페이스, 시간 제한, 패킷 기법이 포함됩니다.",
+      "addOption": "옵션 추가",
+      "searchOptions": "옵션 검색",
+      "required": "필수",
+      "invalidNumber": "숫자를 입력하세요",
+      "outOfRange": "$min에서 $max 사이",
+      "invalidFormat": "올바른 값이 아닙니다.",
+      "durationHint": "30s, 5m, 1h 등",
+      "defaultValue": "기본값",
+      "none": "없음",
+      "kind": "종류",
+      "addItem": "추가",
+      "addEntry": "항목 추가",
+      "addValueHint": "값 추가",
+      "entryName": "이름",
+      "entryValue": "값",
+      "unknownProtocol": "코어가 “$type” 프로토콜을 알지 못하므로 JSON으로 편집합니다.",
+      "formView": "양식",
+      "jsonView": "JSON",
+      "tagTaken": "이미 다른 프록시가 이 이름을 사용 중입니다.",
+      "loadFailed": "구성 편집기를 불러오지 못했습니다: $error",
+      "pickTitle": "프록시 추가",
+      "pickSubtitle": "서버가 사용하는 프로토콜을 선택하세요.",
+      "pickSearch": "프로토콜 검색",
+      "endpointBadge": "엔드포인트",
+      "addFromQr": "QR 코드 스캔",
+      "addFromClipboard": "클립보드에서 링크 붙여넣기",
+      "addManually": "직접 설정",
+      "addManuallyHint": "프로토콜을 고르고 서버 정보를 입력합니다",
+      "importEmpty": "프록시 링크를 찾을 수 없습니다.",
+      "importFailed": "링크를 읽을 수 없습니다: $error",
+      "deviceFields": "이 기기의 파일과 네트워크 인터페이스는 사용되지 않습니다: ${fields}. 인증서와 키는 구성 안에 직접 넣으세요.",
+      "importProtected": "보호된 프로필은 다른 프로필에 추가할 수 없습니다.",
+      "imported(plural, param=count)": {
+        "one": "프록시 $count개를 추가했습니다",
+        "other": "프록시 $count개를 추가했습니다"
+      },
+      "cleanUp": {
+        "duplicates": "중복",
+        "duplicateOf": "“$name”과(와) 동일",
+        "unreadableHint": "프로토콜이 없거나 이 앱이 알지 못하는 프로토콜입니다"
+      },
+      "category": {
+        "popular": "인기",
+        "wireguard": "WireGuard, WARP 및 MASQUE",
+        "unblock": "까다로운 네트워크용",
+        "dnsTunnel": "DNS 터널",
+        "other": "기타"
+      },
+      "wizard": {
+        "next": "다음",
+        "back": "뒤로",
+        "skip": "건너뛰기",
+        "createDraft": "초안 만들기",
+        "step": "$total단계 중 $n단계",
+        "missing": "먼저 *로 표시된 항목을 입력하세요.",
+        "basicsTitle": "서버",
+        "basicsSubtitle": "이 프록시의 이름을 정하고 서버 위치를 입력하세요.",
+        "nameLabel": "이름",
+        "nameHint": "프록시 목록에 표시됩니다.",
+        "credentialsTitle": "계정",
+        "credentialsSubtitle": "서버가 접속을 허용하는 데 필요한 정보입니다. 제공자에게서 받을 수 있습니다.",
+        "transportTitle": "전송",
+        "transportSubtitle": "트래픽이 서버로 전달되는 방식입니다. 서버에 설정된 방식을 선택하세요.",
+        "transportNone": "TCP",
+        "transportNoneHint": "아무것도 얹지 않고 TCP로 바로 연결합니다. 네트워크가 허용하면 가장 빠릅니다.",
+        "transportWs": "웹사이트의 WebSocket처럼 보입니다. Cloudflare 같은 CDN을 거쳐 작동합니다.",
+        "transportGrpc": "HTTP/2 위의 gRPC처럼 보입니다. gRPC를 통과시키는 CDN을 거쳐 작동합니다.",
+        "transportHttpupgrade": "WebSocket보다 가벼운 일반 HTTP 업그레이드입니다. 대부분의 CDN을 거쳐 작동합니다.",
+        "transportXhttp": "Xray의 XHTTP: 트래픽을 일반 HTTP 요청으로 쪼갭니다. 일반 웹 브라우징과 구별하기 어렵습니다.",
+        "transportHttp": "중간에 CDN 없이 HTTP/2 스트림을 사용합니다.",
+        "transportQuic": "UDP 기반 QUIC입니다. 빠르지만 일부 네트워크는 UDP를 차단합니다.",
+        "securityTitle": "보안",
+        "securitySubtitle": "연결을 암호화하는 방식과 네트워크에서 보이는 모습입니다.",
+        "securityNone": "없음",
+        "securityNoneHint": "TLS 없음. 프로토콜이 자체적으로 암호화하지 않으면 경로상의 누구나 트래픽을 읽을 수 있습니다.",
+        "securityTls": "TLS",
+        "securityTlsHint": "일반 HTTPS 사이트처럼 암호화되며 서버 인증서를 검증합니다.",
+        "securityReality": "REALITY",
+        "securityRealityHint": "실제 사이트의 신원을 빌려 쓰는 TLS입니다. 서버에 도메인이나 인증서가 필요 없습니다.",
+        "reviewTitle": "검토",
+        "reviewSubtitle": "초안이 편집기에서 열리며, 추가하기 전에 모든 옵션을 변경할 수 있습니다."
+      },
+      "manual": {
+        "title": "새 프로필",
+        "entry": "프록시로 프로필 만들기",
+        "entryHint": "VLESS, WireGuard, WARP 등 프록시를 마법사와 양식으로 하나씩 추가합니다.",
+        "subscriptionTitle": "구독 링크",
+        "nameHint": "예: 내 서버",
+        "empty": "먼저 프록시를 하나 이상 추가하세요."
+      },
+      "jsonEditor": {
+        "title": "구성 편집기:",
+        "results": "결과 $n개",
+        "changeEditor": "편집기 변경",
+        "tree": "트리",
+        "text": "텍스트",
+        "expandAll": "모두 펼치기",
+        "collapseAll": "모두 접기",
+        "format": "서식 지정",
+        "copy": "복사",
+        "select": "$path 선택",
+        "addObject": "새 객체 추가",
+        "insert": "삽입",
+        "append": "끝에 추가",
+        "string": "문자열",
+        "number": "숫자",
+        "boolean": "불리언",
+        "object": "객체",
+        "list": "목록",
+        "delete": "삭제",
+        "search": "검색",
+        "next": "다음",
+        "previous": "이전"
       }
     },
     "logs": {
@@ -374,7 +917,14 @@
       "buffer": "버퍼",
       "diagnostics": "진단 보고서",
       "diagnosticsMsg": "충돌 보고서, 로그, 서버와 비밀번호를 제외한 설정을 하나의 zip으로",
-      "fullReport": "전체 보고서"
+      "fullReport": "전체 보고서",
+      "toPhone": {
+        "title": "휴대폰에서 다운로드",
+        "scan": "휴대폰 카메라로 이 코드를 스캔하여 $name을(를) 다운로드하세요.",
+        "sameNetwork": "휴대폰과 이 TV가 같은 Wi-Fi 네트워크에 연결되어 있어야 합니다.",
+        "noNetwork": "이 TV가 로컬 네트워크에 연결되어 있지 않습니다. 휴대폰에서 파일을 다운로드하려면 Wi-Fi에 연결하세요.",
+        "downloaded": "휴대폰으로 다운로드했습니다"
+      }
     },
     "about": {
       "title": "정보",
@@ -382,17 +932,33 @@
       "checkForUpdate": "업데이트 확인",
       "betaUpdates": "베타 업데이트",
       "betaUpdatesMsg": "모든 사용자에게 출시되기 전에 새 버전을 받아 보세요",
+      "autoCheckUpdates": "업데이트 확인",
+      "autoCheckUpdatesMsg": "앱을 시작할 때와 실행 중에 새 버전을 확인합니다. 하루에 한 번, 베타 업데이트를 켜면 6시간마다 확인합니다. 새 버전은 새로운 차단을 우회하는 경우가 많습니다",
       "openWorkingDir": "작업 폴더 열기",
       "sourceCode": "소스 코드",
       "telegramChannel": "Telegram 채널",
       "termsAndConditions": "이용 약관",
       "privacyPolicy": "개인정보 처리방침",
       "reportProblem": "문제 신고",
-      "reportProblemMsg": "로그와 앱 상태를 개발자에게 보내세요"
+      "reportProblemMsg": "로그와 앱 상태를 개발자에게 보내세요",
+      "appCommit": "앱 커밋",
+      "coreVersion": "코어"
     },
     "settings": {
       "title": "설정",
       "resetTunnel": "VPN 프로필 초기화",
+      "hotkeys": {
+        "title": "키보드 단축키",
+        "toggleConnection": "연결 또는 연결 해제",
+        "cycleServiceMode": "다음 서비스 모드로 전환",
+        "off": "꺼짐",
+        "failed": "등록할 수 없습니다. 다른 앱이 사용 중이거나 이곳에서 지원되지 않습니다",
+        "failedLinux": "등록할 수 없습니다. 다른 앱이 사용 중이거나 이곳(Wayland)에서 지원되지 않습니다. 대신 데스크톱의 키보드 설정에서 “HiddifyCli app toggle”을 단축키에 지정할 수 있습니다.",
+        "recordMsg": "Ctrl, Alt, Shift 또는 ${meta}를 누른 채 문자, 숫자, F1~F12 또는 Space를 누르세요. Esc를 누르면 취소됩니다.",
+        "needModifier": "키와 함께 Ctrl, Alt, Shift 또는 ${meta}를 누르세요",
+        "unsupportedKey": "이 키는 사용할 수 없습니다. 문자, 숫자, F1~F12 또는 Space를 선택하세요",
+        "inUse": "이 단축키는 이미 다른 동작에 지정되어 있습니다"
+      },
       "options": {
         "import": {
           "clipboard": "클립보드에서 옵션 가져오기",
@@ -405,6 +971,10 @@
           "allToFile": "모든 옵션을 파일로 내보내기"
         },
         "reset": "옵션 초기화"
+      },
+      "subscription": {
+        "title": "기기 정보",
+        "subtitle": "User agent, 기기 ID, 구성 암호화 키"
       },
       "general": {
         "title": "일반",
@@ -419,11 +989,19 @@
         "enableAnalytics": "분석 켜기",
         "enableAnalyticsMsg": "앱 개선에 도움이 되도록 기기의 분석 데이터와 충돌 보고서를 보냅니다",
         "dynamicNotification": "알림에 속도 표시",
+        "externalControl": "다른 앱에서 제어",
+        "externalControlMsg": "바로 가기, Tasker 등 다른 앱이 VPN을 연결하거나 해제할 수 있습니다. 끄면 Hiddify를 여는 것만 가능합니다.",
         "hapticFeedback": "햅틱 피드백",
         "alwaysOnVpn": "상시 VPN",
         "actionAtClosing": "창을 닫을 때",
         "autoStart": "로그인 시 시작",
+        "autoStartMsg": "종료할 때 연결되어 있었다면 다시 연결합니다",
         "silentStart": "최소화된 상태로 시작",
+        "keepInDock": "Dock에 유지",
+        "keepInTaskbar": "작업 표시줄에 유지",
+        "keepInDockMsg": "창을 숨겨도 아이콘이 남아 있으며, 클릭하면 창이 열립니다",
+        "trayModeLetter": "트레이 아이콘에 모드 표시",
+        "trayModeLetterMsg": "연결되면 작은 글자로 모드를 표시합니다. V는 VPN, P는 프록시, S는 시스템 프록시, R은 라우터입니다",
         "ignoreBatteryOptimizations": "배터리 최적화 끄기",
         "ignoreBatteryOptimizationsMsg": "최적의 VPN 성능을 위해 제한을 해제합니다",
         "memoryLimit": "메모리 제한",
@@ -432,9 +1010,62 @@
         "clashApiPort": "Clash API 포트",
         "useSystemTlsEngine": "가능하면 시스템 TLS 사용",
         "useSystemTlsEngineMsg": "TLS 지문이 없는 연결은 이 기기에서 검사를 통과하면 macOS, iOS 또는 Windows의 TLS를 사용하고, 그렇지 않으면 Chrome처럼 보이게 합니다.",
+        "certificateStore": {
+          "title": "신뢰하는 루트 인증서",
+          "chrome": "Chrome 목록 (권장)",
+          "mozilla": "Mozilla 목록",
+          "system": "이 기기의 목록"
+        },
         "uploadTestSize": "업로드 테스트 크기",
         "megabytes": "$n MB",
-        "speedTest": "속도 테스트"
+        "speedTest": "속도 테스트",
+        "subscriptionUserAgent": "구독 User agent",
+        "subscriptionUserAgentDefault": "기본값: $userAgent",
+        "sendHwid": "기기 ID (HWID) 보내기",
+        "sendHwidMsg": "기기 수가 제한된 구독에서 제공자가 내 기기 수를 셀 수 있습니다",
+        "hwid": "기기 ID (HWID)",
+        "hwidMsg": "구독 도메인마다 이 ID에서 만든 고유 ID가 사용됩니다. 원하는 값으로 설정하거나, 초기화하여 새 무작위 ID를 만드세요.",
+        "hwidAsIsMsg": "모든 구독에 그대로 전송됩니다. 다른 앱의 HWID 등 원하는 값으로 설정하거나, 초기화하여 새 무작위 ID를 만드세요.",
+        "uniqueHwid": "제공자마다 다른 기기 ID",
+        "uniqueHwidMsg": "두 제공자가 같은 기기임을 알 수 없습니다. 끄면 아래 기기 ID를 그대로 보냅니다."
+      },
+      "autoSelect": {
+        "title": "자동 선택",
+        "subtitle": "서버가 선택되는 방식",
+        "goal": "목표",
+        "lowest": "가장 빠름",
+        "lowestDescription": "핑이 가장 낮은 서버입니다. 확실히 더 빠른 서버가 있으면 그쪽으로 옮깁니다",
+        "stable": "가장 안정적",
+        "stableDescription": "빠른 서버에서 시작해 작동이 멈출 때까지 그대로 유지합니다",
+        "spread": "분산",
+        "spreadDescription": "앱과 사이트를 좋은 서버 세 대에 분산합니다. 각 사이트는 같은 서버를 계속 사용합니다",
+        "firstAlive": "처음으로 작동하는 것",
+        "firstAliveDescription": "프로필 순서에서 처음으로 작동하는 서버입니다",
+        "gaming": "게임",
+        "gamingDescription": "낮고 안정적인 핑: 서버의 지터도 1분마다 테스트합니다",
+        "streaming": "스트리밍",
+        "streamingDescription": "빠르고 안정적이며 서버를 거의 바꾸지 않습니다. 서버의 지터도 테스트합니다",
+        "speed": "최고 속도",
+        "speedDescription": "핑이 가장 낮은 서버가 아니라 다운로드가 가장 빠른 서버입니다. 테스트할 때마다 가장 빠른 서버들이 512KB 이상을 하나씩 다운로드합니다. 데이터를 더 많이 사용합니다",
+        "checkInterval": "서버 테스트 주기",
+        "checkIntervalDefault": "$interval, 이 목표의 기본값",
+        "checkIntervalMinutes(plural)": {
+          "one": "$n분",
+          "other": "$n분"
+        },
+        "jitterNote": "게임과 스트리밍은 각 서버의 지터, 즉 핑의 변동 폭도 측정합니다. 테스트마다 요청이 몇 번 더 늘어납니다.",
+        "realSpeedTest": "실제 전송으로 서버 확인",
+        "realSpeedTestDescription": "가장 빠른 서버는 업로드와 다운로드도 처리할 수 있어야 합니다. 실패한 서버는 다른 서버가 모두 작동하지 않을 때만 사용합니다",
+        "realSpeedTestWarning": "인터넷 대역폭을 많이 사용합니다. 서버를 테스트할 때마다 선택한 크기의 데이터를 여러 서버로 주고받습니다. 데이터 요금제가 제한적이면 사용하지 마세요.",
+        "realSpeedTestNoSize": "업로드 또는 다운로드 크기를 선택하세요. 둘 다 없음이면 아무것도 테스트하지 않습니다.",
+        "realSpeedTestUpload": "업로드 크기",
+        "realSpeedTestDownload": "다운로드 크기",
+        "realSpeedTestMark": "테스트할 때마다 이 방식으로 확인한 서버에는 프록시 페이지에 속도계 표시가 붙습니다. 통과하면 녹색, 실패하면 빨간색입니다.",
+        "realSpeedTestNone": "없음",
+        "realSpeedTestKb": "$size KB",
+        "manualNote": "프록시 페이지에서 직접 고른 서버는 여기서 목표를 다시 선택할 때까지 유지됩니다.",
+        "balanceGroup": "자동",
+        "spreadNow": "여러 서버"
       },
       "routing": {
         "title": "라우팅",
@@ -475,6 +1106,30 @@
             "validDomainSuffixEx": ".com 또는 .ir",
             "validDomainSuffix": "다음과 같은 올바른 “도메인 접미사”\n@:pages.settings.routing.routeRule.rule.validDomainSuffixEx",
             "builtinReadOnly": "기본 제공 규칙은 변경할 수 없습니다. 복제한 뒤 사본을 편집하세요.",
+            "proxyFilterTitle": "테스트할 프록시",
+            "proxyFilterModes": {
+              "all": "모든 프록시",
+              "contains": "이름에 포함",
+              "exact": "이름이 일치",
+              "regex": "정규식"
+            },
+            "proxyFilterExample": {
+              "contains": "germany",
+              "exact": "Germany 1",
+              "regex": "🇩🇪|germany"
+            },
+            "proxyFilterAll": "이 규칙의 트래픽은 프로필의 모든 프록시를 사용할 수 있습니다.",
+            "proxyFilterContains": "이 규칙의 트래픽은 이름에 “$text”이(가) 포함된 프록시만 거칩니다.",
+            "proxyFilterExact": "이 규칙의 트래픽은 이름이 “$text”인 프록시만 거칩니다.",
+            "proxyFilterRegex": "이 규칙의 트래픽은 이름이 $text와(과) 일치하는 프록시만 거칩니다.",
+            "proxyFilterGroup": "대소문자는 구분하지 않습니다. 일치하는 프록시는 프록시 페이지에 별도 그룹으로 표시되며, 하나만 일치하면 규칙이 그 프록시를 바로 사용합니다. 일치하는 것이 없으면 메인 프록시를 사용합니다.",
+            "proxyFilterHint": "모든 프록시, 또는 이름이 일치하는 프록시만(예: 🇩🇪|germany). 일치하는 프록시는 프록시 페이지에 별도 그룹으로 표시되며, 하나만 일치하면 규칙이 그 프록시를 바로 사용합니다",
+            "proxyFilterContainsAny": "이 규칙의 트래픽은 이름에 다음 중 하나가 포함된 프록시만 거칩니다.",
+            "proxyFilterExactAny": "이 규칙의 트래픽은 이 이름의 프록시만 거칩니다.",
+            "proxyFilterChoose": "프록시 선택",
+            "proxyFilterMissing": "활성 프로필에 일치하는 프록시가 없습니다: $names",
+            "proxyFilterMissingAll": "활성 프로필에 일치하는 프록시가 없어 이 규칙은 메인 프록시를 사용합니다.",
+            "validProxyFilter": "🇩🇪|germany 같은 올바른 정규식",
             "tileTitle(map)": {
               "name": "이름",
               "outbound": "일치 시 아웃바운드",
@@ -491,7 +1146,8 @@
               "domain": "도메인",
               "domain_suffixe": "도메인 접미사",
               "domain_keyword": "도메인 키워드",
-              "domain_regex": "도메인 정규식"
+              "domain_regex": "도메인 정규식",
+              "proxy_filter": "프록시 필터"
             },
             "outbound(map)": {
               "proxy": "프록시",
@@ -564,6 +1220,11 @@
               "other": "$n개 추가됨"
             },
             "title": "변경 사항 공유",
+            "bot": {
+              "where": "이 앱 이름들을 파일 하나로 Telegram 봇 $bot에 보냅니다. GitHub 계정이 필요 없습니다. 먼저 봇을 열고 파일을 보낸 뒤 Telegram에서 봇을 선택하세요.",
+              "open": "봇 열기",
+              "send": "파일 보내기"
+            },
             "action": "GitHub에서 계속"
           },
           "options": {
@@ -613,8 +1274,13 @@
           "br": "브라질 (br)",
           "other": "기타"
         },
+        "githubProxy": "GitHub 프록시",
+        "githubProxyNone": "없음: GitHub가 차단되면 앱의 목록과 업데이트를 jsDelivr에서 가져옵니다",
         "resolveDestination": "대상 주소 확인",
+        "resolveDestinationHint": "도메인을 먼저 조회하여 IP 규칙(지역, LAN)도 적용되게 합니다. 속도가 조금 느려집니다",
         "ipv6Route": "IPv6",
+        "combineNetworks": "인터넷 연결 결합",
+        "combineNetworksHint": "Wi-Fi, 모바일 데이터, 이더넷을 동시에 사용하여 프록시에 접속합니다. Wi-Fi 중에도 모바일 데이터를 사용합니다.",
         "ipv6RouteHelpTitle": "IPv6가 꺼져 있는 이유",
         "ipv6RouteTurnOnTitle": "IPv6를 켤까요?",
         "ipv6RouteTurnOn": "켜기",
@@ -626,11 +1292,36 @@
           "ipv4OnlyDescription": "앱이 IPv4만 사용합니다. IPv6는 즉시 거부됩니다.",
           "preferIpv4Description": "IPv4를 먼저 사용합니다. IPv6는 전달이 확인된 프록시를 통해서만 사용합니다.",
           "preferIpv6Description": "IPv6를 먼저 사용하되, 전달이 확인된 프록시를 통해서만 사용합니다."
+        },
+        "blockQuic": "QUIC 차단",
+        "blockQuicHelp": "QUIC(HTTP/3)은 UDP 위에서 작동합니다. 서버와의 연결이 TCP(예: XHTTP, WebSocket, gRPC)로 이루어지면 그 안의 QUIC은 느리고, 앱은 TCP로 전환하기 전에 기다립니다.\n\nQUIC을 차단하면 즉시 거부되어 앱이 바로 TCP를 사용합니다. 직접 연결되는 트래픽은 QUIC을 그대로 유지합니다.\n\n기본적으로 켜져 있습니다. QUIC이 필요한 구독은 \"block-quic: false\" 헤더로 자체 서버에 대해 이 기능을 끌 수 있습니다.",
+        "blockQuicHint": "앱이 바로 TCP를 사용합니다. 구독이 자체 서버에 대해 끌 수 있습니다",
+        "unownedTun": "앱이 없는 연결",
+        "unownedTunHelp": "VPN에서 제외된 앱도 연결을 의도적으로 VPN 네트워크에 연결할 수 있습니다. 그러면 Android는 해당 연결의 앱을 알 수 없다고 보고하며, 연결이 내 서버를 거쳐 나가므로 그 앱에 서버 주소가 보입니다.\n\n차단은 이런 연결을 거부합니다. 우회는 프록시를 거치지 않고 직접 보냅니다. Android 10 이상에서만 가능하며, 일부 트래픽이 작동하지 않으면 끄세요.",
+        "unownedTunModes": {
+          "off": "꺼짐",
+          "block": "차단",
+          "bypass": "우회",
+          "offDescription": "일반 규칙을 따릅니다.",
+          "blockDescription": "Android가 앱을 추적할 수 없는 연결을 거부합니다.",
+          "bypassDescription": "Android가 앱을 추적할 수 없는 연결을 프록시를 거치지 않고 직접 보냅니다."
+        },
+        "defaultOutbound": "기타 트래픽",
+        "defaultOutboundHelp": "위의 어떤 규칙에도 해당하지 않는 트래픽이 갈 곳입니다.\n\n프록시는 서버를 거쳐 보냅니다. 직접 연결은 프록시 없이 내보내므로 규칙이 프록시로 보내는 트래픽만 프록시를 사용합니다. 차단은 거부하므로 규칙이 프록시나 직접 연결로 보내는 트래픽만 연결됩니다.\n\n일부 앱에만 프록시를 쓰려면 \"일치 시 아웃바운드\"를 프록시로, 앱의 프로세스 이름을 지정한 규칙을 추가한 다음 이 항목을 직접 연결로 설정하세요. 이름 조회는 여전히 서버를 통해 이루어집니다.",
+        "defaultOutboundModes": {
+          "proxy": "프록시",
+          "direct": "직접 연결",
+          "block": "차단",
+          "proxyDescription": "어떤 규칙에도 해당하지 않는 트래픽은 프록시를 거칩니다",
+          "directDescription": "규칙이 프록시로 보내는 트래픽만 프록시를 사용합니다",
+          "blockDescription": "어떤 규칙에도 해당하지 않는 트래픽은 차단됩니다"
         }
       },
       "dns": {
         "title": "DNS",
         "remoteDns": "원격 DNS",
+        "remoteDnsOnly": "원격 DNS만 사용",
+        "remoteDnsOnlySubtitle": "프록시를 거치는 사이트에 백업 DNS 서버를 사용하지 않습니다. 설정한 DNS가 응답하지 않으면 해당 사이트가 열리지 않습니다.",
         "remoteDnsDomainStrategy": "원격 DNS 도메인 전략",
         "directDns": "아웃바운드 서버 리졸버 (직접 연결)",
         "directDnsDomainStrategy": "아웃바운드 도메인 전략",
@@ -659,6 +1350,17 @@
           "router": "라우터"
         },
         "strictRoute": "엄격한 라우팅",
+        "autoRedirect": "자동 리디렉션 (nftables)",
+        "autoRedirectHint": "Linux에서 더 빠른 라우팅입니다. 이 기기의 다른 VPN(OpenVPN, WireGuard)이 자체 네트워크에 접근하지 못하면 끄세요.",
+        "excludedRanges": {
+          "title": "제외 범위",
+          "none": "없음: 모든 트래픽이 VPN을 거칩니다",
+          "offByKillSwitch": "킬 스위치가 켜져 있는 동안 꺼짐",
+          "hint": "이 주소들은 VPN이 꺼진 것처럼 VPN 밖에 둡니다. 다른 VPN의 서버, Tailscale 기기, 내 네트워크 등이 해당합니다. 이 범위 안의 프록시, 사이트, DNS 서버도 VPN 밖으로 나갑니다.",
+          "tailscale": "Tailscale",
+          "addHint": "IP 또는 범위, 예: 10.8.0.0/24",
+          "invalid": "IP 주소나 범위가 아닙니다"
+        },
         "tunImplementation": "TUN 구현",
         "tunImplementations": {
           "sing15": "Sing 15",
@@ -666,16 +1368,24 @@
           "system": "시스템",
           "gvisor": "gVisor"
         },
+        "tunNotWithKillSwitch": "시스템과 혼합은 킬 스위치와 함께 작동하지 않습니다",
         "mixedPort": "프록시 포트 (SOCKS5/4, HTTP)",
         "tproxyPort": "투명 프록시 포트",
         "directPort": "직접 연결 포트",
         "redirectPort": "리디렉션 포트",
         "lanSharing": "로컬 네트워크에 공유",
+        "lanAllowedIps": "허용된 기기",
+        "lanAllowedIpsAll": "네트워크의 모든 기기입니다. 192.168.1.20, 192.168.1.0/24처럼 IP 주소나 범위로 제한할 수 있습니다",
+        "lanTrustedWifi": "이 Wi-Fi 네트워크에서만 공유",
+        "lanTrustedWifiAll": "모든 네트워크입니다. 공용 Wi-Fi 등 다른 곳에서 공유하지 않으려면 Wi-Fi 이름을 ;로 구분해 입력하세요",
+        "lanTrustWired": "유선 네트워크에서도 공유",
         "connectionSharing": "연결 공유",
         "qrCode": "QR 코드",
         "closedInVpn": "공유하지 않으면 VPN 모드에서 닫힘",
         "proxySecret": "프록시 비밀 키",
         "noSecret": "비밀 키 없음: 포트에 접근할 수 있는 모든 앱이나 기기가 사용할 수 있습니다",
+        "vpnNeedsSecret": "VPN 모드에서 공유하려면 프록시 비밀 키를 설정하세요",
+        "killSwitchBlocksLan": "킬 스위치가 로컬 네트워크를 차단합니다. 공유하려면 거기서 허용하세요.",
         "generateSecret": "새로 생성",
         "removeSecret": "비밀 키를 제거할까요?",
         "removeSecretMsg": "비밀 키가 없으면 이 기기의 모든 앱과, 공유 중에는 네트워크의 모든 기기가 사용자 이름이나 비밀번호 없이 프록시를 사용할 수 있습니다. 제거에 따른 위험은 본인 책임입니다.",
@@ -689,6 +1399,10 @@
         "lanSharingPort": "공유 포트",
         "otherPorts": "기타 포트",
         "closedInVpnLocal": "VPN 모드에서 닫힘"
+      },
+      "advanced": {
+        "title": "고급",
+        "subtitle": "네트워크 분석 도구"
       },
       "tlsTricks": {
         "title": "TLS 트릭",
@@ -708,6 +1422,18 @@
         "padding": {
           "enable": "패딩 켜기",
           "size": "패딩 크기"
+        },
+        "spoof": {
+          "sni": "SNI 스푸핑 (실험적)",
+          "off": "꺼짐",
+          "method": "SNI 스푸핑 방식",
+          "needsAdmin": "관리자(root) 권한이 필요합니다. 관리자 권한 없이 연결하기로 선택하지 않았다면 연결할 때 Hiddify가 권한을 요청하며, 권한이 없으면 SNI 스푸핑은 꺼진 상태로 유지됩니다.",
+          "needsRoot": "root 권한이 필요하지만 이 기기에서는 Hiddify에 root 권한이 없어 SNI 스푸핑이 꺼진 상태로 유지됩니다.",
+          "needsVpnMode": "root 권한이 필요하며 Hiddify는 VPN 모드에서만 root 권한이 있습니다. 프록시 모드에서는 SNI 스푸핑이 꺼진 상태로 유지됩니다.",
+          "ttl": "SNI 스푸핑 TTL",
+          "ttlDefault": "기본값 (8)",
+          "fakeTtlInfo": "fake-ttl은 root 권한이 필요 없습니다. 가짜 패킷을 작은 TTL로 보내 서버에 도달하지 않게 합니다. TTL을 서버까지의 홉 수보다 작게 설정하세요. 연결이 실패하면 값을 낮추세요.",
+          "useFakeTtl": "fake-ttl 방식을 선택하세요. 여기서는 root 권한 없이 작동합니다. 다른 방식은 root 권한이 필요하므로 그 방식에서는 SNI 스푸핑이 꺼진 상태로 유지됩니다."
         }
       },
       "chain": {
@@ -744,7 +1470,8 @@
             "msg": "주 프로필을 신뢰할 수 없더라도 데이터를 비공개로 지키도록 보호막을 한 겹 더 추가합니다"
           },
           "mainProfile": {
-            "title": "주 프로필"
+            "title": "주 프로필",
+            "ownChain": "이 프로필에는 자체 설정이 있습니다"
           },
           "unblocker": {
             "title": "차단 우회",
@@ -806,6 +1533,7 @@
             "keepalive": "UDP 킵얼라이브 (초)",
             "packetSize": "초기 패킷 크기",
             "reconnectDelay": "재연결 지연 (초)",
+            "disableConnectionId": "QUIC 연결 ID 끄기",
             "tlsInsecure": "TLS 검증 건너뛰기",
             "fragment": "TLS 프래그먼트",
             "fragmentDelay": "프래그먼트 대체 지연 (ms)",
@@ -823,6 +1551,18 @@
         },
         "psiphon": {
           "selectServerRegion": "서버 지역 선택",
+          "protocolMode": "프로토콜",
+          "protocolModes": {
+            "auto": "@:common.auto",
+            "direct": "Psiphon 서버에 직접 연결",
+            "cdn": "CDN 프런팅",
+            "inproxy": "Conduit (인프록시)"
+          },
+          "oslRootUrl": "난독화된 서버 목록(OSL) URL",
+          "beastMode": "비스트 모드",
+          "beastModeMsg": "처음부터 강력하게 검색합니다. 모든 프로토콜과 더 많은 서버를 한꺼번에 사용합니다. 배터리와 데이터를 더 많이 사용합니다.",
+          "keepServer": "같은 Psiphon 출구 IP 유지",
+          "keepServerMsg": "다시 연결한 뒤 마지막 Psiphon 서버를 더 오래 기다려 출구 IP가 같게 유지되도록 합니다. 구독에 포함된 Psiphon에도 적용됩니다. 그 서버가 더 이상 작동하지 않으면 재연결이 느려집니다.",
           "regions": {
             "auto": "@:common.auto",
             "at": "오스트리아 (at)",
@@ -863,6 +1603,407 @@
           "conduitPairingId": "Conduit 페어링 ID"
         }
       }
+    },
+    "filternet": {
+      "title": "필터넷 분석",
+      "entrySubtitle": "내 인터넷과 필터링에 대한 전체 보고서로, 보관하거나 민원 제기에 사용할 수 있습니다",
+      "intro": "VPN 없이 이 기기에서 인터넷을 테스트하고, 브라우저로 열거나 PDF로 보관하거나 민원과 함께 보낼 수 있는 보고서를 작성합니다. 1~2분 정도 걸리며 속도 테스트를 위해 테스트 파일을 일부 다운로드합니다.",
+      "checks": "DNS(응답 조작 여부 포함), DNS over HTTPS, TLS, QUIC, DoQ, 이름(SNI)으로 차단되는 사이트, Fastly와 클라우드 제공업체를 검사하고, 국내 서버와 해외 서버의 속도를 비교합니다. 이를 바탕으로 약한 안테나, 모뎀, Wi-Fi 문제와 통신사의 필터링을 구분하고 통과할 수 있는 방법을 제안합니다.",
+      "privacy": "보고서에서 내 IP 주소는 숨겨집니다. 어디로도 전송되지 않으며, 공유하기 전까지 보고서는 이 기기에만 있습니다.",
+      "credit": "FilterNet으로 제작됨",
+      "creditSubtitle": "제작: Aiden Azad (V7lthronyx), MIT 라이선스의 오픈 소스입니다. 탭하면 프로젝트를 볼 수 있습니다.",
+      "disconnectFirst": "먼저 연결을 해제하세요. VPN이 켜져 있으면 테스트가 VPN을 거쳐 내 인터넷에 대해 아무것도 알려 주지 못합니다.",
+      "start": "분석",
+      "again": "다시 분석",
+      "stop": "중지",
+      "running": "분석 중: ${percent}%",
+      "stages": {
+        "region": "준비 중",
+        "probes": "DNS, TLS, QUIC 및 차단된 사이트 테스트 중",
+        "speedtest": "국내와 해외 속도 비교 중",
+        "analyze": "보고서 작성 중"
+      },
+      "done": "보고서가 준비되었습니다.",
+      "open": "보고서 열기",
+      "save": "저장",
+      "failed": "분석이 끝나지 않았습니다: ${error}",
+      "noReport": "코어가 보고서 없이 종료되었습니다"
+    },
+    "networkCheck": {
+      "title": "네트워크 점검",
+      "entry": "네트워크 점검",
+      "entryMsg": "VPN 없이 내 네트워크가 무엇을 통과시키는지 확인합니다",
+      "intro": "VPN 없이 이 기기에서 네트워크가 무엇을 통과시키는지 테스트하고, 빠져나갈 수 있는 프록시 종류를 제안합니다. 몇 초 걸리며 약 열두 개의 연결을 만듭니다.",
+      "disconnectFirst": "먼저 연결을 해제하세요. VPN이 켜져 있으면 점검이 VPN을 거쳐 내 네트워크에 대해 아무것도 알려 주지 못합니다.",
+      "start": "점검",
+      "again": "다시 점검",
+      "failed": "점검이 실행되지 않았습니다: ${error}",
+      "answered": "${total}개 중 ${ok}개 응답",
+      "time": "${ms} ms",
+      "checks": {
+        "http": {
+          "title": "일반 HTTP",
+          "about": "연결 확인 서버에 보내는 요청입니다. 로그인 페이지나 필터가 대신 응답할 수 있습니다."
+        },
+        "systemDns": {
+          "title": "내 DNS",
+          "about": "DNS 터널이 서버에 접속하는 방식 그대로 기기 자체의 DNS 서버로 이름을 조회합니다."
+        },
+        "udpDns": {
+          "title": "UDP 기반 공용 DNS",
+          "about": "공용 리졸버에서 이름을 조회합니다. 10.10.34.x 응답은 필터가 주입한 것입니다."
+        },
+        "tls": {
+          "title": "TLS (HTTPS)",
+          "about": "Chrome이 하는 방식으로 잘 알려진 사이트와 핸드셰이크를 합니다. 대부분의 프록시에 필요합니다."
+        },
+        "quic": {
+          "title": "QUIC (UDP)",
+          "about": "잘 알려진 사이트와 QUIC 핸드셰이크를 합니다. UDP 기반 프로토콜에 필요합니다."
+        },
+        "ipv6": {
+          "title": "IPv6",
+          "about": "공용 IPv6 주소에 대한 연결입니다."
+        }
+      },
+      "status": {
+        "checking": "확인 중",
+        "ok": "작동함",
+        "partial": "일부만",
+        "failed": "차단됨"
+      },
+      "suggestion": {
+        "open": {
+          "title": "네트워크가 열려 있는 것 같습니다",
+          "text": "테스트한 모든 사이트에 TLS가 연결됩니다. 어떤 프로토콜이든 작동할 것입니다."
+        },
+        "openNoUdp": {
+          "title": "열려 있지만 UDP가 차단된 것 같습니다",
+          "text": "테스트한 모든 사이트에 TLS가 연결되지만 QUIC은 응답이 없습니다. TLS 기반 프록시를 사용하세요. Hysteria2, TUIC, WireGuard 등 UDP 기반 프로토콜은 작동하지 않을 수 있습니다."
+        },
+        "tls": {
+          "title": "TLS 기반 프록시 사용",
+          "text": "TLS는 일부 사이트에만 연결됩니다. REALITY, CDN 뒤의 프록시, TLS 프래그먼트를 사용하는 프록시가 작동할 것입니다."
+        },
+        "udp": {
+          "title": "UDP 기반 프로토콜 시도",
+          "text": "TLS는 차단되었지만 QUIC은 통과합니다. Hysteria2, TUIC, WireGuard 또는 WARP가 작동할 수 있습니다."
+        },
+        "plain": {
+          "title": "TLS 없는 프록시 시도",
+          "text": "일반 HTTP만 통과합니다. 80번 포트의 WebSocket이나 HTTP 기반 VMess 또는 VLESS가 작동할 수 있으며, CDN 뒤에 두어도 됩니다."
+        },
+        "dnsTunnel": {
+          "title": "DNS 터널 사용",
+          "text": "DNS만 통과합니다. 남은 방법은 DNS 터널(DNSTT, MasterDNS, Soar)입니다. 느리지만 작동할 수 있습니다."
+        },
+        "captive": {
+          "title": "네트워크에 로그인",
+          "text": "사이트 대신 네트워크의 페이지가 응답합니다. 브라우저를 열어 로그인한 다음 다시 점검하세요."
+        },
+        "offline": {
+          "title": "아무것도 통과하지 못합니다",
+          "text": "응답을 받은 점검이 없습니다. 기기가 온라인인지 확인하세요. 네트워크가 지금 모든 것을 차단하고 있을 수 있습니다."
+        }
+      }
+    },
+    "leakTest": {
+      "title": "누수 테스트",
+      "entry": "누수 확인",
+      "again": "다시 테스트",
+      "hero": {
+        "running": "연결 확인 중…",
+        "progress": "${total}개 중 ${done}개 점검 완료",
+        "safe": "누수가 발견되지 않았습니다",
+        "safeMsg": "사이트에는 내가 아닌 프록시가 보입니다.",
+        "unsure": "한 가지를 확인하세요",
+        "unsureMsg": "프록시 밖의 서버가 나타났습니다. 아래에서 내 서버인지 확인하세요.",
+        "leak": "연결이 누수되고 있습니다",
+        "leakMsg": "사이트가 내 실제 네트워크를 볼 수 있습니다. 해결 방법은 아래를 확인하세요.",
+        "routing": "일부 사이트가 프록시를 우회합니다",
+        "routingMsg": "누수는 발견되지 않았지만 라우팅 설정이 일부 사이트를 직접 연결로 보냅니다. 해당 사이트에는 내 실제 주소가 보입니다.",
+        "unknown": "테스트가 끝나지 않았습니다",
+        "unknownMsg": "테스트 서버가 응답하지 않았습니다. 잠시 후 다시 시도하세요.",
+        "disconnected": "테스트하려면 연결하세요",
+        "disconnectedMsg": "연결된 동안 사이트가 나에 대해 알 수 있는 정보를 테스트합니다.",
+        "waiting": "연결을 기다리는 중…",
+        "noTestPort": "테스트가 연결에 도달할 수 없습니다",
+        "noTestPortMsg": "Android는 Hiddify 자체를 VPN 밖에 두므로 테스트는 연결의 비공개 포트를 거치는데, 포트가 열리지 않았습니다. 다시 연결한 뒤 테스트하세요."
+      },
+      "route": {
+        "you": "나",
+        "proxy": "프록시",
+        "sites": "사이트"
+      },
+      "identity": {
+        "title": "사이트에 보이는 정보",
+        "throughProxy": "프록시를 거친 내 주소",
+        "withoutProxy": "내 실제 주소",
+        "notFound": "확인할 수 없습니다",
+        "hint": "주소를 탭하면 표시되고, 길게 누르면 복사됩니다.",
+        "region": "내 지역",
+        "regionFrom": "내 ${sources} 기준"
+      },
+      "kind": {
+        "proxy": "내 프록시",
+        "publicDns": "공용 DNS",
+        "yours": "내 네트워크",
+        "other": "내 프록시 아님",
+        "yourCountry": "내 국가",
+        "configuredDns": "내 DNS"
+      },
+      "source": {
+        "network": "모바일 네트워크",
+        "sim": "SIM 카드",
+        "timeZone": "시간대",
+        "setting": "지역 설정",
+        "language": "언어"
+      },
+      "dns": {
+        "title": "DNS",
+        "about": "DNS는 사이트 이름을 주소로 바꿉니다. 응답하는 쪽은 내가 방문하는 모든 사이트를 볼 수 있습니다.",
+        "checking": "응답하는 서버 확인 중…",
+        "safe": "사이트 이름이 프록시를 통해 조회됩니다",
+        "unsure": "프록시 밖의 DNS 서버가 응답합니다",
+        "leak": "내 네트워크에서 방문한 사이트가 보입니다",
+        "leakCountry": "우리나라의 DNS 서버에서 방문한 사이트가 보입니다",
+        "unknown": "DNS 테스트 서버가 응답하지 않았습니다",
+        "servers": "응답한 서버",
+        "unsureTip": "${org}이(가) 내 인터넷 제공업체라면 DNS가 누수되는 것입니다. 아니라면 프록시가 이 서버를 선택한 것이며 내 정보는 드러나지 않습니다.",
+        "leakTipProxy": "프록시 모드에서는 프록시를 사용하도록 설정되지 않은 앱이 직접 이름을 조회합니다. VPN 모드는 모든 앱의 DNS를 프록시로 보냅니다.",
+        "leakTipVpn": "이름이 프록시 밖에서 조회됩니다. 원격 DNS를 1.1.1.1 같은 공용 서버로 설정하세요.",
+        "notAnswered": "응답하는 것이 내 DNS 서버가 아닙니다",
+        "notAnsweredTip": "${server}이(가) 프록시를 통해 응답하지 않아 Hiddify가 대체 DNS 서버에 요청했습니다. 조회는 여전히 프록시를 거칩니다. 주소를 확인하거나 다른 DNS 서버를 선택하세요.",
+        "yourServer": "내 DNS 서버",
+        "answered": "프록시를 통해 조회에 응답합니다",
+        "notAnsweredShort": "응답하지 않아 대체 서버가 응답했습니다",
+        "notFound": "주소를 찾을 수 없습니다"
+      },
+      "webrtc": {
+        "title": "WebRTC",
+        "about": "브라우저는 통화에 WebRTC를 사용합니다. 어떤 사이트든 프록시를 거쳐도 WebRTC로 내 주소를 물어볼 수 있습니다.",
+        "checking": "STUN 서버에 내 주소를 묻는 중…",
+        "safe": "WebRTC에 프록시 주소만 표시됩니다",
+        "blocked": "UDP가 통과하지 못해 WebRTC에 주소가 표시되지 않습니다",
+        "blockedTip": "UDP가 차단된 동안에는 브라우저 통화가 작동하지 않을 수 있습니다.",
+        "unsure": "WebRTC에 프록시가 아닌 주소가 표시됩니다",
+        "leak": "WebRTC에 내 실제 주소가 표시됩니다",
+        "leakCountry": "WebRTC에 우리나라 주소가 표시됩니다",
+        "noAnswer": "응답 없음",
+        "unsureTip": "${org}이(가) 내 인터넷 제공업체라면 WebRTC가 내 정보를 노출하는 것입니다.",
+        "leakTipProxy": "프록시 모드에서는 UDP가 프록시를 거치지 않습니다. VPN 모드를 사용하거나 브라우저에서 WebRTC를 끄세요.",
+        "leakTipV6": "IPv6 트래픽이 프록시를 우회합니다. 라우팅 설정에서 IPv6를 켜거나 이 기기에서 IPv6를 끄세요.",
+        "leakTipVpn": "UDP가 프록시를 우회합니다. 브라우저에서 WebRTC를 끄거나 이를 차단하는 확장 프로그램을 사용하세요."
+      },
+      "routing": {
+        "title": "라우팅",
+        "about": "라우팅 규칙은 일부 사이트나 앱을 프록시를 우회해 직접 연결로 보낼 수 있습니다. 그런 사이트에는 내 실제 주소가 보이고, 인터넷 제공업체는 내가 방문하는 사이트를 볼 수 있습니다.",
+        "safe": "모든 트래픽이 프록시를 거칩니다",
+        "region": "${region} 사이트가 프록시를 우회합니다",
+        "rules": "내 규칙이 일부 트래픽을 프록시 밖으로 보냅니다",
+        "both": "${region} 사이트와 내 규칙이 프록시를 우회합니다",
+        "regionTip": "${region} 사이트는 직접 연결됩니다. 해당 사이트에는 내 실제 주소가 보이고 인터넷 제공업체도 이를 볼 수 있습니다. 이런 사이트도 프록시를 거치게 하려면 라우팅 설정에서 지역 규칙을 끄세요. 킬 스위치를 켜도 프록시를 거치게 됩니다.",
+        "rulesTip": "이 규칙에 해당하는 트래픽은 내 실제 주소로 직접 연결됩니다. 의도한 동작인지 확인하세요.",
+        "yourRules": "직접 연결하는 내 규칙"
+      },
+      "browser": {
+        "title": "쿠키와 핑거프린트",
+        "verdict": "프록시가 아닌 브라우저에 달려 있습니다",
+        "about": "사이트는 주소와 상관없이 쿠키와 브라우저의 세부 정보로 나를 알아볼 수 있습니다. 프록시는 이를 바꿀 수 없지만 브라우저는 바꿀 수 있습니다.",
+        "tipPrivate": "나와 연결되지 않게 하려는 사이트에는 시크릿 창을 사용하세요.",
+        "tipCookies": "서드 파티 쿠키를 차단하고 추적 방지를 켜세요.",
+        "browsers": "핑거프린팅에 대응하는 브라우저",
+        "browsersAbout": "사이트는 창 크기, 시간대, 운영체제, 버전, 글꼴, 캔버스를 그리고 오디오를 재생하는 방식으로 브라우저를 구별할 수 있습니다. 이 브라우저들은 두 가지 방법 중 하나로 이를 숨깁니다.",
+        "randomOrder": "매번 무작위 순서로 표시되며, 어느 것도 다른 것보다 높게 평가하지 않습니다.",
+        "uniform": "모두와 같게 보임",
+        "randomized": "사이트마다 달라짐",
+        "mullvad": "Mullvad Browser: 모든 사용자가 표준 창 크기(레터박싱), UTC 시간대, 동일한 OS 및 버전 문자열로 똑같이 보이며 캔버스, 오디오, 글꼴 흔적이 없습니다. Tor Project와 함께 만들었으며 Tor 네트워크는 사용하지 않습니다. 프록시와 함께 사용하세요.",
+        "tor": "Tor Browser: Mullvad Browser와 같이 모두 똑같아 보이며, Tor 네트워크를 거칩니다.",
+        "librewolf": "LibreWolf: 핑거프린팅 방지, 레터박싱, UTC 시간대를 켠 Firefox이며 uBlock Origin이 내장되어 있습니다.",
+        "brave": "Brave: 트래커를 차단하고 보고하는 캔버스, 오디오, 글꼴 값을 사이트마다 바꿔 핑거프린트가 따라다니지 않게 합니다. 실제 창 크기는 그대로 보고합니다.",
+        "extensions": "확장 프로그램은 위험합니다. 확장 프로그램은 열어 본 페이지, 쿠키, 입력한 내용을 읽어 외부로 보낼 수 있으며, 하나 추가할 때마다 브라우저가 더 쉽게 구별됩니다. 브라우저에 기본 포함된 것(Mullvad Browser와 LibreWolf의 uBlock Origin)만 쓰고, 완전히 신뢰할 수 없는 것은 설치하지 마세요.",
+        "tipTest": "사이트에서 내 브라우저가 얼마나 고유하게 보이는지 확인하세요.",
+        "test": "브라우저 테스트"
+      },
+      "action": {
+        "useVpn": "VPN 모드 사용",
+        "dnsSettings": "DNS 설정",
+        "routingSettings": "라우팅 설정"
+      },
+      "details": {
+        "network": "네트워크",
+        "range": "범위",
+        "place": "위치",
+        "timeZone": "시간대",
+        "registered": "${country}에 등록됨"
+      },
+      "ipv6": {
+        "title": "IPv4 및 IPv6",
+        "about": "많은 네트워크가 IPv4와 함께 IPv6도 전달합니다. 프록시가 IPv4만 전달하면 IPv6 트래픽이 프록시를 우회하여 내 실제 주소가 드러날 수 있습니다.",
+        "checking": "IPv4와 IPv6로 내 주소 확인 중…",
+        "safe": "IPv6가 프록시를 거칩니다",
+        "none": "IPv6가 통과하지 못하므로 누수될 수 없습니다",
+        "unsure": "IPv6가 프록시가 아닌 다른 네트워크에서 나갑니다",
+        "leak": "IPv6가 프록시를 우회합니다",
+        "leakCountry": "IPv6에 우리나라 주소가 표시됩니다",
+        "unknown": "IPv4 및 IPv6 테스트 서버가 응답하지 않았습니다",
+        "unsureTip": "${org}이(가) 내 인터넷 제공업체라면 IPv6 트래픽이 프록시를 우회하는 것입니다. 라우팅 설정에서 IPv6를 켜거나 이 기기에서 IPv6를 끄세요.",
+        "leakTip": "IPv6 트래픽이 프록시를 우회합니다. 라우팅 설정에서 IPv6를 켜거나 이 기기에서 IPv6를 끄세요.",
+        "noAnswer": "통과하지 못함",
+        "preferred": "먼저 시도",
+        "fallback": "대체"
+      },
+      "torrent": {
+        "title": "토렌트",
+        "about": "토렌트 클라이언트는 트래커와 피어에게 자신에게 접속할 수 있는 주소를 알립니다. 브라우저는 괜찮아도 토렌트는 프록시를 우회할 수 있습니다.",
+        "idle": "선택 사항: 토렌트 클라이언트 테스트",
+        "waiting": "토렌트 클라이언트를 기다리는 중…",
+        "safe": "토렌트 클라이언트에 프록시 주소가 표시됩니다",
+        "unsure": "토렌트 클라이언트에 프록시가 아닌 주소가 표시됩니다",
+        "leak": "토렌트 클라이언트에 내 실제 주소가 표시됩니다",
+        "leakCountry": "토렌트 클라이언트에 우리나라 주소가 표시됩니다",
+        "howTo": "이 마그넷 링크를 토렌트 클라이언트에 추가하세요. 아무것도 다운로드하지 않으며, 유일한 트래커인 ipleak.net이 클라이언트가 알리는 주소를 기록합니다. 결과는 몇 초 안에 여기에 표시됩니다.",
+        "start": "마그넷 링크 받기",
+        "copy": "링크 복사",
+        "open": "토렌트 앱에서 열기",
+        "port": "포트 ${port}",
+        "unsureTip": "${org}이(가) 내 인터넷 제공업체라면 토렌트 클라이언트가 프록시를 우회하는 것입니다.",
+        "leakTip": "토렌트 클라이언트가 프록시를 우회합니다. VPN 모드를 사용하거나 클라이언트의 프록시를 Hiddify의 로컬 프록시로 설정하세요.",
+        "noAnswer": "ipleak.net이 응답하지 않았습니다. 다시 시도하는 중…"
+      },
+      "services": {
+        "title": "서비스",
+        "about": "사용 중인 프록시를 통해 브라우저처럼 각 서비스에 요청해, 그곳에서 작동하는지와 어느 국가로 인식하는지 확인합니다. 서비스를 탭하면 확인 방법을 볼 수 있습니다.",
+        "running": "${total}개 중 ${done}개 응답",
+        "summary": "${total}개 중 ${available}개 작동"
+      },
+      "more": {
+        "title": "사이트에 보이는 그 밖의 정보",
+        "verdict": "브라우저와 기기에 달려 있습니다",
+        "about": "브라우저는 주소 외에도 시간대와 언어를 사이트에 알리며 위치도 요청할 수 있습니다. 프록시는 이 중 아무것도 바꾸지 않습니다.",
+        "timeZone": "시간대",
+        "languages": "언어",
+        "unknown": "알 수 없음",
+        "mismatch": "시간대는 ${country}인데 주소는 다른 곳입니다. 사이트가 프록시 사용을 알아챌 수 있습니다.",
+        "suggestZone": "주소가 ${zone} 시간대에 있는 것 같습니다. IP를 바탕으로 한 추측입니다. 맞추려면 이 기기를 해당 시간대로 설정하고, 연결을 해제하면 원래대로 되돌리세요.",
+        "dateSettings": "날짜 및 시간 설정",
+        "tipLocation": "브라우저가 내 위치를 사용하지 못하게 하거나 매번 묻도록 하세요.",
+        "test": "ipleak.net에서 전체 점검"
+      },
+      "copied": "복사했습니다",
+      "privacy": "이 테스트는 ipleak.net, bash.ws, ip.sb와 Google 및 Cloudflare의 STUN 서버에 요청합니다. Hiddify로는 아무것도 전송되지 않습니다."
+    },
+    "connections": {
+      "title": "연결",
+      "notRunning": "연결하면 VPN을 통과하는 트래픽을 볼 수 있습니다.",
+      "empty": "현재 연결이 없습니다.",
+      "error": "연결을 읽을 수 없습니다: ${message}",
+      "filter": "검색하거나 테스트할 사이트 입력",
+      "noMatch": "지금은 ${query}에 대한 연결이 없습니다. 연결이 어디로 갈지 테스트하세요.",
+      "testRoute": "경로 테스트",
+      "routeOf": "${query}의 경로",
+      "count": "연결 ${n}개",
+      "close": "연결 닫기",
+      "closeAll": "모든 연결 닫기",
+      "closeFailed": "닫을 수 없습니다: ${message}",
+      "finalRule": "규칙 없음: 최종 아웃바운드",
+      "showPrograms": "프로그램 이름 표시",
+      "showProgramsMsg": "각 연결을 연 프로그램을 시스템에 물어봅니다. CPU를 조금 더 사용하며 다시 연결됩니다.",
+      "routeTest": {
+        "title": "경로 테스트",
+        "subtitle": "사이트가 어디로 갈까요? 아무것도 열리지 않습니다.",
+        "hint": "도메인, IP 주소 또는 링크",
+        "site": "사이트",
+        "address": "IP 주소 (선택)",
+        "addressHelp": "DNS 조회 대신 사용됩니다",
+        "app": "앱 (선택)",
+        "chooseApp": "앱 선택",
+        "port": "포트",
+        "offlineNote": "연결되어 있지 않아 DNS를 조회하지 않았습니다. IP 주소 기준 규칙도 확인하려면 사이트의 IP 주소를 입력하세요.",
+        "missingRuleSets": "다음 규칙 목록을 다운로드할 수 없어 확인하지 못했습니다: ${names}",
+        "test": "테스트",
+        "dnsAnswer": "DNS 응답",
+        "dnsServers": "DNS 서버",
+        "dnsRules": "DNS 규칙",
+        "noDnsRule": "일치하는 DNS 규칙 없음: 기본 서버",
+        "rule": "라우팅 규칙",
+        "noRule": "일치하는 규칙 없음: 최종 아웃바운드",
+        "outbound": "경유",
+        "blocked": "차단됨",
+        "dnsHijack": "앱 자체 DNS가 응답했습니다",
+        "error": "테스트할 수 없습니다: ${message}",
+        "note": "요청에서 사이트 이름이 보인다고 가정합니다. 앱이 읽을 수 없는 연결처럼 실제 연결은 다를 수 있습니다."
+      }
+    },
+    "killSwitch": {
+      "title": "킬 스위치",
+      "subtitle": "VPN이 끊어져도 누수가 없습니다",
+      "on": "켜짐",
+      "off": "꺼짐",
+      "modeLocked": "킬 스위치가 VPN 모드를 유지합니다",
+      "stopHint": "킬 스위치가 켜져 있습니다. 버튼을 길게 눌러 중지하거나 킬 스위치 설정에서 끄세요.",
+      "holdToStop": "길게 눌러 중지",
+      "tipBlocks": "VPN을 우회해 나가는 트래픽이 없습니다",
+      "tipHold": "연결 버튼을 길게 눌러 중지",
+      "tipStrict": "VPN 모드, 엄격한 라우팅, 지역 우회 없음",
+      "tipCustomRouting": "VPN 모드, 엄격한 라우팅, 내 라우팅 규칙",
+      "heroOn": "트래픽이 VPN을 통해서만 나갈 수 있습니다",
+      "heroOff": "VPN 밖으로 아무것도 나가지 않도록 켜세요",
+      "how": {
+        "title": "보호 방식",
+        "vpn": "엄격한 라우팅으로 VPN 모드에서 실행되므로 모든 앱이 터널을 거칩니다.",
+        "region": "내 지역의 사이트도 프록시를 우회하지 않고 프록시를 거칩니다.",
+        "customRouting": "사용자 지정 라우팅이 켜져 있습니다. 내 지역의 사이트와 라우팅 규칙이 직접 연결로 보내는 사이트는 프록시를 우회하며 내 실제 IP가 보입니다.",
+        "drop": "VPN이 연결되는 동안, 그리고 VPN이 끊어지거나 Hiddify가 저절로 중지되면 트래픽은 직접 나가지 않고 차단됩니다."
+      },
+      "options": "옵션",
+      "firewall": "방화벽 차단",
+      "firewallSubtitle": "시스템 방화벽 규칙이 터널 밖의 모든 것을 차단하며, 코어가 충돌해도 마찬가지입니다.",
+      "firewallStatus": "방화벽",
+      "firewallActive": "활성: 터널 밖 트래픽이 차단됨",
+      "firewallInactive": "비활성",
+      "firewallUnknown": "확인할 수 없음: 한 번 연결하여 확인하세요",
+      "firewallCheck": "확인",
+      "allowLan": "로컬 네트워크 허용",
+      "allowLanSubtitle": "트래픽이 차단된 동안에도 프린터, NAS, 공유기는 계속 사용할 수 있습니다.",
+      "applePush": "VPN을 통한 푸시 알림",
+      "applePushSubtitle": "Apple 알림이 프록시를 사용하며 프록시가 꺼지면 중단됩니다. iOS 16.4 이상. 다시 연결하면 적용됩니다.",
+      "applePushTurnsOn": "킬 스위치를 켭니다.",
+      "customRouting": "사용자 지정 라우팅",
+      "customRoutingSubtitle": "킬 스위치가 없을 때처럼 내 지역과 라우팅 규칙이 적용됩니다. 직접 연결로 보낸 사이트에는 내 실제 IP가 보입니다.",
+      "customRoutingWarning": {
+        "title": "사용자 지정 라우팅을 켤까요?",
+        "msg": "내 지역의 사이트와 라우팅 규칙이 직접 연결로 보내는 사이트가 프록시를 우회합니다. IP가 노출될 수 있으며, 해당 사이트에는 VPN이 아닌 내 실제 IP와 네트워크가 보입니다.",
+        "confirm": "켜기"
+      },
+      "hold": "길게 눌러 중지",
+      "holdSubtitle": "연결 버튼, 트레이, 알림, 타일을 탭해도 VPN이 중지되지 않습니다.",
+      "quick": "빠른 설정에 표시",
+      "quickSubtitle": "킬 스위치가 켜져 있는 동안에는 항상 그곳에 표시됩니다.",
+      "exitTimeZone": "맞는 시간대 제안",
+      "exitTimeZoneSubtitle": "누수 테스트가 이 기기의 시간대와 서버의 시간대를 비교하고, 서버가 바뀌면 다시 확인합니다. 시간대를 직접 바꾸지는 않습니다.",
+      "alwaysOn": "상시 VPN",
+      "alwaysOnSubtitle": "Android 설정에서 “VPN 없는 연결 차단”도 켜세요. 그러면 Hiddify가 실행 중이 아닐 때도 트래픽이 계속 차단됩니다.",
+      "leakTest": "누수 확인",
+      "leakTestSubtitle": "사이트가 나에 대해 알 수 있는 정보 확인",
+      "warning": {
+        "title": "킬 스위치를 켤까요?",
+        "intro": "Hiddify가 모든 데이터를 VPN 안에 가둡니다. 이는 다음을 의미합니다.",
+        "noInternet": "VPN이 끊어지거나 연결할 수 없으면 다시 연결되거나 킬 스위치를 끌 때까지 인터넷을 사용할 수 없습니다.",
+        "vpnMode": "VPN 모드가 필수이며 켜져 있는 동안에는 변경할 수 없습니다.",
+        "admin": "이 컴퓨터에서는 방화벽 규칙을 유지하기 위해 관리자 권한으로 실행됩니다.",
+        "region": "내 지역의 사이트도 프록시를 거칩니다. 속도가 느려질 수 있고, 국내에서만 열리는 사이트는 열리지 않을 수 있습니다. 킬 스위치 옵션의 사용자 지정 라우팅을 사용하면 직접 연결로 보냅니다.",
+        "hold": "연결을 해제하려면 연결 버튼을 길게 누르세요.",
+        "confirm": "켜기",
+        "system": "Apple의 VPN은 모든 트래픽을 터널로 보내고 터널이 끊어져 있는 동안에는 차단합니다. 방화벽 규칙이나 관리자 권한이 필요 없습니다."
+      },
+      "bySystem": "시스템이 유지함",
+      "bySystemSubtitle": "Apple의 VPN은 모든 트래픽을 터널로 보내고 터널이 끊어져 있는 동안에는 차단합니다. 방화벽 규칙이나 관리자 권한이 필요 없습니다.",
+      "releaseFailed": {
+        "title": "방화벽이 아직 켜져 있습니다",
+        "msg": "Hiddify가 킬 스위치 방화벽을 제거하지 못해 인터넷이 계속 차단되어 있을 수 있습니다. Hiddify는 백그라운드에서 계속 시도합니다. 지금 다시 시도할까요?",
+        "retry": "다시 시도"
+      }
     }
   },
   "components": {
@@ -888,6 +2029,25 @@
         "other": "$days일 남음"
       },
       "remainingUnlimited": "무제한",
+      "updatedJustNow": "방금 업데이트됨",
+      "updatedMinutesAgo(plural, param=n)": {
+        "one": "${n}분 전 업데이트됨",
+        "other": "${n}분 전 업데이트됨"
+      },
+      "updatedHoursAgo(plural, param=n)": {
+        "one": "${n}시간 전 업데이트됨",
+        "other": "${n}시간 전 업데이트됨"
+      },
+      "updatedDaysAgo(plural, param=n)": {
+        "one": "${n}일 전 업데이트됨",
+        "other": "${n}일 전 업데이트됨"
+      },
+      "updatedShort": {
+        "now": "방금",
+        "minutes": "${n}분",
+        "hours": "${n}시간",
+        "days": "${n}일"
+      },
       "remainingTrafficSemanticLabel": "트래픽 ${total} 중 ${consumed} 사용",
       "remainingTraffic": "남은 트래픽",
       "openWebPage": "웹 페이지 열기",
@@ -901,7 +2061,8 @@
       "title": "정렬 기준",
       "sort": {
         "name": "이름순",
-        "lastUpdate": "최근 업데이트순"
+        "lastUpdate": "최근 업데이트순",
+        "manual": "내 순서"
       },
       "direction": {
         "newestFirst": "최신순",
@@ -959,6 +2120,10 @@
         "title": "프로필을 추가할까요?",
         "message": "“${host}”의 외부 링크가 새 프로필을 추가하려고 합니다. 가져올까요?"
       },
+      "addProfileFromFilesWarning": {
+        "title": "파일에서 프로필을 추가할까요?",
+        "message": "다음 파일이 Hiddify로 열렸습니다.\n${names}\n프로필로 추가할까요?"
+      },
       "importRouteRuleByDeepLinkWarning": {
         "title": "라우팅 규칙을 가져올까요?",
         "message": "라우팅 규칙은 트래픽이 어디로 갈지 결정합니다.\n신뢰할 수 있는 출처에서만 가져오세요."
@@ -1012,6 +2177,20 @@
           "cons": [
             "Telegram, 많은 게임, 일부 업데이트 도구처럼 시스템 프록시를 무시하는 앱은 보호되지 않습니다.",
             "이런 앱이 작동하지 않으면 VPN 모드를 선택하세요."
+          ]
+        },
+        "routerMode": "라우터 모드",
+        "routerCovers": "이 컴퓨터와 이 컴퓨터를 게이트웨이로 쓰는 기기",
+        "useRouter": "라우터 모드 사용",
+        "helpRouter": {
+          "what": "전체 네트워크를 위한 VPN 모드입니다. 이 컴퓨터를 게이트웨이로 쓰는 휴대폰, TV, 컴퓨터의 트래픽도 Hiddify가 처리하므로 해당 기기에서는 따로 설정할 것이 없습니다.",
+          "pros": [
+            "이 컴퓨터를 거치는 모든 기기가 Hiddify를 통과합니다.",
+            "nftables를 사용하므로 빠르고, 프록시 설정을 무시하는 앱에도 계속 작동합니다."
+          ],
+          "cons": [
+            "VPN 모드와 마찬가지로 관리자 권한이 필요합니다.",
+            "다른 기기가 이 컴퓨터를 게이트웨이로 사용해야 합니다."
           ]
         }
       },
@@ -1076,8 +2255,117 @@
       "country": "국가",
       "tapToTest": "탭하여 테스트",
       "error": "실패 이유",
+      "realityRejected": "서버가 이 앱을 받아들이지 않았습니다. 링크가 오래되었을 가능성이 높습니다(키, short id 또는 서버 이름이 변경됨). 제공자에게 링크를 다시 받고, 기기의 날짜와 시간이 올바른지 확인하세요.",
       "keepLoaded": "프록시 고정",
-      "keepLoadedBody": "핑과 상관없이 가장 빠른 프록시와 함께 로드된 채 테스트됩니다."
+      "keepLoadedBody": "핑과 상관없이 가장 빠른 프록시와 함께 로드된 채 테스트됩니다.",
+      "changeCountry": "국가 변경",
+      "services": "서비스"
+    },
+    "serviceCheck": {
+      "title": "서비스 점검",
+      "subtitle": "이 프록시로 다음 서비스가 작동하는지, 그리고 이 프록시를 어디로 인식하는지 확인합니다",
+      "checkAgain": "다시 점검",
+      "request": "다른 서비스 요청",
+      "failed": "점검을 실행할 수 없습니다: ${error}",
+      "seenAs": "${ip}(으)로 인식됨",
+      "categories": {
+        "ai": "AI",
+        "streaming": "스트리밍",
+        "social": "소셜",
+        "ipReputation": "IP 평판"
+      },
+      "status": {
+        "checking": "확인 중…",
+        "available": "사용 가능",
+        "partial": "일부만",
+        "blocked": "차단됨",
+        "unknown": "알 수 없음",
+        "failed": "응답 없음"
+      },
+      "services": {
+        "googleSearch": "Google 검색",
+        "wikipediaEditing": "Wikipedia 편집",
+        "steam": "Steam 스토어",
+        "ipType": "주소 유형"
+      },
+      "details": {
+        "originalsOnly": "Netflix 오리지널만",
+        "captcha": "Google이 CAPTCHA를 요구함",
+        "editingBlocked": "이 주소에서의 편집이 차단됨",
+        "notOffered": "이 지역에서는 제공되지 않음",
+        "challenge": "사이트가 브라우저에 사람임을 증명하라고 요구합니다",
+        "googlePlaces": "Google이 이 주소를 ${country}(으)로 인식하며 해당 국가 기준으로 처리할 수 있습니다",
+        "offeredFrom": "${price}부터 판매 중",
+        "noPlan": "페이지에 요금제가 없고 이유도 알려 주지 않습니다",
+        "addressCountry": "페이지에 지역이 표시되지 않으며 주소의 국가로 결정됩니다",
+        "telegramAppsOnly": "앱은 연결되지만 t.me는 열리지 않습니다",
+        "telegramSiteOnly": "t.me는 열리지만 Telegram 서버가 앱에 응답하지 않습니다",
+        "awsSiteOnly": "aws.amazon.com은 열리지만 콘솔 로그인 페이지는 열리지 않습니다",
+        "awsConsoleOnly": "콘솔 로그인 페이지는 열리지만 aws.amazon.com은 열리지 않습니다"
+      },
+      "sheet": {
+        "howChecked": "점검 방법",
+        "requests": "프록시를 통한 요청",
+        "noRequests": "점검에서 요청을 보내지 않았습니다",
+        "noAnswer": "응답 없음",
+        "time": "${ms} ms",
+        "error": "응답 없음: ${error}",
+        "redirects": "리디렉션 경유",
+        "location": "리디렉션 대상",
+        "found": "판정의 근거",
+        "answer": "응답",
+        "copy": "세부 정보 복사",
+        "copied": "복사했습니다",
+        "report": "잘못된 결과 신고"
+      },
+      "about": {
+        "chatgpt": "OpenAI의 API에 해당 국가가 지원되는지 묻습니다. ChatGPT가 제공되지 않는 곳에서는 \"unsupported_country\"로 응답합니다. 국가는 chatgpt.com 앞단의 Cloudflare가 이 주소를 어디로 인식하는지에 따릅니다.",
+        "claude": "리디렉션을 따라가지 않고 claude.ai를 엽니다. Claude가 제공되지 않는 곳에서는 방문자를 \"지역에서 사용할 수 없음\" 페이지로 보냅니다. 국가는 claude.ai 앞단의 Cloudflare가 이 주소를 어디로 인식하는지에 따릅니다.",
+        "gemini": "CAPTCHA 없이 응답해야 하는 gemini.google.com을 열고, 서비스가 보는 주소의 국가를 조회한 뒤 Gemini가 제공되는 Google의 국가 목록에서 찾습니다. Google 자체 페이지가 VPN 출구를 사용자의 출신 국가로 잘못 인식하기도 합니다. 해당 국가에서 Gemini가 제공되지 않으면 결과는 알 수 없음입니다.",
+        "grok": "grok.com을 열어 xAI가 이 주소를 어느 국가로 인식하는지와 그곳에서 Grok을 사용할 수 없다고 페이지에 나오는지 확인합니다.",
+        "copilot": "응답해야 하는 copilot.microsoft.com을 열어, Copilot과 서비스를 공유하는 Bing이 이 주소를 어느 지역으로 인식하는지 확인합니다.",
+        "antigravity": "응답해야 하는 antigravity.google을 열고, 서비스가 보는 주소의 국가를 조회한 뒤 Antigravity가 제공되는 Google의 국가 목록에서 찾습니다. Google이 이 주소를 목록에 없는 국가로 인식하면 결과는 알 수 없음입니다. Antigravity는 Google 계정의 국가도 기준으로 삼는데, 이는 어떤 점검으로도 알 수 없습니다.",
+        "netflix": "Netflix가 있는 곳이면 어디서나 제공되는 Netflix 오리지널과, Netflix가 이 주소를 자국으로 인식하는 곳에서만 제공되는 라이선스 작품을 엽니다. 국가는 Netflix가 리디렉션하는 주소에 들어 있습니다. 오리지널만 열리면 오리지널만으로 표시됩니다.",
+        "youtubePremium": "youtube.com/premium을 열어 판매 중인 요금제(가격, 체험 버튼)를 찾습니다. YouTube는 이 주소를 인식한 지역에서만 Premium을 판매하며, 그 외에는 \"Premium은 현재 국가에서 사용할 수 없습니다\"라고 표시합니다. \"광고 없음\" 문구와 국가는 어디서나 페이지에 나오므로 그것만으로는 아무것도 판단할 수 없습니다.",
+        "spotify": "리디렉션을 따라가지 않고 spotify.com/premium을 열어 방문자를 보내는 국가를 확인합니다.",
+        "primeVideo": "primevideo.com을 열어 페이지의 지역과 그곳에서 서비스가 제한된다고 나오는지 확인합니다.",
+        "tiktok": "tiktok.com을 열어 페이지의 지역을 확인합니다. TikTok이 일부 주소에 처음 보여 주는 짧은 페이지처럼 지역이 표시되지 않으면 주소의 국가로 결정합니다. TikTok은 중국, 홍콩, 인도에서 제공되지 않습니다.",
+        "discord": "Discord의 앱이 어디로 연결하는지 Discord API에 묻습니다. 계정 없이 응답합니다. 음성 및 영상 통화는 확인하지 않습니다.",
+        "telegram": "Telegram 앱이 연결하는 서버 중 하나에 계정이 필요 없는 연결의 첫 메시지를 보내고 t.me를 엽니다. 둘 중 하나만 응답하면 결과는 일부만입니다. 음성 및 영상 통화는 확인하지 않습니다.",
+        "googleSearch": "Google에서 검색합니다. Google은 봇으로 의심되는 주소를 CAPTCHA 페이지로 보내거나 \"요청이 너무 많음\"으로 거부합니다.",
+        "wikipediaEditing": "Wikipedia 샌드박스의 편집 페이지를 엽니다. Wikipedia는 공개 프록시와 호스팅 네트워크를 차단하므로, 이 주소에서의 편집이 차단되면 이 페이지에 표시됩니다.",
+        "steam": "Steam 스토어를 열어 가격을 표시하는 국가를 확인합니다.",
+        "notebooklm": "CAPTCHA 없이 응답해야 하는 notebooklm.google.com을 열고, 서비스가 보는 주소의 국가를 조회한 뒤 NotebookLM이 제공되는 Google의 국가 목록(Gemini 웹 앱과 같은 국가)에서 찾습니다. Google이 이 주소를 목록에 없는 국가로 인식하면 결과는 알 수 없음입니다. NotebookLM은 Google 계정의 국가도 기준으로 삼는데, 이는 어떤 점검으로도 알 수 없습니다.",
+        "qwen": "주소를 거부하거나 해당 지역에서 Qwen을 사용할 수 없다고 하지 않고 응답해야 하는 chat.qwen.ai를 엽니다. Qwen은 국가 목록을 공개하지 않으므로 다른 기준은 없으며, 표시되는 국가는 주소의 국가입니다.",
+        "metaAi": "Meta AI 앱과 Muse 모델의 사이트인 meta.ai를 열며, 주소를 거부하거나 해당 지역에서 Meta AI를 사용할 수 없다고 하지 않고 응답해야 합니다. Meta는 제재 대상 국가, 러시아, 중국 어디에서도 제공하지 않으며, 그곳에서는 주소의 국가로 결정합니다.",
+        "perplexity": "perplexity.ai를 엽니다. 많은 프록시에서 그렇듯 사이트가 먼저 브라우저에 사람임을 증명하라고 요구하면, 계정 없이 응답하는 Perplexity API에 대신 묻습니다. 표시되는 국가는 사이트가 이 주소를 인식한 국가입니다.",
+        "youtubeMusic": "YouTube Premium과 마찬가지로 youtube.com/musicpremium을 열어 판매 중인 요금제(가격, 체험 버튼)를 찾습니다. YouTube는 이 주소를 인식한 지역에서만 Music Premium을 판매하며, 그 외에는 \"Premium은 현재 국가에서 사용할 수 없습니다\"라고 표시합니다.",
+        "playstation": "리디렉션을 따라가지 않고 playstation.com을 엽니다. Sony 네트워크는 신뢰하지 않는 주소를 거부하고(\"Access Denied\") 나머지는 해당 국가 사이트로 보냅니다. PlayStation Network는 러시아, 벨라루스, 제재 대상 국가에서 제공되지 않습니다.",
+        "aws": "aws.amazon.com과 AWS 콘솔 로그인 페이지를 엽니다. 둘 중 하나만 열리면 결과는 일부만입니다. AWS는 계정의 국가와 결제 카드도 기준으로 삼는데, 이는 어떤 점검으로도 알 수 없습니다.",
+        "ipType": "서비스가 보는 주소가 어디에 있는지, 그리고 사이트가 거부하는 이유가 되는 데이터센터, VPN, 프록시, Tor 중 어디에 속하는지를 위험 점수 및 네트워크와 함께 ipquery.io에 묻습니다. ipquery.io가 응답하지 않으면 Cloudflare가 국가를 알려 줍니다."
+      },
+      "address": {
+        "title": "서비스가 보는 주소",
+        "network": "네트워크",
+        "isp": "제공자",
+        "timeZone": "시간대",
+        "coordinates": "좌표",
+        "risk": "위험 점수",
+        "riskLow": "낮음",
+        "riskMedium": "보통",
+        "riskHigh": "높음",
+        "kinds": {
+          "residential": "가정용",
+          "datacenter": "데이터센터",
+          "vpn": "VPN",
+          "proxy": "프록시",
+          "tor": "Tor",
+          "mobile": "모바일"
+        },
+        "source": "${source} 기준",
+        "copy": "주소 복사",
+        "copied": "주소를 복사했습니다"
+      }
     },
     "windowClosing": {
       "askEachTime": "매번 묻기",
@@ -1097,7 +2385,8 @@
       "hidePassword": "비밀번호 숨기기"
     },
     "qrScanner": {
-      "notFound": "이 이미지에서 QR 코드를 찾을 수 없습니다"
+      "notFound": "이 이미지에서 QR 코드를 찾을 수 없습니다",
+      "cameraFailed": "카메라를 시작하지 못했습니다. 대신 코드 이미지를 선택할 수 있습니다."
     },
     "crashReport": {
       "recommended": "권장",
@@ -1109,6 +2398,23 @@
       "notEncrypted": "로그가 암호화되지 않았습니다",
       "title": "지난번에 Hiddify가 충돌했습니다",
       "msg": "고칠 수 있도록 보고서를 보내 주세요. 로그가 함께 전송됩니다.",
+      "outOfMemoryTitle": "iOS가 VPN을 종료했습니다",
+      "outOfMemoryMsg": "iOS가 허용하는 것보다 많은 메모리가 필요했습니다. 고칠 수 있도록 보고서를 보내 주세요. 로그가 함께 전송됩니다.",
+      "closedByDeviceTitle": "기기가 Hiddify를 종료했습니다",
+      "closedByDeviceMsg": "VPN이 중지되었지만 충돌은 아닙니다. VPN을 계속 켜 두려면 Hiddify의 절전 기능을 끄고, 휴대폰에 자동 시작 설정이 있다면 허용하세요.",
+      "closedByDeviceSteps": {
+        "msg": "VPN도 중지되었습니다. 충돌은 아닙니다. VPN을 켜 두려면 다음을 해 보세요.",
+        "recents": "최근 앱에 유지",
+        "recentsMsg": "Hiddify를 스와이프해서 닫지 말고 그 자리에 고정하세요.",
+        "battery": "배터리",
+        "batteryMsg": "Hiddify가 제한 없이 실행되도록 허용하세요.",
+        "batteryButton": "최적화 끄기",
+        "autostart": "자동 시작",
+        "autostartMsg": "휴대폰에 설정이 있다면 허용하세요.",
+        "appSettings": "앱 설정 열기",
+        "sendReport": "보고서 보내기",
+        "dontShowAgain": "다시 표시하지 않기"
+      },
       "sendHiddify": "Hiddify로 보내기",
       "sendHiddifyMsg": "앱이 보고서를 직접 업로드합니다",
       "sent": "보고서를 보냈습니다. 감사합니다!",
@@ -1185,16 +2491,28 @@
       "pickByHand": "프록시 직접 선택",
       "region": "지역",
       "anyRegion": "모든 지역",
+      "sameCountry": "서버 국가에서 출구",
+      "sameCountryHint": "서버와 출구가 서로 다른 국가에 있는 프록시와 CDN 뒤의 일부 프록시를 제외합니다",
+      "kind": "프로토콜",
+      "anyKind": "모든 프로토콜",
+      "protocols": "프로토콜",
+      "transports": "전송 방식",
       "keepAnswering": "작동하는 프록시 유지",
       "keepingAnswering": "작동하는 프록시만 실행",
       "answering": "작동 중",
       "everyOne": "전체",
+      "keepingFirst": "작동하는 처음 $n개만 실행하고 나머지는 일시 중지합니다",
       "quick": "빠른 테스트",
       "quickHint": "가장 빠른 프록시를 찾으면 멈춥니다",
       "quickHelp": "어떻게 작동하나요?",
       "quickFirst": "지난번에 가장 빨랐던 프록시를 먼저 테스트합니다",
       "quickStop": "나머지가 이전에 더 느렸다면 테스트를 멈춥니다",
-      "quickNew": "새 프록시와 하루 동안 테스트하지 않은 프록시는 항상 테스트합니다"
+      "quickNew": "새 프록시와 하루 동안 테스트하지 않은 프록시는 항상 테스트합니다",
+      "firstFound": "처음 작동하는 프록시에서 멈춤",
+      "firstFoundHint": "프록시 $found개가 작동하면 멈추고 가장 빠른 $keep개를 유지합니다",
+      "firstFoundStop": "프록시 $found개가 응답하면 바로 테스트를 멈춥니다. 그중 가장 빠른 $keep개만 유지되고 나머지는 테스트하지 않습니다",
+      "firstFoundSaves": "작동하는 프록시가 적은 큰 구독에서 데이터, 배터리, 메모리를 아낍니다",
+      "firstFoundLater": "한 시간마다 나머지를 다시 테스트하며, 더 빠른 프록시가 자리를 차지합니다"
     },
     "keepTags": {
       "title": "프록시 선택",
@@ -1216,6 +2534,9 @@
       "wake": "모두 실행하여 테스트",
       "offline": "연결하면 핑을 보고 테스트할 수 있습니다.",
       "offlineTitle": "연결되지 않음",
+      "otherProfileTitle": "활성 프로필이 아닙니다",
+      "otherProfile": "다른 프로필이 활성 상태입니다. 이 프로필로 전환하고 연결하면 핑을 볼 수 있습니다.",
+      "switchProfile": "전환",
       "shown": "$n개 표시됨",
       "noMatch": "일치하는 프록시가 없습니다",
       "chosenHint": "위에서 프록시를 탭하여 선택하세요",
@@ -1224,6 +2545,8 @@
       "protocol": "프로토콜",
       "country": "지역",
       "anyProtocol": "모든 프로토콜",
+      "transport": "전송 방식",
+      "anyTransport": "모든 전송 방식",
       "anyCountry": "모든 지역",
       "otherCountries": "기타"
     },
@@ -1271,6 +2594,19 @@
       "join": "채널 참여"
     }
   },
+  "desktopControl": {
+    "profiles": "프로필",
+    "proxies": "프록시",
+    "moreProxies": "모든 프록시…",
+    "copyProxyCommand": "터미널용 프록시 명령 복사",
+    "shellPosix": "Bash / Zsh",
+    "shellPowershell": "PowerShell",
+    "shellCmd": "명령 프롬프트",
+    "proxyCommandCopied": "프록시 명령을 복사했습니다. 터미널에 붙여넣으세요",
+    "localPortClosed": "VPN 모드에서는 로컬 프록시가 닫혀 있습니다. 터미널에서 사용하려면 로컬 프록시에서 “VPN 모드에서도 열어 두기”를 켜세요.",
+    "killSwitchKeepsVpn": "킬 스위치가 VPN 모드를 유지합니다",
+    "noOtherMode": "전환할 다른 모드가 없습니다"
+  },
   "connection": {
     "tapToConnect": "탭하여 연결",
     "connect": "연결",
@@ -1287,6 +2623,8 @@
     "errorDetails": "오류 세부 정보",
     "reconnect": "다시 연결",
     "reconnectMsg": "변경 사항을 적용하기 위해 다시 연결하는 중…",
+    "linkConnectAsk": "링크가 Hiddify에 연결을 요청합니다. 지금 연결할까요?",
+    "linkDisconnectAsk": "링크가 Hiddify에 연결 해제를 요청합니다. 지금 연결을 해제할까요?",
     "forwarding": {
       "title": "Windows의 IP 전달이 VPN을 막고 있습니다",
       "message": "“${adapter}”에서 켜져 있습니다. 끄면 이 어댑터의 모바일 핫스폿과 인터넷 공유가 중지됩니다. 연결을 끊으면 Hiddify가 다시 켭니다.",
@@ -1317,6 +2655,8 @@
     }
   },
   "errors": {
+    "githubUnreachable": "GitHub에서 다운로드할 수 없습니다. 이 네트워크에서 GitHub가 차단되었을 수 있습니다. 프록시에 연결한 뒤 다시 시도하거나, 설정 › 라우팅에서 GitHub 프록시를 지정하세요.",
+    "tryAgain": "다시 시도",
     "unexpected": "예기치 않은 오류",
     "connection": {
       "unexpected": "예기치 않은 연결 오류",
@@ -1330,7 +2670,36 @@
       "notFound": "프로필을 찾을 수 없습니다",
       "invalidConfig": "잘못된 구성",
       "invalidUrl": "잘못된 URL",
-      "canceledByUser": "사용자가 취소함"
+      "canceledByUser": "사용자가 취소함",
+      "content": {
+        "empty": {
+          "title": "구독이 비어 있습니다",
+          "why": "VPN 제공자의 서버가 이 링크에서 아무것도 보내지 않았습니다."
+        },
+        "html": {
+          "title": "링크에서 웹 페이지가 열렸습니다",
+          "why": "VPN 제공자의 서버가 구독이 아닌 웹 페이지를 보냈습니다. 링크가 잘못되었거나 페이지에서 로그인을 요구하는 것일 수 있습니다."
+        },
+        "text": {
+          "title": "일반 텍스트입니다",
+          "why": "링크나 구성이 없습니다. 링크나 구성 전체를 복사하여 다시 시도하세요."
+        },
+        "unreadable": {
+          "title": "구독에서 서버를 찾을 수 없습니다",
+          "why": "Hiddify가 받은 내용에서 서버를 하나도 읽지 못했습니다."
+        },
+        "tips": [
+          "VPN 제공자에게 링크를 다시 받아 전체를 복사하세요",
+          "다른 앱용 링크일 수 있습니다. VPN 제공자에게 Hiddify에서 작동하는 링크를 요청하세요"
+        ],
+        "received": "받은 내용",
+        "headers": "헤더",
+        "body": "내용",
+        "noHeaders": "헤더 없음: 내용을 붙여넣었거나 열었습니다",
+        "truncated": "전체 $total바이트 중 처음 $shown바이트",
+        "copy": "받은 내용 복사",
+        "reason": "이유"
+      }
     },
     "download": {
       "details": "세부 정보",
@@ -1364,6 +2733,14 @@
         "tips": [
           "링크 전체를 복사했는지 확인하세요",
           "VPN 제공자에게 새 링크를 요청하세요. 구독이 삭제되었을 수 있습니다"
+        ]
+      },
+      "authRequired": {
+        "title": "이 링크는 사용자 이름과 비밀번호가 필요합니다",
+        "why": "이 구독의 서버가 로그인을 요구합니다.",
+        "tips": [
+          "링크를 다시 추가하고 VPN 제공자에게 받은 사용자 이름과 비밀번호를 입력하세요",
+          "사용자 이름과 비밀번호가 없다면 VPN 제공자에게 문의하세요"
         ]
       },
       "denied": {
@@ -1470,7 +2847,8 @@
       "unexpected": "예기치 않은 실패",
       "missingVpnPermission": "VPN 권한 없음",
       "missingNotificationPermission": "알림 권한 없음",
-      "core": "코어 오류"
+      "core": "코어 오류",
+      "serviceLost": "VPN 서비스가 중지되었습니다"
     },
     "singbox": {
       "serviceNotRunning": "서비스가 실행 중이 아닙니다",

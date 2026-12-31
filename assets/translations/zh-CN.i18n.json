@@ -1044,6 +1044,7 @@
         "checkInterval": "测试服务器的间隔",
         "checkIntervalDefault": "$interval，此目标的默认值",
         "checkIntervalMinutes(plural)": {
+          "one": "$n 分钟",
           "other": "$n 分钟"
         },
         "jitterNote": "游戏和流媒体还会测量每台服务器的抖动，即延迟的波动幅度：每次测试会多发几个请求。",
@@ -2391,6 +2392,8 @@
       "notEncrypted": "日志未加密",
       "title": "Hiddify 上次崩溃了",
       "msg": "发送报告，帮我们修复问题。日志会一并附上。",
+      "outOfMemoryTitle": "iOS 关闭了 VPN",
+      "outOfMemoryMsg": "它需要的内存超过了 iOS 允许的上限。请发送报告以便我们修复，日志会一并附上。",
       "closedByDeviceTitle": "设备关闭了 Hiddify",
       "closedByDeviceMsg": "VPN 已停止，但这并非应用崩溃。要使其保持开启，请为 Hiddify 关闭省电限制；如果手机有自启动设置，请允许自启动。",
       "closedByDeviceSteps": {

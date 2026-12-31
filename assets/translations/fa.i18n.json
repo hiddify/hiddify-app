@@ -2025,12 +2025,15 @@
       "remainingUnlimited": "نامحدود",
       "updatedJustNow": "همین حالا به‌روز شد",
       "updatedMinutesAgo(plural, param=n)": {
+        "one": "$n دقیقه پیش به‌روز شد",
         "other": "$n دقیقه پیش به‌روز شد"
       },
       "updatedHoursAgo(plural, param=n)": {
+        "one": "$n ساعت پیش به‌روز شد",
         "other": "$n ساعت پیش به‌روز شد"
       },
       "updatedDaysAgo(plural, param=n)": {
+        "one": "$n روز پیش به‌روز شد",
         "other": "$n روز پیش به‌روز شد"
       },
       "updatedShort": {
