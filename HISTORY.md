@@ -1,10 +1,12 @@
 # Changelog
 
 
-## 6.2.2.b8 (2026-12-31)
+## 6.2.2.b9 (2026-12-31)
 
 #### New
 
+* Choose the Cloudflare data centers the WARP scan uses.
+* List a proxy's errors in its details, field by field.
 * Cut the ClientHello only up to the server name.
 * A DNS server for a rule, and a switch to block rules without a proxy.
 * Cut the ClientHello only up to the server name, with a delay limit.
@@ -50,6 +52,10 @@
 
 #### Fix
 
+* Show the connection's state on a pinned taskbar button.
+* Refuse what is no options file, and keep it out of the log.
+* Show the status colors on the taskbar button.
+* Validate routing policy before importing options.
 * Put a searched IP address in the route test's IP field.
 * Leave out the proxies a subscription repeats.
 * Write the time into the lines of the core's log file.
@@ -217,6 +223,9 @@
 
 #### Other
 
+* Update hiddify-core.
+* Bump hiddify-core.
+* Bump softprops/action-gh-release from 3.1.0 to 3.1.1.
 * Update hiddify-core.
 * Update hiddify-core.
 * Update hiddify-core.
