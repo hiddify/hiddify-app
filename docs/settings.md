@@ -72,7 +72,9 @@ the sing-box config from it. App-only preferences (window, language, intro, …)
    pauses together (`fragment-max-delay` in the core, which the app does not set), or `1-1` to `1-5` for the first packets of a connection, `fragment-size`, `fragment-sleep`)
    and the mixed-case SNI go on every proxy with TLS over TCP, with or without a transport. QUIC proxies and
    VLESS REALITY are left out, and a fragment in a proxy's own link wins. The SNI spoof is left out of a
-   fragmented proxy. A subscription's `fragment` header always fragments the ClientHello alone.
+   fragmented proxy. Its methods (`ConfigOptions.tlsSpoofMethods`): `wrong-*` need administrator/root rights and are for
+   desktop systems only, `fake-ttl` needs none on Linux and Android, and `embed` (the fake is inside the real ClientHello)
+   needs none and is the only one iOS can send. Android always sends `fake-ttl` and iOS always `embed`, whatever is stored. A subscription's `fragment` header always fragments the ClientHello alone.
 
 ## Routing rules
 

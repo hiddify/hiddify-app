@@ -1447,6 +1447,7 @@
           "ttl": "TTL dello SNI spoof",
           "ttlDefault": "Predefinito (8)",
           "fakeTtlInfo": "fake-ttl non richiede l’autorizzazione root. Il pacchetto falso viene inviato con un TTL basso, così non raggiunge mai il server: imposta il TTL più basso del numero di hop fino al server. Se le connessioni falliscono, abbassalo.",
+          "embedInfo": "embed non richiede l’autorizzazione root. Se le connessioni falliscono, disattiva l’SNI spoof.",
           "useFakeTtl": "Scegli il metodo fake-ttl: qui funziona senza l’autorizzazione root. Gli altri metodi richiedono root, quindi con essi lo SNI spoof resta disattivato."
         }
       },

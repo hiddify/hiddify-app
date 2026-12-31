@@ -1441,6 +1441,7 @@
           "ttl": "SNI 欺骗 TTL",
           "ttlDefault": "默认（8）",
           "fakeTtlInfo": "fake-ttl 不需要 root 权限。伪造包会以较小的 TTL 发送，因此永远不会到达服务器：请把 TTL 设置得低于到服务器的跳数。如果连接失败，请把它调低。",
+          "embedInfo": "embed 不需要 root 权限。如果连接失败，请关闭 SNI 欺骗。",
           "useFakeTtl": "选择 fake-ttl 方法：它在这里无需 root 权限即可工作。其他方法需要 root，因此使用它们时 SNI 欺骗会保持关闭。"
         }
       },

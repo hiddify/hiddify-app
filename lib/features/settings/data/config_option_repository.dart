@@ -455,7 +455,7 @@ abstract class ConfigOptions {
 
   /// An allowed SNI the core sends in a fake ClientHello before the real one; empty is off. With
   /// the raw-packet methods the core sends it only with administrator/root rights; with fake-ttl it
-  /// needs none, but only on Linux and Android. Never on iOS.
+  /// needs none, but only on Linux and Android; with embed it needs none on any system, iOS too.
   static final tlsSpoofSni = PreferencesNotifier.create<String, String>(
     "tls-spoof-sni",
     "",
@@ -485,15 +485,30 @@ abstract class ConfigOptions {
   /// (hiddify-core#257).
   static const tlsSpoofFakeTtl = "fake-ttl";
 
-  static const tlsSpoofMethods = [...tlsSpoofRawMethods, tlsSpoofFakeTtl];
+  /// Puts the fake inside the real ClientHello: no rights needed on any system, and the only method iOS
+  /// can send (#3212).
+  static const tlsSpoofEmbed = "embed";
+
+  static const tlsSpoofMethods = [...tlsSpoofRawMethods, tlsSpoofFakeTtl, tlsSpoofEmbed];
+
+  /// The method a system can only use, whatever is stored (an older default, an imported settings file):
+  /// null where there is a choice.
+  static String? tlsSpoofOnlyMethod({required bool isAndroid, required bool isIOS}) => isAndroid
+      ? tlsSpoofFakeTtl
+      : isIOS
+      ? tlsSpoofEmbed
+      : null;
+
+  static String? get _tlsSpoofOnlyMethodHere =>
+      tlsSpoofOnlyMethod(isAndroid: PlatformUtils.isAndroid, isIOS: PlatformUtils.isIOS);
 
   /// Whether the core needs administrator/root rights to send the SNI spoof with [method].
-  static bool tlsSpoofNeedsAdmin(String method) => method != tlsSpoofFakeTtl;
+  static bool tlsSpoofNeedsAdmin(String method) => tlsSpoofRawMethods.contains(method);
 
   static final tlsSpoofMethod = PreferencesNotifier.create<String, String>(
     "tls-spoof-method",
-    // Android cannot send raw packets: fake-ttl is its only method there
-    PlatformUtils.isAndroid ? tlsSpoofFakeTtl : "wrong-sequence",
+    // a phone cannot send raw packets
+    _tlsSpoofOnlyMethodHere ?? "wrong-sequence",
     // an imported settings file may hold any text: the core's TLS client refuses an unknown method
     validator: (value) => tlsSpoofMethods.contains(value),
     possibleValues: tlsSpoofMethods,
@@ -1016,8 +1031,8 @@ abstract class ConfigOptions {
         enablePadding: ref.watch(enableTlsPadding),
         paddingSize: ref.watch(tlsPaddingSize),
         spoofSni: ref.watch(tlsSpoofSni).trim(),
-        // the page shows fake-ttl there too, when an older default left a raw method stored
-        spoofMethod: PlatformUtils.isAndroid ? tlsSpoofFakeTtl : ref.watch(tlsSpoofMethod),
+        // the page shows a phone's only method too, when an older default left a raw one stored
+        spoofMethod: _tlsSpoofOnlyMethodHere ?? ref.watch(tlsSpoofMethod),
         spoofTtl: ref.watch(tlsSpoofTtl),
       ),
       chainStatus: ref.watch(chainStatus),

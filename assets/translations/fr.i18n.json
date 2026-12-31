@@ -1447,6 +1447,7 @@
           "ttl": "TTL de l’usurpation SNI",
           "ttlDefault": "Par défaut (8)",
           "fakeTtlInfo": "fake-ttl ne nécessite pas l’autorisation root. Le faux paquet est envoyé avec un petit TTL pour ne jamais atteindre le serveur : réglez le TTL en dessous du nombre de sauts jusqu’au serveur. Si les connexions échouent, diminuez-le.",
+          "embedInfo": "embed ne nécessite pas l’autorisation root. Si les connexions échouent, désactivez l’usurpation SNI.",
           "useFakeTtl": "Choisissez la méthode fake-ttl : elle fonctionne ici sans autorisation root. Les autres méthodes nécessitent root, donc avec elles l’usurpation SNI reste désactivée."
         }
       },

@@ -1447,6 +1447,7 @@
           "ttl": "TTL de la suplantación de SNI",
           "ttlDefault": "Por defecto (8)",
           "fakeTtlInfo": "fake-ttl no requiere permiso root. El paquete falso se envía con un TTL pequeño para que nunca llegue al servidor: pon el TTL por debajo del número de saltos hasta el servidor. Si las conexiones fallan, bájalo.",
+          "embedInfo": "embed no requiere permiso root. Si las conexiones fallan, desactiva la suplantación de SNI.",
           "useFakeTtl": "Elige el método fake-ttl: aquí funciona sin permiso root. Los demás métodos necesitan root, así que con ellos la suplantación de SNI queda desactivada."
         }
       },

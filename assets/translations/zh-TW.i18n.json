@@ -1447,6 +1447,7 @@
           "ttl": "SNI 偽造 TTL",
           "ttlDefault": "預設（8）",
           "fakeTtlInfo": "fake-ttl 不需要 root 權限。偽造封包以很小的 TTL 傳送，使其永遠到不了伺服器：請將 TTL 設得低於到伺服器的躍點數。如果連線失敗，請調低。",
+          "embedInfo": "embed 不需要 root 權限。如果連線失敗，請關閉 SNI 偽造。",
           "useFakeTtl": "請選擇 fake-ttl 方法：它在此處不需要 root 權限也能運作。其他方法需要 root，因此使用它們時 SNI 偽造會保持關閉。"
         }
       },

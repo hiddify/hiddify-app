@@ -1447,6 +1447,7 @@
           "ttl": "TTL da falsificação de SNI",
           "ttlDefault": "Padrão (8)",
           "fakeTtlInfo": "O fake-ttl não precisa de permissão root. O falso é enviado com um TTL pequeno para nunca chegar ao servidor: defina o TTL menor que o número de saltos até o servidor. Se as conexões falharem, diminua-o.",
+          "embedInfo": "O embed não precisa de permissão root. Se as conexões falharem, desative a falsificação de SNI.",
           "useFakeTtl": "Escolha o método fake-ttl: ele funciona aqui sem permissão root. Os outros métodos precisam de root, então com eles a falsificação de SNI fica desativada."
         }
       },

@@ -279,8 +279,8 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
         : null;
 
     if (stripPrivileged) {
-      // the privileged features: the mixed SNI case and the SNI spoof with raw packets (every method
-      // but fake-ttl, which needs no rights)
+      // the privileged features: the mixed SNI case and the SNI spoof with raw packets (not
+      // fake-ttl and embed, which need no rights)
       final tricks = options.tlsTricks;
       final stripped = options.copyWith(
         tlsTricks: tricks.copyWith(

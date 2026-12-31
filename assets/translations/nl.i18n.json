@@ -1447,6 +1447,7 @@
           "ttl": "TTL voor SNI-spoofing",
           "ttlDefault": "Standaard (8)",
           "fakeTtlInfo": "fake-ttl heeft geen rootrechten nodig. De nep-pakketten worden met een kleine TTL verstuurd, zodat ze de server nooit bereiken: stel de TTL lager in dan het aantal hops naar de server. Mislukken verbindingen, verlaag hem dan.",
+          "embedInfo": "embed heeft geen rootrechten nodig. Mislukken verbindingen, zet de SNI-spoofing dan uit.",
           "useFakeTtl": "Kies de fake-ttl-methode: die werkt hier zonder rootrechten. De andere methoden hebben root nodig, dus daarmee blijft de SNI-spoofing uit."
         }
       },

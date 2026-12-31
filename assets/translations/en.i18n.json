@@ -1441,6 +1441,7 @@
           "ttl": "SNI spoof TTL",
           "ttlDefault": "Default (8)",
           "fakeTtlInfo": "fake-ttl needs no root permission. The fake is sent with a small TTL so it never reaches the server: set the TTL lower than the number of hops to the server. If connections fail, lower it.",
+          "embedInfo": "embed needs no root permission. If connections fail, turn the SNI spoof off.",
           "useFakeTtl": "Choose the fake-ttl method: it works here without root permission. The other methods need root, so with them the SNI spoof stays off."
         }
       },

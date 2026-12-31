@@ -1447,6 +1447,7 @@
           "ttl": "SNI 스푸핑 TTL",
           "ttlDefault": "기본값 (8)",
           "fakeTtlInfo": "fake-ttl은 root 권한이 필요 없습니다. 가짜 패킷을 작은 TTL로 보내 서버에 도달하지 않게 합니다. TTL을 서버까지의 홉 수보다 작게 설정하세요. 연결이 실패하면 값을 낮추세요.",
+          "embedInfo": "embed는 root 권한이 필요 없습니다. 연결이 실패하면 SNI 스푸핑을 끄세요.",
           "useFakeTtl": "fake-ttl 방식을 선택하세요. 여기서는 root 권한 없이 작동합니다. 다른 방식은 root 권한이 필요하므로 그 방식에서는 SNI 스푸핑이 꺼진 상태로 유지됩니다."
         }
       },

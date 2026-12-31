@@ -1447,6 +1447,7 @@
           "ttl": "SNI spoof TTL",
           "ttlDefault": "Adaty (8)",
           "fakeTtlInfo": "fake-ttl üçin root rugsady gerek däl. Galp paket kiçi TTL bilen iberilýär, şonuň üçin ol serwere hiç haçan ýetmeýär: TTL-i serwere çenli böküşleriň sanyndan kiçi belläň. Baglanyşyk şowsuz bolsa, ony peseldiň.",
+          "embedInfo": "embed üçin root rugsady gerek däl. Baglanyşyk şowsuz bolsa, SNI spoof-y öçüriň.",
           "useFakeTtl": "fake-ttl usulyny saýlaň: ol bu ýerde root rugsadysyz işleýär. Beýleki usullara root gerek, şonuň üçin olar bilen SNI spoof öçük galýar."
         }
       },

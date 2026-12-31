@@ -1447,6 +1447,7 @@
           "ttl": "TTL für SNI-Spoofing",
           "ttlDefault": "Standard (8)",
           "fakeTtlInfo": "fake-ttl erfordert keine Root-Berechtigung. Die Fälschung wird mit einer kleinen TTL gesendet, damit sie den Server nie erreicht: Setzen Sie die TTL niedriger als die Anzahl der Hops bis zum Server. Wenn Verbindungen fehlschlagen, senken Sie sie.",
+          "embedInfo": "embed erfordert keine Root-Berechtigung. Wenn Verbindungen fehlschlagen, schalten Sie das SNI-Spoofing aus.",
           "useFakeTtl": "Wählen Sie die Methode fake-ttl: Sie funktioniert hier ohne Root-Berechtigung. Die anderen Methoden brauchen Root, daher bleibt SNI-Spoofing bei ihnen ausgeschaltet."
         }
       },

@@ -1447,6 +1447,7 @@
           "ttl": "SNI soxtalashtirish TTL’i",
           "ttlDefault": "Standart (8)",
           "fakeTtlInfo": "fake-ttl uchun root ruxsati kerak emas. Soxta paket kichik TTL bilan yuboriladi va serverga hech qachon yetib bormaydi: TTL’ni serverga boradigan hoplar sonidan kichikroq qilib o‘rnating. Ulanishlar xato bersa, uni kamaytiring.",
+          "embedInfo": "embed uchun root ruxsati kerak emas. Ulanishlar xato bersa, SNI soxtalashtirishni o‘chiring.",
           "useFakeTtl": "fake-ttl usulini tanlang: u bu yerda root ruxsatisiz ishlaydi. Boshqa usullar uchun root kerak, shuning uchun ular bilan SNI soxtalashtirish o‘chiq qoladi."
         }
       },

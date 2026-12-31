@@ -1447,6 +1447,7 @@
           "ttl": "SNI sahtekârlığı TTL'si",
           "ttlDefault": "Varsayılan (8)",
           "fakeTtlInfo": "fake-ttl root izni gerektirmez. Sahte paket küçük bir TTL ile gönderilir, bu yüzden sunucuya hiç ulaşmaz: TTL'yi sunucuya olan atlama sayısından düşük ayarlayın. Bağlantılar başarısız olursa düşürün.",
+          "embedInfo": "embed root izni gerektirmez. Bağlantılar başarısız olursa SNI sahtekârlığını kapatın.",
           "useFakeTtl": "fake-ttl yöntemini seçin: burada root izni olmadan çalışır. Diğer yöntemler root gerektirir, bu yüzden onlarla SNI sahtekârlığı kapalı kalır."
         }
       },
