@@ -1,6 +1,301 @@
 # Changelog
 
 
+## 6.3.0 (2026-12-31)
+
+#### New
+
+* Ghost and tcp-reset masks, read GFW-knocker's sniSpoof and tcpReset.
+* SNI spoof on iOS.
+* Choose the Cloudflare data centers the WARP scan uses.
+* List a proxy's errors in its details, field by field.
+* Cut the ClientHello only up to the server name.
+* A DNS server for a rule, and a switch to block rules without a proxy.
+* Cut the ClientHello only up to the server name, with a delay limit.
+* Keep the failure check's comparison to the route rules.
+* Support strict proxy filters and per-rule DNS.
+* Filter proxies by TLS and by server port.
+* Check LinkedIn.
+* OpenConnect links take the camouflage secret and the MTU.
+* Limit how many working proxies run.
+* Tell the connection's state by the icon's color.
+* Give the unblocker and extra security their own proxy filter.
+* Mark the servers whose speed was checked automatically.
+* Remember working proxies across profiles, and test the speed of the untested ones.
+* Mark the servers an automatic mode uses now.
+* Offer to delete a subscription that no longer exists.
+* Choose the profile a profile's own chain goes through.
+* Sign in to a VPN server on its web page.
+* Suggest the time zone of the exit.
+* Read links with the Decoy222 dial mode, name the configs left out.
+* Encrypt a shared config for one device's public key.
+* Ask for the one-time code of an OpenConnect server.
+* Offer "Start at login" in router mode, and fix it for the AppImage.
+* Choose extra security or the unblocker for each profile.
+* Say when the kill switch stops local network sharing on Linux.
+* Check Amazon Web Services.
+* Test a route by site, IP, app, port and network, also before connecting.
+* Filter for proxies with their exit in the server's country.
+* Check Perplexity.
+* Make OpenConnect (AnyConnect) usable from the app.
+* Block the traffic no rule matches, and open the route test from Routing.
+* Offer a report when iOS closed the VPN for its memory.
+* Set up an Aether proxy by hand, like the other protocols.
+* Import zedsecure:// IKEv2 links and ssh://user,password,@host.
+* Turn off the QUIC connection ID of WARP over MASQUE.
+* Add an option to use only the user's remote DNS.
+* Check Telegram.
+* Choose a routing rule's proxies from a searchable list.
+* Set keep top and every filter in one dialog.
+* Custom path and a server without TLS, for use behind an HTTPS proxy.
+* Let combine internet connections be added to the quick settings.
+* A running app notices a new release, betas within hours.
+* Betas of a version, v6.3.0.b1, that TestFlight takes as builds of it.
+
+#### Fix
+
+* Keep what is no app list out of the log.
+* Correct the findings of a code review of v6.2.2.b8.
+* Hold the core to a memory limit that fits the device.
+* Show the connection's state on a pinned taskbar button.
+* Refuse what is no options file, and keep it out of the log.
+* Show the status colors on the taskbar button.
+* Validate routing policy before importing options.
+* Put a searched IP address in the route test's IP field.
+* Leave out the proxies a subscription repeats.
+* Write the time into the lines of the core's log file.
+* Close the dialed socket on cancellation.
+* Keep concurrent profile builds independent.
+* Translate the LinkedIn check in the other 26 languages.
+* Fill the missing translations of all languages.
+* What the second release review of v6.2.1..main found.
+* Close the notification on screen when a menu opens.
+* Read repeated and blank subscription headers.
+* Keep the link's token out of the profile name.
+* Do not log a closed connection to the core as an error.
+* Ask for the password of a locked subscription.
+* Keep the end of long pages above the system navigation bar.
+* Connect with Hiddify Manager's XHTTP links when its mux is on.
+* End the speed check when the device sleeps.
+* Show the card's text in regular weight and a smaller size.
+* Stop IP lookups when the device sleeps.
+* Handle state changes during ticker registration.
+* Do not stop videos with the speed check, nor stay on a slow server.
+* Carry Telegram and sites through Soar on filtered networks.
+* Smooth the small text on Windows, and show sizes in GB.
+* Test no servers for a network change while the device sleeps.
+* Import XHTTP links that name the REALITY key "password".
+* Start the core from the last request in an On-Demand start.
+* Give Flutter an OpenGL ES context again on Wayland.
+* Keep tickers stopped until both device and network wake.
+* Keep On-Demand when cleanup finds a disconnected tunnel.
+* Mark the servers in use with a blinking dot, not a border.
+* Keep a start and a stop quick with thousands of proxies.
+* See the end of a VPN's web sign-in when Chrome does not tell it.
+* Save a stop at once also while the app itself disconnects.
+* No crash on quit on Linux, and a hidden start stays hidden.
+* Make the Russian speed check and port texts clearer.
+* What the release review of v6.2.1..main found.
+* Finish and save a stop before the phone can end the app.
+* Tell the state of the core that runs the tunnel.
+* The window goes at once when the app is closed.
+* Share the right proxy of a chain's profile after its update.
+* Add a profile for each of several links, whichever way they come.
+* Keep dialogs and pages open when the phone is rotated.
+* Read pasted subscription links however they are spaced.
+* Read a locked shared profile again after its disguise.
+* Drag only the card when reordering profiles.
+* Share and edit the right proxy after a profile update.
+* Stop the battery drain of a nearly full VPN and idle WARP.
+* Test servers every interval, not every other one.
+* The Unblocker no longer shows as failed after one lost ping.
+* Put the logo and the app's name on one line.
+* Connect again after an internet outage, and do not freeze during it.
+* Open a VPN's sign-in page in Chrome and Chromium on Linux.
+* Uploads no longer fill the memory of an iOS VPN.
+* Show the picked buttons on the 4x2 home widget.
+* Open sites through Soar and other DNS tunnels.
+* Accept subscription-userinfo without total or expire.
+* Install the Debian package from the app on Linux.
+* Offer another port when the local proxy's cannot be opened.
+* Do not mix up upload and download in Persian.
+* Always ask about an import link on the desktop.
+* Leave a server that loses a part of its connections.
+* Do not start another program's AppImage at login.
+* Connect again only after the new mode is saved.
+* Ask for the code of a VPN that the proxy goes through, and take empty fields.
+* Keep filtered proxies out of auto, resume an update after permission.
+* Keep a request's trace out of the connections dialled for it.
+* A number in the JSON editor stays one.
+* A disconnect lets the traffic out also after a stop of the app's own.
+* A disconnect ends a connect that waits for its turn.
+* Always-on stops when asked and connects on any network, and no freezes on status.
+* The kill switch stays closed while the app reconnects, and the VPN returns after a reboot.
+* Secrets and sites stay out of logs and Sentry, and links of other clients import again.
+* Nothing the user chose is lost by an update, a link added again or the editor.
+* One change at a time, the newest wins, and options travel with their config.
+* One silent IP service no longer ends the IP lookup.
+* Ask for VPN credentials when a config is added from a link.
+* Keep a trusted certificate that was renewed, or whose server list changed.
+* A disconnect during a reconnect ends it, with no error.
+* A start that ends late does not touch the connection made after it.
+* Switching to a profile that is gone says so, and does not wait forever.
+* A trusted certificate stays with its server.
+* Only a subscription its server says is gone is given up, not one that is down.
+* Disconnecting or quitting after a failure does not leave the computer offline.
+* Judge a server by its test, not by failed connections.
+* Make the Russian Perplexity check text clearer.
+* Restore more settings on import, open the logs without a freeze.
+* Keep the widget's state, ping and server current with the app closed.
+* Say when "Choose proxies" is of a profile that is not active.
+* A deleted subscription that is the only one is no longer asked for forever.
+* An OpenConnect server the user trusts stays trusted after an update.
+* The app's own stops keep the firewall on macOS too, and after a failed core.
+* Write the ping in the language's own order, and fit the kill switch card's text.
+* Search again when the Unblocker's tunnel is lost.
+* Share the VPN on the local network in VPN mode.
+* Unknown when Google places the address where the app is not offered.
+* One bad link no longer fails a subscription, and all are listed.
+* Keep the kill switch when the app gives up on a VPN start.
+* Leave out only the Clash and Xray servers that can not be read.
+* Connect when the download server is a name and the main one an IP.
+* Say that another VPN is active when it holds the TUN address.
+* Stop flags sitting above the text on Windows.
+* Translate Android's own texts to Russian and Persian.
+* Apply the chosen fragment packets, and fragment TLS on plain TCP.
+* A slow or restarting Tor does not end the service.
+* Keep a ticked protocol that has no transport of its own.
+* Test what failed while WARP was away once it connects again.
+* Give the list of the "Choose proxies" dialog room on a phone.
+* Read uTLS fingerprint names in any case.
+* A reload while the service starts does not end it.
+* What the release review's fixes on main still lacked.
+* AnyTLS without an ALPN offers h2, http/1.1 and h3.
+* Problems found by the OS lab test of v5.9.15..main.
+* Problems found in the release review of v5.9.15 to 6.2.2.b1.
+* Start the portable app without the Visual C++ runtime installed.
+* Add the missing Russian translations.
+* Reset the VPN profile also when the core does not answer.
+* Ask once for the VPN permission, and say in the user's language that it is missing.
+* Ask the system resolver when no other direct DNS server answers.
+* End the process without library destructors on quit.
+* Keep the selected proxy when the service mode changes.
+* Keep a VPN whose service is slow to say where the system proxy goes.
+* Test the servers behind a chain hop a few at a time.
+* Let auto_redirect traffic through the Linux firewall.
+* Tell why the VPN did not start, and finish a profile reset before connecting.
+* Show a run the device closed only with the kill switch on.
+* Complete the Simplified Chinese localization.
+* Add the missing Russian WARP text and capitalize "Ваш".
+* Each beta has its own build number, so its end by an update is no crash.
+* The editor reads name patterns as the core does.
+* Only answer the update checks started there.
+* Close the core when a start by the system fails.
+* Rules for apps match on Android 7 to 9.
+* Use the real network when another VPN is connected, and wait for a new one to be ready.
+* Paused apps no longer stop the other downloads, and many transfers no longer end the VPN.
+* Keep a right password and show a working tunnel as available.
+* Leave a WARP connection as soon as it has ended.
+* Measure one server at a time, or as many as the user chooses.
+* Leave a WARP connection that stops carrying data.
+* Connect with a subscription too large for the VPN profile.
+* Go to the next server when one fails, and leave one that keeps failing.
+* Connect through a Psiphon handshake and keep a link's port.
+* Show NotebookLM by its new name in the service check.
+* Test a WARP endpoint as soon as it connects.
+* Keep the address and port of a WARP link.
+* No crash when a connection is lost during an upload.
+* Say how to keep the VPN on when the device closed the app.
+* Show a tap on the widget's Hi button at once.
+* Start the VPN with the kill switch and the System or Mixed stack.
+* Share the first scan and probe few endpoints at once.
+* Keep the widget's tap until a slow tunnel answers.
+* Make the home widget's taps, server and profile list reliable.
+* REALITY fingerprint order and fewer parallel proxy connections.
+* Show which proxies the filter leaves out.
+* Connect with the first handshake, not after 10 seconds.
+* Look at the path before asking for the password.
+* An app update is no crash, and Telegram starts the bot first.
+* Connect in the work profile while the personal one is connected.
+* Stop flags sitting below the text on iOS and macOS.
+* Ask as other clients when a subscription has few or no servers.
+* Read all of a Hysteria2 server in Xray JSON configs and links.
+* Give the proxy search the whole profile page.
+* Make the JSON editor's header and search readable.
+* Translate the config editor into Persian.
+* Never offer the old version's end as a crash after an update.
+* Keep the system DNS on the TUN's own address on macOS.
+
+#### Other
+
+* Update hiddify-core.
+* Update hiddify-core.
+* Bump hiddify-core.
+* Bump softprops/action-gh-release from 3.1.0 to 3.1.1.
+* Update hiddify-core.
+* Update hiddify-core.
+* Update hiddify-core.
+* Bump hiddify-core.
+* Update hiddify-core.
+* Bump hiddify-core.
+* CoreState is not the tunnel's on iOS either.
+* Bump hiddify-core.
+* Bump FilterNet to v3.0.2.
+* Update VayDNS to v0.4.0.
+* Bump FilterNet to v3.0.1.
+* Bump hiddify-core.
+* Start the second choice once the first waits for the connection.
+* Bump hiddify-core.
+* Bump hiddify-core.
+* Wait for the installer instead of a number of pumps.
+* Update hiddify-core.
+* Bump hiddify-core.
+* Use an example address.
+* Bump hiddify-core.
+* Merge GitHub's main into hiddify-core.
+* Update hiddify-core.
+* Bump hiddify-core.
+* Remove the device key, one key encrypts configs.
+* Bump FilterNet to v2.6.0.
+* Update hiddify-core.
+* Update hiddify-core.
+* Update hiddify-core.
+* Bump hiddify-core.
+* Bump hiddify-core.
+* Bump hiddify-core.
+* Update hiddify-core.
+* Bump hiddify-core.
+* A short outage of Sentry does not fail a release build.
+* Bump hiddify-core.
+* Update hiddify-core.
+* Bump hiddify-core.
+* Bump hiddify-core for the submodules it pins.
+* Hiddify-core with the macOS build fixed.
+* Hiddify-core with fixes for crash reports, KCP servers and WARP.
+* Hiddify-core with less memory for KCP.
+* Hiddify-core with WARP over WireGuard on filtered lines, less memory for gRPC, and fixes with Xray.
+* Hiddify-core with fixes for iOS uploads and memory, Smux, WARP and DNS tunnels.
+* Hiddify-core with sing-box 1.15.0-beta.6, WARP on filtered lines and BBR.
+* Bump FilterNet to v2.5.1.
+* Update hiddify-core.
+* Hiddify-core with less memory on iOS, faster uploads and AmneziaWG servers.
+* When a hot reload is a restart on iOS.
+* Update hiddify-core.
+* Hiddify-core with dynbuf v0.1.1 and the smux fix.
+* A beta's MSIX has its own version, so it updates the one before.
+* Hiddify-core with the fixes of the review since v6.2.1.
+* Hiddify-core with the fork sync.
+* The config editor's schema of the new core.
+* Bump actions/checkout to v7 and action-gh-release to v3.1.0.
+* Update hiddify-core.
+* Bump hiddify-core for iOS speed, XDRIVE, Mux.Cool and MASQUE.
+* Update hiddify-core.
+* Update hiddify-core.
+* Update hiddify-core.
+* Update hiddify-core.
+* Update hiddify-core.
+* Update hiddify-core.
+
 ## 6.2.2.b9 (2026-12-31)
 
 #### New
