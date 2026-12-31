@@ -221,48 +221,54 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
   Future<void> importJson(String input) => _importJson(input);
 
   Future<void> _importJson(String input) async {
-    if (jsonDecode(input) case final Map<String, dynamic> map) {
-      // A malformed rule list must not leave the old rules with a new fallback policy, or vice versa.
-      for (final key in ['strict-proxy-filter', 'enable-fake-dns']) {
-        if (map.containsKey(key) && map[key] is! bool) throw FormatException('Invalid setting: $key');
+    final Object? map;
+    try {
+      map = jsonDecode(input);
+    } on FormatException {
+      // its text quotes the input, which may be anything that was on the clipboard, and goes in the log
+      throw const FormatException('Not an options file');
+    }
+    if (map is! Map<String, dynamic>) throw const FormatException('Not an options file');
+    // A malformed rule list must not leave the old rules with a new fallback policy, or vice versa.
+    for (final key in ['strict-proxy-filter', 'enable-fake-dns']) {
+      if (map.containsKey(key) && map[key] is! bool) throw FormatException('Invalid setting: $key');
+    }
+    if (map.containsKey('default-outbound') && map['default-outbound'] is! String) {
+      throw const FormatException('Invalid setting: default-outbound');
+    }
+    RouteRule? rules;
+    if (map.containsKey('route-rule')) {
+      final value = map['route-rule'];
+      if (value is! Map<String, dynamic>) throw const FormatException('Invalid routing rules');
+      try {
+        rules = RouteRule()..mergeFromProto3Json(value, ignoreUnknownFields: true);
+      } catch (_) {
+        // A parser error can include the user's private domains.
+        throw const FormatException('Invalid routing rules');
       }
-      if (map.containsKey('default-outbound') && map['default-outbound'] is! String) {
-        throw const FormatException('Invalid setting: default-outbound');
-      }
-      RouteRule? rules;
-      if (map.containsKey('route-rule')) {
-        final value = map['route-rule'];
-        if (value is! Map<String, dynamic>) throw const FormatException('Invalid routing rules');
-        try {
-          rules = RouteRule()..mergeFromProto3Json(value, ignoreUnknownFields: true);
-        } catch (_) {
-          // A parser error can include the user's private domains.
-          throw const FormatException('Invalid routing rules');
-        }
-      }
+    }
 
-      for (final option in ConfigOptions.preferences.entries) {
-        final query = option.key.split('.').map((e) => '["$e"]').join();
-        final res = JsonPath('\$$query').read(map).firstOrNull;
-        if (res?.value case final value?) {
-          try {
-            if (value is List && identical(option.value, ConfigOptions.tunExcludeRanges)) {
-              // the file has only the ranges that are on: the user's others stay in the list, off
-              final ranges = TunExcludedRange.withEnabled(ref.read(ConfigOptions.tunExcludeRanges), value.cast());
-              await ref.read(ConfigOptions.tunExcludeRanges.notifier).update(ranges);
-            } else {
-              await ref.read(option.value.notifier).importValue(value);
-            }
-          } catch (e) {
-            // the type alone: the value can be a secret of the user's
-            loggy.warning("setting [${option.key}] not imported: ${e.runtimeType}");
+    for (final option in ConfigOptions.preferences.entries) {
+      final query = option.key.split('.').map((e) => '["$e"]').join();
+      final res = JsonPath('\$$query').read(map).firstOrNull;
+      if (res?.value case final value?) {
+        try {
+          if (value is List && identical(option.value, ConfigOptions.tunExcludeRanges)) {
+            // the file has only the ranges that are on: the user's others stay in the list, off
+            final ranges = TunExcludedRange.withEnabled(ref.read(ConfigOptions.tunExcludeRanges), value.cast());
+            await ref.read(ConfigOptions.tunExcludeRanges.notifier).update(ranges);
+          } else {
+            await ref.read(option.value.notifier).importValue(value);
           }
+        } catch (e) {
+          // the type alone: the value can be a secret of the user's
+          loggy.warning("setting [${option.key}] not imported: ${e.runtimeType}");
         }
       }
-      // after the region, which decides whether the list has the region's rule
-      if (rules != null) {
-        await ref.read(rulesNotifierProvider.notifier).importOptions(rules);
-      }
+    }
+    // after the region, which decides whether the list has the region's rule
+    if (rules != null) {
+      await ref.read(rulesNotifierProvider.notifier).importOptions(rules);
     }
   }
 

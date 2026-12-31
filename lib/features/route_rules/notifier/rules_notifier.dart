@@ -305,7 +305,8 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
       if (encodedBase64 == null) return false;
       return await importRules(encodedBase64);
     } catch (e, st) {
-      loggy.warning("error importing route rules from clipboard", e, st);
+      // the type alone: the text of the error quotes the input
+      loggy.warning("error importing route rules from clipboard: ${e.runtimeType}", null, st);
       ref.read(inAppNotificationControllerProvider).showErrorToast(t.common.msg.import.failure);
       return false;
     }
@@ -326,7 +327,8 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
       }
       return false;
     } catch (e, st) {
-      loggy.warning("error importing route rules from deep link", e, st);
+      // the type alone: the text of the error quotes the input
+      loggy.warning("error importing route rules from deep link: ${e.runtimeType}", null, st);
       ref.read(inAppNotificationControllerProvider).showErrorToast(t.common.msg.import.failure);
       return false;
     }
@@ -380,7 +382,8 @@ class RulesNotifier extends _$RulesNotifier with AppLogger {
       ref.read(inAppNotificationControllerProvider).showSuccessToast(t.common.msg.import.success);
       return true;
     } catch (e, st) {
-      loggy.warning("error importing route rules from json file", e, st);
+      // the type alone: the text of the error quotes the input
+      loggy.warning("error importing route rules from json file: ${e.runtimeType}", null, st);
       ref.read(inAppNotificationControllerProvider).showErrorToast(t.common.msg.import.failure);
       return false;
     }
