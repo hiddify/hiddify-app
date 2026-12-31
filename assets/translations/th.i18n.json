@@ -1416,6 +1416,7 @@
         "enable": "เปิดใช้งาน Fragment",
         "packets": "แพ็กเก็ตที่แบ่ง Fragment",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello เฉพาะถึงชื่อเซิร์ฟเวอร์ (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",

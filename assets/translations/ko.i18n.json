@@ -1422,6 +1422,7 @@
         "enable": "프래그먼트 켜기",
         "packets": "프래그먼트 패킷",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, 서버 이름(SNI)까지만",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",

@@ -68,7 +68,8 @@ the sing-box config from it. App-only preferences (window, language, intro, …)
    device's differs, and runs again when the exit changes while its page is open. It works with the kill
    switch off too, and an imported options file never turns it on. The app never changes the time zone.
 10. `tls-tricks` (the TLS tricks page): the fragment (`enable-fragment`, with `fragment-packets`: `tlshello` for the
-   ClientHello alone or `1-1` to `1-5` for the first packets of a connection, `fragment-size`, `fragment-sleep`)
+   ClientHello alone, `sni` for its part up to the end of the server name, with the rest in one write and at most 150 ms of
+   pauses together (`fragment-max-delay` in the core, which the app does not set), or `1-1` to `1-5` for the first packets of a connection, `fragment-size`, `fragment-sleep`)
    and the mixed-case SNI go on every proxy with TLS over TCP, with or without a transport. QUIC proxies and
    VLESS REALITY are left out, and a fragment in a proxy's own link wins. The SNI spoof is left out of a
    fragmented proxy. A subscription's `fragment` header always fragments the ClientHello alone.

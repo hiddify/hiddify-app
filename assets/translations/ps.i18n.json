@@ -1422,6 +1422,7 @@
         "enable": "Fragment چالانول",
         "packets": "د ټوټه کولو کڅوړې",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello، یوازې د سرور تر نوم (SNI) پورې",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",

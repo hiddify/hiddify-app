@@ -1422,6 +1422,7 @@
         "enable": "Fragment’ı aç",
         "packets": "Fragmentation paketleri",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, yalnızca sunucu adına kadar (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",

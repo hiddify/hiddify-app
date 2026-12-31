@@ -1416,6 +1416,7 @@
         "enable": "开启分片",
         "packets": "分片数据包",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello，仅到服务器名称（SNI）为止",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",

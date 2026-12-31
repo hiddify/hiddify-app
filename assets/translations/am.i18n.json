@@ -1422,6 +1422,7 @@
         "enable": "ፍርስራሽን አብራ",
         "packets": "የመበጣጠስ ፓኬቶች",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello፣ እስከ አገልጋዩ ስም (SNI) ድረስ ብቻ",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",

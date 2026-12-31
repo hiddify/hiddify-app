@@ -1422,6 +1422,7 @@
         "enable": "Фаъол кардани фрагмент",
         "packets": "Бастаҳои фрагментатсия",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, танҳо то номи сервер (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",

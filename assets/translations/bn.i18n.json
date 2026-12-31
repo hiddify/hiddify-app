@@ -1422,6 +1422,7 @@
         "enable": "ফ্র্যাগমেন্ট চালু করুন",
         "packets": "ফ্র্যাগমেন্টেশন প্যাকেট",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, শুধু সার্ভারের নাম (SNI) পর্যন্ত",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",

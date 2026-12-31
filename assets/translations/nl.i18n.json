@@ -1422,6 +1422,7 @@
         "enable": "Fragment inschakelen",
         "packets": "Fragmentatiepakketten",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, alleen tot en met de servernaam (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",

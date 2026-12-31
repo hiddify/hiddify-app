@@ -1416,6 +1416,7 @@
         "enable": "Turn on fragment",
         "packets": "Fragmentation packets",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, up to the server name (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",

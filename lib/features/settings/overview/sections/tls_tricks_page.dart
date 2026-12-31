@@ -12,6 +12,7 @@ class TlsTricksPage extends HookConsumerWidget {
 
   String _presentFragmentPackets(TranslationsEn t, String value) => switch (value) {
     "tlshello" => t.pages.settings.tlsTricks.packetsTlsHello,
+    "sni" => t.pages.settings.tlsTricks.packetsSni,
     "1-1" => t.pages.settings.tlsTricks.packets1_1,
     "1-2" => t.pages.settings.tlsTricks.packets1_2,
     "1-3" => t.pages.settings.tlsTricks.packets1_3,
@@ -54,7 +55,7 @@ class TlsTricksPage extends HookConsumerWidget {
           ChoicePreferenceWidget(
             selected: ref.watch(ConfigOptions.fragmentPackets),
             preferences: ref.watch(ConfigOptions.fragmentPackets.notifier),
-            choices: const ["tlshello", "1-1", "1-2", "1-3", "1-4", "1-5"],
+            choices: ConfigOptions.fragmentPacketChoices,
             title: t.pages.settings.tlsTricks.packets,
             icon: Icons.layers_rounded,
             presentChoice: (value) => _presentFragmentPackets(t, value),

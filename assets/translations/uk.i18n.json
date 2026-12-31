@@ -1458,6 +1458,7 @@
         "enable": "Увімкнути фрагментацію",
         "packets": "Пакети фрагментації",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, лише до імені сервера (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",

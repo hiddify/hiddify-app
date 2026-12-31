@@ -418,10 +418,14 @@ abstract class ConfigOptions {
 
   static final enableTlsFragment = PreferencesNotifier.create<bool, bool>("enable-tls-fragment", false);
 
+  /// What the fragment cuts: the whole ClientHello, only its part up to the end of the server name (the rest goes in
+  /// one write, and the pauses together are short: hiddify-core `fragment-max-delay`), or the first packets.
+  static const fragmentPacketChoices = ["tlshello", "sni", "1-1", "1-2", "1-3", "1-4", "1-5"];
+
   static final fragmentPackets = PreferencesNotifier.create<String, String>(
     "fragment-packets",
     "tlshello",
-    possibleValues: ["tlshello", "1-1", "1-2", "1-3", "1-4", "1-5"],
+    possibleValues: fragmentPacketChoices,
   );
 
   static final tlsFragmentSize = PreferencesNotifier.create<OptionalRange, String>(

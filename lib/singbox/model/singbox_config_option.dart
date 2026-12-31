@@ -464,7 +464,7 @@ abstract class SingboxTlsTricks with _$SingboxTlsTricks {
   @JsonSerializable(fieldRename: FieldRename.kebab)
   const factory SingboxTlsTricks({
     required bool enableFragment,
-    // "tlshello": only the ClientHello is fragmented; "1-3": the first to the third packet
+    // "tlshello": only the ClientHello is fragmented; "sni": only up to its server name; "1-3": the first to the third packet
     @Default("tlshello") String fragmentPackets,
     @OptionalRangeJsonConverter() required OptionalRange fragmentSize,
     @OptionalRangeJsonConverter() required OptionalRange fragmentSleep,

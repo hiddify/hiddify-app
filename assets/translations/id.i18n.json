@@ -1422,6 +1422,7 @@
         "enable": "Aktifkan Fragment",
         "packets": "Paket Fragment",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, hanya sampai nama server (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",

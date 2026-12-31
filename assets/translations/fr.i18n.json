@@ -1422,6 +1422,7 @@
         "enable": "Activer le fragment",
         "packets": "Paquets de fragmentation",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, jusqu’au nom du serveur seulement (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",

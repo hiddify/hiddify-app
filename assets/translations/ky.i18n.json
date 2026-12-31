@@ -1422,6 +1422,7 @@
         "enable": "Фрагментти күйгүзүү",
         "packets": "Фрагменттөө пакеттери",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, сервердин атына чейин гана (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",
