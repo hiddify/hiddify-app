@@ -19,18 +19,33 @@ object DeviceMemory {
     private val activityManager: ActivityManager?
         get() = Application.application.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
 
+    /** Three quarters of it, the Go runtime's limit, is 192 MB: at 190 MB large phones lagged (#2521). */
+    private const val MIN_BUDGET = 256L shl 20
+
+    /** The core holds about 20 MB when quiet: more than this helps no device. */
+    private const val MAX_BUDGET = 640L shl 20
+
     /**
-     * What the core may use here, in bytes: a quarter of the device's RAM; 0 if unknown.
+     * What the core may use on a device with [totalMem] bytes of RAM: an eighth of it, between
+     * [MIN_BUDGET] and [MAX_BUDGET]; 0 if unknown.
+     *
+     * The core holds the Go runtime to three quarters of it: about 270 MB on a 3 GB phone, 350 MB
+     * with 4 GB, 480 MB from 6 GB on. Near it the runtime collects garbage and returns memory
+     * instead of growing on, which makes the app a smaller target when Android runs short (#3214).
+     * It does not bound live data, nor what is outside Go. A quarter of the RAM was too wide to help.
      *
      * Not the per-app heap class (memoryClass): that bounds the Java heap, not native memory, and
-     * the core is native. A Go limit at three quarters of it (about 190 MB on most phones) made
-     * the GC run all the time and the connection lag (#2521).
+     * the core is native.
      */
+    internal fun budget(totalMem: Long): Long =
+        if (totalMem <= 0) 0 else (totalMem / 8).coerceIn(MIN_BUDGET, MAX_BUDGET)
+
+    /** What the core may use here, in bytes; 0 if unknown. */
     val limit: Long
         get() {
             val manager = activityManager ?: return 0
             val info = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
-            return info.totalMem / 4
+            return budget(info.totalMem)
         }
 
     val isLow: Boolean

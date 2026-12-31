@@ -49,6 +49,10 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
 - Start: the method handler stores the paths, `MainActivity` asks for the VPN (and notification)
   permission, the foreground service starts, `BoxService` sets up the background core, and Dart
   then sends `Start` over gRPC.
+- Memory: Android ends the largest apps first when the device runs short, and the battery exemption does
+  not prevent it. "Memory limit" (General) is on by default: the core's budget is an eighth of the RAM,
+  between 256 and 640 MB (`utils/DeviceMemory.kt`), and the Go runtime is held to three quarters of it.
+  While the app's resident memory is above the budget, the core logs it once a minute (`memory_log.go`).
 - The Quick Settings tile (`bg/TileService.kt`), shortcuts and always-on start the core natively with
   the last start request; Dart is not involved.
 - `ShortcutActivity` is exported: launchers, Tasker and the like start it to connect, disconnect or toggle,
