@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/hiddifycore/init_signal.dart';
@@ -15,8 +16,19 @@ part 'panel_notifier.g.dart';
 @Riverpod(keepAlive: true)
 class PanelUsersNotifier extends _$PanelUsersNotifier {
   @override
-  Future<List<SingboxPanelUser>> build() async =>
-      _users(await ref.read(hiddifyCoreServiceProvider).panelUsers());
+  Future<List<SingboxPanelUser>> build() async {
+    // the counts are put together as a connection starts too: what the VPN's core has from before a reset is told from
+    // what comes now (hiddify-core v2/panel/traffic_together.go)
+    ref.listen(serviceRunningProvider, (_, running) async {
+      if (!running || !ref.read(ConfigOptions.allowConnectionFromLan)) return;
+      try {
+        await ref.read(hiddifyCoreServiceProvider).panelStatus();
+      } catch (_) {
+        // the page asks again
+      }
+    });
+    return _users(await ref.read(hiddifyCoreServiceProvider).panelUsers());
+  }
 
   /// What the users' links are made of ([SingboxPanelOption.keys]); empty without users. As secret as their passwords.
   String get keys => _keys;

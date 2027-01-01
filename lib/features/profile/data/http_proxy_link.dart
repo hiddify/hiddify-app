@@ -24,7 +24,7 @@ abstract final class HttpProxyLink {
 
   /// The query options the core reads from an http(s) proxy link (ray2sing's http.go), normalized as
   /// it does: lower case, without `_` and `-`.
-  static const _proxyOptions = {'tls', 'sni', 'insecure', 'allowinsecure', 'path'};
+  static const _proxyOptions = {'tls', 'sni', 'insecure', 'allowinsecure', 'path', 'fm'};
 
   static String _normalize(String key) => key.trim().toLowerCase().replaceAll(RegExp('[_-]'), '');
 

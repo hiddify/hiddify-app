@@ -12,6 +12,7 @@ void main() {
       expect(HttpProxyLink.mayBeProxy('http://1.2.3.4:8080'), isTrue);
       expect(HttpProxyLink.mayBeProxy('http://user:pass@1.2.3.4:8080#home'), isTrue);
       expect(HttpProxyLink.mayBeProxy('https://proxy.example.com:443/?sni=a.example.com'), isTrue);
+      expect(HttpProxyLink.mayBeProxy('http://proxy.example.com:8080/?fm=%7B%7D'), isTrue, reason: 'a mask');
       expect(HttpProxyLink.mayBeProxy(' http://[::1]:3128/ '), isTrue);
       expect(HttpProxyLink.mayBeProxy('http://user:pass@1.2.3.4:80#home'), isTrue);
     });

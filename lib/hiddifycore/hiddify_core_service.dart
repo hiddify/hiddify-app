@@ -1580,8 +1580,10 @@ class HiddifyCoreService with InfraLogger {
   /// Takes over what the VPN's core counted before it goes: until it runs again nobody can ask it. One that does not
   /// answer is asked the next time, as its count stays.
   Future<void> _keepPanelTraffic() async {
-    if (currentState is! CoreStarted || !ref.read(ConfigOptions.allowConnectionFromLan)) return;
+    // the app's core is down while a phone has the app in the background: it is not set up for this
+    if (currentState is! CoreStarted || !_frontUp) return;
     try {
+      if (!ref.read(ConfigOptions.allowConnectionFromLan)) return;
       if (identical(core.bgClient, core.fgClient)) return;
       // and the app's core may have to be set up first
       await panelStatus(limit: const Duration(seconds: 1)).timeout(const Duration(seconds: 3));

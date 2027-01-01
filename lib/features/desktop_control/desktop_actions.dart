@@ -110,7 +110,7 @@ enum TerminalShell { posix, powershell, cmd }
   // the LAN sharing port on the same number takes the local one, and always asks for the secret
   // (hiddify-core proxyListeners; the same rule as connectionRouteOf)
   final lanPort = ref.read(ConfigOptions.lanSharingPort);
-  final shared = ref.read(ConfigOptions.allowConnectionFromLan) && lanPort > 0 && lanPort == port;
+  final shared = ref.read(ConfigOptions.allowConnectionFromLan) && ref.read(ConfigOptions.panelSocks) && lanPort > 0 && lanPort == port;
   if (vpn && !shared && !ref.read(ConfigOptions.localProxyInVpn)) return null;
   final secret = ref.read(localPortSecretProvider);
   final auth = secret.isNotEmpty;

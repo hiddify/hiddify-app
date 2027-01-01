@@ -34,7 +34,7 @@ ConnectionRoute connectionRouteOf(SingboxConfigOption? options) {
   if (!options.enableMixedPort || options.mixedPort <= 0) return noConnectionRoute;
   final secret = localPortSecret(
     mixedPort: options.mixedPort,
-    allowConnectionFromLan: options.allowConnectionFromLan,
+    allowConnectionFromLan: options.allowConnectionFromLan && !options.panel.noProxy,
     lanSharingPort: options.lanSharingPort,
     lanSharingPassword: options.lanSharingPassword,
     localProxyAuth: options.localProxyAuth,
@@ -46,7 +46,7 @@ ConnectionRoute connectionRouteOf(SingboxConfigOption? options) {
 
 /// The secret the core's local port (the mixed port) asks for, empty when it asks for none, as
 /// hiddify-core's proxyListeners opens it (v2/config/inbound_ports.go): the LAN sharing password
-/// always when LAN sharing has the same port number, which takes the local one; else only when the
+/// always when LAN sharing by SOCKS and HTTP ([allowConnectionFromLan]) has the same port number, which takes the local one; else only when the
 /// user asked for it (local-proxy-auth), and never as the system proxy.
 String localPortSecret({
   required int mixedPort,
