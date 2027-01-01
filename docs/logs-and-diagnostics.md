@@ -76,6 +76,9 @@ offered as a report on the next start; a report is a diagnostics zip built by th
    (`endedForMemory` in `v2/hcore/heartbeat.go`), and the dialog says that iOS closed the VPN and asks for a report.
    The app finds such an end also when the VPN did not start again (`archiveDeadRun`): the list then takes up to
    15 seconds, in which a VPN that runs writes its next heartbeat.
+   Windows ends a process without a window, as the proxy engine is, unasked when the session ends. The engine
+   has a hidden window to be told (`WatchSessionEnd` in `v2/hcore/hprocess`) and stops the connection first, so a
+   shutdown or sign-out is not offered as a crash.
 2. The report is built by the core's `ExportDiagnostics` (crash reports, logs, the sanitized config;
    the sensitive part encrypted, see [diagnostics-encryption.md](diagnostics-encryption.md)) plus
    the app's own part (`app_diagnostics.dart`).
