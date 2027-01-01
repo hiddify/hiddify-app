@@ -1,0 +1,87 @@
+diff --git a/go.mod b/go.mod
+index 43073f1d1..930075dde 100644
+--- a/go.mod
++++ b/go.mod
+@@ -176,6 +176,7 @@ require (
+ 	github.com/google/certificate-transparency-go v1.3.2 // indirect
+ 	github.com/google/go-querystring v1.1.0 // indirect
+ 	github.com/google/gopacket v1.1.19 // indirect
++	github.com/gorilla/websocket v1.5.3 // indirect
+ 	github.com/grafov/m3u8 v0.0.0-20171211212457-6ab8f28ed427 // indirect
+ 	github.com/hdevalence/ed25519consensus v0.2.0 // indirect
+ 	github.com/huin/goupnp v1.3.0 // indirect
+@@ -342,4 +343,4 @@ replace github.com/sagernet/sing-sstp => ./replace/sing-sstp
+ 
+ tool github.com/sagernet/sing-ffi/cmd/sing-ffi
+ 
+-replace github.com/xtls/xray-core => github.com/hiddify/xray-core v0.0.0-20261231213228-c306a7844c5d
++replace github.com/xtls/xray-core => github.com/hiddify/xray-core v0.0.0-20270101150148-3313d70167b6
+diff --git a/go.sum b/go.sum
+index b9d925ddd..c26ba6472 100644
+--- a/go.sum
++++ b/go.sum
+@@ -209,6 +209,8 @@ github.com/google/pprof v0.0.0-20240727154555-813a5fbdbec8 h1:FKHo8hFI3A+7w0aUQu
+ github.com/google/pprof v0.0.0-20240727154555-813a5fbdbec8/go.mod h1:K1liHPHnj73Fdn/EKuT8nrFqBihUSKXoLYU0BuatOYo=
+ github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
+ github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
++github.com/gorilla/websocket v1.5.3 h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=
++github.com/gorilla/websocket v1.5.3/go.mod h1:YR8l580nyteQvAITg2hZ9XVh4b55+EU/adAjf1fMHhE=
+ github.com/grafov/m3u8 v0.0.0-20171211212457-6ab8f28ed427 h1:xh96CCAZTX8LJPFoOVRgTwZbn2DvJl8fyCyivohhSIg=
+ github.com/grafov/m3u8 v0.0.0-20171211212457-6ab8f28ed427/go.mod h1:PdjzaU/pJUo4jTIn2rcgMFs+HqBGl/sPJLr8BI0Xq/I=
+ github.com/hashicorp/golang-lru v1.0.2 h1:dV3g9Z/unq5DpblPpw+Oqcv4dU/1omnb4Ok8iPY6p1c=
+@@ -227,8 +229,8 @@ github.com/hiddify/utls v0.0.0-20261226075552-86188fb5fbdc h1:gCZeVpjOIfYy8GU1Tt
+ github.com/hiddify/utls v0.0.0-20261226075552-86188fb5fbdc/go.mod h1:kncGGVhFaoGn5M3pFe3SXhZCzsbCJayNOH4UEqTKTko=
+ github.com/hiddify/vaydns v0.3.1-0.20261230175144-81f264cbf3b7 h1:7/BYpPIOFqQGcVzER2vp3NSjtGsrM3qF39gTUDH2voo=
+ github.com/hiddify/vaydns v0.3.1-0.20261230175144-81f264cbf3b7/go.mod h1:5JdWUTLawcnL+6WIAZs2vMO1s8kBc8WCp3aY1fVBQHo=
+-github.com/hiddify/xray-core v0.0.0-20261231213228-c306a7844c5d h1:u7+HsUx2aQEOauHBlLiVmccvPhHeOsp4PicN50xyOmo=
+-github.com/hiddify/xray-core v0.0.0-20261231213228-c306a7844c5d/go.mod h1:mm4crMairKiiqOyVVZg2NoR600JM9znHZ4roMPHPTYg=
++github.com/hiddify/xray-core v0.0.0-20270101150148-3313d70167b6 h1:fv9GwkjS/8/K00ko8N5t+mDyKaPKWNhX4G73R3e+KEk=
++github.com/hiddify/xray-core v0.0.0-20270101150148-3313d70167b6/go.mod h1:nUCpPx2/0NX7h9Bg9WYm/tkkypcAoXGCi5y+2wrUEvo=
+ github.com/huin/goupnp v1.3.0 h1:UvLUlWDNpoUdYzb2TCn+MuTWtcjXKSza2n6CBdQ0xXc=
+ github.com/huin/goupnp v1.3.0/go.mod h1:gnGPsThkYa7bFi/KWmEysQRf48l2dvR5bxr2OFckNX8=
+ github.com/inconshreveable/mousetrap v1.1.0 h1:wN+x4NVGpMsO7ErUn/mUI3vEoE6Jt13X2s0bqwp9tc8=
+diff --git a/test/go.mod b/test/go.mod
+index 3e11aea91..bc677bb9a 100644
+--- a/test/go.mod
++++ b/test/go.mod
+@@ -20,7 +20,7 @@ replace github.com/Psiphon-Labs/psiphon-tls => ../replace/psiphon-tls
+ 
+ replace github.com/Psiphon-Labs/psiphon-tunnel-core => github.com/hiddify/psiphon-tunnel-core v0.0.0-20261225021640-08f5dc1a8c67
+ 
+-replace github.com/xtls/xray-core => github.com/hiddify/xray-core v0.0.0-20261231213228-c306a7844c5d
++replace github.com/xtls/xray-core => github.com/hiddify/xray-core v0.0.0-20270101150148-3313d70167b6
+ 
+ replace github.com/net2share/vaydns => github.com/hiddify/vaydns v0.3.1-0.20261230175144-81f264cbf3b7
+ 
+@@ -142,6 +142,7 @@ require (
+ 	github.com/google/go-cmp v0.7.0 // indirect
+ 	github.com/google/gopacket v1.1.19 // indirect
+ 	github.com/google/uuid v1.6.0 // indirect
++	github.com/gorilla/websocket v1.5.3 // indirect
+ 	github.com/grafov/m3u8 v0.0.0-20171211212457-6ab8f28ed427 // indirect
+ 	github.com/hashicorp/yamux v0.1.2 // indirect
+ 	github.com/hdevalence/ed25519consensus v0.2.0 // indirect
+diff --git a/test/go.sum b/test/go.sum
+index 471fcb8f1..3ca0496a3 100644
+--- a/test/go.sum
++++ b/test/go.sum
+@@ -222,6 +222,8 @@ github.com/google/pprof v0.0.0-20240727154555-813a5fbdbec8 h1:FKHo8hFI3A+7w0aUQu
+ github.com/google/pprof v0.0.0-20240727154555-813a5fbdbec8/go.mod h1:K1liHPHnj73Fdn/EKuT8nrFqBihUSKXoLYU0BuatOYo=
+ github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
+ github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
++github.com/gorilla/websocket v1.5.3 h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=
++github.com/gorilla/websocket v1.5.3/go.mod h1:YR8l580nyteQvAITg2hZ9XVh4b55+EU/adAjf1fMHhE=
+ github.com/grafov/m3u8 v0.0.0-20171211212457-6ab8f28ed427 h1:xh96CCAZTX8LJPFoOVRgTwZbn2DvJl8fyCyivohhSIg=
+ github.com/grafov/m3u8 v0.0.0-20171211212457-6ab8f28ed427/go.mod h1:PdjzaU/pJUo4jTIn2rcgMFs+HqBGl/sPJLr8BI0Xq/I=
+ github.com/grpc-ecosystem/grpc-gateway/v2 v2.26.3 h1:5ZPtiqj0JL5oKWmcsq4VMaAW5ukBEgSGXEN89zeH1Jo=
+@@ -242,8 +244,8 @@ github.com/hiddify/utls v0.0.0-20261226075552-86188fb5fbdc h1:gCZeVpjOIfYy8GU1Tt
+ github.com/hiddify/utls v0.0.0-20261226075552-86188fb5fbdc/go.mod h1:kncGGVhFaoGn5M3pFe3SXhZCzsbCJayNOH4UEqTKTko=
+ github.com/hiddify/vaydns v0.3.1-0.20261230175144-81f264cbf3b7 h1:7/BYpPIOFqQGcVzER2vp3NSjtGsrM3qF39gTUDH2voo=
+ github.com/hiddify/vaydns v0.3.1-0.20261230175144-81f264cbf3b7/go.mod h1:5JdWUTLawcnL+6WIAZs2vMO1s8kBc8WCp3aY1fVBQHo=
+-github.com/hiddify/xray-core v0.0.0-20261231213228-c306a7844c5d h1:u7+HsUx2aQEOauHBlLiVmccvPhHeOsp4PicN50xyOmo=
+-github.com/hiddify/xray-core v0.0.0-20261231213228-c306a7844c5d/go.mod h1:mm4crMairKiiqOyVVZg2NoR600JM9znHZ4roMPHPTYg=
++github.com/hiddify/xray-core v0.0.0-20270101150148-3313d70167b6 h1:fv9GwkjS/8/K00ko8N5t+mDyKaPKWNhX4G73R3e+KEk=
++github.com/hiddify/xray-core v0.0.0-20270101150148-3313d70167b6/go.mod h1:nUCpPx2/0NX7h9Bg9WYm/tkkypcAoXGCi5y+2wrUEvo=
+ github.com/huin/goupnp v1.3.0 h1:UvLUlWDNpoUdYzb2TCn+MuTWtcjXKSza2n6CBdQ0xXc=
+ github.com/huin/goupnp v1.3.0/go.mod h1:gnGPsThkYa7bFi/KWmEysQRf48l2dvR5bxr2OFckNX8=
+ github.com/insomniacslk/dhcp v0.0.0-20260901064844-234b97448fae h1:nXGg65fXsylSUTNNWwvHuQsXev7mhIzQTnZREPTbWzs=

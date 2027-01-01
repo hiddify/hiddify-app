@@ -14,25 +14,30 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [plus-gorilla, ws-rename, ws-xor, ws-noserver, ws-noclient, ws-noflate]
+        include:
+          - { name: linux-main, os: linux, arch: amd64, fix: 0 }
+          - { name: linux-fixed, os: linux, arch: amd64, fix: 1 }
+          - { name: android-main, os: android, arch: arm64, fix: 0 }
+          - { name: android-fixed, os: android, arch: arm64, fix: 1 }
     steps:
       - uses: actions/checkout@v7
       - run: |
           git clone -q https://github.com/hiddify/hiddify-core core && cd core
-          git checkout -q 6eb98df9 && git submodule update -q --init --recursive
+          git checkout -q 7d41ebf0ca14e6fab02f9cf6f834f2a3d53530f0 && git submodule update -q --init --recursive
+          if [ ${{ matrix.fix }} = 1 ]; then git apply ../fix-core.patch && git -C hiddify-sing-box apply ../../fix-singbox.patch; fi
+          git diff --stat
       - uses: actions/setup-go@v6
         with:
           go-version-file: core/go.mod
           cache: false
       - working-directory: core
-        env:
-          GOFLAGS: -mod=mod
         run: |
-          bash ../variant.sh ${{ matrix.name }}
           mkdir -p ../out
-          CGO_ENABLED=1 go build $(make -s NAIVE=0 print-SMALL_GOFLAGS) -trimpath \
-            -ldflags="-w -s -checklinkname=0 -buildid= -X github.com/hiddify/hiddify-core/v2/hcore/buildid.ID=$(uuidgen)" \
-            -buildmode=c-shared -tags "$(make -s NAIVE=0 print-TAGS)" -o ../out/${{ matrix.name }}.so ./platform/desktop
+          F=$(make -s NAIVE=0 print-SMALL_GOFLAGS); T=$(make -s NAIVE=0 print-TAGS)
+          if [ ${{ matrix.os }} = android ]; then export CC=$(ls -d $ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/*/bin)/aarch64-linux-android23-clang; fi
+          export GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} CGO_ENABLED=1
+          go build $F -trimpath -ldflags="-w -s -checklinkname=0 -buildid= -X github.com/hiddify/hiddify-core/v2/hcore/buildid.ID=$(uuidgen)" \
+            -buildmode=c-shared -tags "$T" -o ../out/${{ matrix.name }}.so ./platform/desktop
           ls -la ../out
       - uses: actions/upload-artifact@v4
         with:
@@ -52,7 +57,7 @@ jobs:
           merge-multiple: true
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: bash zips.sh
+        run: bash singles.sh
       - env:
           VT_KEY: ${{ secrets.VIRUS_TOTAL_API_KEY }}
-        run: ls -la files; python3 scan.py files
+        run: python3 scan.py files
