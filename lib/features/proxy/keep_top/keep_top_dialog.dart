@@ -40,6 +40,14 @@ List<int> pingLimits(int? current, {int chosen = 0}) {
 /// The ping limit [ping] in a line of text, read left to right in a right-to-left one too.
 String pingLimitText(int ping) => '\u2066≤ $ping ms\u2069';
 
+/// How many ports the dialog shows at first, and how many each "Show more" adds: a big subscription has
+/// servers on hundreds.
+const _portsShown = 6;
+const _portsMore = 24;
+
+/// The ports kept, in a line of text: "Port 443, 8443".
+String portsText(Translations t, List<int> ports) => '${t.dialogs.proxyInfo.port} \u2066${ports.join(', ')}\u2069';
+
 /// The name patterns of a filter field: one a line, without blank lines.
 List<String> filterPatterns(String text) => [
   for (final line in text.split('\n'))
@@ -59,7 +67,13 @@ class ProxiesFilterAction extends ConsumerWidget {
     final (:profile, :hop) = shownFilter;
     final all = ref.watch(profileProxyListProvider(profile.id)).value ?? const <ProfileProxy>[];
     final keepTop = profile.keepTop;
-    final total = countOfKinds(all, profile.keepTopProtocols, profile.keepTopTransports, profile.keepTopSecurity);
+    final total = countOfKinds(
+      all,
+      profile.keepTopProtocols,
+      profile.keepTopTransports,
+      profile.keepTopSecurity,
+      profile.keepTopPorts,
+    );
     final filtered =
         profile.filters ||
         keepTop == keepTopAnswering ||
@@ -91,10 +105,10 @@ _Rule _ruleOf(List<String>? top, List<String>? kept, List<String>? dropped, Stri
 bool _sameRule(_Rule a, _Rule b) => setEquals(a.values, b.values) && (a.values.isEmpty || a.only == b.only);
 
 /// Null for an empty list, as an override says "any".
-List<String>? _orNull(Iterable<String> values) => values.isEmpty ? null : values.toList();
+List<T>? _orNull<T>(Iterable<T> values) => values.isEmpty ? null : values.toList();
 
 /// Which of [profile]'s [proxies] run, all of it in one dialog: how many, the ping limit (offered
-/// around [currentPing], the ping of the proxy in use), the protocols and transports, the regions
+/// around [currentPing], the ping of the proxy in use), the protocols, transports, security and ports, the regions
 /// ([regions]: the profile's, with how many proxies each has), the names, and leaving out insecure,
 /// duplicate and invalid ones. Pops the profile's override with the choices, for the caller to
 /// save in one change; null when dismissed. What the user did not touch stays as it was: a count
@@ -137,7 +151,9 @@ class KeepTopDialog extends HookConsumerWidget {
     final maxPing = useState(profile.keepTopMaxPing);
     final protocols = useState(savedProtocols);
     final transports = useState({...profile.keepTopTransports});
-    final reality = useState(profile.keepTopSecurity.contains(realitySecurity));
+    final securities = useState({...profile.keepTopSecurity});
+    final ports = useState({...profile.keepTopPorts});
+    final portsShown = useState(_portsShown);
     final region = useState(savedRegions);
     final sameCountry = useState(profile.keepTopSameCountry);
     final dropInsecure = useState(o.dropInsecure ?? false);
@@ -152,9 +168,19 @@ class KeepTopDialog extends HookConsumerWidget {
     // the limits stay in place while the dialog is open, whatever the ping does meanwhile
     final limits = useMemoized(() => pingLimits(currentPing, chosen: profile.keepTopMaxPing));
     final kinds = useMemoized(() => kindsOf(proxies), [proxies]);
-    final hasReality = useMemoized(
-      () => profile.keepTopSecurity.contains(realitySecurity) || proxies.any((p) => p.security == realitySecurity),
-    );
+    final offered = {
+      for (final security in offeredSecurities)
+        if (kinds.securities.any((e) => e.$1 == security)) security,
+      ...profile.keepTopSecurity,
+      ...securities.value,
+    };
+    // the ports of the most proxies first; the ones chosen stay in sight, even when the profile has none on them now
+    final shownPorts = {
+      for (final (port, _) in kinds.ports.take(portsShown.value)) port,
+      ...profile.keepTopPorts,
+      ...ports.value,
+    };
+    final morePorts = kinds.ports.where((e) => !shownPorts.contains(e.$1)).length;
 
     // a big profile has thousands: counted again only when a kind is ticked
     final kindCounts = useMemoized(
@@ -163,9 +189,10 @@ class KeepTopDialog extends HookConsumerWidget {
         protocols: protocols.value.values,
         only: protocols.value.only,
         transports: transports.value,
-        reality: reality.value,
+        securities: securities.value,
+        ports: ports.value,
       ),
-      [proxies, protocols.value, transports.value, reality.value],
+      [proxies, protocols.value, transports.value, securities.value, ports.value],
     );
 
     // a count of as many proxies as there are, or more, runs them all
@@ -195,7 +222,8 @@ class KeepTopDialog extends HookConsumerWidget {
         maxPing.value == 0 &&
         protocols.value.values.isEmpty &&
         transports.value.isEmpty &&
-        !reality.value &&
+        securities.value.isEmpty &&
+        ports.value.isEmpty &&
         region.value.values.isEmpty &&
         !sameCountry.value &&
         !dropInsecure.value &&
@@ -254,8 +282,11 @@ class KeepTopDialog extends HookConsumerWidget {
       if (!setEquals(transports.value, profile.keepTopTransports.toSet())) {
         edited = edited.copyWith(keepTopTransports: _orNull(transports.value));
       }
-      if (reality.value != profile.keepTopSecurity.contains(realitySecurity)) {
-        edited = edited.copyWith(keepTopSecurity: reality.value ? const [realitySecurity] : null);
+      if (!setEquals(securities.value, profile.keepTopSecurity.toSet())) {
+        edited = edited.copyWith(keepTopSecurity: _orNull(securities.value));
+      }
+      if (!setEquals(ports.value, profile.keepTopPorts.toSet())) {
+        edited = edited.copyWith(keepTopPorts: _orNull(ports.value.toList()..sort()));
       }
       if (region.value case (:final only, :final values) when !_sameRule(region.value, savedRegions)) {
         edited = edited.copyWith(
@@ -291,8 +322,20 @@ class KeepTopDialog extends HookConsumerWidget {
       Navigator.of(context).pop(edited);
     }
 
-    Widget section(String label, List<Widget> chips, {Widget? trailing, String? hint}) => Padding(
-      padding: const EdgeInsets.only(top: 18),
+    // a card for each kind of choice; its icon lights up once something is chosen in it
+    Widget section(
+      IconData icon,
+      String label,
+      List<Widget> chips, {
+      bool active = false,
+      double spacing = 8,
+      Widget? trailing,
+      String? hint,
+    }) => Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+      decoration: BoxDecoration(color: s.surface.withValues(alpha: .6), borderRadius: BorderRadius.circular(18)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -300,20 +343,54 @@ class KeepTopDialog extends HookConsumerWidget {
             spacing: 12,
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
-            children: [Text(label, style: theme.textTheme.titleSmall), ?trailing],
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TweenAnimationBuilder<Color?>(
+                    tween: ColorTween(end: active ? s.primary : s.onSurfaceVariant),
+                    duration: const Duration(milliseconds: 200),
+                    builder: (context, color, _) => Icon(icon, size: 18, color: color),
+                  ),
+                  const Gap(8),
+                  Flexible(child: Text(label, style: theme.textTheme.titleSmall)),
+                ],
+              ),
+              ?trailing,
+            ],
           ),
           if (hint != null)
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(hint, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
             ),
-          const Gap(8),
-          Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: chips),
+          const Gap(10),
+          // more ports, or a mode that comes with a choice, unfold instead of jumping
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: AlignmentDirectional.topStart,
+            child: Wrap(
+              spacing: spacing,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: chips,
+            ),
+          ),
         ],
       ),
     );
-    Widget any(bool selected, VoidCallback onSelected) =>
-        ChoiceChip(label: Text(text.any), selected: selected, showCheckmark: false, onSelected: (_) => onSelected());
+    // nothing chosen is the quiet state: only a real choice takes the accent
+    Widget any(bool selected, VoidCallback onSelected) => ChoiceChip(
+      label: Text(text.any),
+      selected: selected,
+      showCheckmark: false,
+      selectedColor: s.secondaryContainer,
+      labelStyle: theme.textTheme.labelLarge?.copyWith(
+        color: selected ? s.onSecondaryContainer : s.onSurface,
+      ),
+      onSelected: (_) => onSelected(),
+    );
     // a kind, with how many proxies it brings beside what the other sections keep
     Widget kindLabel(String name, int? count) => Row(
       mainAxisSize: MainAxisSize.min,
@@ -321,7 +398,16 @@ class KeepTopDialog extends HookConsumerWidget {
       children: [
         Text(name, locale: latinName),
         const Gap(6),
-        Text('${count ?? 0}', style: theme.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant)),
+        Builder(
+          // quieter than the name, on the accent of a chosen chip too
+          builder: (context) => Text(
+            '${count ?? 0}',
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: DefaultTextStyle.of(context).style.color?.withValues(alpha: .7),
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
       ],
     );
     // whether the ticked ones run alone or are left out: asked once some are ticked
@@ -347,7 +433,7 @@ class KeepTopDialog extends HookConsumerWidget {
         ? names.onlyTheseHint
         : names.removeTheseHint;
     Widget leaveOut(IconData icon, String label, ValueNotifier<bool> value) => FilterChip(
-      avatar: Icon(icon, size: 18),
+      avatar: Icon(icon, size: 18, color: value.value ? s.onPrimary : s.onSurfaceVariant),
       // the checkmark drew over the icon; the selected colour already shows the state
       showCheckmark: false,
       label: Text(label),
@@ -372,8 +458,9 @@ class KeepTopDialog extends HookConsumerWidget {
       ),
     );
 
-    return AlertDialog(
+    final dialog = AlertDialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       title: Row(
         children: [
           Expanded(child: Text(text.title)),
@@ -398,8 +485,11 @@ class KeepTopDialog extends HookConsumerWidget {
                     style: theme.textTheme.bodyMedium?.copyWith(color: s.primary),
                   ),
                 ),
-              Text(text.subtitle, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
-              section(keepText.howMany, [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text(text.subtitle, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
+              ),
+              section(Icons.bolt_rounded, keepText.howMany, [
                 for (final c in counts)
                   KeepTopCountBubble(n: c, chosen: !byHand && c == cap, onTap: () => tapCount(c)),
                 // the checkmark tells it goes with a number, unlike "All"
@@ -412,7 +502,7 @@ class KeepTopDialog extends HookConsumerWidget {
                 ),
                 if (proxies.isNotEmpty)
                   FilterChip(
-                    avatar: const Icon(Icons.checklist_rounded, size: 18),
+                    avatar: Icon(Icons.checklist_rounded, size: 18, color: byHand ? s.onPrimary : s.onSurfaceVariant),
                     showCheckmark: false,
                     label: Text(
                       byHand ? '${t.pages.proxies.keepTop.modeChosen} (${tags.value.length})' : keepText.pickByHand,
@@ -420,10 +510,11 @@ class KeepTopDialog extends HookConsumerWidget {
                     selected: byHand,
                     onSelected: (_) => pickByHand(),
                   ),
-              ], hint: keepHint),
+              ], active: byHand || n != -1, spacing: 6, hint: keepHint),
               // the ones picked by hand run whatever their ping and kind: the core does not look at these
               if (!byHand) ...[
                 section(
+                  Icons.speed_rounded,
                   text.maxPing,
                   [
                     any(maxPing.value == 0, () => maxPing.value = 0),
@@ -436,6 +527,7 @@ class KeepTopDialog extends HookConsumerWidget {
                         onSelected: (_) => maxPing.value = ping,
                       ),
                   ],
+                  active: maxPing.value != 0,
                   trailing: currentPing == null
                       ? null
                       : Text(
@@ -443,7 +535,7 @@ class KeepTopDialog extends HookConsumerWidget {
                           style: theme.textTheme.bodySmall?.copyWith(color: s.primary),
                         ),
                 ),
-                section(text.protocol, [
+                section(Icons.lan_outlined, text.protocol, [
                   any(protocols.value.values.isEmpty, () => protocols.value = (only: true, values: const {})),
                   // a protocol chosen stays offered even when the profile has none of it now
                   for (final protocol in {for (final (p, _) in kinds.protocols) p, ...protocols.value.values})
@@ -454,13 +546,10 @@ class KeepTopDialog extends HookConsumerWidget {
                       onSelected: (on) =>
                           protocols.value = (only: protocols.value.only, values: _flip(protocols.value.values, protocol)),
                     ),
-                ], trailing: mode(protocols), hint: modeHint(protocols)),
-                if (kinds.transports.length > 1 || transports.value.isNotEmpty || hasReality)
-                  section(keepText.transports, [
-                    any(transports.value.isEmpty && !reality.value, () {
-                      transports.value = const {};
-                      reality.value = false;
-                    }),
+                ], active: protocols.value.values.isNotEmpty, trailing: mode(protocols), hint: modeHint(protocols)),
+                if (kinds.transports.length > 1 || transports.value.isNotEmpty)
+                  section(Icons.swap_horiz_rounded, keepText.transports, [
+                    any(transports.value.isEmpty, () => transports.value = const {}),
                     for (final transport in {for (final (v, _) in kinds.transports) v, ...transports.value})
                       FilterChip(
                         label: kindLabel(transportName(transport), kindCounts.transports[transport]),
@@ -468,15 +557,47 @@ class KeepTopDialog extends HookConsumerWidget {
                         showCheckmark: false,
                         onSelected: (_) => transports.value = _flip(transports.value, transport),
                       ),
-                    if (hasReality)
+                  ], active: transports.value.isNotEmpty),
+                if (offered.isNotEmpty)
+                  section(Icons.shield_outlined, t.pages.configEditor.security, [
+                    any(securities.value.isEmpty, () => securities.value = const {}),
+                    for (final security in offered)
                       FilterChip(
-                        label: kindLabel('REALITY', kindCounts.reality),
-                        selected: reality.value,
+                        label: kindLabel(security.toUpperCase(), kindCounts.securities[security]),
+                        selected: securities.value.contains(security),
                         showCheckmark: false,
-                        onSelected: (on) => reality.value = on,
+                        onSelected: (_) => securities.value = _flip(securities.value, security),
                       ),
-                  ]),
-                section(keepText.region, [
+                  ], active: securities.value.isNotEmpty),
+                if (shownPorts.length > 1 || ports.value.isNotEmpty)
+                  section(Icons.settings_ethernet_rounded, t.dialogs.proxyInfo.port, [
+                    any(ports.value.isEmpty, () => ports.value = const {}),
+                    for (final port in shownPorts)
+                      FilterChip(
+                        label: kindLabel('$port', kindCounts.ports[port]),
+                        selected: ports.value.contains(port),
+                        showCheckmark: false,
+                        onSelected: (_) => ports.value = _flip(ports.value, port),
+                      ),
+                    if (morePorts > 0)
+                      ActionChip(
+                        tooltip: t.common.showMore,
+                        label: Text('+$morePorts', textDirection: TextDirection.ltr),
+                        labelStyle: theme.textTheme.labelLarge?.copyWith(color: s.primary),
+                        backgroundColor: Colors.transparent,
+                        side: BorderSide(color: s.outlineVariant),
+                        onPressed: () => portsShown.value += _portsMore,
+                      )
+                    else if (portsShown.value > _portsShown)
+                      ActionChip(
+                        tooltip: t.common.showLess,
+                        label: Icon(Icons.expand_less_rounded, size: 18, color: s.primary),
+                        backgroundColor: Colors.transparent,
+                        side: BorderSide(color: s.outlineVariant),
+                        onPressed: () => portsShown.value = _portsShown,
+                      ),
+                  ], active: ports.value.isNotEmpty),
+                section(Icons.public_rounded, keepText.region, [
                   any(region.value.values.isEmpty, () => region.value = (only: true, values: const {})),
                   KeepTopCountryPill(
                     available: regions,
@@ -484,33 +605,37 @@ class KeepTopDialog extends HookConsumerWidget {
                     onChanged: (values) => region.value = (only: region.value.only, values: values),
                   ),
                   FilterChip(
-                    avatar: const Icon(Icons.where_to_vote_rounded, size: 18),
+                    avatar: Icon(
+                      Icons.where_to_vote_rounded,
+                      size: 18,
+                      color: sameCountry.value ? s.onPrimary : s.onSurfaceVariant,
+                    ),
                     showCheckmark: false,
                     label: Text(keepText.sameCountry),
                     selected: sameCountry.value,
                     onSelected: (on) => sameCountry.value = on,
                   ),
-                ], trailing: mode(region), hint: modeHint(region)),
+                ], active: region.value.values.isNotEmpty || sameCountry.value, trailing: mode(region), hint: modeHint(region)),
                 if (sameCountry.value)
                   Padding(
-                    padding: const EdgeInsets.only(top: 6),
+                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
                     child: Text(
                       keepText.sameCountryHint,
                       style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant),
                     ),
                   ),
               ],
-              section(text.hide, [
+              section(Icons.visibility_off_outlined, text.hide, [
                 leaveOut(Icons.lock_open_rounded, text.insecure, dropInsecure),
                 leaveOut(Icons.copy_all_rounded, t.pages.configEditor.cleanUp.duplicates, dropDuplicates),
                 leaveOut(Icons.error_outline_rounded, text.invalid, hideInvalid),
-              ]),
+              ], active: dropInsecure.value || dropDuplicates.value || hideInvalid.value),
               const Gap(12),
               Theme(
                 data: theme.copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
-                  tilePadding: EdgeInsets.zero,
-                  childrenPadding: const EdgeInsets.only(bottom: 8),
+                  tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+                  childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                   title: Text(text.more, style: theme.textTheme.titleSmall),
                   // names already set are not to be missed
                   initiallyExpanded: (o.keepNames ?? const []).isNotEmpty || (o.dropNames ?? const []).isNotEmpty,
@@ -552,7 +677,10 @@ class KeepTopDialog extends HookConsumerWidget {
                   ],
                 ),
               ),
-              Text(names.noneLeft, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(names.noneLeft, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
+              ),
             ],
           ),
         ),
@@ -565,7 +693,8 @@ class KeepTopDialog extends HookConsumerWidget {
                   maxPing.value = 0;
                   protocols.value = (only: true, values: const {});
                   transports.value = const {};
-                  reality.value = false;
+                  securities.value = const {};
+                  ports.value = const {};
                   region.value = (only: true, values: const {});
                   sameCountry.value = false;
                   dropInsecure.value = false;
@@ -583,10 +712,28 @@ class KeepTopDialog extends HookConsumerWidget {
         FilledButton(onPressed: apply, child: Text(MaterialLocalizations.of(context).okButtonLabel)),
       ],
     );
+    // soft pills; a chosen one is filled with the accent, as the count bubbles are
+    return ChipTheme(
+      data: theme.chipTheme.copyWith(
+        shape: const StadiumBorder(),
+        side: BorderSide.none,
+        backgroundColor: s.surfaceContainerHighest,
+        selectedColor: s.primary,
+        secondarySelectedColor: s.primary,
+        labelStyle: theme.textTheme.labelLarge?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) => states.contains(WidgetState.selected) ? s.onPrimary : s.onSurface,
+          ),
+        ),
+        checkmarkColor: s.onPrimary,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+      ),
+      child: dialog,
+    );
   }
 }
 
-Set<String> _flip(Set<String> set, String value) =>
+Set<T> _flip<T>(Set<T> set, T value) =>
     set.contains(value) ? ({...set}..remove(value)) : {...set, value};
 
 int _found(int keep, int total) {
@@ -624,7 +771,8 @@ String keepTopSummary(Translations t, ProfileEntity profile) {
       if (profile.keepTopMaxPing > 0) pingLimitText(profile.keepTopMaxPing),
       if (protocols.values.isNotEmpty) rule(protocols, protocolName, ', '),
       if (profile.keepTopTransports.isNotEmpty) profile.keepTopTransports.map(transportName).join(', '),
-      if (profile.keepTopSecurity.contains(realitySecurity)) 'REALITY',
+      if (profile.keepTopSecurity.isNotEmpty) profile.keepTopSecurity.map((e) => e.toUpperCase()).join(', '),
+      if (profile.keepTopPorts.isNotEmpty) portsText(t, profile.keepTopPorts),
       if (regions.values.isNotEmpty) rule(regions, flagOf, ' '),
       if (profile.keepTopSameCountry) t.dialogs.keepTop.sameCountry,
     ],

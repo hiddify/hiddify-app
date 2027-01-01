@@ -32,51 +32,49 @@ class ProfilesModal extends HookConsumerWidget {
           expand: false,
           builder: (context, scrollController) => ScrollConfiguration(
             behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-            child: Stack(
+            child: Column(
               children: [
                 // the same list as the profiles page, which a phone does not have: its handles move a profile here too
-                ReorderableListView.builder(
-                  padding: const EdgeInsets.all(12).copyWith(bottom: 12 + 8 + 32),
-                  scrollController: scrollController,
-                  buildDefaultDragHandles: false,
-                  proxyDecorator: profileDragDecorator,
-                  onReorderItem: (oldIndex, newIndex) =>
-                      ref.read(profilesNotifierProvider.notifier).reorder(oldIndex, newIndex),
-                  itemBuilder: (context, index) => Padding(
-                    key: ValueKey(data[index].id),
-                    padding: EdgeInsets.only(bottom: index < data.length - 1 ? 12 : 0),
-                    child: ProfileTile(profile: data[index], dragIndex: index),
-                  ),
-                  itemCount: data.length,
-                ),
-                Positioned(
-                  bottom: 0,
-                  left: 16,
-                  right: 16,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        FilledButton.icon(
-                          label: Text(t.common.sort, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          icon: const Icon(Icons.sort_rounded),
-                          onPressed: () => ref.read(dialogNotifierProvider.notifier).showSortProfiles(),
-                        ),
-                        FilledButton.icon(
-                          label: Text(
-                            t.pages.profiles.updateSubscriptions,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          icon: const Icon(Icons.sync_rounded),
-                          onPressed: () => startProfilesUpdate(ref),
-                        ),
-                      ],
+                Expanded(
+                  child: ReorderableListView.builder(
+                    padding: const EdgeInsets.all(12),
+                    scrollController: scrollController,
+                    buildDefaultDragHandles: false,
+                    proxyDecorator: profileDragDecorator,
+                    onReorderItem: (oldIndex, newIndex) =>
+                        ref.read(profilesNotifierProvider.notifier).reorder(oldIndex, newIndex),
+                    itemBuilder: (context, index) => Padding(
+                      key: ValueKey(data[index].id),
+                      padding: EdgeInsets.only(bottom: index < data.length - 1 ? 12 : 0),
+                      child: ProfileTile(profile: data[index], dragIndex: index),
                     ),
+                    itemCount: data.length,
+                  ),
+                ),
+                // below the list, not over it: on two rows they hid the last profile (#3201)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      FilledButton.icon(
+                        label: Text(t.common.sort, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        icon: const Icon(Icons.sort_rounded),
+                        onPressed: () => ref.read(dialogNotifierProvider.notifier).showSortProfiles(),
+                      ),
+                      FilledButton.icon(
+                        label: Text(
+                          t.pages.profiles.updateSubscriptions,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        icon: const Icon(Icons.sync_rounded),
+                        onPressed: () => startProfilesUpdate(ref),
+                      ),
+                    ],
                   ),
                 ),
               ],

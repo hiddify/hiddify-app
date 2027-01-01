@@ -82,6 +82,44 @@ void main() {
     expect(find.text(t.dialogs.proxyInfo.realityRejected), findsNothing);
   });
 
+  // #3201: a field of the link that could not be read is told, also when the proxy works without it
+  testWidgets('each field that could not be read is listed under the errors', (tester) async {
+    final fields = [
+      FieldError(name: 'fm', reason: "invalid character 'h'"),
+      FieldError(name: 'dialMode', reason: 'unsupported mode tfo'),
+    ];
+    final t = await show(tester, OutboundInfo(tag: 'a', tagDisplay: 'a', urlTestDelay: 120, fieldErrors: fields));
+    expect(find.text(t.dialogs.proxyInfo.errors), findsOneWidget);
+    expect(find.text(t.dialogs.proxyInfo.error), findsNothing, reason: 'nothing failed');
+    for (final field in fields) {
+      expect(find.text(field.name), findsOneWidget);
+      expect(find.text(field.reason), findsOneWidget);
+    }
+    expect(find.text(t.dialogs.proxyInfo.fieldNotRead), findsNWidgets(2));
+  });
+
+  testWidgets('why it failed is listed with them', (tester) async {
+    final t = await show(
+      tester,
+      OutboundInfo(
+        tag: 'a',
+        tagDisplay: 'a',
+        urlTestDelay: 65535,
+        error: 'timeout',
+        fieldErrors: [FieldError(name: 'fm', reason: 'cut short')],
+      ),
+    );
+    expect(find.text(t.dialogs.proxyInfo.errors), findsOneWidget);
+    expect(find.text(t.dialogs.proxyInfo.error), findsOneWidget);
+    expect(find.text('timeout'), findsOneWidget);
+    expect(find.text('cut short'), findsOneWidget);
+  });
+
+  testWidgets('a proxy with nothing wrong has no errors', (tester) async {
+    final t = await show(tester, OutboundInfo(tag: 'a', tagDisplay: 'a', urlTestDelay: 120));
+    expect(find.text(t.dialogs.proxyInfo.errors), findsNothing);
+  });
+
   // #2729: the core's words for a REALITY server that did not accept the client read as a
   // certificate problem; a translated line says what to do
   testWidgets('a rejected REALITY proxy says to get the link again', (tester) async {

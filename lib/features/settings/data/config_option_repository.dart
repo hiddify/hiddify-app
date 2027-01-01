@@ -102,6 +102,10 @@ abstract class ConfigOptions {
     mapTo: (value) => value.key,
   );
 
+  /// Blocks the traffic of a rule whose proxy filter can not be applied (no proxy matches it, or extra security is
+  /// on), where it goes through the main proxy otherwise. The user's alone: a subscription can not set it.
+  static final strictProxyFilter = PreferencesNotifier.create<bool, bool>("strict-proxy-filter", false);
+
   /// Uses Wi-Fi, mobile data and Ethernet at once. Off by default: it spends mobile data while Wi-Fi
   /// is on. Android reads the key too (Settings.combineNetworks), to keep mobile data up.
   /// The key keeps its first name: it is in the users' settings, and the core reads it.
@@ -414,10 +418,14 @@ abstract class ConfigOptions {
 
   static final enableTlsFragment = PreferencesNotifier.create<bool, bool>("enable-tls-fragment", false);
 
+  /// What the fragment cuts: the whole ClientHello, only its part up to the end of the server name (the rest goes in
+  /// one write, and the pauses together are short: hiddify-core `fragment-max-delay`), or the first packets.
+  static const fragmentPacketChoices = ["tlshello", "sni", "1-1", "1-2", "1-3", "1-4", "1-5"];
+
   static final fragmentPackets = PreferencesNotifier.create<String, String>(
     "fragment-packets",
     "tlshello",
-    possibleValues: ["tlshello", "1-1", "1-2", "1-3", "1-4", "1-5"],
+    possibleValues: fragmentPacketChoices,
   );
 
   static final tlsFragmentSize = PreferencesNotifier.create<OptionalRange, String>(
@@ -447,7 +455,7 @@ abstract class ConfigOptions {
 
   /// An allowed SNI the core sends in a fake ClientHello before the real one; empty is off. With
   /// the raw-packet methods the core sends it only with administrator/root rights; with fake-ttl it
-  /// needs none, but only on Linux and Android. Never on iOS.
+  /// needs none, but only on Linux and Android; with embed it needs none on any system, iOS too.
   static final tlsSpoofSni = PreferencesNotifier.create<String, String>(
     "tls-spoof-sni",
     "",
@@ -477,15 +485,30 @@ abstract class ConfigOptions {
   /// (hiddify-core#257).
   static const tlsSpoofFakeTtl = "fake-ttl";
 
-  static const tlsSpoofMethods = [...tlsSpoofRawMethods, tlsSpoofFakeTtl];
+  /// Puts the fake inside the real ClientHello: no rights needed on any system, and the only method iOS
+  /// can send (#3212).
+  static const tlsSpoofEmbed = "embed";
+
+  static const tlsSpoofMethods = [...tlsSpoofRawMethods, tlsSpoofFakeTtl, tlsSpoofEmbed];
+
+  /// The method a system can only use, whatever is stored (an older default, an imported settings file):
+  /// null where there is a choice.
+  static String? tlsSpoofOnlyMethod({required bool isAndroid, required bool isIOS}) => isAndroid
+      ? tlsSpoofFakeTtl
+      : isIOS
+      ? tlsSpoofEmbed
+      : null;
+
+  static String? get _tlsSpoofOnlyMethodHere =>
+      tlsSpoofOnlyMethod(isAndroid: PlatformUtils.isAndroid, isIOS: PlatformUtils.isIOS);
 
   /// Whether the core needs administrator/root rights to send the SNI spoof with [method].
-  static bool tlsSpoofNeedsAdmin(String method) => method != tlsSpoofFakeTtl;
+  static bool tlsSpoofNeedsAdmin(String method) => tlsSpoofRawMethods.contains(method);
 
   static final tlsSpoofMethod = PreferencesNotifier.create<String, String>(
     "tls-spoof-method",
-    // Android cannot send raw packets: fake-ttl is its only method there
-    PlatformUtils.isAndroid ? tlsSpoofFakeTtl : "wrong-sequence",
+    // a phone cannot send raw packets
+    _tlsSpoofOnlyMethodHere ?? "wrong-sequence",
     // an imported settings file may hold any text: the core's TLS client refuses an unknown method
     validator: (value) => tlsSpoofMethods.contains(value),
     possibleValues: tlsSpoofMethods,
@@ -751,6 +774,7 @@ abstract class ConfigOptions {
     "block-quic": blockQuic,
     "unowned-tun": unownedTun,
     "default-outbound": defaultOutbound,
+    "strict-proxy-filter": strictProxyFilter,
     "network-bonding": combineNetworks,
     "ipv6-mode": ipv6Mode,
     "remote-dns-address": remoteDnsAddress,
@@ -939,6 +963,7 @@ abstract class ConfigOptions {
       blockQuic: ref.watch(blockQuic),
       unownedTun: ref.watch(unownedTun),
       defaultOutbound: ref.watch(defaultOutbound),
+      strictProxyFilter: ref.watch(strictProxyFilter),
       combineNetworks: ref.watch(combineNetworks),
       ipv6Mode: ref.watch(ipv6Mode),
       remoteDnsAddress: ref.watch(remoteDnsAddress),
@@ -1006,8 +1031,8 @@ abstract class ConfigOptions {
         enablePadding: ref.watch(enableTlsPadding),
         paddingSize: ref.watch(tlsPaddingSize),
         spoofSni: ref.watch(tlsSpoofSni).trim(),
-        // the page shows fake-ttl there too, when an older default left a raw method stored
-        spoofMethod: PlatformUtils.isAndroid ? tlsSpoofFakeTtl : ref.watch(tlsSpoofMethod),
+        // the page shows a phone's only method too, when an older default left a raw one stored
+        spoofMethod: _tlsSpoofOnlyMethodHere ?? ref.watch(tlsSpoofMethod),
         spoofTtl: ref.watch(tlsSpoofTtl),
       ),
       chainStatus: ref.watch(chainStatus),

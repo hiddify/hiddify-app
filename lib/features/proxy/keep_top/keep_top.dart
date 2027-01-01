@@ -50,19 +50,17 @@ int firstFoundCount(int keep) => keep <= 0 ? 0 : max(2 * keep, min(20, 4 * keep)
 /// (hiddify-core config.KeepTopAnswering).
 const keepTopAnswering = -2;
 
-/// The security keep top keeps for "REALITY only" (hiddify-core config.ProxySecurity).
-const realitySecurity = 'reality';
+/// The securities the filter offers, as the core names them (hiddify-core config.ProxySecurity).
+const offeredSecurities = ['reality', 'tls'];
 
 /// The proxies of a profile's config, as the core counts them for keep top (UserProxyTags).
 int countProxies(String config) => profileProxies(config).length;
 
 /// A proxy of a profile: its tag, its sing-box type (`vless`, `shadowsocks`, ...), its transport
-/// ([proxyTransport]) and its security ([proxySecurity]), each null for a protocol with none to choose.
-typedef ProfileProxy = ({String tag, String type, String? transport, String? security});
+/// ([proxyTransport]) and its security ([proxySecurity]), each null for a protocol with none to choose, and
+/// the port of its server ([proxyPort]), null without a single one.
+typedef ProfileProxy = ({String tag, String type, String? transport, String? security, int? port});
 
-/// The transport of the proxy [out] of a config, as the core names it in `keep-top-transports`
-/// (hiddify-core config.ProxyTransport): `tcp`, `ws`, `grpc`, `xhttp`, ...; null for a protocol
-/// that has no transport of its own to choose (Shadowsocks, Hysteria2, WireGuard, ...).
 /// The security of the proxy [out] of a config, as the core names it in `keep-top-security`
 /// (hiddify-core config.ProxySecurity): `reality`, `tls`, or `none` without TLS; null for a protocol
 /// that has no security of its own to choose, as for [proxyTransport].
@@ -74,6 +72,28 @@ String? proxySecurity(Map<dynamic, dynamic> out) {
   return reality is Map && reality['enabled'] == true ? 'reality' : 'tls';
 }
 
+/// The port of the server of the proxy [out] of a config, as the core tells it for `keep-top-ports`
+/// (hiddify-core config.ProxyPort); null for one with no single port: port hopping, a WireGuard of several
+/// peers, or a protocol that finds its server itself (WARP, Psiphon).
+int? proxyPort(Map<dynamic, dynamic> out) {
+  int? valid(Object? port) => port is int && port > 0 ? port : null;
+  final type = out['type'];
+  if (const {'hysteria', 'hysteria2'}.contains(type)) {
+    final hopping = out['server_ports'];
+    if (hopping is String && hopping.isNotEmpty || hopping is List && hopping.isNotEmpty) return null;
+  }
+  final peer = switch (out['peers']) {
+    [final Map<dynamic, dynamic> only] => only,
+    _ => null,
+  };
+  if (const {'wireguard', 'awg'}.contains(type)) return valid(peer?['port']);
+  if (type == 'wireguard_legacy' && (out['server'] ?? '') == '' && peer != null) return valid(peer['server_port']);
+  return valid(out['server_port']);
+}
+
+/// The transport of the proxy [out] of a config, as the core names it in `keep-top-transports`
+/// (hiddify-core config.ProxyTransport): `tcp`, `ws`, `grpc`, `xhttp`, ...; null for a protocol
+/// that has no transport of its own to choose (Shadowsocks, Hysteria2, WireGuard, ...).
 String? proxyTransport(Map<dynamic, dynamic> out) {
   if (!const {'vless', 'vmess', 'trojan'}.contains(out['type'])) return null;
   final transport = out['transport'];
@@ -99,16 +119,21 @@ String transportName(String transport) => switch (transport) {
   _ => transport.toUpperCase(),
 };
 
-/// The protocols and transports a profile's proxies are of, with how many proxies each has, the
-/// most first.
-typedef ProxyKinds = ({List<(String, int)> protocols, List<(String, int)> transports});
+/// The protocols, transports, securities and server ports a profile's proxies are of, with how many proxies
+/// each has, the most first.
+typedef ProxyKinds = ({
+  List<(String, int)> protocols,
+  List<(String, int)> transports,
+  List<(String, int)> securities,
+  List<(int, int)> ports,
+});
 
 /// The kinds of [proxies], for [ProxyKinds].
 ProxyKinds kindsOf(Iterable<ProfileProxy> proxies) {
-  List<(String, int)> counted(Iterable<String?> values) {
-    final counts = <String, int>{};
+  List<(T, int)> counted<T extends Comparable<dynamic>>(Iterable<T?> values) {
+    final counts = <T, int>{};
     for (final value in values) {
-      if (value != null && value.isNotEmpty) counts[value] = (counts[value] ?? 0) + 1;
+      if (value != null && value != '') counts[value] = (counts[value] ?? 0) + 1;
     }
     return [for (final e in counts.entries) (e.key, e.value)]
       ..sort((a, b) => a.$2 != b.$2 ? b.$2.compareTo(a.$2) : a.$1.compareTo(b.$1));
@@ -120,31 +145,41 @@ ProxyKinds kindsOf(Iterable<ProfileProxy> proxies) {
   return (
     protocols: counted(proxies.map((p) => p.type).where(readable)),
     transports: counted(proxies.map((p) => p.transport)),
+    securities: counted(proxies.map((p) => p.security)),
+    ports: counted(proxies.map((p) => p.port)),
   );
 }
 
-/// Whether a proxy of [type], [transport] and [security] is of the kinds kept, as the core tells it
-/// (config.KindProxies): of one of [protocols], one of [transports] and one of [securities], each any when
-/// empty, all in lower case. One with no transport or security of its own (null) is kept when its protocol
-/// is named, and not when only transports or security are.
+/// Whether a proxy of [type], [transport], [security] and [port] is of the kinds kept, as the core tells it
+/// (config.KindProxies): of one of [protocols], one of [transports], one of [securities] and one of [ports],
+/// each any when empty, the names in lower case. One with no transport, security or port of its own (null) is
+/// kept when its protocol is named, and not when only those are.
 bool isOfKinds(
   String type,
   String? transport,
-  String? security, {
+  String? security,
+  int? port, {
   required Set<String> protocols,
   required Set<String> transports,
   required Set<String> securities,
+  required Set<int> ports,
 }) {
   final named = protocols.contains(type.toLowerCase());
-  bool fits(Set<String> kinds, String? kind) => kinds.isEmpty || (kind == null ? named : kinds.contains(kind));
-  return (protocols.isEmpty || named) && fits(transports, transport) && fits(securities, security);
+  bool fits<T>(Set<T> kinds, T? kind) => kinds.isEmpty || (kind == null ? named : kinds.contains(kind));
+  return (protocols.isEmpty || named) && fits(transports, transport) && fits(securities, security) && fits(ports, port);
 }
 
 /// What the kinds ticked in the filter dialog leave of a profile's proxies: [kept], how many run (all of
 /// them when none is left, as in the core), and beside each choice how many it stands for with what is
-/// ticked in the other sections: ticked, a protocol of [protocols] or a transport of [transports] brings
-/// that many, and REALITY [reality].
-typedef KindCounts = ({int kept, Map<String, int> protocols, Map<String, int> transports, int reality});
+/// ticked in the other sections: ticked, a protocol of [protocols], a transport of [transports], a security
+/// of [securities] or a port of [ports] brings that many.
+typedef KindCounts = ({
+  int kept,
+  Map<String, int> protocols,
+  Map<String, int> transports,
+  Map<String, int> securities,
+  Map<int, int> ports,
+});
 
 /// The [KindCounts] of [proxies]. [protocols] run alone ([only]), or are left out.
 KindCounts countKinds(
@@ -152,21 +187,25 @@ KindCounts countKinds(
   required Set<String> protocols,
   required bool only,
   required Set<String> transports,
-  required bool reality,
+  required Set<String> securities,
+  required Set<int> ports,
 }) {
-  final securities = {if (reality) realitySecurity};
   final byProtocol = <String, int>{};
   final byTransport = <String, int>{};
-  var (byReality, kept, notDropped) = (0, 0, 0);
+  final bySecurity = <String, int>{};
+  final byPort = <int, int>{};
+  var (kept, notDropped) = (0, 0);
   for (final p in proxies) {
     final type = p.type.toLowerCase();
-    bool fits({Set<String>? of, Set<String>? over, Set<String>? secured}) => isOfKinds(
+    bool fits({Set<String>? of, Set<String>? over, Set<String>? secured, Set<int>? on}) => isOfKinds(
       type,
       p.transport,
       p.security,
+      p.port,
       protocols: of ?? (only ? protocols : const {}),
       transports: over ?? transports,
       securities: secured ?? securities,
+      ports: on ?? ports,
     );
     // left out, a protocol is not named: what has no transport then goes with the transports ticked
     if (fits(of: only ? {type} : const {})) byProtocol[type] = (byProtocol[type] ?? 0) + 1;
@@ -176,29 +215,34 @@ KindCounts countKinds(
     if (p.transport case final transport? when fits(over: const {})) {
       byTransport[transport] = (byTransport[transport] ?? 0) + 1;
     }
-    if (p.security == realitySecurity && fits(secured: const {})) byReality++;
+    if (p.security case final security? when fits(secured: const {})) {
+      bySecurity[security] = (bySecurity[security] ?? 0) + 1;
+    }
+    if (p.port case final port? when fits(on: const {})) byPort[port] = (byPort[port] ?? 0) + 1;
   }
   if (kept == 0) kept = notDropped > 0 ? notDropped : proxies.length;
-  return (kept: kept, protocols: byProtocol, transports: byTransport, reality: byReality);
+  return (kept: kept, protocols: byProtocol, transports: byTransport, securities: bySecurity, ports: byPort);
 }
 
-/// How many of [proxies] are of [protocols] (any when empty), of [transports] (any when empty) and of
-/// [security] (any when empty), as the core keeps them (config.KindProxies): when none is, they all
+/// How many of [proxies] are of [protocols], of [transports], of [security] and on [ports] (each any when
+/// empty), as the core keeps them (config.KindProxies): when none is, they all
 /// run, and it is all of them.
 int countOfKinds(
   Iterable<ProfileProxy> proxies,
   Iterable<String> protocols,
   Iterable<String> transports, [
   Iterable<String> security = const [],
+  Iterable<int> ports = const [],
 ]) {
   final ps = {for (final p in protocols) p.toLowerCase()};
   final ts = {for (final t in transports) t.toLowerCase()};
   final ss = {for (final s in security) s.toLowerCase()};
+  final on = ports.toSet();
   final all = proxies.length;
-  if (ps.isEmpty && ts.isEmpty && ss.isEmpty) return all;
+  if (ps.isEmpty && ts.isEmpty && ss.isEmpty && on.isEmpty) return all;
   final n = proxies
       .where(
-        (p) => isOfKinds(p.type, p.transport, p.security, protocols: ps, transports: ts, securities: ss),
+        (p) => isOfKinds(p.type, p.transport, p.security, p.port, protocols: ps, transports: ts, securities: ss, ports: on),
       )
       .length;
   return n == 0 ? all : n;
@@ -215,7 +259,13 @@ List<ProfileProxy> profileProxies(String config) {
       final tag = out['tag'] as String? ?? '';
       final type = out['type'] as String? ?? '';
       if (!isUserProxy(tag, type)) continue;
-      proxies.add((tag: tag, type: type, transport: proxyTransport(out), security: proxySecurity(out)));
+      proxies.add((
+        tag: tag,
+        type: type,
+        transport: proxyTransport(out),
+        security: proxySecurity(out),
+        port: proxyPort(out),
+      ));
     }
   }
   return proxies;
@@ -326,6 +376,9 @@ extension KeepTopProfile on ProfileEntity {
   /// The security (`reality`, `tls`, `none`) of the proxies that run, and only them; none for any.
   List<String> get keepTopSecurity => userOverride?.keepTopSecurity ?? const [];
 
+  /// The ports of the servers of the proxies that run, and only them; none for any.
+  List<int> get keepTopPorts => userOverride?.keepTopPorts ?? const [];
+
   /// The ping limit in milliseconds: keep top keeps only the proxies that answer within it, the
   /// slower ones rest; 0 for none.
   int get keepTopMaxPing => userOverride?.keepTopMaxPing ?? 0;
@@ -333,8 +386,12 @@ extension KeepTopProfile on ProfileEntity {
   /// Whether only the proxies whose server is in the country of their exit are kept.
   bool get keepTopSameCountry => userOverride?.keepTopSameCountry ?? false;
 
-  /// Whether only proxies of some protocols, transports or security run.
-  bool get keepsKinds => keepTopProtocols.isNotEmpty || keepTopTransports.isNotEmpty || keepTopSecurity.isNotEmpty;
+  /// Whether only proxies of some protocols, transports, security or ports run.
+  bool get keepsKinds =>
+      keepTopProtocols.isNotEmpty ||
+      keepTopTransports.isNotEmpty ||
+      keepTopSecurity.isNotEmpty ||
+      keepTopPorts.isNotEmpty;
 
   /// Whether anything but the count says which of its proxies run: the user's picks, the ping limit,
   /// or a kind, region or name kept or left out.

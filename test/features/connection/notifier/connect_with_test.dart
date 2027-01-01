@@ -63,15 +63,24 @@ class _Connection implements ConnectionRepository {
 
 /// Saves the active profile at once; who watches it hears of it a moment later, as from the database.
 class _Profiles implements ProfileRepository {
-  _Profiles(this.watched, this.becomes);
-  final String becomes;
+  _Profiles(this.watched, this.before, this.becomes);
+  final String? before;
+
+  /// The active profile by the time it is looked for: another than the one set when the user changed it since.
+  final String? becomes;
   final StreamController<ProfileEntity?> watched;
 
   @override
   TaskEither<ProfileFailure, Unit> setAsActive(String id) => TaskEither(() async {
-    Timer(const Duration(milliseconds: 50), () => watched.add(_profile(becomes)));
+    // as the database's stream: what is the same as before is not told
+    if (becomes != before) Timer(const Duration(milliseconds: 50), () => watched.add(_active(becomes)));
     return right(unit);
   });
+
+  @override
+  Stream<Either<ProfileFailure, ProfileEntity?>> watchActiveProfile() => Stream.value(right(_active(becomes)));
+
+  static ProfileEntity? _active(String? id) => id == null ? null : _profile(id);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
@@ -103,8 +112,8 @@ void main() {
     buildSignature: '',
   );
 
-  /// What the connection does for `connectWith('b')` while "a" is the active profile.
-  Future<List<String>> connectWithB(ConnectionStatus status, {String becomes = 'b'}) async {
+  /// What the connection does for `connectWith('b')` while [before] is the active profile.
+  Future<List<String>> connectWithB(ConnectionStatus status, {String? before = 'a', String? becomes = 'b'}) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final dir = Directory.systemTemp.createTempSync('connect_with');
@@ -116,7 +125,7 @@ void main() {
         ..writeAsStringSync('{}');
     }
     final repo = _Connection(status);
-    final watched = StreamController<ProfileEntity?>()..add(_profile('a'));
+    final watched = StreamController<ProfileEntity?>()..add(before == null ? null : _profile(before));
     final container = ProviderContainer(
       overrides: [
         sharedPreferencesProvider.overrideWith((ref) => prefs),
@@ -124,7 +133,7 @@ void main() {
         translationsProvider.overrideWith((ref) => AppLocale.en.buildSync()),
         appDirectoriesProvider.overrideWith(() => _Directories(dir)),
         connectionRepositoryProvider.overrideWithValue(repo),
-        profileRepositoryProvider.overrideWith((ref) => _Profiles(watched, becomes)),
+        profileRepositoryProvider.overrideWith((ref) => _Profiles(watched, before, becomes)),
         activeProfileProvider.overrideWith(() => _Active(watched)),
       ],
     );
@@ -151,6 +160,16 @@ void main() {
   // it waited forever, and connected whenever "b" was chosen later
   test('another profile chosen meanwhile: connects nothing', () async {
     expect(await connectWithB(const Disconnected(), becomes: 'c').timeout(const Duration(seconds: 5)), isEmpty);
+  });
+
+  // #3211: the watched profile is the same before and after, so it never told of a change
+  test('no active profile before, and the new one deleted meanwhile: connects nothing', () async {
+    final calls = connectWithB(const Disconnected(), before: null, becomes: null);
+    expect(await calls.timeout(const Duration(seconds: 5)), isEmpty);
+  });
+
+  test('the profile before chosen again meanwhile: connects nothing', () async {
+    expect(await connectWithB(const Disconnected(), becomes: 'a').timeout(const Duration(seconds: 5)), isEmpty);
   });
 
   test('connected: the connection follows to the new profile, and is not turned off', () async {

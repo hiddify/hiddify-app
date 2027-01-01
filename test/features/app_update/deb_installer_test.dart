@@ -67,7 +67,8 @@ echo "\$last" > '${log.path}.path'
       await Process.run('chmod', ['755', apt.path]);
       installer = DebInstaller(
         run: (executable, arguments) {
-          expect(executable, 'pkexec');
+          expect(executable, startsWith('/'), reason: 'not one that PATH finds first');
+          expect(executable, endsWith('/pkexec'));
           return Process.run(
             arguments.first,
             arguments.sublist(1),

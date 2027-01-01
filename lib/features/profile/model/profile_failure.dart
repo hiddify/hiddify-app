@@ -20,12 +20,13 @@ sealed class ProfileFailure with _$ProfileFailure, Failure {
   const factory ProfileFailure.invalidUrl([String? message]) = ProfileInvalidUrlFailure;
 
   /// The core could not read the profile; [message] says why. [received] is what was read, for the
-  /// user to see in the details.
+  /// user to see in the details. [needPassword]: it is locked with a password that was not given, or was wrong.
   @With<ExpectedFailure>()
   const factory ProfileFailure.invalidConfig([
     String? message,
     ConfigOptionFailure? configOptionFailure,
     ReceivedSubscription? received,
+    @Default(false) bool needPassword,
   ]) = ProfileInvalidConfigFailure;
 
   /// The subscription could not be downloaded; [detail] is in technical words, for support.

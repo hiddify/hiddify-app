@@ -186,6 +186,39 @@ void main() {
     expect(find.text('Route of example.org'), findsNothing);
   });
 
+  // #3199
+  testWidgets('puts an IP address from the search box in its own field', (tester) async {
+    final core = _Core();
+    final container = await pump(tester, core: core);
+    final notifier = container.read(routeTestNotifierProvider.notifier);
+    String textOf(String label) => tester.widget<TextField>(fieldOf(label)).controller!.text;
+
+    // in this order: each test also replaces what the one before left in the other field
+    for (final (typed, site, address) in [
+      ('example.com', 'example.com', ''),
+      (' 203.0.113.7 ', '', '203.0.113.7'),
+      ('203.0.113.7:8443', '203.0.113.7:8443', ''),
+      ('2001:db8::7', '', '2001:db8::7'),
+      ('https://203.0.113.7/a', 'https://203.0.113.7/a', ''),
+      ('[2001:db8::8]', '', '2001:db8::8'),
+      ('[2001:db8::8]:443', '[2001:db8::8]:443', ''),
+      ('203.0.113.0/24', '203.0.113.0/24', ''),
+    ]) {
+      await notifier.testSite(typed);
+      await tester.pumpAndSettle();
+      expect(core.asked.last, RouteTestQuery(target: site, address: address), reason: typed);
+      expect((textOf('Site'), textOf('IP address (optional)')), (site, address), reason: typed);
+      expect(find.text('Route of ${site.isEmpty ? address : site}'), findsOneWidget);
+    }
+
+    // the app, the port and the network stay
+    const from = RouteTestQuery(target: 'example.com', process: 'curl', port: 8443, network: 'udp');
+    notifier.edit(from);
+    await notifier.testSite('203.0.113.7');
+    await tester.pumpAndSettle();
+    expect(core.asked.last, from.copyWith(target: '', address: '203.0.113.7'));
+  });
+
   testWidgets('picks the app from a list with a search', (tester) async {
     final container = await pump(tester, core: _Core());
     container.read(routeTestNotifierProvider.notifier).open();

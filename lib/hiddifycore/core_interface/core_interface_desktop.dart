@@ -127,7 +127,7 @@ class CoreInterfaceDesktop extends CoreInterface with InfraLogger {
   int get port => _frontPort ?? preferredPort;
   static String generateRandomPassword(int length) {
     const characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    final random = Random();
+    final random = Random.secure();
     return List.generate(length, (_) => characters[random.nextInt(characters.length)]).join();
   }
 

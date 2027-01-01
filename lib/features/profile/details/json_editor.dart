@@ -724,6 +724,15 @@ class _JsonEditorState extends State<JsonEditor> {
     });
   }
 
+  /// Before the typed text gives its place to one made of [_data], which is always JSON: what was typed last is
+  /// read, and a mistake in it goes with the text, or [JsonEditorController.flush] would stay false.
+  void _leaveText() {
+    _reportNow();
+    setState(() {
+      _onError = false;
+    });
+  }
+
   void copyData() async {
     await Clipboard.setData(ClipboardData(text: const JsonEncoder.withIndent(' ').convert(_data)));
   }
@@ -926,6 +935,7 @@ class _JsonEditorState extends State<JsonEditor> {
                   tooltip: labels.changeEditor,
                   padding: EdgeInsets.zero,
                   onSelected: (value) {
+                    _leaveText();
                     if (value == Editors.text) {
                       _controller.text = _stringifyData(_data, 0, true);
                     }
@@ -991,6 +1001,7 @@ class _JsonEditorState extends State<JsonEditor> {
         ] else
           InkWell(
             onTap: () {
+              _leaveText();
               _controller.text = _stringifyData(_data, 0, true);
             },
             child: Tooltip(message: labels.format, child: const Icon(Icons.format_align_left, size: 20)),

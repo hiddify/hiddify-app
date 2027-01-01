@@ -186,6 +186,10 @@ abstract class UserOverride with _$UserOverride {
     /// proxy with no security to choose is of none. Null or empty for any (`keep-top-security`).
     List<String>? keepTopSecurity,
 
+    /// The ports of the servers of the profile's proxies that run, and only them; a proxy with no single
+    /// port (WARP, port hopping) is on none. Null or empty for any (`keep-top-ports`).
+    List<int>? keepTopPorts,
+
     /// The ping limit in milliseconds: keep top keeps only the proxies that answer within it, and
     /// rests the slower ones like the ones that do not answer (`keep-top-max-ping`). Null for none.
     int? keepTopMaxPing,
@@ -228,6 +232,10 @@ abstract class UserOverride with _$UserOverride {
     /// until the user chose: then as a profile whose filter was never touched.
     UserOverride? hopFilter,
 
+    /// The password that opens the content of the subscription, when its server sends it locked with one:
+    /// the user gave it once, and every update needs it. Never sent to the core as an option.
+    String? openingPassword,
+
     /// Windows/Linux: whether to prefer elevated admin_bgservice for privileged
     /// proxy features. Subscription sync must not overwrite this field.
     @Default(UserAdminPreference.unset) UserAdminPreference adminPreference,
@@ -236,6 +244,19 @@ abstract class UserOverride with _$UserOverride {
   factory UserOverride.fromJson(Map<String, Object?> json) => _$UserOverrideFromJson(json);
 
   String toStr() => jsonEncode(toJson());
+
+  /// This one, as it is stored now, with only what the user changed between [opened] and [edited]: a page may be
+  /// open for long, and the rest may have been changed elsewhere meanwhile.
+  UserOverride withEdits({required UserOverride? opened, required UserOverride edited}) {
+    Map<String, dynamic> fields(UserOverride override) => jsonDecode(override.toStr()) as Map<String, dynamic>;
+    final before = fields(opened ?? const UserOverride());
+    final after = fields(edited);
+    final merged = fields(this);
+    for (final key in {...before.keys, ...after.keys}) {
+      if (jsonEncode(before[key]) != jsonEncode(after[key])) merged[key] = after[key];
+    }
+    return UserOverride.fromJson(merged);
+  }
 
   static UserOverride? fromStr(String? str) {
     if (str != null) {

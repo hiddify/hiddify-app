@@ -20,6 +20,7 @@ import 'package:hiddify/singbox/model/core_status.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hiddify/utils/platform_utils.dart';
+import 'package:hiddify/utils/system_program.dart';
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
 import 'package:rxdart/rxdart.dart';
@@ -869,7 +870,7 @@ class CoreInterfaceDesktopTun extends CoreInterfaceDesktop {
         ? [Platform.environment['APPIMAGE']!, 'HiddifyCli', 'admin_bgservice', 'killswitch', 'release']
         : [_cliPath, 'admin_bgservice', 'killswitch', 'release'];
     try {
-      final result = await Process.run('pkexec', command);
+      final result = await Process.run(systemProgram('pkexec') ?? '/usr/bin/pkexec', command);
       if (result.exitCode != 0) {
         loggy.warning('kill switch: the firewall could not be removed: ${result.stderr}');
         return null;

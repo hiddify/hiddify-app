@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:hiddify/hiddifycore/core_interface/admin_permission_refused.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_ports.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/system_program.dart';
 
 final _logger = infraLogger('AppImageService');
 
@@ -58,18 +59,19 @@ class AppImageService {
     Directory? askpassDir;
     if (asRoot) {
       process = await Process.start(args.first, args.sublist(1));
-    } else if (_which('pkexec') != null) {
-      process = await Process.start('pkexec', args);
+    } else if (systemProgram('pkexec') case final pkexec?) {
+      process = await Process.start(pkexec, args);
     } else {
-      if (_which('sudo') == null) throw VpnServiceFailure.noAdminPrompt;
+      final sudo = systemProgram('sudo');
+      if (sudo == null) throw VpnServiceFailure.noAdminPrompt;
       viaSudo = true;
       final askpass = _sudoAskpass();
       if (askpass == null) {
         // no dialog to type the password into: only works when sudo needs none
-        process = await Process.start('sudo', ['-n', ...args]);
+        process = await Process.start(sudo, ['-n', ...args]);
       } else {
         askpassDir = askpass.ownDir;
-        process = await Process.start('sudo', ['-A', ...args], environment: {'SUDO_ASKPASS': askpass.path});
+        process = await Process.start(sudo, ['-A', ...args], environment: {'SUDO_ASKPASS': askpass.path});
       }
     }
     final service = AppImageService._(process, _newSecret(), port);
@@ -148,28 +150,18 @@ class AppImageService {
     ('/usr/lib/ssh/x11-ssh-askpass', r'"$@"'),
   ];
 
-  static String? _which(String program) {
-    if (program.startsWith('/')) return File(program).existsSync() ? program : null;
-    for (final dir in (Platform.environment['PATH'] ?? '/usr/bin:/bin').split(':')) {
-      if (dir.isEmpty) continue;
-      final path = '$dir/$program';
-      if (File(path).existsSync()) return path;
-    }
-    return null;
-  }
-
   /// A program for SUDO_ASKPASS: the user's own, or a small script around the first password dialog found,
   /// with the folder made for it (deleted once the dialog has been answered).
   static ({String path, Directory? ownDir})? _sudoAskpass() {
     final own = Platform.environment['SUDO_ASKPASS'];
     if (own != null && own.isNotEmpty && File(own).existsSync()) return (path: own, ownDir: null);
     for (final (program, args) in _askpassDialogs) {
-      final path = _which(program);
+      final path = systemProgram(program);
       if (path == null) continue;
       final dir = Directory.systemTemp.createTempSync('hiddify-askpass-');
       final script = File('${dir.path}/askpass')
         ..writeAsStringSync("#!/bin/sh\nexec '${path.replaceAll("'", r"'\''")}' $args\n");
-      Process.runSync('chmod', ['700', dir.path, script.path]);
+      Process.runSync(systemProgram('chmod') ?? '/bin/chmod', ['700', dir.path, script.path]);
       return (path: script.path, ownDir: dir);
     }
     return null;

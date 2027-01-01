@@ -1,4 +1,5 @@
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/widget/preference_tile.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
@@ -10,6 +11,12 @@ class DnsOptionsPage extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
+    final fakeDns = ref.watch(ConfigOptions.enableFakeDns);
+    // a rule with a DNS server of its own can not work with it: the core would not start
+    final ruleWithDns = ref
+        .watch(rulesNotifierProvider)
+        .where((rule) => rule.enabled && rule.proxyDns.isNotEmpty)
+        .firstOrNull;
     return Scaffold(
       appBar: AppBar(title: Text(t.pages.settings.dns.title)),
       body: ListView(
@@ -38,8 +45,9 @@ class DnsOptionsPage extends HookConsumerWidget {
           SwitchListTile.adaptive(
             title: Text(t.pages.settings.dns.enableFakeDns),
             secondary: const Icon(Icons.private_connectivity_rounded),
-            value: ref.watch(ConfigOptions.enableFakeDns),
-            onChanged: ref.read(ConfigOptions.enableFakeDns.notifier).update,
+            subtitle: fakeDns || ruleWithDns == null ? null : Text(t.pages.settings.dns.fakeDnsRule(rule: ruleWithDns.name)),
+            value: fakeDns,
+            onChanged: ruleWithDns != null && !fakeDns ? null : ref.read(ConfigOptions.enableFakeDns.notifier).update,
           ),
           ValuePreferenceWidget(
             title: t.pages.settings.dns.directDns,

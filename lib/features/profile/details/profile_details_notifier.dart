@@ -36,6 +36,7 @@ class ProfileDetailsNotifier extends _$ProfileDetailsNotifier with AppLogger {
       return prof;
     });
     _savedOverride = prof.profileOverride();
+    _opened = prof;
     // The page opens at once with the profile; only the editor waits for the config.
     var disposed = false;
     ref.onDispose(() => disposed = true);
@@ -111,6 +112,9 @@ class ProfileDetailsNotifier extends _$ProfileDetailsNotifier with AppLogger {
   /// changed it.
   String _savedOverride = '';
 
+  /// The profile the page's edits started from: as it was opened, or as the page last saved it.
+  ProfileEntity? _opened;
+
   /// The config as last saved, null until a save.
   String? _savedContent;
 
@@ -139,7 +143,7 @@ class ProfileDetailsNotifier extends _$ProfileDetailsNotifier with AppLogger {
             // a rename saved before the config loaded waits for it, so the config is never lost
             final config = value.config.value ?? await _config;
             content = config.text;
-            return (await _profilesRepo.offlineUpdate(value.profile, config.text).run()).match(
+            return (await _profilesRepo.offlineUpdate(value.profile, config.text, opened: _opened).run()).match(
               (l) async {
                 await ref
                     .read(dialogNotifierProvider.notifier)
@@ -155,7 +159,12 @@ class ProfileDetailsNotifier extends _$ProfileDetailsNotifier with AppLogger {
             );
           }) ??
           false;
-      if (success) await _applySaved(value.profile, content);
+      if (success) {
+        _opened = value.profile;
+        // with what was changed elsewhere while the page was open, which the page does not show
+        final saved = (await _profilesRepo.getById(value.profile.id).run()).getOrElse((_) => null);
+        await _applySaved(saved ?? value.profile, content);
+      }
     }
     return success;
   }
