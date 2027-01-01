@@ -44,6 +44,7 @@
     "hide": "Ocultar",
     "exit": "Sair",
     "reset": "Redefinir",
+    "invalidValue": "Valor inválido",
     "done": "Concluído",
     "decline": "Recusar",
     "agree": "Aceitar",
@@ -103,11 +104,53 @@
   "pages": {
     "home": {
       "title": "Início",
-      "quickSettings": "Configurações rápidas"
+      "quickSettings": "Configurações rápidas",
+      "quickSettingsEdit": "Escolha as configurações que esta folha mostra",
+      "quickSettingsCustomize": "Personalizar",
+      "quickSettingsEditDone": "Concluído",
+      "tapProfileToSwitch": "Toque no perfil para trocar de perfil"
+    },
+    "homeWidget": {
+      "openApp": "Abrir o Hiddify",
+      "tapAgainToStop": "Toque de novo para parar",
+      "actions": {
+        "update": "Atualizar assinatura",
+        "profile": "Escolher perfil",
+        "extra": "Segurança extra",
+        "unblocker": "Desbloqueador",
+        "ipv6": "IPv6",
+        "apps": "Roteamento por app",
+        "lan": "Compartilhamento de conexão",
+        "killswitch": "Kill switch",
+        "mode": "Modo proxy"
+      },
+      "config": {
+        "title": "Configurações do widget",
+        "buttons": "Botões",
+        "buttonsHint": "Exibidos em uma linha abaixo do widget",
+        "save": "Salvar",
+        "noProfiles": "Abra o Hiddify uma vez para listar seus perfis aqui."
+      }
     },
     "proxies": {
       "title": "Proxies",
       "sort": "Ordenar proxies",
+      "filter": {
+        "title": "Filtrar proxies",
+        "hopNote": "Usado apenas quando $hop obtém seus proxies de “$profile”.",
+        "subtitle": "Só os proxies correspondentes ficam ativos. Os mais lentos descansam.",
+        "maxPing": "Ping máximo (ms)",
+        "currentPing": "Proxy atual: $ping ms",
+        "more": "Mais opções",
+        "protocol": "Protocolo",
+        "any": "Qualquer",
+        "clear": "Limpar",
+        "noMatch": "Nenhum proxy corresponde ao filtro",
+        "hide": "Ocultar",
+        "insecure": "Inseguro",
+        "invalid": "Inválido"
+      },
+      "invalidConfig": "Esta configuração tem um erro, por isso não consegue se conectar",
       "testDelay": "Testar latência",
       "empty": "Nenhum proxy disponível",
       "connectToSeeProxies": "Conecte-se para ver os proxies",
@@ -116,23 +159,40 @@
       "unknownIp": "IP desconhecido",
       "checkingIp": "Verificando IP…",
       "switchFailed": "Não foi possível mudar para este proxy. Tente de novo.",
+      "testFailed": "Não foi possível testar os proxies. Tente de novo.",
       "notResponding": "Não está respondendo",
       "noneResponding": "Nenhum proxy está respondendo",
+      "mainGroup": "Principal",
+      "ruleGroupNote": "Uma regra de roteamento envia os sites dela por este grupo: os proxies cujo nome corresponde a “${filter}”. Escolha um deles ou deixe “Mais rápido” decidir.",
+      "deepSearch": {
+        "title": "Continuar procurando?",
+        "message": "O ${name} procurou um caminho (um endpoint WARP ou uma rota Psiphon) por um minuto e não encontrou nenhum. Uma busca profunda continua procurando sem limite de tempo. Pode levar horas e usar muita bateria e CPU.",
+        "start": "Busca profunda",
+        "notNow": "Agora não",
+        "failed": "Não foi possível iniciar a busca profunda.",
+        "regionTitle": "Nenhum servidor em ${region}?",
+        "regionMessage": "O ${name} procurou um servidor Psiphon em ${region} por um minuto e não alcançou nenhum: esta rede pode bloquear todos os servidores de lá. Com qualquer país, o Psiphon pode usar muito mais servidores e rotas por uma CDN. Uma busca profunda continua procurando apenas em ${region}, sem limite de tempo; pode levar horas e usar muita bateria e CPU.",
+        "anyRegion": "Usar qualquer país"
+      },
       "sortOptions": {
         "unsorted": "Padrão",
         "name": "Alfabeticamente",
         "delay": "Por latência",
         "usage": "Por uso",
         "upload": "Por velocidade de upload",
-        "download": "Por velocidade de download"
+        "download": "Por velocidade de download",
+        "lastUse": "Por último uso"
       },
       "ipInfo": {
         "address": "Endereço de IP",
         "country": "País",
-        "organization": "Organização"
+        "organization": "Organização",
+        "serverCountry": "País do servidor",
+        "exitCountry": "País de saída"
       },
       "delay": {
         "result": "Latência: ${delay}ms",
+        "ping": "${ms} ms",
         "timeout": "Tempo limite do teste de latência esgotado",
         "unavailable": "Indisponível",
         "testing": "Latência: testando…"
@@ -147,6 +207,16 @@
         "resting": "Dormindo"
       },
       "signalStyle": "Estilo de sinal",
+      "usedBefore": "Usado antes",
+      "clearUsedMarks": "Limpar marcas de uso",
+      "clearUsedMarksFailed": "Não foi possível limpar as marcas de uso. Tente de novo.",
+      "flag": {
+        "title": "A bandeira mostra",
+        "bubble": "Saída, servidor em um balão",
+        "both": "Servidor e saída, dividida",
+        "server": "País do servidor",
+        "exit": "País de saída"
+      },
       "keepTop": {
         "picking": "Procurando os $keep mais rápidos de $count…",
         "pickingBody": "Todos os proxies são testados uma vez; depois só os mais rápidos continuam ativos.",
@@ -171,6 +241,8 @@
         "restingHint": "Um proxy dormindo não está carregado. Toque em um para acordá-lo: ele é carregado e testado. Mantenha pressionado para fixá-lo.",
         "restingTitle": "$n proxies estão tirando uma soneca",
         "restingWhy": "Só os mais rápidos ficam acordados, para o seu dispositivo continuar ágil e economizar bateria e dados. Toque em qualquer um para acordá-lo.",
+        "retest": "Testar de novo",
+        "retesting": "Testando… faltam $n",
         "fasterElsewhere": "$n proxies de outras regiões são mais rápidos",
         "anyRegion": "Mostrar todas as regiões",
         "running": "em execução",
@@ -188,7 +260,8 @@
         "test": "Testar velocidade de envio",
         "failed": "Não foi possível iniciar o teste de velocidade",
         "hint": "Toque: velocidade de upload · Segure: velocidade de download",
-        "hintBoth": "Toque: as duas velocidades · Segure: velocidade de download"
+        "hintBoth": "Toque: as duas velocidades · Segure: velocidade de download",
+        "queued": "Aguardando a vez de ser testado"
       },
       "speedCheck": {
         "title": "Verificação automática de velocidade",
@@ -233,6 +306,24 @@
         "editConfirm": "Copiar e editar",
         "savedAsProfile": "Copiado para o novo perfil “${name}”",
         "failed": "Não foi possível ler a configuração deste proxy"
+      },
+      "insecure": {
+        "badge": "Inseguro",
+        "title": "Este proxy não é seguro",
+        "plaintext": "Nada criptografa o tráfego entre este dispositivo e o servidor proxy: ele não usa TLS nem tem criptografia própria. Sua rede, seu provedor de internet ou qualquer pessoa que a filtre pode ler e alterar o que você envia e recebe.",
+        "noCipher": "A criptografia deste proxy está desativada (método \"none\") e nenhum TLS a substitui. Sua rede, seu provedor de internet ou qualquer pessoa que a filtre pode ler e alterar o que você envia e recebe.",
+        "weakCipher": "Este proxy apenas embaralha o tráfego com um método fraco (como table, rc4 ou xor) que qualquer pessoa no caminho pode desfazer, então ele pode ser lido e alterado.",
+        "tlsInsecure": "Este proxy usa TLS em modo inseguro, sem certificado fixado: ele aceita qualquer certificado, então qualquer pessoa no caminho pode se passar pelo servidor e ler ou alterar seu tráfego.",
+        "unknown": "O núcleo marcou este proxy como não seguro ($reason).",
+        "advice": "Sites com HTTPS continuam protegidos, mas todo o resto, incluindo o DNS e os sites que você visita, pode ser visto. Prefira um proxy com TLS, REALITY ou criptografia própria, ou peça ao seu provedor uma configuração segura."
+      },
+      "serverUpgrade": {
+        "badge": "O servidor precisa de atualização",
+        "title": "Este servidor precisa de atualização",
+        "realityClassicalKeyShare": "Este servidor REALITY não respondeu ao handshake das versões atuais do Hiddify, então o Hiddify se conecta a ele com um handshake mais antigo e menor. Essa alternativa é temporária e será removida em ${date}: depois disso, o servidor deixa de funcionar com o Hiddify se não for atualizado.",
+        "unknown": "Este servidor depende de um modo de compatibilidade ($id) que será removido em ${date}.",
+        "advice": "Se você administra este servidor, atualize o núcleo Xray dele para a versão mais recente (no 3x-ui, no Marzban ou no seu painel). Se não, envie esta mensagem ao seu provedor.",
+        "profile": "Um servidor deste perfil precisa de atualização"
       }
     },
     "profiles": {
@@ -276,6 +367,45 @@
           "footer": "Esta página só funciona enquanto “Adicionar perfil” está aberto na TV, e só na sua rede local."
         }
       },
+      "fromDevice": {
+        "button": "Outro dispositivo",
+        "title": "Adicionar de outro dispositivo",
+        "scan": "Em um celular com o Hiddify, escaneie este código em Compartilhar › Enviar para outro dispositivo. Ou escaneie com a câmera de qualquer celular, ou digite o endereço abaixo no Hiddify ou em um navegador do outro dispositivo.",
+        "sameNetwork": "Os dois dispositivos precisam estar na mesma rede local. Se o firewall perguntar, permita o Hiddify em redes privadas.",
+        "noNetwork": "Este computador não está em uma rede local. Conecte-o ao Wi-Fi ou a um cabo para adicionar um link de outro dispositivo.",
+        "locked": "Muitos códigos errados foram tentados, então isto foi bloqueado. Feche e abra de novo para obter um novo código.",
+        "received": "Recebido de outro dispositivo",
+        "from": "De $address",
+        "page": {
+          "title": "Enviar para o Hiddify no computador",
+          "intro": "Adicione uma assinatura ao computador em quatro passos rápidos.",
+          "steps": {
+            "network": {
+              "title": "Use a mesma rede",
+              "body": "Este dispositivo e o computador precisam estar na mesma rede local; senão esta página não alcança o computador."
+            },
+            "copy": {
+              "title": "Copie seu link",
+              "body": "Copie o link de assinatura do seu provedor, ou qualquer link de proxy ou configuração."
+            },
+            "paste": {
+              "title": "Cole aqui",
+              "body": "Toque na caixa abaixo, cole o link e toque em “Enviar”."
+            },
+            "confirm": {
+              "title": "Confirme no computador",
+              "body": "O link aparece no Hiddify do computador. Clique em Importar lá. Nada é adicionado até você fazer isso."
+            }
+          },
+          "label": "Link de assinatura",
+          "hint": "Cole um link de assinatura ou uma configuração",
+          "send": "Enviar",
+          "sentTitle": "Enviado para o computador",
+          "sent": "Agora clique em Importar no computador para adicionar. Você pode enviar outro link abaixo.",
+          "empty": "Cole um link primeiro.",
+          "footer": "Esta página só funciona enquanto “Outro dispositivo” está aberto no Hiddify do computador, e só na sua rede local."
+        }
+      },
       "qrImage": {
         "button": "QR na tela",
         "found": {
@@ -289,6 +419,7 @@
         "noCode": "Nenhum código QR encontrado",
         "unreadable": "Não foi possível ler a imagem",
         "failed": "Não foi possível capturar a tela",
+        "unsupported": "Este desktop não permite que apps capturem a tela. Salve o código QR como imagem e adicione-o com Arquivo.",
         "permission": {
           "title": "Permitir gravação de tela",
           "message": "Ative o Hiddify em Ajustes do Sistema.",
@@ -303,14 +434,79 @@
         "clipboardEmpty": "Primeiro copie um link, uma configuração ou uma imagem de código QR",
         "fileEmpty": "Nenhum perfil ou código QR neste arquivo"
       },
+      "severalLinks": {
+        "title": "Adicionar ${n} perfis?",
+        "message": "O texto tem links para:\n${hosts}",
+        "all": "Adicionar todos",
+        "one": "Só o primeiro"
+      },
+      "duplicate": {
+        "title": "Perfil já adicionado",
+        "message": "“${name}” já está nos seus perfis. Usar esse perfil ou adicionar uma cópia dele como novo perfil?",
+        "useExisting": "Usar o existente",
+        "addCopy": "Adicionar uma cópia"
+      },
       "update": "Atualizar perfil",
       "viewAllProfiles": "Ver todos os perfis",
       "activeProfileName": "Nome do perfil ativo: “${name}”",
       "nonActiveProfileName": "Selecionar “${name}” como perfil ativo",
+      "serverless": "Sem servidor",
+      "serverlessHint": "Somente sem servidor: seus proxies se conectam direto aos sites, sem servidor no meio. Sites bloqueados por IP continuam inacessíveis.",
       "freeSubNotFound": "Nenhuma assinatura gratuita encontrada",
       "freeSubNotFoundForRegion": "Nenhuma assinatura gratuita encontrada para a região “${region}”",
       "failedToLoad": "Falha ao carregar",
       "updateSubscriptions": "Atualizar assinaturas",
+      "credentials": {
+        "subscriptionTitle": "Entrar na assinatura",
+        "subscriptionMsg": "O servidor deste link pede um nome de usuário e uma senha. Eles ficam guardados no link do perfil.",
+        "openvpnTitle": "Entrar no servidor OpenVPN",
+        "openvpnMsg": "“${name}” pede um nome de usuário e uma senha. Eles ficam guardados no perfil.",
+        "sstpTitle": "Entrar no servidor SSTP",
+        "openconnectTitle": "Entrar no servidor OpenConnect",
+        "wrong": "O nome de usuário ou a senha está errado. Tente de novo.",
+        "username": "Nome de usuário",
+        "trustTitle": "Confiar neste servidor?",
+        "trustMsg": "O certificado de “${name}” não é assinado pela autoridade do perfil. Confie nele apenas se você conhece este servidor, por exemplo quando seu provedor lhe deu esta impressão digital. O perfil passa a aceitar somente este certificado.",
+        "trustChangedMsg": "O certificado de “${name}” não é o que você tinha aprovado. Alguém pode estar interceptando a conexão. Confie no novo apenas se seu provedor avisou que ele mudou.",
+        "fingerprint": "Impressão digital SHA-256",
+        "publicKeyFingerprint": "Impressão digital SHA-256 da chave pública",
+        "trust": "Confiar",
+        "saved": "Salvo, reconectando",
+        "saveFailed": "Não foi possível salvar no perfil",
+        "challengeMsg": "“${name}” precisa de mais uma etapa para entrar. Sua resposta não é salva.",
+        "challengeAnswer": "Código",
+        "challengeFailed": "O servidor não espera mais por esta resposta. Reconecte para tentar de novo.",
+        "browserMsg": "Entre em “${name}” na janela do navegador que foi aberta.",
+        "browserMissing": "Para entrar, instale o Chrome, o Edge ou o Chromium e reconecte.",
+        "browserFailed": "A página de login não abriu. Reconecte para tentar de novo.",
+        "browserOldSystem": "Se esta página não carregar, atualize seu sistema: no modo VPN, entrar exige ${system} ou posterior."
+      },
+      "protection": {
+        "fullMsg": "Este perfil é criptografado pelo provedor. Você pode se conectar com ele, mas a configuração não pode ser vista, editada nem compartilhada.",
+        "fieldsMsg": "Os servidores, endereços e segredos deste perfil são criptografados. Você pode alterar as outras configurações.",
+        "cannotUnderstand": "Não entendi este link. Se for conteúdo criptografado, digite a senha dele.",
+        "subscriptionLocked": "Esta assinatura parece estar bloqueada. Se estiver, digite a senha dela. O app guarda a senha com o perfil para as próximas atualizações.",
+        "wrongPassword": "A senha está errada. Tente de novo.",
+        "password": "Senha",
+        "showPassword": "Mostrar senha",
+        "hidePassword": "Ocultar senha",
+        "encryptedValue": "Criptografado",
+        "replace": "Substituir",
+        "unlock": "Desbloquear com senha",
+        "unlockMsg": "Digite a senha de descriptografia que o provedor lhe deu para transformar este perfil em um perfil normal.",
+        "unlocked": "O perfil agora é um perfil normal",
+        "cannotOpen": "Esta versão do Hiddify não consegue abrir configurações criptografadas para o app. Use uma versão oficial.",
+        "notALinkOrConfig": "Não foi possível abrir o conteúdo criptografado: ${reason}",
+        "persian": "Persa",
+        "english": "Inglês",
+        "lockPassword": "Senha (opcional)",
+        "length": "${chars} caracteres, ${sms} SMS",
+        "decryptionPassword": "Senha de descriptografia (opcional)",
+        "decryptionPasswordHint": "Com ela, e somente com ela, a configuração pode voltar a ser normal",
+        "publicKey": "Chave pública de criptografia de configuração",
+        "publicKeyMsg": "Os provedores criptografam configurações para o Hiddify com esta chave (HiddifyCli config encrypt)."
+      },
+      "reorder": "Arraste para reordenar",
       "share": {
         "title": "Compartilhar perfil",
         "scanHint": "Escaneie com o Hiddify em outro dispositivo para adicionar este perfil",
@@ -321,7 +517,91 @@
         "copy": "Copiar",
         "shareFile": "Compartilhar",
         "saveFile": "Salvar",
-        "tooLargeToCopy": "Grande demais para a área de transferência: compartilhe ou salve como arquivo"
+        "tooLargeToCopy": "Grande demais para a área de transferência: compartilhe ou salve como arquivo",
+        "toDevice": {
+          "button": "Enviar para outro dispositivo",
+          "scanHint": "No outro dispositivo, abra o Hiddify e toque em + para adicionar um perfil: uma TV mostra o código lá, um computador o mostra em “Outro dispositivo”. Depois escaneie. Os dois dispositivos precisam estar na mesma rede.",
+          "typeHint": "No outro dispositivo, abra o Hiddify, toque em + para adicionar um perfil e escolha “Outro dispositivo” (uma TV o mostra automaticamente). Digite o endereço que ele mostra. Os dois dispositivos precisam estar na mesma rede.",
+          "typeLabel": "Endereço",
+          "send": "Enviar",
+          "sent": "Enviado. Pressione Importar no outro dispositivo para adicionar.",
+          "notCode": "Este não é um endereço que o Hiddify mostra para isso. No outro dispositivo, toque em + para adicionar um perfil e exibi-lo.",
+          "expired": "O outro dispositivo não recebe links neste endereço. Verifique o endereço ou abra-o de novo lá e use o novo.",
+          "busy": "O outro dispositivo tem links demais aguardando. Importe ou descarte-os lá e tente de novo.",
+          "unreachable": "Não foi possível alcançar o outro dispositivo. Confirme que os dois estão na mesma rede e que o firewall dele permite o Hiddify."
+        },
+        "mode": {
+          "lockStep": "Bloqueio",
+          "lockStepHint": "Criptografar para o app Hiddify",
+          "lockNone": "Nenhum",
+          "lockNoneHint": "Qualquer pessoa pode ler",
+          "lockFields": "Partes importantes",
+          "lockFieldsHint": "Servidores, endereços e chaves são criptografados; o resto continua editável",
+          "lockWhole": "Tudo",
+          "lockWholeHint": "Tudo é criptografado; somente o Hiddify consegue executar",
+          "linkOnly": "Somente o link é disfarçado: o conteúdo de uma assinatura vem em texto simples do servidor dela",
+          "noLockEncrypted": "Já criptografado: só pode ser disfarçado",
+          "disguiseStep": "Disfarce",
+          "disguiseStepHint": "Fazer parecer um texto comum",
+          "disguiseNone": "Normal",
+          "disguiseNoneHint": "O texto como está",
+          "methodNames": {
+            "letters": "Letras",
+            "mini": "Mini",
+            "compact": "Palavras",
+            "sentence": "Frases",
+            "stealth": "Oculto",
+            "zwc": "Invisível",
+            "compressed": "Compactado"
+          },
+          "methodHints": {
+            "letters": "Letras e dígitos do idioma, o mais curto",
+            "mini": "Um código curto dentro de uma frase",
+            "compact": "Uma lista de palavras, fácil de ler em voz alta",
+            "sentence": "Frases com aparência natural",
+            "stealth": "Letras parecidas em um texto comum, só para poucos bytes",
+            "zwc": "Caracteres invisíveis em um texto comum: só em mensageiros, o SMS pode removê-los",
+            "compressed": "Compactação padrão gz:// ou zstd://; mais curto só em textos longos, sem disfarce"
+          },
+          "addDecryptionPassword": "Adicionar uma senha de descriptografia",
+          "openStep": "Senha de abertura",
+          "openStepHint": "Necessária para abrir o texto",
+          "openNone": "Nenhuma",
+          "openDevice": "ID do dispositivo",
+          "openPassword": "Senha",
+          "openNoneHint": "Qualquer pessoa com o Hiddify pode abri-lo",
+          "openNoneReadableHint": "Qualquer pessoa com o Hiddify pode abri-lo, e o próprio texto pode ser lido",
+          "openNoneDisguisedHint": "Texto disfarçado é sempre criptografado para o app Hiddify: qualquer Hiddify o abre",
+          "openDeviceHint": "O Hiddify o abre sozinho apenas no dispositivo com este ID; em outros, o ID é a senha. Cole o ID do destinatário para torná-lo dele. Se ficar vazio, basta o app Hiddify.",
+          "openPasswordHint": "O Hiddify só o abre com esta senha. Se ficar vazia, basta o app Hiddify.",
+          "deviceId": "ID do dispositivo (HWID)",
+          "shareText": "Enviar texto",
+          "shareTextHint": "O próprio texto, em um mensageiro ou SMS",
+          "shareFile": "Enviar arquivo",
+          "shareFileHint": "Um arquivo .${ext}, como anexo",
+          "saveDevice": "Salvar",
+          "saveDeviceHint": "Salvar neste dispositivo como um arquivo .${ext}",
+          "tooLongForMethod": "Este texto é longo demais para isso",
+          "qrShortest": "Longo demais para um código QR como está: o código guarda o mesmo conteúdo na forma mais curta",
+          "miniBefore": "Texto antes do código",
+          "miniAfter": "Texto depois do código",
+          "miniHint": "O código fica entre eles. Deixe vazio para uma frase pronta.",
+          "carrierTitle": "Texto de apoio",
+          "carrierZwcHint": "A mensagem visível; os dados ficam escondidos de forma invisível dentro dela. Deixe vazio para uma pronta.",
+          "carrierStealthHint": "Um texto comum cujas letras parecidas carregam os dados; quanto mais longo, mais cabe. Deixe vazio para um pronto.",
+          "langTitle": "Idioma do texto",
+          "langRu": "Russo",
+          "langZh": "Chinês",
+          "noGain": "Sem ganho",
+          "result": "Pronto para compartilhar",
+          "chars": "${n} caracteres",
+          "sms": "${n} SMS",
+          "smsUnsupported": "Não compatível com SMS: as operadoras removem caracteres invisíveis. Envie em um mensageiro.",
+          "showAll": "Toque para ver o texto inteiro",
+          "fullText": "O texto inteiro",
+          "viewQr": "Código QR",
+          "tooLongForQr": "Longo demais para um código QR: copie, envie ou salve"
+        }
       },
       "msg": {
         "save": {
@@ -330,7 +610,9 @@
         "invalidUrl": "URL inválida",
         "skippedLinks": "Configurações que não puderam ser lidas: ${count}\n${reason}",
         "add": {
-          "failure": "Falha ao adicionar perfil"
+          "failure": "Falha ao adicionar perfil",
+          "filesPartial": "${added} adicionados\n${failed} com falha: ${names}",
+          "tooManyLinks": "Links demais: ${count}\nAdicione até ${max} por vez."
         },
         "update": {
           "success": "Perfil atualizado",
@@ -367,6 +649,42 @@
           "updateFailing": "As atualizações continuam falhando",
           "updateFailingSince": "Atualizações falhando desde ${date}"
         }
+      },
+      "updateAll": {
+        "title": "Atualizando assinaturas",
+        "doneTitle": "Atualização concluída",
+        "preparing": "Preparando…",
+        "progress": "${done} de ${total}",
+        "background": "Continuar em segundo plano",
+        "pill": "Atualizando ${done}/${total}",
+        "pillDone": "Atualização concluída",
+        "waiting": "Aguardando",
+        "updating": "Atualizando…",
+        "updated": "Atualizado",
+        "local(plural, param=count)": {
+          "one": "$count perfil de um arquivo não tem link para atualizar",
+          "other": "$count perfis de arquivos não têm link para atualizar"
+        },
+        "stat": {
+          "updated": "Atualizados",
+          "files": "Arquivos",
+          "failed": "Com falha"
+        },
+        "allGood": "Todas as assinaturas estão atualizadas",
+        "none": "Não há assinaturas para atualizar",
+        "gone": {
+          "title": "Não existem mais",
+          "hint": "O servidor do provedor diz que estas assinaturas não existem. Excluí-las?"
+        },
+        "stale": {
+          "title": "Falhando há mais de 3 dias",
+          "hint": "Estas assinaturas não são atualizadas há mais de 3 dias. Excluí-las?",
+          "since": "Falhando desde ${date}",
+          "delete(plural, param=count)": {
+            "one": "Excluir $count",
+            "other": "Excluir $count"
+          }
+        }
       }
     },
     "profileDetails": {
@@ -397,10 +715,185 @@
         "namesHint": "Um por linha: texto ou expressão regular",
         "onlyThese": "Somente estes",
         "removeThese": "Remover estes",
+        "onlyTheseHint": "Só as marcadas permanecem. Todo o resto é removido.",
+        "removeTheseHint": "As marcadas são removidas. Todo o resto permanece.",
         "noneLeft": "Se o filtro não deixar nenhum proxy, todos são usados.",
         "noneLeftNow": "O filtro não deixa nenhum proxy, então todos são usados.",
         "filteredOut": "Filtrado",
         "filteredOutCount": "Filtrados: $count de $total. Eles continuam no perfil, mas não são usados."
+      }
+    },
+    "configEditor": {
+      "aether": {
+        "title": "Aether",
+        "hint": "WARP gratuito da Cloudflare, configurado do seu jeito",
+        "protocol": "Protocolo",
+        "protocolHint": "Como este proxy chega à Cloudflare. Com dois, o segundo roda dentro do primeiro, o que esconde mais, mas é mais lento.",
+        "wireGuardHint": "Rápido. Algumas redes o reconhecem e bloqueiam.",
+        "masqueHint": "Parece tráfego web comum.",
+        "transportSubtitle": "Como o tráfego viaja até a Cloudflare.",
+        "http3Hint": "Mais rápido, quando a rede deixa o UDP passar.",
+        "http2Hint": "Para redes que reduzem a velocidade do UDP ou o bloqueiam.",
+        "exitCountry": "País de saída",
+        "exitCountryPsiphonHint": "O Psiphon faz o primeiro contato a partir deste país, depois o tráfego vai direto.",
+        "exitCountryNat64Hint": "O tráfego passa por um gateway público neste país. Ele não consegue ler seu tráfego.",
+        "obfuscation": "Ofuscação",
+        "obfuscationHint": "Pacotes extras que escondem o início da conexão. Automático procura o que passa.",
+        "off": "Desativada",
+        "endpointSubtitle": "O endereço da Cloudflare ao qual este proxy se conecta.",
+        "endpointHint": "Deixe vazio para procurar um ou informe um, como `162.159.198.2:443`.",
+        "scan": "Profundidade da varredura",
+        "scanHint": "Quantos endereços tentar. Furtivo tenta poucos, devagar, para chamar menos atenção.",
+        "scanFast": "Rápida",
+        "scanBalanced": "Equilibrada",
+        "scanThorough": "Minuciosa",
+        "scanStealth": "Furtiva",
+        "ipVersion": "Versão do IP",
+        "reviewTwoSubtitle": "Isto adiciona dois endpoints, um dentro do outro. Toque em um na lista para alterar as opções dele.",
+        "serverNameHint": "O nome do site que os filtros veem. Separe vários com vírgulas."
+      },
+      "proxies": "Proxies",
+      "endpoints": "Endpoints",
+      "addProxy": "Adicionar proxy",
+      "search": "Pesquisar proxies",
+      "editAsJson": "Editar como JSON",
+      "jsonTitle": "Configuração como JSON",
+      "emptyTitle": "Nenhum proxy ainda",
+      "emptyBody": "Escolha um protocolo e um assistente rápido configura o servidor, o transporte e a segurança. Depois você pode alterar todas as opções.",
+      "noMatch": "Nenhum proxy corresponde a “$query”.",
+      "duplicate": "Duplicar",
+      "remove": "Remover",
+      "removed": "$name removido",
+      "removedDetour": "$name removido. Os proxies que se conectavam por ele agora se conectam diretamente.",
+      "invalidJson": "JSON inválido: $error",
+      "notAnObject": "A configuração deve ser um objeto JSON.",
+      "unparsable": "Esta configuração não é JSON, por isso é exibida como texto.",
+      "learnMore": "Saiba mais",
+      "docs": "Documentação",
+      "newItem": "Novo $protocol",
+      "editItem": "Editar proxy",
+      "discardTitle": "Descartar alterações?",
+      "discardBody": "Suas alterações neste proxy serão perdidas.",
+      "general": "Geral",
+      "security": "Segurança",
+      "transport": "Transporte",
+      "multiplex": "Multiplex",
+      "otherOptions": "Outras opções",
+      "connectionOptions": "Opções de conexão",
+      "connectionOptionsHint": "Como o núcleo alcança o servidor: por outro proxy, uma interface, tempos limite e truques de pacote.",
+      "addOption": "Adicionar opção",
+      "searchOptions": "Pesquisar opções",
+      "required": "Obrigatório",
+      "invalidNumber": "Digite um número",
+      "outOfRange": "Entre $min e $max",
+      "invalidFormat": "Valor inválido.",
+      "durationHint": "Como 30s, 5m ou 1h",
+      "defaultValue": "Padrão",
+      "none": "Nenhum",
+      "kind": "Tipo",
+      "addItem": "Adicionar",
+      "addEntry": "Adicionar entrada",
+      "addValueHint": "Adicionar um valor",
+      "entryName": "Nome",
+      "entryValue": "Valor",
+      "unknownProtocol": "O núcleo não conhece o protocolo “$type”, por isso ele é editado como JSON.",
+      "formView": "Formulário",
+      "jsonView": "JSON",
+      "tagTaken": "Outro proxy já tem este nome.",
+      "loadFailed": "Não foi possível carregar o editor de configuração: $error",
+      "pickTitle": "Adicionar um proxy",
+      "pickSubtitle": "Escolha o protocolo que seu servidor usa.",
+      "pickSearch": "Pesquisar protocolos",
+      "endpointBadge": "Endpoint",
+      "addFromQr": "Escanear um código QR",
+      "addFromClipboard": "Colar links da área de transferência",
+      "addManually": "Configurar manualmente",
+      "addManuallyHint": "Escolha um protocolo e preencha o servidor",
+      "importEmpty": "Nenhum link de proxy encontrado.",
+      "importFailed": "Não foi possível ler os links: $error",
+      "deviceFields": "Arquivos e interfaces de rede deste dispositivo não são usados: ${fields}. Coloque certificados e chaves na própria configuração.",
+      "importProtected": "Um perfil protegido não pode ser adicionado a outro perfil.",
+      "imported(plural, param=count)": {
+        "one": "$count proxy adicionado",
+        "other": "$count proxies adicionados"
+      },
+      "cleanUp": {
+        "duplicates": "Duplicados",
+        "duplicateOf": "Igual a “$name”",
+        "unreadableHint": "Sem protocolo ou com um que este app não conhece"
+      },
+      "category": {
+        "popular": "Populares",
+        "wireguard": "WireGuard, WARP e MASQUE",
+        "unblock": "Para redes difíceis",
+        "dnsTunnel": "Túneis DNS",
+        "other": "Outros"
+      },
+      "wizard": {
+        "next": "Avançar",
+        "back": "Voltar",
+        "skip": "Pular",
+        "createDraft": "Criar rascunho",
+        "step": "Passo $n de $total",
+        "missing": "Preencha primeiro os campos marcados com *.",
+        "basicsTitle": "Servidor",
+        "basicsSubtitle": "Dê um nome a este proxy e diga onde fica o servidor dele.",
+        "nameLabel": "Nome",
+        "nameHint": "Exibido na lista de proxies.",
+        "credentialsTitle": "Conta",
+        "credentialsSubtitle": "O que o servidor precisa para deixar você entrar. Seu provedor fornece isso.",
+        "transportTitle": "Transporte",
+        "transportSubtitle": "Como o tráfego viaja até o servidor. Escolha o que o servidor usa.",
+        "transportNone": "TCP",
+        "transportNoneHint": "Direto por TCP, sem nada por cima. O mais rápido, quando a rede permite.",
+        "transportWs": "Parece um WebSocket de um site. Funciona por CDNs como a Cloudflare.",
+        "transportGrpc": "Parece gRPC sobre HTTP/2. Funciona por CDNs que deixam o gRPC passar.",
+        "transportHttpupgrade": "Um upgrade HTTP simples, mais leve que o WebSocket. Funciona pela maioria das CDNs.",
+        "transportXhttp": "XHTTP do Xray: divide o tráfego em requisições HTTP comuns. Difícil de distinguir da navegação.",
+        "transportHttp": "Fluxos HTTP/2, sem uma CDN no meio.",
+        "transportQuic": "QUIC sobre UDP. Rápido, mas algumas redes bloqueiam o UDP.",
+        "securityTitle": "Segurança",
+        "securitySubtitle": "Como a conexão é criptografada e como ela aparece na rede.",
+        "securityNone": "Nenhuma",
+        "securityNoneHint": "Sem TLS. Qualquer pessoa no caminho pode ler o tráfego, a menos que o protocolo o criptografe sozinho.",
+        "securityTls": "TLS",
+        "securityTlsHint": "Criptografado como qualquer site HTTPS, e o certificado do servidor é verificado.",
+        "securityReality": "REALITY",
+        "securityRealityHint": "TLS que toma emprestada a identidade de um site real. Não precisa de domínio nem de certificado no servidor.",
+        "reviewTitle": "Revisão",
+        "reviewSubtitle": "O rascunho abre no editor, onde você pode alterar todas as opções antes de adicioná-lo."
+      },
+      "manual": {
+        "title": "Novo perfil",
+        "entry": "Criar um perfil a partir de proxies",
+        "entryHint": "Adicione VLESS, WireGuard, WARP e outros proxies um por um, com um assistente e um formulário.",
+        "subscriptionTitle": "Link de assinatura",
+        "nameHint": "Como Meus servidores",
+        "empty": "Adicione pelo menos um proxy primeiro."
+      },
+      "jsonEditor": {
+        "title": "Editor de configuração:",
+        "results": "$n resultados",
+        "changeEditor": "Trocar de editor",
+        "tree": "Árvore",
+        "text": "Texto",
+        "expandAll": "Expandir tudo",
+        "collapseAll": "Recolher tudo",
+        "format": "Formatar",
+        "copy": "Copiar",
+        "select": "Selecionar $path",
+        "addObject": "Adicionar novo objeto",
+        "insert": "Inserir",
+        "append": "Anexar",
+        "string": "Texto",
+        "number": "Número",
+        "boolean": "Booleano",
+        "object": "Objeto",
+        "list": "Lista",
+        "delete": "Excluir",
+        "search": "Pesquisar",
+        "next": "Próximo",
+        "previous": "Anterior"
       }
     },
     "logs": {
@@ -424,7 +917,14 @@
       "buffer": "Buffer",
       "diagnostics": "Relatório de diagnóstico",
       "diagnosticsMsg": "Relatórios de falha, logs e suas configurações, sem servidores nem senhas, em um único zip",
-      "fullReport": "Relatório completo"
+      "fullReport": "Relatório completo",
+      "toPhone": {
+        "title": "Baixar no celular",
+        "scan": "Escaneie este código com a câmera do celular para baixar $name.",
+        "sameNetwork": "O celular e esta TV precisam estar na mesma rede Wi-Fi.",
+        "noNetwork": "Esta TV não está em uma rede local. Conecte-a ao Wi-Fi para baixar o arquivo no celular.",
+        "downloaded": "Baixado no celular"
+      }
     },
     "about": {
       "title": "Sobre",
@@ -432,17 +932,33 @@
       "checkForUpdate": "Verificar atualizações",
       "betaUpdates": "Atualizações beta",
       "betaUpdatesMsg": "Receba as novas versões antes de serem lançadas para todos",
+      "autoCheckUpdates": "Verificar atualizações",
+      "autoCheckUpdatesMsg": "Procura uma nova versão quando o app inicia e enquanto ele roda: uma vez por dia ou a cada 6 horas com atualizações beta. As novas versões costumam driblar os novos bloqueios",
       "openWorkingDir": "Abrir diretório de trabalho",
       "sourceCode": "Código-fonte",
       "telegramChannel": "Canal do Telegram",
       "termsAndConditions": "Termos e condições",
       "privacyPolicy": "Política de privacidade",
       "reportProblem": "Relatar um problema",
-      "reportProblemMsg": "Envie os registros e o estado do app para os desenvolvedores"
+      "reportProblemMsg": "Envie os registros e o estado do app para os desenvolvedores",
+      "appCommit": "Commit do app",
+      "coreVersion": "Núcleo"
     },
     "settings": {
       "title": "Configurações",
       "resetTunnel": "Redefinir perfil de VPN",
+      "hotkeys": {
+        "title": "Atalhos de teclado",
+        "toggleConnection": "Conectar ou desconectar",
+        "cycleServiceMode": "Mudar para o próximo modo de serviço",
+        "off": "Desativado",
+        "failed": "Não foi possível registrar: usado por outro app ou sem suporte aqui",
+        "failedLinux": "Não foi possível registrar: usado por outro app ou sem suporte aqui (Wayland). Em vez disso, você pode associar “HiddifyCli app toggle” a um atalho nas configurações de teclado do seu desktop.",
+        "recordMsg": "Segure Ctrl, Alt, Shift ou ${meta} e pressione uma letra, um dígito, F1 a F12 ou Espaço. Esc cancela.",
+        "needModifier": "Segure Ctrl, Alt, Shift ou ${meta} junto com a tecla",
+        "unsupportedKey": "Esta tecla não pode ser usada: escolha uma letra, um dígito, F1 a F12 ou Espaço",
+        "inUse": "Este atalho já está definido para a outra ação"
+      },
       "options": {
         "import": {
           "clipboard": "Importar opções da área de transferência",
@@ -455,6 +971,10 @@
           "allToFile": "Exportar todas as opções para um arquivo"
         },
         "reset": "Redefinir opções"
+      },
+      "subscription": {
+        "title": "Informações do dispositivo",
+        "subtitle": "User agent, ID do dispositivo e a chave de criptografia de configuração"
       },
       "general": {
         "title": "Geral",
@@ -478,6 +998,9 @@
         "autoStart": "Iniciar com o sistema",
         "autoStartMsg": "Conecta de novo se estava conectado quando você saiu",
         "silentStart": "Iniciar minimizado",
+        "keepInDock": "Manter no Dock",
+        "keepInTaskbar": "Manter na barra de tarefas",
+        "keepInDockMsg": "O ícone permanece enquanto a janela está oculta; clique nele para abrir a janela",
         "trayModeLetter": "Mostrar o modo no ícone da bandeja",
         "trayModeLetterMsg": "Quando conectado, uma letra pequena indica o modo: V para VPN, P para proxy, S para proxy do sistema, R para roteador",
         "ignoreBatteryOptimizations": "Desativar otimização de bateria",
@@ -488,6 +1011,12 @@
         "clashApiPort": "Porta da API do Clash",
         "useSystemTlsEngine": "Usar o TLS do sistema quando disponível",
         "useSystemTlsEngineMsg": "As conexões sem impressão digital TLS usam o TLS do macOS, iOS ou Windows depois que ele passa em uma verificação neste dispositivo; caso contrário, elas se parecem com o Chrome.",
+        "certificateStore": {
+          "title": "Certificados raiz confiáveis",
+          "chrome": "Lista do Chrome (recomendado)",
+          "mozilla": "Lista da Mozilla",
+          "system": "Lista deste dispositivo"
+        },
         "uploadTestSize": "Tamanho do teste de envio",
         "megabytes": "$n MB",
         "speedTest": "Teste de velocidade",
@@ -511,7 +1040,54 @@
           "full": "Full"
         },
         "autoLightFrom": "Light theme from",
-        "autoDarkFrom": "Dark theme from"
+        "autoDarkFrom": "Dark theme from",
+        "subscriptionUserAgent": "User agent da assinatura",
+        "subscriptionUserAgentDefault": "Padrão: $userAgent",
+        "sendHwid": "Enviar ID do dispositivo (HWID)",
+        "sendHwidMsg": "Permite que seu provedor conte seus dispositivos, em assinaturas limitadas a um número de dispositivos",
+        "hwid": "ID do dispositivo (HWID)",
+        "hwidMsg": "Cada domínio de assinatura recebe um ID próprio criado a partir deste. Defina qualquer valor ou redefina para gerar um novo aleatório.",
+        "hwidAsIsMsg": "Enviado como está a todas as assinaturas. Defina qualquer valor, como o HWID de outro app, ou redefina para gerar um novo aleatório.",
+        "uniqueHwid": "Um ID de dispositivo diferente para cada provedor",
+        "uniqueHwidMsg": "Dois provedores não conseguem saber que veem o mesmo dispositivo. Desative para enviar como está o ID do dispositivo abaixo."
+      },
+      "autoSelect": {
+        "title": "Seleção automática",
+        "subtitle": "Como um servidor é escolhido para você",
+        "goal": "Objetivo",
+        "lowest": "Mais rápido",
+        "lowestDescription": "O servidor com o menor ping; muda para um que seja claramente mais rápido",
+        "stable": "Mais estável",
+        "stableDescription": "Começa em um servidor rápido e fica nele até que pare de funcionar",
+        "spread": "Distribuído",
+        "spreadDescription": "Distribui apps e sites entre três bons servidores; cada site mantém o seu",
+        "firstAlive": "Primeiro que funciona",
+        "firstAliveDescription": "O primeiro servidor do perfil que funciona, na ordem do perfil",
+        "gaming": "Jogos",
+        "gamingDescription": "Ping baixo e estável: os servidores também são testados quanto ao jitter, a cada minuto",
+        "streaming": "Streaming",
+        "streamingDescription": "Rápido e estável, raramente muda de servidor: os servidores também são testados quanto ao jitter",
+        "speed": "Maior velocidade",
+        "speedDescription": "O servidor que baixa mais rápido, não o de menor ping: após cada teste, os servidores mais rápidos baixam 512 KB ou mais, um por um. Usa mais dados",
+        "checkInterval": "Testar servidores a cada",
+        "checkIntervalDefault": "$interval, o padrão para este objetivo",
+        "checkIntervalMinutes(plural)": {
+          "one": "$n minuto",
+          "other": "$n minutos"
+        },
+        "jitterNote": "Jogos e streaming também medem o jitter de cada servidor, quanto o ping oscila: algumas requisições a mais por teste.",
+        "realSpeedTest": "Verificar servidores com uma transferência real",
+        "realSpeedTestDescription": "Os servidores mais rápidos também precisam fazer um upload e um download; um que falhe só é usado quando nada mais funciona",
+        "realSpeedTestWarning": "Isto usa muita largura de banda da internet: após cada teste dos servidores, os tamanhos que você escolheu são enviados e recebidos por vários deles. Evite em um plano de dados limitado.",
+        "realSpeedTestNoSize": "Escolha um tamanho de upload ou download: com os dois em nenhum, nada é testado.",
+        "realSpeedTestUpload": "Tamanho do upload",
+        "realSpeedTestDownload": "Tamanho do download",
+        "realSpeedTestMark": "Após cada teste, os servidores verificados assim recebem uma marca de velocímetro na página de proxies: verde se passaram, vermelha se falharam.",
+        "realSpeedTestNone": "Nenhum",
+        "realSpeedTestKb": "$size KB",
+        "manualNote": "Um servidor que você escolhe manualmente na página de proxies é mantido até que você escolha um objetivo aqui de novo.",
+        "balanceGroup": "Automático",
+        "spreadNow": "vários servidores"
       },
       "routing": {
         "title": "Roteamento",
@@ -552,6 +1128,39 @@
             "validDomainSuffixEx": ".com ou .ir",
             "validDomainSuffix": "“Sufixo de domínio” válido como\n@:pages.settings.routing.routeRule.rule.validDomainSuffixEx",
             "builtinReadOnly": "Uma regra integrada não pode ser alterada. Duplique-a e edite a cópia.",
+            "proxyFilterTitle": "Quais proxies",
+            "proxyFilterModes": {
+              "all": "Todos os proxies",
+              "contains": "O nome contém",
+              "exact": "O nome é",
+              "regex": "Regex"
+            },
+            "proxyFilterExample": {
+              "contains": "germany",
+              "exact": "Germany 1",
+              "regex": "🇩🇪|germany"
+            },
+            "proxyFilterAll": "O tráfego desta regra pode usar todos os proxies do perfil.",
+            "proxyFilterContains": "O tráfego desta regra passa apenas pelos proxies cujo nome contém “$text”.",
+            "proxyFilterExact": "O tráfego desta regra passa apenas pelo proxy chamado “$text”.",
+            "proxyFilterRegex": "O tráfego desta regra passa apenas pelos proxies cujo nome corresponde a $text.",
+            "proxyFilterGroup": "Maiúsculas e minúsculas são iguais. Eles recebem um grupo próprio na página de proxies ou, quando apenas um corresponde, a regra o usa diretamente; se nenhum corresponder, o proxy principal é usado.",
+            "proxyFilterHint": "Todos os proxies. Ou apenas aqueles cujo nome corresponde, por exemplo 🇩🇪|germany: eles recebem um grupo próprio na página de proxies ou, quando apenas um corresponde, a regra o usa diretamente",
+            "proxyFilterContainsAny": "O tráfego desta regra passa apenas pelos proxies cujo nome contém qualquer um destes.",
+            "proxyFilterExactAny": "O tráfego desta regra passa apenas pelos proxies com estes nomes.",
+            "proxyFilterChoose": "Escolher proxies",
+            "proxyFilterMissing": "Nenhum proxy do perfil ativo corresponde: $names",
+            "proxyFilterMissingAll": "Nenhum proxy do perfil ativo corresponde, então esta regra usa o proxy principal.",
+            "proxyDnsTitle": "Servidor DNS desta regra",
+            "proxyDnsHint": "Opcional. Só este servidor consulta os domínios desta regra, pelos proxies escolhidos acima. Se nenhum estiver disponível ou a segurança extra estiver ativada, a regra é bloqueada.",
+            "proxyDnsInvalid": "Digite um endereço com IP, como https://1.1.1.1/dns-query ou tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Primeiro escolha pelo nome os proxies desta regra.",
+            "proxyDnsNeedsDomain": "Adicione um domínio a esta regra: o servidor DNS dela só consulta os domínios da própria regra.",
+            "proxyDnsOnlyDomains": "Uma regra com servidor DNS próprio só pode ter domínios. Remova: ${conditions}",
+            "proxyDnsFakeDns": "Uma regra não pode ter servidor DNS próprio enquanto o DNS falso está ativado. Desative-o nas configurações de DNS.",
+            "proxyFilterGroupBlocked": "Maiúsculas e minúsculas são iguais. Se nenhum corresponder, a regra é bloqueada.",
+            "proxyFilterMissingAllBlocked": "Nenhum proxy do perfil ativo corresponde, então esta regra é bloqueada.",
+            "validProxyFilter": "Uma expressão regular válida, como 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Nome",
               "outbound": "Saída se corresponder",
@@ -568,7 +1177,9 @@
               "domain": "Domínio",
               "domain_suffixe": "Sufixo de domínio",
               "domain_keyword": "Palavra-chave de domínio",
-              "domain_regex": "Expressão regular de domínio"
+              "domain_regex": "Expressão regular de domínio",
+              "proxy_filter": "Filtro de proxies",
+              "proxy_dns": "Servidor DNS"
             },
             "outbound(map)": {
               "proxy": "Proxy",
@@ -641,6 +1252,11 @@
               "other": "$n adicionados"
             },
             "title": "Compartilhe suas alterações",
+            "bot": {
+              "where": "Envia estes nomes de apps como um arquivo para o nosso bot do Telegram, $bot. Não precisa de conta no GitHub. Abra o bot primeiro, depois envie o arquivo e escolha o bot no Telegram.",
+              "open": "Abrir o bot",
+              "send": "Enviar o arquivo"
+            },
             "action": "Continuar no GitHub"
           },
           "options": {
@@ -690,7 +1306,10 @@
           "br": "Brasil (br)",
           "other": "Outro"
         },
+        "githubProxy": "Proxy do GitHub",
+        "githubProxyNone": "Nenhum: se o GitHub estiver bloqueado, as listas e atualizações do app vêm do jsDelivr",
         "resolveDestination": "Resolver destino",
+        "resolveDestinationHint": "Resolve os domínios primeiro para que as regras de IP (região, LAN) também valham para eles; um pouco mais lento",
         "ipv6Route": "IPv6",
         "combineNetworks": "Combinar conexões de internet",
         "combineNetworksHint": "Usa Wi-Fi, dados móveis e Ethernet ao mesmo tempo para chegar aos seus proxies. Consome dados móveis mesmo no Wi-Fi.",
@@ -715,6 +1334,21 @@
           "ipv4OnlyDescription": "Os aplicativos usam somente IPv4. O IPv6 é recusado de imediato.",
           "preferIpv4Description": "IPv4 primeiro. IPv6 só por um proxy verificado que o suporte.",
           "preferIpv6Description": "IPv6 primeiro, só por um proxy verificado que o suporte."
+        },
+        "blockQuic": "Bloquear QUIC",
+        "blockQuicHelp": "O QUIC (HTTP/3) roda sobre UDP. Quando a conexão com o seu servidor roda sobre TCP (XHTTP, WebSocket ou gRPC, por exemplo), o QUIC dentro dela é lento, e os apps esperam antes de voltar ao TCP.\n\nBloquear o QUIC o recusa na hora, então os apps usam TCP imediatamente. O tráfego direto mantém o QUIC.\n\nAtivado por padrão. Uma assinatura que precisa de QUIC pode desativá-lo para os próprios servidores com um cabeçalho \"block-quic: false\".",
+        "blockQuicHint": "Os apps usam TCP na hora; uma assinatura pode desativar isso para seus servidores",
+        "strictProxyFilter": "Bloquear regras sem proxy correspondente",
+        "strictProxyFilterHint": "Se nenhum proxy corresponder ao filtro de uma regra ou a segurança extra estiver ativada, o tráfego dela é bloqueado em vez de usar o proxy principal",
+        "unownedTun": "Conexões sem app",
+        "unownedTunHelp": "Um app deixado fora da VPN ainda pode vincular a conexão dele à rede VPN de propósito. O Android então informa que não há app para essa conexão, e ela sai pelo seu servidor, que mostra o endereço do servidor a esse app.\n\nBloquear recusa essas conexões. Ignorar as envia direto, fora do proxy. Somente Android 10 ou mais recente; se algum tráfego parar de funcionar, desative.",
+        "unownedTunModes": {
+          "off": "Desativado",
+          "block": "Bloquear",
+          "bypass": "Ignorar",
+          "offDescription": "Segue as regras de costume.",
+          "blockDescription": "Recusa conexões que o Android não consegue associar a um app.",
+          "bypassDescription": "Envia direto, sem passar pelo proxy, as conexões que o Android não consegue associar a um app."
         }
       },
       "dns": {
@@ -726,6 +1360,7 @@
         "directDns": "Resolvedor de servidor de saída (direto)",
         "directDnsDomainStrategy": "Estratégia de domínio de saída",
         "enableFakeDns": "Ativar DNS falso",
+        "fakeDnsRule": "Não é possível ativar: a regra “${rule}” tem servidor DNS próprio",
         "domainStrategy": {
           "auto": "Automático",
           "preferIpv6": "Preferir IPv6",
@@ -750,6 +1385,17 @@
           "router": "Roteador"
         },
         "strictRoute": "Roteamento estrito",
+        "autoRedirect": "Redirecionamento automático (nftables)",
+        "autoRedirectHint": "Roteamento mais rápido no Linux. Desative se outra VPN neste dispositivo (OpenVPN, WireGuard) não conseguir alcançar as redes dela.",
+        "excludedRanges": {
+          "title": "Intervalos excluídos",
+          "none": "Nenhum: tudo passa pela VPN",
+          "offByKillSwitch": "Desativado enquanto o kill switch está ativo",
+          "hint": "Estes endereços ficam fora da VPN, como se ela estivesse desligada: o servidor de outra VPN, os dispositivos do Tailscale, uma rede sua. Um proxy, site ou servidor DNS neles também sai da VPN.",
+          "tailscale": "Tailscale",
+          "addHint": "IP ou intervalo, como 10.8.0.0/24",
+          "invalid": "Não é um endereço IP nem um intervalo"
+        },
         "tunImplementation": "Implementação de TUN",
         "tunImplementations": {
           "sing15": "Sing 15",
@@ -763,6 +1409,11 @@
         "directPort": "Porta direta",
         "redirectPort": "Porta de redirecionamento",
         "lanSharing": "Compartilhamento seguro de VPN",
+        "lanAllowedIps": "Dispositivos permitidos",
+        "lanAllowedIpsAll": "Todos os dispositivos da rede. Limite com endereços IP ou intervalos, como 192.168.1.20, 192.168.1.0/24",
+        "lanTrustedWifi": "Compartilhar apenas nestas redes Wi-Fi",
+        "lanTrustedWifiAll": "Todas as redes. Informe nomes de Wi-Fi, separados por ;, para não compartilhar em outros lugares, como em Wi-Fi público",
+        "lanTrustWired": "Compartilhar também em redes cabeadas",
         "connectionSharing": "Compartilhamento de conexão",
         "qrCode": "Código QR",
         "closedInVpn": "fechado no modo VPN, a menos que compartilhado",
@@ -784,11 +1435,16 @@
         "otherPorts": "Outras portas",
         "closedInVpnLocal": "fechada no modo VPN"
       },
+      "advanced": {
+        "title": "Avançado",
+        "subtitle": "Ferramentas para analisar sua rede"
+      },
       "tlsTricks": {
         "title": "Truques de TLS",
         "enable": "Ativar fragmento",
         "packets": "Pacotes de fragmentação",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, só até o nome do servidor (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",
@@ -802,6 +1458,19 @@
         "padding": {
           "enable": "Ativar padding",
           "size": "Tamanho do padding"
+        },
+        "spoof": {
+          "sni": "Falsificação de SNI (experimental)",
+          "off": "Desativada",
+          "method": "Método de falsificação de SNI",
+          "needsAdmin": "Precisa de permissão de administrador (root). O Hiddify a solicita ao conectar, a menos que você tenha escolhido conectar sem ela; sem ela, a falsificação de SNI fica desativada.",
+          "needsRoot": "Precisa de permissão root, que o Hiddify não tem neste dispositivo: a falsificação de SNI fica desativada.",
+          "needsVpnMode": "Precisa de permissão root, que o Hiddify só tem no modo VPN: no modo proxy, a falsificação de SNI fica desativada.",
+          "ttl": "TTL da falsificação de SNI",
+          "ttlDefault": "Padrão (8)",
+          "fakeTtlInfo": "O fake-ttl não precisa de permissão root. O falso é enviado com um TTL pequeno para nunca chegar ao servidor: defina o TTL menor que o número de saltos até o servidor. Se as conexões falharem, diminua-o.",
+          "embedInfo": "O embed não precisa de permissão root. Se as conexões falharem, desative a falsificação de SNI.",
+          "useFakeTtl": "Escolha o método fake-ttl: ele funciona aqui sem permissão root. Os outros métodos precisam de root, então com eles a falsificação de SNI fica desativada."
         }
       },
       "chain": {
@@ -890,7 +1559,10 @@
             "count": "Endereços a sondar",
             "concurrency": "Sondagens paralelas",
             "ports": "Portas",
-            "cidrs": "Intervalos"
+            "cidrs": "Intervalos",
+            "colos": "Somente estes data centers",
+            "excludeColos": "Data centers excluídos",
+            "colosHint": "Códigos de aeroporto, como FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",
@@ -901,6 +1573,7 @@
             "keepalive": "Keepalive do UDP (s)",
             "packetSize": "Tamanho inicial do pacote",
             "reconnectDelay": "Atraso para reconectar (s)",
+            "disableConnectionId": "Desativar o ID de conexão QUIC",
             "tlsInsecure": "Ignorar verificação do TLS",
             "fragment": "Fragmentar TLS",
             "fragmentDelay": "Atraso de fallback da fragmentação (ms)",
@@ -918,6 +1591,18 @@
         },
         "psiphon": {
           "selectServerRegion": "Selecionar região do servidor",
+          "protocolMode": "Protocolo",
+          "protocolModes": {
+            "auto": "@:common.auto",
+            "direct": "Direto para servidores Psiphon",
+            "cdn": "CDN fronting",
+            "inproxy": "Conduit (in-proxy)"
+          },
+          "oslRootUrl": "URL da lista de servidores ofuscada (OSL)",
+          "beastMode": "Modo Beast",
+          "beastModeMsg": "Procura intensamente desde o início: todos os protocolos e mais servidores ao mesmo tempo. Usa mais bateria e dados.",
+          "keepServer": "Manter o mesmo IP de saída do Psiphon",
+          "keepServerMsg": "Após reconectar, espera mais pelo último servidor Psiphon para que o IP de saída continue o mesmo. Vale também para o Psiphon da sua assinatura. A reconexão é mais lenta quando esse servidor não funciona mais.",
           "regions": {
             "auto": "@:common.auto",
             "at": "Áustria (at)",
@@ -958,6 +1643,407 @@
           "conduitPairingId": "ID de emparelhamento Conduit"
         }
       }
+    },
+    "filternet": {
+      "title": "Analisar filternet",
+      "entrySubtitle": "Um relatório completo sobre sua internet e sua filtragem, para guardar ou anexar a uma reclamação",
+      "intro": "Testa sua internet a partir deste dispositivo, sem a VPN, e gera um relatório que você pode abrir em um navegador, guardar como PDF ou enviar com uma reclamação. Leva um ou dois minutos e baixa alguns arquivos de teste para o teste de velocidade.",
+      "checks": "Ele verifica o DNS (e se as respostas são falsas), o DNS sobre HTTPS, TLS, QUIC e DoQ, quais sites são bloqueados pelo nome (SNI), Fastly e provedores de nuvem, e compara a velocidade para servidores dentro do seu país com a de servidores no exterior. Com isso, distingue uma antena, modem ou Wi-Fi fraco de uma filtragem da sua operadora e sugere o que consegue passar.",
+      "privacy": "Seu endereço IP fica oculto no relatório. Nada é enviado a lugar nenhum: o relatório fica neste dispositivo até você compartilhá-lo.",
+      "credit": "Feito com FilterNet",
+      "creditSubtitle": "De Aiden Azad (V7lthronyx), código aberto sob a licença MIT. Toque para ver o projeto.",
+      "disconnectFirst": "Desconecte primeiro: enquanto a VPN está ativa, os testes passam por ela e não dizem nada sobre sua internet.",
+      "start": "Analisar",
+      "again": "Analisar de novo",
+      "stop": "Parar",
+      "running": "Analisando: ${percent}%",
+      "stages": {
+        "region": "Preparando",
+        "probes": "Testando DNS, TLS, QUIC e sites bloqueados",
+        "speedtest": "Comparando a velocidade nacional e internacional",
+        "analyze": "Gerando o relatório"
+      },
+      "done": "O relatório está pronto.",
+      "open": "Abrir o relatório",
+      "save": "Salvar",
+      "failed": "A análise não terminou: ${error}",
+      "noReport": "o núcleo terminou sem um relatório"
+    },
+    "networkCheck": {
+      "title": "Verificação de rede",
+      "entry": "Verificar a rede",
+      "entryMsg": "Veja o que sua rede deixa passar sem a VPN",
+      "intro": "Testa, a partir deste dispositivo e sem a VPN, o que sua rede deixa passar e sugere o tipo de proxy que consegue sair. Leva alguns segundos e faz cerca de uma dúzia de conexões.",
+      "disconnectFirst": "Desconecte primeiro: enquanto a VPN está ativa, as verificações passam por ela e não dizem nada sobre sua rede.",
+      "start": "Verificar",
+      "again": "Verificar de novo",
+      "failed": "A verificação não foi executada: ${error}",
+      "answered": "${ok} de ${total} responderam",
+      "time": "${ms} ms",
+      "checks": {
+        "http": {
+          "title": "HTTP simples",
+          "about": "Uma requisição a um servidor de verificação de conectividade. Uma página de login ou um filtro pode responder no lugar."
+        },
+        "systemDns": {
+          "title": "Seu DNS",
+          "about": "Nomes consultados com os servidores DNS do próprio dispositivo, do jeito que os túneis DNS alcançam o servidor deles."
+        },
+        "udpDns": {
+          "title": "DNS público sobre UDP",
+          "about": "Um nome consultado em resolvedores públicos. Uma resposta em 10.10.34.x foi injetada por um filtro."
+        },
+        "tls": {
+          "title": "TLS (HTTPS)",
+          "about": "Um handshake, como o Chrome faz, com sites conhecidos. A maioria dos proxies precisa dele."
+        },
+        "quic": {
+          "title": "QUIC (UDP)",
+          "about": "Um handshake QUIC com sites conhecidos. Os protocolos sobre UDP precisam dele."
+        },
+        "ipv6": {
+          "title": "IPv6",
+          "about": "Uma conexão com endereços IPv6 públicos."
+        }
+      },
+      "status": {
+        "checking": "Verificando",
+        "ok": "Funciona",
+        "partial": "Parcialmente",
+        "failed": "Bloqueado"
+      },
+      "suggestion": {
+        "open": {
+          "title": "A rede parece aberta",
+          "text": "O TLS alcança todos os sites testados. Qualquer protocolo deve funcionar."
+        },
+        "openNoUdp": {
+          "title": "Aberta, mas o UDP parece bloqueado",
+          "text": "O TLS alcança todos os sites testados, mas o QUIC não recebe resposta. Use proxies sobre TLS: Hysteria2, TUIC, WireGuard e outros sobre UDP podem não funcionar."
+        },
+        "tls": {
+          "title": "Use proxies sobre TLS",
+          "text": "O TLS alcança apenas alguns sites. Proxies com REALITY, atrás de uma CDN ou com fragmento TLS devem funcionar."
+        },
+        "udp": {
+          "title": "Experimente protocolos sobre UDP",
+          "text": "O TLS está bloqueado, mas o QUIC passa. Hysteria2, TUIC, WireGuard ou WARP podem funcionar."
+        },
+        "plain": {
+          "title": "Experimente proxies sem TLS",
+          "text": "Só o HTTP simples sai. VMess ou VLESS sobre WebSocket ou HTTP na porta 80, talvez atrás de uma CDN, podem funcionar."
+        },
+        "dnsTunnel": {
+          "title": "Use um túnel DNS",
+          "text": "Só o DNS sai. Um túnel DNS (DNSTT, MasterDNS, Soar) é o que resta: lento, mas pode funcionar."
+        },
+        "captive": {
+          "title": "Entre na rede",
+          "text": "Uma página da rede responde no lugar dos sites. Abra um navegador, entre e verifique de novo."
+        },
+        "offline": {
+          "title": "Nada sai",
+          "text": "Nenhuma verificação recebeu resposta. Confirme que o dispositivo está online: a rede pode estar bloqueando tudo agora."
+        }
+      }
+    },
+    "leakTest": {
+      "title": "Teste de vazamento",
+      "entry": "Verificar vazamentos",
+      "again": "Testar de novo",
+      "hero": {
+        "running": "Verificando sua conexão…",
+        "progress": "${done} de ${total} verificações concluídas",
+        "safe": "Nenhum vazamento encontrado",
+        "safeMsg": "Os sites veem seu proxy, não você.",
+        "unsure": "Verifique uma coisa",
+        "unsureMsg": "Aparece um servidor fora do seu proxy. Veja abaixo se é o seu.",
+        "leak": "Sua conexão vaza",
+        "leakMsg": "Os sites podem ver sua própria rede. Veja abaixo como corrigir.",
+        "routing": "Alguns sites contornam seu proxy",
+        "routingMsg": "Nenhum vazamento encontrado, mas suas configurações de roteamento enviam alguns sites diretamente. Eles veem seu próprio endereço.",
+        "unknown": "O teste não terminou",
+        "unknownMsg": "Um servidor de teste não respondeu. Tente de novo daqui a pouco.",
+        "disconnected": "Conecte para executar o teste",
+        "disconnectedMsg": "O teste verifica o que os sites podem descobrir sobre você enquanto você está conectado.",
+        "waiting": "Aguardando a conexão…",
+        "noTestPort": "O teste não consegue alcançar a conexão",
+        "noTestPortMsg": "O Android mantém o próprio Hiddify fora da VPN, então o teste passa por uma porta privada da conexão, que não abriu. Reconecte e teste de novo."
+      },
+      "route": {
+        "you": "Você",
+        "proxy": "Proxy",
+        "sites": "Sites"
+      },
+      "identity": {
+        "title": "O que os sites veem",
+        "throughProxy": "Seu endereço pelo proxy",
+        "withoutProxy": "Seu próprio endereço",
+        "notFound": "Não foi possível descobrir",
+        "hint": "Toque em um endereço para exibi-lo, mantenha pressionado para copiá-lo.",
+        "region": "Sua região",
+        "regionFrom": "De ${sources}"
+      },
+      "kind": {
+        "proxy": "Seu proxy",
+        "publicDns": "DNS público",
+        "yours": "Sua rede",
+        "other": "Não é seu proxy",
+        "yourCountry": "Seu país",
+        "configuredDns": "Seu DNS"
+      },
+      "source": {
+        "network": "rede móvel",
+        "sim": "chip SIM",
+        "timeZone": "fuso horário",
+        "setting": "configuração de região",
+        "language": "idioma"
+      },
+      "dns": {
+        "title": "DNS",
+        "about": "O DNS transforma os nomes dos sites em endereços. Quem responde pode ver todos os sites que você visita.",
+        "checking": "Verificando quais servidores respondem…",
+        "safe": "Os nomes dos sites são consultados pelo seu proxy",
+        "unsure": "Um servidor DNS fora do seu proxy responde",
+        "leak": "Sua própria rede vê os sites que você visita",
+        "leakCountry": "Um servidor DNS no seu país vê os sites que você visita",
+        "unknown": "O servidor de teste de DNS não respondeu",
+        "servers": "Servidores que responderam",
+        "unsureTip": "Se ${org} é seu provedor de internet, seu DNS vaza. Se não, seu proxy escolheu este servidor e ele não revela você.",
+        "leakTipProxy": "No modo proxy, os apps que não estão configurados para usar o proxy consultam os nomes por conta própria. O modo VPN envia o DNS de todos os apps pelo proxy.",
+        "leakTipVpn": "Os nomes são consultados fora do proxy. Defina o DNS remoto como um servidor público, como 1.1.1.1.",
+        "notAnswered": "Seu servidor DNS não é o que está respondendo",
+        "notAnsweredTip": "${server} não respondeu pelo seu proxy, então o Hiddify consultou um servidor DNS alternativo. Suas consultas ainda passam pelo proxy. Verifique o endereço ou escolha outro servidor DNS.",
+        "yourServer": "Seu servidor DNS",
+        "answered": "Responde às suas consultas, pelo seu proxy",
+        "notAnsweredShort": "Não respondeu: um servidor alternativo respondeu",
+        "notFound": "Não foi possível encontrar o endereço dele"
+      },
+      "webrtc": {
+        "title": "WebRTC",
+        "about": "Os navegadores usam o WebRTC para chamadas. Qualquer site pode pedir a ele o seu endereço, mesmo por um proxy.",
+        "checking": "Pedindo seu endereço a servidores STUN…",
+        "safe": "O WebRTC mostra apenas o endereço do seu proxy",
+        "blocked": "Nenhum UDP sai, então o WebRTC não mostra endereço",
+        "blockedTip": "As chamadas no navegador podem não funcionar enquanto o UDP estiver bloqueado.",
+        "unsure": "O WebRTC mostra um endereço que não é o do seu proxy",
+        "leak": "O WebRTC mostra seu próprio endereço",
+        "leakCountry": "O WebRTC mostra um endereço no seu país",
+        "noAnswer": "Sem resposta",
+        "unsureTip": "Se ${org} é seu provedor de internet, o WebRTC revela você.",
+        "leakTipProxy": "No modo proxy, o UDP não passa pelo proxy. Use o modo VPN ou desative o WebRTC no navegador.",
+        "leakTipV6": "Seu tráfego IPv6 contorna o proxy. Ative o IPv6 nas configurações de roteamento ou desative o IPv6 neste dispositivo.",
+        "leakTipVpn": "O UDP contorna o proxy. Desative o WebRTC no navegador ou use uma extensão que o bloqueie."
+      },
+      "routing": {
+        "title": "Roteamento",
+        "about": "As regras de roteamento podem enviar alguns sites ou apps diretamente, contornando o proxy. Esses sites veem seu próprio endereço, e seu provedor de internet vê quais você visita.",
+        "safe": "Tudo passa pelo seu proxy",
+        "region": "Os sites de ${region} contornam seu proxy",
+        "rules": "Suas próprias regras enviam parte do tráfego fora do seu proxy",
+        "both": "Os sites de ${region} e suas próprias regras contornam seu proxy",
+        "regionTip": "Os sites de ${region} são acessados diretamente: eles veem seu próprio endereço, e seu provedor de internet os vê. Desative a regra de região nas configurações de roteamento se eles também devem passar pelo proxy. O kill switch também os envia pelo proxy.",
+        "rulesTip": "O que estas regras correspondem é acessado diretamente, com seu próprio endereço. Confirme se é isso que você quer.",
+        "yourRules": "Suas regras que vão direto"
+      },
+      "browser": {
+        "title": "Cookies e impressão digital",
+        "verdict": "Depende do seu navegador, não do proxy",
+        "about": "Os sites podem reconhecer você por cookies e pelos detalhes do seu navegador, seja qual for seu endereço. Um proxy não pode mudar isso, mas seu navegador pode.",
+        "tipPrivate": "Use uma janela privada para sites que você não quer associar a você.",
+        "tipCookies": "Bloqueie cookies de terceiros e ative a proteção contra rastreamento.",
+        "browsers": "Navegadores que resistem à impressão digital",
+        "browsersAbout": "Um site pode distinguir seu navegador pelo tamanho da janela, fuso horário, sistema operacional, versão, fontes e pelo modo como ele desenha o canvas e reproduz áudio. Estes navegadores escondem isso, de duas maneiras.",
+        "randomOrder": "Listados em ordem aleatória, nova a cada vez: nenhum é classificado acima dos outros.",
+        "uniform": "Parece com todo mundo",
+        "randomized": "Muda para cada site",
+        "mullvad": "Mullvad Browser: todos os usuários parecem iguais, com um tamanho de janela padrão (letterboxing), fuso horário UTC, um único SO e texto de versão, e sem rastros de canvas, áudio ou fontes. Feito com o Tor Project, sem a rede Tor; use-o com seu proxy.",
+        "tor": "Tor Browser: a mesma multidão uniforme do Mullvad Browser, pela rede Tor.",
+        "librewolf": "LibreWolf: Firefox com a resistência à impressão digital ativada, letterboxing, fuso horário UTC e uBlock Origin incluído.",
+        "brave": "Brave: bloqueia rastreadores e altera os valores de canvas, áudio e fontes que informa para cada site, para que uma impressão digital não siga você. Ele informa o tamanho real da sua janela.",
+        "extensions": "Extensões são perigosas. Cada uma pode ler as páginas que você abre, seus cookies e o que você digita, e enviar tudo para fora; e cada uma que você adiciona deixa seu navegador mais fácil de distinguir. Mantenha o que o navegador traz (uBlock Origin no Mullvad Browser e no LibreWolf) e não instale nada em que você não confie totalmente.",
+        "tipTest": "Veja o quão único seu navegador parece para os sites.",
+        "test": "Testar seu navegador"
+      },
+      "action": {
+        "useVpn": "Usar o modo VPN",
+        "dnsSettings": "Configurações de DNS",
+        "routingSettings": "Configurações de roteamento"
+      },
+      "details": {
+        "network": "Rede",
+        "range": "Intervalo",
+        "place": "Local",
+        "timeZone": "Fuso horário",
+        "registered": "Registrado em ${country}"
+      },
+      "ipv6": {
+        "title": "IPv4 e IPv6",
+        "about": "Muitas redes transportam IPv6 ao lado do IPv4. Se o proxy transporta apenas IPv4, o tráfego IPv6 pode contorná-lo e mostrar seu próprio endereço.",
+        "checking": "Verificando seu endereço por IPv4 e IPv6…",
+        "safe": "O IPv6 passa pelo seu proxy",
+        "none": "Nenhum IPv6 sai, então não pode vazar",
+        "unsure": "O IPv6 sai de uma rede que não é a do seu proxy",
+        "leak": "O IPv6 contorna seu proxy",
+        "leakCountry": "O IPv6 mostra um endereço no seu país",
+        "unknown": "Os servidores de teste de IPv4 e IPv6 não responderam",
+        "unsureTip": "Se ${org} é seu provedor de internet, seu tráfego IPv6 contorna o proxy. Ative o IPv6 nas configurações de roteamento ou desative o IPv6 neste dispositivo.",
+        "leakTip": "Seu tráfego IPv6 contorna o proxy. Ative o IPv6 nas configurações de roteamento ou desative o IPv6 neste dispositivo.",
+        "noAnswer": "Não sai",
+        "preferred": "Tentado primeiro",
+        "fallback": "Alternativa"
+      },
+      "torrent": {
+        "title": "Torrent",
+        "about": "Um cliente de torrent informa a trackers e peers o endereço em que pode ser alcançado. Ele pode contornar o proxy mesmo quando seu navegador não contorna.",
+        "idle": "Opcional: teste seu cliente de torrent",
+        "waiting": "Aguardando seu cliente de torrent…",
+        "safe": "Seu cliente de torrent mostra o endereço do seu proxy",
+        "unsure": "Seu cliente de torrent mostra um endereço que não é o do seu proxy",
+        "leak": "Seu cliente de torrent mostra seu próprio endereço",
+        "leakCountry": "Seu cliente de torrent mostra um endereço no seu país",
+        "howTo": "Adicione este link magnet ao seu cliente de torrent. Ele não baixa nada: o único tracker dele, em ipleak.net, anota o endereço que seu cliente anuncia. Os resultados aparecem aqui em poucos segundos.",
+        "start": "Obter um link magnet",
+        "copy": "Copiar link",
+        "open": "Abrir no app de torrent",
+        "port": "Porta ${port}",
+        "unsureTip": "Se ${org} é seu provedor de internet, seu cliente de torrent contorna o proxy.",
+        "leakTip": "Seu cliente de torrent contorna o proxy. Use o modo VPN ou defina o proxy do cliente como o proxy local do Hiddify.",
+        "noAnswer": "O ipleak.net não respondeu. Tentando de novo…"
+      },
+      "services": {
+        "title": "Serviços",
+        "about": "Pergunta a cada serviço, pelo proxy em uso e como faria um navegador, se ele funciona ali e em que país ele coloca você. Toque em um serviço para ver como foi verificado.",
+        "running": "${done} de ${total} responderam",
+        "summary": "${available} de ${total} funcionam"
+      },
+      "more": {
+        "title": "O que mais os sites veem",
+        "verdict": "Depende do seu navegador e do dispositivo",
+        "about": "Além do seu endereço, um navegador informa aos sites seu fuso horário e seus idiomas, e pode pedir sua localização. Um proxy não muda nada disso.",
+        "timeZone": "Fuso horário",
+        "languages": "Idiomas",
+        "unknown": "Desconhecido",
+        "mismatch": "Seu fuso horário é de ${country}, mas seu endereço está em outro lugar: os sites podem perceber que você usa um proxy.",
+        "suggestZone": "Seu endereço parece estar no fuso horário ${zone}. É um palpite a partir do seu IP. Para combinar, defina este dispositivo nesse fuso horário e volte ao anterior quando desconectar.",
+        "dateSettings": "Configurações de data e hora",
+        "tipLocation": "Não deixe os navegadores usarem sua localização, ou deixe que perguntem sempre.",
+        "test": "Verificação completa em ipleak.net"
+      },
+      "copied": "Copiado",
+      "privacy": "O teste consulta ipleak.net, bash.ws, ip.sb e os servidores STUN do Google e da Cloudflare. Nada vai para o Hiddify."
+    },
+    "connections": {
+      "title": "Conexões",
+      "notRunning": "Conecte para ver o que passa pela VPN.",
+      "empty": "Nenhuma conexão no momento.",
+      "error": "Não foi possível ler as conexões: ${message}",
+      "filter": "Pesquise ou digite um site para testar",
+      "noMatch": "Nenhuma conexão com ${query} no momento. Teste por onde uma iria:",
+      "testRoute": "Testar rota",
+      "routeOf": "Rota de ${query}",
+      "count": "${n} conexões",
+      "close": "Fechar conexão",
+      "closeAll": "Fechar todas as conexões",
+      "closeFailed": "Não foi possível fechar: ${message}",
+      "finalRule": "Sem regra: saída final",
+      "showPrograms": "Mostrar nomes dos programas",
+      "showProgramsMsg": "Pergunta ao sistema qual programa abriu cada conexão. Usa um pouco mais de CPU e reconecta.",
+      "routeTest": {
+        "title": "Testar uma rota",
+        "subtitle": "Por onde um site iria? Nada é aberto.",
+        "hint": "Domínio, endereço IP ou link",
+        "site": "Site",
+        "address": "Endereço IP (opcional)",
+        "addressHelp": "Usado no lugar de consultar o DNS",
+        "app": "App (opcional)",
+        "chooseApp": "Escolher um app",
+        "port": "Porta",
+        "offlineNote": "Sem conexão, então o DNS não foi consultado. Para verificar também as regras por endereço IP, informe o endereço IP do site.",
+        "missingRuleSets": "Não foi possível baixar estas listas de regras, então elas não foram verificadas: ${names}",
+        "test": "Testar",
+        "dnsAnswer": "Resposta do DNS",
+        "dnsServers": "Servidores DNS",
+        "dnsRules": "Regras de DNS",
+        "noDnsRule": "Nenhuma regra de DNS correspondeu: o servidor padrão",
+        "rule": "Regra de rota",
+        "noRule": "Nenhuma regra correspondeu: a saída final",
+        "outbound": "Passa por",
+        "blocked": "Bloqueado",
+        "dnsHijack": "Respondido pelo DNS do próprio app",
+        "error": "Não foi possível testar: ${message}",
+        "note": "Presume que o nome do site é visto na requisição. Uma conexão real pode ser diferente, por exemplo uma que o app não consegue ler."
+      }
+    },
+    "killSwitch": {
+      "title": "Kill switch",
+      "subtitle": "Sem vazamentos, mesmo que a VPN caia",
+      "on": "Ativado",
+      "off": "Desativado",
+      "modeLocked": "O kill switch mantém o modo VPN ativado",
+      "stopHint": "O kill switch está ativado. Mantenha o botão pressionado para parar ou desative o kill switch nas configurações dele.",
+      "holdToStop": "Mantenha pressionado para parar",
+      "tipBlocks": "Nada sai contornando a VPN",
+      "tipHold": "Mantenha pressionado o botão de conectar para parar",
+      "tipStrict": "Modo VPN, rotas estritas, sem exceção de região",
+      "tipCustomRouting": "Modo VPN, rotas estritas, suas regras de roteamento",
+      "heroOn": "Seu tráfego só pode sair pela VPN",
+      "heroOff": "Ative para que nada saia fora da VPN",
+      "how": {
+        "title": "Como ele protege você",
+        "vpn": "Roda no modo VPN com rotas estritas, então todos os apps passam pelo túnel.",
+        "region": "Os sites da sua região também passam pelo proxy, sem contorná-lo.",
+        "customRouting": "O roteamento personalizado está ativado: os sites da sua região e os que suas regras de roteamento enviam direto contornam o proxy e veem seu próprio IP.",
+        "drop": "Enquanto a VPN se conecta, e se ela cair ou o Hiddify parar sozinho, o tráfego é bloqueado em vez de sair diretamente."
+      },
+      "options": "Opções",
+      "firewall": "Bloqueio por firewall",
+      "firewallSubtitle": "Uma regra do firewall do sistema bloqueia tudo fora do túnel, mesmo que o núcleo falhe.",
+      "firewallStatus": "Firewall",
+      "firewallActive": "Ativo: o tráfego fora do túnel está bloqueado",
+      "firewallInactive": "Inativo",
+      "firewallUnknown": "Não foi possível saber: conecte uma vez para verificar",
+      "firewallCheck": "Verificar",
+      "allowLan": "Permitir rede local",
+      "allowLanSubtitle": "Impressoras, um NAS e seu roteador continuam funcionando enquanto o tráfego está bloqueado.",
+      "applePush": "Notificações push pela VPN",
+      "applePushSubtitle": "As notificações da Apple usam o proxy e param se ele estiver fora do ar. iOS 16.4 ou posterior. Reconecte para aplicar.",
+      "applePushTurnsOn": "Ativa o kill switch.",
+      "customRouting": "Roteamento personalizado",
+      "customRoutingSubtitle": "Sua região e suas regras de roteamento se aplicam como sem o kill switch. Os sites enviados direto veem seu próprio IP.",
+      "customRoutingWarning": {
+        "title": "Ativar o roteamento personalizado?",
+        "msg": "Os sites da sua região e os que suas regras de roteamento enviam direto vão contornar o proxy. Eles podem vazar seu IP: veem seu próprio IP e sua rede, não os da VPN.",
+        "confirm": "Ativar"
+      },
+      "hold": "Mantenha pressionado para parar",
+      "holdSubtitle": "Tocar no botão de conectar, na bandeja, na notificação ou no bloco não para a VPN.",
+      "quick": "Mostrar nas configurações rápidas",
+      "quickSubtitle": "Enquanto o kill switch está ativado, ele sempre aparece lá.",
+      "exitTimeZone": "Sugerir um fuso horário correspondente",
+      "exitTimeZoneSubtitle": "O teste de vazamento compara o fuso horário deste dispositivo com o do seu servidor e verifica de novo quando o servidor muda. Ele nunca altera o fuso horário por conta própria.",
+      "alwaysOn": "VPN sempre ativa",
+      "alwaysOnSubtitle": "Ative também Bloquear conexões sem VPN nas configurações do Android, para que o tráfego continue bloqueado mesmo quando o Hiddify não está em execução.",
+      "leakTest": "Verificar vazamentos",
+      "leakTestSubtitle": "Veja o que os sites podem descobrir sobre você",
+      "warning": {
+        "title": "Ativar o kill switch?",
+        "intro": "O Hiddify manterá cada byte dentro da VPN. Isso também significa:",
+        "noInternet": "Se a VPN cair ou não conseguir se conectar, você fica sem internet até ela se conectar de novo ou até você desativar o kill switch.",
+        "vpnMode": "O modo VPN é obrigatório e não pode ser alterado enquanto o kill switch está ativado.",
+        "admin": "Neste computador, ele roda com direitos de administrador, para manter uma regra de firewall em vigor.",
+        "region": "Os sites da sua região também passam pelo proxy: podem ficar mais lentos, e sites que só abrem de dentro do seu país podem não abrir. O roteamento personalizado nas opções do kill switch os envia direto.",
+        "hold": "Para desconectar, mantenha pressionado o botão de conectar.",
+        "confirm": "Ativar",
+        "system": "A VPN da Apple envia todo o tráfego para o túnel e o bloqueia enquanto o túnel está fora do ar. Sem regra de firewall nem direitos de administrador."
+      },
+      "bySystem": "Mantido pelo sistema",
+      "bySystemSubtitle": "A VPN da Apple envia todo o tráfego para o túnel e o bloqueia enquanto o túnel está fora do ar. Sem regra de firewall nem direitos de administrador.",
+      "releaseFailed": {
+        "title": "O firewall ainda está ativo",
+        "msg": "O Hiddify não conseguiu remover o firewall do kill switch, então sua internet ainda pode estar bloqueada. O Hiddify continua tentando em segundo plano. Tentar de novo agora?",
+        "retry": "Tentar de novo"
+      }
     }
   },
   "components": {
@@ -983,6 +2069,25 @@
         "other": "Restam $days dias"
       },
       "remainingUnlimited": "Ilimitado",
+      "updatedJustNow": "Atualizado agora há pouco",
+      "updatedMinutesAgo(plural, param=n)": {
+        "one": "Atualizado há $n minuto",
+        "other": "Atualizado há $n minutos"
+      },
+      "updatedHoursAgo(plural, param=n)": {
+        "one": "Atualizado há $n hora",
+        "other": "Atualizado há $n horas"
+      },
+      "updatedDaysAgo(plural, param=n)": {
+        "one": "Atualizado há $n dia",
+        "other": "Atualizado há $n dias"
+      },
+      "updatedShort": {
+        "now": "agora",
+        "minutes": "${n} min",
+        "hours": "${n} h",
+        "days": "${n} d"
+      },
       "remainingTrafficSemanticLabel": "${consumed} de ${total} de tráfego consumido",
       "remainingTraffic": "Tráfego restante",
       "openWebPage": "Abrir página web",
@@ -996,7 +2101,8 @@
       "title": "Ordenar por",
       "sort": {
         "name": "Alfabeticamente",
-        "lastUpdate": "Última atualização"
+        "lastUpdate": "Última atualização",
+        "manual": "Minha ordem"
       },
       "direction": {
         "newestFirst": "Mais recentes primeiro",
@@ -1054,6 +2160,10 @@
         "title": "Adicionar perfil?",
         "message": "Um link externo de “${host}” quer adicionar um novo perfil. Importar?"
       },
+      "addProfileFromFilesWarning": {
+        "title": "Adicionar perfis de arquivos?",
+        "message": "Estes arquivos foram abertos com o Hiddify:\n${names}\nAdicioná-los como perfis?"
+      },
       "importRouteRuleByDeepLinkWarning": {
         "title": "Importar regra de roteamento?",
         "message": "As regras de roteamento decidem por onde o seu tráfego passa.\nSó importe de uma fonte em que você confia."
@@ -1107,6 +2217,20 @@
           "cons": [
             "Aplicativos que ignoram o proxy do sistema, como o Telegram, muitos jogos e algumas ferramentas de atualização, não ficam protegidos.",
             "Se eles pararem de funcionar, escolha o modo VPN."
+          ]
+        },
+        "routerMode": "Modo roteador",
+        "routerCovers": "Este computador e os dispositivos que o usam como gateway",
+        "useRouter": "Usar o modo roteador",
+        "helpRouter": {
+          "what": "Modo VPN para uma rede inteira: o Hiddify também transporta o tráfego dos celulares, TVs e computadores cujo gateway é este computador, sem nada para configurar neles.",
+          "pros": [
+            "Todos os dispositivos atrás deste computador passam pelo Hiddify.",
+            "Usa nftables, então é rápido e continua funcionando para apps que ignoram proxies."
+          ],
+          "cons": [
+            "Precisa de permissão de administrador, como o modo VPN.",
+            "Os outros dispositivos precisam usar este computador como gateway."
           ]
         }
       },
@@ -1171,8 +2295,120 @@
       "country": "País",
       "tapToTest": "Toque para testar",
       "error": "Por que falhou",
+      "errors": "Erros",
+      "fieldNotRead": "Não foi possível ler, por isso não é usado",
+      "realityRejected": "O servidor não aceitou este app: o link provavelmente está desatualizado (a chave, o short id ou o nome do servidor mudou). Obtenha o link de novo com seu provedor e confirme que a data e a hora do dispositivo estão corretas.",
       "keepLoaded": "Fixar proxy",
-      "keepLoadedBody": "Ele continua carregado e testado junto com os mais rápidos, qualquer que seja o ping."
+      "keepLoadedBody": "Ele continua carregado e testado junto com os mais rápidos, qualquer que seja o ping.",
+      "changeCountry": "Mudar país",
+      "services": "Serviços"
+    },
+    "serviceCheck": {
+      "title": "Verificação de serviços",
+      "subtitle": "Se estes serviços funcionam por este proxy e onde eles o situam",
+      "checkAgain": "Verificar de novo",
+      "request": "Solicitar outro serviço",
+      "failed": "A verificação não pôde ser executada: ${error}",
+      "seenAs": "Visto como ${ip}",
+      "categories": {
+        "ai": "IA",
+        "streaming": "Streaming",
+        "social": "Redes sociais",
+        "ipReputation": "Reputação do IP"
+      },
+      "status": {
+        "checking": "Verificando…",
+        "available": "Disponível",
+        "partial": "Parcialmente",
+        "blocked": "Bloqueado",
+        "unknown": "Desconhecido",
+        "failed": "Sem resposta"
+      },
+      "services": {
+        "googleSearch": "Pesquisa do Google",
+        "wikipediaEditing": "Edição da Wikipédia",
+        "steam": "Loja Steam",
+        "ipType": "Tipo de endereço"
+      },
+      "details": {
+        "originalsOnly": "Somente originais da Netflix",
+        "captcha": "O Google pede um CAPTCHA",
+        "editingBlocked": "Edições a partir deste endereço estão bloqueadas",
+        "notOffered": "Não é oferecido nesta região",
+        "challenge": "O site pede ao navegador que prove que é uma pessoa",
+        "googlePlaces": "O Google considera este endereço como de ${country} e pode se guiar por esse país",
+        "offeredFrom": "À venda a partir de ${price}",
+        "noPlan": "A página não oferece plano e não dá motivo",
+        "addressCountry": "A página não informa região; o país do endereço decide",
+        "telegramAppsOnly": "Os apps se conectam, mas o t.me não abre",
+        "telegramSiteOnly": "O t.me abre, mas o servidor do Telegram não responde aos apps",
+        "awsSiteOnly": "O aws.amazon.com abre, mas a página de login do console não",
+        "awsConsoleOnly": "A página de login do console abre, mas o aws.amazon.com não"
+      },
+      "sheet": {
+        "howChecked": "Como é verificado",
+        "requests": "Requisições pelo proxy",
+        "noRequests": "A verificação não fez nenhuma requisição",
+        "noAnswer": "Sem resposta",
+        "time": "${ms} ms",
+        "error": "Sem resposta: ${error}",
+        "redirects": "Redirecionado por",
+        "location": "Redireciona para",
+        "found": "No que o veredicto se baseia",
+        "answer": "A resposta",
+        "copy": "Copiar detalhes",
+        "copied": "Copiado",
+        "report": "Relatar um resultado errado"
+      },
+      "about": {
+        "chatgpt": "Pergunta à API da OpenAI se o país é compatível: ela responde \"unsupported_country\" onde o ChatGPT não é oferecido. O país é onde a Cloudflare, na frente do chatgpt.com, situa o endereço.",
+        "claude": "Abre o claude.ai sem seguir o redirecionamento: onde o Claude não é oferecido, ele envia o visitante a uma página de \"indisponível na região\". O país é onde a Cloudflare, na frente do claude.ai, situa o endereço.",
+        "gemini": "Abre o gemini.google.com, que precisa responder sem CAPTCHA, consulta o país do endereço que os serviços veem e o procura na lista do Google de países onde o Gemini é oferecido. A própria página do Google às vezes toma as saídas de VPNs pelos países de origem dos usuários. Se o Gemini não é oferecido nesse país, o resultado é Desconhecido.",
+        "grok": "Abre o grok.com e lê o país em que a xAI situa o endereço e se a página diz que o Grok não está disponível ali.",
+        "copilot": "Abre o copilot.microsoft.com, que precisa responder, e lê a região em que o Bing, cujos serviços o Copilot compartilha, situa o endereço.",
+        "antigravity": "Abre o antigravity.google, que precisa responder, consulta o país do endereço que os serviços veem e o procura na lista do Google de países onde o Antigravity é oferecido. Se o Google considera o endereço de um país que não está na lista, o resultado é Desconhecido. O Antigravity também se guia pelo país da sua conta Google, que nenhuma verificação consegue ver.",
+        "netflix": "Abre um original da Netflix, oferecido onde quer que a Netflix esteja, e um título licenciado, oferecido apenas onde a Netflix considera o endereço como residencial. O país está no endereço para o qual a Netflix redireciona. Somente o original: somente originais.",
+        "youtubePremium": "Abre youtube.com/premium e procura um plano à venda (o preço, o botão de teste). O YouTube vende o Premium apenas onde situa o endereço e diz \"O Premium não está disponível no seu país\" nos demais; o texto \"sem anúncios\" e o país aparecem na página em qualquer lugar, então sozinhos não decidem nada.",
+        "spotify": "Abre spotify.com/premium sem seguir o redirecionamento e lê o país para o qual ele envia o visitante.",
+        "primeVideo": "Abre primevideo.com e lê o território da página e se ela diz que o serviço é restrito ali.",
+        "tiktok": "Abre tiktok.com e lê a região da página. Quando a página não informa nenhuma, como a página curta que o TikTok serve primeiro a alguns endereços, o país do endereço decide: o TikTok não é oferecido na China, em Hong Kong e na Índia.",
+        "discord": "Pergunta à API do Discord onde os apps dele se conectam: ela responde sem conta. Chamadas de voz e vídeo não são verificadas.",
+        "telegram": "Envia a um dos servidores aos quais os apps do Telegram se conectam a primeira mensagem de uma conexão, o que não exige conta, e abre o t.me. Se apenas um deles responde, o resultado é Parcialmente. Chamadas de voz e vídeo não são verificadas.",
+        "linkedin": "Abre linkedin.com, que deve responder com a própria página do LinkedIn. O LinkedIn recusa endereços em que não confia (HTTP 999). O país mostrado é o do endereço e não decide nada. O LinkedIn ainda pode pedir uma verificação ao entrar, o que nenhum teste consegue ver.",
+        "googleSearch": "Pesquisa no Google: o Google envia um endereço que considera um bot a uma página de CAPTCHA ou recusa com \"too many requests\".",
+        "wikipediaEditing": "Abre a página de edição do sandbox da Wikipédia, que informa quando edições a partir do endereço estão bloqueadas, já que a Wikipédia bloqueia proxies abertos e redes de hospedagem.",
+        "steam": "Abre a loja Steam e lê o país para o qual ela mostra preços.",
+        "notebooklm": "Abre o notebooklm.google.com, que precisa responder sem CAPTCHA, consulta o país do endereço que os serviços veem e o procura na lista do Google de países onde o NotebookLM é oferecido, os do app web do Gemini. Se o Google considera o endereço de um país que não está na lista, o resultado é Desconhecido. O NotebookLM também se guia pelo país da sua conta Google, que nenhuma verificação consegue ver.",
+        "qwen": "Abre o chat.qwen.ai, que precisa responder sem recusar o endereço nem dizer que o Qwen não está disponível na região. O Qwen não publica lista de países, então nada mais decide; o país exibido é o do endereço.",
+        "metaAi": "Abre o meta.ai, o site do app Meta AI e de seus modelos Muse, que precisa responder sem recusar o endereço nem dizer que o Meta AI não está disponível na região. A Meta não o oferece em nenhum dos países sob sanções, nem na Rússia e na China: ali o país do endereço decide.",
+        "perplexity": "Abre o perplexity.ai. Se o site primeiro pede ao navegador que prove que é uma pessoa, como faz com muitos proxies, consulta a API do Perplexity, que responde sem conta. O país exibido é aquele em que o site situa o endereço.",
+        "youtubeMusic": "Abre youtube.com/musicpremium e procura um plano à venda (o preço, o botão de teste), como no YouTube Premium. O YouTube vende o Music Premium apenas onde situa o endereço e diz \"O Premium não está disponível no seu país\" nos demais.",
+        "playstation": "Abre playstation.com sem seguir o redirecionamento. A rede da Sony recusa endereços em que não confia (\"Access Denied\") e envia os outros ao site do país deles. A PlayStation Network não é oferecida na Rússia, em Belarus e nos países sob sanções.",
+        "aws": "Abre aws.amazon.com e a página de login do console da AWS. Se apenas uma delas abre, o resultado é Parcialmente. A AWS também se guia pelo país e pelo cartão de pagamento da sua conta, que nenhuma verificação consegue ver.",
+        "ipType": "Pergunta ao ipquery.io onde fica o endereço que os serviços veem e se ele pertence a um datacenter, uma VPN, um proxy ou o Tor, o que faz os sites recusá-lo, com sua pontuação de risco e rede. A Cloudflare informa o país quando o ipquery.io não responde."
+      },
+      "address": {
+        "title": "O endereço que os serviços veem",
+        "network": "Rede",
+        "isp": "Provedor",
+        "timeZone": "Fuso horário",
+        "coordinates": "Coordenadas",
+        "risk": "Pontuação de risco",
+        "riskLow": "baixo",
+        "riskMedium": "médio",
+        "riskHigh": "alto",
+        "kinds": {
+          "residential": "Residencial",
+          "datacenter": "Datacenter",
+          "vpn": "VPN",
+          "proxy": "Proxy",
+          "tor": "Tor",
+          "mobile": "Móvel"
+        },
+        "source": "Segundo ${source}",
+        "copy": "Copiar o endereço",
+        "copied": "Endereço copiado"
+      }
     },
     "windowClosing": {
       "askEachTime": "Perguntar sempre",
@@ -1192,7 +2428,8 @@
       "hidePassword": "Ocultar senha"
     },
     "qrScanner": {
-      "notFound": "Nenhum código QR encontrado nesta imagem"
+      "notFound": "Nenhum código QR encontrado nesta imagem",
+      "cameraFailed": "A câmera não iniciou. Você pode escolher uma imagem do código no lugar."
     },
     "crashReport": {
       "recommended": "Recomendado",
@@ -1204,6 +2441,8 @@
       "notEncrypted": "Os logs não estão criptografados",
       "title": "O Hiddify fechou inesperadamente da última vez",
       "msg": "Envie um relatório para corrigirmos. Os logs vão junto.",
+      "outOfMemoryTitle": "O iOS fechou a VPN",
+      "outOfMemoryMsg": "Ela precisou de mais memória do que o iOS permite. Envie um relatório para podermos corrigir. Os registros vão junto.",
       "closedByDeviceTitle": "Seu dispositivo fechou o Hiddify",
       "closedByDeviceMsg": "A VPN parou, mas não foi uma falha do app. Para mantê-la ativa, desative a economia de bateria para o Hiddify e permita a inicialização automática, se o celular tiver essa opção.",
       "closedByDeviceSteps": {
@@ -1297,6 +2536,10 @@
       "anyRegion": "Qualquer região",
       "sameCountry": "Saída no país do servidor",
       "sameCountryHint": "Exclui os proxies cujo servidor e saída ficam em países diferentes, e alguns atrás de uma CDN",
+      "kind": "Protocolo",
+      "anyKind": "Qualquer protocolo",
+      "protocols": "Protocolos",
+      "transports": "Transportes",
       "keepAnswering": "Manter os que funcionam",
       "keepingAnswering": "Só os que funcionam ficam em execução",
       "answering": "Funcionando",
@@ -1307,7 +2550,12 @@
       "quickHelp": "O que ele faz?",
       "quickFirst": "Os mais rápidos da última vez são testados primeiro",
       "quickStop": "O teste para quando os demais já foram mais lentos antes",
-      "quickNew": "Proxies novos e os não testados há um dia são sempre testados"
+      "quickNew": "Proxies novos e os não testados há um dia são sempre testados",
+      "firstFound": "Parar no primeiro que funcionar",
+      "firstFoundHint": "Para quando $found proxies funcionam e mantém os $keep mais rápidos",
+      "firstFoundStop": "O teste para assim que $found proxies respondem; os $keep mais rápidos deles ficam e os demais não são testados",
+      "firstFoundSaves": "Economiza dados, bateria e memória em uma assinatura grande em que poucos proxies funcionam",
+      "firstFoundLater": "A cada hora os outros são testados de novo, e um mais rápido ocupa uma vaga"
     },
     "keepTags": {
       "title": "Escolher proxies",
@@ -1340,6 +2588,8 @@
       "protocol": "Protocolo",
       "country": "País",
       "anyProtocol": "Qualquer protocolo",
+      "transport": "Transporte",
+      "anyTransport": "Qualquer transporte",
       "anyCountry": "Qualquer país",
       "otherCountries": "Outros"
     },
@@ -1387,6 +2637,19 @@
       "join": "Entrar no canal"
     }
   },
+  "desktopControl": {
+    "profiles": "Perfil",
+    "proxies": "Proxy",
+    "moreProxies": "Todos os proxies…",
+    "copyProxyCommand": "Copiar comando de proxy para o terminal",
+    "shellPosix": "Bash / Zsh",
+    "shellPowershell": "PowerShell",
+    "shellCmd": "Prompt de Comando",
+    "proxyCommandCopied": "Comando de proxy copiado: cole-o em um terminal",
+    "localPortClosed": "O proxy local está fechado no modo VPN. Para usá-lo em um terminal, ative \"Manter aberto no modo VPN\" em Proxy local.",
+    "killSwitchKeepsVpn": "O kill switch mantém o modo VPN",
+    "noOtherMode": "Não há outro modo para trocar"
+  },
   "connection": {
     "tapToConnect": "Toque para conectar",
     "connect": "Conectar",
@@ -1403,6 +2666,8 @@
     "errorDetails": "Detalhes do erro",
     "reconnect": "Reconectar",
     "reconnectMsg": "Reconectando para aplicar as alterações…",
+    "linkConnectAsk": "Um link pede que o Hiddify se conecte. Conectar agora?",
+    "linkDisconnectAsk": "Um link pede que o Hiddify se desconecte. Desconectar agora?",
     "forwarding": {
       "title": "O encaminhamento de IP do Windows bloqueia a VPN",
       "message": "Ele está ativado em “${adapter}”. Ao desativá-lo, o hotspot móvel e o compartilhamento de internet nesse adaptador param. O Hiddify o ativa novamente quando você se desconecta.",
@@ -1433,6 +2698,8 @@
     }
   },
   "errors": {
+    "githubUnreachable": "Não foi possível baixar do GitHub, que pode estar bloqueado nesta rede. Conecte-se a um proxy e tente de novo, ou defina um proxy do GitHub em Configurações › Roteamento.",
+    "tryAgain": "Tentar de novo",
     "unexpected": "Erro inesperado",
     "connection": {
       "unexpected": "Erro de conexão inesperado",
@@ -1446,7 +2713,36 @@
       "notFound": "Perfil não encontrado",
       "invalidConfig": "Configuração inválida",
       "invalidUrl": "URL inválida",
-      "canceledByUser": "Cancelado pelo usuário"
+      "canceledByUser": "Cancelado pelo usuário",
+      "content": {
+        "empty": {
+          "title": "A assinatura está vazia",
+          "why": "O servidor do provedor de VPN não enviou nada neste link."
+        },
+        "html": {
+          "title": "O link abriu uma página da web",
+          "why": "O servidor do provedor de VPN enviou uma página da web, não uma assinatura. O link pode estar errado ou a página pede que você entre."
+        },
+        "text": {
+          "title": "Isto é texto simples",
+          "why": "Não tem link nem configuração. Copie o link ou a configuração inteira e tente de novo."
+        },
+        "unreadable": {
+          "title": "Nenhum servidor encontrado na assinatura",
+          "why": "O Hiddify não conseguiu ler nenhum servidor no que recebeu."
+        },
+        "tips": [
+          "Obtenha o link de novo com seu provedor de VPN e copie-o inteiro",
+          "O link pode ter sido feito para outro app: peça ao seu provedor de VPN um link que funcione no Hiddify"
+        ],
+        "received": "O que foi recebido",
+        "headers": "Cabeçalhos",
+        "body": "Conteúdo",
+        "noHeaders": "Sem cabeçalhos: o conteúdo foi colado ou aberto",
+        "truncated": "Os primeiros $shown de $total bytes",
+        "copy": "Copiar o que foi recebido",
+        "reason": "Motivo"
+      }
     },
     "download": {
       "details": "Detalhes",
@@ -1480,6 +2776,14 @@
         "tips": [
           "Confira se você copiou o link inteiro",
           "Peça um novo link ao seu provedor de VPN: a assinatura pode ter sido removida"
+        ]
+      },
+      "authRequired": {
+        "title": "Este link precisa de nome de usuário e senha",
+        "why": "O servidor desta assinatura pede que você entre.",
+        "tips": [
+          "Adicione o link de novo e digite o nome de usuário e a senha que seu provedor de VPN lhe deu",
+          "Fale com seu provedor de VPN se você não os tem"
         ]
       },
       "denied": {
@@ -1586,7 +2890,8 @@
       "unexpected": "Falha inesperada",
       "missingVpnPermission": "Permissão de VPN ausente",
       "missingNotificationPermission": "Permissão de notificação ausente",
-      "core": "Erro no núcleo"
+      "core": "Erro no núcleo",
+      "serviceLost": "O serviço de VPN parou"
     },
     "singbox": {
       "serviceNotRunning": "O serviço não está em execução",
@@ -1594,6 +2899,7 @@
       "missingPrivilegeMsg": "O modo VPN não pode iniciar. Reinicie o aplicativo como administrador ou altere o modo de serviço.",
       "tunAddressInUse": "Outra VPN está ativa",
       "tunAddressInUseMsg": "O modo VPN não pode iniciar. Desative a outra VPN ou altere o modo de serviço.",
+      "ruleDns": "Não é possível conectar por causa da regra “${rule}”",
       "portUnavailable": "A porta ${port} não está disponível",
       "portUnavailableMsg": "O sistema ou outro aplicativo está usando essa porta. Escolha outra porta nas configurações.",
       "portUnavailableOffer": "O sistema ou outro aplicativo está usando essa porta. O Hiddify pode usar a porta ${newPort} no lugar dela. Os aplicativos e dispositivos configurados com a porta ${port} precisam da nova.",
