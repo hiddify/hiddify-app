@@ -86,7 +86,9 @@ hiddify-sing-box.
   `keep-top-countries`. A subscription can set only `keep-top`. The core keeps the fastest in use
   and remembers the pings across restarts (hiddify-sing-box `keep_top`).
   The keep top footer shows for a profile of more than `bigProfileProxies` (50) proxies, or one
-  whose keep top or filter was chosen; its button and its chips open the same dialog.
+  whose keep top or filter was chosen; its button and its chips open the same dialog. A chip names
+  at most 2 kinds or 4 regions, then how many more ("VLESS · XHTTP +3"); how many proxies work and
+  fail has its own line under the figure.
 - **Deep search, service check, clear speed tests:** `StartDeepSearch`, `CheckServices` (a stream),
   `ClearSpeedTests`.
 

@@ -480,6 +480,64 @@ void main() {
     expect(find.text('2'), findsOneWidget, reason: 'of the 4, the 2 VLESS XHTTP ones run');
   });
 
+  for (final width in [412.0, 1280.0]) {
+    testWidgets('the tally is under the figure, and a chip of many choices is short ($width)', (tester) async {
+      tester.view
+        ..physicalSize = Size(width, 900)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            translationsProvider.overrideWith((ref) => AppLocale.en.buildSync()),
+            activeProfileProvider.overrideWith(
+              () => _Profile(
+                _profile(
+                  userOverride: const UserOverride(
+                    keepTop: -1,
+                    keepTopProtocols: ['shadowsocks', 'vless', 'trojan'],
+                    keepTopTransports: ['xhttp', 'ws'],
+                    keepTopCountries: ['DE', 'NL', 'FR', 'US', 'GB', 'FI'],
+                  ),
+                ),
+              ),
+            ),
+            profileProxyListProvider('id').overrideWith(
+              (ref) => Future.value([
+                for (final tag in ['a', 'b', 'c'])
+                  (tag: tag, type: 'vless', transport: 'xhttp', security: null, port: null),
+              ]),
+            ),
+            proxiesOverviewNotifierProvider.overrideWith(_Proxies.new),
+          ],
+          child: MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: KeepTopFooter(
+                  listed: 1,
+                  picking: false,
+                  proxies: [
+                    OutboundInfo(tag: 'a', urlTestDelay: 100),
+                    // only working ones: a tally short enough to fit beside the figure on a wide card
+                    OutboundInfo(tag: 'b', resting: true),
+                    OutboundInfo(tag: 'c', resting: true),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final figure = tester.getRect(find.text('/ 3'));
+      final tally = tester.getRect(find.text('working'));
+      expect(tally.top, greaterThanOrEqualTo(figure.bottom));
+      expect(find.text('\u2066Shadowsocks · VLESS +3\u2069'), findsOneWidget);
+      expect(find.text('\u2066${['DE', 'NL', 'FR', 'US'].map(flagOf).join(' ')} +2\u2069'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('"test again" tests every proxy, the ones at rest too, and waits for their results', (tester) async {
     final proxies = _Proxies();
     final items = [

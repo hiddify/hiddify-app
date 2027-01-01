@@ -177,7 +177,7 @@ class KeepTopFooter extends HookConsumerWidget {
       mode,
       if (!chosen) ...[
         if (regions.isNotEmpty)
-          _Fact(icon: Icons.public_rounded, label: regions.map(flagOf).join(' '), onTap: onTap),
+          _Fact(icon: Icons.public_rounded, label: _firstOf(regions.map(flagOf).toList(), 4, ' '), onTap: onTap),
         if (profile.keepTopSameCountry)
           _Fact(icon: Icons.where_to_vote_rounded, label: t.dialogs.keepTop.sameCountry, onTap: onTap),
         if (profile.keepTopMaxPing > 0)
@@ -185,12 +185,12 @@ class KeepTopFooter extends HookConsumerWidget {
         if (profile.keepsKinds)
           _Fact(
             icon: Icons.lan_outlined,
-            label: [
+            label: _firstOf([
               ...protocols.map(protocolName),
               ...transports.map(transportName),
               ...profile.keepTopSecurity.map((e) => e.toUpperCase()),
               if (profile.keepTopPorts.isNotEmpty) portsText(t, profile.keepTopPorts),
-            ].join(' · '),
+            ], 2, ' · '),
             onTap: onTap,
           ),
       ],
@@ -263,14 +263,15 @@ class KeepTopFooter extends HookConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: Wrap(
-                    spacing: 16,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+                  // the tally has its line under the figure at every width: beside it, it crowded the button
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       figure,
-                      if (picking || tested.working + tested.failing > 0)
+                      if (picking || tested.working + tested.failing > 0) ...[
+                        const Gap(8),
                         _TestTally(working: tested.working, failing: tested.failing, good: good),
+                      ],
                     ],
                   ),
                 ),
@@ -427,7 +428,7 @@ class _RestingNote extends ConsumerWidget {
 
 /// The share of the proxies that run, as a bar: the ones asked for faint behind the ones that run.
 /// It moves on its own while they are being tested.
-/// In the keep top card, by the big figure: what the test found, as two quiet figures, each after
+/// In the keep top card, under the big figure: what the test found, as two quiet figures, each after
 /// a glowing dot: how many proxies answer, in [good], and how many do not. Not a button.
 class _TestTally extends ConsumerWidget {
   const _TestTally({required this.working, required this.failing, required this.good});
@@ -530,6 +531,15 @@ class _RunBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The first [most] of [names], and how many more there are ("VLESS · XHTTP +3"): a chip stays short
+/// however many were chosen; the dialog it opens shows them all.
+String _firstOf(List<String> names, int most, String separator) {
+  final first = names.take(most).join(separator);
+  final more = names.length - most;
+  // isolated left to right, or a right-to-left language puts the count before the names
+  return more > 0 ? '\u2066$first +$more\u2069' : first;
 }
 
 /// One fact about the proxies that run, as a small chip: an icon and a word or two. With [onTap]
