@@ -38,7 +38,8 @@ class RunningProxyConfig {
 }
 
 /// A config that holds only one proxy, to share it or edit it as a profile of its own: the one with [tag] in
-/// [profile], a profile as saved, and the proxies it dials through (its `detour`), so it still connects alone.
+/// [profile], a profile as saved, and the proxies it dials through (its `detour`, and the `handshake_detour` of
+/// MASQUE), so it still connects alone.
 /// Null when the profile has no such proxy.
 ///
 /// What only the running app knows is left out: a detour to one of the app's own hidden outbounds
@@ -86,13 +87,28 @@ String _extract(Map<String, dynamic> config, Map<String, dynamic> proxy) {
 
   // the proxy, then each proxy it dials through, once
   final picked = <String, Map<String, dynamic>>{};
-  Map<String, dynamic>? next = proxy;
-  while (next != null && !picked.containsKey('${next['tag']}')) {
+  final waiting = [proxy];
+  while (waiting.isNotEmpty) {
+    final next = waiting.removeAt(0);
+    if (picked.containsKey('${next['tag']}')) continue;
     final item = Map<String, dynamic>.of(next)..remove('domain_resolver');
     picked['${next['tag']}'] = item;
-    final detour = item['detour'];
-    next = detour is String && !isHiddenTag(detour) ? byTag[detour] : null;
-    if (next == null) item.remove('detour');
+    void follow(Map<String, dynamic> from, String key) {
+      final detour = from[key];
+      final through = detour is String && !isHiddenTag(detour) ? byTag[detour] : null;
+      if (through == null) {
+        from.remove(key);
+      } else {
+        waiting.add(through);
+      }
+    }
+
+    follow(item, 'detour');
+    follow(item, 'handshake_detour'); // of a MASQUE outbound
+    if (item['masque'] case final Map<String, dynamic> masque) {
+      // of a WARP endpoint; a copy, as the profile stays as it is
+      follow(item['masque'] = Map<String, dynamic>.of(masque), 'handshake_detour');
+    }
   }
 
   final endpointTags = {

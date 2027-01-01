@@ -168,4 +168,38 @@ void main() {
     });
     expect(singleProxyConfigOf('not json', {'tag': 'a'}), isNull);
   });
+
+  test('the proxy that only the handshake goes through comes along', () {
+    final profile = jsonEncode({
+      'outbounds': [
+        {'type': 'masque', 'tag': 'm', 'handshake_detour': 'helper'},
+        {'type': 'socks', 'tag': 'helper', 'server': '192.0.2.7'},
+        {'type': 'direct', 'tag': 'other'},
+      ],
+      'endpoints': [
+        {
+          'type': 'warp',
+          'tag': 'w',
+          'masque': {'enabled': true, 'handshake_detour': 'helper'},
+        },
+        {
+          'type': 'warp',
+          'tag': 'hidden',
+          'masque': {'enabled': true, 'handshake_detour': 'x §hide§'},
+        },
+      ],
+    });
+    List<Object?> tags(String tag) {
+      final config = decode(singleProxyConfig(tag, profile));
+      return [
+        for (final section in ['outbounds', 'endpoints'])
+          for (final item in config[section] as List? ?? const []) (item as Map)['tag'],
+      ];
+    }
+
+    expect(tags('m'), ['m', 'helper']);
+    expect(tags('w'), ['helper', 'w']);
+    expect(tags('hidden'), ['hidden']);
+    expect(singleProxyConfig('hidden', profile), isNot(contains('handshake_detour')));
+  });
 }
