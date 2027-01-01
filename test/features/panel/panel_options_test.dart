@@ -13,6 +13,8 @@ void main() {
       ikev2: true,
       internet: true,
       host: 'h',
+      pagePort: 4,
+      keys: 'k',
       users: [SingboxPanelUser(id: 'i', name: 'n', password: 'p')],
     );
     expect(panel.toJson().keys, [
@@ -23,6 +25,8 @@ void main() {
       'ikev2',
       'internet',
       'host',
+      'page-port',
+      'keys',
       'users',
     ]);
     expect(SingboxPanelOption.fromJson(panel.toJson()), panel);

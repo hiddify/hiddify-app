@@ -19,6 +19,7 @@ class PreferencesMigration with InfraLogger {
       PreferencesVersion4Migration(sharedPreferences),
       PreferencesVersion5Migration(sharedPreferences),
       PreferencesVersion6Migration(sharedPreferences),
+      PreferencesVersion7Migration(sharedPreferences),
     ];
 
     if (currentVersion == migrationSteps.length) {
@@ -193,5 +194,18 @@ class PreferencesVersion6Migration extends PreferencesMigrationStep with InfraLo
   Future<void> migrate() async {
     await sharedPreferences.remove("proxies_filter_max_ping");
     await sharedPreferences.remove("proxies_filter_protocol");
+  }
+}
+
+/// Sharing by SOCKS and HTTP is off until the user turns it on. Who shares already goes on doing so: it was the only way.
+class PreferencesVersion7Migration extends PreferencesMigrationStep with InfraLogger {
+  PreferencesVersion7Migration(super.sharedPreferences);
+
+  @override
+  Future<void> migrate() async {
+    const key = "panel-socks";
+    if (sharedPreferences.containsKey(key) || sharedPreferences.getBool("allow-connection-from-lan") != true) return;
+    loggy.debug("the connection is shared already, by SOCKS and HTTP");
+    await sharedPreferences.setBool(key, true);
   }
 }

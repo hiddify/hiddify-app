@@ -6,6 +6,7 @@ import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/panel/notifier/panel_notifier.dart';
 import 'package:hiddify/features/panel/overview/panel_protocols_page.dart';
+import 'package:hiddify/features/panel/widget/panel_prompts.dart';
 import 'package:hiddify/features/panel/widget/person_dialogs.dart';
 import 'package:hiddify/features/panel/widget/person_sheet.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
@@ -20,10 +21,17 @@ import 'package:material_ui/material_ui.dart';
 class PanelPage extends ConsumerWidget {
   const PanelPage({super.key});
 
+  /// The ports the user was asked about: once for each, the button on a person's sheet stays.
+  static final _asked = <int>{};
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = ref.watch(translationsProvider).requireValue.pages.settings.panel;
     final on = ref.watch(ConfigOptions.allowConnectionFromLan);
+    ref.listen(panelStatusProvider, (_, status) {
+      final port = ref.read(ConfigOptions.panelPagePort);
+      if (on && pagePortTaken(status.value, port) && _asked.add(port)) changePagePort(ref, problem: status.value);
+    });
 
     return Scaffold(
       appBar: AppBar(title: Text(text.title)),
@@ -258,7 +266,7 @@ class _Who extends ConsumerWidget {
     final shadowsocks = port(PanelProtocol.shadowsocks);
     final ikev2 = ref.watch(ConfigOptions.panelIkev2);
     return text.openPorts(
-      tcp: [panelPagePort, ?vless, ?shadowsocks].join(', '),
+      tcp: [ref.watch(ConfigOptions.panelPagePort), ?vless, ?shadowsocks].join(', '),
       udp: [?hysteria2, ?shadowsocks, if (ikev2) ...[500, 4500]].join(', '),
     );
   }
@@ -413,8 +421,10 @@ class _People extends ConsumerWidget {
             title: Text(text.everyone),
             subtitle: Text(text.everyoneHint),
             trailing: const Icon(Icons.chevron_right_rounded),
-            enabled: ref.watch(ConfigOptions.panelSocks),
-            onTap: () => ref.read(dialogNotifierProvider.notifier).showLanSharingQr(),
+            onTap: () async {
+              final dialogs = ref.read(dialogNotifierProvider.notifier);
+              if (ref.read(ConfigOptions.panelSocks) || await turnSocksOn(ref)) await dialogs.showLanSharingQr();
+            },
           ),
         ],
       ),

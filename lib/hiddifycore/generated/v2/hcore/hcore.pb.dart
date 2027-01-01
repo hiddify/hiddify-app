@@ -3723,16 +3723,20 @@ class ExportLinksRequest extends $pb.GeneratedMessage {
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ExportLinksRequest',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
-    ..a<$core.List<$core.int>>(1, _omitFieldNames ? '' : 'content', $pb.PbFieldType.OY)
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ExportLinksRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
+      createEmptyInstance: create)
+    ..a<$core.List<$core.int>>(
+        1, _omitFieldNames ? '' : 'content', $pb.PbFieldType.OY)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ExportLinksRequest clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ExportLinksRequest copyWith(void Function(ExportLinksRequest) updates) =>
-      super.copyWith((message) => updates(message as ExportLinksRequest)) as ExportLinksRequest;
+      super.copyWith((message) => updates(message as ExportLinksRequest))
+          as ExportLinksRequest;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
@@ -3741,10 +3745,11 @@ class ExportLinksRequest extends $pb.GeneratedMessage {
   static ExportLinksRequest create() => ExportLinksRequest._();
   @$core.override
   ExportLinksRequest createEmptyInstance() => create();
-  static $pb.PbList<ExportLinksRequest> createRepeated() => $pb.PbList<ExportLinksRequest>();
+  static $pb.PbList<ExportLinksRequest> createRepeated() =>
+      $pb.PbList<ExportLinksRequest>();
   @$core.pragma('dart2js:noInline')
-  static ExportLinksRequest getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ExportLinksRequest>(create);
+  static ExportLinksRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ExportLinksRequest>(create);
   static ExportLinksRequest? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -3781,10 +3786,14 @@ class ExportLinksResponse extends $pb.GeneratedMessage {
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ExportLinksResponse',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
-    ..pPM<ExportedLink>(1, _omitFieldNames ? '' : 'links', subBuilder: ExportedLink.create)
-    ..pPM<SkippedLink>(2, _omitFieldNames ? '' : 'skipped', subBuilder: SkippedLink.create)
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ExportLinksResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
+      createEmptyInstance: create)
+    ..pPM<ExportedLink>(1, _omitFieldNames ? '' : 'links',
+        subBuilder: ExportedLink.create)
+    ..pPM<SkippedLink>(2, _omitFieldNames ? '' : 'skipped',
+        subBuilder: SkippedLink.create)
     ..aI(3, _omitFieldNames ? '' : 'skippedLinks')
     ..aOS(4, _omitFieldNames ? '' : 'error')
     ..hasRequiredFields = false;
@@ -3793,7 +3802,8 @@ class ExportLinksResponse extends $pb.GeneratedMessage {
   ExportLinksResponse clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ExportLinksResponse copyWith(void Function(ExportLinksResponse) updates) =>
-      super.copyWith((message) => updates(message as ExportLinksResponse)) as ExportLinksResponse;
+      super.copyWith((message) => updates(message as ExportLinksResponse))
+          as ExportLinksResponse;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
@@ -3802,10 +3812,11 @@ class ExportLinksResponse extends $pb.GeneratedMessage {
   static ExportLinksResponse create() => ExportLinksResponse._();
   @$core.override
   ExportLinksResponse createEmptyInstance() => create();
-  static $pb.PbList<ExportLinksResponse> createRepeated() => $pb.PbList<ExportLinksResponse>();
+  static $pb.PbList<ExportLinksResponse> createRepeated() =>
+      $pb.PbList<ExportLinksResponse>();
   @$core.pragma('dart2js:noInline')
-  static ExportLinksResponse getDefault() =>
-      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ExportLinksResponse>(create);
+  static ExportLinksResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ExportLinksResponse>(create);
   static ExportLinksResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -3855,11 +3866,14 @@ class ExportedLink extends $pb.GeneratedMessage {
   factory ExportedLink.fromBuffer($core.List<$core.int> data,
           [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromBuffer(data, registry);
-  factory ExportedLink.fromJson($core.String json, [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+  factory ExportedLink.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
       create()..mergeFromJson(json, registry);
 
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ExportedLink',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ExportedLink',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
+      createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'name')
     ..aOS(2, _omitFieldNames ? '' : 'link')
     ..pPS(3, _omitFieldNames ? '' : 'lost')
@@ -3869,7 +3883,8 @@ class ExportedLink extends $pb.GeneratedMessage {
   ExportedLink clone() => deepCopy();
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
   ExportedLink copyWith(void Function(ExportedLink) updates) =>
-      super.copyWith((message) => updates(message as ExportedLink)) as ExportedLink;
+      super.copyWith((message) => updates(message as ExportedLink))
+          as ExportedLink;
 
   @$core.override
   $pb.BuilderInfo get info_ => _i;
@@ -3878,9 +3893,11 @@ class ExportedLink extends $pb.GeneratedMessage {
   static ExportedLink create() => ExportedLink._();
   @$core.override
   ExportedLink createEmptyInstance() => create();
-  static $pb.PbList<ExportedLink> createRepeated() => $pb.PbList<ExportedLink>();
+  static $pb.PbList<ExportedLink> createRepeated() =>
+      $pb.PbList<ExportedLink>();
   @$core.pragma('dart2js:noInline')
-  static ExportedLink getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ExportedLink>(create);
+  static ExportedLink getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ExportedLink>(create);
   static ExportedLink? _defaultInstance;
 
   @$pb.TagNumber(1)
@@ -8893,9 +8910,11 @@ class PanelUser extends $pb.GeneratedMessage {
 class PanelUserList extends $pb.GeneratedMessage {
   factory PanelUserList({
     $core.Iterable<PanelUser>? users,
+    $core.String? keys,
   }) {
     final result = create();
     if (users != null) result.users.addAll(users);
+    if (keys != null) result.keys = keys;
     return result;
   }
 
@@ -8914,6 +8933,7 @@ class PanelUserList extends $pb.GeneratedMessage {
       createEmptyInstance: create)
     ..pPM<PanelUser>(1, _omitFieldNames ? '' : 'users',
         subBuilder: PanelUser.create)
+    ..aOS(2, _omitFieldNames ? '' : 'keys')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -8939,6 +8959,17 @@ class PanelUserList extends $pb.GeneratedMessage {
 
   @$pb.TagNumber(1)
   $pb.PbList<PanelUser> get users => $_getList(0);
+
+  /// The keys their links are made of (HiddifyOptions.panel.keys), for the engine to serve the same links as this core would.
+  /// As secret as the passwords.
+  @$pb.TagNumber(2)
+  $core.String get keys => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set keys($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasKeys() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearKeys() => $_clearField(2);
 }
 
 class PanelUserID extends $pb.GeneratedMessage {
@@ -9110,6 +9141,9 @@ class PanelStatusResponse extends $pb.GeneratedMessage {
     $core.String? pageKey,
     $core.Iterable<$core.String>? publicAddresses,
     $core.bool? ikev2Available,
+    $core.String? pageError,
+    $core.int? pagePort,
+    $core.int? freePagePort,
   }) {
     final result = create();
     if (traffic != null) result.traffic.addAll(traffic);
@@ -9117,6 +9151,9 @@ class PanelStatusResponse extends $pb.GeneratedMessage {
     if (pageKey != null) result.pageKey = pageKey;
     if (publicAddresses != null) result.publicAddresses.addAll(publicAddresses);
     if (ikev2Available != null) result.ikev2Available = ikev2Available;
+    if (pageError != null) result.pageError = pageError;
+    if (pagePort != null) result.pagePort = pagePort;
+    if (freePagePort != null) result.freePagePort = freePagePort;
     return result;
   }
 
@@ -9139,6 +9176,10 @@ class PanelStatusResponse extends $pb.GeneratedMessage {
     ..aOS(3, _omitFieldNames ? '' : 'pageKey')
     ..pPS(4, _omitFieldNames ? '' : 'publicAddresses')
     ..aOB(5, _omitFieldNames ? '' : 'ikev2Available')
+    ..aOS(6, _omitFieldNames ? '' : 'pageError')
+    ..aI(7, _omitFieldNames ? '' : 'pagePort', fieldType: $pb.PbFieldType.OU3)
+    ..aI(8, _omitFieldNames ? '' : 'freePagePort',
+        fieldType: $pb.PbFieldType.OU3)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -9194,6 +9235,35 @@ class PanelStatusResponse extends $pb.GeneratedMessage {
   $core.bool hasIkev2Available() => $_has(4);
   @$pb.TagNumber(5)
   void clearIkev2Available() => $_clearField(5);
+
+  /// Why the share pages are not served although the connection runs, such as a port that another program has, with that port
+  /// and a free one (0 for none); empty for no problem.
+  @$pb.TagNumber(6)
+  $core.String get pageError => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set pageError($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasPageError() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearPageError() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.int get pagePort => $_getIZ(6);
+  @$pb.TagNumber(7)
+  set pagePort($core.int value) => $_setUnsignedInt32(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasPagePort() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearPagePort() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.int get freePagePort => $_getIZ(7);
+  @$pb.TagNumber(8)
+  set freePagePort($core.int value) => $_setUnsignedInt32(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasFreePagePort() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearFreePagePort() => $_clearField(8);
 }
 
 const $core.bool _omitFieldNames =

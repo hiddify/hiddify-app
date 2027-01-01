@@ -4,14 +4,12 @@ import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/core/utils/preferences_utils.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/panel/notifier/panel_notifier.dart';
+import 'package:hiddify/features/panel/widget/panel_prompts.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/legacy.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// The port of the share pages (hiddify-core panel.DefaultPagePort).
-const panelPagePort = 12342;
 
 typedef _Preference<T> = StateNotifierProvider<PreferencesNotifier<T, T>, T>;
 
@@ -99,6 +97,8 @@ class PanelProtocolsPage extends ConsumerWidget {
                 hint: text.plainHint,
                 protocols: const [PanelProtocol.socks],
               ),
+              const Gap(24),
+              const _SharePageTile(),
             ],
           ),
         ),
@@ -191,18 +191,14 @@ class _ProtocolTile extends ConsumerWidget {
         style: refused ? TextStyle(color: colors.error) : null,
       ),
       value: on,
-      onChanged: ref.read(protocol.on.notifier).update,
+      onChanged: (value) =>
+          value && protocol == PanelProtocol.socks ? turnSocksOn(ref) : ref.read(protocol.on.notifier).update(value),
     );
   }
 
   Future<void> _editPort(WidgetRef ref, _Preference<int> port) async {
     final text = ref.read(translationsProvider).requireValue.pages.settings.panel;
-    final taken = {
-      panelPagePort,
-      ref.read(ConfigOptions.mixedPort),
-      for (final other in PanelProtocol.values)
-        if (other != protocol && other.port != null) ref.read(other.port!),
-    };
+    final taken = usedPorts(ref)..remove(ref.read(port));
     final notifier = ref.read(port.notifier);
     final value = await ref
         .read(dialogNotifierProvider.notifier)
@@ -215,6 +211,42 @@ class _ProtocolTile extends ConsumerWidget {
           onReset: notifier.reset,
         );
     if (value != null) await notifier.update(value);
+  }
+}
+
+/// The page a link opens, and its port.
+class _SharePageTile extends ConsumerWidget {
+  const _SharePageTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = ref.watch(translationsProvider).requireValue.pages.settings.panel;
+    final colors = Theme.of(context).colorScheme;
+    final port = ref.watch(ConfigOptions.panelPagePort);
+    final status = ref.watch(serviceRunningProvider) ? ref.watch(panelStatusProvider).value : null;
+    final taken = pagePortTaken(status, port);
+    void change() => changePagePort(ref, problem: taken ? status : null);
+    return Material(
+      color: colors.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(24),
+      clipBehavior: Clip.antiAlias,
+      child: ListTile(
+        contentPadding: const EdgeInsetsDirectional.fromSTEB(20, 6, 16, 6),
+        leading: const Icon(Icons.qr_code_2_rounded),
+        title: Row(
+          children: [
+            Flexible(child: Text(text.sharePage)),
+            const Gap(8),
+            _PortPill(port: port, onTap: change),
+          ],
+        ),
+        subtitle: Text(
+          taken ? text.pagePortTaken(port: port) : text.sharePageHint,
+          style: taken ? TextStyle(color: colors.error) : null,
+        ),
+        onTap: change,
+      ),
+    );
   }
 }
 

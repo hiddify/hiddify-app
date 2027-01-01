@@ -29,12 +29,29 @@ traffic count, and one link with every server. Its switch is the connection shar
 
 Which of them run, and their ports, are on the page's inner page, `PanelProtocolsPage`.
 
+SOCKS and HTTP are off until the user turns them on and agrees to a warning (`turnSocksOn`): they are not
+encrypted, so they are for a network one trusts only. Who shared the connection before this keeps them on
+(`PreferencesVersion7Migration`).
+
+When another program has the port of the share pages, `PanelStatus` says so, with a free one. The page
+then asks for another port once (`changePagePort`), and the person's sheet says why there is no QR code.
+Every link has the port in it, so the ones given before stop working, which the prompt tells.
+
+In VPN mode the Windows service opens the system firewall for these ports: for the local network's
+addresses, and for everyone only those of the encrypted servers and the share pages while the internet
+is on (`lan_sharing_windows.go`).
+
 ## How it works
 
 1. The core keeps users, traffic and keys in `data/panel.db` (hiddify-core `v2/panel`).
 2. The app reads the users (`PanelUsersNotifier`) and sends them in the options (`panel`,
    `SingboxPanelOption`), so a privileged service and a start without the app have them too. A
    change hot reloads the core.
+   With them go the keys that links, server passwords and certificates are made of
+   (`PanelUsersNotifier.keys`, hiddify-core `v2/panel/keys.go`). The VPN's core may be another program with
+   a store of its own, as on a desktop; with the app's keys it serves the same links as proxy mode.
+   They are as secret as the passwords: never in an export or a log. Each core counts the traffic of its
+   own time.
 3. The core builds the servers (hiddify-core `v2/config/panel.go`) and counts each user's traffic.
    The app asks it with `PanelStatus`.
 4. A person's QR code is the address of their share page. A browser gets one page, with help for IKEv2

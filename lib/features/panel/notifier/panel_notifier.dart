@@ -18,9 +18,16 @@ class PanelUsersNotifier extends _$PanelUsersNotifier {
   Future<List<SingboxPanelUser>> build() async =>
       _users(await ref.read(hiddifyCoreServiceProvider).panelUsers());
 
-  static List<SingboxPanelUser> _users(PanelUserList list) => [
-    for (final user in list.users) SingboxPanelUser(id: user.id, name: user.name, password: user.password),
-  ];
+  /// What the users' links are made of ([SingboxPanelOption.keys]); empty without users. As secret as their passwords.
+  String get keys => _keys;
+  String _keys = '';
+
+  List<SingboxPanelUser> _users(PanelUserList list) {
+    _keys = list.keys;
+    return [
+      for (final user in list.users) SingboxPanelUser(id: user.id, name: user.name, password: user.password),
+    ];
+  }
 
   /// Adds the user (with an empty id) or changes it, and returns it. A refused one throws with the core's reason.
   Future<SingboxPanelUser> save({String id = '', required String name, required String password}) async {
