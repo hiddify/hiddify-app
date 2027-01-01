@@ -8,16 +8,50 @@ permissions:
 concurrency:
   group: vt-test
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: a-v630, commit: 218b3fc7 }
+          - { name: b-knocker, commit: 9714ba1b }
+          - { name: c-masque, commit: fe70cf8f }
+          - { name: d-xray, commit: a2674674 }
+          - { name: e-v640, commit: 6eb98df9 }
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          git clone -q https://github.com/hiddify/hiddify-core core && cd core
+          git checkout -q ${{ matrix.commit }} && git submodule update -q --init --recursive
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: core/go.mod
+          cache: false
+      - working-directory: core
+        run: |
+          mkdir -p ../out
+          CGO_ENABLED=1 go build $(make -s NAIVE=0 print-SMALL_GOFLAGS) -trimpath \
+            -ldflags="-w -s -checklinkname=0 -buildid= -X github.com/hiddify/hiddify-core/v2/hcore/buildid.ID=$(uuidgen)" \
+            -buildmode=c-shared -tags "$(make -s NAIVE=0 print-TAGS)" -o ../out/${{ matrix.name }}.so ./platform/desktop
+          ls -la ../out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: out/*.so
+          retention-days: 3
   scan:
+    needs: build
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
-      - name: Prepare the files
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: "true"
-      - name: Scan
-        env:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - env:
           VT_KEY: ${{ secrets.VIRUS_TOTAL_API_KEY }}
-        run: python3 poll.py
+        run: ls -la files; python3 scan.py files
