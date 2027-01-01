@@ -1,0 +1,23 @@
+# Temporary: test scans for a false positive. Publishes nothing; the branch is deleted afterwards.
+name: VirusTotal test scans
+on:
+  push:
+    branches: [tmp/vt-105]
+permissions:
+  contents: read
+concurrency:
+  group: vt-test
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prepare the files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: mkdir files && bash prepare.sh
+      - name: Scan
+        env:
+          VT_KEY: ${{ secrets.VIRUS_TOTAL_API_KEY }}
+        run: python3 scan.py files
