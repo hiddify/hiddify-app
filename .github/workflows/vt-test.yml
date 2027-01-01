@@ -1,24 +1,34 @@
-# Temporary: test scans for a false positive. Publishes nothing; the branch is deleted afterwards.
+# Temporary: checks the console launcher on Windows. The branch is deleted afterwards.
 name: VirusTotal test scans
 on:
   push:
     branches: [tmp/vt-105]
 permissions:
   contents: read
-concurrency:
-  group: vt-test
 jobs:
-  scan:
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
+  launcher:
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
-      - run: git clone -q https://github.com/hiddify/hiddify-core core && git -C core checkout -q 7d41ebf0ca14e6fab02f9cf6f834f2a3d53530f0 && git -C core submodule update -q --init hiddify-sing-box
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: core/go.mod
-          cache: false
-      - run: bash launchers.sh
-      - env:
-          VT_KEY: ${{ secrets.VIRUS_TOTAL_API_KEY }}
-        run: python3 scan.py files
+      - shell: bash
+        run: |
+          cat > s.c <<'C'
+          #include <stdio.h>
+          static char b[4096];
+          __declspec(dllexport) char *parseCli(int argc, char **argv) {
+            int n = sprintf(b, "%d", argc);
+            for (int i = 1; i < argc; i++) n += sprintf(b + n, "|%s", argv[i]);
+            return b;
+          }
+          C
+          gcc -shared -o hiddify-core.dll s.c
+          gcc -O2 -Wall -mconsole -municode -o new.exe launcher.c -L . -l:hiddify-core.dll -lshell32
+          sed 's/^int wmain(void)/int main(void)/' launcher.c > old.c
+          gcc -O2 -Wall -mconsole -o old.exe old.c -L . -l:hiddify-core.dll -lshell32
+      - shell: pwsh
+        run: |
+          foreach ($e in 'old','new') {
+            $p = Start-Process ".\$e.exe" -ArgumentList 'admin_bgservice "D:\پوشه من\a b" --x=é ""' -NoNewWindow -Wait -PassThru -RedirectStandardOutput "$e.txt"
+            "exit $($p.ExitCode) $(Get-Content "$e.txt" -Encoding utf8)"
+          }
+          if ((Get-FileHash old.txt).Hash -eq (Get-FileHash new.txt).Hash) { 'RESULT launcher same output' } else { 'RESULT launcher DIFFERENT'; exit 1 }
