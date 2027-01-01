@@ -8,56 +8,17 @@ permissions:
 concurrency:
   group: vt-test
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: linux-main, os: linux, arch: amd64, fix: 0 }
-          - { name: linux-fixed, os: linux, arch: amd64, fix: 1 }
-          - { name: android-main, os: android, arch: arm64, fix: 0 }
-          - { name: android-fixed, os: android, arch: arm64, fix: 1 }
-    steps:
-      - uses: actions/checkout@v7
-      - run: |
-          git clone -q https://github.com/hiddify/hiddify-core core && cd core
-          git checkout -q 7d41ebf0ca14e6fab02f9cf6f834f2a3d53530f0 && git submodule update -q --init --recursive
-          if [ ${{ matrix.fix }} = 1 ]; then git apply ../fix-core.patch && git -C hiddify-sing-box apply ../../fix-singbox.patch; fi
-          git diff --stat
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: core/go.mod
-          cache: false
-      - working-directory: core
-        run: |
-          mkdir -p ../out
-          F=$(make -s NAIVE=0 print-SMALL_GOFLAGS); T=$(make -s NAIVE=0 print-TAGS)
-          if [ ${{ matrix.os }} = android ]; then export CC=$(ls -d $ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/*/bin)/aarch64-linux-android23-clang; fi
-          export GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} CGO_ENABLED=1
-          go build $F -trimpath -ldflags="-w -s -checklinkname=0 -buildid= -X github.com/hiddify/hiddify-core/v2/hcore/buildid.ID=$(uuidgen)" \
-            -buildmode=c-shared -tags "$T" -o ../out/${{ matrix.name }}.so ./platform/desktop
-          ls -la ../out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.name }}
-          path: out/*.so
-          retention-days: 3
   scan:
-    needs: build
-    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v4
+      - run: git clone -q https://github.com/hiddify/hiddify-core core && git -C core checkout -q 7d41ebf0ca14e6fab02f9cf6f834f2a3d53530f0 && git -C core submodule update -q --init hiddify-sing-box
+      - uses: actions/setup-go@v6
         with:
-          path: files
-          merge-multiple: true
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash singles.sh
+          go-version-file: core/go.mod
+          cache: false
+      - run: bash launchers.sh
       - env:
           VT_KEY: ${{ secrets.VIRUS_TOTAL_API_KEY }}
         run: python3 scan.py files
