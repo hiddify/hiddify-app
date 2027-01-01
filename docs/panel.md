@@ -69,7 +69,8 @@ is on (`lan_sharing_windows.go`).
    and the one internet host alone, so its key is of no use for a website. Another host makes another one, which guests
    install again.
 
-`data/panel.db` has the passwords and keys; Android's backups leave it out.
+`data/panel.db` has the passwords and keys, and the running config (`data/current-config.json`) too; Android's backups leave
+both out. A damaged `panel.db` is put aside (`panel.db.damaged`) and made anew.
 
 ## Files
 

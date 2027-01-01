@@ -15,7 +15,7 @@ final localPortSecretProvider = Provider<String>((ref) {
   final mode = ref.watch(ConfigOptions.killSwitch) ? ServiceMode.tun : ref.watch(ConfigOptions.serviceMode);
   return localPortSecret(
     mixedPort: ref.watch(ConfigOptions.mixedPort),
-    allowConnectionFromLan: ref.watch(ConfigOptions.allowConnectionFromLan),
+    allowConnectionFromLan: ref.watch(ConfigOptions.allowConnectionFromLan) && ref.watch(ConfigOptions.panelSocks),
     lanSharingPort: ref.watch(ConfigOptions.lanSharingPort),
     lanSharingPassword: ref.watch(ConfigOptions.lanSharingPassword),
     localProxyAuth: ref.watch(ConfigOptions.localProxyAuth),

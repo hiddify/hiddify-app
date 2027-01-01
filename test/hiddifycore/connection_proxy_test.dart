@@ -73,9 +73,15 @@ void main() {
     );
     expect(connectionRouteOf(proxy.copyWith(enableMixedPort: false)), noConnectionRoute);
     // the LAN sharing port on the same number asks for the secret
+    final shared = proxy.copyWith(allowConnectionFromLan: true, lanSharingPort: 12334);
     expect(
-      connectionRouteOf(proxy.copyWith(allowConnectionFromLan: true, lanSharingPort: 12334)),
+      connectionRouteOf(shared.copyWith.panel(noProxy: false)),
       (proxy: 'socks5://hiddify:s3cret%2F%2B@127.0.0.1:12334', vpn: false),
+    );
+    // shared by the encrypted servers alone, the port stays this device's own
+    expect(
+      connectionRouteOf(shared.copyWith.panel(noProxy: true)),
+      (proxy: 'socks5://127.0.0.1:12334', vpn: false),
     );
     expect(connectionRouteOf(null), noConnectionRoute);
   });
@@ -88,6 +94,8 @@ void main() {
     await container.read(ConfigOptions.lanSharingPassword.notifier).update('pw');
     await container.read(ConfigOptions.allowConnectionFromLan.notifier).update(true);
     await container.read(ConfigOptions.lanSharingPort.notifier).update(container.read(ConfigOptions.mixedPort));
+    expect(container.read(localPortSecretProvider), '', reason: 'SOCKS is not shared');
+    await container.read(ConfigOptions.panelSocks.notifier).update(true);
     expect(container.read(localPortSecretProvider), 'pw');
     await container.read(ConfigOptions.allowConnectionFromLan.notifier).update(false);
     expect(container.read(localPortSecretProvider), '');

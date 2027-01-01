@@ -9,5 +9,9 @@
     <exclude domain="external" path="data/AppSettings.db/" />
     <exclude domain="root" path="app_flutter/data/AppSettings.db/" />
     <exclude domain="external" path="data/panel.db" />
+    <exclude domain="external" path="data/panel.db.damaged" />
+    <exclude domain="external" path="data/current-config.json" />
     <exclude domain="root" path="app_flutter/data/panel.db" />
+    <exclude domain="root" path="app_flutter/data/panel.db.damaged" />
+    <exclude domain="root" path="app_flutter/data/current-config.json" />
 </full-backup-content>

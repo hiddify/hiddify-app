@@ -101,7 +101,14 @@ void _localProxyEndpointTests() {
     });
 
     test('the LAN sharing port on the same number always asks for the secret', () async {
-      final shared = {'allow-connection-from-lan': true, 'lan-sharing-port': 12334};
+      final encrypted = {'allow-connection-from-lan': true, 'lan-sharing-port': 12334, 'panel-socks': false};
+      final shared = {...encrypted, 'panel-socks': true};
+      // without SOCKS for others the port is this device's own, and closed in VPN mode
+      expect(
+        await endpoint({'service-mode': ServiceMode.proxy.key, ...encrypted}),
+        (port: 12334, user: null, password: null),
+      );
+      expect(await endpoint({'service-mode': ServiceMode.tun.key, ...encrypted}), isNull);
       expect(
         await endpoint({'service-mode': ServiceMode.proxy.key, ...shared}),
         (port: 12334, user: 'hiddify', password: 's3cret'),
