@@ -14,23 +14,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: a-v630, commit: 218b3fc7 }
-          - { name: b-knocker, commit: 9714ba1b }
-          - { name: c-masque, commit: fe70cf8f }
-          - { name: d-xray, commit: a2674674 }
-          - { name: e-v640, commit: 6eb98df9 }
+        name: [full, no-webrtc, old-decoy, no-db, no-tsudoku, no-sudoku, old-deps]
     steps:
       - uses: actions/checkout@v7
       - run: |
           git clone -q https://github.com/hiddify/hiddify-core core && cd core
-          git checkout -q ${{ matrix.commit }} && git submodule update -q --init --recursive
+          git checkout -q 6eb98df9 && git submodule update -q --init --recursive
       - uses: actions/setup-go@v6
         with:
           go-version-file: core/go.mod
           cache: false
       - working-directory: core
+        env:
+          GOFLAGS: -mod=mod
         run: |
+          bash ../variant.sh ${{ matrix.name }}
           mkdir -p ../out
           CGO_ENABLED=1 go build $(make -s NAIVE=0 print-SMALL_GOFLAGS) -trimpath \
             -ldflags="-w -s -checklinkname=0 -buildid= -X github.com/hiddify/hiddify-core/v2/hcore/buildid.ID=$(uuidgen)" \
