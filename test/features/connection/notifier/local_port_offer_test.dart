@@ -80,14 +80,19 @@ void main() {
   }
 
   // the dialog is not part of the connect
-  Future<void> toggle(ConnectionNotifier notifier) async {
+  Future<void> toggle(ConnectionNotifier notifier, {int calls = 1}) async {
     await notifier.toggleConnection();
+    // however busy the machine is: what is to come has the time it takes, and then a moment for what must not come
+    final watch = Stopwatch()..start();
+    while ((repo.calls.length < calls || dialogs.shown.isEmpty) && watch.elapsed < const Duration(seconds: 15)) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
     await Future<void>.delayed(const Duration(milliseconds: 100));
   }
 
   test('agreed: the new port is saved and the app connects again with it', () async {
     final notifier = await start(agree: true);
-    await toggle(notifier);
+    await toggle(notifier, calls: 2);
     expect(repo.calls, ['connect 12334', 'connect 23456']);
     expect(dialogs.shown, ['Port 12334 is unavailable']);
     expect(container.read(ConfigOptions.lanSharingPort), isNot(23456));
@@ -124,7 +129,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 20));
       await notifier.abortConnection();
     };
-    await toggle(notifier);
+    await toggle(notifier, calls: 2);
     expect(repo.calls, ['connect 12334', 'disconnect']);
     expect(container.read(ConfigOptions.mixedPort), 23456);
   });
