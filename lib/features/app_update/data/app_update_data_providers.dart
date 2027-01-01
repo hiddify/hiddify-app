@@ -7,5 +7,5 @@ part 'app_update_data_providers.g.dart';
 @Riverpod(keepAlive: true)
 AppUpdateRepository appUpdateRepository(Ref ref) {
   // the releases come from GitHub's API in the core, through the user's GitHub proxy where GitHub is blocked
-  return AppUpdateRepositoryImpl(fetch: (url) => fetchFromGithub(ref, url));
+  return AppUpdateRepositoryImpl(fetch: (url) => fetchFromGithub(ref, url, httpsMirrorOnly: true));
 }

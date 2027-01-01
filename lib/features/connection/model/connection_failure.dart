@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/failures.dart';
+import 'package:hiddify/features/route_rules/model/rule_dns.dart';
+import 'package:hiddify/features/route_rules/notifier/rule_notifier.dart';
 import 'package:hiddify/features/settings/model/config_option_failure.dart';
 
 part 'connection_failure.freezed.dart';
@@ -30,6 +32,12 @@ sealed class ConnectionFailure with _$ConnectionFailure, Failure {
   /// system reserved it or another program has it. [message] is the core's own text, for the log.
   @With<ExpectedMeasuredFailure>()
   const factory ConnectionFailure.localPortUnavailable(int port, [String? message]) = LocalPortUnavailable;
+
+  /// The DNS server of the enabled routing rule named [rule] can not be used, for [problem] ([conflicts]: with which of
+  /// its conditions). The core would refuse to start with it.
+  @With<ExpectedMeasuredFailure>()
+  const factory ConnectionFailure.ruleDns(String rule, RuleDnsProblem problem, List<RuleEnum> conflicts) =
+      RuleDnsFailure;
 
   @With<ExpectedMeasuredFailure>()
   const factory ConnectionFailure.invalidConfigOption([String? message, ConfigOptionFailure? configOptionFailure]) =
@@ -122,6 +130,10 @@ sealed class ConnectionFailure with _$ConnectionFailure, Failure {
       LocalPortUnavailable(:final port) => (
         type: t.errors.singbox.portUnavailable(port: port),
         message: t.errors.singbox.portUnavailableMsg,
+      ),
+      RuleDnsFailure(:final rule, :final problem, :final conflicts) => (
+        type: t.errors.singbox.ruleDns(rule: rule),
+        message: problem.present(t, conflicts),
       ),
       InvalidConfigOption(:final message, :final configOptionFailure) =>
         configOptionFailure?.present(t) ?? (type: t.errors.singbox.invalidConfigOptions, message: message),

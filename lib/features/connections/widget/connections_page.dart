@@ -170,7 +170,7 @@ class ConnectionsPage extends HookConsumerWidget {
                     ),
                 ],
               },
-              const SliverGap(32),
+              SliverGap(32 + MediaQuery.paddingOf(context).bottom),
             ],
           ),
         ),

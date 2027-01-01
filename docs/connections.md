@@ -50,8 +50,9 @@ connected restarts the core ([settings.md](settings.md)).
 ## Route test
 
 The route button in the page's search box, or Enter, tests the site it holds; with an empty box the
-button opens the card with empty fields. A search that matches no connection offers the test ("No
-connection to X right now"). The card (`RouteTestCard`) is above the list. Its fields:
+button opens the card with empty fields. An IP address alone goes in the IP address field, anything
+else (also an address with a port) in the site field. A search that matches no connection offers the
+test ("No connection to X right now"). The card (`RouteTestCard`) is above the list. Its fields:
 
 | Field | `RouteTestRequest` | Meaning |
 |---|---|---|
@@ -66,9 +67,9 @@ connections, so it shows only while "Show program names" is on and found some. A
 routing keeps out of the VPN has a mark: the rules never see it.
 
 The fields are in `RouteTestNotifier` (`RouteTestState.query`), not in the card, so a test from the
-search box (`testSite`) keeps the app, the port and the network; the IP address was the old site's
-and goes. A change of a field drops the result, also one still to come: what is shown is always of the
-fields shown. `test()` → `TestRoute`. The core:
+search box (`testSite`) keeps the app, the port and the network; it replaces the site and the IP
+address of the test before. A change of a field drops the result, also one still to come: what is
+shown is always of the fields shown. `test()` → `TestRoute`. The core:
 
 1. picks the inbound a program's connection comes in on: the TUN, else the local proxy;
 2. for a domain with no address given, on the TUN, asks DNS for A and AAAA as a hijacked query would (fake IP allowed),

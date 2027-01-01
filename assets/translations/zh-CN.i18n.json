@@ -1107,6 +1107,7 @@
         "checkInterval": "测试服务器的间隔",
         "checkIntervalDefault": "$interval，此目标的默认值",
         "checkIntervalMinutes(plural)": {
+          "one": "$n 分钟",
           "other": "$n 分钟"
         },
         "jitterNote": "游戏和流媒体还会测量每台服务器的抖动，即延迟的波动幅度：每次测试会多发几个请求。",
@@ -1185,6 +1186,15 @@
             "proxyFilterChoose": "选择代理",
             "proxyFilterMissing": "当前配置文件中没有匹配的代理：$names",
             "proxyFilterMissingAll": "当前配置文件中没有匹配的代理，因此此规则使用主代理。",
+            "proxyDnsTitle": "此规则的 DNS 服务器",
+            "proxyDnsHint": "可选。此规则的域名只由该服务器查询，并经过上面选择的代理。如果这些代理都不可用，或开启了额外安全，此规则会被阻止。",
+            "proxyDnsInvalid": "请输入带 IP 的地址，例如 https://1.1.1.1/dns-query 或 tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "请先按名称选择此规则的代理。",
+            "proxyDnsNeedsDomain": "请为此规则添加域名：它的 DNS 服务器只查询规则自己的域名。",
+            "proxyDnsOnlyDomains": "有自己 DNS 服务器的规则只能包含域名。请移除：${conditions}",
+            "proxyDnsFakeDns": "开启伪造 DNS 时，规则不能有自己的 DNS 服务器。请在 DNS 设置中关闭伪造 DNS。",
+            "proxyFilterGroupBlocked": "不区分大小写。如果没有匹配的代理，此规则会被阻止。",
+            "proxyFilterMissingAllBlocked": "当前配置文件中没有匹配的代理，因此此规则会被阻止。",
             "validProxyFilter": "有效的正则表达式，例如 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "名称",
@@ -1203,7 +1213,8 @@
               "domain_suffixe": "域名后缀",
               "domain_keyword": "域名关键词",
               "domain_regex": "域名正则表达式",
-              "proxy_filter": "代理筛选"
+              "proxy_filter": "代理筛选",
+              "proxy_dns": "DNS 服务器"
             },
             "outbound(map)": {
               "proxy": "代理",
@@ -1352,6 +1363,8 @@
         "blockQuic": "封锁 QUIC",
         "blockQuicHelp": "QUIC（HTTP/3）基于 UDP。当连接到你的服务器使用 TCP（例如 XHTTP、WebSocket 或 gRPC）时，其中的 QUIC 会很慢，应用会等待片刻才回退到 TCP。\n\n封锁 QUIC 会立即拒绝它，让应用马上使用 TCP。直连的流量仍保留其 QUIC。\n\n默认开启。需要 QUIC 的订阅可以通过 \"block-quic: false\" 响应头为其自己的服务器关闭它。",
         "blockQuicHint": "应用立即使用 TCP；订阅可为其服务器关闭",
+        "strictProxyFilter": "阻止没有匹配代理的规则",
+        "strictProxyFilterHint": "如果没有代理符合规则的筛选条件，或开启了额外安全，其流量会被阻止，而不是使用主代理",
         "unownedTun": "无应用的连接",
         "unownedTunHelp": "被排除在 VPN 之外的应用仍可故意将其连接绑定到 VPN 网络。此时 Android 会报告该连接没有所属应用，它会经由你的服务器发出，从而向该应用暴露服务器地址。\n\n封锁会拒绝此类连接。绕过会让它们直连，不经过代理。仅适用于 Android 10 或更新版本；如果某些流量停止工作，请关闭它。",
         "unownedTunModes": {
@@ -1382,6 +1395,7 @@
         "directDns": "出站服务器解析器（直连）",
         "directDnsDomainStrategy": "出站域名策略",
         "enableFakeDns": "开启伪造 DNS",
+        "fakeDnsRule": "无法开启：规则“${rule}”有自己的 DNS 服务器",
         "domainStrategy": {
           "auto": "自动",
           "preferIpv6": "偏好 IPv6",
@@ -1465,6 +1479,7 @@
         "enable": "开启分片",
         "packets": "分片数据包",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello，仅到服务器名称（SNI）为止",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",
@@ -1489,6 +1504,7 @@
           "ttl": "SNI 欺骗 TTL",
           "ttlDefault": "默认（8）",
           "fakeTtlInfo": "fake-ttl 不需要 root 权限。伪造包会以较小的 TTL 发送，因此永远不会到达服务器：请把 TTL 设置得低于到服务器的跳数。如果连接失败，请把它调低。",
+          "embedInfo": "embed 不需要 root 权限。如果连接失败，请关闭 SNI 欺骗。",
           "useFakeTtl": "选择 fake-ttl 方法：它在这里无需 root 权限即可工作。其他方法需要 root，因此使用它们时 SNI 欺骗会保持关闭。"
         }
       },
@@ -1578,7 +1594,10 @@
             "count": "探测的地址数",
             "concurrency": "并行探测数",
             "ports": "端口",
-            "cidrs": "范围"
+            "cidrs": "范围",
+            "colos": "仅限这些数据中心",
+            "excludeColos": "排除的数据中心",
+            "colosHint": "机场代码，例如 FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",
@@ -2318,6 +2337,8 @@
       "country": "国家",
       "tapToTest": "点击测试",
       "error": "失败原因",
+      "errors": "错误",
+      "fieldNotRead": "无法读取，因此未使用",
       "realityRejected": "服务器不接受此应用：链接很可能已过期（其密钥、短 ID 或服务器名称已更改）。请向服务商重新获取链接，并检查设备的日期和时间是否正确。",
       "keepLoaded": "固定代理",
       "keepLoadedBody": "无论延迟多高，它都会和最快的代理一起保持加载并接受测试。",
@@ -2395,6 +2416,7 @@
         "tiktok": "打开 tiktok.com 并读取页面上的地区。当页面没有标明时（TikTok 最初为某些地址提供的简短页面就是如此），则根据地址所在国家判断：TikTok 在中国、香港和印度不提供。",
         "discord": "询问 Discord 的 API 其应用应连接到哪里：无需账号即可得到回答。不检查语音和视频通话。",
         "telegram": "向 Telegram 应用所连接的某一台服务器发送建立连接的第一条消息（无需账号），并打开 t.me。如果只有其中一个应答，结果为“部分可用”。不检查语音和视频通话。",
+        "linkedin": "打开 linkedin.com，必须返回 LinkedIn 自己的页面。LinkedIn 会拒绝它不信任的地址（HTTP 999）。显示的国家来自该地址，不影响结果。登录时 LinkedIn 仍可能要求您验证身份，这是任何检查都看不到的。",
         "googleSearch": "搜索 Google：Google 若认为该地址来自机器人，会把它送到人机验证页面，或以 \"too many requests\" 拒绝。",
         "wikipediaEditing": "打开 Wikipedia 沙盒的编辑页面，当该地址的编辑被封锁时页面会说明，因为 Wikipedia 会封锁开放代理和托管网络。",
         "steam": "打开 Steam 商店并读取其显示价格所用的国家。",
@@ -2461,6 +2483,8 @@
       "notEncrypted": "日志未加密",
       "title": "Hiddify 上次崩溃了",
       "msg": "发送报告，帮我们修复问题。日志会一并附上。",
+      "outOfMemoryTitle": "iOS 关闭了 VPN",
+      "outOfMemoryMsg": "它需要的内存超过了 iOS 允许的上限。请发送报告以便我们修复，日志会一并附上。",
       "closedByDeviceTitle": "设备关闭了 Hiddify",
       "closedByDeviceMsg": "VPN 已停止，但这并非应用崩溃。要使其保持开启，请为 Hiddify 关闭省电限制；如果手机有自启动设置，请允许自启动。",
       "closedByDeviceSteps": {
@@ -2916,6 +2940,7 @@
       "missingPrivilegeMsg": "VPN 模式无法启动。请以管理员身份重新启动应用，或更改服务模式。",
       "tunAddressInUse": "另一个 VPN 正在运行",
       "tunAddressInUseMsg": "VPN 模式无法启动。请关闭另一个 VPN，或更改服务模式。",
+      "ruleDns": "由于规则“${rule}”，无法连接",
       "portUnavailable": "端口 ${port} 不可用",
       "portUnavailableMsg": "系统或其他应用正在使用该端口。请在设置中选择其他端口。",
       "portUnavailableOffer": "系统或其他应用正在使用该端口。Hiddify 可以改用端口 ${newPort}。使用端口 ${port} 设置过的应用和设备需要改为新端口。",

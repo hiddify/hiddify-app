@@ -40,7 +40,7 @@ class FilternetReportPage extends ConsumerWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 32),
+            padding: EdgeInsetsDirectional.fromSTEB(16, 8, 16, 32 + MediaQuery.paddingOf(context).bottom),
             children: [
               Text(fn.intro, style: theme.textTheme.bodyMedium),
               const Gap(8),

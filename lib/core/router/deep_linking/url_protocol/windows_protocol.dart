@@ -19,8 +19,7 @@ class WindowsProtocolHandler extends ProtocolHandler {
 
     final prefix = _regPrefix(scheme);
     final capitalized = scheme[0].toUpperCase() + scheme.substring(1);
-    final args = getArguments(arguments).map((a) => _sanitize(a));
-    final cmd = '$exe ${args.join(' ')}';
+    final cmd = ProtocolHandler.command(exe, getArguments(arguments));
 
     if (_regGetString(_hive, '$prefix\\shell\\open\\command', '') == cmd) return;
 
@@ -68,10 +67,5 @@ class WindowsProtocolHandler extends ProtocolHandler {
         .where((p) => p.isNotEmpty)
         .map((p) => '${p.toLowerCase().replaceAll(RegExp(r'[\\/]+$'), '')}\\');
     return temps.any(exe.startsWith) || exe.contains(r'\appdata\local\temp\');
-  }
-
-  String _sanitize(String value) {
-    final sanitized = value.replaceAll('%s', '%1').replaceAll('"', '\\"');
-    return '"$sanitized"';
   }
 }
