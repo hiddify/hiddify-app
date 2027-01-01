@@ -1,0 +1,1678 @@
+diff --git a/common/buf/existed.go b/common/buf/existed.go
+new file mode 100644
+index 00000000..7a899842
+--- /dev/null
++++ b/common/buf/existed.go
+@@ -0,0 +1,18 @@
++package buf
++
++// NewExisted creates a standard size Buffer with an existed bytearray, managed.
++func NewExisted(b []byte) *Buffer {
++	if cap(b) < Size {
++		panic("Invalid buffer")
++	}
++
++	oLen := len(b)
++	if oLen < Size {
++		b = b[:Size]
++	}
++
++	return &Buffer{
++		v:   b,
++		end: int32(oLen),
++	}
++}
+diff --git a/transport/internet/grpc/config_test.go b/transport/internet/grpc/config_test.go
+index b159ffdf..04a995a4 100644
+--- a/transport/internet/grpc/config_test.go
++++ b/transport/internet/grpc/config_test.go
+@@ -1,9 +1,12 @@
+ package grpc
+ 
+ import (
++	"reflect"
+ 	"testing"
+ 
+ 	"github.com/stretchr/testify/assert"
++	"google.golang.org/grpc"
++	"google.golang.org/grpc/credentials/insecure"
+ )
+ 
+ func TestConfig_GetServiceName(t *testing.T) {
+@@ -115,3 +118,12 @@ func TestConfig_GetTunMultiStreamName(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestSetUserAgent(t *testing.T) {
++	ua := "Test/1.0"
++	conn, err := grpc.NewClient("localhost:50051", grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithUserAgent(ua))
++	assert.NoError(t, err)
++	defer conn.Close()
++	setUserAgent(conn, ua)
++	assert.Equal(t, ua, reflect.ValueOf(conn).Elem().FieldByName("dopts").FieldByName("copts").FieldByName("UserAgent").String())
++}
+diff --git a/transport/internet/grpc/conn.go b/transport/internet/grpc/conn.go
+deleted file mode 100644
+index 94ec5921..00000000
+--- a/transport/internet/grpc/conn.go
++++ /dev/null
+@@ -1,63 +0,0 @@
+-package grpc
+-
+-import (
+-	"bufio"
+-	"encoding/binary"
+-
+-	"github.com/xtls/xray-core/common/buf"
+-	"github.com/xtls/xray-core/common/errors"
+-	"github.com/xtls/xray-core/common/pipe"
+-)
+-
+-// A gRPC message is a byte for compression, 4 bytes of length and one of these in protobuf:
+-//
+-//	message Hunk { bytes data = 1; }
+-//	message MultiHunk { repeated bytes data = 1; }
+-const dataTag = 1<<3 | 2
+-
+-type writer struct {
+-	*pipe.Writer
+-}
+-
+-func (w *writer) WriteMultiBuffer(mb buf.MultiBuffer) error {
+-	out := make(buf.MultiBuffer, 0, 2*len(mb))
+-	for _, b := range mb {
+-		header := binary.AppendUvarint([]byte{0, 0, 0, 0, 0, dataTag}, uint64(b.Len()))
+-		binary.BigEndian.PutUint32(header[1:], uint32(len(header)-5)+uint32(b.Len()))
+-		out = append(out, buf.FromBytes(header), b)
+-	}
+-	return w.Writer.WriteMultiBuffer(out)
+-}
+-
+-type reader struct {
+-	*bufio.Reader
+-	left uint64 // of the current data
+-}
+-
+-func (r *reader) ReadMultiBuffer() (buf.MultiBuffer, error) {
+-	for r.left == 0 {
+-		b, err := r.ReadByte()
+-		if err != nil {
+-			return nil, err
+-		}
+-		switch b {
+-		case 0: // the next message, its length is not needed
+-			_, err = r.Discard(4)
+-		case dataTag:
+-			r.left, err = binary.ReadUvarint(r)
+-		default:
+-			err = errors.New("unexpected byte ", b, " in gRPC stream")
+-		}
+-		if err != nil {
+-			return nil, err
+-		}
+-	}
+-	b := buf.New()
+-	n, err := b.ReadFullFrom(r.Reader, int32(min(r.left, buf.Size)))
+-	if err != nil {
+-		b.Release()
+-		return nil, err
+-	}
+-	r.left -= uint64(n)
+-	return buf.MultiBuffer{b}, nil
+-}
+diff --git a/transport/internet/grpc/dial.go b/transport/internet/grpc/dial.go
+index a1cd7858..af14061e 100644
+--- a/transport/internet/grpc/dial.go
++++ b/transport/internet/grpc/dial.go
+@@ -1,217 +1,236 @@
+ package grpc
+ 
+ import (
+-	"bufio"
+ 	"context"
+-	gotls "crypto/tls"
+-	"io"
+-	"net/http"
+-	"net/http/httptrace"
++	"reflect"
++	"sync"
+ 	"time"
+ 
+-	"github.com/xtls/xray-core/common/buf"
+-	xctx "github.com/xtls/xray-core/common/ctx"
++	c "github.com/xtls/xray-core/common/ctx"
+ 	"github.com/xtls/xray-core/common/errors"
+-	"github.com/xtls/xray-core/common/http2"
+ 	"github.com/xtls/xray-core/common/net"
+-	"github.com/xtls/xray-core/common/net/cnc"
+-	"github.com/xtls/xray-core/common/pipe"
+ 	"github.com/xtls/xray-core/common/session"
+-	"github.com/xtls/xray-core/common/signal/done"
+ 	"github.com/xtls/xray-core/common/utils"
+ 	"github.com/xtls/xray-core/transport/internet"
++	"github.com/xtls/xray-core/transport/internet/grpc/encoding"
+ 	"github.com/xtls/xray-core/transport/internet/reality"
+ 	"github.com/xtls/xray-core/transport/internet/stat"
+ 	"github.com/xtls/xray-core/transport/internet/tls"
++	"google.golang.org/grpc"
++	"google.golang.org/grpc/backoff"
++	"google.golang.org/grpc/connectivity"
++	"google.golang.org/grpc/credentials/insecure"
++	"google.golang.org/grpc/keepalive"
+ )
+ 
+ type dialer struct {
+-	ctx           context.Context
+-	cancel        context.CancelFunc
+-	settings      *internet.MemoryStreamConfig
+-	tlsConfig     *tls.Config
+-	realityConfig *reality.Config
+-	header        http.Header
+-	transport     *http2.Transport
++	ctx      context.Context
++	settings *internet.MemoryStreamConfig
++
++	mu      sync.Mutex
++	closed  bool
++	clients map[net.Destination]*grpc.ClientConn
+ }
+ 
+ func NewDialer(ctx context.Context, streamSettings *internet.MemoryStreamConfig) (internet.Dialer, error) {
+-	d := &dialer{
+-		settings:      streamSettings,
+-		tlsConfig:     tls.ConfigFromStreamSettings(streamSettings),
+-		realityConfig: reality.ConfigFromStreamSettings(streamSettings),
+-	}
+-	d.ctx, d.cancel = context.WithCancel(ctx)
+-
+-	config := streamSettings.ProtocolSettings.(*Config)
+-	browser, userAgent := http2.Chromium, "chrome"
+-	if d.tlsConfig != nil {
+-		browser, userAgent = tls.GetBrowser(d.tlsConfig.Fingerprint)
+-	}
+-	if d.realityConfig != nil {
+-		browser, userAgent = tls.GetBrowser(d.realityConfig.Fingerprint)
+-	}
+-	if config.UserAgent != "" {
+-		userAgent = config.UserAgent
+-	}
+-	d.header = http.Header{"Content-Type": {"application/grpc"}, "Te": {"trailers"}, "User-Agent": {userAgent}}
+-	utils.TryDefaultHeadersWith(d.header, "fetch")
+-
+-	d.transport = &http2.Transport{
+-		DialTLSContext:     d.dialTLS,
+-		AllowHTTP:          true,
+-		DisableCompression: true,
+-		Browser:            browser,
+-		IdleConnTimeout:    net.ConnIdleTimeout,
+-		PingTimeout:        time.Duration(config.HealthCheckTimeout) * time.Second,
+-	}
+-	if config.InitialWindowsSize > 65535 {
+-		d.transport.HTTP2 = &http.HTTP2Config{MaxReceiveBufferPerStream: int(config.InitialWindowsSize)}
+-	}
+-	d.transport.ReadIdleTimeout = -1 // no PING by default, old servers close connections that send it too often
+-	if config.IdleTimeout > 0 || config.HealthCheckTimeout > 0 || config.PermitWithoutStream {
+-		d.transport.ReadIdleTimeout = time.Duration(max(config.IdleTimeout, 10)) * time.Second
+-	}
+-	return d, nil
++	return &dialer{
++		ctx:      ctx,
++		settings: streamSettings,
++		clients:  make(map[net.Destination]*grpc.ClientConn),
++	}, nil
+ }
+ 
+ func (d *dialer) Close() error {
+-	d.cancel()
+-	d.transport.CloseIdleConnections()
+-	return nil
++	d.mu.Lock()
++	d.closed = true
++	clients := d.clients
++	d.clients = nil
++	d.mu.Unlock()
++
++	var errs []error
++	for _, conn := range clients {
++		if err := conn.Close(); err != nil {
++			errs = append(errs, err)
++		}
++	}
++	return errors.Combine(errs...)
+ }
+ 
+-func (d *dialer) dialTLS(ctx context.Context, _, addr string, _ *gotls.Config) (net.Conn, error) {
+-	// the inbound of the first caller has nothing to do with the shared connection
+-	ctx, cancel := context.WithTimeout(session.ContextWithInbound(ctx, nil), 10*time.Second)
+-	defer cancel()
+-	dest, err := net.ParseDestination("tcp:" + addr)
++func (d *dialer) Dial(ctx context.Context, dest net.Destination) (stat.Connection, error) {
++	errors.LogInfo(ctx, "creating connection to ", dest)
++
++	conn, err := d.dialgRPC(ctx, dest)
+ 	if err != nil {
+-		return nil, err
++		return nil, errors.New("failed to dial gRPC").Base(err)
+ 	}
+-	conn, err := d.settings.FinalMask.DialTCP(ctx, dest)
++	return stat.Connection(conn), nil
++}
++
++func (d *dialer) dialgRPC(ctx context.Context, dest net.Destination) (net.Conn, error) {
++	grpcSettings := d.settings.ProtocolSettings.(*Config)
++
++	conn, err := d.getGrpcClient(ctx, dest)
+ 	if err != nil {
+-		return nil, err
+-	}
+-	if d.realityConfig != nil {
+-		return reality.UClient(conn, d.realityConfig, ctx, dest)
++		return nil, errors.New("Cannot dial gRPC").Base(err)
+ 	}
+-	if d.tlsConfig != nil {
+-		gotlsConfig := d.tlsConfig.GetTLSConfig(tls.WithDestination(dest))
+-		if fingerprint := tls.GetFingerprint(d.tlsConfig.Fingerprint); fingerprint != nil {
+-			conn = tls.UClient(conn, gotlsConfig, fingerprint)
+-		} else {
+-			conn = tls.Client(conn, gotlsConfig)
+-		}
+-		if err := conn.(tls.Interface).HandshakeContext(ctx); err != nil {
+-			conn.Close()
+-			return nil, err
++	client := encoding.NewGRPCServiceClient(conn)
++	if grpcSettings.MultiMode {
++		errors.LogDebug(ctx, "using gRPC multi mode service name: `"+grpcSettings.getServiceName()+"` stream name: `"+grpcSettings.getTunMultiStreamName()+"`")
++		grpcService, err := client.(encoding.GRPCServiceClientX).TunMultiCustomName(ctx, grpcSettings.getServiceName(), grpcSettings.getTunMultiStreamName())
++		if err != nil {
++			return nil, errors.New("Cannot dial gRPC").Base(err)
+ 		}
++		return encoding.NewMultiHunkConn(grpcService, nil, nil), nil
+ 	}
+-	return conn, nil
++
++	errors.LogDebug(ctx, "using gRPC tun mode service name: `"+grpcSettings.getServiceName()+"` stream name: `"+grpcSettings.getTunStreamName()+"`")
++	grpcService, err := client.(encoding.GRPCServiceClientX).TunCustomName(ctx, grpcSettings.getServiceName(), grpcSettings.getTunStreamName())
++	if err != nil {
++		return nil, errors.New("Cannot dial gRPC").Base(err)
++	}
++
++	return encoding.NewHunkConn(grpcService, nil, nil), nil
+ }
+ 
+-func (d *dialer) Dial(ctx context.Context, dest net.Destination) (stat.Connection, error) {
+-	errors.LogInfo(ctx, "creating connection to ", dest)
++func (d *dialer) getGrpcClient(ctx context.Context, dest net.Destination) (*grpc.ClientConn, error) {
++	d.mu.Lock()
++	defer d.mu.Unlock()
+ 
+-	config := d.settings.ProtocolSettings.(*Config)
+-	url := "https://"
+-	if d.tlsConfig == nil && d.realityConfig == nil {
+-		url = "http://"
++	if err := d.ctx.Err(); err != nil {
++		return nil, err
+ 	}
+-	url += dest.NetAddr() + "/" + config.getServiceName() + "/"
+-	if config.MultiMode {
+-		url += config.getTunMultiStreamName()
+-	} else {
+-		url += config.getTunStreamName()
+-	}
+-	errors.LogDebug(ctx, "using gRPC URL ", url)
+-
+-	s := &stream{done: make(chan struct{})}
+-	ctx, s.cancel = xctx.ContextWithParents(context.WithoutCancel(ctx), d.ctx)
+-	var conn net.Conn
+-	gotConn := done.New()
+-	ctx = httptrace.WithClientTrace(ctx, &httptrace.ClientTrace{
+-		GotConn: func(info httptrace.GotConnInfo) {
+-			if !gotConn.Done() { // it is called again for a retry
+-				conn = info.Conn
+-				gotConn.Close()
++	if d.closed {
++		return nil, errors.New("gRPC dialer closed")
++	}
++
++	streamSettings := d.settings
++	tlsConfig := tls.ConfigFromStreamSettings(streamSettings)
++	realityConfig := reality.ConfigFromStreamSettings(streamSettings)
++	grpcSettings := streamSettings.ProtocolSettings.(*Config)
++
++	if client, found := d.clients[dest]; found && client.GetState() != connectivity.Shutdown {
++		return client, nil
++	}
++
++	// Reconnects need the dial metadata, not the first stream's context.
++	id := c.IDFromContext(ctx)
++	outbound := session.OutboundFromContext(ctx)
++
++	dialOptions := []grpc.DialOption{
++		grpc.WithConnectParams(grpc.ConnectParams{
++			Backoff: backoff.Config{
++				BaseDelay:  500 * time.Millisecond,
++				Multiplier: 1.5,
++				Jitter:     0.2,
++				MaxDelay:   19 * time.Second,
++			},
++			MinConnectTimeout: 5 * time.Second,
++		}),
++		grpc.WithContextDialer(func(gctx context.Context, s string) (net.Conn, error) {
++			select {
++			case <-gctx.Done():
++				return nil, gctx.Err()
++			default:
+ 			}
+-		},
+-	})
+-	pipeReader, pipeWriter := pipe.New(pipe.WithSizeLimit(64 << 10))
+-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, &requestBody{buf.BufferedReader{Reader: pipeReader}})
+-	if err != nil {
+-		s.cancel()
+-		return nil, errors.New("failed to dial gRPC").Base(err)
+-	}
+-	req.Header = d.header.Clone()
+-	switch {
+-	case config.Authority != "":
+-		req.Host = config.Authority
+-	case d.tlsConfig != nil && d.tlsConfig.ServerName != "":
+-		req.Host = d.tlsConfig.ServerName
+-	case d.realityConfig == nil && dest.Address.Family().IsDomain():
+-		req.Host = dest.Address.Domain()
++
++			rawHost, rawPort, err := net.SplitHostPort(s)
++			if err != nil {
++				return nil, err
++			}
++			if len(rawPort) == 0 {
++				rawPort = "443"
++			}
++			port, err := net.PortFromString(rawPort)
++			if err != nil {
++				return nil, err
++			}
++			address := net.ParseAddress(rawHost)
++
++			gctx = c.ContextWithID(gctx, id)
++			gctx = session.ContextWithOutbound(gctx, outbound)
++
++			c, err := streamSettings.FinalMask.DialTCP(gctx, net.TCPDestination(address, port))
++			if err == nil {
++				if tlsConfig != nil {
++					config := tlsConfig.GetTLSConfig(tls.WithDestination(dest))
++					if fingerprint := tls.GetFingerprint(tlsConfig.Fingerprint); fingerprint != nil {
++						conn := tls.UClient(c, config, fingerprint).(*tls.UConn)
++						if err := conn.HandshakeContext(gctx); err != nil {
++							c.Close()
++							return nil, err
++						}
++						return conn, nil
++					}
++					return tls.Client(c, config), nil
++				}
++				if realityConfig != nil {
++					return reality.UClient(c, realityConfig, gctx, dest)
++				}
++			}
++			return c, err
++		}),
+ 	}
+ 
+-	go func() {
+-		defer close(s.done)
+-		resp, err := d.transport.RoundTrip(req)
+-		if err != nil {
+-			s.err = errors.New("failed to dial gRPC").Base(err)
+-			return
+-		}
+-		s.ReadCloser = resp.Body
+-		if status := resp.Header.Get("Grpc-Status"); resp.StatusCode != http.StatusOK || status != "" && status != "0" {
+-			s.err = errors.New("unexpected gRPC response ", resp.Status, ", grpc-status ", status, " ", resp.Header.Get("Grpc-Message"))
+-			s.cancel()
+-		}
+-	}()
+-
+-	select {
+-	case <-gotConn.Wait():
+-	case <-s.done:
+-		if s.err != nil {
+-			s.cancel()
+-			return nil, s.err
+-		}
++	dialOptions = append(dialOptions, grpc.WithTransportCredentials(insecure.NewCredentials()))
++
++	authority := ""
++	if grpcSettings.Authority != "" {
++		authority = grpcSettings.Authority
++	} else if tlsConfig != nil && tlsConfig.ServerName != "" {
++		authority = tlsConfig.ServerName
++	} else if realityConfig == nil && dest.Address.Family().IsDomain() {
++		authority = dest.Address.Domain()
+ 	}
+-	return cnc.NewConnection(
+-		cnc.ConnectionInputMulti(&writer{pipeWriter}),
+-		cnc.ConnectionOutputMulti(&reader{Reader: bufio.NewReaderSize(s, 16<<10)}),
+-		cnc.ConnectionOnClose(s),
+-		cnc.ConnectionRemoteAddr(conn.RemoteAddr()),
+-		cnc.ConnectionLocalAddr(conn.LocalAddr()),
+-	), nil
+-}
++	dialOptions = append(dialOptions, grpc.WithAuthority(authority))
+ 
+-type requestBody struct {
+-	buf.BufferedReader
+-}
++	if grpcSettings.IdleTimeout > 0 || grpcSettings.HealthCheckTimeout > 0 || grpcSettings.PermitWithoutStream {
++		dialOptions = append(dialOptions, grpc.WithKeepaliveParams(keepalive.ClientParameters{
++			Time:                time.Second * time.Duration(grpcSettings.IdleTimeout),
++			Timeout:             time.Second * time.Duration(grpcSettings.HealthCheckTimeout),
++			PermitWithoutStream: grpcSettings.PermitWithoutStream,
++		}))
++	}
+ 
+-func (b *requestBody) Close() error {
+-	b.Interrupt()
+-	return nil
+-}
++	if grpcSettings.InitialWindowsSize > 0 {
++		dialOptions = append(dialOptions, grpc.WithInitialWindowSize(grpcSettings.InitialWindowsSize))
++	}
+ 
+-// stream reads the response, which old servers send only with their first data.
+-type stream struct {
+-	io.ReadCloser
+-	err    error
+-	done   chan struct{}
+-	cancel context.CancelFunc
+-}
++	var grpcDestHost string
++	if dest.Address.Family().IsDomain() {
++		grpcDestHost = dest.Address.Domain()
++	} else {
++		grpcDestHost = dest.Address.IP().String()
++	}
+ 
+-func (s *stream) Read(b []byte) (int, error) {
+-	<-s.done
+-	if s.err != nil {
+-		return 0, s.err
++	conn, err := grpc.NewClient(
++		"passthrough:///"+net.JoinHostPort(grpcDestHost, dest.Port.String()),
++		dialOptions...,
++	)
++	if err != nil {
++		return nil, err
+ 	}
+-	return s.ReadCloser.Read(b)
++	userAgent := grpcSettings.UserAgent
++	// It's NOT recommended to set the UA of gRPC connections to that of real browsers, as they are fundamentally incapable of initiating real gRPC connections.
++	switch userAgent {
++	case "chrome", "":
++		userAgent = utils.ChromeUA
++	case "firefox":
++		userAgent = utils.FirefoxUA
++	case "edge":
++		userAgent = utils.MSEdgeUA
++	case "golang":
++		userAgent = ""
++	}
++	setUserAgent(conn, userAgent)
++	conn.Connect()
++	d.clients[dest] = conn
++	return conn, nil
+ }
+ 
+-func (s *stream) Close() error {
+-	time.AfterFunc(time.Second, s.cancel) // the last data may still be on its way
+-	return nil
++// setUserAgent overrides the user-agent on a ClientConn to remove the
++// "grpc-go/version" suffix that grpc.WithUserAgent unconditionally appends.
++func setUserAgent(conn *grpc.ClientConn, ua string) {
++	if f := reflect.ValueOf(conn).Elem().FieldByName("dopts").FieldByName("copts").FieldByName("UserAgent"); f.IsValid() {
++		*(*string)(f.Addr().UnsafePointer()) = ua
++	}
+ }
+diff --git a/transport/internet/grpc/encoding/customSeviceName.go b/transport/internet/grpc/encoding/customSeviceName.go
+new file mode 100644
+index 00000000..3b136fd3
+--- /dev/null
++++ b/transport/internet/grpc/encoding/customSeviceName.go
+@@ -0,0 +1,60 @@
++package encoding
++
++import (
++	"context"
++
++	"google.golang.org/grpc"
++)
++
++func ServerDesc(name, tun, tunMulti string) grpc.ServiceDesc {
++	return grpc.ServiceDesc{
++		ServiceName: name,
++		HandlerType: (*GRPCServiceServer)(nil),
++		Methods:     []grpc.MethodDesc{},
++		Streams: []grpc.StreamDesc{
++			{
++				StreamName:    tun,
++				Handler:       _GRPCService_Tun_Handler,
++				ServerStreams: true,
++				ClientStreams: true,
++			},
++			{
++				StreamName:    tunMulti,
++				Handler:       _GRPCService_TunMulti_Handler,
++				ServerStreams: true,
++				ClientStreams: true,
++			},
++		},
++		Metadata: "grpc.proto",
++	}
++}
++
++func (c *gRPCServiceClient) TunCustomName(ctx context.Context, name, tun string, opts ...grpc.CallOption) (GRPCService_TunClient, error) {
++	stream, err := c.cc.NewStream(ctx, &ServerDesc(name, tun, "").Streams[0], "/"+name+"/"+tun, opts...)
++	if err != nil {
++		return nil, err
++	}
++	x := &grpc.GenericClientStream[Hunk, Hunk]{ClientStream: stream}
++	return x, nil
++}
++
++func (c *gRPCServiceClient) TunMultiCustomName(ctx context.Context, name, tunMulti string, opts ...grpc.CallOption) (GRPCService_TunMultiClient, error) {
++	stream, err := c.cc.NewStream(ctx, &ServerDesc(name, "", tunMulti).Streams[1], "/"+name+"/"+tunMulti, opts...)
++	if err != nil {
++		return nil, err
++	}
++	x := &grpc.GenericClientStream[MultiHunk, MultiHunk]{ClientStream: stream}
++	return x, nil
++}
++
++type GRPCServiceClientX interface {
++	TunCustomName(ctx context.Context, name, tun string, opts ...grpc.CallOption) (GRPCService_TunClient, error)
++	TunMultiCustomName(ctx context.Context, name, tunMulti string, opts ...grpc.CallOption) (GRPCService_TunMultiClient, error)
++	Tun(ctx context.Context, opts ...grpc.CallOption) (GRPCService_TunClient, error)
++	TunMulti(ctx context.Context, opts ...grpc.CallOption) (GRPCService_TunMultiClient, error)
++}
++
++func RegisterGRPCServiceServerX(s *grpc.Server, srv GRPCServiceServer, name, tun, tunMulti string) {
++	desc := ServerDesc(name, tun, tunMulti)
++	s.RegisterService(&desc, srv)
++}
+diff --git a/transport/internet/grpc/encoding/encoding.go b/transport/internet/grpc/encoding/encoding.go
+new file mode 100644
+index 00000000..523b90ce
+--- /dev/null
++++ b/transport/internet/grpc/encoding/encoding.go
+@@ -0,0 +1 @@
++package encoding
+diff --git a/transport/internet/grpc/encoding/hunkconn.go b/transport/internet/grpc/encoding/hunkconn.go
+new file mode 100644
+index 00000000..e0762392
+--- /dev/null
++++ b/transport/internet/grpc/encoding/hunkconn.go
+@@ -0,0 +1,129 @@
++package encoding
++
++import (
++	"context"
++	"io"
++
++	"github.com/xtls/xray-core/common/buf"
++	"github.com/xtls/xray-core/common/errors"
++	"github.com/xtls/xray-core/common/net"
++	"github.com/xtls/xray-core/common/net/cnc"
++	"github.com/xtls/xray-core/common/signal/done"
++)
++
++type HunkConn interface {
++	Context() context.Context
++	Send(*Hunk) error
++	Recv() (*Hunk, error)
++	SendMsg(m interface{}) error
++	RecvMsg(m interface{}) error
++}
++
++type StreamCloser interface {
++	CloseSend() error
++}
++
++type HunkReaderWriter struct {
++	hc     HunkConn
++	cancel context.CancelFunc
++	done   *done.Instance
++
++	buf   []byte
++	index int
++}
++
++func NewHunkReadWriter(hc HunkConn, cancel context.CancelFunc) *HunkReaderWriter {
++	return &HunkReaderWriter{hc, cancel, done.New(), nil, 0}
++}
++
++func NewHunkConn(hc HunkConn, cancel context.CancelFunc, trustedXForwardedFor []string) net.Conn {
++	rAddr := remoteAddrFromContext(hc.Context(), trustedXForwardedFor)
++	lAddr := localAddrFromContext(hc.Context())
++	wrc := NewHunkReadWriter(hc, cancel)
++	return cnc.NewConnection(
++		cnc.ConnectionInput(wrc),
++		cnc.ConnectionOutput(wrc),
++		cnc.ConnectionOnClose(wrc),
++		cnc.ConnectionRemoteAddr(rAddr),
++		cnc.ConnectionLocalAddr(lAddr),
++	)
++}
++
++func (h *HunkReaderWriter) forceFetch() error {
++	hunk, err := h.hc.Recv()
++	if err != nil {
++		if err == io.EOF {
++			return err
++		}
++
++		return errors.New("failed to fetch hunk from gRPC tunnel").Base(err)
++	}
++
++	h.buf = hunk.Data
++	h.index = 0
++
++	return nil
++}
++
++func (h *HunkReaderWriter) Read(buf []byte) (int, error) {
++	if h.done.Done() {
++		return 0, io.EOF
++	}
++
++	if h.index >= len(h.buf) {
++		if err := h.forceFetch(); err != nil {
++			return 0, err
++		}
++	}
++	n := copy(buf, h.buf[h.index:])
++	h.index += n
++
++	return n, nil
++}
++
++func (h *HunkReaderWriter) ReadMultiBuffer() (buf.MultiBuffer, error) {
++	if h.done.Done() {
++		return nil, io.EOF
++	}
++	if h.index >= len(h.buf) {
++		if err := h.forceFetch(); err != nil {
++			return nil, err
++		}
++	}
++
++	if len(h.buf) == buf.Size {
++		b := h.buf
++		h.index = len(h.buf)
++		return buf.MultiBuffer{buf.NewExisted(b)}, nil
++	}
++
++	b := buf.New()
++	_, err := b.ReadFrom(h)
++	if err != nil {
++		return nil, err
++	}
++	return buf.MultiBuffer{b}, nil
++}
++
++func (h *HunkReaderWriter) Write(buf []byte) (int, error) {
++	if h.done.Done() {
++		return 0, io.ErrClosedPipe
++	}
++
++	err := h.hc.Send(&Hunk{Data: buf[:]})
++	if err != nil {
++		return 0, errors.New("failed to send data over gRPC tunnel").Base(err)
++	}
++	return len(buf), nil
++}
++
++func (h *HunkReaderWriter) Close() error {
++	if h.cancel != nil {
++		h.cancel()
++	}
++	if sc, match := h.hc.(StreamCloser); match {
++		return sc.CloseSend()
++	}
++
++	return h.done.Close()
++}
+diff --git a/transport/internet/grpc/encoding/multiconn.go b/transport/internet/grpc/encoding/multiconn.go
+new file mode 100644
+index 00000000..8f1dda6a
+--- /dev/null
++++ b/transport/internet/grpc/encoding/multiconn.go
+@@ -0,0 +1,117 @@
++package encoding
++
++import (
++	"context"
++	"io"
++
++	"github.com/xtls/xray-core/common/buf"
++	"github.com/xtls/xray-core/common/errors"
++	"github.com/xtls/xray-core/common/net"
++	"github.com/xtls/xray-core/common/net/cnc"
++	"github.com/xtls/xray-core/common/signal/done"
++)
++
++type MultiHunkConn interface {
++	Context() context.Context
++	Send(*MultiHunk) error
++	Recv() (*MultiHunk, error)
++	SendMsg(m interface{}) error
++	RecvMsg(m interface{}) error
++}
++
++type MultiHunkReaderWriter struct {
++	hc     MultiHunkConn
++	cancel context.CancelFunc
++	done   *done.Instance
++
++	buf [][]byte
++}
++
++func NewMultiHunkReadWriter(hc MultiHunkConn, cancel context.CancelFunc) *MultiHunkReaderWriter {
++	return &MultiHunkReaderWriter{hc, cancel, done.New(), nil}
++}
++
++func NewMultiHunkConn(hc MultiHunkConn, cancel context.CancelFunc, trustedXForwardedFor []string) net.Conn {
++	rAddr := remoteAddrFromContext(hc.Context(), trustedXForwardedFor)
++	lAddr := localAddrFromContext(hc.Context())
++	wrc := NewMultiHunkReadWriter(hc, cancel)
++	return cnc.NewConnection(
++		cnc.ConnectionInputMulti(wrc),
++		cnc.ConnectionOutputMulti(wrc),
++		cnc.ConnectionOnClose(wrc),
++		cnc.ConnectionRemoteAddr(rAddr),
++		cnc.ConnectionLocalAddr(lAddr),
++	)
++}
++
++func (h *MultiHunkReaderWriter) forceFetch() error {
++	hunk, err := h.hc.Recv()
++	if err != nil {
++		if err == io.EOF {
++			return err
++		}
++
++		return errors.New("failed to fetch hunk from gRPC tunnel").Base(err)
++	}
++
++	h.buf = hunk.Data
++
++	return nil
++}
++
++func (h *MultiHunkReaderWriter) ReadMultiBuffer() (buf.MultiBuffer, error) {
++	if h.done.Done() {
++		return nil, io.EOF
++	}
++
++	if err := h.forceFetch(); err != nil {
++		return nil, err
++	}
++
++	mb := make(buf.MultiBuffer, 0, len(h.buf))
++	for _, b := range h.buf {
++		if len(b) == 0 {
++			continue
++		}
++
++		if len(b) == buf.Size {
++			mb = append(mb, buf.NewExisted(b))
++		} else {
++			mb = buf.MergeBytes(mb, b)
++		}
++
++	}
++	return mb, nil
++}
++
++func (h *MultiHunkReaderWriter) WriteMultiBuffer(mb buf.MultiBuffer) error {
++	defer buf.ReleaseMulti(mb)
++	if h.done.Done() {
++		return io.ErrClosedPipe
++	}
++
++	hunks := make([][]byte, 0, len(mb))
++
++	for _, b := range mb {
++		if b.Len() > 0 {
++			hunks = append(hunks, b.Bytes())
++		}
++	}
++
++	err := h.hc.Send(&MultiHunk{Data: hunks})
++	if err != nil {
++		return err
++	}
++	return nil
++}
++
++func (h *MultiHunkReaderWriter) Close() error {
++	if h.cancel != nil {
++		h.cancel()
++	}
++	if sc, match := h.hc.(StreamCloser); match {
++		return sc.CloseSend()
++	}
++
++	return h.done.Close()
++}
+diff --git a/transport/internet/grpc/encoding/remoteaddr.go b/transport/internet/grpc/encoding/remoteaddr.go
+new file mode 100644
+index 00000000..5c71f750
+--- /dev/null
++++ b/transport/internet/grpc/encoding/remoteaddr.go
+@@ -0,0 +1,72 @@
++package encoding
++
++import (
++	"context"
++	"strings"
++
++	"github.com/xtls/xray-core/common/errors"
++	"github.com/xtls/xray-core/common/net"
++	"google.golang.org/grpc/metadata"
++	"google.golang.org/grpc/peer"
++)
++
++func remoteAddrFromContext(ctx context.Context, trusted []string) net.Addr {
++	var remoteAddr net.Addr
++	if pr, ok := peer.FromContext(ctx); ok {
++		remoteAddr = pr.Addr
++	} else {
++		remoteAddr = &net.TCPAddr{
++			IP:   []byte{0, 0, 0, 0},
++			Port: 0,
++		}
++	}
++
++	md, ok := metadata.FromIncomingContext(ctx)
++	if !ok {
++		return remoteAddr
++	}
++
++	if forwardedAddr := parseTrustedXForwardedFor(md, trusted, remoteAddr); forwardedAddr != nil && forwardedAddr.Family().IsIP() {
++		remoteAddr = &net.TCPAddr{
++			IP:   forwardedAddr.IP(),
++			Port: 0,
++		}
++	}
++	return remoteAddr
++}
++
++func parseTrustedXForwardedFor(md metadata.MD, trusted []string, remoteAddr net.Addr) net.Address {
++	values := md.Get("X-Forwarded-For")
++	if len(values) == 0 || values[0] == "" {
++		return nil
++	}
++	value := values[0]
++	for _, t := range trusted {
++		if len(md.Get(t)) > 0 {
++			if idx := strings.IndexByte(value, ','); idx >= 0 {
++				value = value[:idx]
++			}
++			return net.ParseAddress(value)
++		}
++	}
++	if len(trusted) == 0 {
++		errors.LogWarning(context.Background(), `received "X-Forwarded-For" from `, remoteAddr, ` but "sockopt.trustedXForwardedFor" is not configured; ignoring it and using the real remote address`)
++	} else {
++		errors.LogError(context.Background(), `ignored potentially forged "X-Forwarded-For" from `, remoteAddr, `: `, value)
++	}
++	return nil
++}
++
++func localAddrFromContext(ctx context.Context) net.Addr {
++	var localAddr net.Addr
++	if pr, ok := peer.FromContext(ctx); ok {
++		localAddr = pr.LocalAddr
++	}
++	if localAddr == nil {
++		localAddr = &net.TCPAddr{
++			IP:   []byte{0, 0, 0, 0},
++			Port: 0,
++		}
++	}
++	return localAddr
++}
+diff --git a/transport/internet/grpc/encoding/remoteaddr_test.go b/transport/internet/grpc/encoding/remoteaddr_test.go
+new file mode 100644
+index 00000000..81e40aa9
+--- /dev/null
++++ b/transport/internet/grpc/encoding/remoteaddr_test.go
+@@ -0,0 +1,53 @@
++package encoding
++
++import (
++	"context"
++	"net"
++	"testing"
++
++	"google.golang.org/grpc/metadata"
++	"google.golang.org/grpc/peer"
++)
++
++func TestRemoteAddrFromContext(t *testing.T) {
++	tests := []struct {
++		name                  string
++		metadata              metadata.MD
++		trustedXForwardedFor  []string
++		expectedRemoteAddress string
++	}{
++		{
++			name:                  "trust X-Forwarded-For when configured",
++			metadata:              metadata.Pairs("X-Forwarded-For", "2.2.2.2, 3.3.3.3"),
++			trustedXForwardedFor:  []string{"X-Forwarded-For"},
++			expectedRemoteAddress: "2.2.2.2:0",
++		},
++		{
++			name:                  "trust X-Forwarded-For with trusted marker",
++			metadata:              metadata.Pairs("X-Forwarded-For", "4.4.4.4", "X-Trusted-CDN", "1"),
++			trustedXForwardedFor:  []string{"X-Trusted-CDN"},
++			expectedRemoteAddress: "4.4.4.4:0",
++		},
++		{
++			name:                  "ignore X-Forwarded-For without trusted marker",
++			metadata:              metadata.Pairs("X-Forwarded-For", "5.5.5.5"),
++			trustedXForwardedFor:  []string{"X-Trusted-CDN"},
++			expectedRemoteAddress: "127.0.0.1:12345",
++		},
++	}
++
++	for _, test := range tests {
++		t.Run(test.name, func(t *testing.T) {
++			ctx := peer.NewContext(metadata.NewIncomingContext(context.Background(), test.metadata), &peer.Peer{
++				Addr: &net.TCPAddr{
++					IP:   net.ParseIP("127.0.0.1"),
++					Port: 12345,
++				},
++			})
++			remoteAddr := remoteAddrFromContext(ctx, test.trustedXForwardedFor)
++			if remoteAddr.String() != test.expectedRemoteAddress {
++				t.Fatalf("unexpected remote address: %s", remoteAddr.String())
++			}
++		})
++	}
++}
+diff --git a/transport/internet/grpc/encoding/stream.pb.go b/transport/internet/grpc/encoding/stream.pb.go
+new file mode 100644
+index 00000000..0c8b0003
+--- /dev/null
++++ b/transport/internet/grpc/encoding/stream.pb.go
+@@ -0,0 +1,176 @@
++// Code generated by protoc-gen-go. DO NOT EDIT.
++// versions:
++// 	protoc-gen-go v1.36.12
++// 	protoc        (unknown)
++// source: transport/internet/grpc/encoding/stream.proto
++
++package encoding
++
++import (
++	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
++	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
++	reflect "reflect"
++	sync "sync"
++	unsafe "unsafe"
++)
++
++const (
++	// Verify that this generated code is sufficiently up-to-date.
++	_ = protoimpl.EnforceVersion(20 - protoimpl.MinVersion)
++	// Verify that runtime/protoimpl is sufficiently up-to-date.
++	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
++)
++
++type Hunk struct {
++	state         protoimpl.MessageState `protogen:"open.v1"`
++	Data          []byte                 `protobuf:"bytes,1,opt,name=data,proto3" json:"data,omitempty"`
++	unknownFields protoimpl.UnknownFields
++	sizeCache     protoimpl.SizeCache
++}
++
++func (x *Hunk) Reset() {
++	*x = Hunk{}
++	mi := &file_transport_internet_grpc_encoding_stream_proto_msgTypes[0]
++	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
++	ms.StoreMessageInfo(mi)
++}
++
++func (x *Hunk) String() string {
++	return protoimpl.X.MessageStringOf(x)
++}
++
++func (*Hunk) ProtoMessage() {}
++
++func (x *Hunk) ProtoReflect() protoreflect.Message {
++	mi := &file_transport_internet_grpc_encoding_stream_proto_msgTypes[0]
++	if x != nil {
++		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
++		if ms.LoadMessageInfo() == nil {
++			ms.StoreMessageInfo(mi)
++		}
++		return ms
++	}
++	return mi.MessageOf(x)
++}
++
++// Deprecated: Use Hunk.ProtoReflect.Descriptor instead.
++func (*Hunk) Descriptor() ([]byte, []int) {
++	return file_transport_internet_grpc_encoding_stream_proto_rawDescGZIP(), []int{0}
++}
++
++func (x *Hunk) GetData() []byte {
++	if x != nil {
++		return x.Data
++	}
++	return nil
++}
++
++type MultiHunk struct {
++	state         protoimpl.MessageState `protogen:"open.v1"`
++	Data          [][]byte               `protobuf:"bytes,1,rep,name=data,proto3" json:"data,omitempty"`
++	unknownFields protoimpl.UnknownFields
++	sizeCache     protoimpl.SizeCache
++}
++
++func (x *MultiHunk) Reset() {
++	*x = MultiHunk{}
++	mi := &file_transport_internet_grpc_encoding_stream_proto_msgTypes[1]
++	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
++	ms.StoreMessageInfo(mi)
++}
++
++func (x *MultiHunk) String() string {
++	return protoimpl.X.MessageStringOf(x)
++}
++
++func (*MultiHunk) ProtoMessage() {}
++
++func (x *MultiHunk) ProtoReflect() protoreflect.Message {
++	mi := &file_transport_internet_grpc_encoding_stream_proto_msgTypes[1]
++	if x != nil {
++		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
++		if ms.LoadMessageInfo() == nil {
++			ms.StoreMessageInfo(mi)
++		}
++		return ms
++	}
++	return mi.MessageOf(x)
++}
++
++// Deprecated: Use MultiHunk.ProtoReflect.Descriptor instead.
++func (*MultiHunk) Descriptor() ([]byte, []int) {
++	return file_transport_internet_grpc_encoding_stream_proto_rawDescGZIP(), []int{1}
++}
++
++func (x *MultiHunk) GetData() [][]byte {
++	if x != nil {
++		return x.Data
++	}
++	return nil
++}
++
++var File_transport_internet_grpc_encoding_stream_proto protoreflect.FileDescriptor
++
++const file_transport_internet_grpc_encoding_stream_proto_rawDesc = "" +
++	"\n" +
++	"-transport/internet/grpc/encoding/stream.proto\x12%xray.transport.internet.grpc.encoding\"\x1a\n" +
++	"\x04Hunk\x12\x12\n" +
++	"\x04data\x18\x01 \x01(\fR\x04data\"\x1f\n" +
++	"\tMultiHunk\x12\x12\n" +
++	"\x04data\x18\x01 \x03(\fR\x04data2\xe6\x01\n" +
++	"\vGRPCService\x12c\n" +
++	"\x03Tun\x12+.xray.transport.internet.grpc.encoding.Hunk\x1a+.xray.transport.internet.grpc.encoding.Hunk(\x010\x01\x12r\n" +
++	"\bTunMulti\x120.xray.transport.internet.grpc.encoding.MultiHunk\x1a0.xray.transport.internet.grpc.encoding.MultiHunk(\x010\x01B<Z:github.com/xtls/xray-core/transport/internet/grpc/encodingb\x06proto3"
++
++var (
++	file_transport_internet_grpc_encoding_stream_proto_rawDescOnce sync.Once
++	file_transport_internet_grpc_encoding_stream_proto_rawDescData []byte
++)
++
++func file_transport_internet_grpc_encoding_stream_proto_rawDescGZIP() []byte {
++	file_transport_internet_grpc_encoding_stream_proto_rawDescOnce.Do(func() {
++		file_transport_internet_grpc_encoding_stream_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_transport_internet_grpc_encoding_stream_proto_rawDesc), len(file_transport_internet_grpc_encoding_stream_proto_rawDesc)))
++	})
++	return file_transport_internet_grpc_encoding_stream_proto_rawDescData
++}
++
++var file_transport_internet_grpc_encoding_stream_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
++var file_transport_internet_grpc_encoding_stream_proto_goTypes = []any{
++	(*Hunk)(nil),      // 0: xray.transport.internet.grpc.encoding.Hunk
++	(*MultiHunk)(nil), // 1: xray.transport.internet.grpc.encoding.MultiHunk
++}
++var file_transport_internet_grpc_encoding_stream_proto_depIdxs = []int32{
++	0, // 0: xray.transport.internet.grpc.encoding.GRPCService.Tun:input_type -> xray.transport.internet.grpc.encoding.Hunk
++	1, // 1: xray.transport.internet.grpc.encoding.GRPCService.TunMulti:input_type -> xray.transport.internet.grpc.encoding.MultiHunk
++	0, // 2: xray.transport.internet.grpc.encoding.GRPCService.Tun:output_type -> xray.transport.internet.grpc.encoding.Hunk
++	1, // 3: xray.transport.internet.grpc.encoding.GRPCService.TunMulti:output_type -> xray.transport.internet.grpc.encoding.MultiHunk
++	2, // [2:4] is the sub-list for method output_type
++	0, // [0:2] is the sub-list for method input_type
++	0, // [0:0] is the sub-list for extension type_name
++	0, // [0:0] is the sub-list for extension extendee
++	0, // [0:0] is the sub-list for field type_name
++}
++
++func init() { file_transport_internet_grpc_encoding_stream_proto_init() }
++func file_transport_internet_grpc_encoding_stream_proto_init() {
++	if File_transport_internet_grpc_encoding_stream_proto != nil {
++		return
++	}
++	type x struct{}
++	out := protoimpl.TypeBuilder{
++		File: protoimpl.DescBuilder{
++			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
++			RawDescriptor: unsafe.Slice(unsafe.StringData(file_transport_internet_grpc_encoding_stream_proto_rawDesc), len(file_transport_internet_grpc_encoding_stream_proto_rawDesc)),
++			NumEnums:      0,
++			NumMessages:   2,
++			NumExtensions: 0,
++			NumServices:   1,
++		},
++		GoTypes:           file_transport_internet_grpc_encoding_stream_proto_goTypes,
++		DependencyIndexes: file_transport_internet_grpc_encoding_stream_proto_depIdxs,
++		MessageInfos:      file_transport_internet_grpc_encoding_stream_proto_msgTypes,
++	}.Build()
++	File_transport_internet_grpc_encoding_stream_proto = out.File
++	file_transport_internet_grpc_encoding_stream_proto_goTypes = nil
++	file_transport_internet_grpc_encoding_stream_proto_depIdxs = nil
++}
+diff --git a/transport/internet/grpc/encoding/stream.proto b/transport/internet/grpc/encoding/stream.proto
+new file mode 100644
+index 00000000..63898a77
+--- /dev/null
++++ b/transport/internet/grpc/encoding/stream.proto
+@@ -0,0 +1,17 @@
++syntax = "proto3";
++
++package xray.transport.internet.grpc.encoding;
++option go_package = "github.com/xtls/xray-core/transport/internet/grpc/encoding";
++
++message Hunk {
++  bytes data = 1;
++}
++
++message MultiHunk {
++   repeated bytes data = 1;
++}
++
++service GRPCService {
++  rpc Tun (stream Hunk) returns (stream Hunk);
++  rpc TunMulti (stream MultiHunk) returns (stream MultiHunk);
++}
+diff --git a/transport/internet/grpc/encoding/stream_grpc.pb.go b/transport/internet/grpc/encoding/stream_grpc.pb.go
+new file mode 100644
+index 00000000..fc3d220d
+--- /dev/null
++++ b/transport/internet/grpc/encoding/stream_grpc.pb.go
+@@ -0,0 +1,147 @@
++// Code generated by protoc-gen-go-grpc. DO NOT EDIT.
++// versions:
++// - protoc-gen-go-grpc v1.6.2
++// - protoc             (unknown)
++// source: transport/internet/grpc/encoding/stream.proto
++
++package encoding
++
++import (
++	context "context"
++	grpc "google.golang.org/grpc"
++	codes "google.golang.org/grpc/codes"
++	status "google.golang.org/grpc/status"
++)
++
++// This is a compile-time assertion to ensure that this generated file
++// is compatible with the grpc package it is being compiled against.
++// Requires gRPC-Go v1.64.0 or later.
++const _ = grpc.SupportPackageIsVersion9
++
++const (
++	GRPCService_Tun_FullMethodName      = "/xray.transport.internet.grpc.encoding.GRPCService/Tun"
++	GRPCService_TunMulti_FullMethodName = "/xray.transport.internet.grpc.encoding.GRPCService/TunMulti"
++)
++
++// GRPCServiceClient is the client API for GRPCService service.
++//
++// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
++type GRPCServiceClient interface {
++	Tun(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[Hunk, Hunk], error)
++	TunMulti(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[MultiHunk, MultiHunk], error)
++}
++
++type gRPCServiceClient struct {
++	cc grpc.ClientConnInterface
++}
++
++func NewGRPCServiceClient(cc grpc.ClientConnInterface) GRPCServiceClient {
++	return &gRPCServiceClient{cc}
++}
++
++func (c *gRPCServiceClient) Tun(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[Hunk, Hunk], error) {
++	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
++	stream, err := c.cc.NewStream(ctx, &GRPCService_ServiceDesc.Streams[0], GRPCService_Tun_FullMethodName, cOpts...)
++	if err != nil {
++		return nil, err
++	}
++	x := &grpc.GenericClientStream[Hunk, Hunk]{ClientStream: stream}
++	return x, nil
++}
++
++// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
++type GRPCService_TunClient = grpc.BidiStreamingClient[Hunk, Hunk]
++
++func (c *gRPCServiceClient) TunMulti(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[MultiHunk, MultiHunk], error) {
++	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
++	stream, err := c.cc.NewStream(ctx, &GRPCService_ServiceDesc.Streams[1], GRPCService_TunMulti_FullMethodName, cOpts...)
++	if err != nil {
++		return nil, err
++	}
++	x := &grpc.GenericClientStream[MultiHunk, MultiHunk]{ClientStream: stream}
++	return x, nil
++}
++
++// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
++type GRPCService_TunMultiClient = grpc.BidiStreamingClient[MultiHunk, MultiHunk]
++
++// GRPCServiceServer is the server API for GRPCService service.
++// All implementations must embed UnimplementedGRPCServiceServer
++// for forward compatibility.
++type GRPCServiceServer interface {
++	Tun(grpc.BidiStreamingServer[Hunk, Hunk]) error
++	TunMulti(grpc.BidiStreamingServer[MultiHunk, MultiHunk]) error
++	mustEmbedUnimplementedGRPCServiceServer()
++}
++
++// UnimplementedGRPCServiceServer must be embedded to have
++// forward compatible implementations.
++//
++// NOTE: this should be embedded by value instead of pointer to avoid a nil
++// pointer dereference when methods are called.
++type UnimplementedGRPCServiceServer struct{}
++
++func (UnimplementedGRPCServiceServer) Tun(grpc.BidiStreamingServer[Hunk, Hunk]) error {
++	return status.Error(codes.Unimplemented, "method Tun not implemented")
++}
++func (UnimplementedGRPCServiceServer) TunMulti(grpc.BidiStreamingServer[MultiHunk, MultiHunk]) error {
++	return status.Error(codes.Unimplemented, "method TunMulti not implemented")
++}
++func (UnimplementedGRPCServiceServer) mustEmbedUnimplementedGRPCServiceServer() {}
++func (UnimplementedGRPCServiceServer) testEmbeddedByValue()                     {}
++
++// UnsafeGRPCServiceServer may be embedded to opt out of forward compatibility for this service.
++// Use of this interface is not recommended, as added methods to GRPCServiceServer will
++// result in compilation errors.
++type UnsafeGRPCServiceServer interface {
++	mustEmbedUnimplementedGRPCServiceServer()
++}
++
++func RegisterGRPCServiceServer(s grpc.ServiceRegistrar, srv GRPCServiceServer) {
++	// If the following call panics, it indicates UnimplementedGRPCServiceServer was
++	// embedded by pointer and is nil.  This will cause panics if an
++	// unimplemented method is ever invoked, so we test this at initialization
++	// time to prevent it from happening at runtime later due to I/O.
++	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
++		t.testEmbeddedByValue()
++	}
++	s.RegisterService(&GRPCService_ServiceDesc, srv)
++}
++
++func _GRPCService_Tun_Handler(srv interface{}, stream grpc.ServerStream) error {
++	return srv.(GRPCServiceServer).Tun(&grpc.GenericServerStream[Hunk, Hunk]{ServerStream: stream})
++}
++
++// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
++type GRPCService_TunServer = grpc.BidiStreamingServer[Hunk, Hunk]
++
++func _GRPCService_TunMulti_Handler(srv interface{}, stream grpc.ServerStream) error {
++	return srv.(GRPCServiceServer).TunMulti(&grpc.GenericServerStream[MultiHunk, MultiHunk]{ServerStream: stream})
++}
++
++// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
++type GRPCService_TunMultiServer = grpc.BidiStreamingServer[MultiHunk, MultiHunk]
++
++// GRPCService_ServiceDesc is the grpc.ServiceDesc for GRPCService service.
++// It's only intended for direct use with grpc.RegisterService,
++// and not to be introspected or modified (even as a copy)
++var GRPCService_ServiceDesc = grpc.ServiceDesc{
++	ServiceName: "xray.transport.internet.grpc.encoding.GRPCService",
++	HandlerType: (*GRPCServiceServer)(nil),
++	Methods:     []grpc.MethodDesc{},
++	Streams: []grpc.StreamDesc{
++		{
++			StreamName:    "Tun",
++			Handler:       _GRPCService_Tun_Handler,
++			ServerStreams: true,
++			ClientStreams: true,
++		},
++		{
++			StreamName:    "TunMulti",
++			Handler:       _GRPCService_TunMulti_Handler,
++			ServerStreams: true,
++			ClientStreams: true,
++		},
++	},
++	Metadata: "transport/internet/grpc/encoding/stream.proto",
++}
+diff --git a/transport/internet/grpc/hub.go b/transport/internet/grpc/hub.go
+index 57ab82d9..0e870af6 100644
+--- a/transport/internet/grpc/hub.go
++++ b/transport/internet/grpc/hub.go
+@@ -1,89 +1,55 @@
+ package grpc
+ 
+ import (
+-	"bufio"
+ 	"context"
+-	gotls "crypto/tls"
+-	"net/http"
+ 	"time"
+ 
+ 	goreality "github.com/xtls/reality"
+-	"github.com/xtls/xray-core/common/buf"
+-	"github.com/xtls/xray-core/common/bytespool"
+ 	xctx "github.com/xtls/xray-core/common/ctx"
+ 	"github.com/xtls/xray-core/common/errors"
+ 	"github.com/xtls/xray-core/common/net"
+-	"github.com/xtls/xray-core/common/net/cnc"
+-	"github.com/xtls/xray-core/common/pipe"
+-	http_proto "github.com/xtls/xray-core/common/protocol/http"
+ 	"github.com/xtls/xray-core/transport/internet"
++	"github.com/xtls/xray-core/transport/internet/grpc/encoding"
+ 	"github.com/xtls/xray-core/transport/internet/reality"
+ 	"github.com/xtls/xray-core/transport/internet/tls"
++	"google.golang.org/grpc"
++	"google.golang.org/grpc/credentials"
++	"google.golang.org/grpc/keepalive"
+ )
+ 
+ type Listener struct {
++	encoding.UnimplementedGRPCServiceServer
+ 	ctx                  context.Context
+ 	handler              internet.ConnHandler
+ 	listener             net.Listener
+-	server               http.Server
+ 	trustedXForwardedFor []string
+-	tun                  string
+-	tunMulti             string
+-}
+ 
+-func (l *Listener) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+-	if r.RequestURI != l.tun && r.RequestURI != l.tunMulti {
+-		errors.LogInfo(l.ctx, "unknown gRPC path ", r.RequestURI, " from ", r.RemoteAddr)
+-		w.WriteHeader(http.StatusNotFound)
+-		return
+-	}
+-	w.Header().Set("Content-Type", "application/grpc")
+-	w.WriteHeader(http.StatusOK)
+-	w.(http.Flusher).Flush()
++	s *grpc.Server
++}
+ 
+-	ctx, cancel := xctx.ContextWithParents(l.ctx, r.Context())
++func (l Listener) Tun(server encoding.GRPCService_TunServer) error {
++	tunCtx, cancel := xctx.ContextWithParents(l.ctx, server.Context())
+ 	defer cancel()
+-	pipeReader, pipeWriter := pipe.New(pipe.WithSizeLimit(64 << 10))
+-	context.AfterFunc(ctx, pipeReader.Interrupt)
+-
+-	remoteAddr, err := net.ResolveTCPAddr("tcp", r.RemoteAddr)
+-	if err != nil {
+-		remoteAddr = &net.TCPAddr{IP: []byte{0, 0, 0, 0}}
+-	}
+-	l.handler(ctx, cnc.NewConnection(
+-		cnc.ConnectionInputMulti(&writer{pipeWriter}),
+-		cnc.ConnectionOutputMulti(&reader{Reader: bufio.NewReaderSize(r.Body, 16<<10)}),
+-		cnc.ConnectionOnClose(r.Body),
+-		cnc.ConnectionRemoteAddr(http_proto.ApplyTrustedXForwardedFor(r.Header, l.trustedXForwardedFor, remoteAddr)),
+-		cnc.ConnectionLocalAddr(r.Context().Value(http.LocalAddrContextKey).(net.Addr)),
+-	))
++	l.handler(tunCtx, encoding.NewHunkConn(server, cancel, l.trustedXForwardedFor))
++	<-tunCtx.Done()
++	return nil
++}
+ 
+-	for {
+-		mb, err := pipeReader.ReadMultiBuffer()
+-		if err != nil {
+-			break
+-		}
+-		b := bytespool.Alloc(mb.Len()) // one Write is much faster than many small ones
+-		n := mb.Copy(b)
+-		buf.ReleaseMulti(mb)
+-		_, err = w.Write(b[:n])
+-		bytespool.Free(b)
+-		if err != nil {
+-			break
+-		}
+-		w.(http.Flusher).Flush()
+-	}
+-	w.Header().Set(http.TrailerPrefix+"Grpc-Status", "0")
++func (l Listener) TunMulti(server encoding.GRPCService_TunMultiServer) error {
++	tunCtx, cancel := xctx.ContextWithParents(l.ctx, server.Context())
++	defer cancel()
++	l.handler(tunCtx, encoding.NewMultiHunkConn(server, cancel, l.trustedXForwardedFor))
++	<-tunCtx.Done()
++	return nil
+ }
+ 
+-func (l *Listener) Close() error {
+-	err := l.server.Close()
++func (l Listener) Close() error {
++	l.s.Stop()
+ 	// Serve may not have registered the listener with the server yet.
+-	l.listener.Close()
+-	return err
++	return l.listener.Close()
+ }
+ 
+-func (l *Listener) Addr() net.Addr {
++func (l Listener) Addr() net.Addr {
+ 	return l.listener.Addr()
+ }
+ 
+@@ -95,57 +61,50 @@ func Listen(ctx context.Context, address net.Address, port net.Port, settings *i
+ 	} else {
+ 		addr = &net.TCPAddr{IP: address.IP(), Port: int(port)}
+ 	}
+-	listener, err := settings.FinalMask.ListenTCP(ctx, addr)
++	streamListener, err := settings.FinalMask.ListenTCP(ctx, addr)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	if config := reality.ConfigFromStreamSettings(settings); config != nil {
+-		listener = goreality.NewListener(listener, config.GetREALITYConfig())
++		streamListener = goreality.NewListener(streamListener, config.GetREALITYConfig())
+ 	}
+-	if config := tls.ConfigFromStreamSettings(settings); config != nil {
+-		tlsConfig := config.GetTLSConfig()
+-		tlsConfig.NextProtos = []string{"h2"}
+-		listener = gotls.NewListener(listener, tlsConfig)
+-	}
+-
+-	service := "/" + grpcSettings.getServiceName() + "/"
+-	l := &Listener{
+-		ctx:      ctx,
++	listener := &Listener{
+ 		handler:  handler,
+-		listener: internet.NewOnceCloseListener(listener),
+-		tun:      service + grpcSettings.getTunStreamName(),
+-		tunMulti: service + grpcSettings.getTunMultiStreamName(),
++		ctx:      ctx,
++		listener: internet.NewOnceCloseListener(streamListener),
+ 	}
+ 	if settings.SocketSettings != nil {
+-		l.trustedXForwardedFor = settings.SocketSettings.TrustedXForwardedFor
+-		if settings.SocketSettings.AcceptProxyProtocol {
+-			errors.LogWarning(ctx, "accepting PROXY protocol")
+-		}
++		listener.trustedXForwardedFor = settings.SocketSettings.TrustedXForwardedFor
+ 	}
+ 
+-	protocols := new(http.Protocols)
+-	protocols.SetHTTP2(true)
+-	protocols.SetUnencryptedHTTP2(true) // also for REALITY
+-	l.server = http.Server{
+-		Handler:           l,
+-		Protocols:         protocols,
+-		ReadHeaderTimeout: 4 * time.Second,
+-		IdleTimeout:       net.ConnIdleTimeout,
+-		HTTP2: &http.HTTP2Config{
+-			MaxConcurrentStreams:          1 << 20, // old clients have only one connection
+-			MaxReceiveBufferPerStream:     6 << 20, // same as the client, 1 MiB per RTT is slow
+-			MaxReceiveBufferPerConnection: 1 << 30, // so that stalled uploads don't stop the others
+-			SendPingTimeout:               time.Duration(grpcSettings.IdleTimeout) * time.Second,
+-			PingTimeout:                   time.Duration(grpcSettings.HealthCheckTimeout) * time.Second,
+-		},
++	config := tls.ConfigFromStreamSettings(settings)
++
++	var options []grpc.ServerOption
++	if config != nil {
++		// gRPC server may silently ignore TLS errors
++		options = append(options, grpc.Creds(credentials.NewTLS(config.GetTLSConfig(tls.WithNextProto("h2")))))
++	}
++	if grpcSettings.IdleTimeout > 0 || grpcSettings.HealthCheckTimeout > 0 {
++		options = append(options, grpc.KeepaliveParams(keepalive.ServerParameters{
++			Time:    time.Second * time.Duration(grpcSettings.IdleTimeout),
++			Timeout: time.Second * time.Duration(grpcSettings.HealthCheckTimeout),
++		}))
++	}
++
++	s := grpc.NewServer(options...)
++	listener.s = s
++
++	if settings.SocketSettings != nil && settings.SocketSettings.AcceptProxyProtocol {
++		errors.LogWarning(ctx, "accepting PROXY protocol")
+ 	}
+ 
+-	errors.LogDebug(ctx, "gRPC listen for tun `", l.tun, "` multi tun `", l.tunMulti, "`")
++	errors.LogDebug(ctx, "gRPC listen for service name `"+grpcSettings.getServiceName()+"` tun `"+grpcSettings.getTunStreamName()+"` multi tun `"+grpcSettings.getTunMultiStreamName()+"`")
++	encoding.RegisterGRPCServiceServerX(s, listener, grpcSettings.getServiceName(), grpcSettings.getTunStreamName(), grpcSettings.getTunMultiStreamName())
+ 	go func() {
+-		if err := l.server.Serve(l.listener); err != nil {
++		if err := s.Serve(listener.listener); err != nil {
+ 			errors.LogInfoInner(ctx, err, "Listener for gRPC ended")
+ 		}
+ 	}()
+ 
+-	return l, nil
++	return listener, nil
+ }
+diff --git a/transport/internet/tls/grpc.go b/transport/internet/tls/grpc.go
+new file mode 100644
+index 00000000..5a437bfc
+--- /dev/null
++++ b/transport/internet/tls/grpc.go
+@@ -0,0 +1,108 @@
++package tls
++
++import (
++	"context"
++	gotls "crypto/tls"
++	"net"
++	"net/url"
++	"strconv"
++
++	utls "github.com/refraction-networking/utls"
++	"google.golang.org/grpc/credentials"
++)
++
++// grpcUtlsInfo contains the auth information for a TLS authenticated connection.
++// It implements the AuthInfo interface.
++type grpcUtlsInfo struct {
++	State gotls.ConnectionState
++	credentials.CommonAuthInfo
++	// This API is experimental.
++	SPIFFEID *url.URL
++}
++
++// AuthType returns the type of TLSInfo as a string.
++func (t grpcUtlsInfo) AuthType() string {
++	return "utls"
++}
++
++// GetSecurityValue returns security info requested by channelz.
++func (t grpcUtlsInfo) GetSecurityValue() credentials.ChannelzSecurityValue {
++	v := &credentials.TLSChannelzSecurityValue{
++		StandardName: "0x" + strconv.FormatUint(uint64(t.State.CipherSuite), 16),
++	}
++	// Currently there's no way to get LocalCertificate info from tls package.
++	if len(t.State.PeerCertificates) > 0 {
++		v.RemoteCertificate = t.State.PeerCertificates[0].Raw
++	}
++	return v
++}
++
++// grpcUtls is the credentials required for authenticating a connection using TLS.
++type grpcUtls struct {
++	config      *gotls.Config
++	fingerprint *utls.ClientHelloID
++}
++
++func (c grpcUtls) Info() credentials.ProtocolInfo {
++	return credentials.ProtocolInfo{
++		SecurityProtocol: "tls",
++		SecurityVersion:  "1.2",
++		ServerName:       c.config.ServerName,
++	}
++}
++
++func (c *grpcUtls) ClientHandshake(ctx context.Context, authority string, rawConn net.Conn) (_ net.Conn, _ credentials.AuthInfo, err error) {
++	// use local cfg to avoid clobbering ServerName if using multiple endpoints
++	cfg := c.config.Clone()
++	if cfg.ServerName == "" {
++		serverName, _, err := net.SplitHostPort(authority)
++		if err != nil {
++			// If the authority had no host port or if the authority cannot be parsed, use it as-is.
++			serverName = authority
++		}
++		cfg.ServerName = serverName
++	}
++	conn := UClient(rawConn, cfg, c.fingerprint).(*UConn)
++	errChannel := make(chan error, 1)
++	go func() {
++		errChannel <- conn.HandshakeContext(ctx)
++		close(errChannel)
++	}()
++	select {
++	case err := <-errChannel:
++		if err != nil {
++			conn.Close()
++			return nil, nil, err
++		}
++	case <-ctx.Done():
++		conn.Close()
++		return nil, nil, ctx.Err()
++	}
++	tlsInfo := grpcUtlsInfo{
++		State: conn.ConnectionState(),
++		CommonAuthInfo: credentials.CommonAuthInfo{
++			SecurityLevel: credentials.PrivacyAndIntegrity,
++		},
++	}
++	return conn, tlsInfo, nil
++}
++
++// ServerHandshake will always panic. We don't support running uTLS as server.
++func (c *grpcUtls) ServerHandshake(net.Conn) (net.Conn, credentials.AuthInfo, error) {
++	panic("not available!")
++}
++
++func (c *grpcUtls) Clone() credentials.TransportCredentials {
++	return NewGrpcUtls(c.config, c.fingerprint)
++}
++
++func (c *grpcUtls) OverrideServerName(serverNameOverride string) error {
++	c.config.ServerName = serverNameOverride
++	return nil
++}
++
++// NewGrpcUtls uses c to construct a TransportCredentials based on uTLS.
++func NewGrpcUtls(c *gotls.Config, fingerprint *utls.ClientHelloID) credentials.TransportCredentials {
++	tc := &grpcUtls{c.Clone(), fingerprint}
++	return tc
++}

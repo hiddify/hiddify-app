@@ -1,0 +1,1492 @@
+diff --git a/app/dispatcher/default.go b/app/dispatcher/default.go
+index 19e17bd4..76bc788e 100644
+--- a/app/dispatcher/default.go
++++ b/app/dispatcher/default.go
+@@ -253,11 +253,12 @@ func (d *DefaultDispatcher) Dispatch(ctx context.Context, destination net.Destin
+ 	if !destination.IsValid() {
+ 		panic("Dispatcher: Invalid destination.")
+ 	}
+-	ob := session.OutboundFromContext(ctx)
+-	if ob == nil {
+-		ob = new(session.Outbound)
+-		ctx = session.ContextWithOutbound(ctx, ob)
++	outbounds := session.OutboundsFromContext(ctx)
++	if len(outbounds) == 0 {
++		outbounds = []*session.Outbound{{}}
++		ctx = session.ContextWithOutbounds(ctx, outbounds)
+ 	}
++	ob := outbounds[len(outbounds)-1]
+ 	ob.OriginalTarget = destination
+ 	ob.Target = destination
+ 	content := session.ContentFromContext(ctx)
+@@ -309,11 +310,12 @@ func (d *DefaultDispatcher) DispatchLink(ctx context.Context, destination net.De
+ 	if !destination.IsValid() {
+ 		return errors.New("Dispatcher: Invalid destination.")
+ 	}
+-	ob := session.OutboundFromContext(ctx)
+-	if ob == nil {
+-		ob = new(session.Outbound)
+-		ctx = session.ContextWithOutbound(ctx, ob)
++	outbounds := session.OutboundsFromContext(ctx)
++	if len(outbounds) == 0 {
++		outbounds = []*session.Outbound{{}}
++		ctx = session.ContextWithOutbounds(ctx, outbounds)
+ 	}
++	ob := outbounds[len(outbounds)-1]
+ 	ob.OriginalTarget = destination
+ 	ob.Target = destination
+ 	content := session.ContentFromContext(ctx)
+@@ -415,7 +417,8 @@ func (d *DefaultDispatcher) sniff(ctx context.Context, cReader *cachedReader, me
+ }
+ 
+ func (d *DefaultDispatcher) routedDispatch(ctx context.Context, link *buf.Link, destination net.Destination) {
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 
+ 	var handler outbound.Handler
+ 
+diff --git a/app/dispatcher/fakednssniffer.go b/app/dispatcher/fakednssniffer.go
+index bf8623ea..4c0e901c 100644
+--- a/app/dispatcher/fakednssniffer.go
++++ b/app/dispatcher/fakednssniffer.go
+@@ -23,7 +23,8 @@ func sniffFakeDNS(ctx context.Context, engine dns.FakeDNSEngine, target net.Dest
+ 
+ func newFakeDNSSniffer(engine dns.FakeDNSEngine) protocolSnifferWithMetadata {
+ 	return protocolSnifferWithMetadata{protocolSniffer: func(ctx context.Context, _ []byte) (SniffResult, error) {
+-		return sniffFakeDNS(ctx, engine, session.OutboundFromContext(ctx).Target)
++		outbounds := session.OutboundsFromContext(ctx)
++		return sniffFakeDNS(ctx, engine, outbounds[len(outbounds)-1].Target)
+ 	}, metadataSniffer: true}
+ }
+ 
+@@ -59,7 +60,8 @@ func (f DNSThenOthersSniffResult) Domain() string {
+ func newFakeDNSThenOthers(engine dns.FakeDNSEngine, others []protocolSnifferWithMetadata) protocolSnifferWithMetadata {
+ 	pool, _ := engine.(dns.FakeDNSEngineRev0)
+ 	return protocolSnifferWithMetadata{protocolSniffer: func(ctx context.Context, payload []byte) (SniffResult, error) {
+-		target := session.OutboundFromContext(ctx).Target
++		outbounds := session.OutboundsFromContext(ctx)
++		target := outbounds[len(outbounds)-1].Target
+ 		if result, err := sniffFakeDNS(ctx, engine, target); err == nil {
+ 			return result, nil
+ 		}
+diff --git a/app/proxyman/inbound/worker.go b/app/proxyman/inbound/worker.go
+index c6161368..eb9fc222 100644
+--- a/app/proxyman/inbound/worker.go
++++ b/app/proxyman/inbound/worker.go
+@@ -108,7 +108,7 @@ func (w *inboundWorker) handle(connCtx context.Context, conn stat.Connection) {
+ 		inbound.Conn = conn
+ 	}
+ 	ctx = session.ContextWithInbound(ctx, inbound)
+-	ctx = session.ContextWithOutbound(ctx, &session.Outbound{Target: target})
++	ctx = session.ContextWithOutbounds(ctx, []*session.Outbound{{Target: target}})
+ 	ctx = session.ContextWithContent(ctx, &session.Content{SniffingRequest: w.handler.SniffingRequest})
+ 	if err := w.handler.Proxy.Process(ctx, w.gateway.Network, conn, w.handler.dispatcher); err != nil {
+ 		errors.LogInfoInner(ctx, err, "connection ends")
+diff --git a/app/proxyman/outbound/handler.go b/app/proxyman/outbound/handler.go
+index e9d68c37..49bf0ced 100644
+--- a/app/proxyman/outbound/handler.go
++++ b/app/proxyman/outbound/handler.go
+@@ -158,8 +158,8 @@ func (h *Handler) Dispatch(ctx context.Context, link *buf.Link) {
+ 	stop := context.AfterFunc(h.Ctx, abort)
+ 	defer stop()
+ 
+-	ob := session.OutboundFromContext(ctx)
+-	ob.Name = h.Proxy.Name()
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if h.senderSettings != nil && h.senderSettings.TargetStrategy.HasStrategy() && ob.Target.Address.Family().IsDomain() {
+ 		if session.SkipDNSResolveFromContext(ctx) {
+ 			errors.LogInfo(ctx, "bypassing targetStrategy ", h.senderSettings.TargetStrategy, " for ", ob.Target, "; preserving target domain")
+@@ -227,14 +227,6 @@ func (h *Handler) Dispatch(ctx context.Context, link *buf.Link) {
+ 	common.Interrupt(reader)
+ }
+ 
+-// NewDialContext creates a separate session for a proxy's own connections.
+-// Reverse connections can start while the proxy is still being constructed.
+-func (h *Handler) NewDialContext(ctx context.Context, p proxy.Outbound, target net.Destination) context.Context {
+-	ob := &session.Outbound{Target: target, Name: p.Name()}
+-	h.SetOutboundGateway(ctx, ob)
+-	return session.ContextWithOutbound(ctx, ob)
+-}
+-
+ func (h *Handler) SetOutboundGateway(ctx context.Context, ob *session.Outbound) {
+ 	if ob.Gateway == nil && h.senderSettings != nil && h.senderSettings.Via != nil &&
+ 		(h.StreamSettings.SocketSettings == nil || len(h.StreamSettings.SocketSettings.DialerProxy) == 0) {
+diff --git a/app/proxyman/outbound/handler_test.go b/app/proxyman/outbound/handler_test.go
+index e65c90c4..cb236bd8 100644
+--- a/app/proxyman/outbound/handler_test.go
++++ b/app/proxyman/outbound/handler_test.go
+@@ -3,8 +3,6 @@ package outbound_test
+ import (
+ 	"context"
+ 	"fmt"
+-	"io"
+-	gonet "net"
+ 	"sync"
+ 	"sync/atomic"
+ 	"testing"
+@@ -14,12 +12,9 @@ import (
+ 	"github.com/xtls/xray-core/app/policy"
+ 	. "github.com/xtls/xray-core/app/proxyman/outbound"
+ 	"github.com/xtls/xray-core/app/stats"
+-	"github.com/xtls/xray-core/common/net"
+ 	"github.com/xtls/xray-core/common/serial"
+-	"github.com/xtls/xray-core/common/session"
+ 	core "github.com/xtls/xray-core/core"
+ 	"github.com/xtls/xray-core/proxy/freedom"
+-	"github.com/xtls/xray-core/transport/internet"
+ 	"github.com/xtls/xray-core/transport/internet/stat"
+ )
+ 
+@@ -28,64 +23,6 @@ func TestInterfaces(t *testing.T) {
+ 	var _ outbound.Manager = new(Manager)
+ }
+ 
+-func TestDialerProxySession(t *testing.T) {
+-	v, err := core.New(&core.Config{Outbound: []*core.OutboundHandlerConfig{{
+-		Tag:           "direct",
+-		ProxySettings: serial.ToTypedMessage(&freedom.Config{Firewall: []*freedom.FirewallConfig{{Action: freedom.RuleAction_Allow}}}),
+-	}}})
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	defer v.Close()
+-
+-	client, server := gonet.Pipe()
+-	defer server.Close()
+-	dialed := make(chan context.Context, 1)
+-	h := v.Outbound.GetHandler("direct").(*Handler)
+-	h.Transport, err = internet.DialerFromFunc(func(ctx context.Context, _ net.Destination, _ *internet.MemoryStreamConfig) (stat.Connection, error) {
+-		dialed <- ctx
+-		return client, nil
+-	})(t.Context(), nil)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-
+-	raw := new(net.TCPConn)
+-	in := &session.Inbound{Tag: "in", Conn: raw, CanSpliceCopy: 1}
+-	out := &session.Outbound{Name: "http", Target: net.TCPDestination(net.DomainAddress("example.com"), 443)}
+-	ctx := session.ContextWithOutbound(session.ContextWithInbound(t.Context(), in), out)
+-	proxyAddr := net.TCPDestination(net.LocalHostIP, 8080)
+-	conn, err := internet.DialSystem(ctx, proxyAddr, &internet.SocketConfig{DialerProxy: "direct"})
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	defer conn.Close()
+-	select {
+-	case child := <-dialed:
+-		if ob := session.OutboundFromContext(child); ob == nil || ob == out || ob.Name != "freedom" || ob.Tag != "direct" || ob.Target != proxyAddr {
+-			t.Fatalf("unexpected dialer outbound: %+v", ob)
+-		}
+-		if ib := session.InboundFromContext(child); ib == nil || ib.Tag != in.Tag || ib.Conn != nil {
+-			t.Fatalf("dialer must retain inbound metadata without the raw connection: %+v", ib)
+-		}
+-	case <-time.After(5 * time.Second):
+-		t.Fatal("dialer proxy did not dial")
+-	}
+-	if in.Conn != raw || in.CanSpliceCopy != 1 || out.Name != "http" || out.Target.Port != 443 {
+-		t.Fatal("dialer proxy overwrote the parent session")
+-	}
+-	if err := server.SetWriteDeadline(time.Now().Add(5 * time.Second)); err != nil {
+-		t.Fatal(err)
+-	}
+-	if _, err := io.WriteString(server, "reply"); err != nil {
+-		t.Fatal(err)
+-	}
+-	server.Close()
+-	if reply, err := io.ReadAll(conn); err != nil || string(reply) != "reply" {
+-		t.Fatalf("dialer proxy reply = %q, err = %v", reply, err)
+-	}
+-}
+-
+ func TestOutboundWithoutStatCounter(t *testing.T) {
+ 	config := &core.Config{
+ 		App: []*serial.TypedMessage{
+diff --git a/app/router/condition_test.go b/app/router/condition_test.go
+index 178a1614..79425346 100644
+--- a/app/router/condition_test.go
++++ b/app/router/condition_test.go
+@@ -22,7 +22,7 @@ func withBackground() *Context {
+ }
+ 
+ func withOutbound(outbound *session.Outbound) *Context {
+-	return ContextFromSession(session.ContextWithOutbound(context.Background(), outbound))
++	return ContextFromSession(session.ContextWithOutbounds(context.Background(), []*session.Outbound{outbound}))
+ }
+ 
+ func withInbound(inbound *session.Inbound) *Context {
+diff --git a/app/router/context.go b/app/router/context.go
+index cf67ddf7..51f54d54 100644
+--- a/app/router/context.go
++++ b/app/router/context.go
+@@ -77,7 +77,8 @@ func (c *Context) originalIPs() []net.IP {
+ 
+ // ContextFromSession collects the fields used during route selection.
+ func ContextFromSession(ctx context.Context) *Context {
+-	c := &Context{ctx: ctx, inbound: session.InboundFromContext(ctx), outbound: session.OutboundFromContext(ctx)}
++	outbounds := session.OutboundsFromContext(ctx)
++	c := &Context{ctx: ctx, inbound: session.InboundFromContext(ctx)}
+ 	if in := c.inbound; in != nil {
+ 		c.InboundTag, c.VlessRoute = in.Tag, in.VlessRoute
+ 		if in.Source.IsValid() {
+@@ -90,6 +91,9 @@ func ContextFromSession(ctx context.Context) *Context {
+ 			c.User, c.UserLevel = in.User.Email, uint16(in.User.Level)
+ 		}
+ 	}
++	if len(outbounds) > 0 {
++		c.outbound = outbounds[len(outbounds)-1]
++	}
+ 	if ob := c.outbound; ob != nil {
+ 		c.Network = ob.Target.Network
+ 		if ob.Target.IsValid() {
+diff --git a/app/router/lua_benchmark_test.go b/app/router/lua_benchmark_test.go
+index 26cad85d..7606e1bf 100644
+--- a/app/router/lua_benchmark_test.go
++++ b/app/router/lua_benchmark_test.go
+@@ -17,7 +17,7 @@ import (
+ func benchmarkRouteContext(target net.Destination) *Context {
+ 	ctx := session.ContextWithInbound(context.Background(), &session.Inbound{Tag: "in", Source: net.TCPDestination(net.LocalHostIP, 1234), Local: net.TCPDestination(net.LocalHostIP, 5678)})
+ 	ctx = session.ContextWithContent(ctx, &session.Content{Protocol: "tls"})
+-	return ContextFromSession(session.ContextWithOutbound(ctx, &session.Outbound{Target: target}))
++	return ContextFromSession(session.ContextWithOutbounds(ctx, []*session.Outbound{{Target: target}}))
+ }
+ 
+ func benchmarkRouteState(b *testing.B, r *Router, script string) *lua.LState {
+diff --git a/app/router/router_test.go b/app/router/router_test.go
+index aa300b1b..f51f03d3 100644
+--- a/app/router/router_test.go
++++ b/app/router/router_test.go
+@@ -47,9 +47,9 @@ func TestSimpleRouter(t *testing.T) {
+ 	r := new(Router)
+ 	common.Must(r.Init(context.TODO(), config, mockDNS, mockHs, nil))
+ 
+-	ctx := session.ContextWithOutbound(context.Background(), &session.Outbound{
++	ctx := session.ContextWithOutbounds(context.Background(), []*session.Outbound{{
+ 		Target: net.TCPDestination(net.DomainAddress("example.com"), 80),
+-	})
++	}})
+ 	route, err := r.PickRoute(ContextFromSession(ctx))
+ 	common.Must(err)
+ 	if tag := route.OutboundTag; tag != "test" {
+@@ -86,9 +86,9 @@ func TestSimpleBalancer(t *testing.T) {
+ 	r := new(Router)
+ 	common.Must(r.Init(context.TODO(), config, mockDNS, mockHs, nil))
+ 
+-	ctx := session.ContextWithOutbound(context.Background(), &session.Outbound{
++	ctx := session.ContextWithOutbounds(context.Background(), []*session.Outbound{{
+ 		Target: net.TCPDestination(net.DomainAddress("example.com"), 80),
+-	})
++	}})
+ 	route, err := r.PickRoute(ContextFromSession(ctx))
+ 	common.Must(err)
+ 	if tag := route.OutboundTag; tag != "test" {
+@@ -175,9 +175,9 @@ func TestIPOnDemand(t *testing.T) {
+ 	r := new(Router)
+ 	common.Must(r.Init(context.TODO(), config, mockDNS, nil, nil))
+ 
+-	ctx := session.ContextWithOutbound(context.Background(), &session.Outbound{
++	ctx := session.ContextWithOutbounds(context.Background(), []*session.Outbound{{
+ 		Target: net.TCPDestination(net.DomainAddress("example.com"), 80),
+-	})
++	}})
+ 	input := ContextFromSession(ctx)
+ 	route, err := r.PickRoute(input)
+ 	common.Must(err)
+@@ -226,9 +226,9 @@ func TestIPIfNonMatchDomain(t *testing.T) {
+ 	r := new(Router)
+ 	common.Must(r.Init(context.TODO(), config, mockDNS, nil, nil))
+ 
+-	ctx := session.ContextWithOutbound(context.Background(), &session.Outbound{
++	ctx := session.ContextWithOutbounds(context.Background(), []*session.Outbound{{
+ 		Target: net.TCPDestination(net.DomainAddress("example.com"), 80),
+-	})
++	}})
+ 	route, err := r.PickRoute(ContextFromSession(ctx))
+ 	common.Must(err)
+ 	if tag := route.OutboundTag; tag != "test" {
+@@ -265,9 +265,9 @@ func TestIPIfNonMatchIP(t *testing.T) {
+ 	r := new(Router)
+ 	common.Must(r.Init(context.TODO(), config, mockDNS, nil, nil))
+ 
+-	ctx := session.ContextWithOutbound(context.Background(), &session.Outbound{
++	ctx := session.ContextWithOutbounds(context.Background(), []*session.Outbound{{
+ 		Target: net.TCPDestination(net.LocalHostIP, 80),
+-	})
++	}})
+ 	route, err := r.PickRoute(ContextFromSession(ctx))
+ 	common.Must(err)
+ 	if tag := route.OutboundTag; tag != "test" {
+@@ -388,7 +388,7 @@ end`)
+ 	}
+ 	defer instance.Close()
+ 	r := instance.Router
+-	route, err := r.PickRoute(ContextFromSession(session.ContextWithOutbound(context.Background(), &session.Outbound{Target: net.TCPDestination(net.DomainAddress("example.com"), 80)})))
++	route, err := r.PickRoute(ContextFromSession(session.ContextWithOutbounds(context.Background(), []*session.Outbound{{Target: net.TCPDestination(net.DomainAddress("example.com"), 80)}})))
+ 	if err != nil || route.OutboundTag != "direct" || route.RuleTag != "outer-route" {
+ 		t.Fatalf("nested DNS routing = %v, %v", route, err)
+ 	}
+diff --git a/common/session/context.go b/common/session/context.go
+index b9a20da8..55506333 100644
+--- a/common/session/context.go
++++ b/common/session/context.go
+@@ -30,11 +30,13 @@ func InboundFromContext(ctx context.Context) *Inbound {
+ 	return nil
+ }
+ 
+-func ContextWithOutbound(ctx context.Context, outbound *Outbound) context.Context {
+-	return context.WithValue(ctx, outboundSessionKey, outbound)
++func ContextWithOutbounds(ctx context.Context, outbounds []*Outbound) context.Context {
++	return context.WithValue(ctx, outboundSessionKey, outbounds)
+ }
+ 
+ func SubContextFromMuxInbound(ctx context.Context) context.Context {
++	newOutbounds := []*Outbound{{}}
++
+ 	content := ContentFromContext(ctx)
+ 	newContent := Content{}
+ 	if content != nil {
+@@ -43,12 +45,14 @@ func SubContextFromMuxInbound(ctx context.Context) context.Context {
+ 			panic("content.Attributes != nil")
+ 		}
+ 	}
+-	return ContextWithContent(ContextWithOutbound(ctx, new(Outbound)), &newContent)
++	return ContextWithContent(ContextWithOutbounds(ctx, newOutbounds), &newContent)
+ }
+ 
+-func OutboundFromContext(ctx context.Context) *Outbound {
+-	ob, _ := ctx.Value(outboundSessionKey).(*Outbound)
+-	return ob
++func OutboundsFromContext(ctx context.Context) []*Outbound {
++	if outbounds, ok := ctx.Value(outboundSessionKey).([]*Outbound); ok {
++		return outbounds
++	}
++	return nil
+ }
+ 
+ func ContextWithContent(ctx context.Context, content *Content) context.Context {
+diff --git a/common/session/session.go b/common/session/session.go
+index 700a9ff2..7de17d0f 100644
+--- a/common/session/session.go
++++ b/common/session/session.go
+@@ -59,6 +59,9 @@ type Outbound struct {
+ 	Tag string
+ 	// Name of the outbound proxy that handles the connection.
+ 	Name string
++	// CanSpliceCopy is a property for this connection
++	// 1 = can, 2 = after processing protocol info should be able to, 3 = cannot
++	CanSpliceCopy int
+ }
+ 
+ // SniffingRequest controls the behavior of content sniffing. They are from inbound config. Read-only
+diff --git a/proxy/dns/dns.go b/proxy/dns/dns.go
+index 2c2d6ddd..db914ba9 100644
+--- a/proxy/dns/dns.go
++++ b/proxy/dns/dns.go
+@@ -148,16 +148,14 @@ func (h *Handler) applyRules(qType dnsmessage.Type, domain string) (RuleAction,
+ 	return RuleAction_Return, dnsmessage.RCodeSuccess
+ }
+ 
+-func (h *Handler) Name() string {
+-	return "dns"
+-}
+-
+ // Process implements proxy.Outbound.
+ func (h *Handler) Process(ctx context.Context, link *buf.Link) error {
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if !ob.Target.IsValid() {
+ 		return errors.New("invalid outbound")
+ 	}
++	ob.Name = "dns"
+ 
+ 	srcNetwork := ob.Target.Network
+ 
+diff --git a/proxy/dokodemo/dokodemo.go b/proxy/dokodemo/dokodemo.go
+index 2b376d9c..d9ed53c3 100644
+--- a/proxy/dokodemo/dokodemo.go
++++ b/proxy/dokodemo/dokodemo.go
+@@ -123,9 +123,13 @@ func (d *DokodemoDoor) Process(ctx context.Context, network net.Network, conn st
+ 
+ 	destinationOverridden := false
+ 	if d.config.FollowRedirect {
+-		if ob := session.OutboundFromContext(ctx); ob != nil && ob.Target.IsValid() {
+-			dest = ob.Target
+-			destinationOverridden = true
++		outbounds := session.OutboundsFromContext(ctx)
++		if len(outbounds) > 0 {
++			ob := outbounds[len(outbounds)-1]
++			if ob.Target.IsValid() {
++				dest = ob.Target
++				destinationOverridden = true
++			}
+ 		}
+ 		iConn := stat.TryUnwrapStatsConn(conn)
+ 		if tlsConn, ok := iConn.(tls.Interface); ok {
+diff --git a/proxy/freedom/freedom.go b/proxy/freedom/freedom.go
+index e580c12f..e163b1d4 100644
+--- a/proxy/freedom/freedom.go
++++ b/proxy/freedom/freedom.go
+@@ -311,16 +311,15 @@ func isValidAddress(addr *net.IPOrDomain) bool {
+ 	return a != net.AnyIP && a != net.AnyIPv6
+ }
+ 
+-func (h *Handler) Name() string {
+-	return "freedom"
+-}
+-
+ // Process implements proxy.Outbound.
+ func (h *Handler) Process(ctx context.Context, link *buf.Link) error {
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if !ob.Target.IsValid() {
+ 		return errors.New("target not specified.")
+ 	}
++	ob.Name = "freedom"
++	ob.CanSpliceCopy = 1
+ 
+ 	if !h.usesDialerProxy && len(h.firewall) > 0 {
+ 		rule := h.firewall[0]
+@@ -484,7 +483,13 @@ func (h *Handler) Process(ctx context.Context, link *buf.Link) error {
+ 	responseDone := func() error {
+ 		defer timer.SetTimeout(plcy.Timeouts.UplinkOnly)
+ 		if destination.Network == net.Network_TCP && useSplice.Load() && proxy.IsRAWTransportWithoutSecurity(conn) { // it would be tls conn in special use case of MITM, we need to let link handle traffic
+-			return proxy.CopyRawConnIfExist(ctx, conn, output, timer)
++			var writeConn net.Conn
++			var inTimer *signal.ActivityTimer
++			if inbound := session.InboundFromContext(ctx); inbound != nil && inbound.Conn != nil {
++				writeConn = inbound.Conn
++				inTimer = inbound.Timer
++			}
++			return proxy.CopyRawConnIfExist(ctx, conn, writeConn, link.Writer, timer, inTimer)
+ 		}
+ 		var reader buf.Reader
+ 		if destination.Network == net.Network_TCP {
+diff --git a/proxy/freedom/freedom_test.go b/proxy/freedom/freedom_test.go
+index b21d7ca8..29daf879 100644
+--- a/proxy/freedom/freedom_test.go
++++ b/proxy/freedom/freedom_test.go
+@@ -24,9 +24,9 @@ func TestUnconditionalBlockFastPath(t *testing.T) {
+ 			}}}, nil); err != nil {
+ 				t.Fatal(err)
+ 			}
+-			ctx := session.ContextWithOutbound(context.Background(), &session.Outbound{
++			ctx := session.ContextWithOutbounds(context.Background(), []*session.Outbound{{
+ 				Target: net.Destination{Network: network, Address: net.DomainAddress("blocked.invalid"), Port: 443},
+-			})
++			}})
+ 			var output bytes.Buffer
+ 			link := &buf.Link{
+ 				Reader: buf.NewReader(bytes.NewReader(nil)),
+diff --git a/proxy/http/client.go b/proxy/http/client.go
+index c0a30cbb..8ef414f9 100644
+--- a/proxy/http/client.go
++++ b/proxy/http/client.go
+@@ -80,11 +80,13 @@ func NewClient(ctx context.Context, config *ClientConfig) (*Client, error) {
+ 
+ // Process implements proxy.Outbound.Process. We first create a socket tunnel via HTTP CONNECT method, then redirect all inbound traffic to that tunnel.
+ func (c *Client) Process(ctx context.Context, link *buf.Link) error {
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if !ob.Target.IsValid() {
+ 		return errors.New("target not specified.")
+ 	}
+-
++	ob.Name = "http"
++	ob.CanSpliceCopy = 2
+ 	target := ob.Target
+ 	targetAddr := target.NetAddr()
+ 
+@@ -152,6 +154,7 @@ func (c *Client) Process(ctx context.Context, link *buf.Link) error {
+ 		return buf.Copy(link.Reader, buf.NewWriter(conn), buf.UpdateActivity(timer))
+ 	}
+ 	responseFunc := func() error {
++		ob.CanSpliceCopy = 1
+ 		defer timer.SetTimeout(p.Timeouts.UplinkOnly)
+ 		return buf.Copy(buf.NewReader(conn), link.Writer, buf.UpdateActivity(timer))
+ 	}
+@@ -164,10 +167,6 @@ func (c *Client) Process(ctx context.Context, link *buf.Link) error {
+ 	return nil
+ }
+ 
+-func (c *Client) Name() string {
+-	return "http"
+-}
+-
+ // fillRequestHeader will fill out the template of the headers
+ func fillRequestHeader(ctx context.Context, header []*Header) ([]*Header, error) {
+ 	if len(header) == 0 {
+@@ -175,7 +174,8 @@ func fillRequestHeader(ctx context.Context, header []*Header) ([]*Header, error)
+ 	}
+ 
+ 	inbound := session.InboundFromContext(ctx)
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 
+ 	var src net.Destination
+ 	if inbound != nil {
+diff --git a/proxy/hysteria/client.go b/proxy/hysteria/client.go
+index 64981d45..af6869f1 100644
+--- a/proxy/hysteria/client.go
++++ b/proxy/hysteria/client.go
+@@ -53,16 +53,14 @@ func NewClient(ctx context.Context, config *ClientConfig) (*Client, error) {
+ 	}, nil
+ }
+ 
+-func (c *Client) Name() string {
+-	return "hysteria"
+-}
+-
+ func (c *Client) Process(ctx context.Context, link *buf.Link) error {
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if !ob.Target.IsValid() {
+ 		return errors.New("target not specified")
+ 	}
+-
++	ob.Name = "hysteria"
++	ob.CanSpliceCopy = 3
+ 	target := ob.Target
+ 
+ 	conn, err := c.parent.Transport.Dial(hysteria.ContextWithDatagram(ctx, target.Network == net.Network_UDP), c.server.Destination)
+diff --git a/proxy/loopback/loopback.go b/proxy/loopback/loopback.go
+index cbcdfc88..94f6c222 100644
+--- a/proxy/loopback/loopback.go
++++ b/proxy/loopback/loopback.go
+@@ -17,15 +17,13 @@ type Loopback struct {
+ 	dispatcherInstance routing.Dispatcher
+ }
+ 
+-func (l *Loopback) Name() string {
+-	return "loopback"
+-}
+-
+ func (l *Loopback) Process(ctx context.Context, link *buf.Link) error {
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if !ob.Target.IsValid() {
+ 		return errors.New("target not specified.")
+ 	}
++	ob.Name = "loopback"
+ 	destination := ob.Target
+ 
+ 	errors.LogInfo(ctx, "opening connection to ", destination)
+diff --git a/proxy/masque/client.go b/proxy/masque/client.go
+index 2898f20b..1d93a3aa 100644
+--- a/proxy/masque/client.go
++++ b/proxy/masque/client.go
+@@ -104,15 +104,14 @@ func NewClient(ctx context.Context, config *ClientConfig) (*Client, error) {
+ 	return c, nil
+ }
+ 
+-func (c *Client) Name() string {
+-	return "masque"
+-}
+-
+ func (c *Client) Process(ctx context.Context, link *buf.Link) error {
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if !ob.Target.IsValid() {
+ 		return errors.New("target not specified")
+ 	}
++	ob.Name = "masque"
++	ob.CanSpliceCopy = 3
+ 
+ 	xmuxClient, t, err := c.getTunnel(ctx)
+ 	if err != nil {
+diff --git a/proxy/proxy.go b/proxy/proxy.go
+index 0ee870b4..cb5314dd 100644
+--- a/proxy/proxy.go
++++ b/proxy/proxy.go
+@@ -64,11 +64,8 @@ type Inbound interface {
+ 	Process(context.Context, net.Network, stat.Connection, routing.Dispatcher) error
+ }
+ 
+-// An Outbound processes outbound connections.
++// An Outbound process outbound connections.
+ type Outbound interface {
+-	// Name returns the outbound protocol name.
+-	Name() string
+-
+ 	// Process processes the given connection.
+ 	Process(context.Context, *buf.Link) error
+ }
+@@ -173,12 +170,13 @@ type VisionReader struct {
+ 	conn         net.Conn
+ 	input        *bytes.Reader
+ 	rawInput     **bytes.Buffer
++	ob           *session.Outbound
+ 
+ 	// internal
+ 	directReadCounter stats.Counter
+ }
+ 
+-func NewVisionReader(reader buf.Reader, trafficState *TrafficState, isUplink bool, ctx context.Context, conn net.Conn, input *bytes.Reader, rawInput **bytes.Buffer) *VisionReader {
++func NewVisionReader(reader buf.Reader, trafficState *TrafficState, isUplink bool, ctx context.Context, conn net.Conn, input *bytes.Reader, rawInput **bytes.Buffer, ob *session.Outbound) *VisionReader {
+ 	return &VisionReader{
+ 		Reader:       reader,
+ 		trafficState: trafficState,
+@@ -187,6 +185,7 @@ func NewVisionReader(reader buf.Reader, trafficState *TrafficState, isUplink boo
+ 		conn:         conn,
+ 		input:        input,
+ 		rawInput:     rawInput,
++		ob:           ob,
+ 	}
+ }
+ 
+@@ -262,6 +261,14 @@ func (w *VisionReader) ReadMultiBuffer() (buf.MultiBuffer, error) {
+ 		}
+ 		w.rawInput = nil
+ 
++		if inbound := session.InboundFromContext(w.ctx); inbound != nil && inbound.Conn != nil {
++			// if w.isUplink && inbound.CanSpliceCopy == 2 { // TODO: enable uplink splice
++			// 	inbound.CanSpliceCopy = 1
++			// }
++			if !w.isUplink && w.ob != nil && w.ob.CanSpliceCopy == 2 { // ob need to be passed in due to context can have more than one ob
++				w.ob.CanSpliceCopy = 1
++			}
++		}
+ 		SuppressOuterCloseNotify(w.conn)
+ 		readerConn, readCounter, _ := UnwrapRawConn(w.conn)
+ 		w.directReadCounter = readCounter
+@@ -278,6 +285,7 @@ type VisionWriter struct {
+ 	ctx          context.Context
+ 	isUplink     bool
+ 	conn         net.Conn
++	ob           *session.Outbound
+ 
+ 	// internal
+ 	writeOnceUserUUID  []byte
+@@ -289,7 +297,7 @@ type VisionWriter struct {
+ 	testseed []uint32
+ }
+ 
+-func NewVisionWriter(writer buf.Writer, trafficState *TrafficState, isUplink bool, ctx context.Context, conn net.Conn, testseed []uint32) *VisionWriter {
++func NewVisionWriter(writer buf.Writer, trafficState *TrafficState, isUplink bool, ctx context.Context, conn net.Conn, ob *session.Outbound, testseed []uint32) *VisionWriter {
+ 	w := make([]byte, len(trafficState.UserUUID))
+ 	copy(w, trafficState.UserUUID)
+ 	if len(testseed) < 4 {
+@@ -302,6 +310,7 @@ func NewVisionWriter(writer buf.Writer, trafficState *TrafficState, isUplink boo
+ 		writeOnceUserUUID: w,
+ 		isUplink:          isUplink,
+ 		conn:              conn,
++		ob:                ob,
+ 		testseed:          testseed,
+ 	}
+ }
+@@ -324,6 +333,9 @@ func (w *VisionWriter) WriteMultiBuffer(mb buf.MultiBuffer) error {
+ 			if !w.isUplink && inbound.CanSpliceCopy == 2 {
+ 				spliceReadyInbound = inbound
+ 			}
++			// if w.isUplink && w.ob != nil && w.ob.CanSpliceCopy == 2 { // TODO: enable uplink splice
++			// 	w.ob.CanSpliceCopy = 1
++			// }
+ 		}
+ 		SuppressOuterCloseNotify(w.conn)
+ 		rawConn, _, writerCounter := UnwrapRawConn(w.conn)
+@@ -712,36 +724,49 @@ func UnwrapRawConn(conn net.Conn) (net.Conn, stats.Counter, stats.Counter) {
+ // see https://github.com/golang/go/blob/8af21751f066eced273ca3ce49506b366847c623/src/internal/poll/splice_linux.go#L25
+ const maxSpliceSize = 1 << 20
+ 
+-// CopyRawConnIfExist switches to splice once the inbound can accept raw bytes.
+-func CopyRawConnIfExist(ctx context.Context, readerConn net.Conn, writer buf.Writer, timer *signal.ActivityTimer) error {
++// CopyRawConnIfExist use the most efficient copy method.
++// - If caller don't want to turn on splice, do not pass in both reader conn and writer conn
++// - writer are from *buf.Link
++func CopyRawConnIfExist(ctx context.Context, readerConn net.Conn, writerConn net.Conn, writer buf.Writer, timer *signal.ActivityTimer, inTimer *signal.ActivityTimer) error {
+ 	readerConn, readCounter, _ := UnwrapRawConn(readerConn)
++	writerConn, _, writeCounter := UnwrapRawConn(writerConn)
+ 	reader := buf.NewReader(readerConn)
+ 	if runtime.GOOS != "linux" && runtime.GOOS != "android" {
+ 		return readV(ctx, reader, writer, timer, readCounter)
+ 	}
+-	inbound := session.InboundFromContext(ctx)
+-	if inbound == nil || inbound.Conn == nil || inbound.CanSpliceCopy == 3 {
++	tc, ok := writerConn.(*net.TCPConn)
++	if !ok || readerConn == nil || writerConn == nil {
+ 		return readV(ctx, reader, writer, timer, readCounter)
+ 	}
+-	// A Vision connection may still wrap another transport or a dialerProxy pipe.
+-	switch readerConn.(type) {
+-	case *net.TCPConn, *net.UnixConn:
+-	default:
++	inbound := session.InboundFromContext(ctx)
++	if inbound == nil || inbound.CanSpliceCopy == 3 {
+ 		return readV(ctx, reader, writer, timer, readCounter)
+ 	}
+-	writerConn, _, writeCounter := UnwrapRawConn(inbound.Conn)
+-	tc, ok := writerConn.(*net.TCPConn)
+-	if !ok {
++	outbounds := session.OutboundsFromContext(ctx)
++	if len(outbounds) == 0 {
+ 		return readV(ctx, reader, writer, timer, readCounter)
+ 	}
++	for _, ob := range outbounds {
++		if ob.CanSpliceCopy == 3 {
++			return readV(ctx, reader, writer, timer, readCounter)
++		}
++	}
+ 
+ 	for {
+-		if inbound.CanSpliceCopy == 1 {
++		inbound := session.InboundFromContext(ctx)
++		outbounds := session.OutboundsFromContext(ctx)
++		splice := inbound.CanSpliceCopy == 1
++		for _, ob := range outbounds {
++			if ob.CanSpliceCopy != 1 {
++				splice = false
++			}
++		}
++		if splice {
+ 			errors.LogDebug(ctx, "CopyRawConn splice")
+ 			statWriter, _ := writer.(*buf.SizeStatWriter)
+ 			//runtime.Gosched() // necessary
+ 			timer.SetTimeout(24 * time.Hour) // prevent leak, just in case
+-			if inTimer := inbound.Timer; inTimer != nil {
++			if inTimer != nil {
+ 				inTimer.SetTimeout(24 * time.Hour)
+ 			}
+ 			// splice in chunks so stats move during the transfer, not only when it ends.
+diff --git a/proxy/shadowsocks/client.go b/proxy/shadowsocks/client.go
+index 115beb87..5c52c059 100644
+--- a/proxy/shadowsocks/client.go
++++ b/proxy/shadowsocks/client.go
+@@ -44,17 +44,15 @@ func NewClient(ctx context.Context, config *ClientConfig) (*Client, error) {
+ 	return client, nil
+ }
+ 
+-func (c *Client) Name() string {
+-	return "shadowsocks"
+-}
+-
+ // Process implements OutboundHandler.Process().
+ func (c *Client) Process(ctx context.Context, link *buf.Link) error {
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if !ob.Target.IsValid() {
+ 		return errors.New("target not specified")
+ 	}
+-
++	ob.Name = "shadowsocks"
++	ob.CanSpliceCopy = 3
+ 	destination := ob.Target
+ 	network := destination.Network
+ 
+diff --git a/proxy/shadowsocks_2022/outbound.go b/proxy/shadowsocks_2022/outbound.go
+index 6fa1b4f6..37c1da2a 100644
+--- a/proxy/shadowsocks_2022/outbound.go
++++ b/proxy/shadowsocks_2022/outbound.go
+@@ -64,16 +64,14 @@ func NewClient(ctx context.Context, config *ClientConfig) (*Outbound, error) {
+ 	}, nil
+ }
+ 
+-func (o *Outbound) Name() string {
+-	return "shadowsocks-2022"
+-}
+-
+ func (o *Outbound) Process(ctx context.Context, link *buf.Link) error {
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if !ob.Target.IsValid() {
+ 		return errors.New("target not specified")
+ 	}
+-
++	ob.Name = "shadowsocks-2022"
++	ob.CanSpliceCopy = 3
+ 	destination := ob.Target
+ 	network := destination.Network
+ 
+diff --git a/proxy/socks/client.go b/proxy/socks/client.go
+index fd050962..8d4498ef 100644
+--- a/proxy/socks/client.go
++++ b/proxy/socks/client.go
+@@ -45,17 +45,15 @@ func NewClient(ctx context.Context, config *ClientConfig) (*Client, error) {
+ 	return c, nil
+ }
+ 
+-func (c *Client) Name() string {
+-	return "socks"
+-}
+-
+ // Process implements proxy.Outbound.Process.
+ func (c *Client) Process(ctx context.Context, link *buf.Link) error {
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if !ob.Target.IsValid() {
+ 		return errors.New("target not specified.")
+ 	}
+-
++	ob.Name = "socks"
++	ob.CanSpliceCopy = 2
+ 	// Destination of the inner request.
+ 	destination := ob.Target
+ 
+@@ -132,6 +130,7 @@ func (c *Client) Process(ctx context.Context, link *buf.Link) error {
+ 			return buf.Copy(link.Reader, buf.NewWriter(conn), buf.UpdateActivity(timer))
+ 		}
+ 		responseFunc = func() error {
++			ob.CanSpliceCopy = 1
+ 			defer timer.SetTimeout(p.Timeouts.UplinkOnly)
+ 			return buf.Copy(buf.NewReader(conn), link.Writer, buf.UpdateActivity(timer))
+ 		}
+@@ -150,6 +149,7 @@ func (c *Client) Process(ctx context.Context, link *buf.Link) error {
+ 			return buf.Copy(link.Reader, writer, buf.UpdateActivity(timer))
+ 		}
+ 		responseFunc = func() error {
++			ob.CanSpliceCopy = 1
+ 			defer timer.SetTimeout(p.Timeouts.UplinkOnly)
+ 			reader := &UDPReader{Reader: udpConn}
+ 			return buf.Copy(reader, link.Writer, buf.UpdateActivity(timer))
+diff --git a/proxy/trojan/client.go b/proxy/trojan/client.go
+index 05396248..9c43cee8 100644
+--- a/proxy/trojan/client.go
++++ b/proxy/trojan/client.go
+@@ -44,17 +44,15 @@ func NewClient(ctx context.Context, config *ClientConfig) (*Client, error) {
+ 	return client, nil
+ }
+ 
+-func (c *Client) Name() string {
+-	return "trojan"
+-}
+-
+ // Process implements OutboundHandler.Process().
+ func (c *Client) Process(ctx context.Context, link *buf.Link) error {
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if !ob.Target.IsValid() {
+ 		return errors.New("target not specified")
+ 	}
+-
++	ob.Name = "trojan"
++	ob.CanSpliceCopy = 3
+ 	destination := ob.Target
+ 	network := destination.Network
+ 
+diff --git a/proxy/tun/tun_system_dns.go b/proxy/tun/tun_system_dns.go
+index 3412a4c5..d2f29672 100644
+--- a/proxy/tun/tun_system_dns.go
++++ b/proxy/tun/tun_system_dns.go
+@@ -68,9 +68,9 @@ var verifyDNSRouting = func(ctx context.Context, inboundTag, source, address str
+ 		Tag:    inboundTag,
+ 		Source: xnet.UDPDestination(xnet.IPAddress(src.AsSlice()), probeSourcePort),
+ 	})
+-	queryCtx = session.ContextWithOutbound(queryCtx, &session.Outbound{
++	queryCtx = session.ContextWithOutbounds(queryCtx, []*session.Outbound{{
+ 		Target: xnet.UDPDestination(xnet.IPAddress(ip.AsSlice()), 53),
+-	})
++	}})
+ 
+ 	route, err := r.PickRoute(router.ContextFromSession(queryCtx))
+ 	if err != nil {
+diff --git a/proxy/vision_test.go b/proxy/vision_test.go
+index 25515321..523a050a 100644
+--- a/proxy/vision_test.go
++++ b/proxy/vision_test.go
+@@ -74,7 +74,7 @@ func TestVisionWriterSwitchesOnBackToBackRecords(t *testing.T) {
+ 		state.IsTLS, state.IsTLS12orAbove, state.EnableXtls = true, true, true
+ 
+ 		padded, raw := &recordWriter{}, &recordConn{}
+-		w := NewVisionWriter(padded, state, true, context.Background(), raw, nil)
++		w := NewVisionWriter(padded, state, true, context.Background(), raw, nil, nil)
+ 		for i, j := 0, 0; i < len(c.stream); j++ {
+ 			n := 65536
+ 			if j < len(c.batches) {
+diff --git a/proxy/vless/encoding/addons.go b/proxy/vless/encoding/addons.go
+index 78f935a9..724de777 100644
+--- a/proxy/vless/encoding/addons.go
++++ b/proxy/vless/encoding/addons.go
+@@ -8,6 +8,7 @@ import (
+ 	"github.com/xtls/xray-core/common/buf"
+ 	"github.com/xtls/xray-core/common/errors"
+ 	"github.com/xtls/xray-core/common/protocol"
++	"github.com/xtls/xray-core/common/session"
+ 	"github.com/xtls/xray-core/proxy"
+ 	"github.com/xtls/xray-core/proxy/vless"
+ 	"google.golang.org/protobuf/proto"
+@@ -62,12 +63,12 @@ func DecodeHeaderAddons(buffer *buf.Buffer, reader io.Reader) (*Addons, error) {
+ }
+ 
+ // EncodeBodyAddons returns a Writer that auto-encrypt content written by caller.
+-func EncodeBodyAddons(writer buf.Writer, request *protocol.RequestHeader, requestAddons *Addons, state *proxy.TrafficState, isUplink bool, context context.Context, conn net.Conn) buf.Writer {
++func EncodeBodyAddons(writer buf.Writer, request *protocol.RequestHeader, requestAddons *Addons, state *proxy.TrafficState, isUplink bool, context context.Context, conn net.Conn, ob *session.Outbound) buf.Writer {
+ 	if request.Command == protocol.RequestCommandUDP {
+ 		return NewMultiLengthPacketWriter(writer)
+ 	}
+ 	if requestAddons.Flow == vless.XRV {
+-		return proxy.NewVisionWriter(writer, state, isUplink, context, conn, request.User.Account.(*vless.MemoryAccount).Testseed)
++		return proxy.NewVisionWriter(writer, state, isUplink, context, conn, ob, request.User.Account.(*vless.MemoryAccount).Testseed)
+ 	}
+ 	return writer
+ }
+diff --git a/proxy/vless/encoding/encoding.go b/proxy/vless/encoding/encoding.go
+index 6c586deb..6cbacd8d 100644
+--- a/proxy/vless/encoding/encoding.go
++++ b/proxy/vless/encoding/encoding.go
+@@ -8,6 +8,7 @@ import (
+ 	"github.com/xtls/xray-core/common/errors"
+ 	"github.com/xtls/xray-core/common/net"
+ 	"github.com/xtls/xray-core/common/protocol"
++	"github.com/xtls/xray-core/common/session"
+ 	"github.com/xtls/xray-core/common/signal"
+ 	"github.com/xtls/xray-core/common/uuid"
+ 	"github.com/xtls/xray-core/proxy"
+@@ -176,7 +177,13 @@ func XtlsRead(reader buf.Reader, writer buf.Writer, timer *signal.ActivityTimer,
+ 	err := func() error {
+ 		for {
+ 			if isUplink && trafficState.Inbound.UplinkReaderDirectCopy || !isUplink && trafficState.Outbound.DownlinkReaderDirectCopy {
+-				return proxy.CopyRawConnIfExist(ctx, conn, writer, timer)
++				var writerConn net.Conn
++				var inTimer *signal.ActivityTimer
++				if inbound := session.InboundFromContext(ctx); inbound != nil && inbound.Conn != nil {
++					writerConn = inbound.Conn
++					inTimer = inbound.Timer
++				}
++				return proxy.CopyRawConnIfExist(ctx, conn, writerConn, writer, timer, inTimer)
+ 			}
+ 			buffer, err := reader.ReadMultiBuffer()
+ 			if !buffer.IsEmpty() {
+diff --git a/proxy/vless/inbound/inbound.go b/proxy/vless/inbound/inbound.go
+index b134774c..fc5fede3 100644
+--- a/proxy/vless/inbound/inbound.go
++++ b/proxy/vless/inbound/inbound.go
+@@ -642,14 +642,14 @@ func (h *Handler) Process(ctx context.Context, network net.Network, connection s
+ 	trafficState := proxy.NewTrafficState(userSentID)
+ 	clientReader := encoding.DecodeBodyAddons(reader, request, requestAddons)
+ 	if requestAddons.Flow == vless.XRV {
+-		clientReader = proxy.NewVisionReader(clientReader, trafficState, true, ctx, connection, input, rawInput)
++		clientReader = proxy.NewVisionReader(clientReader, trafficState, true, ctx, connection, input, rawInput, nil)
+ 	}
+ 
+ 	bufferWriter := buf.NewBufferedWriter(buf.NewWriter(connection))
+ 	if err := encoding.EncodeResponseHeader(bufferWriter, request, &encoding.Addons{}); err != nil {
+ 		return errors.New("failed to encode response header").Base(err)
+ 	}
+-	clientWriter := encoding.EncodeBodyAddons(bufferWriter, request, requestAddons, trafficState, false, ctx, connection)
++	clientWriter := encoding.EncodeBodyAddons(bufferWriter, request, requestAddons, trafficState, false, ctx, connection, nil)
+ 	bufferWriter.SetFlushNext()
+ 	link := &buf.Link{Reader: clientReader, Writer: clientWriter}
+ 
+diff --git a/proxy/vless/multiplex/client.go b/proxy/vless/multiplex/client.go
+index 27ca29de..7407d5d8 100644
+--- a/proxy/vless/multiplex/client.go
++++ b/proxy/vless/multiplex/client.go
+@@ -46,7 +46,8 @@ func (c *Client) Dispatch(ctx context.Context, link *buf.Link) (bool, error) {
+ 		return false, nil
+ 	}
+ 	pool := c.tcp
+-	target := session.OutboundFromContext(ctx).Target
++	outbounds := session.OutboundsFromContext(ctx)
++	target := outbounds[len(outbounds)-1].Target
+ 	if target.Network == net.Network_UDP && c.udp != nil {
+ 		pool = c.udp
+ 	}
+diff --git a/proxy/vless/multiplex/client_test.go b/proxy/vless/multiplex/client_test.go
+index 4f15dcdd..053ab50f 100644
+--- a/proxy/vless/multiplex/client_test.go
++++ b/proxy/vless/multiplex/client_test.go
+@@ -27,9 +27,9 @@ func TestXDrivePoolLimits(t *testing.T) {
+ }
+ 
+ func TestClientUDP443Policy(t *testing.T) {
+-	ctx := session.ContextWithOutbound(t.Context(), &session.Outbound{
++	ctx := session.ContextWithOutbounds(t.Context(), []*session.Outbound{{
+ 		Target: net.UDPDestination(net.LocalHostIP, 443),
+-	})
++	}})
+ 	for _, policy := range []string{"reject", "skip"} {
+ 		t.Run(policy, func(t *testing.T) {
+ 			opened := false
+@@ -49,9 +49,9 @@ func TestClientUDP443Policy(t *testing.T) {
+ }
+ 
+ func TestClientWithoutPoolLeavesUDP443ToOutbound(t *testing.T) {
+-	ctx := session.ContextWithOutbound(t.Context(), &session.Outbound{
++	ctx := session.ContextWithOutbounds(t.Context(), []*session.Outbound{{
+ 		Target: net.UDPDestination(net.LocalHostIP, 443),
+-	})
++	}})
+ 	client := NewClient(ctx, &vless.Multiplex{XudpProxyUDP443: "reject"}, "", nil)
+ 	if handled, err := client.Dispatch(ctx, &buf.Link{}); handled || err != nil {
+ 		t.Fatalf("Dispatch without a pool = (%t, %v), want fallback", handled, err)
+@@ -110,7 +110,7 @@ func TestClientWorkerClose(t *testing.T) {
+ 	worker1 := NewSession(ctx, &buf.Link{Writer: buf.Discard})
+ 	common.Must(pool.Admit(ctx, worker1))
+ 	tr1, tw1 := pipe.New(pipe.WithoutSizeLimit())
+-	ctx1 := session.ContextWithOutbound(context.Background(), &session.Outbound{Target: net.TCPDestination(net.DomainAddress("www.example.com"), 80)})
++	ctx1 := session.ContextWithOutbounds(context.Background(), []*session.Outbound{{Target: net.TCPDestination(net.DomainAddress("www.example.com"), 80)}})
+ 	child1 := NewSession(ctx1, &buf.Link{Reader: tr1, Writer: tw1})
+ 	common.Must(pool.Admit(ctx1, child1))
+ 	go fetchInput(ctx1, child1)
+@@ -122,7 +122,7 @@ func TestClientWorkerClose(t *testing.T) {
+ 		t.Fatal("first worker did not close")
+ 	}
+ 	tr2, tw2 := pipe.New(pipe.WithoutSizeLimit())
+-	ctx2 := session.ContextWithOutbound(context.Background(), &session.Outbound{Target: net.TCPDestination(net.DomainAddress("www.example.com"), 80)})
++	ctx2 := session.ContextWithOutbounds(context.Background(), []*session.Outbound{{Target: net.TCPDestination(net.DomainAddress("www.example.com"), 80)}})
+ 	child2 := NewSession(ctx2, &buf.Link{Reader: tr2, Writer: tw2})
+ 	common.Must(pool.Admit(ctx2, child2))
+ 	go fetchInput(ctx2, child2)
+@@ -146,9 +146,9 @@ func TestClientWorkerUDPSource(t *testing.T) {
+ 		inW.Close()
+ 		outR.Interrupt()
+ 	})
+-	ctx := session.ContextWithOutbound(context.Background(), &session.Outbound{
++	ctx := session.ContextWithOutbounds(context.Background(), []*session.Outbound{{
+ 		Target: net.UDPDestination(net.ParseAddress("8.8.8.8"), 53),
+-	})
++	}})
+ 	child := NewSession(ctx, &buf.Link{Reader: inR, Writer: outW})
+ 	if !worker.TryAdmit(ctx, child) {
+ 		t.Fatal("failed to dispatch")
+@@ -200,5 +200,5 @@ func TestClientWorkerUDPSource(t *testing.T) {
+ }
+ 
+ func testOutboundContext() context.Context {
+-	return session.ContextWithOutbound(context.Background(), &session.Outbound{Target: net.TCPDestination(net.DomainAddress("www.example.com"), 80)})
++	return session.ContextWithOutbounds(context.Background(), []*session.Outbound{{Target: net.TCPDestination(net.DomainAddress("www.example.com"), 80)}})
+ }
+diff --git a/proxy/vless/multiplex/server_test.go b/proxy/vless/multiplex/server_test.go
+index b04d980e..9a2f0971 100644
+--- a/proxy/vless/multiplex/server_test.go
++++ b/proxy/vless/multiplex/server_test.go
+@@ -33,14 +33,14 @@ func newLinkPair() (*buf.Link, *buf.Link) {
+ }
+ 
+ func TestRegressionOutboundLeak(t *testing.T) {
+-	originalOutbound := new(session.Outbound)
+-	serverCtx := session.ContextWithOutbound(context.Background(), originalOutbound)
++	originalOutbounds := []*session.Outbound{{}}
++	serverCtx := session.ContextWithOutbounds(context.Background(), originalOutbounds)
+ 
+ 	websiteUplink, websiteDownlink := newLinkPair()
+ 
+ 	dispatch := func(ctx context.Context, dest net.Destination, link *buf.Link) error {
+ 		// Emulate DefaultDispatcher's context mutation while forwarding real data.
+-		ob := session.OutboundFromContext(ctx)
++		ob := session.OutboundsFromContext(ctx)[0]
+ 		ob.Target = dest
+ 		return task.Run(ctx,
+ 			func() error { return buf.Copy(link.Reader, websiteDownlink.Writer) },
+@@ -52,9 +52,9 @@ func TestRegressionOutboundLeak(t *testing.T) {
+ 
+ 	client := multiplex.NewClientWorker(context.Background(), *multiplexServerDownlink, multiplex.ClientStrategy{})
+ 
+-	clientCtx := session.ContextWithOutbound(context.Background(), &session.Outbound{
++	clientCtx := session.ContextWithOutbounds(context.Background(), []*session.Outbound{{
+ 		Target: net.TCPDestination(net.DomainAddress("www.example.com"), 80),
+-	})
++	}})
+ 
+ 	multiplexClientUplink, multiplexClientDownlink := newLinkPair()
+ 
+@@ -98,12 +98,12 @@ func TestRegressionOutboundLeak(t *testing.T) {
+ 		t.Error("download: ", res)
+ 	}
+ 
+-	outbound := session.OutboundFromContext(serverCtx)
+-	if outbound != originalOutbound {
+-		t.Error("outbound got reassigned: ", outbound)
++	outbounds := session.OutboundsFromContext(serverCtx)
++	if outbounds[0] != originalOutbounds[0] {
++		t.Error("outbound got reassigned: ", outbounds[0])
+ 	}
+ 
+-	if outbound.Target.Address != nil {
+-		t.Error("outbound target got leaked: ", outbound.Target.String())
++	if outbounds[0].Target.Address != nil {
++		t.Error("outbound target got leaked: ", outbounds[0].Target.String())
+ 	}
+ }
+diff --git a/proxy/vless/multiplex/session.go b/proxy/vless/multiplex/session.go
+index 39f57e4e..13e3da04 100644
+--- a/proxy/vless/multiplex/session.go
++++ b/proxy/vless/multiplex/session.go
+@@ -42,7 +42,8 @@ const (
+ 
+ // NewSession prepares initiating metadata before any physical admission lock.
+ func NewSession(ctx context.Context, link *buf.Link) *Session {
+-	target := session.OutboundFromContext(ctx).Target
++	outbounds := session.OutboundsFromContext(ctx)
++	target := outbounds[len(outbounds)-1].Target
+ 	s := &Session{
+ 		input: link.Reader, output: link.Writer, target: target,
+ 		globalID: xudp.GetGlobalID(ctx), first: true,
+diff --git a/proxy/vless/outbound/outbound.go b/proxy/vless/outbound/outbound.go
+index af020be7..3b89697e 100644
+--- a/proxy/vless/outbound/outbound.go
++++ b/proxy/vless/outbound/outbound.go
+@@ -140,10 +140,6 @@ func (h *Handler) Close() error {
+ 	return nil
+ }
+ 
+-func (h *Handler) Name() string {
+-	return "vless"
+-}
+-
+ // Process implements proxy.Outbound.Process().
+ func (h *Handler) Process(ctx context.Context, link *buf.Link) error {
+ 	if handled, err := h.multiplex.Dispatch(ctx, link); handled {
+@@ -156,7 +152,9 @@ func (h *Handler) Process(ctx context.Context, link *buf.Link) error {
+ func (h *Handler) process(ctx context.Context, link *buf.Link, command protocol.RequestCommand) (nativeCtx context.Context, nativeLink *buf.Link, err error) {
+ 	native := command != 0
+ 	if native {
+-		ctx = h.parent.NewDialContext(ctx, h, h.server.Destination)
++		ob := &session.Outbound{Target: h.server.Destination}
++		h.parent.SetOutboundGateway(ctx, ob)
++		ctx = session.ContextWithOutbounds(ctx, []*session.Outbound{ob})
+ 	}
+ 	ctx, cancel := context.WithCancel(ctx)
+ 	var rawConn stat.Connection
+@@ -173,10 +171,12 @@ func (h *Handler) process(ctx context.Context, link *buf.Link, command protocol.
+ 		}
+ 	}()
+ 
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if !ob.Target.IsValid() {
+ 		return nil, nil, errors.New("target not specified")
+ 	}
++	ob.Name = "vless"
+ 
+ 	rec := h.server
+ 	var conn stat.Connection
+@@ -195,7 +195,9 @@ func (h *Handler) process(ctx context.Context, link *buf.Link, command protocol.
+ 				go func() {
+ 					ctx := xctx.ContextWithID(h.ctx, session.NewID())
+ 					for ctx.Err() == nil {
+-						dialCtx := h.parent.NewDialContext(ctx, h, rec.Destination)
++						ob := &session.Outbound{Target: rec.Destination}
++						h.parent.SetOutboundGateway(ctx, ob)
++						dialCtx := session.ContextWithOutbounds(ctx, []*session.Outbound{ob})
+ 						conn, err := h.parent.Transport.Dial(dialCtx, rec.Destination)
+ 						if err != nil {
+ 							errors.LogWarningInner(ctx, err, "pre-connect failed")
+@@ -284,11 +286,15 @@ func (h *Handler) process(ctx context.Context, link *buf.Link, command protocol.
+ 		requestAddons.Flow = requestAddons.Flow[:16]
+ 		fallthrough
+ 	case vless.XRV:
++		ob.CanSpliceCopy = 2
+ 		switch request.Command {
+ 		case protocol.RequestCommandUDP:
+ 		case protocol.RequestCommandTCP, protocol.RequestCommandMux, protocol.RequestCommandRvs:
+ 			var target net.Conn
+ 			if commonConn, ok := conn.(*encryption.CommonConn); ok {
++				if _, ok := commonConn.Conn.(*encryption.XorConn); ok || !proxy.IsRAWTransportWithoutSecurity(iConn) {
++					ob.CanSpliceCopy = 3 // full-random xorConn / non-RAW transport / another securityConn should not be penetrated
++				}
+ 				target = commonConn
+ 			} else if tlsConn, ok := iConn.(*tls.Conn); ok {
+ 				target = tlsConn.Conn
+@@ -303,6 +309,8 @@ func (h *Handler) process(ctx context.Context, link *buf.Link, command protocol.
+ 		default:
+ 			panic("unknown VLESS request command")
+ 		}
++	default:
++		ob.CanSpliceCopy = 3
+ 	}
+ 
+ 	sessionPolicy := h.policyManager.ForLevel(request.User.Level)
+@@ -334,7 +342,7 @@ func (h *Handler) process(ctx context.Context, link *buf.Link, command protocol.
+ 	}
+ 
+ 	// default: serverWriter := bufferWriter
+-	serverWriter := encoding.EncodeBodyAddons(bufferWriter, request, requestAddons, trafficState, true, ctx, conn)
++	serverWriter := encoding.EncodeBodyAddons(bufferWriter, request, requestAddons, trafficState, true, ctx, conn, ob)
+ 	if singleXUDP {
+ 		serverWriter = xudp.NewPacketWriter(serverWriter, target, xudp.GetGlobalID(ctx))
+ 	}
+@@ -348,7 +356,7 @@ func (h *Handler) process(ctx context.Context, link *buf.Link, command protocol.
+ 		// default: serverReader := buf.NewReader(conn)
+ 		serverReader := encoding.DecodeBodyAddons(conn, request, responseAddons)
+ 		if requestAddons.Flow == vless.XRV {
+-			serverReader = proxy.NewVisionReader(serverReader, trafficState, false, ctx, conn, input, rawInput)
++			serverReader = proxy.NewVisionReader(serverReader, trafficState, false, ctx, conn, input, rawInput, ob)
+ 		}
+ 		if singleXUDP {
+ 			if requestAddons.Flow == vless.XRV {
+@@ -425,7 +433,7 @@ func (h *Handler) process(ctx context.Context, link *buf.Link, command protocol.
+ 			return err
+ 		}
+ 
+-		if requestAddons.Flow == vless.XRV && request.Command == protocol.RequestCommandTCP {
++		if requestAddons.Flow == vless.XRV {
+ 			err = encoding.XtlsRead(serverReader, clientWriter, timer, conn, trafficState, false, ctx)
+ 		} else {
+ 			// from serverReader.ReadMultiBuffer to clientWriter.WriteMultiBuffer
+diff --git a/proxy/vless/reverse/public.go b/proxy/vless/reverse/public.go
+index 42d99d7d..bc617bf3 100644
+--- a/proxy/vless/reverse/public.go
++++ b/proxy/vless/reverse/public.go
+@@ -66,7 +66,7 @@ func (p *PublicEndpoint) Dispatch(ctx context.Context, link *buf.Link) {
+ func (p *PublicEndpoint) Accept(ctx context.Context, link *buf.Link) error {
+ 	client := multiplex.NewClientWorker(ctx, *link, multiplex.ClientStrategy{})
+ 	target := net.UDPDestination(net.DomainAddress(internalDomain), 0)
+-	controlCtx := session.ContextWithOutbound(ctx, &session.Outbound{Target: target})
++	controlCtx := session.ContextWithOutbounds(ctx, []*session.Outbound{{Target: target}})
+ 	s := multiplex.NewSession(controlCtx, &buf.Link{Writer: buf.Discard})
+ 	if !client.TryAdmit(controlCtx, s) {
+ 		client.Close()
+@@ -114,7 +114,8 @@ func (p *PublicEndpoint) Close() error {
+ }
+ 
+ func (p *PublicEndpoint) HandleConnection(ctx context.Context, link *buf.Link) error {
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if ob == nil {
+ 		return errors.New("outbound metadata not found")
+ 	}
+diff --git a/proxy/vmess/outbound/outbound.go b/proxy/vmess/outbound/outbound.go
+index 11cfd604..dd57d3a1 100644
+--- a/proxy/vmess/outbound/outbound.go
++++ b/proxy/vmess/outbound/outbound.go
+@@ -72,10 +72,6 @@ func (h *Handler) Close() error {
+ 	return nil
+ }
+ 
+-func (h *Handler) Name() string {
+-	return "vmess"
+-}
+-
+ // Process implements proxy.Outbound.Process().
+ func (h *Handler) Process(ctx context.Context, link *buf.Link) error {
+ 	if handled, err := h.multiplex.Dispatch(ctx, link); handled {
+@@ -88,12 +84,17 @@ func (h *Handler) Process(ctx context.Context, link *buf.Link) error {
+ func (h *Handler) process(ctx context.Context, link *buf.Link, command protocol.RequestCommand) (_ context.Context, _ *buf.Link, err error) {
+ 	native := command == protocol.RequestCommandMux
+ 	if native {
+-		ctx = h.parent.NewDialContext(ctx, h, h.server.Destination)
++		ob := &session.Outbound{Target: h.server.Destination}
++		h.parent.SetOutboundGateway(ctx, ob)
++		ctx = session.ContextWithOutbounds(ctx, []*session.Outbound{ob})
+ 	}
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if !ob.Target.IsValid() {
+ 		return nil, nil, errors.New("target not specified")
+ 	}
++	ob.Name = "vmess"
++	ob.CanSpliceCopy = 3
+ 
+ 	rec := h.server
+ 	var conn stat.Connection
+diff --git a/proxy/wireguard/client.go b/proxy/wireguard/client.go
+index e078e007..34670aa1 100644
+--- a/proxy/wireguard/client.go
++++ b/proxy/wireguard/client.go
+@@ -171,16 +171,15 @@ func NewClient(ctx context.Context, conf *DeviceConfig) (*Handler, error) {
+ 	}, nil
+ }
+ 
+-func (h *Handler) Name() string {
+-	return "wireguard"
+-}
+-
+ // Process implements proxy.Outbound.Process.
+ func (h *Handler) Process(ctx context.Context, link *buf.Link) error {
+-	ob := session.OutboundFromContext(ctx)
++	outbounds := session.OutboundsFromContext(ctx)
++	ob := outbounds[len(outbounds)-1]
+ 	if !ob.Target.IsValid() {
+ 		return errors.New("target not specified")
+ 	}
++	ob.Name = "wireguard"
++	ob.CanSpliceCopy = 3
+ 
+ 	if err := h.up(ctx); err != nil {
+ 		return err
+diff --git a/testing/mocks/proxy.go b/testing/mocks/proxy.go
+index d3764824..b3e31315 100644
+--- a/testing/mocks/proxy.go
++++ b/testing/mocks/proxy.go
+@@ -9,36 +9,36 @@ import (
+ 	reflect "reflect"
+ 
+ 	gomock "github.com/golang/mock/gomock"
++	net "github.com/xtls/xray-core/common/net"
+ 	routing "github.com/xtls/xray-core/app/routing"
+ 	buf "github.com/xtls/xray-core/common/buf"
+-	net "github.com/xtls/xray-core/common/net"
+-	stat "github.com/xtls/xray-core/transport/internet/stat"
++	"github.com/xtls/xray-core/transport/internet/stat"
+ )
+ 
+-// ProxyInbound is a mock of Inbound interface.
++// ProxyInbound is a mock of Inbound interface
+ type ProxyInbound struct {
+ 	ctrl     *gomock.Controller
+ 	recorder *ProxyInboundMockRecorder
+ }
+ 
+-// ProxyInboundMockRecorder is the mock recorder for ProxyInbound.
++// ProxyInboundMockRecorder is the mock recorder for ProxyInbound
+ type ProxyInboundMockRecorder struct {
+ 	mock *ProxyInbound
+ }
+ 
+-// NewProxyInbound creates a new mock instance.
++// NewProxyInbound creates a new mock instance
+ func NewProxyInbound(ctrl *gomock.Controller) *ProxyInbound {
+ 	mock := &ProxyInbound{ctrl: ctrl}
+ 	mock.recorder = &ProxyInboundMockRecorder{mock}
+ 	return mock
+ }
+ 
+-// EXPECT returns an object that allows the caller to indicate expected use.
++// EXPECT returns an object that allows the caller to indicate expected use
+ func (m *ProxyInbound) EXPECT() *ProxyInboundMockRecorder {
+ 	return m.recorder
+ }
+ 
+-// Network mocks base method.
++// Network mocks base method
+ func (m *ProxyInbound) Network() []net.Network {
+ 	m.ctrl.T.Helper()
+ 	ret := m.ctrl.Call(m, "Network")
+@@ -46,13 +46,13 @@ func (m *ProxyInbound) Network() []net.Network {
+ 	return ret0
+ }
+ 
+-// Network indicates an expected call of Network.
++// Network indicates an expected call of Network
+ func (mr *ProxyInboundMockRecorder) Network() *gomock.Call {
+ 	mr.mock.ctrl.T.Helper()
+ 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Network", reflect.TypeOf((*ProxyInbound)(nil).Network))
+ }
+ 
+-// Process mocks base method.
++// Process mocks base method
+ func (m *ProxyInbound) Process(arg0 context.Context, arg1 net.Network, arg2 stat.Connection, arg3 routing.Dispatcher) error {
+ 	m.ctrl.T.Helper()
+ 	ret := m.ctrl.Call(m, "Process", arg0, arg1, arg2, arg3)
+@@ -60,50 +60,36 @@ func (m *ProxyInbound) Process(arg0 context.Context, arg1 net.Network, arg2 stat
+ 	return ret0
+ }
+ 
+-// Process indicates an expected call of Process.
++// Process indicates an expected call of Process
+ func (mr *ProxyInboundMockRecorder) Process(arg0, arg1, arg2, arg3 interface{}) *gomock.Call {
+ 	mr.mock.ctrl.T.Helper()
+ 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Process", reflect.TypeOf((*ProxyInbound)(nil).Process), arg0, arg1, arg2, arg3)
+ }
+ 
+-// ProxyOutbound is a mock of Outbound interface.
++// ProxyOutbound is a mock of Outbound interface
+ type ProxyOutbound struct {
+ 	ctrl     *gomock.Controller
+ 	recorder *ProxyOutboundMockRecorder
+ }
+ 
+-// ProxyOutboundMockRecorder is the mock recorder for ProxyOutbound.
++// ProxyOutboundMockRecorder is the mock recorder for ProxyOutbound
+ type ProxyOutboundMockRecorder struct {
+ 	mock *ProxyOutbound
+ }
+ 
+-// NewProxyOutbound creates a new mock instance.
++// NewProxyOutbound creates a new mock instance
+ func NewProxyOutbound(ctrl *gomock.Controller) *ProxyOutbound {
+ 	mock := &ProxyOutbound{ctrl: ctrl}
+ 	mock.recorder = &ProxyOutboundMockRecorder{mock}
+ 	return mock
+ }
+ 
+-// EXPECT returns an object that allows the caller to indicate expected use.
++// EXPECT returns an object that allows the caller to indicate expected use
+ func (m *ProxyOutbound) EXPECT() *ProxyOutboundMockRecorder {
+ 	return m.recorder
+ }
+ 
+-// Name mocks base method.
+-func (m *ProxyOutbound) Name() string {
+-	m.ctrl.T.Helper()
+-	ret := m.ctrl.Call(m, "Name")
+-	ret0, _ := ret[0].(string)
+-	return ret0
+-}
+-
+-// Name indicates an expected call of Name.
+-func (mr *ProxyOutboundMockRecorder) Name() *gomock.Call {
+-	mr.mock.ctrl.T.Helper()
+-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Name", reflect.TypeOf((*ProxyOutbound)(nil).Name))
+-}
+-
+-// Process mocks base method.
++// Process mocks base method
+ func (m *ProxyOutbound) Process(arg0 context.Context, arg1 *buf.Link) error {
+ 	m.ctrl.T.Helper()
+ 	ret := m.ctrl.Call(m, "Process", arg0, arg1)
+@@ -111,7 +97,7 @@ func (m *ProxyOutbound) Process(arg0 context.Context, arg1 *buf.Link) error {
+ 	return ret0
+ }
+ 
+-// Process indicates an expected call of Process.
++// Process indicates an expected call of Process
+ func (mr *ProxyOutboundMockRecorder) Process(arg0, arg1 interface{}) *gomock.Call {
+ 	mr.mock.ctrl.T.Helper()
+ 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Process", reflect.TypeOf((*ProxyOutbound)(nil).Process), arg0, arg1)
+diff --git a/transport/internet/dialer.go b/transport/internet/dialer.go
+index 6b3bb824..ee47a726 100644
+--- a/transport/internet/dialer.go
++++ b/transport/internet/dialer.go
+@@ -85,14 +85,12 @@ func LookupForIP(ctx context.Context, domain string, strategy DomainStrategy, lo
+ 
+ func redirect(ctx context.Context, dst net.Destination, obt string, h outbound.Handler) net.Conn {
+ 	errors.LogInfo(ctx, "redirecting request "+dst.String()+" to "+obt)
+-	ctx = session.ContextWithOutbound(ctx, &session.Outbound{Target: dst, Tag: obt})
+-	// The next outbound must write back through the pipe, even if it can splice.
+-	if inbound := session.InboundFromContext(ctx); inbound != nil {
+-		child := *inbound
+-		child.Conn, child.Timer = nil, nil
+-		child.CanSpliceCopy = 3
+-		ctx = session.ContextWithInbound(ctx, &child)
+-	}
++	outbounds := session.OutboundsFromContext(ctx)
++	ctx = session.ContextWithOutbounds(ctx, append(slices.Clone(outbounds), &session.Outbound{
++		Target:  dst,
++		Gateway: nil,
++		Tag:     obt,
++	})) // add another outbound in session ctx
+ 
+ 	ur, uw := pipe.New(pipe.OptionsFromContext(ctx)...)
+ 	dr, dw := pipe.New(pipe.OptionsFromContext(ctx)...)
+@@ -203,9 +201,11 @@ func checkAddressPortStrategy(ctx context.Context, dest net.Destination, sockopt
+ // DialSystem calls system dialer to create a network connection.
+ func DialSystem(ctx context.Context, dest net.Destination, sockopt *SocketConfig) (net.Conn, error) {
+ 	var src net.Address
++	outbounds := session.OutboundsFromContext(ctx)
+ 	var outboundName string
+ 	var origTargetAddr net.Address
+-	if ob := session.OutboundFromContext(ctx); ob != nil {
++	if len(outbounds) > 0 {
++		ob := outbounds[len(outbounds)-1]
+ 		if sockopt == nil || len(sockopt.DialerProxy) == 0 {
+ 			src = ob.Gateway
+ 		}
+diff --git a/transport/internet/finalmask_udp_test.go b/transport/internet/finalmask_udp_test.go
+index b0cdc63b..92fad0f6 100644
+--- a/transport/internet/finalmask_udp_test.go
++++ b/transport/internet/finalmask_udp_test.go
+@@ -354,7 +354,7 @@ func TestPacketConnReadWrite(t *testing.T) {
+ 			}
+ 			t.Cleanup(func() { server.Close() })
+ 
+-			dialCtx := session.ContextWithOutbound(context.Background(), &session.Outbound{Gateway: net.LocalHostIP})
++			dialCtx := session.ContextWithOutbounds(context.Background(), []*session.Outbound{{Gateway: net.LocalHostIP}})
+ 			clientConn, err := finalMask.DialUDP(dialCtx, net.UDPDestination(net.IPAddress(server.LocalAddr().(*net.UDPAddr).IP), net.Port(server.LocalAddr().(*net.UDPAddr).Port)))
+ 			if err != nil {
+ 				t.Fatal(err)

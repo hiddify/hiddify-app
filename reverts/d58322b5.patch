@@ -1,0 +1,51 @@
+diff --git a/proxy/masque/client.go b/proxy/masque/client.go
+index 2898f20b..e662fbfa 100644
+--- a/proxy/masque/client.go
++++ b/proxy/masque/client.go
+@@ -153,7 +153,6 @@ func (c *Client) Process(ctx context.Context, link *buf.Link) error {
+ 		uc := &wireguard.UDPConnClient{
+ 			PacketConn: conn.(*net.PacketConnWrapper).PacketConn,
+ 			Dest:       conn.RemoteAddr().(*net.UDPAddr),
+-			DialAddr:   ob.Target.Address,
+ 		}
+ 		reader = uc
+ 		writer = uc
+diff --git a/proxy/wireguard/client.go b/proxy/wireguard/client.go
+index e078e007..0630cd46 100644
+--- a/proxy/wireguard/client.go
++++ b/proxy/wireguard/client.go
+@@ -219,7 +219,6 @@ func (h *Handler) Process(ctx context.Context, link *buf.Link) error {
+ 		c := &UDPConnClient{
+ 			PacketConn: conn.(*net.PacketConnWrapper).PacketConn,
+ 			Dest:       conn.RemoteAddr().(*net.UDPAddr),
+-			DialAddr:   ob.Target.Address,
+ 		}
+ 		reader = c
+ 		writer = c
+@@ -328,8 +327,7 @@ func MakeResolveLocal(d dns.Client, streamSettings *internet.MemoryStreamConfig)
+ 
+ type UDPConnClient struct {
+ 	net.PacketConn
+-	Dest     *net.UDPAddr
+-	DialAddr net.Address
++	Dest *net.UDPAddr
+ }
+ 
+ func (c *UDPConnClient) ReadMultiBuffer() (buf.MultiBuffer, error) {
+@@ -342,14 +340,9 @@ func (c *UDPConnClient) ReadMultiBuffer() (buf.MultiBuffer, error) {
+ 	}
+ 	b.Resize(0, int32(n))
+ 
+-	udpAddr := addr.(*net.UDPAddr)
+-	sourceAddr := c.DialAddr
+-	if sourceAddr == nil || !udpAddr.IP.Equal(c.Dest.IP) {
+-		sourceAddr = net.IPAddress(udpAddr.IP)
+-	}
+ 	b.UDP = &net.Destination{
+-		Address: sourceAddr,
+-		Port:    net.Port(udpAddr.Port),
++		Address: net.IPAddress(addr.(*net.UDPAddr).IP),
++		Port:    net.Port(addr.(*net.UDPAddr).Port),
+ 		Network: net.Network_UDP,
+ 	}
+ 

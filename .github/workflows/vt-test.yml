@@ -14,7 +14,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [full, no-webrtc, old-decoy, no-db, no-tsudoku, no-sudoku, old-deps]
+        include:
+          - { name: all-parts, parts: "no-webrtc+old-decoy+no-db+no-tsudoku+no-sudoku+old-deps+revert-1b02833e+revert-632c549b+revert-06479763+old-libxray" }
+          - { name: old-websocket, parts: revert-1b02833e }
+          - { name: old-grpc, parts: revert-632c549b }
+          - { name: old-masque, parts: revert-06479763 }
+          - { name: old-session, parts: revert-dac0d69e }
+          - { name: old-h2ping, parts: revert-8f054468 }
+          - { name: old-uuid, parts: revert-15d4c841 }
+          - { name: old-libxray, parts: old-libxray }
     steps:
       - uses: actions/checkout@v7
       - run: |
@@ -28,7 +36,7 @@ jobs:
         env:
           GOFLAGS: -mod=mod
         run: |
-          bash ../variant.sh ${{ matrix.name }}
+          bash ../variant.sh ${{ matrix.parts }}
           mkdir -p ../out
           CGO_ENABLED=1 go build $(make -s NAIVE=0 print-SMALL_GOFLAGS) -trimpath \
             -ldflags="-w -s -checklinkname=0 -buildid= -X github.com/hiddify/hiddify-core/v2/hcore/buildid.ID=$(uuidgen)" \

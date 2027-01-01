@@ -1,0 +1,1138 @@
+diff --git a/common/utils/browser.go b/common/utils/browser.go
+index 4ab2b442..7cd83cff 100644
+--- a/common/utils/browser.go
++++ b/common/utils/browser.go
+@@ -215,35 +215,7 @@ func applyMasqueradedHeaders(header http.Header, browser string, variant string)
+ 		}
+ 		header.Set("Sec-Fetch-Dest", "document")
+ 		header.Set("Priority", "u=0, i")
+-	case "ws", "wss":
+-		if header.Get("Cache-Control") == "" {
+-			header.Set("Cache-Control", "no-cache")
+-		}
+-		if header.Get("Pragma") == "" {
+-			header.Set("Pragma", "no-cache")
+-		}
+-		encoding := "gzip, deflate"
+-		if variant == "wss" {
+-			encoding += ", br, zstd"
+-		}
+-		if header.Get("Accept-Encoding") == "" {
+-			header.Set("Accept-Encoding", encoding)
+-		}
+-		if browser == "chrome" || browser == "edge" { // They send much less than for a fetch
+-			for _, name := range []string{"Sec-CH-UA", "Sec-CH-UA-Mobile", "Sec-CH-UA-Platform", "DNT"} {
+-				delete(header, name)
+-			}
+-			return
+-		}
+-		if header.Get("Accept") == "" {
+-			header.Set("Accept", "*/*")
+-		}
+-		if browser == "safari" && header.Get("Priority") == "" {
+-			header.Set("Priority", "u=3, i")
+-		}
+-		if variant == "ws" {
+-			return
+-		}
++	case "ws":
+ 		header.Set("Sec-Fetch-Mode", "websocket")
+ 		switch browser {
+ 		case "safari":
+@@ -253,6 +225,15 @@ func applyMasqueradedHeaders(header http.Header, browser string, variant string)
+ 			header.Set("Sec-Fetch-Dest", "empty")
+ 		}
+ 		header.Set("Sec-Fetch-Site", "same-origin")
++		if header.Get("Cache-Control") == "" {
++			header.Set("Cache-Control", "no-cache")
++		}
++		if header.Get("Pragma") == "" {
++			header.Set("Pragma", "no-cache")
++		}
++		if header.Get("Accept") == "" {
++			header.Set("Accept", "*/*")
++		}
+ 	case "fetch":
+ 		header.Set("Sec-Fetch-Mode", "cors")
+ 		header.Set("Sec-Fetch-Dest", "empty")
+diff --git a/common/websocket/conn.go b/common/websocket/conn.go
+deleted file mode 100644
+index 6ec32741..00000000
+--- a/common/websocket/conn.go
++++ /dev/null
+@@ -1,304 +0,0 @@
+-// Package websocket is a WebSocket client that looks like a browser, and a server for it.
+-package websocket
+-
+-import (
+-	"bufio"
+-	"compress/flate"
+-	"encoding/binary"
+-	"io"
+-	"math/bits"
+-	"math/rand/v2"
+-	"net"
+-	"strings"
+-	"sync"
+-	"sync/atomic"
+-	"time"
+-
+-	"github.com/xtls/xray-core/common/buf"
+-	"github.com/xtls/xray-core/common/bytespool"
+-	"github.com/xtls/xray-core/common/errors"
+-)
+-
+-const (
+-	opContinuation = 0
+-	opText         = 1
+-	opBinary       = 2
+-	opClose        = 8
+-	opPing         = 9
+-	opPong         = 10
+-
+-	finBit  = 1 << 7
+-	rsv1Bit = 1 << 6 // the message is compressed
+-	maskBit = 1 << 7
+-)
+-
+-// Conn is a stream of bytes in the binary and text messages of a WebSocket connection.
+-type Conn struct {
+-	net.Conn
+-	reader  *bufio.Reader
+-	client  bool
+-	firefox bool
+-
+-	left uint64 // of the current frame
+-	fin  bool   // it is the last one of its message
+-	mask uint32
+-
+-	compressed bool // the current message
+-	inflater   io.Reader
+-	window     []byte // what it gave last, at least 32 KiB of it
+-
+-	writing   sync.Mutex
+-	closed    bool // for writing
+-	answering atomic.Bool
+-}
+-
+-// Read returns io.EOF after a close frame of a normal end.
+-func (c *Conn) Read(b []byte) (int, error) {
+-	for {
+-		if c.compressed {
+-			n, err := c.inflater.Read(b)
+-			c.window = append(c.window, b[:n]...)
+-			if len(c.window) > 64<<10 {
+-				c.window = append(c.window[:0], c.window[len(c.window)-32<<10:]...)
+-			}
+-			if err == io.EOF { // The message may go on after its final block
+-				_, err = io.Copy(io.Discard, message{c})
+-				c.compressed = false
+-			}
+-			if n > 0 || err != nil || len(b) == 0 {
+-				return n, err
+-			}
+-			continue
+-		}
+-		if c.left > 0 {
+-			return c.readPayload(b)
+-		}
+-		if err := c.nextFrame(); err != nil {
+-			return 0, err
+-		}
+-	}
+-}
+-
+-func (c *Conn) readPayload(b []byte) (int, error) {
+-	n, err := c.reader.Read(b[:min(uint64(len(b)), c.left)])
+-	c.mask = xor(b[:n], c.mask)
+-	c.left -= uint64(n)
+-	return n, unexpectedEOF(err)
+-}
+-
+-// unexpectedEOF is for a connection that ended without a close frame.
+-func unexpectedEOF(err error) error {
+-	if err == io.EOF {
+-		return io.ErrUnexpectedEOF
+-	}
+-	return err
+-}
+-
+-// nextFrame reads the header of the next data frame, it answers the control frames before it.
+-func (c *Conn) nextFrame() error {
+-	for {
+-		h, err := c.reader.Peek(2)
+-		if err != nil {
+-			return unexpectedEOF(err)
+-		}
+-		n, size, masked := 2, uint64(h[1]&^maskBit), h[1]&maskBit != 0
+-		switch size {
+-		case 126:
+-			n = 4
+-		case 127:
+-			n = 10
+-		}
+-		if masked {
+-			n += 4
+-		}
+-		if h, err = c.reader.Peek(n); err != nil {
+-			return unexpectedEOF(err)
+-		}
+-		switch size {
+-		case 126:
+-			size = uint64(binary.BigEndian.Uint16(h[2:]))
+-		case 127:
+-			size = binary.BigEndian.Uint64(h[2:])
+-		}
+-		c.mask = 0
+-		if masked {
+-			c.mask = binary.LittleEndian.Uint32(h[n-4:])
+-		}
+-		first := h[0]
+-		c.reader.Discard(n)
+-
+-		switch first & 0xf {
+-		case opText, opBinary:
+-			if c.compressed {
+-				return errors.New("new message inside a compressed one")
+-			}
+-			if c.client && first&rsv1Bit != 0 {
+-				if c.inflater == nil {
+-					c.inflater = flate.NewReader(nil)
+-				}
+-				c.inflater.(flate.Resetter).Reset(io.MultiReader(message{c}, strings.NewReader(messageEnd)), c.window)
+-				c.compressed = true
+-			}
+-			fallthrough
+-		case opContinuation:
+-			c.left, c.fin = size, first&finBit != 0
+-			return nil
+-		}
+-		if size > 125 {
+-			return errors.New("too long control frame")
+-		}
+-		payload := make([]byte, size)
+-		if _, err := io.ReadFull(c.reader, payload); err != nil {
+-			return unexpectedEOF(err)
+-		}
+-		xor(payload, c.mask)
+-		switch first & 0xf {
+-		case opPing:
+-			c.answer(opPong, payload)
+-		case opClose:
+-			c.answer(opClose, payload)
+-			if size >= 2 && binary.BigEndian.Uint16(payload) != 1000 {
+-				return errors.New("closed with ", binary.BigEndian.Uint16(payload))
+-			}
+-			return io.EOF
+-		}
+-	}
+-}
+-
+-// answer doesn't block the reading: a write may wait until the peer reads, and the peer until we do.
+-// Only one is on its way, it's fine to skip a pong.
+-func (c *Conn) answer(op byte, payload []byte) {
+-	if c.answering.CompareAndSwap(false, true) {
+-		go func() {
+-			c.writeFrame(op, buf.MultiBuffer{buf.FromBytes(payload)}, len(payload))
+-			c.answering.Store(false)
+-		}()
+-	}
+-}
+-
+-// messageEnd is what permessage-deflate cuts off from the end of a message, and an empty final block.
+-const messageEnd = "\x00\x00\xff\xff\x01\x00\x00\xff\xff"
+-
+-// message reads the rest of a compressed message.
+-type message struct{ *Conn }
+-
+-func (m message) Read(b []byte) (int, error) {
+-	for m.left == 0 {
+-		if m.fin {
+-			return 0, io.EOF
+-		}
+-		if err := m.nextFrame(); err != nil {
+-			return 0, unexpectedEOF(err)
+-		}
+-	}
+-	return m.readPayload(b)
+-}
+-
+-// Write sends b as one binary message.
+-func (c *Conn) Write(b []byte) (int, error) {
+-	if _, err := c.writeFrame(opBinary, buf.MultiBuffer{buf.FromBytes(b)}, len(b)); err != nil {
+-		return 0, err
+-	}
+-	return len(b), nil
+-}
+-
+-// WriteMultiBuffer sends mb in binary messages of up to 64 KiB, Chrome cuts longer ones into frames.
+-func (c *Conn) WriteMultiBuffer(mb buf.MultiBuffer) error {
+-	var err error
+-	for err == nil && !mb.IsEmpty() {
+-		mb, err = c.writeFrame(opBinary, mb, 64<<10)
+-	}
+-	buf.ReleaseMulti(mb)
+-	return err
+-}
+-
+-// WriteText sends b as one text message.
+-func (c *Conn) WriteText(b []byte) error {
+-	_, err := c.writeFrame(opText, buf.MultiBuffer{buf.FromBytes(b)}, len(b))
+-	return err
+-}
+-
+-func (c *Conn) Ping() error {
+-	_, err := c.writeFrame(opPing, nil, 0)
+-	return err
+-}
+-
+-// writeFrame sends up to size bytes of mb and returns the rest.
+-func (c *Conn) writeFrame(op byte, mb buf.MultiBuffer, size int) (buf.MultiBuffer, error) {
+-	b := bytespool.Alloc(16 << 10) // a full TLS record
+-	defer bytespool.Free(b)
+-	size = min(size, int(mb.Len()))
+-	b[0] = finBit | op
+-	n := 2
+-	switch {
+-	case size < 126:
+-		b[1] = byte(size)
+-	case size < 1<<16:
+-		b[1] = 126
+-		binary.BigEndian.PutUint16(b[2:], uint16(size))
+-		n = 4
+-	default:
+-		b[1] = 127
+-		binary.BigEndian.PutUint64(b[2:], uint64(size))
+-		n = 10
+-	}
+-	var mask uint32
+-	if c.client {
+-		b[1] |= maskBit
+-		mask = rand.Uint32()
+-		binary.LittleEndian.PutUint32(b[n:], mask)
+-		n += 4
+-	}
+-
+-	c.writing.Lock()
+-	defer c.writing.Unlock()
+-	if c.closed {
+-		return mb, io.ErrClosedPipe
+-	}
+-	c.closed = true // until all of it is written, nothing can follow a part of a frame
+-
+-	if c.firefox && size > 1000 { // more than its kCopyBreak, the header has a TLS record of its own then
+-		if _, err := c.Conn.Write(b[:n]); err != nil {
+-			return mb, err
+-		}
+-		n = 0
+-	}
+-	for {
+-		var k int
+-		mb, k = buf.SplitBytes(mb, b[n:min(n+size, len(b))])
+-		mask = xor(b[n:n+k], mask)
+-		if _, err := c.Conn.Write(b[:n+k]); err != nil {
+-			return mb, err
+-		}
+-		if size -= k; size == 0 {
+-			break
+-		}
+-		n = 0
+-	}
+-	c.closed = op == opClose
+-	return mb, nil
+-}
+-
+-// Close sends a close frame without a status, like browsers do.
+-func (c *Conn) Close() error {
+-	defer time.AfterFunc(5*time.Second, func() { c.Conn.Close() }).Stop()
+-	c.writeFrame(opClose, nil, 0)
+-	return c.Conn.Close()
+-}
+-
+-// xor applies mask to b and returns the mask for the bytes after it.
+-func xor(b []byte, mask uint32) uint32 {
+-	if mask == 0 {
+-		return 0
+-	}
+-	m := uint64(mask)<<32 | uint64(mask)
+-	for len(b) >= 8 {
+-		binary.LittleEndian.PutUint64(b, binary.LittleEndian.Uint64(b)^m)
+-		b = b[8:]
+-	}
+-	for i := range b {
+-		b[i] ^= byte(mask)
+-		mask = bits.RotateLeft32(mask, -8)
+-	}
+-	return mask
+-}
+diff --git a/common/websocket/handshake.go b/common/websocket/handshake.go
+deleted file mode 100644
+index 44073df6..00000000
+--- a/common/websocket/handshake.go
++++ /dev/null
+@@ -1,128 +0,0 @@
+-package websocket
+-
+-import (
+-	"bufio"
+-	"context"
+-	"crypto/rand"
+-	"crypto/sha1"
+-	"encoding/base64"
+-	"maps"
+-	"net"
+-	"net/http"
+-	"net/url"
+-	"slices"
+-	"strings"
+-
+-	"github.com/xtls/xray-core/common/errors"
+-	"golang.org/x/net/http/httpguts"
+-)
+-
+-// The headers of a handshake in the order of Chrome 159, Firefox 162 and Safari 27.3, others go to the place of "".
+-var (
+-	chromiumOrder = []string{
+-		"Host", "Connection", "Pragma", "Cache-Control", "User-Agent", "Upgrade", "Origin", "Sec-WebSocket-Version", "Accept-Encoding",
+-		"Accept-Language", "", "Cookie", "Sec-WebSocket-Key", "Sec-WebSocket-Extensions", "Sec-WebSocket-Protocol",
+-	}
+-	firefoxOrder = []string{
+-		"Host", "User-Agent", "Accept", "Accept-Language", "Accept-Encoding", "Sec-WebSocket-Version", "Origin", "Sec-WebSocket-Protocol",
+-		"Sec-WebSocket-Extensions", "", "Sec-WebSocket-Key", "Connection", "Cookie", "Sec-Fetch-Dest", "Sec-Fetch-Mode", "Sec-Fetch-Site",
+-		"Pragma", "Cache-Control", "Upgrade",
+-	}
+-	safariOrder = []string{
+-		"Host", "Origin", "Pragma", "Sec-Fetch-Site", "Sec-WebSocket-Protocol", "Sec-WebSocket-Version", "Sec-Fetch-Mode", "User-Agent",
+-		"Sec-WebSocket-Extensions", "Cache-Control", "Sec-Fetch-Dest", "Accept", "Accept-Language", "Priority", "Accept-Encoding", "", "Cookie",
+-		"Sec-WebSocket-Key", "Connection", "Upgrade",
+-	}
+-)
+-
+-// Client does the handshake on conn. header needs a Host, an empty value leaves a header out.
+-func Client(ctx context.Context, conn net.Conn, path string, header http.Header) (*Conn, error) {
+-	defer context.AfterFunc(ctx, func() { conn.Close() })()
+-	u, err := url.Parse("ws://host" + path)
+-	if err != nil {
+-		return nil, err
+-	}
+-	var nonce [16]byte
+-	rand.Read(nonce[:])
+-	key := base64.StdEncoding.EncodeToString(nonce[:])
+-	header.Set("Connection", "Upgrade")
+-	header.Set("Upgrade", "websocket")
+-	header.Set("Sec-WebSocket-Version", "13")
+-	header.Set("Sec-WebSocket-Key", key)
+-	order, extensions := chromiumOrder, "permessage-deflate; client_max_window_bits"
+-	userAgent := header.Get("User-Agent")
+-	firefox := strings.Contains(userAgent, "Firefox/")
+-	if firefox {
+-		order, extensions = firefoxOrder, "permessage-deflate"
+-	} else if strings.Contains(userAgent, "Safari/") && !strings.Contains(userAgent, "Chrome/") {
+-		order, extensions = safariOrder, "permessage-deflate"
+-	}
+-	header.Set("Sec-WebSocket-Extensions", extensions)
+-	if _, err := conn.Write(request(u.RequestURI(), header, order)); err != nil {
+-		return nil, err
+-	}
+-
+-	reader := bufio.NewReader(conn)
+-	resp, err := http.ReadResponse(reader, nil)
+-	if err != nil {
+-		return nil, err
+-	}
+-	if resp.StatusCode != http.StatusSwitchingProtocols || resp.Header.Get("Sec-WebSocket-Accept") != accept(key) {
+-		return nil, errors.New("the server answered ", resp.Status)
+-	}
+-	return &Conn{Conn: conn, reader: reader, client: true, firefox: firefox}, nil
+-}
+-
+-func request(uri string, header http.Header, order []string) []byte {
+-	b := []byte("GET " + uri + " HTTP/1.1\r\n")
+-	newlines := strings.NewReplacer("\r", " ", "\n", " ")
+-	add := func(name string, values []string) {
+-		for _, value := range values {
+-			if value = strings.TrimSpace(newlines.Replace(value)); value != "" {
+-				b = append(b, name+": "+value+"\r\n"...)
+-			}
+-		}
+-	}
+-	for _, name := range order {
+-		if name != "" {
+-			add(name, header.Values(name)) // Sec-WebSocket-Key, not Sec-Websocket-Key
+-			continue
+-		}
+-		for _, other := range slices.Sorted(maps.Keys(header)) {
+-			if !slices.ContainsFunc(order, func(s string) bool { return strings.EqualFold(s, other) }) {
+-				add(other, header[other])
+-			}
+-		}
+-	}
+-	return append(b, "\r\n"...)
+-}
+-
+-func accept(key string) string {
+-	sum := sha1.Sum([]byte(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"))
+-	return base64.StdEncoding.EncodeToString(sum[:])
+-}
+-
+-// Upgrade answers the handshake of a client, protocol is its Sec-WebSocket-Protocol or empty.
+-func Upgrade(w http.ResponseWriter, r *http.Request, protocol string) (*Conn, error) {
+-	key := r.Header.Get("Sec-WebSocket-Key")
+-	nonce, _ := base64.StdEncoding.DecodeString(key)
+-	if r.Method != http.MethodGet || len(nonce) != 16 || r.Header.Get("Sec-WebSocket-Version") != "13" ||
+-		!httpguts.HeaderValuesContainsToken(r.Header["Connection"], "upgrade") ||
+-		!httpguts.HeaderValuesContainsToken(r.Header["Upgrade"], "websocket") {
+-		http.Error(w, http.StatusText(http.StatusBadRequest), http.StatusBadRequest)
+-		return nil, errors.New("not a handshake")
+-	}
+-	conn, rw, err := http.NewResponseController(w).Hijack()
+-	if err != nil {
+-		return nil, err
+-	}
+-	resp := "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept(key) + "\r\n"
+-	if protocol != "" {
+-		resp += "Sec-WebSocket-Protocol: " + protocol + "\r\n"
+-	}
+-	if _, err := conn.Write([]byte(resp + "\r\n")); err != nil {
+-		conn.Close()
+-		return nil, err
+-	}
+-	return &Conn{Conn: conn, reader: rw.Reader}, nil
+-}
+diff --git a/common/websocket/websocket_test.go b/common/websocket/websocket_test.go
+deleted file mode 100644
+index deb8be71..00000000
+--- a/common/websocket/websocket_test.go
++++ /dev/null
+@@ -1,86 +0,0 @@
+-package websocket
+-
+-import (
+-	"bufio"
+-	"bytes"
+-	"compress/flate"
+-	"io"
+-	"net"
+-	"net/http"
+-	"net/http/httptest"
+-	"strings"
+-	"testing"
+-	"time"
+-
+-	"github.com/xtls/xray-core/common/buf"
+-)
+-
+-func TestEcho(t *testing.T) {
+-	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+-		c, err := Upgrade(w, r, "")
+-		if err != nil {
+-			t.Error(err)
+-			return
+-		}
+-		buf.Copy(buf.NewReader(c), c)
+-		c.Close()
+-	}))
+-	defer s.Close()
+-	for _, userAgent := range []string{"Chrome/159.0.0.0", "Firefox/162.0"} {
+-		conn, err := net.Dial("tcp", s.Listener.Addr().String())
+-		if err != nil {
+-			t.Fatal(err)
+-		}
+-		c, err := Client(t.Context(), conn, "/", http.Header{"Host": {"example.com"}, "User-Agent": {userAgent}})
+-		if err != nil {
+-			t.Fatal(err)
+-		}
+-		for _, size := range []int{0, 1, 7, 125, 126, 1001, 65535, 65536, 200000} {
+-			want := bytes.Repeat([]byte("0123456"), size/7+1)[:size]
+-			go c.Write(want)
+-			got := make([]byte, size)
+-			if _, err := io.ReadFull(c, got); err != nil || !bytes.Equal(got, want) {
+-				t.Fatalf("%d bytes: %v", size, err)
+-			}
+-		}
+-		c.Ping()
+-		c.writeFrame(opClose, nil, 0)
+-		if _, err := c.Read(make([]byte, 1)); err != io.EOF {
+-			t.Error("after closing: ", err)
+-		}
+-		c.Close()
+-	}
+-}
+-
+-func TestRequest(t *testing.T) {
+-	header := http.Header{"X-B": {"1\r\n"}, "X-A": {"2"}, "Host": {"example.com"}, "Sec-Websocket-Key": {"key"}, "Origin": {""}}
+-	want := "GET //a?b HTTP/1.1\r\nHost: example.com\r\nX-A: 2\r\nX-B: 1\r\nSec-WebSocket-Key: key\r\n\r\n"
+-	if got := string(request("//a?b", header, chromiumOrder)); got != want {
+-		t.Error(got)
+-	}
+-}
+-
+-func TestCompressedMessages(t *testing.T) {
+-	client, server := net.Pipe()
+-	c := &Conn{Conn: client, reader: bufio.NewReader(client), client: true}
+-	text := strings.Repeat("the second message refers to the first one. ", 3000)
+-	go func() {
+-		var b bytes.Buffer
+-		w, _ := flate.NewWriter(&b, flate.BestCompression)
+-		for range 2 {
+-			b.Reset()
+-			io.WriteString(w, text)
+-			w.Flush()
+-			p := bytes.TrimSuffix(b.Bytes(), []byte{0, 0, 0xff, 0xff})
+-			server.Write([]byte{rsv1Bit | opText, 1, p[0]}) // in two frames
+-			server.Write(append([]byte{finBit | opContinuation, 126, byte((len(p) - 1) >> 8), byte(len(p) - 1)}, p[1:]...))
+-		}
+-		server.Write([]byte{rsv1Bit | opText, 2, 3, 0, finBit | opContinuation, 1, 0}) // goes on after a final block
+-		server.Write([]byte{finBit | opBinary, 5, 'p', 'l', 'a', 'i', 'n'})
+-	}()
+-	client.SetDeadline(time.Now().Add(5 * time.Second))
+-	got := make([]byte, 2*len(text)+5)
+-	if _, err := io.ReadFull(c, got); err != nil || string(got) != text+text+"plain" {
+-		t.Error(err)
+-	}
+-}
+diff --git a/go.mod b/go.mod
+index a3580a39..501295eb 100644
+--- a/go.mod
++++ b/go.mod
+@@ -9,6 +9,7 @@ require (
+ 	github.com/golang/mock v1.7.0-rc.1
+ 	github.com/google/go-cmp v0.7.0
+ 	github.com/google/uuid v1.6.0
++	github.com/gorilla/websocket v1.5.3
+ 	github.com/klauspost/cpuid/v2 v2.4.2
+ 	github.com/libp2p/go-nat v1.0.1-0.20250821073202-01afc089f138
+ 	github.com/miekg/dns v1.1.74
+diff --git a/go.sum b/go.sum
+index 401d01c0..37a6a82d 100644
+--- a/go.sum
++++ b/go.sum
+@@ -31,6 +31,8 @@ github.com/google/shlex v0.0.0-20191202100458-e7afc7fbc510 h1:El6M4kTTCOh6aBiKaU
+ github.com/google/shlex v0.0.0-20191202100458-e7afc7fbc510/go.mod h1:pupxD2MaaD3pAXIBCelhxNneeOaAeabZDe5s4K6zSpQ=
+ github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
+ github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
++github.com/gorilla/websocket v1.5.3 h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=
++github.com/gorilla/websocket v1.5.3/go.mod h1:YR8l580nyteQvAITg2hZ9XVh4b55+EU/adAjf1fMHhE=
+ github.com/h12w/go-socks5 v0.0.0-20200522160539-76189e178364 h1:5XxdakFhqd9dnXoAZy1Mb2R/DZ6D1e+0bGC/JhucGYI=
+ github.com/h12w/go-socks5 v0.0.0-20200522160539-76189e178364/go.mod h1:eDJQioIyy4Yn3MVivT7rv/39gAJTrA7lgmYr8EW950c=
+ github.com/huin/goupnp v1.2.0 h1:uOKW26NG1hsSSbXIZ1IR7XP9Gjd1U8pnLaCMgntmkmY=
+diff --git a/transport/internet/browser_dialer/dialer.go b/transport/internet/browser_dialer/dialer.go
+index 91e40371..ee382802 100644
+--- a/transport/internet/browser_dialer/dialer.go
++++ b/transport/internet/browser_dialer/dialer.go
+@@ -8,11 +8,12 @@ import (
+ 	"encoding/json"
+ 	"net/http"
+ 	"sync"
++	"time"
+ 
++	"github.com/gorilla/websocket"
+ 	"github.com/xtls/xray-core/common/errors"
+ 	"github.com/xtls/xray-core/common/platform"
+ 	"github.com/xtls/xray-core/common/uuid"
+-	"github.com/xtls/xray-core/common/websocket"
+ )
+ 
+ //go:embed dialer.html
+@@ -32,6 +33,15 @@ var (
+ 	mu          sync.Mutex
+ )
+ 
++var upgrader = &websocket.Upgrader{
++	ReadBufferSize:   0,
++	WriteBufferSize:  0,
++	HandshakeTimeout: time.Second * 4,
++	CheckOrigin: func(r *http.Request) bool {
++		return true
++	},
++}
++
+ // Used by external projects when using xray as a go module
+ func Reload() {
+ 	addr := platform.NewEnvFlag(platform.BrowserDialerAddress).GetValue(func() string { return "" })
+@@ -67,7 +77,7 @@ func Reload() {
+ 			Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+ 				if r.URL.Path == "/websocket" {
+ 					if r.URL.Query().Get("token") == csrfToken {
+-						if conn, err := websocket.Upgrade(w, r, ""); err == nil {
++						if conn, err := upgrader.Upgrade(w, r, nil); err == nil {
+ 							conns <- conn
+ 						} else {
+ 							errors.LogError(context.Background(), "Browser dialer http upgrade unexpected error")
+@@ -167,7 +177,8 @@ func dialWithBody(method string, uri string, headers http.Header, cookies []*htt
+ 		return err
+ 	}
+ 
+-	if _, err = conn.Write(payload); err != nil {
++	err = conn.WriteMessage(websocket.BinaryMessage, payload)
++	if err != nil {
+ 		return err
+ 	}
+ 
+@@ -189,7 +200,7 @@ func dialTask(task task) (*websocket.Conn, error) {
+ 	var conn *websocket.Conn
+ 	for {
+ 		conn = <-conns
+-		if conn.WriteText(data) != nil {
++		if conn.WriteMessage(websocket.TextMessage, data) != nil {
+ 			conn.Close()
+ 		} else {
+ 			break
+@@ -204,11 +215,10 @@ func dialTask(task task) (*websocket.Conn, error) {
+ }
+ 
+ func CheckOK(conn *websocket.Conn) error {
+-	b := make([]byte, 1024)
+-	if n, err := conn.Read(b); err != nil {
++	if _, p, err := conn.ReadMessage(); err != nil {
+ 		conn.Close()
+ 		return err
+-	} else if s := string(b[:n]); s != "ok" {
++	} else if s := string(p); s != "ok" {
+ 		conn.Close()
+ 		return errors.New(s)
+ 	}
+diff --git a/transport/internet/httpupgrade/dialer.go b/transport/internet/httpupgrade/dialer.go
+index 1b40810a..53eb45cc 100644
+--- a/transport/internet/httpupgrade/dialer.go
++++ b/transport/internet/httpupgrade/dialer.go
+@@ -67,7 +67,6 @@ func dialhttpUpgrade(ctx context.Context, dest net.Destination, streamSettings *
+ 
+ 	var conn net.Conn
+ 	var requestURL url.URL
+-	variant := "ws"
+ 	tConfig := tls.ConfigFromStreamSettings(streamSettings)
+ 	if tConfig != nil {
+ 		tlsConfig := tConfig.GetTLSConfig(tls.WithDestination(dest), tls.WithNextProto("http/1.1"))
+@@ -80,7 +79,6 @@ func dialhttpUpgrade(ctx context.Context, dest net.Destination, streamSettings *
+ 			conn = tls.Client(pconn, tlsConfig)
+ 		}
+ 		requestURL.Scheme = "https"
+-		variant = "wss"
+ 	} else {
+ 		conn = pconn
+ 		requestURL.Scheme = "http"
+@@ -102,7 +100,7 @@ func dialhttpUpgrade(ctx context.Context, dest net.Destination, streamSettings *
+ 	for key, value := range transportConfiguration.Header {
+ 		AddHeader(req.Header, key, value)
+ 	}
+-	utils.TryDefaultHeadersWith(req.Header, variant)
++	utils.TryDefaultHeadersWith(req.Header, "ws")
+ 	req.Header.Set("Connection", "Upgrade")
+ 	req.Header.Set("Upgrade", "websocket")
+ 
+diff --git a/transport/internet/websocket/config.go b/transport/internet/websocket/config.go
+index 03b6cfd5..b557a2fd 100644
+--- a/transport/internet/websocket/config.go
++++ b/transport/internet/websocket/config.go
+@@ -17,15 +17,11 @@ func (c *Config) GetNormalizedPath() string {
+ 	return path
+ }
+ 
+-// GetRequestHeader returns the headers of the user, the rest is that of the browser unless there is a User-Agent among them.
+-func (c *Config) GetRequestHeader(browser string, variant string) http.Header {
++func (c *Config) GetRequestHeader() http.Header {
+ 	header := http.Header{}
+ 	for k, v := range c.Header {
+ 		header.Add(k, v)
+ 	}
+-	if len(header.Values("User-Agent")) == 0 {
+-		header.Set("User-Agent", browser)
+-	}
+-	utils.TryDefaultHeadersWith(header, variant)
++	utils.TryDefaultHeadersWith(header, "ws")
+ 	return header
+ }
+diff --git a/transport/internet/websocket/connection.go b/transport/internet/websocket/connection.go
+index 0d8626bc..86712688 100644
+--- a/transport/internet/websocket/connection.go
++++ b/transport/internet/websocket/connection.go
+@@ -5,41 +5,131 @@ import (
+ 	"net"
+ 	"time"
+ 
++	"github.com/gorilla/websocket"
+ 	"github.com/xtls/xray-core/common"
++	"github.com/xtls/xray-core/common/buf"
++	"github.com/xtls/xray-core/common/errors"
++	"github.com/xtls/xray-core/common/serial"
+ 	"github.com/xtls/xray-core/common/task"
+-	"github.com/xtls/xray-core/common/websocket"
+ )
+ 
+-// connection is a WebSocket connection with a "virtual" remote address, which may come from X-Forwarded-For,
+-// and early data in front of what it reads.
++var _ buf.Writer = (*connection)(nil)
++
++// connection is a wrapper for net.Conn over WebSocket connection.
++// remoteAddr is used to pass "virtual" remote IP addresses in X-Forwarded-For.
++// so we shouldn't directly read it form conn.
+ type connection struct {
+-	*websocket.Conn
++	conn       *websocket.Conn
+ 	reader     io.Reader
+ 	remoteAddr net.Addr
+ 	keepalive  *task.Periodic
+ }
+ 
+ func NewConnection(conn *websocket.Conn, remoteAddr net.Addr, extraReader io.Reader, heartbeatPeriod uint32) *connection {
+-	c := &connection{Conn: conn, reader: conn, remoteAddr: remoteAddr}
+-	if extraReader != nil {
+-		c.reader = io.MultiReader(extraReader, conn)
++	wrappedConn := &connection{
++		conn:       conn,
++		remoteAddr: remoteAddr,
++		reader:     extraReader,
+ 	}
+ 	if heartbeatPeriod != 0 {
+-		c.keepalive = &task.Periodic{Execute: conn.Ping, Interval: time.Duration(heartbeatPeriod) * time.Second}
+-		c.keepalive.Start()
++		keepalive := task.Periodic{
++			Execute: func() error {
++				return conn.WriteControl(websocket.PingMessage, []byte{}, time.Time{})
++			},
++			Interval: time.Duration(heartbeatPeriod) * time.Second,
++		}
++		keepalive.Start()
++		wrappedConn.keepalive = &keepalive
+ 	}
+-	return c
++
++	return wrappedConn
+ }
+ 
++// Read implements net.Conn.Read()
+ func (c *connection) Read(b []byte) (int, error) {
+-	return c.reader.Read(b)
++	for {
++		reader, err := c.getReader()
++		if err != nil {
++			// A close frame with a normal status (1000) or no status (1005) ends
++			// the byte stream the same way a FIN does, so report io.EOF instead
++			// of an error. Other close codes keep their error semantics.
++			if websocket.IsCloseError(err, websocket.CloseNormalClosure, websocket.CloseNoStatusReceived) {
++				return 0, io.EOF
++			}
++			return 0, err
++		}
++
++		nBytes, err := reader.Read(b)
++		if errors.Cause(err) == io.EOF {
++			c.reader = nil
++			continue
++		}
++		return nBytes, err
++	}
++}
++
++func (c *connection) getReader() (io.Reader, error) {
++	if c.reader != nil {
++		return c.reader, nil
++	}
++
++	_, reader, err := c.conn.NextReader()
++	if err != nil {
++		return nil, err
++	}
++	c.reader = reader
++	return reader, nil
++}
++
++// Write implements io.Writer.
++func (c *connection) Write(b []byte) (int, error) {
++	if err := c.conn.WriteMessage(websocket.BinaryMessage, b); err != nil {
++		return 0, err
++	}
++	return len(b), nil
++}
++
++func (c *connection) WriteMultiBuffer(mb buf.MultiBuffer) error {
++	mb = buf.Compact(mb)
++	mb, err := buf.WriteMultiBuffer(c, mb)
++	buf.ReleaseMulti(mb)
++	return err
+ }
+ 
+ func (c *connection) Close() error {
+ 	common.CloseIfExists(c.keepalive)
+-	return c.Conn.Close()
++	var errs []interface{}
++	if err := c.conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(websocket.CloseNormalClosure, ""), time.Now().Add(time.Second*5)); err != nil {
++		errs = append(errs, err)
++	}
++	if err := c.conn.Close(); err != nil {
++		errs = append(errs, err)
++	}
++	if len(errs) > 0 {
++		return errors.New("failed to close connection").Base(errors.New(serial.Concat(errs...)))
++	}
++	return nil
++}
++
++func (c *connection) LocalAddr() net.Addr {
++	return c.conn.LocalAddr()
+ }
+ 
+ func (c *connection) RemoteAddr() net.Addr {
+ 	return c.remoteAddr
+ }
++
++func (c *connection) SetDeadline(t time.Time) error {
++	if err := c.SetReadDeadline(t); err != nil {
++		return err
++	}
++	return c.SetWriteDeadline(t)
++}
++
++func (c *connection) SetReadDeadline(t time.Time) error {
++	return c.conn.SetReadDeadline(t)
++}
++
++func (c *connection) SetWriteDeadline(t time.Time) error {
++	return c.conn.SetWriteDeadline(t)
++}
+diff --git a/transport/internet/websocket/dialer.go b/transport/internet/websocket/dialer.go
+index 7f0c188a..bc100998 100644
+--- a/transport/internet/websocket/dialer.go
++++ b/transport/internet/websocket/dialer.go
+@@ -1,23 +1,20 @@
+ package websocket
+ 
+ import (
+-	"cmp"
+ 	"context"
+-	gotls "crypto/tls"
+ 	_ "embed"
+ 	"encoding/base64"
+ 	"io"
+ 	"sync/atomic"
+ 	"time"
+ 
++	"github.com/gorilla/websocket"
+ 	"github.com/xtls/xray-core/common/errors"
+ 	"github.com/xtls/xray-core/common/net"
+-	"github.com/xtls/xray-core/common/websocket"
+ 	"github.com/xtls/xray-core/transport/internet"
+ 	"github.com/xtls/xray-core/transport/internet/browser_dialer"
+ 	"github.com/xtls/xray-core/transport/internet/stat"
+ 	"github.com/xtls/xray-core/transport/internet/tls"
+-	"golang.org/x/net/http/httpguts"
+ )
+ 
+ // Dial dials a WebSocket connection to the given destination.
+@@ -44,81 +41,104 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
+ 
+ func dialWebSocket(ctx context.Context, dest net.Destination, streamSettings *internet.MemoryStreamConfig, ed []byte) (net.Conn, error) {
+ 	wsSettings := streamSettings.ProtocolSettings.(*Config)
+-	tConfig := tls.ConfigFromStreamSettings(streamSettings)
+-	host := wsSettings.Host
+-	if host == "" && tConfig != nil {
+-		host = tConfig.ServerName
++
++	dialer := &websocket.Dialer{
++		NetDial: func(network, addr string) (net.Conn, error) {
++			conn, err := streamSettings.FinalMask.DialTCP(ctx, dest)
++			if err != nil {
++				return nil, errors.New("failed to dial to dest").Base(err)
++			}
++			return conn, err
++		},
++		ReadBufferSize:   4 * 1024,
++		WriteBufferSize:  4 * 1024,
++		HandshakeTimeout: time.Second * 8,
+ 	}
+-	if host == "" {
+-		host = dest.Address.String()
++
++	protocol := "ws"
++
++	tConfig := tls.ConfigFromStreamSettings(streamSettings)
++	if tConfig != nil {
++		protocol = "wss"
++		tlsConfig := tConfig.GetTLSConfig(tls.WithDestination(dest), tls.WithNextProto("http/1.1"))
++		dialer.TLSClientConfig = tlsConfig
++		if fingerprint := tls.GetFingerprint(tConfig.Fingerprint); fingerprint != nil {
++			dialer.NetDialTLSContext = func(_ context.Context, _, addr string) (net.Conn, error) {
++				// Like the NetDial in the dialer
++				pconn, err := streamSettings.FinalMask.DialTCP(ctx, dest)
++				if err != nil {
++					return nil, errors.New("failed to dial to dest").Base(err)
++				}
++
++				// TLS and apply the handshake
++				cn := tls.UClient(pconn, tlsConfig, fingerprint).(*tls.UConn)
++				if err := cn.WebsocketHandshakeContext(ctx); err != nil {
++					errors.LogErrorInner(ctx, err, "failed to dial to "+addr)
++					return nil, err
++				}
++				if !tlsConfig.InsecureSkipVerify {
++					if err := cn.VerifyHostname(tlsConfig.ServerName); err != nil {
++						errors.LogErrorInner(ctx, err, "failed to dial to "+addr)
++						return nil, err
++					}
++				}
++				return cn, nil
++			}
++		}
+ 	}
+ 
+ 	if browser_dialer.HasBrowserDialer() {
+ 		// For Browser Dialer's optimized IP and non-standard port
+-		uri := "ws://"
+-		port := net.Port(80)
+-		if tConfig != nil {
+-			uri = "wss://"
+-			port = 443
++		host := wsSettings.Host
++		if host == "" && tConfig.ServerName != "" {
++			host = tConfig.ServerName
++		}
++		if host == "" {
++			host = dest.Address.String()
+ 		}
+-		uri += host
+-		if dest.Port != port {
+-			uri += ":" + dest.Port.String()
++		if !(protocol == "ws" && dest.Port == 80) && !(protocol == "wss" && dest.Port == 443) {
++			host += ":" + dest.Port.String()
+ 		}
+-		conn, err := browser_dialer.DialWS(uri+wsSettings.GetNormalizedPath(), ed)
++		uri := protocol + "://" + host + wsSettings.GetNormalizedPath()
++
++		conn, err := browser_dialer.DialWS(uri, ed)
+ 		if err != nil {
+ 			return nil, err
+ 		}
++
+ 		return NewConnection(conn, conn.RemoteAddr(), nil, wsSettings.HeartbeatPeriod), nil
+ 	}
+ 
+-	host, err := httpguts.PunycodeHostPort(host)
+-	if err != nil {
+-		return nil, err
+-	}
+-	origin, userAgent, variant := "http://"+host, "chrome", "ws"
+-	var tlsConfig *gotls.Config
+-	if tConfig != nil {
+-		origin, variant = "https://"+host, "wss"
+-		_, userAgent = tls.GetBrowser(tConfig.Fingerprint)
+-		tlsConfig = tConfig.GetTLSConfig(tls.WithDestination(dest), tls.WithNextProto("http/1.1")) // may take a DNS query for ECH
++	host := dest.Address.String()
++	if !(protocol == "ws" && dest.Port == 80) && !(protocol == "wss" && dest.Port == 443) {
++		host += ":" + dest.Port.String()
+ 	}
+-	header := wsSettings.GetRequestHeader(userAgent, variant)
+-	header.Set("Host", host)
+-	if len(header.Values("Origin")) == 0 {
+-		header.Set("Origin", origin)
++	uri := protocol + "://" + host + wsSettings.GetNormalizedPath()
++
++	header := wsSettings.GetRequestHeader()
++	// See dialer.DialContext()
++	header.Set("Host", wsSettings.Host)
++	if header.Get("Host") == "" && tConfig != nil {
++		header.Set("Host", tConfig.ServerName)
+ 	}
+-	if len(header.Values("User-Agent")) == 0 {
+-		header.Set("User-Agent", "Go-http-client/1.1")
++	if header.Get("Host") == "" {
++		header.Set("Host", dest.Address.String())
+ 	}
+ 	if ed != nil {
+ 		// RawURLEncoding is support by both V2Ray/V2Fly and XRay.
+ 		header.Set("Sec-WebSocket-Protocol", base64.RawURLEncoding.EncodeToString(ed))
+ 	}
+ 
+-	ctx, cancel := context.WithTimeout(ctx, 8*time.Second)
+-	defer cancel()
+-	conn, err := streamSettings.FinalMask.DialTCP(ctx, dest)
++	conn, resp, err := dialer.DialContext(ctx, uri, header)
+ 	if err != nil {
+-		return nil, errors.New("failed to dial to dest").Base(err)
+-	}
+-	if tConfig != nil {
+-		if fingerprint := tls.GetFingerprint(tConfig.Fingerprint); fingerprint != nil {
+-			conn = tls.UClient(conn, tlsConfig, fingerprint)
+-			if err := conn.(*tls.UConn).WebsocketHandshakeContext(ctx); err != nil {
+-				conn.Close()
+-				return nil, err
+-			}
+-		} else {
+-			conn = tls.Client(conn, tlsConfig)
++		var reason string
++		if resp != nil {
++			reason = resp.Status
+ 		}
++		return nil, errors.New("failed to dial to (", uri, "): ", reason).Base(err)
+ 	}
+-	wsConn, err := websocket.Client(ctx, conn, wsSettings.GetNormalizedPath(), header)
+-	if err != nil {
+-		conn.Close()
+-		return nil, cmp.Or(ctx.Err(), err)
+-	}
+-	return NewConnection(wsConn, conn.RemoteAddr(), nil, wsSettings.HeartbeatPeriod), nil
++
++	return NewConnection(conn, conn.RemoteAddr(), nil, wsSettings.HeartbeatPeriod), nil
+ }
+ 
+ type delayDialConn struct {
+diff --git a/transport/internet/websocket/hub.go b/transport/internet/websocket/hub.go
+index e3893bc9..58114a69 100644
+--- a/transport/internet/websocket/hub.go
++++ b/transport/internet/websocket/hub.go
+@@ -11,10 +11,10 @@ import (
+ 	"sync"
+ 	"time"
+ 
++	"github.com/gorilla/websocket"
+ 	"github.com/xtls/xray-core/common/errors"
+ 	"github.com/xtls/xray-core/common/net"
+ 	http_proto "github.com/xtls/xray-core/common/protocol/http"
+-	"github.com/xtls/xray-core/common/websocket"
+ 	"github.com/xtls/xray-core/transport/internet"
+ 	v2tls "github.com/xtls/xray-core/transport/internet/tls"
+ )
+@@ -28,6 +28,15 @@ type requestHandler struct {
+ 
+ var replacer = strings.NewReplacer("+", "-", "/", "_", "=", "")
+ 
++var upgrader = &websocket.Upgrader{
++	ReadBufferSize:   0,
++	WriteBufferSize:  0,
++	HandshakeTimeout: time.Second * 4,
++	CheckOrigin: func(r *http.Request) bool {
++		return true
++	},
++}
++
+ func (h *requestHandler) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
+ 	if len(h.host) > 0 && !internet.IsValidHTTPHost(request.Host, h.host) {
+ 		errors.LogInfo(h.ln.ctx, "failed to validate host, request:", request.Host, ", config:", h.host)
+@@ -41,15 +50,15 @@ func (h *requestHandler) ServeHTTP(writer http.ResponseWriter, request *http.Req
+ 	}
+ 
+ 	var extraReader io.Reader
+-	protocol := ""
++	responseHeader := http.Header{}
+ 	if str := request.Header.Get("Sec-WebSocket-Protocol"); str != "" {
+ 		if ed, err := base64.RawURLEncoding.DecodeString(replacer.Replace(str)); err == nil && len(ed) > 0 {
+ 			extraReader = bytes.NewReader(ed)
+-			protocol = str
++			responseHeader.Set("Sec-WebSocket-Protocol", str)
+ 		}
+ 	}
+ 
+-	conn, err := websocket.Upgrade(writer, request, protocol)
++	conn, err := upgrader.Upgrade(writer, request, responseHeader)
+ 	if err != nil {
+ 		errors.LogInfoInner(h.ln.ctx, err, "failed to convert to WebSocket connection")
+ 		return
+@@ -63,7 +72,7 @@ func (h *requestHandler) ServeHTTP(writer http.ResponseWriter, request *http.Req
+ 	remoteAddr = http_proto.ApplyTrustedXForwardedFor(request.Header, trustedXFF, remoteAddr)
+ 
+ 	// The upgraded connection outlives ServeHTTP and its request context.
+-	connCtx := internet.CaptureOriginalDestination(h.ln.ctx, conn.Conn, h.socketSettings)
++	connCtx := internet.CaptureOriginalDestination(h.ln.ctx, conn.UnderlyingConn(), h.socketSettings)
+ 	h.ln.addConn(connCtx, NewConnection(conn, remoteAddr, extraReader, h.ln.config.HeartbeatPeriod))
+ }
+ 

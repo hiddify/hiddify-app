@@ -1,0 +1,102 @@
+diff --git a/common/uuid/uuid.go b/common/uuid/uuid.go
+index d7611dda..ef6da4cb 100644
+--- a/common/uuid/uuid.go
++++ b/common/uuid/uuid.go
+@@ -2,12 +2,9 @@ package uuid // import "github.com/xtls/xray-core/common/uuid"
+ 
+ import (
+ 	"bytes"
+-	"context"
+ 	"crypto/rand"
+ 	"crypto/sha1"
+ 	"encoding/hex"
+-	"strings"
+-	"unicode/utf8"
+ 
+ 	"github.com/xtls/xray-core/common"
+ 	"github.com/xtls/xray-core/common/errors"
+@@ -66,33 +63,8 @@ func ParseBytes(b []byte) (UUID, error) {
+ 	return uuid, nil
+ }
+ 
+-// ParseString parses a UUID or maps a custom ID, optionally overriding
+-// the third UUID group with a trailing :xxxx (four hex digits).
++// ParseString converts a UUID in string form to object.
+ func ParseString(str string) (UUID, error) {
+-	i := strings.LastIndexByte(str, ':')
+-	if i < 0 {
+-		return parseString(str)
+-	}
+-
+-	suffix := str[i+1:]
+-	if utf8.RuneCountInString(suffix) != 4 {
+-		errors.LogWarning(context.Background(), "UUID route suffix must be four hex digits; parsing the entire ID as provided")
+-		return parseString(str)
+-	}
+-	route, err := hex.DecodeString(suffix)
+-	if err != nil {
+-		return UUID{}, errors.New("invalid UUID route suffix: expected four hex digits")
+-	}
+-
+-	uuid, err := parseString(str[:i])
+-	if err != nil {
+-		return uuid, err
+-	}
+-	copy(uuid[6:8], route)
+-	return uuid, nil
+-}
+-
+-func parseString(str string) (UUID, error) {
+ 	var uuid UUID
+ 
+ 	text := []byte(str)
+diff --git a/common/uuid/uuid_test.go b/common/uuid/uuid_test.go
+index 69ce308a..7d909a78 100644
+--- a/common/uuid/uuid_test.go
++++ b/common/uuid/uuid_test.go
+@@ -51,45 +51,6 @@ func TestParseString(t *testing.T) {
+ 	}
+ }
+ 
+-func TestParseStringRoute(t *testing.T) {
+-	for _, tc := range []struct {
+-		id   string
+-		want string
+-	}{
+-		{"example:AbCd", "feb54431-301b-abcd-a6dd-e1e93e81bb9e"},
+-		{"example:0000", "feb54431-301b-0000-a6dd-e1e93e81bb9e"},
+-		{"2418d087-648d-4990-86e8-19dca1d006d3:1234", "2418d087-648d-1234-86e8-19dca1d006d3"},
+-		{"012345678901234567890123456789:ffff", "f419e679-3adc-ffff-8896-f8785ab48bf9"},
+-		{"example:abcd:1234", "6f5f733b-d27e-1234-8723-b2d57df1e30c"},
+-		{"example:abc", "f17f21d8-971d-5a49-8bb6-f186d82f9b04"},
+-		{"example:abcde", "15a85a1b-e34a-537e-9597-409a267119bf"},
+-		{"example:", "cdab6edc-295b-5ce6-8b60-f2993562ceee"},
+-		{"example:你好", "6e1f84ff-9053-5fad-b43d-55b547a67b89"},
+-		{"example:ab:c", "2fb6c216-5422-502b-8e1c-ebdfcbcfae78"},
+-	} {
+-		uuid, err := ParseString(tc.id)
+-		if err != nil {
+-			t.Fatalf("ParseString(%q): %v", tc.id, err)
+-		}
+-		if got := uuid.String(); got != tc.want {
+-			t.Errorf("ParseString(%q) = %s, want %s", tc.id, got, tc.want)
+-		}
+-	}
+-
+-	for _, id := range []string{
+-		"example:qwer",
+-		"example:abcz",
+-		"example:0x12",
+-		"example:abcd:qwer",
+-		":abcd",
+-		"2418d087-648k-4990-86e8-19dca1d006d3:abcd",
+-	} {
+-		if _, err := ParseString(id); err == nil {
+-			t.Errorf("ParseString(%q) succeeded, want error", id)
+-		}
+-	}
+-}
+-
+ func TestNewUUID(t *testing.T) {
+ 	uuid := New()
+ 	uuid2, err := ParseString(uuid.String())

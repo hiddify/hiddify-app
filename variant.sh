@@ -1,12 +1,15 @@
 # Takes one part out of the core of v6.4.0 (run in its folder).
 set -e
+HERE=$(cd "$(dirname "$0")" && pwd)
 SB=hiddify-sing-box
-xray() { # a copy of the xray-core that can be changed
+xray() {
+  [ -d ../xray ] && return 0 # a copy of the xray-core that can be changed
   go mod download github.com/xtls/xray-core
-  cp -r "$(go list -m -f '{{.Dir}}' github.com/xtls/xray-core)" ../xray && chmod -R u+w ../xray
+  rm -rf ../xray; cp -r "$(go list -m -f '{{.Dir}}' github.com/xtls/xray-core)" ../xray && chmod -R u+w ../xray
   go mod edit -replace github.com/xtls/xray-core=../xray
 }
-case "$1" in
+for part in $(echo "$1" | tr + " "); do
+case "$part" in
   full) ;;
   no-webrtc)
     sed -i 's#return webrtcobfs.NewClient(conn, m.password), nil#return nil, errors.New("off")#; s#return webrtcobfs.NewServer(conn, m.password), nil#return nil, errors.New("off")#; /hiddify\/webrtcobfs"$/d' $SB/hiddify/finalmask/h_webrtc.go ;;
@@ -48,6 +51,13 @@ G
     go mod edit -replace github.com/miekg/dns=github.com/miekg/dns@v1.1.74 \
       -replace github.com/metacubex/hpke=github.com/metacubex/hpke@v0.1.0 -replace github.com/metacubex/hkdf=github.com/metacubex/hkdf@v0.1.0 \
       -replace github.com/metacubex/mlkem=github.com/metacubex/mlkem@v0.1.0 -replace github.com/metacubex/cpu=github.com/metacubex/cpu@v0.1.0 ;;
+  revert-*)
+    xray
+    (cd ../xray && git init -q . 2>/dev/null; git apply "$HERE/reverts/${part#revert-}.patch" && go mod edit -require github.com/gorilla/websocket@v1.5.3)
+    go get github.com/gorilla/websocket@v1.5.3 ;;
+  old-libxray)
+    go mod edit -replace github.com/xtls/libxray=github.com/xtls/libxray@v1.261222.0 ;;
   *) echo "unknown variant $1"; exit 1 ;;
 esac
+done
 go mod edit -json > /dev/null

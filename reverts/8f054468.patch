@@ -1,0 +1,379 @@
+diff --git a/app/dns/nameserver_doh.go b/app/dns/nameserver_doh.go
+index 22474947..2f94b5cd 100644
+--- a/app/dns/nameserver_doh.go
++++ b/app/dns/nameserver_doh.go
+@@ -59,6 +59,7 @@ func NewDoHNameServer(url *url.URL, dispatcher routing.Dispatcher, h2c bool, dis
+ 		Transport: &http2.Transport{
+ 			Browser:         http2.Chromium,
+ 			IdleConnTimeout: net.ConnIdleTimeout,
++			ReadIdleTimeout: net.ChromeH2KeepAlivePeriod,
+ 			DialTLSContext: func(ctx context.Context, network, addr string, cfg *gotls.Config) (net.Conn, error) {
+ 				dest, err := net.ParseDestination(network + ":" + addr)
+ 				if err != nil {
+diff --git a/common/http2/chromium.go b/common/http2/chromium.go
+index 107cda12..2776e8c0 100644
+--- a/common/http2/chromium.go
++++ b/common/http2/chromium.go
+@@ -1,9 +1,6 @@
+ package http2
+ 
+ import (
+-	"encoding/binary"
+-	"time"
+-
+ 	"github.com/xtls/xray-core/common/http2/httpcommon"
+ 	"github.com/xtls/xray-core/common/http2/httpsfv"
+ )
+@@ -23,33 +20,8 @@ const (
+ 	chromiumStreamWindow      = 6 << 20
+ 	chromiumConnWindow        = 15 << 20
+ 	chromiumMaxHeaderListSize = 256 << 10
+-
+-	chromiumMaxUpdateDelay = 5 * time.Second  // kDefaultTimeToBufferSmallWindowUpdates
+-	chromiumAtRiskOfLoss   = 10 * time.Second // kSpdyDefaultConnectionAtRiskOfLossSeconds
+-	chromiumHungInterval   = 10 * time.Second // kHungIntervalSeconds
+ )
+ 
+-// prefacePing is how Chromium finds dead connections, it has no PING in silence. When nothing has been read for a while,
+-// a PING goes with the next HEADERS or DATA. A ReadIdleTimeout replaces it, a negative one turns PING off. cc.wmu is held.
+-func (cc *ClientConn) prefacePing() {
+-	last := cc.lastRead.Load()
+-	if cc.t.Browser != Chromium || cc.readIdleTimeout != 0 || cc.pingInFlight.Load() || time.Now().UnixNano()-last <= int64(chromiumAtRiskOfLoss) {
+-		return
+-	}
+-	cc.pingInFlight.Store(true)
+-	cc.pingID++
+-	var data [8]byte
+-	binary.BigEndian.PutUint64(data[:], cc.pingID)
+-	cc.fr.WritePing(false, data)
+-	cc.bw.Flush()
+-	time.AfterFunc(chromiumHungInterval, func() {
+-		if cc.lastRead.Load() == last {
+-			cc.closeForLostPing()
+-		}
+-		cc.pingInFlight.Store(false)
+-	})
+-}
+-
+ // urgency returns u of the priority header, or def if there is none.
+ func urgency(header string, def int64) int64 {
+ 	httpsfv.ParseDictionary(header, func(key, val, _ string) {
+diff --git a/common/http2/chromium_test.go b/common/http2/chromium_test.go
+index 55887a19..f627884f 100644
+--- a/common/http2/chromium_test.go
++++ b/common/http2/chromium_test.go
+@@ -4,7 +4,6 @@ import (
+ 	"bytes"
+ 	"context"
+ 	"crypto/tls"
+-	"fmt"
+ 	"io"
+ 	"net"
+ 	"net/http"
+@@ -13,7 +12,6 @@ import (
+ 	"strings"
+ 	"sync/atomic"
+ 	"testing"
+-	"testing/synctest"
+ 	"time"
+ 
+ 	"golang.org/x/net/http2/hpack"
+@@ -341,57 +339,3 @@ func TestChromiumConnectionWindow(t *testing.T) {
+ 		}
+ 	}
+ }
+-
+-func TestChromiumPingAndSlowDownload(t *testing.T) {
+-	synctest.Test(t, func(t *testing.T) {
+-		client, server := net.Pipe()
+-		tr := &Transport{Browser: Chromium, DialTLSContext: func(context.Context, string, string, *tls.Config) (net.Conn, error) { return client, nil }}
+-		failed := make(chan error, 1)
+-		go func() {
+-			req, _ := http.NewRequest("GET", "https://example.com/", nil)
+-			resp, _ := tr.RoundTrip(req)
+-			go io.Copy(io.Discard, resp.Body)
+-			time.Sleep(100 * time.Second)
+-			req, _ = http.NewRequest("POST", "https://example.com/", strings.NewReader("upload"))
+-			_, err := tr.RoundTrip(req)
+-			failed <- err
+-		}()
+-
+-		io.ReadFull(server, make([]byte, len(clientPreface)))
+-		fr := NewFramer(server, server)
+-		next := func() string {
+-			f, err := fr.ReadFrame()
+-			if err != nil {
+-				return err.Error()
+-			}
+-			switch f := f.(type) {
+-			case *WindowUpdateFrame:
+-				return fmt.Sprint("update ", f.StreamID, " ", f.Increment)
+-			case *PingFrame:
+-				return fmt.Sprint("ping ", f.Data)
+-			}
+-			return f.Header().Type.String()
+-		}
+-		var got []string
+-		for range 3 { // SETTINGS, WINDOW_UPDATE, HEADERS
+-			got = append(got, next())
+-		}
+-		fr.WriteSettings()
+-		got = append(got, next())                                                                      // the ACK
+-		fr.WriteHeaders(HeadersFrameParam{StreamID: 1, BlockFragment: []byte{0x88}, EndHeaders: true}) // :status 200
+-		fr.WriteData(1, false, []byte("sl"))
+-		time.Sleep(6 * time.Second)
+-		fr.WriteData(1, false, []byte("ow"))
+-		for range 5 { // both windows, then the second request after 94 seconds of silence
+-			got = append(got, next())
+-		}
+-		want := []string{"SETTINGS", "update 0 15663105", "HEADERS", "SETTINGS", "update 0 4", "update 1 4", "HEADERS", "ping [0 0 0 0 0 0 0 1]", "DATA"}
+-		if !slices.Equal(got, want) {
+-			t.Errorf("got  %q, want %q", got, want)
+-		}
+-		start := time.Now()
+-		if err := <-failed; err == nil || time.Since(start) != 10*time.Second {
+-			t.Error("without an answer the request ended after ", time.Since(start), " with ", err)
+-		}
+-	})
+-}
+diff --git a/common/http2/flow.go b/common/http2/flow.go
+index ad33d7cc..2b0c5f29 100644
+--- a/common/http2/flow.go
++++ b/common/http2/flow.go
+@@ -6,8 +6,6 @@
+ 
+ package http2
+ 
+-import "time"
+-
+ // inflowMinRefresh is the minimum number of bytes we'll send for a
+ // flow control window update.
+ const inflowMinRefresh = 4 << 10
+@@ -22,15 +20,11 @@ type inflow struct {
+ 	avail  int32
+ 	unsent int32
+ 	hold   int32 // if set, unsent is sent only once it is more than this, see chromiumHold
+-
+-	late    bool // unsent is also sent chromiumMaxUpdateDelay after the last update
+-	updated time.Time
+ }
+ 
+ // init sets the initial window.
+ func (f *inflow) init(n int32) {
+ 	f.avail = n
+-	f.updated = time.Now()
+ }
+ 
+ // add adds n bytes to the window, with a maximum window size of max,
+@@ -53,10 +47,9 @@ func (f *inflow) add(n int) (connAdd int32) {
+ 	}
+ 	f.unsent = int32(unsent)
+ 	if f.hold != 0 {
+-		if f.unsent <= f.hold && (!f.late || n == 0 || time.Since(f.updated) < chromiumMaxUpdateDelay) {
++		if f.unsent <= f.hold {
+ 			return 0
+ 		}
+-		f.updated = time.Now()
+ 	} else if f.unsent < inflowMinRefresh && f.unsent < f.avail {
+ 		// If there aren't at least inflowMinRefresh bytes of window to send,
+ 		// and this update won't at least double the window, buffer the update for later.
+diff --git a/common/http2/transport.go b/common/http2/transport.go
+index 2283f56e..4c61cd82 100644
+--- a/common/http2/transport.go
++++ b/common/http2/transport.go
+@@ -225,9 +225,6 @@ type ClientConn struct {
+ 	nextStreamID     uint32
+ 	pendingRequests  int                       // requests blocked and waiting to be sent because len(streams) == maxConcurrentStreams
+ 	pings            map[[8]byte]chan struct{} // in flight ping data to notification channel
+-	lastRead         atomic.Int64              // UnixNano, only for prefacePing
+-	pingInFlight     atomic.Bool
+-	pingID           uint64 // guarded by wmu
+ 	br               *bufio.Reader
+ 	lastActive       time.Time
+ 	lastIdle         time.Time // time last idle
+@@ -554,7 +551,6 @@ func (t *Transport) newClientConn(c net.Conn, singleUse bool, internalStateHook
+ 		initialSettings = safariSettings(&conf)
+ 	}
+ 
+-	cc.lastRead.Store(time.Now().UnixNano())
+ 	cc.bw.Write(clientPreface)
+ 	cc.fr.WriteSettings(initialSettings...)
+ 	if diff := conf.MaxUploadBufferPerConnection - initialWindowSize; diff > 0 {
+@@ -563,7 +559,6 @@ func (t *Transport) newClientConn(c net.Conn, singleUse bool, internalStateHook
+ 	cc.inflow.init(conf.MaxUploadBufferPerConnection)
+ 	if cc.refundOnArrival = conf.refundOnArrival; cc.refundOnArrival {
+ 		cc.inflow.hold = t.hold(conf.MaxUploadBufferPerConnection, true)
+-		cc.inflow.late = t.Browser == Chromium
+ 	}
+ 	cc.bw.Flush()
+ 	if cc.werr != nil {
+@@ -1317,7 +1312,6 @@ func (cs *clientStream) encodeAndWriteHeaders(req *http.Request) error {
+ 		priority = firefoxPriority(req.Header.Get("Priority"))
+ 	}
+ 	err = cc.writeHeaders(cs.ID, endStream, int(cc.maxFrameSize), hdrs, priority)
+-	cc.prefacePing()
+ 	traceWroteHeaders(cs.trace)
+ 	return err
+ }
+@@ -1412,7 +1406,7 @@ func (cs *clientStream) cleanupWriteRequest(err error) {
+ 				// because it's short lived and will probably be closed before
+ 				// we get the ping response.
+ 				ping := false
+-				if !closeOnIdle && !readSinceStream && cc.t.Browser == httpcommon.Golang { // browsers only send RST_STREAM
++				if !closeOnIdle && !readSinceStream {
+ 					cc.mu.Lock()
+ 					// rstStreamPingsBlocked works around a gRPC behavior:
+ 					// see comment on the field for details.
+@@ -1660,7 +1654,6 @@ func (cs *clientStream) writeRequestBody(req *http.Request) (err error) {
+ 			data := remain[:allowed]
+ 			remain = remain[allowed:]
+ 			sentEnd = sawEOF && len(remain) == 0 && !hasTrailers
+-			cc.prefacePing()
+ 			if cc.t.Browser == Safari {
+ 				err = cc.writeSafariData(cs.ID, sentEnd, data)
+ 			} else {
+@@ -1831,7 +1824,6 @@ func (cc *ClientConn) addStreamLocked(cs *clientStream) {
+ 	cs.flow.conn = &cc.flow
+ 	cs.inflow.init(cc.initialStreamRecvWindowSize)
+ 	cs.inflow.hold = cc.t.hold(cc.initialStreamRecvWindowSize, false)
+-	cs.inflow.late = cc.t.Browser == Chromium
+ 	cs.ID = cc.nextStreamID
+ 	cc.nextStreamID += 2
+ 	cs.alone = len(cc.streams) == 0
+@@ -2003,7 +1995,7 @@ func (rl *clientConnReadLoop) run() error {
+ 	gotSettings := false
+ 	readIdleTimeout := cc.readIdleTimeout
+ 	var t *time.Timer
+-	if readIdleTimeout > 0 {
++	if readIdleTimeout != 0 {
+ 		t = time.AfterFunc(readIdleTimeout, cc.healthCheck)
+ 		defer t.Stop()
+ 	}
+@@ -2011,7 +2003,6 @@ func (rl *clientConnReadLoop) run() error {
+ 	defer settingsTimer.Stop()
+ 	for {
+ 		f, err := cc.fr.ReadFrame()
+-		cc.lastRead.Store(time.Now().UnixNano())
+ 		if t != nil {
+ 			t.Reset(readIdleTimeout)
+ 		}
+@@ -2502,9 +2493,6 @@ func (rl *clientConnReadLoop) processData(f *DataFrame) error {
+ 			refund += pad
+ 		}
+ 
+-		if f.StreamEnded() {
+-			cs.inflow.late = false // Nothing more to come
+-		}
+ 		didReset := false
+ 		var err error
+ 		if len(data) > 0 {
+@@ -2565,7 +2553,6 @@ func (rl *clientConnReadLoop) endStream(cs *clientStream) {
+ 		// cleanupWriteRequest to send a RST_STREAM.
+ 		rl.cc.mu.Lock()
+ 		defer rl.cc.mu.Unlock()
+-		cs.inflow.late = false
+ 		cs.bufPipe.closeWithErrorAndCode(io.EOF, cs.copyTrailers)
+ 		close(cs.peerClosed)
+ 	}
+diff --git a/common/net/net.go b/common/net/net.go
+index d19d0fb1..650adb27 100644
+--- a/common/net/net.go
++++ b/common/net/net.go
+@@ -16,8 +16,8 @@ const ConnIdleTimeout = 300 * time.Second
+ // consistent with quic-go
+ const QuicgoH3KeepAlivePeriod = 10 * time.Second
+ 
+-// SafariH2KeepAlivePeriod is from a capture.
+-const SafariH2KeepAlivePeriod = 45 * time.Second
++// consistent with chrome
++const ChromeH2KeepAlivePeriod = 45 * time.Second
+ 
+ // FirefoxH2KeepAlivePeriod is network.http.http2.ping-threshold of Firefox.
+ const FirefoxH2KeepAlivePeriod = 58 * time.Second
+diff --git a/transport/internet/grpc/dial.go b/transport/internet/grpc/dial.go
+index a1cd7858..0fe49ced 100644
+--- a/transport/internet/grpc/dial.go
++++ b/transport/internet/grpc/dial.go
+@@ -68,7 +68,7 @@ func NewDialer(ctx context.Context, streamSettings *internet.MemoryStreamConfig)
+ 	if config.InitialWindowsSize > 65535 {
+ 		d.transport.HTTP2 = &http.HTTP2Config{MaxReceiveBufferPerStream: int(config.InitialWindowsSize)}
+ 	}
+-	d.transport.ReadIdleTimeout = -1 // no PING by default, old servers close connections that send it too often
++	// Not by default, old servers close connections that send PING too often.
+ 	if config.IdleTimeout > 0 || config.HealthCheckTimeout > 0 || config.PermitWithoutStream {
+ 		d.transport.ReadIdleTimeout = time.Duration(max(config.IdleTimeout, 10)) * time.Second
+ 	}
+diff --git a/transport/internet/masque/dialer.go b/transport/internet/masque/dialer.go
+index 7b6be736..d8c8ed7f 100644
+--- a/transport/internet/masque/dialer.go
++++ b/transport/internet/masque/dialer.go
+@@ -162,7 +162,7 @@ func dialHTTP2(ctx context.Context, dest net.Destination, streamSettings *intern
+ 	transport := &http2.Transport{
+ 		Browser:            browser,
+ 		DisableCompression: true,
+-		ReadIdleTimeout:    keepAlivePeriod,
++		ReadIdleTimeout:    max(keepAlivePeriod, 0),
+ 		MaxWindowUpdate:    1 << 20, // the server drops packets while it waits for the window
+ 	}
+ 	cc, err := transport.NewClientConn(conn)
+diff --git a/transport/internet/splithttp/dialer.go b/transport/internet/splithttp/dialer.go
+index 5591ac5a..4ae0c5c1 100644
+--- a/transport/internet/splithttp/dialer.go
++++ b/transport/internet/splithttp/dialer.go
+@@ -205,7 +205,7 @@ func createHTTPClient(parentCtx context.Context, dest net.Destination, streamSet
+ 		Dial:            dialContext,
+ 		HTTP2:           h2Config,
+ 		IdleConnTimeout: net.ConnIdleTimeout,
+-		ReadIdleTimeout: keepAlivePeriod,
++		ReadIdleTimeout: max(keepAlivePeriod, 0),
+ 		// Keep-alives break chunked downloads with our custom dialer.
+ 		DisableHTTP1KeepAlives: true,
+ 		Browser:                browser,
+diff --git a/transport/internet/tls/ech.go b/transport/internet/tls/ech.go
+index 0f3cfc4b..bf898bb0 100644
+--- a/transport/internet/tls/ech.go
++++ b/transport/internet/tls/ech.go
+@@ -197,6 +197,7 @@ func dnsQuery(server string, domain string, sockopt *internet.SocketConfig) ([]b
+ 			tr := &http2.Transport{
+ 				Browser:         http2.Chromium,
+ 				IdleConnTimeout: net.ConnIdleTimeout,
++				ReadIdleTimeout: net.ChromeH2KeepAlivePeriod,
+ 				DialTLSContext: func(ctx context.Context, network, addr string, cfg *tls.Config) (net.Conn, error) {
+ 					host, _, err := net.SplitHostPort(addr)
+ 					if err != nil {
+diff --git a/transport/internet/tls/tls.go b/transport/internet/tls/tls.go
+index 0e84949d..feb97973 100644
+--- a/transport/internet/tls/tls.go
++++ b/transport/internet/tls/tls.go
+@@ -261,15 +261,12 @@ func GetBrowser(fingerprint string) (browser http2.Browser, userAgent string) {
+ 	return http2.Chromium, "chrome"
+ }
+ 
+-// BrowserKeepAlivePeriod returns after how much silence the browser sends a PING, Chromium only does it with its next frame.
++// BrowserKeepAlivePeriod returns after how much silence the browser sends a PING.
+ func BrowserKeepAlivePeriod(browser http2.Browser) time.Duration {
+-	switch browser {
+-	case http2.Firefox:
++	if browser == http2.Firefox {
+ 		return net.FirefoxH2KeepAlivePeriod
+-	case http2.Safari:
+-		return net.SafariH2KeepAlivePeriod
+ 	}
+-	return 0
++	return net.ChromeH2KeepAlivePeriod
+ }
+ 
+ func GetFingerprint(name string) (fingerprint *utls.ClientHelloID) {
+diff --git a/transport/internet/xdrive/client.go b/transport/internet/xdrive/client.go
+index 2220aa77..ce688893 100644
+--- a/transport/internet/xdrive/client.go
++++ b/transport/internet/xdrive/client.go
+@@ -285,7 +285,7 @@ func newServiceClient(connCtx context.Context, h1Hosts *sync.Map, streamSettings
+ 		t.parallel.DialTLSContext, t.parallel.ForceAttemptHTTP2, t.parallel.HTTP2 = dialTCP(true), true, h2
+ 		dialTLS := dialTCP(true)
+ 		t.secure = &browserH2{h1: t.parallel, h1Hosts: h1Hosts, h2: &http2.Transport{
+-			HTTP2: h2, Browser: browser, IdleConnTimeout: net.ConnIdleTimeout, ReadIdleTimeout: time.Duration(period) * time.Second,
++			HTTP2: h2, Browser: browser, IdleConnTimeout: net.ConnIdleTimeout,
+ 			StrictMaxConcurrentStreams: true, // One connection, like MaxConnsPerHost 1 in net/http.
+ 			DialTLSContext: func(ctx context.Context, network, addr string, _ *gotls.Config) (net.Conn, error) {
+ 				conn, err := dialTLS(ctx, network, addr)

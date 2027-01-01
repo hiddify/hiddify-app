@@ -1,0 +1,1395 @@
+diff --git a/common/net/h2_keepalive.go b/common/net/h2_keepalive.go
+new file mode 100644
+index 00000000..9c94ffa9
+--- /dev/null
++++ b/common/net/h2_keepalive.go
+@@ -0,0 +1,5 @@
++package net
++
++import "time"
++
++const ChromeH2KeepAlivePeriod = 45 * time.Second
+diff --git a/transport/internet/masque/dialer.go b/transport/internet/masque/dialer.go
+index 7b6be736..8599d855 100644
+--- a/transport/internet/masque/dialer.go
++++ b/transport/internet/masque/dialer.go
+@@ -13,7 +13,6 @@ import (
+ 	"github.com/apernet/quic-go"
+ 	"github.com/apernet/quic-go/http3"
+ 	"github.com/xtls/xray-core/common/errors"
+-	"github.com/xtls/xray-core/common/http2"
+ 	"github.com/xtls/xray-core/common/net"
+ 	"github.com/xtls/xray-core/common/utils"
+ 	"github.com/xtls/xray-core/transport/internet"
+@@ -22,6 +21,7 @@ import (
+ 	"github.com/xtls/xray-core/transport/internet/masque/connectip"
+ 	"github.com/xtls/xray-core/transport/internet/stat"
+ 	"github.com/xtls/xray-core/transport/internet/tls"
++	"golang.org/x/net/http2"
+ )
+ 
+ const (
+@@ -116,7 +116,7 @@ func Dial(ctx context.Context, dest net.Destination, streamSettings *internet.Me
+ 	}
+ 	conn, err := establish(ctx, client, quicConn{qconn}, func() {
+ 		qconn.CloseWithError(quic.ApplicationErrorCode(http3.ErrCodeRequestCanceled), "")
+-	}, config, authority(config, gotlsConfig.ServerName, dest.Port), "chrome")
++	}, config, authority(config, gotlsConfig.ServerName, dest.Port))
+ 	if err != nil {
+ 		qconn.CloseWithError(quic.ApplicationErrorCode(http3.ErrCodeNoError), "")
+ 		return nil, err
+@@ -154,18 +154,11 @@ func dialHTTP2(ctx context.Context, dest net.Destination, streamSettings *intern
+ 		return nil, errors.New("the server negotiated ", strconv.Quote(protocol), " instead of h2")
+ 	}
+ 
+-	browser, userAgent := tls.GetBrowser(tlsConfig.Fingerprint)
+ 	keepAlivePeriod := config.keepAlivePeriod()
+ 	if keepAlivePeriod == 0 {
+-		keepAlivePeriod = tls.BrowserKeepAlivePeriod(browser)
++		keepAlivePeriod = net.ChromeH2KeepAlivePeriod
+ 	}
+-	transport := &http2.Transport{
+-		Browser:            browser,
+-		DisableCompression: true,
+-		ReadIdleTimeout:    keepAlivePeriod,
+-		MaxWindowUpdate:    1 << 20, // the server drops packets while it waits for the window
+-	}
+-	cc, err := transport.NewClientConn(conn)
++	cc, err := newHTTP2ClientConn(conn, keepAlivePeriod)
+ 	if err != nil {
+ 		conn.Close()
+ 		return nil, err
+@@ -174,7 +167,7 @@ func dialHTTP2(ctx context.Context, dest net.Destination, streamSettings *intern
+ 	if config.Warp != nil {
+ 		client = connectip.NewCloudflareHTTP2ClientConn(cc)
+ 	}
+-	mconn, err := establish(ctx, client, conn, func() { cc.Close() }, config, authority(config, gotlsConfig.ServerName, dest.Port), userAgent)
++	mconn, err := establish(ctx, client, cc, func() { cc.Close() }, config, authority(config, gotlsConfig.ServerName, dest.Port))
+ 	if err != nil {
+ 		cc.Close()
+ 		return nil, err
+@@ -186,7 +179,7 @@ type tunnelClient interface {
+ 	Dial(*connectip.Request) (*connectip.Conn, *http.Response, error)
+ }
+ 
+-func establish(ctx context.Context, client tunnelClient, hconn httpConn, abort func(), config *Config, host, userAgent string) (*Conn, error) {
++func establish(ctx context.Context, client tunnelClient, hconn httpConn, abort func(), config *Config, host string) (*Conn, error) {
+ 	stop := context.AfterFunc(ctx, abort)
+ 	defer stop()
+ 
+@@ -195,7 +188,6 @@ func establish(ctx context.Context, client tunnelClient, hconn httpConn, abort f
+ 		return nil, err
+ 	}
+ 	header := req.Header()
+-	header.Set("User-Agent", userAgent)
+ 	for k, v := range config.Headers {
+ 		header.Set(k, v)
+ 	}
+@@ -300,6 +292,9 @@ func authority(config *Config, serverName string, port net.Port) string {
+ }
+ 
+ func setUserAgent(header http.Header) {
++	if _, ok := header["User-Agent"]; !ok {
++		header.Set("User-Agent", "chrome")
++	}
+ 	switch header.Get("User-Agent") {
+ 	case "":
+ 		header["User-Agent"] = nil
+diff --git a/transport/internet/masque/dialer_test.go b/transport/internet/masque/dialer_test.go
+index d17249ad..ae81ce21 100644
+--- a/transport/internet/masque/dialer_test.go
++++ b/transport/internet/masque/dialer_test.go
+@@ -86,6 +86,7 @@ func TestSetUserAgent(t *testing.T) {
+ 		header http.Header
+ 		want   []string
+ 	}{
++		{"default", http.Header{}, []string{utils.ChromeUA}},
+ 		{"empty", http.Header{"User-Agent": {""}}, nil},
+ 		{"preset", http.Header{"User-Agent": {"firefox"}}, []string{utils.FirefoxUA}},
+ 		{"custom", http.Header{"User-Agent": {"custom/1.0"}}, []string{"custom/1.0"}},
+diff --git a/transport/internet/masque/http2.go b/transport/internet/masque/http2.go
+new file mode 100644
+index 00000000..57d7fef4
+--- /dev/null
++++ b/transport/internet/masque/http2.go
+@@ -0,0 +1,614 @@
++package masque
++
++import (
++	"bufio"
++	"bytes"
++	"context"
++	go_errors "errors"
++	"io"
++	"maps"
++	"net"
++	"net/http"
++	"slices"
++	"strconv"
++	"strings"
++	"sync"
++	"sync/atomic"
++	"time"
++
++	"github.com/xtls/xray-core/common/errors"
++	"golang.org/x/net/http2"
++	"golang.org/x/net/http2/hpack"
++)
++
++const (
++	http2StreamID          = 1
++	http2DefaultWindow     = 65535
++	http2DefaultFrameSize  = 16 << 10
++	http2HeaderTableSize   = 64 << 10
++	http2StreamWindow      = 6 << 20
++	http2ConnectionWindow  = 15 << 20
++	http2MaxHeaderListSize = 256 << 10
++	http2WindowUpdateSize  = 1 << 20
++	http2KeepAlivePeriod   = 10 * time.Second
++	http2IdleTimeout       = 30 * time.Second
++	http2PingTimeout       = 15 * time.Second
++	http2DefaultUserAgent  = "Go-http-client/2.0"
++)
++
++var (
++	errHTTP2StreamUsed        = go_errors.New("http2: the connection carries a single stream")
++	errHTTP2NoExtendedConnect = go_errors.New("http2: the server did not enable extended CONNECT")
++	errHTTP2BodyClosed        = go_errors.New("http2: response body closed")
++	errHTTP2IdleTimeout       = go_errors.New("http2: no frame received within the idle timeout")
++)
++
++type http2ClientConn struct {
++	conn net.Conn
++
++	wmu  sync.Mutex
++	bw   *bufio.Writer
++	fr   *http2.Framer
++	hbuf bytes.Buffer
++	henc *hpack.Encoder
++
++	lastFrame atomic.Int64
++	settings  chan struct{}
++	responses chan *http.Response
++	aborted   chan struct{}
++	done      chan struct{}
++
++	mu               sync.Mutex
++	cond             sync.Cond
++	err              error
++	gotSettings      bool
++	extendedConnect  bool
++	maxFrameSize     uint32
++	initialWindow    int64
++	connSendWindow   int64
++	streamSendWindow int64
++	connRecvWindow   int64
++	streamRecvWindow int64
++	streamOpen       bool
++	gotResponse      bool
++	sentEnd          bool
++	recvEnd          bool
++	streamErr        error
++	reqBody          io.Closer
++	recv             bytes.Buffer
++	recvErr          error
++	recvUnacked      int64
++}
++
++func newHTTP2ClientConn(conn net.Conn, keepAlivePeriod time.Duration) (*http2ClientConn, error) {
++	c := &http2ClientConn{
++		conn:             conn,
++		bw:               bufio.NewWriter(conn),
++		settings:         make(chan struct{}),
++		responses:        make(chan *http.Response, 1),
++		aborted:          make(chan struct{}),
++		done:             make(chan struct{}),
++		maxFrameSize:     http2DefaultFrameSize,
++		initialWindow:    http2DefaultWindow,
++		connSendWindow:   http2DefaultWindow,
++		connRecvWindow:   http2ConnectionWindow,
++		streamRecvWindow: http2StreamWindow,
++	}
++	c.cond.L = &c.mu
++	c.fr = http2.NewFramer(c.bw, bufio.NewReader(conn))
++	c.fr.SetMaxReadFrameSize(http2DefaultFrameSize)
++	c.henc = hpack.NewEncoder(&c.hbuf)
++	c.henc.SetMaxDynamicTableSizeLimit(0)
++	c.fr.ReadMetaHeaders = hpack.NewDecoder(http2HeaderTableSize, nil)
++	c.fr.MaxHeaderListSize = http2MaxHeaderListSize
++	c.lastFrame.Store(time.Now().UnixNano())
++
++	if err := c.write(func(fr *http2.Framer) error {
++		if _, err := c.bw.WriteString(http2.ClientPreface); err != nil {
++			return err
++		}
++		if err := fr.WriteSettings(
++			http2.Setting{ID: http2.SettingHeaderTableSize, Val: http2HeaderTableSize},
++			http2.Setting{ID: http2.SettingEnablePush, Val: 0},
++			http2.Setting{ID: http2.SettingInitialWindowSize, Val: http2StreamWindow},
++			http2.Setting{ID: http2.SettingMaxHeaderListSize, Val: http2MaxHeaderListSize},
++		); err != nil {
++			return err
++		}
++		return fr.WriteWindowUpdate(0, http2ConnectionWindow-http2DefaultWindow)
++	}); err != nil {
++		return nil, err
++	}
++	go c.readLoop()
++	if keepAlivePeriod > 0 {
++		go c.keepAlive(keepAlivePeriod)
++	}
++	return c, nil
++}
++
++func (c *http2ClientConn) LocalAddr() net.Addr {
++	return c.conn.LocalAddr()
++}
++
++func (c *http2ClientConn) RemoteAddr() net.Addr {
++	return c.conn.RemoteAddr()
++}
++
++func (c *http2ClientConn) Close() error {
++	c.fail(net.ErrClosed)
++	return nil
++}
++
++func (c *http2ClientConn) RoundTrip(req *http.Request) (*http.Response, error) {
++	rsp, err := c.roundTrip(req)
++	if err != nil && req.Body != nil {
++		req.Body.Close()
++	}
++	return rsp, err
++}
++
++func (c *http2ClientConn) roundTrip(req *http.Request) (*http.Response, error) {
++	ctx := req.Context()
++	select {
++	case <-c.settings:
++	case <-c.done:
++		return nil, c.connErr()
++	case <-ctx.Done():
++		return nil, context.Cause(ctx)
++	}
++
++	c.mu.Lock()
++	switch {
++	case c.err != nil:
++		err := c.err
++		c.mu.Unlock()
++		return nil, err
++	case c.streamOpen:
++		c.mu.Unlock()
++		return nil, errHTTP2StreamUsed
++	case req.Header.Get(":protocol") != "" && !c.extendedConnect:
++		c.mu.Unlock()
++		return nil, errHTTP2NoExtendedConnect
++	}
++	c.streamOpen = true
++	c.streamSendWindow = c.initialWindow
++	c.reqBody = req.Body
++	maxFrameSize := int(c.maxFrameSize)
++	c.mu.Unlock()
++
++	if err := c.writeHeaders(req, maxFrameSize); err != nil {
++		c.fail(err)
++		return nil, err
++	}
++	if req.Body != nil {
++		go c.writeBody(req.Body)
++	} else {
++		c.endStream()
++	}
++	context.AfterFunc(ctx, func() { c.abortStream(context.Cause(ctx), true) })
++
++	select {
++	case rsp := <-c.responses:
++		return rsp, nil
++	case <-c.aborted:
++		c.mu.Lock()
++		err := c.streamErr
++		c.mu.Unlock()
++		return nil, err
++	}
++}
++
++func (c *http2ClientConn) writeHeaders(req *http.Request, maxFrameSize int) error {
++	c.wmu.Lock()
++	defer c.wmu.Unlock()
++
++	c.hbuf.Reset()
++	field := func(name, value string) {
++		c.henc.WriteField(hpack.HeaderField{Name: name, Value: value})
++	}
++	host := req.Host
++	if host == "" {
++		host = req.URL.Host
++	}
++	protocol := req.Header.Get(":protocol")
++	field(":method", req.Method)
++	field(":authority", host)
++	if req.Method != http.MethodConnect || protocol != "" {
++		field(":scheme", req.URL.Scheme)
++		field(":path", req.URL.RequestURI())
++	}
++	if protocol != "" {
++		field(":protocol", protocol)
++	}
++	if _, ok := req.Header["User-Agent"]; !ok {
++		field("user-agent", http2DefaultUserAgent)
++	}
++	for _, k := range slices.Sorted(maps.Keys(req.Header)) {
++		name := strings.ToLower(k)
++		switch name {
++		case ":protocol", "host", "connection", "proxy-connection", "keep-alive", "transfer-encoding", "upgrade", "content-length":
++			continue
++		}
++		for _, v := range req.Header[k] {
++			if name == "user-agent" && v == "" {
++				continue
++			}
++			field(name, v)
++		}
++	}
++
++	block := c.hbuf.Bytes()
++	for first := true; first || len(block) > 0; first = false {
++		chunk := block[:min(len(block), maxFrameSize)]
++		block = block[len(chunk):]
++		var err error
++		if first {
++			err = c.fr.WriteHeaders(http2.HeadersFrameParam{StreamID: http2StreamID, BlockFragment: chunk, EndHeaders: len(block) == 0})
++		} else {
++			err = c.fr.WriteContinuation(http2StreamID, len(block) == 0, chunk)
++		}
++		if err != nil {
++			return err
++		}
++	}
++	return c.bw.Flush()
++}
++
++func (c *http2ClientConn) writeBody(body io.ReadCloser) {
++	defer body.Close()
++	buf := make([]byte, http2DefaultFrameSize)
++	for {
++		n, err := body.Read(buf)
++		for data := buf[:n]; len(data) > 0; {
++			allowed, err := c.awaitSendWindow(len(data))
++			if err != nil {
++				return
++			}
++			if err := c.write(func(fr *http2.Framer) error {
++				return fr.WriteData(http2StreamID, false, data[:allowed])
++			}); err != nil {
++				c.fail(err)
++				return
++			}
++			data = data[allowed:]
++		}
++		if err == io.EOF {
++			c.endStream()
++			return
++		}
++		if err != nil {
++			c.abortStream(err, true)
++			return
++		}
++	}
++}
++
++func (c *http2ClientConn) awaitSendWindow(n int) (int, error) {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	for {
++		if c.streamErr != nil {
++			return 0, c.streamErr
++		}
++		if window := min(c.connSendWindow, c.streamSendWindow); window > 0 {
++			n = int(min(int64(n), window, int64(c.maxFrameSize)))
++			c.connSendWindow -= int64(n)
++			c.streamSendWindow -= int64(n)
++			return n, nil
++		}
++		c.cond.Wait()
++	}
++}
++
++func (c *http2ClientConn) endStream() {
++	c.mu.Lock()
++	if c.streamErr != nil || c.sentEnd {
++		c.mu.Unlock()
++		return
++	}
++	c.sentEnd = true
++	c.mu.Unlock()
++	if err := c.write(func(fr *http2.Framer) error {
++		return fr.WriteData(http2StreamID, true, nil)
++	}); err != nil {
++		c.fail(err)
++	}
++}
++
++func (c *http2ClientConn) write(f func(*http2.Framer) error) error {
++	c.wmu.Lock()
++	defer c.wmu.Unlock()
++	if err := f(c.fr); err != nil {
++		return err
++	}
++	return c.bw.Flush()
++}
++
++func (c *http2ClientConn) connErr() error {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	return c.err
++}
++
++func (c *http2ClientConn) fail(err error) {
++	c.mu.Lock()
++	if c.err == nil {
++		c.err = err
++	}
++	c.mu.Unlock()
++	c.abortStream(err, false)
++	c.conn.Close()
++}
++
++func (c *http2ClientConn) abortStream(err error, reset bool) {
++	c.mu.Lock()
++	if c.streamErr != nil {
++		c.mu.Unlock()
++		return
++	}
++	c.streamErr = err
++	if c.recvErr == nil {
++		c.recvErr = err
++	}
++	reset = reset && c.streamOpen && !(c.sentEnd && c.recvEnd)
++	body := c.reqBody
++	close(c.aborted)
++	c.cond.Broadcast()
++	c.mu.Unlock()
++
++	if body != nil {
++		body.Close()
++	}
++	if reset {
++		go c.write(func(fr *http2.Framer) error {
++			return fr.WriteRSTStream(http2StreamID, http2.ErrCodeCancel)
++		})
++	}
++}
++
++func (c *http2ClientConn) keepAlive(period time.Duration) {
++	ticker := time.NewTicker(max(min(period, http2PingTimeout)/3, time.Second))
++	defer ticker.Stop()
++	var pingAt time.Time
++	for {
++		select {
++		case <-c.done:
++			return
++		case <-ticker.C:
++		}
++		lastFrame := time.Unix(0, c.lastFrame.Load())
++		if !pingAt.IsZero() {
++			if lastFrame.Before(pingAt) {
++				if time.Since(pingAt) >= http2PingTimeout {
++					c.fail(errHTTP2IdleTimeout)
++					return
++				}
++				continue
++			}
++			pingAt = time.Time{}
++		}
++		if time.Since(lastFrame) >= period {
++			pingAt = time.Now()
++			go c.write(func(fr *http2.Framer) error {
++				return fr.WritePing(false, [8]byte{})
++			})
++		}
++	}
++}
++
++func (c *http2ClientConn) readLoop() {
++	defer close(c.done)
++	for {
++		f, err := c.fr.ReadFrame()
++		if err != nil {
++			var streamErr http2.StreamError
++			if go_errors.As(err, &streamErr) && streamErr.StreamID == http2StreamID {
++				c.abortStream(streamErr, true)
++				continue
++			}
++			c.fail(err)
++			return
++		}
++		c.lastFrame.Store(time.Now().UnixNano())
++		if err := c.handleFrame(f); err != nil {
++			c.fail(err)
++			return
++		}
++	}
++}
++
++func (c *http2ClientConn) handleFrame(f http2.Frame) error {
++	switch f := f.(type) {
++	case *http2.SettingsFrame:
++		if f.IsAck() {
++			return nil
++		}
++		if err := c.applySettings(f); err != nil {
++			return err
++		}
++		return c.write((*http2.Framer).WriteSettingsAck)
++	case *http2.PingFrame:
++		if f.IsAck() {
++			return nil
++		}
++		return c.write(func(fr *http2.Framer) error {
++			return fr.WritePing(true, f.Data)
++		})
++	case *http2.WindowUpdateFrame:
++		c.mu.Lock()
++		switch f.StreamID {
++		case 0:
++			c.connSendWindow += int64(f.Increment)
++		case http2StreamID:
++			c.streamSendWindow += int64(f.Increment)
++		}
++		c.cond.Broadcast()
++		c.mu.Unlock()
++	case *http2.MetaHeadersFrame:
++		if f.StreamID == http2StreamID {
++			c.handleHeaders(f)
++		}
++	case *http2.DataFrame:
++		return c.handleData(f)
++	case *http2.RSTStreamFrame:
++		if f.StreamID == http2StreamID {
++			c.abortStream(http2.StreamError{StreamID: f.StreamID, Code: f.ErrCode}, false)
++		}
++	case *http2.GoAwayFrame:
++		if f.ErrCode != http2.ErrCodeNo || f.LastStreamID < http2StreamID {
++			return errors.New("http2: the server sent GOAWAY (", f.ErrCode, ")")
++		}
++	case *http2.PushPromiseFrame:
++		return http2.ConnectionError(http2.ErrCodeProtocol)
++	}
++	return nil
++}
++
++func (c *http2ClientConn) applySettings(f *http2.SettingsFrame) error {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	if err := f.ForeachSetting(func(s http2.Setting) error {
++		if err := s.Valid(); err != nil {
++			return err
++		}
++		switch s.ID {
++		case http2.SettingMaxFrameSize:
++			c.maxFrameSize = s.Val
++		case http2.SettingInitialWindowSize:
++			c.streamSendWindow += int64(s.Val) - c.initialWindow
++			c.initialWindow = int64(s.Val)
++		case http2.SettingEnableConnectProtocol:
++			if !c.gotSettings {
++				c.extendedConnect = s.Val == 1
++			}
++		}
++		return nil
++	}); err != nil {
++		return err
++	}
++	if !c.gotSettings {
++		c.gotSettings = true
++		close(c.settings)
++	}
++	c.cond.Broadcast()
++	return nil
++}
++
++func (c *http2ClientConn) handleHeaders(f *http2.MetaHeadersFrame) {
++	c.mu.Lock()
++	gotResponse := c.gotResponse
++	c.mu.Unlock()
++	if !gotResponse {
++		status, err := strconv.Atoi(f.PseudoValue("status"))
++		if err != nil || status < 100 || status > 999 {
++			c.abortStream(errors.New("http2: invalid response status ", strconv.Quote(f.PseudoValue("status"))), true)
++			return
++		}
++		if status < 200 {
++			return
++		}
++		header := make(http.Header)
++		for _, hf := range f.RegularFields() {
++			header.Add(hf.Name, hf.Value)
++		}
++		c.mu.Lock()
++		c.gotResponse = true
++		c.mu.Unlock()
++		c.responses <- &http.Response{
++			Status:        strconv.Itoa(status) + " " + http.StatusText(status),
++			StatusCode:    status,
++			Proto:         "HTTP/2.0",
++			ProtoMajor:    2,
++			Header:        header,
++			Body:          &http2ResponseBody{c},
++			ContentLength: -1,
++		}
++	}
++	if f.StreamEnded() {
++		c.mu.Lock()
++		c.recvEnd = true
++		if c.recvErr == nil {
++			c.recvErr = io.EOF
++		}
++		c.cond.Broadcast()
++		c.mu.Unlock()
++	}
++}
++
++func (c *http2ClientConn) handleData(f *http2.DataFrame) error {
++	size := int64(f.Length)
++	c.mu.Lock()
++	c.connRecvWindow -= size
++	if c.connRecvWindow < 0 {
++		c.mu.Unlock()
++		return http2.ConnectionError(http2.ErrCodeFlowControl)
++	}
++	if f.StreamID != http2StreamID || c.recvErr != nil {
++		c.connRecvWindow += size
++		c.mu.Unlock()
++		if size == 0 {
++			return nil
++		}
++		return c.write(func(fr *http2.Framer) error {
++			return fr.WriteWindowUpdate(0, uint32(size))
++		})
++	}
++	c.streamRecvWindow -= size
++	if c.streamRecvWindow < 0 {
++		c.mu.Unlock()
++		return http2.ConnectionError(http2.ErrCodeFlowControl)
++	}
++	c.recv.Write(f.Data())
++	c.recvUnacked += size - int64(len(f.Data()))
++	if f.StreamEnded() {
++		c.recvEnd = true
++		c.recvErr = io.EOF
++	}
++	c.cond.Broadcast()
++	c.mu.Unlock()
++	return nil
++}
++
++type http2ResponseBody struct {
++	c *http2ClientConn
++}
++
++func (b *http2ResponseBody) Read(p []byte) (int, error) {
++	c := b.c
++	c.mu.Lock()
++	for c.recv.Len() == 0 && c.recvErr == nil {
++		c.cond.Wait()
++	}
++	if c.recv.Len() == 0 {
++		err := c.recvErr
++		c.mu.Unlock()
++		return 0, err
++	}
++	n, _ := c.recv.Read(p)
++	c.recvUnacked += int64(n)
++	var update int64
++	if c.recvUnacked >= http2WindowUpdateSize && !c.recvEnd {
++		update = c.recvUnacked
++		c.recvUnacked = 0
++		c.connRecvWindow += update
++		c.streamRecvWindow += update
++	}
++	c.mu.Unlock()
++
++	if update > 0 {
++		if err := c.write(func(fr *http2.Framer) error {
++			if err := fr.WriteWindowUpdate(0, uint32(update)); err != nil {
++				return err
++			}
++			return fr.WriteWindowUpdate(http2StreamID, uint32(update))
++		}); err != nil {
++			c.fail(err)
++		}
++	}
++	return n, nil
++}
++
++func (b *http2ResponseBody) Close() error {
++	b.c.abortStream(errHTTP2BodyClosed, true)
++	return nil
++}
+diff --git a/transport/internet/masque/http2_server.go b/transport/internet/masque/http2_server.go
+index 2da5c7d1..98aaa25b 100644
+--- a/transport/internet/masque/http2_server.go
++++ b/transport/internet/masque/http2_server.go
+@@ -24,21 +24,12 @@ import (
+ )
+ 
+ const (
+-	http2DefaultWindow        = 65535
+-	http2DefaultFrameSize     = 16 << 10
+-	http2StreamWindow         = 6 << 20
+-	http2ConnectionWindow     = 15 << 20
+-	http2MaxHeaderListSize    = 256 << 10
+-	http2WindowUpdateSize     = 1 << 20
+-	http2KeepAlivePeriod      = 10 * time.Second
+-	http2IdleTimeout          = 30 * time.Second
+ 	http2MaxConcurrentStreams = 100
+ 	http2HandshakeTimeout     = 10 * time.Second
+ 	http2DefaultHeaderTable   = 4096
+ )
+ 
+ var (
+-	errHTTP2IdleTimeout       = go_errors.New("http2: no frame received within the idle timeout")
+ 	errHTTP2BadPreface        = go_errors.New("http2: invalid connection preface")
+ 	errHTTP2BadRequest        = go_errors.New("http2: malformed request")
+ 	errHTTP2StreamClosed      = go_errors.New("http2: stream closed")
+diff --git a/transport/internet/masque/http2_server_test.go b/transport/internet/masque/http2_server_test.go
+index bbdfedaf..cde9d6e4 100644
+--- a/transport/internet/masque/http2_server_test.go
++++ b/transport/internet/masque/http2_server_test.go
+@@ -14,7 +14,6 @@ import (
+ 
+ 	"github.com/stretchr/testify/assert"
+ 	"github.com/stretchr/testify/require"
+-	xhttp2 "github.com/xtls/xray-core/common/http2"
+ 	"golang.org/x/net/http2"
+ 	"golang.org/x/net/http2/hpack"
+ )
+@@ -35,23 +34,6 @@ func serveHTTP2Pipe(t *testing.T, handler http.Handler) net.Conn {
+ 	return client
+ }
+ 
+-func tcpPipe(t *testing.T) (net.Conn, net.Conn) {
+-	t.Helper()
+-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+-	require.NoError(t, err)
+-	defer ln.Close()
+-	accepted := make(chan net.Conn, 1)
+-	go func() {
+-		conn, _ := ln.Accept()
+-		accepted <- conn
+-	}()
+-	client, err := net.Dial("tcp", ln.Addr().String())
+-	require.NoError(t, err)
+-	server := <-accepted
+-	require.NotNil(t, server)
+-	return client, server
+-}
+-
+ type http2ClientPeer struct {
+ 	t    *testing.T
+ 	conn net.Conn
+@@ -140,40 +122,32 @@ func TestHTTP2ServerRoundTrip(t *testing.T) {
+ 		assert.Equal(t, "proxy.example", r.Host)
+ 		assert.Equal(t, "/.well-known/masque/ip/*/*/", r.URL.Path)
+ 		w.Header().Set("Capsule-Protocol", "?1")
+-		w.Header().Set("Content-Length", "0") // the client has to ignore it
+ 		w.WriteHeader(http.StatusOK)
+ 		assert.NoError(t, http.NewResponseController(w).Flush())
+ 		_, err := io.Copy(w, r.Body)
+ 		assert.NoError(t, err)
+ 	})
+-	payload := make([]byte, 3*http2ConnectionWindow/2)
+-	rand.Read(payload)
+-	for _, browser := range []xhttp2.Browser{xhttp2.Chromium, xhttp2.Firefox, xhttp2.Safari} {
+-		cc, err := (&xhttp2.Transport{Browser: browser}).NewClientConn(serveHTTP2Pipe(t, handler))
+-		require.NoError(t, err)
+-		defer cc.Close()
++	cc, err := newHTTP2ClientConn(serveHTTP2Pipe(t, handler), http2KeepAlivePeriod)
++	require.NoError(t, err)
++	defer cc.Close()
+ 
+-		pr, pw := io.Pipe()
+-		req, err := http.NewRequest(http.MethodConnect, "https://proxy.example/.well-known/masque/ip/*/*/", pr)
+-		require.NoError(t, err)
+-		req.Header[":protocol"] = []string{"connect-ip"}
+-		req.Header.Set("Capsule-Protocol", "?1")
+-		req.Header.Set("Authorization", "Basic dTpw")
+-		rsp, err := cc.RoundTrip(req)
+-		require.NoError(t, err)
+-		require.Equal(t, http.StatusOK, rsp.StatusCode)
+-		require.Equal(t, "?1", rsp.Header.Get("Capsule-Protocol"))
++	pr, pw := io.Pipe()
++	rsp, err := cc.RoundTrip(connectRequest(t, context.Background(), pr))
++	require.NoError(t, err)
++	require.Equal(t, http.StatusOK, rsp.StatusCode)
++	require.Equal(t, "?1", rsp.Header.Get("Capsule-Protocol"))
+ 
+-		go func() {
+-			pw.Write(payload)
+-			pw.Close()
+-		}()
+-		echoed := sha256.New()
+-		n, err := io.Copy(echoed, rsp.Body)
+-		require.NoError(t, err)
+-		require.Equal(t, int64(len(payload)), n)
+-		require.Equal(t, sha256.Sum256(payload), [32]byte(echoed.Sum(nil)))
+-	}
++	payload := make([]byte, 3*http2ConnectionWindow/2)
++	rand.Read(payload)
++	go func() {
++		pw.Write(payload)
++		pw.Close()
++	}()
++	echoed := sha256.New()
++	n, err := io.Copy(echoed, rsp.Body)
++	require.NoError(t, err)
++	require.Equal(t, int64(len(payload)), n)
++	require.Equal(t, sha256.Sum256(payload), [32]byte(echoed.Sum(nil)))
+ }
+ 
+ func TestHTTP2ServerStatus(t *testing.T) {
+diff --git a/transport/internet/masque/http2_test.go b/transport/internet/masque/http2_test.go
+new file mode 100644
+index 00000000..7d1a9751
+--- /dev/null
++++ b/transport/internet/masque/http2_test.go
+@@ -0,0 +1,487 @@
++package masque
++
++import (
++	"bufio"
++	"bytes"
++	"context"
++	"io"
++	"net"
++	"net/http"
++	"strings"
++	"sync"
++	"testing"
++	"testing/synctest"
++	"time"
++
++	"github.com/stretchr/testify/require"
++	"golang.org/x/net/http2"
++	"golang.org/x/net/http2/hpack"
++)
++
++type http2Peer struct {
++	t    *testing.T
++	conn net.Conn
++	fr   *http2.Framer
++	hbuf bytes.Buffer
++	henc *hpack.Encoder
++}
++
++func tcpPipe(t *testing.T) (net.Conn, net.Conn) {
++	t.Helper()
++	ln, err := net.Listen("tcp", "127.0.0.1:0")
++	require.NoError(t, err)
++	defer ln.Close()
++	accepted := make(chan net.Conn, 1)
++	go func() {
++		conn, _ := ln.Accept()
++		accepted <- conn
++	}()
++	client, err := net.Dial("tcp", ln.Addr().String())
++	require.NoError(t, err)
++	server := <-accepted
++	require.NotNil(t, server)
++	return client, server
++}
++
++func newHTTP2Peer(t *testing.T, settings ...http2.Setting) (*http2ClientConn, *http2Peer) {
++	t.Helper()
++	client, server := tcpPipe(t)
++	p := &http2Peer{t: t, conn: server, fr: http2.NewFramer(server, server)}
++	p.henc = hpack.NewEncoder(&p.hbuf)
++	p.fr.ReadMetaHeaders = hpack.NewDecoder(4096, nil)
++	t.Cleanup(func() { server.Close() })
++
++	ccErr := make(chan error, 1)
++	var cc *http2ClientConn
++	go func() {
++		var err error
++		cc, err = newHTTP2ClientConn(client, http2KeepAlivePeriod)
++		ccErr <- err
++	}()
++	preface := make([]byte, len(http2.ClientPreface))
++	_, err := io.ReadFull(server, preface)
++	require.NoError(t, err)
++	require.Equal(t, http2.ClientPreface, string(preface))
++
++	f := p.readFrame()
++	require.IsType(t, &http2.SettingsFrame{}, f)
++	var got []http2.Setting
++	f.(*http2.SettingsFrame).ForeachSetting(func(s http2.Setting) error {
++		got = append(got, s)
++		return nil
++	})
++	require.Equal(t, []http2.Setting{
++		{ID: http2.SettingHeaderTableSize, Val: http2HeaderTableSize},
++		{ID: http2.SettingEnablePush, Val: 0},
++		{ID: http2.SettingInitialWindowSize, Val: http2StreamWindow},
++		{ID: http2.SettingMaxHeaderListSize, Val: http2MaxHeaderListSize},
++	}, got)
++	f = p.readFrame()
++	require.IsType(t, &http2.WindowUpdateFrame{}, f)
++	require.Equal(t, uint32(0), f.Header().StreamID)
++	require.Equal(t, uint32(http2ConnectionWindow-http2DefaultWindow), f.(*http2.WindowUpdateFrame).Increment)
++	require.NoError(t, <-ccErr)
++	t.Cleanup(func() { cc.Close() })
++
++	require.NoError(t, p.fr.WriteSettings(settings...))
++	f = p.readFrame()
++	require.IsType(t, &http2.SettingsFrame{}, f)
++	require.True(t, f.(*http2.SettingsFrame).IsAck())
++	return cc, p
++}
++
++func (p *http2Peer) readFrame() http2.Frame {
++	p.t.Helper()
++	p.conn.SetReadDeadline(time.Now().Add(5 * time.Second))
++	f, err := p.fr.ReadFrame()
++	require.NoError(p.t, err)
++	return f
++}
++
++func (p *http2Peer) writeHeaders(endStream bool, fields ...string) {
++	p.t.Helper()
++	p.hbuf.Reset()
++	for i := 0; i < len(fields); i += 2 {
++		require.NoError(p.t, p.henc.WriteField(hpack.HeaderField{Name: fields[i], Value: fields[i+1]}))
++	}
++	require.NoError(p.t, p.fr.WriteHeaders(http2.HeadersFrameParam{
++		StreamID:      http2StreamID,
++		BlockFragment: p.hbuf.Bytes(),
++		EndHeaders:    true,
++		EndStream:     endStream,
++	}))
++}
++
++func connectRequest(t *testing.T, ctx context.Context, body io.ReadCloser) *http.Request {
++	req, err := http.NewRequestWithContext(ctx, http.MethodConnect, "https://proxy.example/.well-known/masque/ip/*/*/", body)
++	require.NoError(t, err)
++	req.Header[":protocol"] = []string{"connect-ip"}
++	req.Header.Set("Capsule-Protocol", "?1")
++	req.Header.Set("Authorization", "Basic dTpw")
++	req.Header["User-Agent"] = nil
++	return req
++}
++
++func TestHTTP2ClientRequest(t *testing.T) {
++	cc, p := newHTTP2Peer(t, http2.Setting{ID: http2.SettingEnableConnectProtocol, Val: 1})
++	pr, pw := io.Pipe()
++
++	type result struct {
++		rsp *http.Response
++		err error
++	}
++	results := make(chan result, 1)
++	go func() {
++		rsp, err := cc.RoundTrip(connectRequest(t, context.Background(), pr))
++		results <- result{rsp, err}
++	}()
++
++	f := p.readFrame()
++	require.IsType(t, &http2.MetaHeadersFrame{}, f)
++	headers := f.(*http2.MetaHeadersFrame)
++	require.False(t, headers.StreamEnded())
++	var fields []string
++	for _, hf := range headers.Fields {
++		fields = append(fields, hf.Name+": "+hf.Value)
++	}
++	require.Equal(t, []string{
++		":method: CONNECT",
++		":authority: proxy.example",
++		":scheme: https",
++		":path: /.well-known/masque/ip/*/*/",
++		":protocol: connect-ip",
++		"authorization: Basic dTpw",
++		"capsule-protocol: ?1",
++	}, fields)
++
++	p.writeHeaders(false, ":status", "200", "capsule-protocol", "?1")
++	r := <-results
++	require.NoError(t, r.err)
++	require.Equal(t, http.StatusOK, r.rsp.StatusCode)
++	require.Equal(t, "?1", r.rsp.Header.Get("Capsule-Protocol"))
++
++	go pw.Write([]byte("ping"))
++	f = p.readFrame()
++	require.IsType(t, &http2.DataFrame{}, f)
++	require.Equal(t, "ping", string(f.(*http2.DataFrame).Data()))
++
++	require.NoError(t, p.fr.WriteData(http2StreamID, false, []byte("pong")))
++	b := make([]byte, 16)
++	n, err := r.rsp.Body.Read(b)
++	require.NoError(t, err)
++	require.Equal(t, "pong", string(b[:n]))
++
++	require.NoError(t, pw.Close())
++	f = p.readFrame()
++	require.IsType(t, &http2.DataFrame{}, f)
++	require.True(t, f.(*http2.DataFrame).StreamEnded())
++
++	require.NoError(t, p.fr.WriteData(http2StreamID, true, nil))
++	_, err = r.rsp.Body.Read(b)
++	require.ErrorIs(t, err, io.EOF)
++}
++
++func TestHTTP2ClientDefaultUserAgent(t *testing.T) {
++	cc, p := newHTTP2Peer(t, http2.Setting{ID: http2.SettingEnableConnectProtocol, Val: 1})
++	req := connectRequest(t, context.Background(), nil)
++	delete(req.Header, "User-Agent")
++	go cc.RoundTrip(req)
++	f := p.readFrame()
++	require.IsType(t, &http2.MetaHeadersFrame{}, f)
++	var userAgents []string
++	for _, hf := range f.(*http2.MetaHeadersFrame).Fields {
++		if hf.Name == "user-agent" {
++			userAgents = append(userAgents, hf.Value)
++		}
++	}
++	require.Equal(t, []string{http2DefaultUserAgent}, userAgents)
++}
++
++func TestHTTP2ClientClassicConnect(t *testing.T) {
++	cc, p := newHTTP2Peer(t)
++	req, err := http.NewRequestWithContext(context.Background(), http.MethodConnect, "https://cloudflareaccess.com:443", nil)
++	require.NoError(t, err)
++	req.Header.Set("Cf-Connect-Proto", "cf-connect-ip")
++	req.Header["User-Agent"] = nil
++	go cc.RoundTrip(req)
++	f := p.readFrame()
++	require.IsType(t, &http2.MetaHeadersFrame{}, f)
++	var fields []string
++	for _, hf := range f.(*http2.MetaHeadersFrame).Fields {
++		fields = append(fields, hf.Name+": "+hf.Value)
++	}
++	require.Equal(t, []string{
++		":method: CONNECT",
++		":authority: cloudflareaccess.com:443",
++		"cf-connect-proto: cf-connect-ip",
++	}, fields)
++}
++
++func TestHTTP2ClientNeedsExtendedConnect(t *testing.T) {
++	cc, _ := newHTTP2Peer(t)
++	_, err := cc.RoundTrip(connectRequest(t, context.Background(), io.NopCloser(strings.NewReader(""))))
++	require.ErrorIs(t, err, errHTTP2NoExtendedConnect)
++}
++
++func TestHTTP2ClientSingleStream(t *testing.T) {
++	cc, p := newHTTP2Peer(t, http2.Setting{ID: http2.SettingEnableConnectProtocol, Val: 1})
++	go cc.RoundTrip(connectRequest(t, context.Background(), nil))
++	p.readFrame()
++	_, err := cc.RoundTrip(connectRequest(t, context.Background(), nil))
++	require.ErrorIs(t, err, errHTTP2StreamUsed)
++}
++
++func TestHTTP2ClientFlowControl(t *testing.T) {
++	cc, p := newHTTP2Peer(t,
++		http2.Setting{ID: http2.SettingEnableConnectProtocol, Val: 1},
++		http2.Setting{ID: http2.SettingInitialWindowSize, Val: 10},
++	)
++	pr, pw := io.Pipe()
++	go cc.RoundTrip(connectRequest(t, context.Background(), pr))
++	require.IsType(t, &http2.MetaHeadersFrame{}, p.readFrame())
++
++	go pw.Write([]byte("0123456789abcdef"))
++	f := p.readFrame()
++	require.Equal(t, "0123456789", string(f.(*http2.DataFrame).Data()))
++
++	require.NoError(t, p.fr.WriteWindowUpdate(http2StreamID, 4))
++	f = p.readFrame()
++	require.Equal(t, "abcd", string(f.(*http2.DataFrame).Data()))
++
++	require.NoError(t, p.fr.WriteSettings(http2.Setting{ID: http2.SettingInitialWindowSize, Val: 12}))
++	var acked bool
++	var data string
++	for range 2 {
++		switch f := p.readFrame().(type) {
++		case *http2.SettingsFrame:
++			acked = f.IsAck()
++		case *http2.DataFrame:
++			data = string(f.Data())
++		}
++	}
++	require.True(t, acked)
++	require.Equal(t, "ef", data)
++}
++
++func TestHTTP2ClientReceiveWindow(t *testing.T) {
++	cc, p := newHTTP2Peer(t, http2.Setting{ID: http2.SettingEnableConnectProtocol, Val: 1})
++	rsps := make(chan *http.Response, 1)
++	go func() {
++		rsp, err := cc.RoundTrip(connectRequest(t, context.Background(), nil))
++		if err == nil {
++			rsps <- rsp
++		}
++	}()
++	require.IsType(t, &http2.MetaHeadersFrame{}, p.readFrame())
++	require.True(t, p.readFrame().(*http2.DataFrame).StreamEnded())
++	p.writeHeaders(false, ":status", "200")
++	rsp := <-rsps
++
++	chunk := bytes.Repeat([]byte("x"), http2DefaultFrameSize)
++	sent := 0
++	go func() {
++		for sent+len(chunk) <= http2WindowUpdateSize {
++			if p.fr.WriteData(http2StreamID, false, chunk) != nil {
++				return
++			}
++			sent += len(chunk)
++		}
++	}()
++	_, err := io.CopyN(io.Discard, rsp.Body, http2WindowUpdateSize)
++	require.NoError(t, err)
++	for _, id := range []uint32{0, http2StreamID} {
++		f := p.readFrame()
++		require.IsType(t, &http2.WindowUpdateFrame{}, f)
++		require.Equal(t, id, f.Header().StreamID)
++		require.Equal(t, uint32(http2WindowUpdateSize), f.(*http2.WindowUpdateFrame).Increment)
++	}
++}
++
++func TestHTTP2ClientRejectsOverflow(t *testing.T) {
++	cc, p := newHTTP2Peer(t, http2.Setting{ID: http2.SettingEnableConnectProtocol, Val: 1})
++	rsps := make(chan *http.Response, 1)
++	go func() {
++		rsp, err := cc.RoundTrip(connectRequest(t, context.Background(), nil))
++		if err == nil {
++			rsps <- rsp
++		}
++	}()
++	p.readFrame()
++	p.readFrame()
++	p.writeHeaders(false, ":status", "200")
++	rsp := <-rsps
++
++	chunk := make([]byte, http2DefaultFrameSize)
++	go func() {
++		for range http2StreamWindow/len(chunk) + 1 {
++			if p.fr.WriteData(http2StreamID, false, chunk) != nil {
++				return
++			}
++		}
++	}()
++	select {
++	case <-cc.done:
++	case <-time.After(5 * time.Second):
++		t.Fatal("the connection outlived a flow control violation")
++	}
++	require.ErrorIs(t, cc.connErr(), http2.ConnectionError(http2.ErrCodeFlowControl))
++	_, err := io.Copy(io.Discard, rsp.Body)
++	require.ErrorIs(t, err, http2.ConnectionError(http2.ErrCodeFlowControl))
++}
++
++func TestHTTP2ClientRejectsOversizedFrames(t *testing.T) {
++	cc, p := newHTTP2Peer(t)
++	require.NoError(t, p.fr.WritePing(false, [8]byte{}))
++	require.True(t, p.readFrame().(*http2.PingFrame).IsAck())
++
++	p.fr.AllowIllegalWrites = true
++	require.NoError(t, p.fr.WriteData(http2StreamID, false, make([]byte, http2DefaultFrameSize+1)))
++	select {
++	case <-cc.done:
++	case <-time.After(5 * time.Second):
++		t.Fatal("the connection accepted a frame larger than it allows")
++	}
++	require.ErrorIs(t, cc.connErr(), http2.ErrFrameTooLarge)
++}
++
++func TestHTTP2ClientStatus(t *testing.T) {
++	cc, p := newHTTP2Peer(t, http2.Setting{ID: http2.SettingEnableConnectProtocol, Val: 1})
++	rsps := make(chan *http.Response, 1)
++	go func() {
++		rsp, err := cc.RoundTrip(connectRequest(t, context.Background(), nil))
++		if err == nil {
++			rsps <- rsp
++		}
++	}()
++	p.readFrame()
++	p.readFrame()
++	p.writeHeaders(false, ":status", "100")
++	p.writeHeaders(true, ":status", "407", "proxy-authenticate", "Basic")
++	rsp := <-rsps
++	require.Equal(t, http.StatusProxyAuthRequired, rsp.StatusCode)
++	require.Equal(t, "Basic", rsp.Header.Get("Proxy-Authenticate"))
++	_, err := rsp.Body.Read(make([]byte, 1))
++	require.ErrorIs(t, err, io.EOF)
++}
++
++func TestHTTP2ClientReset(t *testing.T) {
++	t.Run("by the server", func(t *testing.T) {
++		cc, p := newHTTP2Peer(t, http2.Setting{ID: http2.SettingEnableConnectProtocol, Val: 1})
++		errs := make(chan error, 1)
++		go func() {
++			_, err := cc.RoundTrip(connectRequest(t, context.Background(), nil))
++			errs <- err
++		}()
++		p.readFrame()
++		p.readFrame()
++		require.NoError(t, p.fr.WriteRSTStream(http2StreamID, http2.ErrCodeRefusedStream))
++		require.Equal(t, http2.StreamError{StreamID: http2StreamID, Code: http2.ErrCodeRefusedStream}, <-errs)
++	})
++
++	t.Run("by the context", func(t *testing.T) {
++		cc, p := newHTTP2Peer(t, http2.Setting{ID: http2.SettingEnableConnectProtocol, Val: 1})
++		ctx, cancel := context.WithCancel(context.Background())
++		pr, pw := io.Pipe()
++		defer pw.Close()
++		rsps := make(chan *http.Response, 1)
++		go func() {
++			rsp, err := cc.RoundTrip(connectRequest(t, ctx, pr))
++			if err == nil {
++				rsps <- rsp
++			}
++		}()
++		p.readFrame()
++		p.writeHeaders(false, ":status", "200")
++		rsp := <-rsps
++		cancel()
++		f := p.readFrame()
++		require.IsType(t, &http2.RSTStreamFrame{}, f)
++		require.Equal(t, http2.ErrCodeCancel, f.(*http2.RSTStreamFrame).ErrCode)
++		_, err := rsp.Body.Read(make([]byte, 1))
++		require.ErrorIs(t, err, context.Canceled)
++		_, err = pw.Write([]byte("x"))
++		require.ErrorIs(t, err, io.ErrClosedPipe)
++	})
++
++	t.Run("by GOAWAY", func(t *testing.T) {
++		cc, p := newHTTP2Peer(t, http2.Setting{ID: http2.SettingEnableConnectProtocol, Val: 1})
++		errs := make(chan error, 1)
++		go func() {
++			_, err := cc.RoundTrip(connectRequest(t, context.Background(), nil))
++			errs <- err
++		}()
++		p.readFrame()
++		p.readFrame()
++		require.NoError(t, p.fr.WriteGoAway(0, http2.ErrCodeNo, nil))
++		require.ErrorContains(t, <-errs, "GOAWAY")
++	})
++}
++
++func TestHTTP2ClientAnswersPings(t *testing.T) {
++	_, p := newHTTP2Peer(t)
++	data := [8]byte{1, 2, 3, 4, 5, 6, 7, 8}
++	require.NoError(t, p.fr.WritePing(false, data))
++	f := p.readFrame()
++	require.IsType(t, &http2.PingFrame{}, f)
++	require.True(t, f.(*http2.PingFrame).IsAck())
++	require.Equal(t, data, f.(*http2.PingFrame).Data)
++}
++
++func TestHTTP2ClientKeepAlive(t *testing.T) {
++	for _, answer := range []bool{false, true} {
++		synctest.Test(t, func(t *testing.T) {
++			client, server := net.Pipe()
++			defer server.Close()
++			var mu sync.Mutex
++			var pings []time.Duration
++			start := time.Now()
++			go func() {
++				br := bufio.NewReader(server)
++				if _, err := io.ReadFull(br, make([]byte, len(http2.ClientPreface))); err != nil {
++					return
++				}
++				fr := http2.NewFramer(server, br)
++				time.Sleep(2 * time.Second)
++				if fr.WriteSettings() != nil {
++					return
++				}
++				for {
++					f, err := fr.ReadFrame()
++					if err != nil {
++						return
++					}
++					if p, ok := f.(*http2.PingFrame); ok && !p.IsAck() {
++						mu.Lock()
++						pings = append(pings, time.Since(start))
++						mu.Unlock()
++						if answer && fr.WritePing(true, p.Data) != nil {
++							return
++						}
++					}
++				}
++			}()
++			cc, err := newHTTP2ClientConn(client, 60*time.Second)
++			require.NoError(t, err)
++			if answer {
++				time.Sleep(200 * time.Second)
++				select {
++				case <-cc.done:
++					t.Fatal("the connection closed although every PING was answered")
++				default:
++				}
++				cc.conn.Close()
++				<-cc.done
++				mu.Lock()
++				defer mu.Unlock()
++				require.GreaterOrEqual(t, len(pings), 2)
++				return
++			}
++			<-cc.done
++			closed := time.Since(start)
++			mu.Lock()
++			defer mu.Unlock()
++			require.Len(t, pings, 1, "the connection must send a PING before closing")
++			require.GreaterOrEqual(t, closed-pings[0], http2PingTimeout)
++		})
++	}
++}
+diff --git a/transport/internet/masque/warp_test.go b/transport/internet/masque/warp_test.go
+index 8ec18d09..c02f7152 100644
+--- a/transport/internet/masque/warp_test.go
++++ b/transport/internet/masque/warp_test.go
+@@ -24,7 +24,6 @@ import (
+ 	"github.com/apernet/quic-go/http3"
+ 	"github.com/apernet/quic-go/quicvarint"
+ 	"github.com/xtls/xray-core/common/net"
+-	"github.com/xtls/xray-core/common/utils"
+ 	"github.com/xtls/xray-core/transport/internet"
+ 	"github.com/xtls/xray-core/transport/internet/masque/connectip"
+ 	"github.com/xtls/xray-core/transport/internet/stat"
+@@ -293,15 +292,10 @@ func TestDialWarpHTTP3(t *testing.T) {
+ }
+ 
+ func TestDialWarpHTTP2(t *testing.T) {
+-	for _, test := range []struct{ name, alpn, fingerprint, userAgent string }{
+-		{"h2 ALPN", http2.NextProtoTLS, "", utils.ChromeUA},
+-		{"no ALPN", "", "", utils.ChromeUA},
+-		{"firefox", http2.NextProtoTLS, "firefox", utils.FirefoxUA},
+-		{"safari", http2.NextProtoTLS, "safari", utils.SafariUA},
+-	} {
+-		t.Run(test.name, func(t *testing.T) {
++	for _, alpn := range []string{http2.NextProtoTLS, ""} {
++		t.Run(map[string]string{http2.NextProtoTLS: "h2 ALPN", "": "no ALPN"}[alpn], func(t *testing.T) {
+ 			key, der := newWarpKey(t)
+-			serverTLS, serverKey, _ := warpServerTLS(t, &key.PublicKey, test.alpn)
++			serverTLS, serverKey, _ := warpServerTLS(t, &key.PublicKey, alpn)
+ 
+ 			sent := make(chan []byte, 1)
+ 			replies := make(chan []byte, 2)
+@@ -310,8 +304,6 @@ func TestDialWarpHTTP2(t *testing.T) {
+ 				switch {
+ 				case r.Method != http.MethodConnect, r.ProtoMajor != 2, r.Host != WarpHost+":443":
+ 					t.Errorf("unexpected request %s %s %s", r.Method, r.Proto, r.Host)
+-				case r.UserAgent() != test.userAgent:
+-					t.Errorf("unexpected User-Agent %s", r.UserAgent())
+ 				case r.Header.Get("Cf-Connect-Proto") != "cf-connect-ip", r.Header.Get("Pq-Enabled") != "false":
+ 					t.Errorf("unexpected headers %v", r.Header)
+ 				case r.Header.Get("Capsule-Protocol") != "", r.Header.Get(":protocol") != "":
+@@ -358,9 +350,7 @@ func TestDialWarpHTTP2(t *testing.T) {
+ 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+ 			defer cancel()
+ 			dest := net.TCPDestination(net.LocalHostIP, net.Port(ln.Addr().(*gonet.TCPAddr).Port))
+-			settings := warpStreamSettings(der, serverKey, http2.NextProtoTLS)
+-			settings.SecuritySettings.(*tls.Config).Fingerprint = test.fingerprint
+-			conn, err := Dial(ctx, dest, settings)
++			conn, err := Dial(ctx, dest, warpStreamSettings(der, serverKey, http2.NextProtoTLS))
+ 			if err != nil {
+ 				t.Fatal(err)
+ 			}
