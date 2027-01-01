@@ -62,7 +62,7 @@ void main() {
   }
 
   test('they come from the profile config, else from the running core', () async {
-    expect(await names(container([(tag: 'Saved', type: 'vless', transport: null, security: null)])), ['Saved']);
+    expect(await names(container([(tag: 'Saved', type: 'vless', transport: null, security: null, port: null)])), ['Saved']);
     expect(await names(container(const [])), ['Live 1']);
   });
 

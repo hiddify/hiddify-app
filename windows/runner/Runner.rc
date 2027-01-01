@@ -60,6 +60,15 @@ IDI_APP_ICON_CONNECTED  ICON                    "resources\\app_icon_connected.i
 IDI_APP_ICON_PENDING    ICON                    "resources\\app_icon_pending.ico"
 IDI_APP_ICON_FAILED     ICON                    "resources\\app_icon_failed.ico"
 
+// The dot on the corner of the taskbar button when the button does not show the window's icon.
+IDI_STATUS_DOT_CONNECTED  ICON                  "resources\\status_dot_connected.ico"
+IDI_STATUS_DOT_PENDING    ICON                  "resources\\status_dot_pending.ico"
+IDI_STATUS_DOT_FAILED     ICON                  "resources\\status_dot_failed.ico"
+// The head of the logo's "i" in its place, where Windows draws it exactly on the icon's own.
+IDI_STATUS_HEAD_CONNECTED ICON                  "resources\\status_head_connected.ico"
+IDI_STATUS_HEAD_PENDING   ICON                  "resources\\status_head_pending.ico"
+IDI_STATUS_HEAD_FAILED    ICON                  "resources\\status_head_failed.ico"
+
 
 /////////////////////////////////////////////////////////////////////////////
 //

@@ -24,6 +24,36 @@ void main() {
     lastUpdate: DateTime(2026),
   );
 
+  Future<List<String>> activeIds() async =>
+      [for (final p in await db.select(db.profileEntries).get()) if (p.active) p.id];
+
+  group('deleting', () {
+    setUp(() async {
+      for (final (i, id) in ['a', 'b', 'c'].indexed) {
+        await dao.insert(entry(id, name: id).copyWith(lastUpdate: Value(DateTime(2026, 1, 3 - i))));
+      }
+    });
+
+    test('the active profile makes the one updated last active', () async {
+      await dao.deleteById('c');
+      expect(await activeIds(), ['a']);
+    });
+
+    // #3211: two were active when another one was chosen while the deletion waited for the disconnect
+    test('a profile that is no longer active leaves the one active now', () async {
+      await dao.edit('b', const ProfileEntriesCompanion(active: Value(true)));
+      await dao.deleteById('c');
+      expect(await activeIds(), ['b']);
+    });
+
+    test('the last profile leaves none', () async {
+      for (final id in ['a', 'b', 'c']) {
+        await dao.deleteById(id);
+      }
+      expect(await activeIds(), isEmpty);
+    });
+  });
+
   Future<String> nameOf(String id) async => (await dao.getById(id))!.name;
 
   // hiddify-app#2908: a copy of a profile is named as the user expects, not with random digits

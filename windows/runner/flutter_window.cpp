@@ -4,6 +4,8 @@
 #include <flutter/plugin_registrar_windows.h>
 #include <flutter/standard_method_codec.h>
 #include <flutter_windows.h>
+#include <shobjidl.h>
+#include <wrl/client.h>
 
 #include <optional>
 #include <string>
@@ -11,6 +13,7 @@
 #include "flutter/generated_plugin_registrant.h"
 #include "opened_files.h"
 #include "resource.h"
+#include "taskbar_pin.h"
 
 namespace {
 
@@ -21,6 +24,16 @@ void ReplaceIcon(HICON* icon, HICON replacement) {
   }
   *icon = replacement;
 }
+
+// The taskbar made this window's button: when the window is first shown, shown again after it was
+// hidden, or when Explorer restarts. A dot set before is gone, or was refused.
+UINT TaskbarButtonCreatedMessage() {
+  static const UINT message = RegisterWindowMessageW(L"TaskbarButtonCreated");
+  return message;
+}
+
+// A shortcut was pinned to the taskbar or unpinned (WatchTaskbarPins). The plugins use WM_USER messages.
+constexpr UINT kTaskbarPinsChanged = WM_APP + 0x484;
 
 constexpr UINT_PTR kEndSessionTimer = 0x4844;  // "HD"
 // Dart's exit waits up to 2 s for the connection to stop; the core stops within a few more.
@@ -136,6 +149,9 @@ bool FlutterWindow::OnCreate() {
           flutter_controller_->engine()->messenger(), "com.hiddify.app/session",
           &flutter::StandardMethodCodec::GetInstance());
   RegisterHotkeysChannel();
+  // Explorer runs unelevated: Windows drops its message to an app started as administrator.
+  ChangeWindowMessageFilterEx(GetHandle(), TaskbarButtonCreatedMessage(), MSGFLT_ALLOW, nullptr);
+  taskbar_pins_watch_ = WatchTaskbarPins(GetHandle(), kTaskbarPinsChanged);
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     // this->Show(); window_manager hidden at launch
@@ -293,6 +309,7 @@ void FlutterWindow::SetTaskbarStatus(const std::string& status) {
   }
   taskbar_status_ = status;
   ApplyWindowIcon();
+  ApplyTaskbarDot();
 }
 
 void FlutterWindow::ApplyWindowIcon() {
@@ -323,6 +340,37 @@ void FlutterWindow::ApplyWindowIcon() {
   apply(ICON_SMALL, 16, &window_icon_small_);
 }
 
+void FlutterWindow::ApplyTaskbarDot() {
+  HWND hwnd = GetHandle();
+  if (!hwnd) {
+    return;
+  }
+  const bool head = TaskbarCornerIsOnLogoHead();
+  int resource = 0;
+  if (taskbar_status_ == "ok") {
+    resource = head ? IDI_STATUS_HEAD_CONNECTED : IDI_STATUS_DOT_CONNECTED;
+  } else if (taskbar_status_ == "pending") {
+    resource = head ? IDI_STATUS_HEAD_PENDING : IDI_STATUS_DOT_PENDING;
+  } else if (taskbar_status_ == "error") {
+    resource = head ? IDI_STATUS_HEAD_FAILED : IDI_STATUS_DOT_FAILED;
+  }
+  HICON dot = nullptr;
+  if (resource && TaskbarShowsFixedIcon()) {
+    const int pixels = MulDiv(16, static_cast<int>(FlutterDesktopGetDpiForHWND(hwnd)), 96);
+    dot = static_cast<HICON>(LoadImageW(GetModuleHandle(nullptr), MAKEINTRESOURCEW(resource), IMAGE_ICON,
+                                        pixels, pixels, LR_DEFAULTCOLOR));
+  }
+  // Not kept: quitting ends COM (wWinMain) before this window is gone.
+  Microsoft::WRL::ComPtr<ITaskbarList3> taskbar;
+  if (SUCCEEDED(CoCreateInstance(CLSID_TaskbarList, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&taskbar))) &&
+      SUCCEEDED(taskbar->HrInit())) {
+    // Refused while the window has no button; TaskbarButtonCreated then sets it.
+    taskbar->SetOverlayIcon(hwnd, dot, nullptr);
+  }
+  // the taskbar has its own copy
+  ReplaceIcon(&dot, nullptr);
+}
+
 void FlutterWindow::EndSession(HWND hwnd) {
   if (ending_session_) {
     return;
@@ -339,6 +387,8 @@ void FlutterWindow::EndSession(HWND hwnd) {
 
 void FlutterWindow::OnDestroy() {
   SetTaskbarStatus("none");
+  UnwatchTaskbarPins(taskbar_pins_watch_);
+  taskbar_pins_watch_ = 0;
   UnregisterHotkeys();
   hotkeys_.clear();
   hotkeys_channel_ = nullptr;
@@ -355,7 +405,15 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  // Not a case below: the number is known only at run time.
+  if (message == TaskbarButtonCreatedMessage()) {
+    ApplyTaskbarDot();
+  }
   switch (message) {
+    case kTaskbarPinsChanged:
+      TaskbarPinsMessageReceived(wparam, lparam);
+      ApplyTaskbarDot();
+      return 0;
     // A setup run while the app is open closes it through the Restart Manager
     // (CloseApplications=force), which sends WM_QUERYENDSESSION and WM_ENDSESSION with
     // ENDSESSION_CLOSEAPP, as Windows does at logoff, and then waits for the app to exit. An app
@@ -393,6 +451,7 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     // The window moved to a screen with another scale: the icon is loaded again for it.
     case WM_DPICHANGED:
       ApplyWindowIcon();
+      ApplyTaskbarDot();
       break;
     // A global hotkey Dart registered (SetHotkeys) was pressed, whichever window has the focus.
     case WM_HOTKEY:

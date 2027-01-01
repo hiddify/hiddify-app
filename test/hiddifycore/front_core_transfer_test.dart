@@ -6,6 +6,7 @@ import 'package:grpc/grpc.dart';
 import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/model/directories.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/core_interface/core_interface.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcommon/common.pb.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
@@ -70,6 +71,27 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 5));
     }
     expect(events.where((e) => e == 'setup'), hasLength(1));
+  });
+
+  // #3211
+  test('what the app then runs does not come through an http mirror, the rest may', () async {
+    final service = container.read(_service);
+    answer.complete();
+    Future<String> mirror(String set, {required bool httpsMirrorOnly}) async {
+      await container.read(ConfigOptions.githubProxy.notifier).update(set);
+      _Downloads.mirrors.clear();
+      await service.fetchUrl(
+        'https://api.github.com/a',
+        userAgent: 'test',
+        timeout: const Duration(seconds: 5),
+        httpsMirrorOnly: httpsMirrorOnly,
+      );
+      return _Downloads.mirrors.single;
+    }
+
+    expect(await mirror('http://mirror.example/', httpsMirrorOnly: true), '');
+    expect(await mirror('http://mirror.example/', httpsMirrorOnly: false), 'http://mirror.example/');
+    expect(await mirror('HTTPS://mirror.example/', httpsMirrorOnly: true), 'HTTPS://mirror.example/');
   });
 
   test('coming back before the download ends keeps the core and its channel', () async {
@@ -162,6 +184,7 @@ class _Downloads extends Service {
 
   final List<String> events;
   final Future<void> Function() wait;
+  static final mirrors = <String>[];
 
   @override
   String get $name => 'hcore.Core';
@@ -173,7 +196,7 @@ class _Downloads extends Service {
   }
 
   Future<FetchUrlResponse> _fetch(ServiceCall call, Future<FetchUrlRequest> request) async {
-    await request;
+    mirrors.add((await request).githubProxy);
     events.add('fetch');
     await wait();
     return FetchUrlResponse(statusCode: 200);

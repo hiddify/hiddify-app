@@ -22,7 +22,7 @@ Future<ProviderContainer> _pump(WidgetTester tester, Widget child, {AppLocale lo
   SharedPreferences.setMockInitialValues({});
   final container = ProviderContainer(overrides: [translationsProvider.overrideWith((ref) => locale.build())]);
   addTearDown(container.dispose);
-  await container.read(translationsProvider.future);
+  await tester.runAsync(() => container.read(translationsProvider.future));
   await tester.runAsync(() => container.read(sharedPreferencesProvider.future));
   await tester.pumpWidget(
     UncontrolledProviderScope(

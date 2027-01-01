@@ -82,12 +82,12 @@ void main() {
     expect(button(tester, s.download).enabled, isTrue);
     expect(find.text(s.save), findsNothing);
 
-    // the link's package lookup runs a process
-    await tester.runAsync(() async {
-      await tester.tap(find.text(s.openBotButton));
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-    });
-    await tester.pumpAndSettle();
+    // the link's package lookup runs a process, which takes as long as the machine needs
+    await tester.tap(find.text(s.openBotButton));
+    for (var i = 0; i < 100 && !button(tester, s.sendTelegram).enabled; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pumpAndSettle();
+    }
     expect(button(tester, s.sendTelegram).enabled, isTrue);
     await tester.tap(find.text(s.sendTelegram));
     await tester.pumpAndSettle();
