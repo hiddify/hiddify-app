@@ -21,7 +21,9 @@ hiddify-sing-box.
 ## The lists
 
 - `MainOutboundsNotifier` reads `HiddifyCoreService.watchActiveGroups` (`MainOutboundsInfo`);
-  `ProxiesOverviewNotifier` reads `watchGroups` (`OutboundsInfo`).
+  `ProxiesOverviewNotifier` reads `watchGroups` (`OutboundsInfo`). That full list has each proxy once, in the group
+  the user picks it from: the automatic groups tell only their selected proxy and `in_use`. The core writes it
+  proxy by proxy (`appendFullList` in hiddify-core `v2/hcore/proxy_list.go`), as a VPN on iOS has little memory.
 - Both watch `serviceRunningProvider` and `coreRestartSignalProvider`, give an empty list while not
   running, and subscribe again when the stream ends, with a back-off from 2 to 30 s.
 - The active server is the chain hop under extra security, otherwise the first item of the first
