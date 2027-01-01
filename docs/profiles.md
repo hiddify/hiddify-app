@@ -94,7 +94,9 @@ not send. Any browser on the network can also open the address and send through 
 2. `ProfileParser.addRemote` or `updateRemote` downloads into `configs/<id>.tmp.json`:
    the core's `FetchUrl` (a Chrome TLS fingerprint), which tries its ways in turn: while connected the
    connection first (`HiddifyCoreService.connectionRoute`, see [core-link.md](core-link.md)),
-   then directly, then the fallbacks; at most `downloadAttempts` (2) rounds. An answer with fewer than 3
+   then directly, then the fallbacks; at most `downloadAttempts` (2) rounds. When the device's DNS has no
+   address for the server, the core asks an encrypted DNS (`fetch_dns.go` in hiddify-core), unless the
+   direct DNS in the settings is `local`. An answer with fewer than 3
    usable proxies, none, or a refusal (4xx, but 401, 407 and 429) makes the core ask again as
    `fallbackUserAgents` (Happ, mihomo, v2rayNG; `FetchUrlRequest.other_user_agents`), all at once, and keep the
    answer with the most usable proxies; the first one stays on a tie. Entries that only carry a message (on
