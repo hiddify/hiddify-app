@@ -191,6 +191,7 @@ abstract class SingboxConfigOption with _$SingboxConfigOption {
     required ChainStatus chainStatus,
     required SingboxExtraSecurityOption extraSecurity,
     required SingboxUnblockerOption unblocker,
+    @Default(SingboxPanelOption()) SingboxPanelOption panel,
   }) = _SingboxConfigOption;
 
   /// The mode of the chain hop the core runs: the unblocker's or the extra security's, by
@@ -484,4 +485,35 @@ abstract class SingboxTlsTricks with _$SingboxTlsTricks {
   }) = _SingboxTlsTricks;
 
   factory SingboxTlsTricks.fromJson(Map<String, dynamic> json) => _$SingboxTlsTricksFromJson(json);
+}
+
+/// Who the connection is shared with, beside the shared password, and the servers they use (`panel`),
+/// while it is shared (`allow-connection-from-lan`). The users are kept by the core and sent with the
+/// settings (hiddify-core v2/panel). A port of 0 is a server that is off.
+@freezed
+abstract class SingboxPanelOption with _$SingboxPanelOption {
+  @JsonSerializable(fieldRename: FieldRename.kebab)
+  const factory SingboxPanelOption({
+    /// Leaves the sharing port (SOCKS and HTTP) closed.
+    @Default(false) bool noProxy,
+    @JsonKey(name: 'hysteria2-port') @Default(0) int hysteria2Port,
+    @Default(0) int vlessPort,
+    @Default(0) int shadowsocksPort,
+    @Default(false) bool ikev2,
+
+    /// Lets the users come from the internet too, at the address [host].
+    @Default(false) bool internet,
+    @Default('') String host,
+    @Default(<SingboxPanelUser>[]) List<SingboxPanelUser> users,
+  }) = _SingboxPanelOption;
+
+  factory SingboxPanelOption.fromJson(Map<String, dynamic> json) => _$SingboxPanelOptionFromJson(json);
+}
+
+@freezed
+abstract class SingboxPanelUser with _$SingboxPanelUser {
+  const factory SingboxPanelUser({required String id, required String name, required String password}) =
+      _SingboxPanelUser;
+
+  factory SingboxPanelUser.fromJson(Map<String, dynamic> json) => _$SingboxPanelUserFromJson(json);
 }

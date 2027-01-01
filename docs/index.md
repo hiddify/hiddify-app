@@ -15,6 +15,7 @@ and name; when a page and the code disagree, the code is right and the page need
   traffic stats.
 - [Connections and route test](connections.md): the live connection list, closing a connection,
   program names, and where a site would go without opening it.
+- [Internal panel](panel.md): sharing the connection with people, their links, QR codes and traffic.
 - [Logs and diagnostics](logs-and-diagnostics.md): app and core logs, crash reports, the
   diagnostics file.
 - [Network check](network-check.md): what the network lets through without the VPN, and the kind

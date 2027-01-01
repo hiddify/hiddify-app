@@ -53,7 +53,7 @@ class QrCodeDialog extends HookConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _QrCode(data),
+              QrCodeImage(data),
               const Gap(16),
               Text(title, style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
               const Gap(12),
@@ -576,7 +576,7 @@ class _StealthShare extends HookConsumerWidget {
     final qrData = useMemoized(() {
       if (text == null) return null;
       // the byte limit is under any code's capacity; the package has the last word all the same
-      bool fits(String v) => utf8.encode(v).length <= ShareProfileDialog.maxQrBytes && _QrCode.fits(v);
+      bool fits(String v) => utf8.encode(v).length <= ShareProfileDialog.maxQrBytes && QrCodeImage.fits(v);
       final shown = compactJson(text);
       if (fits(shown)) return shown;
       // of what the picked form holds: the sealed text for a disguise
@@ -760,7 +760,7 @@ class _ShareResult extends ConsumerWidget {
                                             image: true,
                                             label: mode.viewQr,
                                             child: ExcludeSemantics(
-                                              child: _QrCode(qrData, size: qrSize, maxSize: box.maxWidth),
+                                              child: QrCodeImage(qrData, size: qrSize, maxSize: box.maxWidth),
                                             ),
                                           ),
                                         ),
@@ -1328,7 +1328,7 @@ class LanSharingQrDialog extends HookConsumerWidget {
 
     final content = Column(
       children: [
-        if (link != null) _QrCode('#profile-title: $name\n$link') else _QrPlaceholder(loading: ip == null),
+        if (link != null) QrCodeImage('#profile-title: $name\n$link') else _QrPlaceholder(loading: ip == null),
         const Gap(10),
         Text(
           t.dialogs.qrCode.lanLine,
@@ -1874,8 +1874,8 @@ Future<InternetAddress?> _findLanIp(WidgetRef ref) async {
   return result.fold((_) => null, (r) => InternetAddress.tryParse(r.ip));
 }
 
-class _QrCode extends HookConsumerWidget {
-  const _QrCode(this.data, {this.size = QrCodeDialogConst.qrBoxSize, this.maxSize});
+class QrCodeImage extends HookConsumerWidget {
+  const QrCodeImage(this.data, {this.size = QrCodeDialogConst.qrBoxSize, this.maxSize});
 
   final String data;
   final double size;

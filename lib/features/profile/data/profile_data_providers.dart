@@ -1,6 +1,7 @@
 import 'package:hiddify/core/db/provider/db_providers.dart';
 import 'package:hiddify/core/directories/directories_provider.dart';
 import 'package:hiddify/core/http_client/http_client_provider.dart';
+import 'package:hiddify/features/panel/data/trusted_servers.dart';
 import 'package:hiddify/features/profile/data/profile_data_source.dart';
 import 'package:hiddify/features/profile/data/profile_parser.dart';
 import 'package:hiddify/features/profile/data/profile_path_resolver.dart';
@@ -48,6 +49,7 @@ ProfileParser profileParser(Ref ref) {
       headers: identity.headersFor(url),
       timeout: const Duration(seconds: 30),
       cancel: cancel,
+      trustedKey: ref.read(TrustedServers.keys)[TrustedServers.serverOf(url)] ?? '',
     ),
     identity: () async => ref.read(subscriptionIdentityProvider),
   );

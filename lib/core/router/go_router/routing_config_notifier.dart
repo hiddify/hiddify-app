@@ -18,6 +18,8 @@ import 'package:hiddify/features/kill_switch/widget/kill_switch_page.dart';
 import 'package:hiddify/features/leak_test/widget/leak_test_page.dart';
 import 'package:hiddify/features/log/overview/logs_page.dart';
 import 'package:hiddify/features/network_check/widget/network_check_page.dart';
+import 'package:hiddify/features/panel/overview/panel_page.dart';
+import 'package:hiddify/features/panel/overview/panel_protocols_page.dart';
 import 'package:hiddify/features/profile/details/profile_details_page.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/profile/overview/profiles_page.dart';
@@ -26,6 +28,7 @@ import 'package:hiddify/features/route_rules/notifier/rule_notifier.dart';
 import 'package:hiddify/features/route_rules/overview/generic_list_page.dart';
 import 'package:hiddify/features/route_rules/overview/package_names_page.dart';
 import 'package:hiddify/features/route_rules/overview/rule_page.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/overview/sections/advanced_page.dart';
 import 'package:hiddify/features/settings/overview/sections/chain_options_page.dart';
 import 'package:hiddify/features/settings/overview/sections/dns_options_page.dart';
@@ -47,6 +50,7 @@ final branchesScope = <String, FocusScopeNode>{
   'home': FocusScopeNode(),
   'profiles': FocusScopeNode(),
   'connections': FocusScopeNode(),
+  'panel': FocusScopeNode(),
   'settings': FocusScopeNode(),
   'logs': FocusScopeNode(),
   'about': FocusScopeNode(),
@@ -57,13 +61,20 @@ final loadingConfig = RoutingConfig(
   routes: <RouteBase>[GoRoute(path: '/home', builder: (context, state) => const Material())],
 );
 
-String getNameOfBranch(bool isMobileBreakpoint, bool showProfilesAction, int index) => isMobileBreakpoint
-    ? ['home', 'settings'][index]
-    : ['home', if (showProfilesAction) 'profiles', 'connections', 'settings', 'logs', 'about'][index];
-
-int getIndexOfBranch(bool isMobileBreakpoint, bool showProfilesAction, String name) => isMobileBreakpoint
-    ? ['home', 'settings'].indexOf(name)
-    : ['home', if (showProfilesAction) 'profiles', 'connections', 'settings', 'logs', 'about'].indexOf(name);
+/// The branches of the shell, in the order of the bottom bar or the side menu. The profiles and the internal panel are
+/// in the side menu only while there is a profile, and while the panel is on.
+List<String> branchNames({required bool isMobileBreakpoint, required bool showProfilesAction, required bool showPanelAction}) =>
+    isMobileBreakpoint
+    ? const ['home', 'settings']
+    : [
+        'home',
+        if (showProfilesAction) 'profiles',
+        'connections',
+        if (showPanelAction) 'panel',
+        'settings',
+        'logs',
+        'about',
+      ];
 
 /// The page [from] has in the other layout is at [to] in this one: a location kept from before the layout
 /// changed goes there. Without it the location is an error, whose page takes the place of the shell and
@@ -103,6 +114,15 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
     }
     if (isMobileBreakpoint == null) return loadingConfig;
     _routesMade = true;
+    // a phone has no side menu: the panel stays in the advanced settings there
+    final showPanelAction = !isMobileBreakpoint && ref.watch(ConfigOptions.allowConnectionFromLan);
+    final panelRoutes = <GoRoute>[
+      GoRoute(
+        name: 'panelProtocols',
+        path: 'protocols',
+        pageBuilder: (_, state) => customTransition(TransitionType.slide, state.pageKey, const PanelProtocolsPage()),
+      ),
+    ];
     late final RoutingConfig config;
     return config = RoutingConfig(
       redirect: (context, state) {
@@ -160,6 +180,7 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
             navigationShell: navigationShell,
             isMobileBreakpoint: isMobileBreakpoint,
             showProfilesAction: showProfilesAction,
+            showPanelAction: showPanelAction,
           ),
           branches: <StatefulShellBranch>[
             StatefulShellBranch(
@@ -245,6 +266,18 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                     path: '/connections',
                     builder: (_, _) =>
                         FocusScope(node: branchesScope['connections'], child: const ConnectionsPage()),
+                  ),
+                ],
+              ),
+            if (showPanelAction)
+              StatefulShellBranch(
+                navigatorKey: _branchKeys['panel'],
+                routes: <GoRoute>[
+                  GoRoute(
+                    name: 'panel',
+                    path: '/panel',
+                    builder: (_, _) => FocusScope(node: branchesScope['panel'], child: const PanelPage()),
+                    routes: panelRoutes,
                   ),
                 ],
               ),
@@ -373,6 +406,15 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                           pageBuilder: (_, state) =>
                               customTransition(TransitionType.slide, state.pageKey, const FilternetReportPage()),
                         ),
+                        // on, it has a place of its own in the side menu
+                        if (!showPanelAction)
+                          GoRoute(
+                            name: 'panel',
+                            path: 'panel',
+                            pageBuilder: (_, state) =>
+                                customTransition(TransitionType.slide, state.pageKey, const PanelPage()),
+                            routes: panelRoutes,
+                          ),
                       ],
                     ),
                     GoRoute(
@@ -452,6 +494,13 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
             _movedTo(from: '/profiles', to: '/home'),
             _movedTo(from: '/profiles/profile-details/:id', to: '/home'),
           ],
+        ],
+        if (showPanelAction) ...[
+          _movedTo(from: '/settings/advanced/panel', to: '/panel'),
+          _movedTo(from: '/settings/advanced/panel/protocols', to: '/panel/protocols'),
+        ] else ...[
+          _movedTo(from: '/panel', to: '/settings/advanced/panel'),
+          _movedTo(from: '/panel/protocols', to: '/settings/advanced/panel/protocols'),
         ],
         GoRoute(name: 'intro', path: '/intro', builder: (_, _) => const IntroPage()),
       ],

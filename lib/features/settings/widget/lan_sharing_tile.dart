@@ -1,5 +1,6 @@
+import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
-import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/features/panel/notifier/panel_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_enum.dart';
 import 'package:hiddify/utils/platform_utils.dart';
@@ -22,12 +23,13 @@ class LanSharingPreferenceWidget extends ConsumerWidget {
     final enabled = ref.watch(ConfigOptions.allowConnectionFromLan);
     final mode = ref.watch(ConfigOptions.serviceMode);
     // on a desktop the VPN runs in a privileged service, which shares only with a secret (hiddify-core
-    // adminbg.SharedPort); the kill switch keeps VPN mode
+    // adminbg.SharedPorts); the kill switch keeps VPN mode
     final needsSecret =
         enabled &&
         PlatformUtils.isDesktop &&
         (mode == ServiceMode.tun || mode == ServiceMode.router || ref.watch(ConfigOptions.killSwitch)) &&
-        ref.watch(ConfigOptions.lanSharingPassword).isEmpty;
+        ref.watch(ConfigOptions.lanSharingPassword).isEmpty &&
+        (ref.watch(panelUsersNotifierProvider).value?.isEmpty ?? true);
     // on Linux the firewall tells the core's traffic by its marks, which an answer to a device of the network
     // does not carry; Windows and macOS let the whole program through
     final blocked =
@@ -42,30 +44,25 @@ class LanSharingPreferenceWidget extends ConsumerWidget {
         ? t.pages.settings.inbound.killSwitchBlocksLan
         : null;
 
-    // every install has a secret (PreferencesVersion4Migration); one the user removed stays removed
-    Future<void> setEnabled(bool value) => ref.read(ConfigOptions.allowConnectionFromLan.notifier).update(value);
+    // who it is shared with, and how, is on the page of its own
+    void open() {
+      final router = GoRouter.of(context);
+      // the quick settings are a sheet over the page
+      if (!showLeading) Navigator.of(context).pop();
+      router.goNamed('panel');
+    }
+
+    Future<void> setEnabled(bool value) async {
+      await ref.read(ConfigOptions.allowConnectionFromLan.notifier).update(value);
+      if (value && context.mounted) open();
+    }
 
     return ListTile(
-      leading: showLeading ? const Icon(Icons.share_rounded, size: 28) : null,
+      leading: showLeading ? const Icon(Icons.wifi_tethering_rounded) : null,
       title: Text(showLeading ? t.pages.settings.inbound.lanSharing : t.pages.settings.inbound.connectionSharing),
       subtitle: problem == null ? null : Text(problem, style: TextStyle(color: theme.colorScheme.error)),
-      // the row opens the dialog; only the switch turns sharing on or off
-      onTap: () => ref.read(dialogNotifierProvider.notifier).showLanSharingQr(),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (enabled) ...[
-            // opens what other devices need to use the shared proxy
-            IconButton.filledTonal(
-              tooltip: t.pages.settings.inbound.qrCode,
-              onPressed: () => ref.read(dialogNotifierProvider.notifier).showLanSharingQr(),
-              icon: const Icon(Icons.qr_code_rounded),
-            ),
-            SizedBox(height: 32, child: VerticalDivider(width: 16, color: theme.colorScheme.outlineVariant)),
-          ],
-          Switch.adaptive(value: enabled, onChanged: setEnabled),
-        ],
-      ),
+      onTap: open,
+      trailing: Switch.adaptive(value: enabled, onChanged: setEnabled),
     );
   }
 }

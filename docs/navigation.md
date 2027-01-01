@@ -18,11 +18,11 @@ them while the app runs: a rotated phone, a resized window, a foldable. What is 
 - Until the width is known, and on a wide window whether there is a profile, the routes are
   `loadingConfig`, a blank page under the native splash. It never comes back after the real routes.
 - `RoutingConfigNotifier` makes the routes again when `isMobileBreakpoint` changes or, on a wide
-  window, `hasAnyProfile` does. The branches of the shell:
+  window, `hasAnyProfile` or the connection sharing switch does. The branches of the shell:
 
   | Phone | Wider |
   |---|---|
-  | Home, Settings | Home, Profiles (with a profile), Connections, Settings, Logs, About |
+  | Home, Settings | Home, Profiles (with a profile), Connections, Internal panel (while it is on), Settings, Logs, About |
 
 - Some pages are at another location in each layout:
 
@@ -32,6 +32,7 @@ them while the app runs: a rotated phone, a resized window, a foldable. What is 
   | `/home/profile-details/:id` | `/profiles/profile-details/:id` |
   | `/settings/logs`, `/settings/about` | `/logs`, `/about` |
   | `/home` (the profiles are a bottom sheet) | `/profiles` |
+  | `/settings/advanced/panel` | `/panel` while the panel is on |
 
   `_movedTo` redirects each location of the other layout to its place in this one, so the current
   page stays open when the layout changes. Use `goNamed` to open these pages.

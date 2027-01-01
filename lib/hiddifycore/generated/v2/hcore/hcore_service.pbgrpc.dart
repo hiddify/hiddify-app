@@ -486,6 +486,46 @@ class CoreClient extends $grpc.Client {
     return $createUnaryCall(_$tagInProfile, request, options: options);
   }
 
+  /// The small panel's users, kept by this core. The app sends them back in the settings
+  /// (HiddifyOptions.panel.users), which the engine serves. A refused change (a name or password
+  /// taken) is a gRPC error with code InvalidArgument.
+  $grpc.ResponseFuture<$0.PanelUserList> panelUsers(
+    $1.Empty request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$panelUsers, request, options: options);
+  }
+
+  $grpc.ResponseFuture<$0.PanelUserList> panelSaveUser(
+    $0.PanelUser request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$panelSaveUser, request, options: options);
+  }
+
+  $grpc.ResponseFuture<$0.PanelUserList> panelDeleteUser(
+    $0.PanelUserID request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$panelDeleteUser, request, options: options);
+  }
+
+  /// The traffic the engine counted for the users, and what their clients need. Ask the core that
+  /// runs the connection.
+  $grpc.ResponseFuture<$0.PanelStatusResponse> panelStatus(
+    $1.Empty request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$panelStatus, request, options: options);
+  }
+
+  $grpc.ResponseFuture<$1.Response> panelResetTraffic(
+    $0.PanelUserID request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$panelResetTraffic, request, options: options);
+  }
+
   // method descriptors
 
   static final _$start = $grpc.ClientMethod<$0.StartRequest, $0.CoreInfoResponse>(
@@ -631,6 +671,16 @@ class CoreClient extends $grpc.Client {
       '/hcore.Core/TagInProfile',
       ($0.TagInProfileRequest value) => value.writeToBuffer(),
       $0.TagInProfileResponse.fromBuffer);
+  static final _$panelUsers = $grpc.ClientMethod<$1.Empty, $0.PanelUserList>(
+      '/hcore.Core/PanelUsers', ($1.Empty value) => value.writeToBuffer(), $0.PanelUserList.fromBuffer);
+  static final _$panelSaveUser = $grpc.ClientMethod<$0.PanelUser, $0.PanelUserList>(
+      '/hcore.Core/PanelSaveUser', ($0.PanelUser value) => value.writeToBuffer(), $0.PanelUserList.fromBuffer);
+  static final _$panelDeleteUser = $grpc.ClientMethod<$0.PanelUserID, $0.PanelUserList>(
+      '/hcore.Core/PanelDeleteUser', ($0.PanelUserID value) => value.writeToBuffer(), $0.PanelUserList.fromBuffer);
+  static final _$panelStatus = $grpc.ClientMethod<$1.Empty, $0.PanelStatusResponse>(
+      '/hcore.Core/PanelStatus', ($1.Empty value) => value.writeToBuffer(), $0.PanelStatusResponse.fromBuffer);
+  static final _$panelResetTraffic = $grpc.ClientMethod<$0.PanelUserID, $1.Response>(
+      '/hcore.Core/PanelResetTraffic', ($0.PanelUserID value) => value.writeToBuffer(), $1.Response.fromBuffer);
 }
 
 @$pb.GrpcServiceName('hcore.Core')
@@ -979,6 +1029,41 @@ abstract class CoreServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) => $0.TagInProfileRequest.fromBuffer(value),
         ($0.TagInProfileResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$1.Empty, $0.PanelUserList>(
+        'PanelUsers',
+        panelUsers_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $1.Empty.fromBuffer(value),
+        ($0.PanelUserList value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.PanelUser, $0.PanelUserList>(
+        'PanelSaveUser',
+        panelSaveUser_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.PanelUser.fromBuffer(value),
+        ($0.PanelUserList value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.PanelUserID, $0.PanelUserList>(
+        'PanelDeleteUser',
+        panelDeleteUser_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.PanelUserID.fromBuffer(value),
+        ($0.PanelUserList value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$1.Empty, $0.PanelStatusResponse>(
+        'PanelStatus',
+        panelStatus_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $1.Empty.fromBuffer(value),
+        ($0.PanelStatusResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.PanelUserID, $1.Response>(
+        'PanelResetTraffic',
+        panelResetTraffic_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.PanelUserID.fromBuffer(value),
+        ($1.Response value) => value.writeToBuffer()));
   }
 
   $async.Future<$0.CoreInfoResponse> start_Pre($grpc.ServiceCall $call, $async.Future<$0.StartRequest> $request) async {
@@ -1343,4 +1428,38 @@ abstract class CoreServiceBase extends $grpc.Service {
   }
 
   $async.Future<$0.TagInProfileResponse> tagInProfile($grpc.ServiceCall call, $0.TagInProfileRequest request);
+
+  $async.Future<$0.PanelUserList> panelUsers_Pre($grpc.ServiceCall $call, $async.Future<$1.Empty> $request) async {
+    return panelUsers($call, await $request);
+  }
+
+  $async.Future<$0.PanelUserList> panelUsers($grpc.ServiceCall call, $1.Empty request);
+
+  $async.Future<$0.PanelUserList> panelSaveUser_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.PanelUser> $request) async {
+    return panelSaveUser($call, await $request);
+  }
+
+  $async.Future<$0.PanelUserList> panelSaveUser($grpc.ServiceCall call, $0.PanelUser request);
+
+  $async.Future<$0.PanelUserList> panelDeleteUser_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.PanelUserID> $request) async {
+    return panelDeleteUser($call, await $request);
+  }
+
+  $async.Future<$0.PanelUserList> panelDeleteUser($grpc.ServiceCall call, $0.PanelUserID request);
+
+  $async.Future<$0.PanelStatusResponse> panelStatus_Pre(
+      $grpc.ServiceCall $call, $async.Future<$1.Empty> $request) async {
+    return panelStatus($call, await $request);
+  }
+
+  $async.Future<$0.PanelStatusResponse> panelStatus($grpc.ServiceCall call, $1.Empty request);
+
+  $async.Future<$1.Response> panelResetTraffic_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.PanelUserID> $request) async {
+    return panelResetTraffic($call, await $request);
+  }
+
+  $async.Future<$1.Response> panelResetTraffic($grpc.ServiceCall call, $0.PanelUserID request);
 }

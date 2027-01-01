@@ -14,6 +14,7 @@ final _listenable = Provider((ref) => RefreshListenable(ref));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
 
   // other routes close every dialog: the question about the link that opened the app was lost on Windows
   test('the routes are made once, when it is known whether there is a profile', () async {
@@ -26,6 +27,7 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    await container.read(sharedPreferencesProvider.future);
     final configs = [];
     container.listen(routingConfigNotifierProvider, (_, next) => configs.add(next), fireImmediately: true);
     await pumpEventQueue();
@@ -46,6 +48,7 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    await container.read(sharedPreferencesProvider.future);
     container.listen(routingConfigNotifierProvider, (_, _) {});
     await pumpEventQueue();
     expect(container.read(routingConfigNotifierProvider), isNot(same(loadingConfig)));

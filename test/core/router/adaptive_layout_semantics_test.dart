@@ -42,7 +42,7 @@ void main() {
       routes: [
         StatefulShellRoute.indexedStack(
           builder: (_, _, shell) =>
-              MyAdaptiveLayout(navigationShell: shell, isMobileBreakpoint: mobile, showProfilesAction: false),
+              MyAdaptiveLayout(navigationShell: shell, isMobileBreakpoint: mobile, showProfilesAction: false, showPanelAction: false),
           branches: [
             branch('/home'),
             // the side menu has Connections between Home and Settings; a phone has it under Home

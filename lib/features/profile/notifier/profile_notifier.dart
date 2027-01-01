@@ -15,6 +15,8 @@ import 'package:hiddify/features/profile/add/model/free_profiles_model.dart';
 import 'package:hiddify/features/profile/add/profile_files.dart';
 import 'package:hiddify/features/profile/config_editor/model/device_fields.dart';
 import 'package:hiddify/features/profile/data/http_proxy_link.dart';
+import 'package:hiddify/features/panel/data/trusted_servers.dart';
+import 'package:hiddify/features/panel/widget/trust_server_dialog.dart';
 import 'package:hiddify/features/profile/data/profile_credentials.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
@@ -59,6 +61,20 @@ void showProfileFailure(
   } else {
     dialogs.showCustomAlertFromErr(t.presentError(error, action: action));
   }
+}
+
+/// Asks the user whether to trust the server of a person's share [link] whose certificate nobody signed,
+/// when that is the [failure] of its download. True: its key is kept, and the download may go again.
+Future<bool> askToTrustServer(Ref ref, String link, ProfileFailure? failure) async {
+  final server = TrustedServers.serverOf(link);
+  if (server == null || failure is! ProfileDownloadFailure || failure.certificateKey == null) return false;
+  final key = failure.certificateKey!;
+  final dialogs = ref.read(dialogNotifierProvider.notifier);
+  final known = ref.read(TrustedServers.keys);
+  final keys = ref.read(TrustedServers.keys.notifier);
+  if (await dialogs.show<bool>(TrustServerDialog(host: Uri.parse(link.trim()).host, certificateKey: key)) != true) return false;
+  await keys.update({...known, server: key});
+  return true;
 }
 
 /// Asks the user for the user name and password of the subscription at [link], whose server asks
@@ -428,6 +444,7 @@ class AddProfileNotifier extends _$AddProfileNotifier with AppLogger {
     while (true) {
       final result = await download(link, replaces).run();
       final failure = result.getLeft().toNullable();
+      if (await askToTrustServer(ref, link, failure)) continue;
       if (failure is! ProfileDownloadFailure || failure.problem != DownloadProblem.authRequired) return result;
       // a link encrypted with the app key is the core's alone to open: credentials can not be put in it
       if (isEncryptedLink(link)) return result;
@@ -633,6 +650,7 @@ class UpdateProfileNotifier extends _$UpdateProfileNotifier with AppLogger {
       final failure = result.getLeft().toNullable();
       // a link encrypted with the app key is the core's alone to open: credentials can not be put in it
       if (!_byUser || isEncryptedLink(url)) return result;
+      if (await askToTrustServer(ref, url, failure)) continue;
       if (failure is! ProfileDownloadFailure || failure.problem != DownloadProblem.authRequired) return result;
       final credentials = await askSubscriptionCredentials(ref, url);
       if (credentials == null) return result;

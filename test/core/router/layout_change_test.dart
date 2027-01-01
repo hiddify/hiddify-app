@@ -15,6 +15,8 @@ import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/core/router/go_router/helper/active_breakpoint_notifier.dart';
 import 'package:hiddify/core/router/go_router/routing_config_notifier.dart';
 import 'package:hiddify/features/home/widget/home_page.dart';
+import 'package:hiddify/features/panel/notifier/panel_notifier.dart';
+import 'package:hiddify/features/panel/overview/panel_page.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_protection.dart';
 import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
@@ -23,7 +25,10 @@ import 'package:hiddify/features/profile/overview/profiles_notifier.dart';
 import 'package:hiddify/features/route_rules/notifier/rule_notifier.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/route_rules/overview/rule_page.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart';
+import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
+import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -57,6 +62,8 @@ void main() {
           yield* hasProfile.stream;
         }),
         profileLockProvider.overrideWith((ref, profile) => Future.value(ProfileLock.open)),
+        panelUsersNotifierProvider.overrideWith(_People.new),
+        panelStatusProvider.overrideWith((ref) async => PanelStatusResponse()),
         rulesNotifierProvider.overrideWith(_Rules.new),
         ruleNotifierProvider(1).overrideWith(_EditedRule.new),
         isRuleEditedProvider(1).overrideWithValue(true),
@@ -132,6 +139,57 @@ void main() {
       await _frames(tester);
       expect(sheet, findsNothing);
       expect(location(router), '/profiles/profile-details/p');
+    });
+  });
+
+  testWidgets('the internal panel is in the side menu while it is on, and stays open as it moves', (tester) async {
+    await _ignoringErrors(() async {
+      final router = await open(tester, _rotated);
+      final rail = find.descendant(of: find.byType(NavigationRail), matching: find.byIcon(Icons.wifi_tethering_rounded));
+      router.goNamed('panel');
+      await _frames(tester);
+      expect(location(router), '/settings/advanced/panel');
+      expect(rail, findsNothing);
+
+      final panel = container.read(ConfigOptions.allowConnectionFromLan.notifier);
+      await panel.update(true);
+      await _frames(tester);
+      expect(location(router), '/panel');
+      expect(rail, findsOneWidget);
+      expect(find.byType(PanelPage), findsOneWidget);
+
+      tester.view.physicalSize = _phone;
+      await _frames(tester);
+      expect(location(router), '/settings/advanced/panel');
+      expect(find.byType(PanelPage), findsOneWidget);
+      tester.view.physicalSize = _rotated;
+      await _frames(tester);
+
+      await panel.update(false);
+      await _frames(tester);
+      expect(location(router), '/settings/advanced/panel');
+      expect(rail, findsNothing);
+    });
+  });
+
+  testWidgets('the internal panel opens to the internet once an address is given', (tester) async {
+    await _ignoringErrors(() async {
+      final router = await open(tester, _phone);
+      await container.read(ConfigOptions.allowConnectionFromLan.notifier).update(true);
+      router.goNamed('panel');
+      await _frames(tester);
+      final text = container.read(translationsProvider).requireValue.pages.settings.panel;
+      final page = tester.element(find.byType(PanelPage));
+      await tester.tap(find.text(text.internetHint));
+      await _frames(tester);
+      expect(page.mounted, isTrue, reason: 'the page under the dialog stays');
+      await tester.enterText(find.byType(TextField), 'home.example.com');
+      await _frames(tester);
+      await tester.tap(find.byType(FilledButton).last);
+      await _frames(tester);
+      expect(container.read(ConfigOptions.panelHost), 'home.example.com');
+      expect(container.read(ConfigOptions.panelInternet), isTrue);
+      expect(find.textContaining('home.example.com'), findsOneWidget);
     });
   });
 
@@ -300,4 +358,9 @@ class _AppInfo extends AppInfo {
     operatingSystemVersion: '12',
     environment: Environment.dev,
   );
+}
+
+class _People extends PanelUsersNotifier {
+  @override
+  Future<List<SingboxPanelUser>> build() async => const [];
 }

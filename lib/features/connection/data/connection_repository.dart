@@ -11,6 +11,7 @@ import 'package:hiddify/core/utils/exception_handler.dart';
 import 'package:hiddify/features/chain/notifier/chain_hop_filters.dart';
 import 'package:hiddify/features/connection/model/connection_failure.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
+import 'package:hiddify/features/panel/notifier/panel_notifier.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_path_resolver.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
@@ -448,7 +449,23 @@ class ConnectionRepositoryImpl with ExceptionHandler, InfraLogger implements Con
       _serviceMode(before) != _serviceMode(after) || before.combineNetworks != after.combineNetworks;
 
   @visibleForTesting
-  TaskEither<ConnectionFailure, Unit> applyConfigOption(ProfileEntity prof) =>
+  TaskEither<ConnectionFailure, Unit> applyConfigOption(ProfileEntity prof) => TaskEither<ConnectionFailure, Unit>(() async {
+    // the panel's users go with the settings, and the core has to be asked for them first
+    if (ref.read(ConfigOptions.allowConnectionFromLan)) {
+      // listened while awaited: Riverpod pauses an unlistened provider, and its future never ends
+      final users = ref.listen(panelUsersNotifierProvider, (_, _) {});
+      try {
+        await ref.read(panelUsersNotifierProvider.future);
+      } catch (e, st) {
+        loggy.warning("could not read the panel's users; the panel stays off", e, st);
+      } finally {
+        users.close();
+      }
+    }
+    return right(unit);
+  }).flatMap((_) => _applyConfigOption(prof));
+
+  TaskEither<ConnectionFailure, Unit> _applyConfigOption(ProfileEntity prof) =>
       TaskEither.fromEither(configOptionRepository.fullOptionsOverrided(prof.profileOverride()))
           .mapLeft((l) => ConnectionFailure.invalidConfigOption(null, l))
           .flatMap(

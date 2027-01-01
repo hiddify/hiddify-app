@@ -333,7 +333,12 @@ class ProfileParser with InfraLogger {
       final hasStatus = rs.error == FetchUrlError.FETCH_URL_ERROR_NONE;
       final detail = 'core: ${hasStatus ? 'HTTP ${rs.statusCode}' : rs.errorDetail}';
       loggy.warning('profile download failed: ${problem.name}; $detail');
-      throw ProfileFailure.download(problem, statusCode: hasStatus ? rs.statusCode : null, detail: detail);
+      throw ProfileFailure.download(
+        problem,
+        statusCode: hasStatus ? rs.statusCode : null,
+        detail: detail,
+        certificateKey: rs.certificateKey.isEmpty ? null : rs.certificateKey,
+      );
     }
     if (rs.via.isNotEmpty && rs.via != 'direct') loggy.info('profile downloaded ${rs.via}');
     await File(tempFilePath).writeAsBytes(rs.body, flush: true);

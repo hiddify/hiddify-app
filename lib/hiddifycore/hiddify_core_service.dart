@@ -411,6 +411,7 @@ class HiddifyCoreService with InfraLogger {
   /// A subscription that comes with few proxies or none is asked for as [otherUserAgents] too, and the
   /// answer with the most is returned.
   /// With [httpsMirrorOnly] a GitHub proxy with an http address is not used ([_githubMirror]).
+  /// A server with the key [trustedKey] is taken whatever its certificate says (TrustedServers).
   Future<FetchUrlResponse> fetchUrl(
     String url, {
     required String userAgent,
@@ -419,6 +420,7 @@ class HiddifyCoreService with InfraLogger {
     List<String> otherUserAgents = const [],
     Future<void>? cancel,
     bool httpsMirrorOnly = false,
+    String trustedKey = '',
   }) => _whileTransferring(() async {
     final front = _front();
     // a cancel that comes while waiting for the core ends the wait: the core is not asked at all
@@ -437,6 +439,7 @@ class HiddifyCoreService with InfraLogger {
         githubProxy: _githubMirror(httpsOnly: httpsMirrorOnly),
         proxy: route.proxy,
         vpn: route.vpn,
+        trustedKey: trustedKey,
       ),
     );
     if (cancel != null) unawaited(cancel.then((_) => call.cancel()));
@@ -1530,6 +1533,31 @@ class HiddifyCoreService with InfraLogger {
         loggy.debug("closing fg client in normal mode failed: $e");
       }
     }
+  }
+
+  /// The small panel's users, kept by the app's own core (hiddify-core v2/panel). A refused change
+  /// (a name or a password taken) throws a [GrpcError] with the reason.
+  Future<PanelUserList> panelUsers() => _onFront((c) => c.panelUsers(Empty()));
+
+  Future<PanelUserList> panelSaveUser(PanelUser user) => _onFront((c) => c.panelSaveUser(user));
+
+  Future<PanelUserList> panelDeleteUser(String id) => _onFront((c) => c.panelDeleteUser(PanelUserID(id: id)));
+
+  /// The traffic and addresses of the core that runs the connection: a VPN service counts its own.
+  Future<PanelStatusResponse> panelStatus() => _onEngine((c) => c.panelStatus(Empty()));
+
+  Future<void> panelResetTraffic(String id) => _onEngine((c) => c.panelResetTraffic(PanelUserID(id: id)));
+
+  /// [call] on the connection's core, or on the app's own while there is none.
+  Future<R> _onEngine<R>(Future<R> Function(CoreClient client) call) async {
+    if (currentState is! CoreStopped) {
+      try {
+        return await call(core.bgClient);
+      } on GrpcError catch (e) {
+        if (e.code != StatusCode.unavailable) rethrow;
+      }
+    }
+    return _onFront(call);
   }
 
   TaskEither<String, LANIPResponse> getLANIP() {

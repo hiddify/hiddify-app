@@ -31,7 +31,8 @@ sealed class ProfileFailure with _$ProfileFailure, Failure {
 
   /// The subscription could not be downloaded; [detail] is in technical words, for support.
   @With<ExpectedFailure>()
-  const factory ProfileFailure.download(DownloadProblem problem, {int? statusCode, String? detail}) =
+  /// [certificateKey] is the key of a server whose certificate nobody signed.
+  const factory ProfileFailure.download(DownloadProblem problem, {int? statusCode, String? detail, String? certificateKey}) =
       ProfileDownloadFailure;
 
   @With<ExpectedFailure>()
