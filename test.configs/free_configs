@@ -70,6 +70,16 @@
         "en": "This profile uses the Psiphon network through the Psiphon tunnel core integrated into Hiddify. It enables CDN Fronting and a multi-CDN scanner that checks multiple supported CDN sets for available connection paths. No personal server or Psiphon account is required. Availability and performance depend on your network, and Psiphon connections support TCP only.\nBy enabling this option, you agree to Psiphon's [Terms of Service](https://psiphon.ca/en/license.html) and acknowledge its [Privacy Policy](https://psiphon.ca/en/privacy.html).",
         "fa": "این پروفایل از شبکه‌ی Psiphon و هسته‌ی تونل آن که در Hiddify ادغام شده استفاده می‌کند. قابلیت CDN Fronting و اسکن چندمجموعه‌ای CDN را فعال می‌کند تا مسیرهای اتصال قابل استفاده را در مجموعه‌های مختلف CDN بررسی کند. برای استفاده از آن به سرور شخصی یا حساب Psiphon نیازی ندارید. دسترس‌پذیری و عملکرد آن به شبکه‌ی شما بستگی دارد و اتصال‌های Psiphon فقط از TCP پشتیبانی می‌کنند.\nبا فعال کردن این گزینه، با [شرایط خدمات](https://psiphon.ca/en/license.html) Psiphon موافقت می‌کنید و [خط‌مشی رازداری](https://psiphon.ca/en/privacy.html) آن را می‌پذیرید."
     }
+  },
+  {
+    "region": ["ir"],
+    "title": {"en": "Anonymous WARP (Auto Adaptive)", "fa": "انانیموس وارپ (تطبیق خودکار)"},
+    "sublink": "https://raw.githubusercontent.com/4n0nymou3/multi-proxy-config-fetcher/refs/heads/main/configs/hiddify/Anonymous_WARP.jsonc",
+    "tags": { "en": ["WARP"], "fa": ["وارپ"] },
+    "consent": {
+      "en": "This profile connects through the free Cloudflare WARP network, so no personal server or account setup is needed. It contains several WARP variants over WireGuard and MASQUE, with endpoint scanning and different methods of getting past filtering.\nAvailability and speed depend on your network; if one variant does not work, try another.\nBy enabling this option, you agree to the Cloudflare WARP [Terms of Service](https://www.cloudflare.com/application/terms/) and [Privacy Policy](https://www.cloudflare.com/application/privacypolicy/).\nThere is no guarantee that these configurations will work properly, and it is recommended to use them only in emergencies.",
+      "fa": "این پروفایل از طریق شبکه‌ی رایگان وارپ کلادفلر وصل می‌شود و به سرور شخصی یا ساخت حساب نیازی ندارد. شامل چند نوع کانفیگ وارپ روی وایرگارد و MASQUE است، همراه با اسکن آدرس‌ها و روش‌های مختلف عبور از فیلترینگ.\nدسترس‌پذیری و سرعت به شبکه‌ی شما بستگی دارد؛ اگر یکی از کانفیگ‌ها کار نکرد، کانفیگ دیگری را امتحان کنید.\nبا فعال کردن این گزینه، با [شرایط خدمات](https://www.cloudflare.com/application/terms/) و [خط‌مشی رازداری](https://www.cloudflare.com/application/privacypolicy/) کلادفلر موافقت می‌کنید.\nهیچ ضمانتی برای عملکرد مناسب این کانفیگ‌ها وجود ندارد و توصیه می‌شود فقط در مواقع اضطراری از آن‌ها استفاده کنید."
+    }
   }
 ]
 }
