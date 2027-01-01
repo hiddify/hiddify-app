@@ -1,4 +1,5 @@
 set -e
+mkdir -p win
 app() { gh release download "$1" -R hiddify/hiddify-app -p "$2" -D dl/$1; }
 core() { gh release download "$1" -R hiddify/hiddify-core -p hiddify-lib-linux-amd64.tar.gz -D core/$1; tar xzf core/$1/*.gz -C core/$1; mv core/$1/lib/hiddify-core.so files/$1-core-linux.so; }
 app v6.3.0 Hiddify-Debian-x64.deb; mv dl/v6.3.0/*.deb files/v6.3.0-Debian-x64.deb
