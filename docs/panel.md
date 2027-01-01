@@ -50,8 +50,11 @@ is on (`lan_sharing_windows.go`).
    With them go the keys that links, server passwords and certificates are made of
    (`PanelUsersNotifier.keys`, hiddify-core `v2/panel/keys.go`). The VPN's core may be another program with
    a store of its own, as on a desktop; with the app's keys it serves the same links as proxy mode.
-   They are as secret as the passwords: never in an export or a log. Each core counts the traffic of its
-   own time.
+   They are as secret as the passwords: never in an export or a log. Each core counts
+   what goes through it, and the app's has the whole count: `HiddifyCoreService.panelStatus` gives it what
+   the engine counted (`PanelMergeTraffic`, hiddify-core `v2/panel/traffic_together.go`), also right before
+   a stop. It adds only what is new since the last time, so nothing counts twice. A reset is the app's
+   core's alone.
 3. The core builds the servers (hiddify-core `v2/config/panel.go`) and counts each user's traffic.
    The app asks it with `PanelStatus`.
 4. A person's QR code is the address of their share page. A browser gets one page, with help for IKEv2

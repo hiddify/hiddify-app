@@ -2713,6 +2713,7 @@ const PanelStatusResponse$json = {
     {'1': 'page_error', '3': 6, '4': 1, '5': 9, '10': 'pageError'},
     {'1': 'page_port', '3': 7, '4': 1, '5': 13, '10': 'pagePort'},
     {'1': 'free_page_port', '3': 8, '4': 1, '5': 13, '10': 'freePagePort'},
+    {'1': 'store', '3': 9, '4': 1, '5': 9, '10': 'store'},
   ],
 };
 
@@ -2723,4 +2724,25 @@ final $typed_data.Uint8List panelStatusResponseDescriptor = $convert.base64Decod
     'AyABKAlSB3BhZ2VLZXkSKQoQcHVibGljX2FkZHJlc3NlcxgEIAMoCVIPcHVibGljQWRkcmVzc2'
     'VzEicKD2lrZXYyX2F2YWlsYWJsZRgFIAEoCFIOaWtldjJBdmFpbGFibGUSHQoKcGFnZV9lcnJv'
     'chgGIAEoCVIJcGFnZUVycm9yEhsKCXBhZ2VfcG9ydBgHIAEoDVIIcGFnZVBvcnQSJAoOZnJlZV'
-    '9wYWdlX3BvcnQYCCABKA1SDGZyZWVQYWdlUG9ydA==');
+    '9wYWdlX3BvcnQYCCABKA1SDGZyZWVQYWdlUG9ydBIUCgVzdG9yZRgJIAEoCVIFc3RvcmU=');
+
+@$core.Deprecated('Use panelStoreTrafficDescriptor instead')
+const PanelStoreTraffic$json = {
+  '1': 'PanelStoreTraffic',
+  '2': [
+    {'1': 'store', '3': 1, '4': 1, '5': 9, '10': 'store'},
+    {
+      '1': 'traffic',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.hcore.PanelTraffic',
+      '10': 'traffic'
+    },
+  ],
+};
+
+/// Descriptor for `PanelStoreTraffic`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List panelStoreTrafficDescriptor = $convert.base64Decode(
+    'ChFQYW5lbFN0b3JlVHJhZmZpYxIUCgVzdG9yZRgBIAEoCVIFc3RvcmUSLQoHdHJhZmZpYxgCIA'
+    'MoCzITLmhjb3JlLlBhbmVsVHJhZmZpY1IHdHJhZmZpYw==');

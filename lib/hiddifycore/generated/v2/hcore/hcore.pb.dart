@@ -9144,6 +9144,7 @@ class PanelStatusResponse extends $pb.GeneratedMessage {
     $core.String? pageError,
     $core.int? pagePort,
     $core.int? freePagePort,
+    $core.String? store,
   }) {
     final result = create();
     if (traffic != null) result.traffic.addAll(traffic);
@@ -9154,6 +9155,7 @@ class PanelStatusResponse extends $pb.GeneratedMessage {
     if (pageError != null) result.pageError = pageError;
     if (pagePort != null) result.pagePort = pagePort;
     if (freePagePort != null) result.freePagePort = freePagePort;
+    if (store != null) result.store = store;
     return result;
   }
 
@@ -9180,6 +9182,7 @@ class PanelStatusResponse extends $pb.GeneratedMessage {
     ..aI(7, _omitFieldNames ? '' : 'pagePort', fieldType: $pb.PbFieldType.OU3)
     ..aI(8, _omitFieldNames ? '' : 'freePagePort',
         fieldType: $pb.PbFieldType.OU3)
+    ..aOS(9, _omitFieldNames ? '' : 'store')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -9264,6 +9267,80 @@ class PanelStatusResponse extends $pb.GeneratedMessage {
   $core.bool hasFreePagePort() => $_has(7);
   @$pb.TagNumber(8)
   void clearFreePagePort() => $_clearField(8);
+
+  /// Names the store the traffic was counted in, for PanelMergeTraffic.
+  @$pb.TagNumber(9)
+  $core.String get store => $_getSZ(8);
+  @$pb.TagNumber(9)
+  set store($core.String value) => $_setString(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasStore() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearStore() => $_clearField(9);
+}
+
+/// The users' traffic as one core's store has it; only id, upload and download of each are set.
+class PanelStoreTraffic extends $pb.GeneratedMessage {
+  factory PanelStoreTraffic({
+    $core.String? store,
+    $core.Iterable<PanelTraffic>? traffic,
+  }) {
+    final result = create();
+    if (store != null) result.store = store;
+    if (traffic != null) result.traffic.addAll(traffic);
+    return result;
+  }
+
+  PanelStoreTraffic._();
+
+  factory PanelStoreTraffic.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory PanelStoreTraffic.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'PanelStoreTraffic',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'store')
+    ..pPM<PanelTraffic>(2, _omitFieldNames ? '' : 'traffic',
+        subBuilder: PanelTraffic.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PanelStoreTraffic clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PanelStoreTraffic copyWith(void Function(PanelStoreTraffic) updates) =>
+      super.copyWith((message) => updates(message as PanelStoreTraffic))
+          as PanelStoreTraffic;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static PanelStoreTraffic create() => PanelStoreTraffic._();
+  @$core.override
+  PanelStoreTraffic createEmptyInstance() => create();
+  static $pb.PbList<PanelStoreTraffic> createRepeated() =>
+      $pb.PbList<PanelStoreTraffic>();
+  @$core.pragma('dart2js:noInline')
+  static PanelStoreTraffic getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<PanelStoreTraffic>(create);
+  static PanelStoreTraffic? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get store => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set store($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasStore() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearStore() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $pb.PbList<PanelTraffic> get traffic => $_getList(1);
 }
 
 const $core.bool _omitFieldNames =

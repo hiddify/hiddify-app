@@ -519,6 +519,16 @@ class CoreClient extends $grpc.Client {
     return $createUnaryCall(_$panelStatus, request, options: options);
   }
 
+  /// Gives the app's own core what the engine counted (PanelStatus), which may be another program, such as the VPN service of
+  /// a desktop. It adds what is new to its own count and answers with the whole one, whichever core counted it.
+  $grpc.ResponseFuture<$0.PanelStoreTraffic> panelMergeTraffic(
+    $0.PanelStoreTraffic request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$panelMergeTraffic, request, options: options);
+  }
+
+  /// Ask the app's own core, after PanelMergeTraffic.
   $grpc.ResponseFuture<$1.Response> panelResetTraffic(
     $0.PanelUserID request, {
     $grpc.CallOptions? options,
@@ -679,6 +689,10 @@ class CoreClient extends $grpc.Client {
       '/hcore.Core/PanelDeleteUser', ($0.PanelUserID value) => value.writeToBuffer(), $0.PanelUserList.fromBuffer);
   static final _$panelStatus = $grpc.ClientMethod<$1.Empty, $0.PanelStatusResponse>(
       '/hcore.Core/PanelStatus', ($1.Empty value) => value.writeToBuffer(), $0.PanelStatusResponse.fromBuffer);
+  static final _$panelMergeTraffic = $grpc.ClientMethod<$0.PanelStoreTraffic, $0.PanelStoreTraffic>(
+      '/hcore.Core/PanelMergeTraffic',
+      ($0.PanelStoreTraffic value) => value.writeToBuffer(),
+      $0.PanelStoreTraffic.fromBuffer);
   static final _$panelResetTraffic = $grpc.ClientMethod<$0.PanelUserID, $1.Response>(
       '/hcore.Core/PanelResetTraffic', ($0.PanelUserID value) => value.writeToBuffer(), $1.Response.fromBuffer);
 }
@@ -1057,6 +1071,13 @@ abstract class CoreServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) => $1.Empty.fromBuffer(value),
         ($0.PanelStatusResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.PanelStoreTraffic, $0.PanelStoreTraffic>(
+        'PanelMergeTraffic',
+        panelMergeTraffic_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.PanelStoreTraffic.fromBuffer(value),
+        ($0.PanelStoreTraffic value) => value.writeToBuffer()));
     $addMethod($grpc.ServiceMethod<$0.PanelUserID, $1.Response>(
         'PanelResetTraffic',
         panelResetTraffic_Pre,
@@ -1455,6 +1476,13 @@ abstract class CoreServiceBase extends $grpc.Service {
   }
 
   $async.Future<$0.PanelStatusResponse> panelStatus($grpc.ServiceCall call, $1.Empty request);
+
+  $async.Future<$0.PanelStoreTraffic> panelMergeTraffic_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.PanelStoreTraffic> $request) async {
+    return panelMergeTraffic($call, await $request);
+  }
+
+  $async.Future<$0.PanelStoreTraffic> panelMergeTraffic($grpc.ServiceCall call, $0.PanelStoreTraffic request);
 
   $async.Future<$1.Response> panelResetTraffic_Pre(
       $grpc.ServiceCall $call, $async.Future<$0.PanelUserID> $request) async {

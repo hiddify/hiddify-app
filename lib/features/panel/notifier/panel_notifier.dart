@@ -40,10 +40,7 @@ class PanelUsersNotifier extends _$PanelUsersNotifier {
   }
 
   Future<void> delete(String id) async {
-    final core = ref.read(hiddifyCoreServiceProvider);
-    // the connection's core may be another one (a VPN service), with its own count of this user
-    await core.panelResetTraffic(id);
-    state = AsyncData(_users(await core.panelDeleteUser(id)));
+    state = AsyncData(_users(await ref.read(hiddifyCoreServiceProvider).panelDeleteUser(id)));
   }
 
   Future<void> resetTraffic(String id) async {
