@@ -1,4 +1,4 @@
-# Temporary: checks the console launcher on Windows. The branch is deleted afterwards.
+# Temporary: test scans for a false positive. Publishes nothing; the branch is deleted afterwards.
 name: VirusTotal test scans
 on:
   push:
@@ -6,29 +6,53 @@ on:
 permissions:
   contents: read
 jobs:
-  launcher:
-    runs-on: windows-2022
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: f-android-arm64-main, os: android, arch: arm64, cc: aarch64-linux-android23-clang, fix: 0 }
+          - { name: f-android-arm64-fixed, os: android, arch: arm64, cc: aarch64-linux-android23-clang, fix: 1 }
+          - { name: f-android-arm7-fixed, os: android, arch: arm, cc: armv7a-linux-androideabi23-clang, fix: 1 }
+          - { name: f-android-x64-fixed, os: android, arch: amd64, cc: x86_64-linux-android23-clang, fix: 1 }
+          - { name: f-linux-x64-fixed, os: linux, arch: amd64, cc: gcc, fix: 1 }
     steps:
       - uses: actions/checkout@v7
-      - shell: bash
+      - run: |
+          git clone -q https://github.com/hiddify/hiddify-core core && cd core
+          git checkout -q 7d41ebf0ca14e6fab02f9cf6f834f2a3d53530f0 && git submodule update -q --init --recursive
+          if [ ${{ matrix.fix }} = 1 ]; then git apply ../fix-core.patch && git -C hiddify-sing-box apply ../../fix-singbox.patch; fi
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: core/go.mod
+          cache: false
+      - working-directory: core
         run: |
-          cat > s.c <<'C'
-          #include <stdio.h>
-          static char b[4096];
-          __declspec(dllexport) char *parseCli(int argc, char **argv) {
-            int n = sprintf(b, "%d", argc);
-            for (int i = 1; i < argc; i++) n += sprintf(b + n, "|%s", argv[i]);
-            return b;
-          }
-          C
-          gcc -shared -o hiddify-core.dll s.c
-          gcc -O2 -Wall -mconsole -municode -o new.exe launcher.c -L . -l:hiddify-core.dll -lshell32
-          sed 's/^int wmain(void)/int main(void)/' launcher.c > old.c
-          gcc -O2 -Wall -mconsole -o old.exe old.c -L . -l:hiddify-core.dll -lshell32
-      - shell: pwsh
-        run: |
-          foreach ($e in 'old','new') {
-            $p = Start-Process ".\$e.exe" -ArgumentList 'admin_bgservice "D:\پوشه من\a b" --x=é ""' -NoNewWindow -Wait -PassThru -RedirectStandardOutput "$e.txt"
-            "exit $($p.ExitCode) $(Get-Content "$e.txt" -Encoding utf8)"
-          }
-          if ((Get-FileHash old.txt).Hash -eq (Get-FileHash new.txt).Hash) { 'RESULT launcher same output' } else { 'RESULT launcher DIFFERENT'; exit 1 }
+          mkdir -p ../out
+          F=$(make -s NAIVE=0 print-SMALL_GOFLAGS); T=$(make -s NAIVE=0 print-TAGS)
+          export PATH="$(ls -d $ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/*/bin):$PATH"
+          [ ${{ matrix.os }} = linux ] && export CC=/usr/bin/gcc || export CC=${{ matrix.cc }}
+          export GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} GOARM=7 CGO_ENABLED=1
+          go build $F -trimpath -ldflags="-w -s -checklinkname=0 -buildid= -X github.com/hiddify/hiddify-core/v2/hcore/buildid.ID=$(uuidgen)" \
+            -buildmode=c-shared -tags "$T" -o ../out/${{ matrix.name }}.so ./platform/desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: out/*.so
+          retention-days: 3
+  scan:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - env:
+          VT_KEY: ${{ secrets.VIRUS_TOTAL_API_KEY }}
+        run: python3 scan.py files
