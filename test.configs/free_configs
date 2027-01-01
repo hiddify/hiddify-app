@@ -70,6 +70,17 @@
         "en": "This profile uses the Psiphon network through the Psiphon tunnel core integrated into Hiddify. It enables CDN Fronting and a multi-CDN scanner that checks multiple supported CDN sets for available connection paths. No personal server or Psiphon account is required. Availability and performance depend on your network, and Psiphon connections support TCP only.\nBy enabling this option, you agree to Psiphon's [Terms of Service](https://psiphon.ca/en/license.html) and acknowledge its [Privacy Policy](https://psiphon.ca/en/privacy.html).",
         "fa": "این پروفایل از شبکه‌ی Psiphon و هسته‌ی تونل آن که در Hiddify ادغام شده استفاده می‌کند. قابلیت CDN Fronting و اسکن چندمجموعه‌ای CDN را فعال می‌کند تا مسیرهای اتصال قابل استفاده را در مجموعه‌های مختلف CDN بررسی کند. برای استفاده از آن به سرور شخصی یا حساب Psiphon نیازی ندارید. دسترس‌پذیری و عملکرد آن به شبکه‌ی شما بستگی دارد و اتصال‌های Psiphon فقط از TCP پشتیبانی می‌کنند.\nبا فعال کردن این گزینه، با [شرایط خدمات](https://psiphon.ca/en/license.html) Psiphon موافقت می‌کنید و [خط‌مشی رازداری](https://psiphon.ca/en/privacy.html) آن را می‌پذیرید."
     }
+  },
+    {
+    "region": ["ir"],
+    "title": {"en": "danhiil", "fa": "دانهیل"},
+    "sublink": "https://codefloe.com/danhiil/sub/raw/branch/main/danhiil.txt",
+    "tags": { "en": ["Mix"], "fa": ["عمومی"] },
+    "consent": {
+      "en": "This is a free public subscription maintained by danhiil. It contains publicly published configurations to support the free flow of information.\nTo enhance security, Hiddify applies a WARP-based security layer to these configurations to reduce the risk of unauthorized access to your information.\nThere is no guarantee that these configurations will work properly, and it is recommended to use them only in emergencies.",
+      "fa": "این یک اشتراک عمومی و رایگان است که دانهیل آن را نگه‌داری می‌کند. شامل کانفیگ‌های عمومی و منتشرشده برای کمک به جریان آزاد اطلاعات است.\nبرای افزایش امنیت، هیدیفای یک لایه‌ی امنیتی مبتنی بر وارپ روی این کانفیگ‌ها اعمال می‌کند تا خطر دسترسی غیرمجاز به اطلاعات شما کاهش یابد.\nهیچ ضمانتی برای عملکرد مناسب این کانفیگ‌ها وجود ندارد و توصیه می‌شود فقط در مواقع اضطراری از آن‌ها استفاده کنید."
+    },
+    "needed_features": ["warp_over_proxies"]
   }
-]
+  ]
 }
