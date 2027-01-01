@@ -90,9 +90,9 @@ class KeepTopFooter extends HookConsumerWidget {
     final transports = profile.keepTopTransports;
     // the proxies the user chose run, and only them; the core runs them all when none is left
     final chosen = profile.keepTags.isNotEmpty && listed < all.length;
-    // of the protocols and transports kept, only those are the profile's to run: the core drops
+    // of the kinds kept, only those are the profile's to run: the core drops
     // the others from the config (none of them left, it keeps them all)
-    final total = chosen ? all.length : countOfKinds(all, protocols, transports, profile.keepTopSecurity);
+    final total = chosen ? all.length : countOfKinds(all, protocols, transports, profile.keepTopSecurity, profile.keepTopPorts);
     final keepTop = profile.keepTop;
     final regions = profile.userOverride?.keepTopCountries ?? const <String>[];
     // every one that answers, of the regions when there are: the count is known after the test
@@ -189,6 +189,7 @@ class KeepTopFooter extends HookConsumerWidget {
               ...protocols.map(protocolName),
               ...transports.map(transportName),
               ...profile.keepTopSecurity.map((e) => e.toUpperCase()),
+              if (profile.keepTopPorts.isNotEmpty) portsText(t, profile.keepTopPorts),
             ].join(' · '),
             onTap: onTap,
           ),
@@ -902,7 +903,14 @@ class KeepTopCountryPill extends HookConsumerWidget {
                 children: [
                   Text(chosen.isEmpty ? t.dialogs.keepTop.region : chosen.map(flagOf).join(' ')),
                   const Gap(2),
-                  const Icon(Icons.arrow_drop_down_rounded, size: 18),
+                  // on the colour of the text, chosen or not
+                  Builder(
+                    builder: (context) => Icon(
+                      Icons.arrow_drop_down_rounded,
+                      size: 18,
+                      color: DefaultTextStyle.of(context).style.color,
+                    ),
+                  ),
                 ],
               ),
               selected: chosen.isNotEmpty,

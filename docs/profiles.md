@@ -30,7 +30,7 @@ a deep link (`hiddify://import/…`, after a confirmation dialog that names the 
 from another device on the local network (below). The manual form calls `addManual`; its name field
 is optional (`AddProfileManual`): left empty, the name comes from the subscription as for a pasted
 link (`ProfileParser.parse`: `profile-title`, `content-disposition`, the link's `#fragment`, the last
-part of its path, else "Remote Profile").
+part of its path without the query, which may carry a token, or its host when it has no path, else "Remote Profile").
 
 ### Several links in one text
 
@@ -44,7 +44,7 @@ text is decoded.
 - A link that is a profile already is updated, with no question: not one dialog for each.
 - `https://a.com/sub#My VPN https://t.me/channel` on one line may be one link whose name holds another, or two:
   `SeveralLinksDialog` asks (`LinkParser.nameMayHoldLink`).
-- Cancel ends the add: links that are not added yet are not (`addEach`'s `cancelled`).
+- Cancel ends the add, one typed by hand (`addManual`) too: links that are not added yet are not (`addEach`'s `cancelled`).
 - One that fails does not stop the others: a toast tells how many were added, and the place in the list and the host
   of the failed ones. When all fail, the first failure is shown.
 - More than `AddProfileNotifier.maxLinks` (20) add nothing, and an error says so: the text may be a stranger's.
@@ -98,10 +98,15 @@ not send. Any browser on the network can also open the address and send through 
    usable proxies, none, or a refusal (4xx, but 401, 407 and 429) makes the core ask again as
    `fallbackUserAgents` (Happ, mihomo, v2rayNG; `FetchUrlRequest.other_user_agents`), all at once, and keep the
    answer with the most usable proxies; the first one stays on a tie. Entries that only carry a message (on
-   `0.0.0.0`, `127.0.0.1` or port 1) do not count. Not for GitHub, and not when the user set a user agent in the
-   settings. Lines that are themselves subscription links are fetched too.
+   `0.0.0.0`, `127.0.0.1` or port 1) do not count, and a proxy that is there more than once, under
+   any name, counts once. Not for GitHub, and not when the user set a user agent in the settings. Lines that are
+   themselves subscription links are fetched too.
+   The core, which reads what was downloaded (`Parse`), leaves out a proxy that repeats one before it: the same name,
+   options and hops (hiddify-core `dropRepeatedProxies`). The same server under another name stays, as names carry
+   messages and the filters pick by them; the filter can leave those out.
 3. Headers are read from the HTTP response and from `#key: value` lines at the top of the body
-   (`populateHeaders`, only `allowedProfileHeaders`). They give the name (`profile-title`, …),
+   (`populateHeaders`, only `allowedProfileHeaders`). The response's value wins unless it is blank; of a header
+   sent more than once, the first value that is not blank counts. They give the name (`profile-title`, …),
    `subscription-userinfo` (traffic and expiry; only `upload` and `download` are required — an omitted
    `total` means unlimited and an omitted `expire` means no expiry), `profile-update-interval` (hours, 1–8760) and
    profile overrides (`fragment`, `keep-top`, `extra-security`, `block-quic`). The user's own choice of extra
@@ -109,7 +114,11 @@ not send. Any browser on the network can also open the address and send through 
    [settings.md](settings.md), "A chain per subscription").
 4. `validateConfig`: `HiddifyCoreService.validateConfigByPath` sends the options with this profile's
    overrides, asks the core to `Parse` the temporary file, and puts the connection's options back. **The core writes `configs/<id>.json`.** A parse error
-   becomes `ProfileFailure.invalidConfig`, shown with what was received. A config without a proxy server
+   becomes `ProfileFailure.invalidConfig`, shown with what was received. A content locked with a password (the share dialog's
+   opening password; one locked for this device's HWID opens by itself) comes back with `need_password`: `askPassword`
+   asks the user (`PasswordDialog`) and the same download is read again with it. The password that opened it is kept in
+   `UserOverride.openingPassword`, and every later update sends it, also one nobody attends; when it no longer opens the
+   content, an update by hand asks again and the others fail. A config without a proxy server
    is such an error too, so an update that came empty leaves the stored config as it was.
    Share links, Clash proxies and Xray outbounds the core can not read next to others it can are left out of
    the profile, and so is a Clash proxy that connects through one of them: `Parse` tells how many, why the
@@ -117,7 +126,9 @@ not send. Any browser on the network can also open the address and send through 
    number counts the configs, not the lines of the file, and is 0 when it is not known; the name is not logged). `onSkipped` carries it
    to `AddProfileNotifier` and `UpdateProfileNotifier`, and the toast of an add or a single update says so,
    with a Details button that lists them (`SkippedLinksDialog`). A background or bulk update
-   only logs it.
+   only logs it. An optional field of a link that can not be read (`fm`, `dialMode`, ...) does not
+   leave the server out: it runs without the field, and the "Errors" of the proxy's details name it with the reason
+   (`OutboundInfo.field_errors`).
 5. `ProfileParser.withServerless` reads the stored config: when every outbound is `direct`, at least
    one is masked (`finalmask` or `tls_fragment`) and there is no endpoint, the profile gets the
    `serverless: true` header, and the profile tile shows a small "Serverless" mark (`ServerlessMark`);
@@ -169,7 +180,8 @@ in Explorer) take the same way, after a confirmation that lists their names
 ## Deleting
 
 `ProfilesNotifier.deleteProfile` removes the profile and its config file; deleting the active one disconnects and
-makes another one active. An unblocker or extra security hop that took its proxies from the deleted profile
+makes the one updated last active (`ProfileDao.deleteById` reads itself which one is active, as the user may choose
+another during the disconnect). A failure is shown in a dialog. An unblocker or extra security hop that took its proxies from the deleted profile
 (`ConfigOptions.unblockerProfileId`, `extraSecurityProfileId`) takes the active profile instead, read from the
 database, as `activeProfileProvider` may still have the deleted one. `ChainProfileNotifier` does the same for a hop
 with no profile, or one that is gone, whenever the active profile changes; `bootstrap.dart` keeps it listened to.
@@ -177,7 +189,8 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
 ## Updating
 
 - **By hand:** `UpdateProfileNotifier.updateProfile` → `upsertRemote(profile.url, profileId: profile.id)`; when the
-  profile is active, the connection is reloaded.
+  profile is active, the connection is reloaded. While a bulk update has the profile, the tap joins that one, which
+  then asks for what it needs and tells how it ended, as the user's own does.
 - **Automatically:** `ForegroundProfilesUpdateNotifier` looks every 15 minutes, only while the app is
   in the foreground. A remote profile is due when its update interval has passed since its last
   update; a profile without an interval is never updated on its own. Updates run one after another,
@@ -273,8 +286,9 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   profile no longer has is an error, never another proxy.
 - **Duplicate and unreadable proxies:** the config editor marks them (`ConfigProblems.of` in
   `config_document.dart`): a duplicate has every field but `tag` the same, key order ignored; an unreadable
-  one has no `type`, is not a JSON object, or has a type the schema does not have. Nothing is deleted: the
-  filter leaves duplicates and insecure ones out, and that holds after every update.
+  one has no `type`, is not a JSON object, or has a type the schema does not have. The editor deletes
+  none of them, but the core leaves out a repeat with the same name when the profile is saved. The filter leaves
+  duplicates under any name and insecure ones out, and that holds after every update.
 - **The protocol picker** offers every outbound and endpoint type in
   `assets/config_editor/config_schema.json` (made by `make config-editor-assets` from
   hiddify-sing-box's `docs/schema.json`), except `hiddenProtocols` (Tor, which the core
@@ -322,6 +336,9 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   were before it (`_keepingChanges`). Adding a link that is a profile already changes its name and update
   interval, and keeps the rest of the override (`_withGiven`). Saving a profile's page is no update:
   `lastUpdate` of a subscription stays.
+- A profile's page may be open while the profile is changed elsewhere (extra security from the home screen
+  widget): `offlineUpdate` gets the profile as it was `opened`, and saves only the fields of the override that
+  the user changed since (`UserOverride.withEdits`).
 - `getByUrl` matches the whole link, in any letter case: a link that is part of another profile's link is
   another profile. An update of a known profile goes by its id, never by its link.
 - The update interval is in hours in `UserOverride`, and in seconds in the database column.

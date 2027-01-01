@@ -92,7 +92,9 @@ class _PsiphonCountry extends ConsumerWidget {
       }),
     );
     if (!isHop) return const SizedBox.shrink();
-    final pref = chain.status.isUnblocker() ? ConfigOptions.unblockerPsiphonRegion : ConfigOptions.extraSecurityPsiphonRegion;
+    final pref = chain.status.isUnblocker()
+        ? ConfigOptions.unblockerPsiphonRegion
+        : ConfigOptions.extraSecurityPsiphonRegion;
     final region = ref.watch(pref);
     return Padding(
       padding: const EdgeInsets.only(top: 12),
@@ -410,7 +412,7 @@ class OutboundInfoWidget extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (proxy.error.isNotEmpty) ...[_FailureReason(title: info.error, reason: proxy.error), const Gap(12)],
+        if (proxy.error.isNotEmpty || proxy.fieldErrors.isNotEmpty) ...[_Errors(proxy), const Gap(12)],
         if (proxy.isNotSecure) ...[InsecureProxyNote(proxy), const Gap(12)],
         if (proxy.needsServerUpgrade) ...[ServerUpgradeNote(proxy.needsUpgrade), const Gap(12)],
         if (rows.isNotEmpty) ...[
@@ -445,24 +447,31 @@ class OutboundInfoWidget extends ConsumerWidget {
   }
 }
 
-/// The error of the proxy's last URL test, or why it is not ready, as the core reports it.
 /// The core's error when a REALITY server did not accept the client and answered as its
 /// camouflage site (hiddify-sing-box common/tls/h_reality_rejected.go): the link is out of date
 /// or the device clock is off, which users read as a certificate or DNS problem (#2729).
 bool _isRealityRejected(String error) =>
     error.contains('did not accept this client and answered as its camouflage site');
 
-class _FailureReason extends ConsumerWidget {
-  const _FailureReason({required this.title, required this.reason});
+/// What is wrong with the proxy: why its last URL test failed or it is not ready, and each field of its link
+/// that could not be read, which a proxy that works may have too.
+class _Errors extends ConsumerWidget {
+  const _Errors(this.proxy);
 
-  final String title;
-  final String reason;
+  final OutboundInfo proxy;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
+    final info = t.dialogs.proxyInfo;
     final theme = Theme.of(context);
     final s = theme.colorScheme;
+    final reason = proxy.error;
+    final items = [
+      if (reason.isNotEmpty)
+        (title: info.error, note: _isRealityRejected(reason) ? info.realityRejected : null, reason: reason),
+      for (final field in proxy.fieldErrors) (title: field.name, note: info.fieldNotRead, reason: field.reason),
+    ];
     return DecoratedBox(
       decoration: BoxDecoration(color: s.errorContainer.withValues(alpha: .6), borderRadius: BorderRadius.circular(16)),
       child: Padding(
@@ -475,7 +484,7 @@ class _FailureReason extends ConsumerWidget {
                 Icon(Icons.error_outline_rounded, size: 18, color: s.onErrorContainer),
                 const Gap(8),
                 Expanded(
-                  child: Text(title, style: theme.textTheme.labelLarge?.copyWith(color: s.onErrorContainer)),
+                  child: Text(info.errors, style: theme.textTheme.titleSmall?.copyWith(color: s.onErrorContainer)),
                 ),
                 IconButton(
                   tooltip: t.common.addToClipboard,
@@ -484,7 +493,11 @@ class _FailureReason extends ConsumerWidget {
                   color: s.onErrorContainer,
                   icon: const Icon(Icons.copy_rounded),
                   onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: reason));
+                    final text = [
+                      if (reason.isNotEmpty) reason,
+                      for (final field in proxy.fieldErrors) '${field.name}: ${field.reason}',
+                    ].join('\n');
+                    await Clipboard.setData(ClipboardData(text: text));
                     ref
                         .read(inAppNotificationControllerProvider)
                         .showSuccessToast(t.common.msg.export.clipboard.success);
@@ -492,24 +505,27 @@ class _FailureReason extends ConsumerWidget {
                 ),
               ],
             ),
-            if (_isRealityRejected(reason)) ...[
+            for (final (i, item) in items.indexed)
               Padding(
-                padding: const EdgeInsetsDirectional.only(end: 8, bottom: 8),
-                child: Text(
-                  t.dialogs.proxyInfo.realityRejected,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: s.onErrorContainer),
+                padding: EdgeInsetsDirectional.only(top: i == 0 ? 0 : 12, end: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(item.title, style: theme.textTheme.labelLarge?.copyWith(color: s.onErrorContainer)),
+                    if (item.note case final note?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2, bottom: 4),
+                        child: Text(note, style: theme.textTheme.bodyMedium?.copyWith(color: s.onErrorContainer)),
+                      ),
+                    // the core's own words, left to right: they are English and full of addresses
+                    SelectableText(
+                      item.reason,
+                      textDirection: TextDirection.ltr,
+                      style: theme.textTheme.bodySmall?.copyWith(color: s.onErrorContainer, fontFamily: 'monospace'),
+                    ),
+                  ],
                 ),
               ),
-            ],
-            // the core's own words, left to right: they are English and full of addresses
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
-              child: SelectableText(
-                reason,
-                textDirection: TextDirection.ltr,
-                style: theme.textTheme.bodySmall?.copyWith(color: s.onErrorContainer, fontFamily: 'monospace'),
-              ),
-            ),
           ],
         ),
       ),

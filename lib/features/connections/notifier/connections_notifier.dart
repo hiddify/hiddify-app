@@ -13,6 +13,7 @@ import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/hiddifycore/init_signal.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
+import 'package:hiddify/utils/validators.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -90,11 +91,17 @@ class RouteTestNotifier extends _$RouteTestNotifier with AppLogger {
     if (query != state?.query) state = RouteTestState(query);
   }
 
-  /// Tests another site from the same program, port and network. The address was the old site's.
+  /// Tests another site, or an IP address alone, from the same program, port and network. Each goes in
+  /// its own field; the other field was of the old test, so it goes.
   Future<void> testSite(String target) {
     final query = state?.query ?? const RouteTestQuery();
     final site = target.trim();
-    edit(query.copyWith(target: site, address: site == query.target ? null : ''));
+    final address = _bareAddress(site);
+    edit(
+      address != null
+          ? query.copyWith(target: '', address: address)
+          : query.copyWith(target: site, address: site == query.target ? null : ''),
+    );
     return test();
   }
 
@@ -138,6 +145,13 @@ class RouteTestNotifier extends _$RouteTestNotifier with AppLogger {
       options: await withChainProfileContentFrom(options, paths, ref.read(chainHopFiltersProvider).of),
     );
   }
+}
+
+/// The IP address [text] is, without the brackets of an IPv6 one; null when it is anything else, also
+/// an address with a port.
+String? _bareAddress(String text) {
+  final address = text.startsWith('[') && text.endsWith(']') ? text.substring(1, text.length - 1) : text;
+  return !address.contains('/') && isIpOrCidr(address) ? address : null;
 }
 
 /// A route is tested while not connected, and there is no profile to test it with.

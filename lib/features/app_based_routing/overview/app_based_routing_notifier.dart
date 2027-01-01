@@ -29,11 +29,22 @@ class AppBasedRouting extends _$AppBasedRouting with AppLogger {
 
   @override
   Future<void> build() async {
+    // Registered first: this can end, or be built again, while the lines below wait, and what they start then
+    // never ended (#3211)
+    var ended = false;
+    ref.onDispose(() {
+      ended = true;
+      _includeSubscription?.cancel();
+      _excludeSubscription?.cancel();
+      _timer?.cancel();
+    });
     ref.listen(ConfigOptions.region, (_, _) => _onRegionChanged());
     _phonePkgs = installedPackageNames();
     final phonePkgs = await _phonePkgs;
+    if (ended) return;
     // apps installed since the list was applied
     await ref.read(appProxyDataSourceProvider).matchAutoPatterns(phonePkgs: phonePkgs);
+    if (ended) return;
     _includeSubscription = ref
         .read(appProxyDataSourceProvider)
         .watchActivePackages(phonePkgs: phonePkgs, mode: AppProxyMode.include)
@@ -44,11 +55,6 @@ class AppBasedRouting extends _$AppBasedRouting with AppLogger {
         .listen((pkgs) => ref.read(Preferences.excludeApps.notifier).update(pkgs));
 
     _timer = Timer.periodic(const Duration(days: 1), (_) async => await _autoSelectionUpdate());
-    ref.onDispose(() {
-      _includeSubscription?.cancel();
-      _excludeSubscription?.cancel();
-      _timer?.cancel();
-    });
     await _autoSelectionUpdate();
   }
 

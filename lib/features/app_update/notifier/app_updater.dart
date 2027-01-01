@@ -305,6 +305,7 @@ class AppUpdater extends _$AppUpdater with AppLogger {
             file.path,
             userAgent: ref.read(httpClientProvider).userAgent,
             cancel: cancel.whenCancel.then((_) {}),
+            httpsMirrorOnly: true,
             onProgress: (received, total) {
               final size = total > 0 ? total : asset.size;
               state = AppUpdaterDownloading(size > 0 ? (received / size).clamp(0, 1) : null);

@@ -352,7 +352,7 @@ class ConfigEditor extends HookConsumerWidget {
               _ => ListView(
                 // scrolling the results gives them the keyboard's room too
                 keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+                padding: EdgeInsets.fromLTRB(12, 4, 12, 24 + MediaQuery.paddingOf(context).bottom),
                 children: [
                   if (filter.noneLeft || filter.dropped.isNotEmpty)
                     _FilterNote(

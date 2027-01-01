@@ -139,8 +139,8 @@ Future<Map<String, Object?>> _core(Ref ref) async {
     client.coreInfoListener(Empty(), options: options).cancelOnUnsubscribe.first,
   ).wait;
   return {
-    // coreState in metadata.json is of the core that writes the report. On desktop another one may
-    // run the tunnel, and STOPPED there while connected was read as a fault (#3161)
+    // coreState in metadata.json is of the core that writes the report. On iOS and desktop another
+    // one may run the tunnel, and STOPPED there while connected was read as a fault (#3161)
     'state': status.coreState.name,
     'memory': info.memory.toInt(),
     'goroutines': info.goroutines,

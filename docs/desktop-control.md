@@ -56,7 +56,8 @@ or a proxy named like a fixed key can not be taken for it.
 
 The icon's color tells the state (`DesktopBadgeStatus.of`): blue when disconnected, amber on the way
 or while no proxy answers, green once connected, and red when the connection failed, until the next
-one starts. The taskbar button and the Dock icon have the same colors.
+one starts. The taskbar button and the Dock icon have the same colors; on Windows a pinned button can
+not change color, so only the head of the logo's "i" does ([platforms.md](platforms.md), "Desktop window").
 
 With "Show mode on the tray icon" in Settings > General (`Preferences.trayModeLetter`, key
 `tray_mode_letter`, off by default) the connected icon also has the mode's small letter at the top
@@ -67,7 +68,7 @@ connects in VPN mode whatever the mode setting says, so it shows V (`effectiveSe
 tooltip (not on Linux) always adds the mode's short name and the ping.
 
 `go run tool/icons/main.go .` draws the tray and window icons from the logo, each size on its own with
-the edges on whole pixels, so they are sharp at every scale. Change a color or a letter there, not in
+the edges on whole pixels, so they are sharp at every scale, and what the pinned taskbar button gets. Change a color or a letter there, not in
 the files.
 
 ### Command line

@@ -3,10 +3,10 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/model/constants.dart';
-import 'package:hiddify/core/theme/glass.dart';
 import 'package:hiddify/core/router/adaptive_layout/shell_route_action.dart';
 import 'package:hiddify/core/router/go_router/helper/active_breakpoint_notifier.dart';
 import 'package:hiddify/core/router/go_router/routing_config_notifier.dart';
+import 'package:hiddify/core/theme/glass.dart';
 import 'package:hiddify/features/stats/widget/side_bar_stats_overview.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -103,18 +103,19 @@ class MyAdaptiveLayout extends HookConsumerWidget {
                         child: GlassSurface(
                           radius: BorderRadius.zero,
                           child: NavigationRail(
-                          extended: Breakpoint(context).isDesktop(),
-                          destinations: _navRailDests(_actions(t, showProfilesAction, isMobileBreakpoint)),
-                          selectedIndex: navigationShell.currentIndex,
-                          onDestinationSelected: (index) => _onTap(context, index),
-                          trailing: Breakpoint(context).isDesktop()
-                              ? const Expanded(
-                                  child: Align(
-                                    alignment: Alignment.bottomCenter,
-                                    child: SizedBox(width: 220, child: SideBarStatsOverview()),
-                                  ),
-                                )
-                              : null,
+                            extended: Breakpoint(context).isDesktop(),
+                            destinations: _navRailDests(_actions(t, showProfilesAction, isMobileBreakpoint)),
+                            selectedIndex: navigationShell.currentIndex,
+                            onDestinationSelected: (index) => _onTap(context, index),
+                            trailing: Breakpoint(context).isDesktop()
+                                ? const Expanded(
+                                    child: Align(
+                                      alignment: Alignment.bottomCenter,
+                                      child: SizedBox(width: 220, child: SideBarStatsOverview()),
+                                    ),
+                                  )
+                                : null,
+                          ),
                         ),
                       ),
                       // Keeps the rail visible to screen readers (#2097).
@@ -133,8 +134,8 @@ class MyAdaptiveLayout extends HookConsumerWidget {
                     child: GlassSurface(
                       radius: BorderRadius.zero,
                       child: NavigationBar(
-                      selectedIndex: navigationShell.currentIndex <= 1 ? navigationShell.currentIndex : 0,
-                      destinations: _navDests(_actions(t, showProfilesAction, isMobileBreakpoint)),
+                        selectedIndex: navigationShell.currentIndex <= 1 ? navigationShell.currentIndex : 0,
+                        destinations: _navDests(_actions(t, showProfilesAction, isMobileBreakpoint)),
                         onDestinationSelected: (index) => _onTap(context, index),
                       ),
                     ),

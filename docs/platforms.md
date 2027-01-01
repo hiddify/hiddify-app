@@ -49,6 +49,10 @@ Makefile passes the SDK that Flutter wrote in `android/local.properties` (`sdk.d
 - Start: the method handler stores the paths, `MainActivity` asks for the VPN (and notification)
   permission, the foreground service starts, `BoxService` sets up the background core, and Dart
   then sends `Start` over gRPC.
+- Memory: Android ends the largest apps first when the device runs short, and the battery exemption does
+  not prevent it. "Memory limit" (General) is on by default: the core's budget is an eighth of the RAM,
+  between 256 and 640 MB (`utils/DeviceMemory.kt`), and the Go runtime is held to three quarters of it.
+  While the app's resident memory is above the budget, the core logs it once a minute (`memory_log.go`).
 - The Quick Settings tile (`bg/TileService.kt`), shortcuts and always-on start the core natively with
   the last start request; Dart is not involved.
 - `ShortcutActivity` is exported: launchers, Tasker and the like start it to connect, disconnect or toggle,
@@ -253,6 +257,8 @@ version may skip that. So the betas of a version carry its number from the start
   preference `pending_update_install`, and `AppUpdater.resumeInstall` opens the installer at the next start,
   once. The share button of `NewVersionDialog` gives the direct link of the file for this device
   (`AppUpdater.downloadLink`), or the release page where the app can not update itself.
+- The release's list, which has the SHA-256 the update is checked with, and the update itself do not come through a
+  GitHub proxy (`github-proxy`) with an http address: anyone on the way could change both. Other downloads do.
 - On Linux the Debian package is installed by the app: `DebInstaller` runs `apt-get install` as root through
   `pkexec`, on a copy of the package whose SHA-256 root checks again. Ubuntu's App Center refuses a package
   opened from a file; `xdg-open` is used only where pkexec can not ask or apt-get is missing. The updated app
@@ -340,7 +346,8 @@ the submodule with `make build-ios-libs`.
   destructor runs while Flutter's and the Go core's threads still use the library (a segfault in NVIDIA's
   EGL on quit). An `atexit` handler or a static destructor never runs: clean up before the window closes.
 - Linux: `linux/` (GTK runner, the `hotkeys` channel on X11, packaging). An AppImage cannot install a service, so
-  `AppImageService` runs a root `core-service` with pkexec while the app runs.
+  `AppImageService` runs a root `core-service` with pkexec while the app runs. pkexec, sudo and the password dialogs
+  are taken from the system's folders (`systemProgram`), never from PATH, which may start with a folder of the user.
   `linux/packaging/appimage/repackage.sh` writes the `X-AppImage-*` keys into the image's
   `hiddify.desktop` and the update information
   `gh-releases-zsync|hiddify|hiddify-app|latest|Hiddify-Linux-<x64|arm64>.AppImage.zsync`;
@@ -372,7 +379,23 @@ the submodule with `make build-ios-libs`.
   the same as the tray icon's (`DesktopBadgeStatus`, see [desktop-control.md](desktop-control.md)).
   macOS recolors the app icon's own pixels (`macos/Runner/DesktopStatusBadge.swift`). Windows
   (`FlutterWindow::SetTaskbarStatus`) sets the window's icon to `app_icon_window.ico` or
-  `app_icon_<connected|pending|failed>.ico`, made by `tool/icons/main.go`. Linux has no way to.
+  `app_icon_<connected|pending|failed>.ico`, made by `tool/icons/main.go`. The taskbar shows the window's
+  icon only while the app has a taskbar identity that no shortcut has (`SetTaskbarIdentity` in
+  `windows/runner/main.cpp`, #3204): do not give this id to a shortcut. A button pinned to the taskbar and
+  the MSIX keep their own icon. Linux has no way to.
+- When the user pins the running app's button, Windows makes a shortcut with the app's identity, and the
+  button then shows that shortcut's icon. A shortcut without it, as one pinned from the Start menu or by an
+  older version, stays a button of its own beside the running app's, which keeps the window's icon.
+- No API recolors the icon of a pinned button or of the MSIX, only a small picture on its corner is possible
+  (`ITaskbarList3::SetOverlayIcon`). There, and only there, the head of the logo's "i" gets the status color
+  instead (`FlutterWindow::ApplyTaskbarDot`, `status_head_<connected|pending|failed>.ico`): Windows 11 draws
+  the corner picture right over it (`TaskbarCornerIsOnLogoHead`; `head` in `tool/icons/main.go` has the
+  place). Where it would miss the head, on Windows 10, a right to left Windows and in the MSIX version, it is
+  a round dot (`status_dot_*.ico`). None when disconnected. A new app icon needs a new head.
+  `windows/runner/taskbar_pin.cpp` looks for a shortcut with the app's identity in the folder where Windows
+  keeps the pinned ones and watches it, so pinning or unpinning takes effect at once. The picture is set
+  again on `TaskbarButtonCreated`, as Windows forgets it with the button. Windows shows none on small taskbar
+  buttons.
 - Quitting (`WindowNotifier.exit`) disconnects and stops the core, which takes seconds when the VPN service
   is slow. On Windows the window is hidden first. Not on Linux: Flutter aborts now and then when a window
   is destroyed just after it was hidden. The hidden window gets another title (`exitingTitle`), so that a

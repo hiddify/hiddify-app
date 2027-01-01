@@ -66,7 +66,10 @@ class MainOutboundsNotifier extends _$MainOutboundsNotifier with AppLogger {
           // the call fails; only a later one shows the stream really works.
           if (++received > 1) _resubscribeDelay = _minResubscribeDelay;
           _handleConnectionHaptic(_activeOf(list, ref.read(activeChainProvider).status).urlTestDelay);
-          unawaited(_applyPicks(list));
+          // known now, not once its turn comes: by then the list may be of the connection before
+          final first = !_picksApplied && list.items.isNotEmpty;
+          if (first) _picksApplied = true;
+          unawaited(_inPickOrder(() => _applyPicks(list, first: first)));
         })
         .doOnDone(() {
           // gRPC ends the stream when its connection drops, e.g. once iOS suspends
@@ -89,8 +92,22 @@ class MainOutboundsNotifier extends _$MainOutboundsNotifier with AppLogger {
   Future<void> chooseAutoMode(DefaultProxy mode) async {
     await ref.read(Preferences.autoModeSelectPending.notifier).update(true);
     await ref.read(ConfigOptions.defaultProxy.notifier).update(mode);
-    if (state.value case final list?) await _applyPendingAutoMode(list);
+    await _inPickOrder(() async {
+      if (state.value case final list?) await _applyPendingAutoMode(list);
+    });
   }
+
+  Future<void> _lastPicks = Future.value();
+
+  /// Runs [apply] after the ones before it. Two at once both saw the auto mode waiting and sent it twice, and one
+  /// saved the picks over the other's (#3211).
+  Future<void> _inPickOrder(Future<void> Function() apply) => _lastPicks = _lastPicks.then((_) async {
+    try {
+      await apply();
+    } catch (e, st) {
+      loggy.warning("could not move the groups to the user's picks", e, st);
+    }
+  });
 
   /// Whether this connection's core was given the user's picks ([Preferences.selectedProxies]).
   bool _picksApplied = false;
@@ -99,9 +116,7 @@ class MainOutboundsNotifier extends _$MainOutboundsNotifier with AppLogger {
   /// and the proxy engine are separate cores with their own cache files, so a pick made in one
   /// service mode was unknown to the core of another (#3078). Once per connection: later the core's
   /// own selection is the newest.
-  Future<void> _applyPicks(OutboundGroupList list) async {
-    final first = !_picksApplied && list.items.isNotEmpty;
-    if (first) _picksApplied = true;
+  Future<void> _applyPicks(OutboundGroupList list, {required bool first}) async {
     // an auto mode chosen while disconnected is newer than the main group's last pick
     final autoMode = ref.read(Preferences.autoModeSelectPending);
     await _applyPendingAutoMode(list);

@@ -6,10 +6,12 @@ import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/general_preferences.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
 import 'package:hiddify/features/profile/data/profile_repository.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
+import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/model/profile_sort_enum.dart';
 import 'package:hiddify/features/profile/notifier/profiles_update_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
@@ -154,8 +156,14 @@ class ProfilesNotifier extends _$ProfilesNotifier with AppLogger {
   }
 
   Future<void> deleteProfile(ProfileEntity profile) async {
-    await _delete(profile);
     final t = ref.read(translationsProvider).requireValue;
+    try {
+      await _delete(profile);
+    } catch (err, st) {
+      loggy.warning('could not delete the profile', err, st);
+      final failure = err is ProfileFailure ? err : ProfileFailure.unexpected(err, st);
+      return ref.read(dialogNotifierProvider.notifier).showCustomAlertFromErr(failure.present(t));
+    }
     ref.read(inAppNotificationControllerProvider).showSuccessToast(t.pages.profiles.msg.delete.success);
   }
 
@@ -194,7 +202,7 @@ class ProfilesNotifier extends _$ProfilesNotifier with AppLogger {
     if (profile == null) return; // deleted already
 
     if (profile.active) await ref.read(connectionNotifierProvider.notifier).abortConnection();
-    (await _profilesRepo.deleteById(profile.id, profile.active).run()).match((err) {
+    (await _profilesRepo.deleteById(profile.id).run()).match((err) {
       loggy.warning('failed to delete profile', err);
       throw err;
     }, (_) => loggy.info('successfully deleted profile, was active? [${profile.active}]'));

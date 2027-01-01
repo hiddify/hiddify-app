@@ -136,6 +136,15 @@ class PhoneImport extends _$PhoneImport {
 
   @override
   Future<PhoneImportState> build() async {
+    // Registered first: the sheet can close while the server starts, and it then served on (#3211)
+    var closed = false;
+    PhoneImportServer? started;
+    StreamSubscription<PhoneEntry>? entries;
+    ref.onDispose(() {
+      closed = true;
+      unawaited(entries?.cancel());
+      unawaited(started?.close());
+    });
     final lanIp = await ref
         .read(hiddifyCoreServiceProvider)
         .getLANIP()
@@ -143,12 +152,16 @@ class PhoneImport extends _$PhoneImport {
         .timeout(const Duration(seconds: 10), onTimeout: () => throw const PhoneImportNoNetwork());
     final address = lanIp.fold((_) => null, (r) => InternetAddress.tryParse(r.ip));
     // the core answers 127.0.0.1 when this device has no local network
-    if (address == null || address.isLoopback || !isLocalNetwork(address)) throw const PhoneImportNoNetwork();
+    if (closed || address == null || address.isLoopback || !isLocalNetwork(address)) throw const PhoneImportNoNetwork();
 
     final t = ref.read(translationsProvider).requireValue;
     final server = await PhoneImportServer.start(address, receiverText(t).page);
-    _server = server;
-    final entries = server.entries.listen((entry) {
+    if (closed) {
+      await server.close();
+      throw const PhoneImportNoNetwork();
+    }
+    _server = started = server;
+    entries = server.entries.listen((entry) {
       final current = state.value;
       if (current != null) state = AsyncData(current.copyWith(entries: [...current.entries, entry]));
     });
@@ -158,10 +171,6 @@ class PhoneImport extends _$PhoneImport {
         if (current != null) state = AsyncData(current.copyWith(locked: true));
       }),
     );
-    ref.onDispose(() {
-      unawaited(entries.cancel());
-      unawaited(server.close());
-    });
     return PhoneImportState(url: server.url, entries: const []);
   }
 

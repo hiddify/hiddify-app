@@ -139,7 +139,7 @@ class LeakTestPage extends HookConsumerWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 32),
+            padding: EdgeInsetsDirectional.fromSTEB(16, 8, 16, 32 + MediaQuery.paddingOf(context).bottom),
             children: [
               _Hero(state: state, verdict: verdict, found: found, status: status),
               // with the VPN off, what the network itself lets through: why a connection may fail

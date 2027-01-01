@@ -18,14 +18,18 @@ class GithubUnreachable implements Exception {
 /// Downloads [url], a file or an API answer of GitHub the app itself needs (free profiles, app
 /// lists, releases), in the core, which sees it is on GitHub: directly, then from jsDelivr with a
 /// fragmented TLS ClientHello, then through the user's GitHub proxy. A 2xx or a 404 is a response; [GithubUnreachable] when no
-/// way gave a real answer.
-Future<FetchUrlResponse> fetchFromGithub(Ref ref, String url, {Duration timeout = const Duration(seconds: 45)}) async {
+/// way gave a real answer. With [httpsMirrorOnly] a GitHub proxy with an http address is not used.
+Future<FetchUrlResponse> fetchFromGithub(Ref ref, String url, {
+  Duration timeout = const Duration(seconds: 45),
+  bool httpsMirrorOnly = false,
+}) async {
   final response = await ref
       .read(hiddifyCoreServiceProvider)
       .fetchUrl(
         url,
         userAgent: ref.read(httpClientProvider).userAgent,
         timeout: timeout,
+        httpsMirrorOnly: httpsMirrorOnly,
       );
   final code = response.statusCode;
   // the same answers the core falls back on: no answer, a filter's or the rate limit's refusal, a server error
