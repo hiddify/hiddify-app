@@ -98,6 +98,13 @@ Type: files; Name: "{app}\HiddifyCli.exe"
 
 [Files]
 Source: "{{SOURCE_DIR}}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; The VPN service runs as SYSTEM, so its files must be where no user can change them. Installed outside
+; Program Files (another drive), the service has a copy there. Setup puts it there: HiddifyAdmin.exe did it
+; itself, most likely why Kaspersky stopped it as a trojan (hiddify-app#3221). The same folder and files as in
+; hiddify-core v2/hcore/adminbgservice/service_files_windows.go, which copies only what differs.
+Source: "{{SOURCE_DIR}}\HiddifyAdmin.exe"; DestDir: "{commonpf64}\Hiddify VPN Service"; Flags: ignoreversion; Check: ServiceNeedsCopy
+Source: "{{SOURCE_DIR}}\hiddify-core.dll"; DestDir: "{commonpf64}\Hiddify VPN Service"; Flags: ignoreversion; Check: ServiceNeedsCopy
+Source: "{{SOURCE_DIR}}\libcronet.dll"; DestDir: "{commonpf64}\Hiddify VPN Service"; Flags: ignoreversion skipifsourcedoesntexist; Check: ServiceNeedsCopy
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 
 [Icons]
@@ -203,6 +210,17 @@ begin
   end;
 
   CloseServiceHandle(hSCM);
+end;
+
+// Whether the app is installed where its user may change files (serviceExecutable in hiddify-core's
+// v2/hcore/adminbgservice/service_files_windows.go).
+function ServiceNeedsCopy(): Boolean;
+var
+  App: string;
+begin
+  App := Lowercase(AddBackslash(ExpandConstant('{app}')));
+  Result := (Pos(Lowercase(AddBackslash(ExpandConstant('{commonpf64}'))), App) <> 1)
+    and (Pos(Lowercase(AddBackslash(ExpandConstant('{commonpf32}'))), App) <> 1);
 end;
 
 // Whether the service is this install's: a portable copy registers the same name for itself. One

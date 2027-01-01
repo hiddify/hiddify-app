@@ -195,6 +195,20 @@ The CI-signed MSIX is uploaded to the Store by hand, and
 `.github/workflows/windows-store-sync.yml` replaces the release's CI-signed MSIX
 with the Store-signed package once certification passes. See [microsoft-store.md](microsoft-store.md).
 
+## False positives of 6.4.0
+
+Found by scanning builds that differ in one thing each. Scan a file on its own: VirusTotal names the archive, not the file in it.
+
+| Detection | Cause | Fix |
+|---|---|---|
+| Kaspersky `HEUR:Backdoor.Linux.Supershell.gen`, every Linux and Android file | Xray-core's own WebSocket code, new in v26.12.31, in the core library | the fork `hiddify/xray-core` keeps `gorilla/websocket` |
+| AhnLab `Trojan/Win.Generic.R816342`, the portable zip | `HiddifyCore.exe`, built with `main()` | built with `wmain()` (`-municode`), as the other two launchers; signed, it scans clean |
+| Kaspersky `PDM:Trojan.Win32.Generic`, `HiddifyAdmin.exe` while it runs (hiddify-app#3221) | most likely that it copied itself to `Program Files\Hiddify VPN Service` and made the copy a service, for an app installed on another drive. `PDM` is a verdict on behaviour, so VirusTotal never shows it | Setup puts the files there; only the portable app still copies |
+| Microsoft `Wacatac.B!ml` / `C!ml`, now one file, now another | machine learning on files without a trusted signature; the same code is clean in the next scan | a trusted certificate |
+
+Up to 6.4.0 the files carry SignPath's **test** certificate (`Test certificate for 'Hiddify [OSS]'`, `SIGNPATH_SIGNING_POLICY_SLUG=test-signing`), which is
+self-signed: no antivirus trusts it.
+
 ## Sandbox "Sigma" matches (Behavior tab)
 
 The VirusTotal *Behavior* tab is produced by sandboxes, and its Sigma matches are
@@ -299,6 +313,7 @@ summary lists the flagged assets and the SHA-256 hashes to paste.
 | Bkav | fp@bkav.com (attach the file or hash) |
 | DeepInstinct | https://www.deepinstinct.com/ support form, or `falsepositive@deepinstinct.com` |
 | Kaspersky | https://opentip.kaspersky.com/ |
+| AhnLab | the false-positive report form on https://www.ahnlab.com |
 | ESET | samples@eset.com |
 | Avast / AVG | https://www.avast.com/false-positive-file-form.php |
 | Malwarebytes | https://forums.malwarebytes.com/forum/42-false-positives/ |
