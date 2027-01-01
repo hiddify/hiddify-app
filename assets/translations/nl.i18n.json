@@ -44,6 +44,7 @@
     "hide": "Verbergen",
     "exit": "Afsluiten",
     "reset": "Herstellen",
+    "invalidValue": "Geen geldige waarde",
     "done": "Klaar",
     "decline": "Weigeren",
     "agree": "Akkoord",
@@ -103,11 +104,53 @@
   "pages": {
     "home": {
       "title": "Start",
-      "quickSettings": "Snelle instellingen"
+      "quickSettings": "Snelle instellingen",
+      "quickSettingsEdit": "Kies de instellingen die dit paneel toont",
+      "quickSettingsCustomize": "Aanpassen",
+      "quickSettingsEditDone": "Klaar",
+      "tapProfileToSwitch": "Tik op het profiel om van profiel te wisselen"
+    },
+    "homeWidget": {
+      "openApp": "Hiddify openen",
+      "tapAgainToStop": "Tik nogmaals om te stoppen",
+      "actions": {
+        "update": "Abonnement bijwerken",
+        "profile": "Profiel kiezen",
+        "extra": "Extra beveiliging",
+        "unblocker": "Unblocker",
+        "ipv6": "IPv6",
+        "apps": "Routering per app",
+        "lan": "Verbinding delen",
+        "killswitch": "Kill switch",
+        "mode": "Proxymodus"
+      },
+      "config": {
+        "title": "Widgetinstellingen",
+        "buttons": "Knoppen",
+        "buttonsHint": "In een rij onder de widget getoond",
+        "save": "Opslaan",
+        "noProfiles": "Open Hiddify één keer om hier je profielen te tonen."
+      }
     },
     "proxies": {
       "title": "Proxy’s",
       "sort": "Proxy’s sorteren",
+      "filter": {
+        "title": "Proxy’s filteren",
+        "hopNote": "Alleen gebruikt wanneer $hop zijn proxy’s uit “$profile” haalt.",
+        "subtitle": "Alleen proxy’s die overeenkomen zijn actief. Tragere proxy’s rusten.",
+        "maxPing": "Hoogste ping (ms)",
+        "currentPing": "Huidige proxy: $ping ms",
+        "more": "Meer opties",
+        "protocol": "Protocol",
+        "any": "Alle",
+        "clear": "Wissen",
+        "noMatch": "Geen enkele proxy komt overeen met het filter",
+        "hide": "Verbergen",
+        "insecure": "Onveilig",
+        "invalid": "Ongeldig"
+      },
+      "invalidConfig": "Deze configuratie bevat een fout, dus er kan geen verbinding mee worden gemaakt",
       "testDelay": "Vertraging testen",
       "empty": "Geen proxy’s beschikbaar",
       "connectToSeeProxies": "Maak verbinding om proxy’s te zien",
@@ -116,23 +159,40 @@
       "unknownIp": "Onbekend IP-adres",
       "checkingIp": "IP-adres controleren…",
       "switchFailed": "Overschakelen naar deze proxy is mislukt. Probeer het opnieuw.",
+      "testFailed": "De proxy’s konden niet worden getest. Probeer het opnieuw.",
       "notResponding": "Reageert niet",
       "noneResponding": "Geen enkele proxy reageert",
+      "mainGroup": "Hoofd",
+      "ruleGroupNote": "Een routeringsregel stuurt de sites ervan via deze groep: de proxy’s waarvan de naam overeenkomt met “${filter}”. Kies er een, of laat “Snelste” kiezen.",
+      "deepSearch": {
+        "title": "Blijven zoeken?",
+        "message": "${name} zocht een minuut lang een doorgang (een WARP-eindpunt of een Psiphon-route) en vond er geen. Een diepe zoekopdracht blijft zoeken zonder tijdslimiet. Dat kan uren duren en veel batterij en CPU gebruiken.",
+        "start": "Diep zoeken",
+        "notNow": "Nu niet",
+        "failed": "De diepe zoekopdracht kon niet starten.",
+        "regionTitle": "Geen server in ${region}?",
+        "regionMessage": "${name} zocht een minuut lang een Psiphon-server in ${region} en vond er geen: dit netwerk blokkeert mogelijk elke server daar. Met een willekeurig land kan Psiphon veel meer servers gebruiken, en routes via een CDN. Een diepe zoekopdracht blijft zonder tijdslimiet alleen in ${region} zoeken. Dat kan uren duren en veel batterij en CPU gebruiken.",
+        "anyRegion": "Elk land gebruiken"
+      },
       "sortOptions": {
         "unsorted": "Standaard",
         "name": "Alfabetisch",
         "delay": "Op vertraging",
         "usage": "Op gebruik",
         "upload": "Op uploadsnelheid",
-        "download": "Op downloadsnelheid"
+        "download": "Op downloadsnelheid",
+        "lastUse": "Op laatste gebruik"
       },
       "ipInfo": {
         "address": "IP-adres",
         "country": "Land",
-        "organization": "Organisatie"
+        "organization": "Organisatie",
+        "serverCountry": "Land van de server",
+        "exitCountry": "Land van de uitgang"
       },
       "delay": {
         "result": "Vertraging: ${delay}ms",
+        "ping": "${ms} ms",
         "timeout": "Time-out van vertragingstest",
         "unavailable": "Niet beschikbaar",
         "testing": "Vertraging: testen…"
@@ -147,6 +207,16 @@
         "resting": "Slaapt"
       },
       "signalStyle": "Signaalstijl",
+      "usedBefore": "Eerder gebruikt",
+      "clearUsedMarks": "Gebruiksmarkeringen wissen",
+      "clearUsedMarksFailed": "De gebruiksmarkeringen konden niet worden gewist. Probeer het opnieuw.",
+      "flag": {
+        "title": "Vlag toont",
+        "bubble": "Uitgang, server in een bel",
+        "both": "Server en uitgang, gesplitst",
+        "server": "Land van de server",
+        "exit": "Land van de uitgang"
+      },
       "keepTop": {
         "picking": "De $keep snelste van $count zoeken…",
         "pickingBody": "Alle proxy’s worden één keer getest. Daarna blijven alleen de snelste actief.",
@@ -171,6 +241,8 @@
         "restingHint": "Een slapende proxy is niet geladen. Tik op een proxy om hem wakker te maken: hij wordt geladen en getest. Houd hem ingedrukt om hem vast te zetten.",
         "restingTitle": "$n proxy’s doen een dutje",
         "restingWhy": "Alleen de snelste blijven wakker, zodat je apparaat snel blijft en batterij en data bespaart. Tik op een proxy om hem wakker te maken.",
+        "retest": "Opnieuw testen",
+        "retesting": "Testen… nog $n",
         "fasterElsewhere": "$n proxy’s in andere regio’s zijn sneller",
         "anyRegion": "Alle regio’s tonen",
         "running": "actief",
@@ -178,6 +250,7 @@
         "untested": "nog te testen…",
         "modeTop": "Top $keep",
         "modeWorking": "Alleen werkende",
+        "modeWorkingMax": "Werkend · maximaal $n",
         "modeChosen": "Jouw keuzes",
         "onlyAnswer": "Top $keep · slechts $n reageren",
         "working": "werkt",
@@ -187,7 +260,13 @@
         "test": "Uploadsnelheid testen",
         "failed": "De snelheidstest kon niet starten",
         "hint": "Tikken: uploadsnelheid · Ingedrukt houden: downloadsnelheid",
-        "hintBoth": "Tikken: beide snelheden · Ingedrukt houden: downloadsnelheid"
+        "hintBoth": "Tikken: beide snelheden · Ingedrukt houden: downloadsnelheid",
+        "queued": "Wacht op zijn beurt om getest te worden"
+      },
+      "speedCheck": {
+        "title": "Automatische snelheidscontrole",
+        "passed": "Geslaagd in ${seconds} s",
+        "failed": "Mislukt"
       },
       "speedTest": {
         "title": "Snelheidstest",
@@ -212,7 +291,10 @@
         "cleared": "Gewist",
         "which": "Welke proxy’s",
         "shown": "Getoond ($n)",
-        "chosen": "Gekozen ($n)"
+        "chosen": "Gekozen ($n)",
+        "untested": "Niet getest ($n)",
+        "parallel": "Proxy’s tegelijk",
+        "parallelNote": "Meerdere proxy’s tegelijk testen is sneller, maar ze delen je internet, dus elk toont een lagere snelheid. Eén tegelijk is het nauwkeurigst."
       },
       "single": {
         "share": "Delen",
@@ -224,6 +306,24 @@
         "editConfirm": "Kopiëren en bewerken",
         "savedAsProfile": "Gekopieerd naar het nieuwe profiel “${name}”",
         "failed": "De configuratie van deze proxy kon niet worden gelezen"
+      },
+      "insecure": {
+        "badge": "Onveilig",
+        "title": "Deze proxy is niet veilig",
+        "plaintext": "Niets versleutelt het verkeer tussen dit apparaat en de proxyserver: er is geen TLS en geen eigen versleuteling. Je netwerk, je provider of iedereen die het filtert kan lezen en wijzigen wat je verstuurt en ontvangt.",
+        "noCipher": "De versleuteling van deze proxy is uitgeschakeld (methode \"none\") en er komt geen TLS voor in de plaats. Je netwerk, je provider of iedereen die het filtert kan lezen en wijzigen wat je verstuurt en ontvangt.",
+        "weakCipher": "Deze proxy versluiert het verkeer alleen met een zwakke methode (zoals table, rc4 of xor) die iedereen onderweg ongedaan kan maken, zodat het kan worden gelezen en gewijzigd.",
+        "tlsInsecure": "Deze proxy gebruikt TLS in onveilige modus zonder vastgezet certificaat: hij accepteert elk certificaat, zodat iedereen onderweg zich als de server kan voordoen en je verkeer kan lezen of wijzigen.",
+        "unknown": "De kern heeft deze proxy als onveilig gemarkeerd ($reason).",
+        "advice": "Sites met HTTPS blijven beschermd, maar al het andere, inclusief DNS en de sites die je bezoekt, kan worden gezien. Kies liever een proxy met TLS, REALITY of eigen versleuteling, of vraag je aanbieder om een veilige configuratie."
+      },
+      "serverUpgrade": {
+        "badge": "Server moet worden bijgewerkt",
+        "title": "Deze server moet worden bijgewerkt",
+        "realityClassicalKeyShare": "Deze REALITY-server beantwoordde de handshake van de huidige Hiddify-versies niet, dus Hiddify verbindt ermee via een oudere, kleinere handshake. Die terugvaloptie is tijdelijk en wordt op ${date} verwijderd: daarna werkt de server niet meer met Hiddify tenzij hij wordt bijgewerkt.",
+        "unknown": "Deze server vertrouwt op een compatibiliteitsmodus ($id) die op ${date} wordt verwijderd.",
+        "advice": "Beheer je deze server, werk dan de Xray-kern bij naar de nieuwste versie (in 3x-ui, Marzban of je paneel). Zo niet, stuur dit bericht dan naar je aanbieder.",
+        "profile": "Een server van dit profiel moet worden bijgewerkt"
       }
     },
     "profiles": {
@@ -267,14 +367,146 @@
           "footer": "Deze pagina werkt alleen zolang “Profiel toevoegen” op de tv is geopend, en alleen op je lokale netwerk."
         }
       },
+      "fromDevice": {
+        "button": "Ander apparaat",
+        "title": "Toevoegen vanaf een ander apparaat",
+        "scan": "Scan deze code op een telefoon met Hiddify via Delen › Naar een ander apparaat sturen. Of scan hem met de camera van een willekeurige telefoon, of typ het onderstaande adres in Hiddify of een browser op het andere apparaat.",
+        "sameNetwork": "Beide apparaten moeten op hetzelfde lokale netwerk zitten. Staat de firewall een melding toe, sta dan Hiddify toe op privénetwerken.",
+        "noNetwork": "Deze computer zit niet op een lokaal netwerk. Maak verbinding met wifi of een kabel om een link vanaf een ander apparaat toe te voegen.",
+        "locked": "Er zijn te veel verkeerde codes geprobeerd, dus dit is vergrendeld. Sluit dit en open het opnieuw voor een nieuwe code.",
+        "received": "Ontvangen van een ander apparaat",
+        "from": "Van $address",
+        "page": {
+          "title": "Naar Hiddify op je computer sturen",
+          "intro": "Voeg in vier snelle stappen een abonnement toe aan je computer.",
+          "steps": {
+            "network": {
+              "title": "Maak verbinding met hetzelfde netwerk",
+              "body": "Dit apparaat en de computer moeten op hetzelfde lokale netwerk zitten, anders kan deze pagina de computer niet bereiken."
+            },
+            "copy": {
+              "title": "Kopieer je link",
+              "body": "Kopieer de abonnementslink van je aanbieder, of een andere proxylink of configuratie."
+            },
+            "paste": {
+              "title": "Plak hem hier",
+              "body": "Tik op het vak hieronder, plak de link en tik op “Versturen”."
+            },
+            "confirm": {
+              "title": "Bevestig op de computer",
+              "body": "De link verschijnt in Hiddify op de computer. Klik daar op Importeren. Er wordt niets toegevoegd voordat je dat doet."
+            }
+          },
+          "label": "Abonnementslink",
+          "hint": "Plak een abonnementslink of configuratie",
+          "send": "Versturen",
+          "sentTitle": "Naar je computer gestuurd",
+          "sent": "Klik nu op de computer op Importeren om hem toe te voegen. Hieronder kun je nog een link sturen.",
+          "empty": "Plak eerst een link.",
+          "footer": "Deze pagina werkt alleen zolang “Ander apparaat” in Hiddify op de computer is geopend, en alleen op je lokale netwerk."
+        }
+      },
+      "qrImage": {
+        "button": "QR op scherm",
+        "found": {
+          "one": "$n QR-code gevonden",
+          "other": "$n QR-codes gevonden"
+        },
+        "add": {
+          "one": "$n profiel toevoegen",
+          "other": "$n profielen toevoegen"
+        },
+        "noCode": "Geen QR-code gevonden",
+        "unreadable": "De afbeelding kon niet worden gelezen",
+        "failed": "Het scherm kon niet worden vastgelegd",
+        "unsupported": "Deze desktop staat niet toe dat apps het scherm vastleggen. Sla de QR-code op als afbeelding en voeg hem toe via Bestand.",
+        "permission": {
+          "title": "Schermopname toestaan",
+          "message": "Schakel Hiddify in bij Systeeminstellingen.",
+          "openSettings": "Instellingen openen"
+        }
+      },
+      "addFrom": {
+        "clipboardTip": "Een link, een configuratie of een QR-code-afbeelding · $shortcut",
+        "fileTip": "Een profielbestand of een QR-code-afbeelding",
+        "screenTip": "Kies een QR-code op het scherm",
+        "clipboardNoText": "Kopieer eerst een link of een configuratie",
+        "clipboardEmpty": "Kopieer eerst een link, een configuratie of een QR-code-afbeelding",
+        "fileEmpty": "Geen profiel of QR-code in dit bestand"
+      },
+      "severalLinks": {
+        "title": "${n} profielen toevoegen?",
+        "message": "De tekst bevat links naar:\n${hosts}",
+        "all": "Alles toevoegen",
+        "one": "Alleen de eerste"
+      },
+      "duplicate": {
+        "title": "Profiel al toegevoegd",
+        "message": "“${name}” staat al in je profielen. Dat profiel gebruiken, of er een kopie van als nieuw profiel toevoegen?",
+        "useExisting": "Bestaande gebruiken",
+        "addCopy": "Kopie toevoegen"
+      },
       "update": "Profiel bijwerken",
       "viewAllProfiles": "Alle profielen bekijken",
       "activeProfileName": "Naam van actief profiel: “${name}”",
       "nonActiveProfileName": "“${name}” kiezen als actief profiel",
+      "serverless": "Serverloos",
+      "serverlessHint": "Alleen serverloos: de proxy’s verbinden rechtstreeks met de sites, zonder server ertussen. Sites die op IP-adres zijn geblokkeerd, blijven onbereikbaar.",
       "freeSubNotFound": "Geen gratis abonnement gevonden",
       "freeSubNotFoundForRegion": "Geen gratis abonnement gevonden voor “${region}”",
       "failedToLoad": "Laden mislukt",
       "updateSubscriptions": "Abonnementen bijwerken",
+      "credentials": {
+        "subscriptionTitle": "Aanmelden bij het abonnement",
+        "subscriptionMsg": "De server van deze link vraagt om een gebruikersnaam en wachtwoord. Ze worden bewaard in de link van het profiel.",
+        "openvpnTitle": "Aanmelden bij de OpenVPN-server",
+        "openvpnMsg": "“${name}” vraagt om een gebruikersnaam en wachtwoord. Ze worden bewaard in het profiel.",
+        "sstpTitle": "Aanmelden bij de SSTP-server",
+        "openconnectTitle": "Aanmelden bij de OpenConnect-server",
+        "wrong": "De gebruikersnaam of het wachtwoord is onjuist. Probeer het opnieuw.",
+        "username": "Gebruikersnaam",
+        "trustTitle": "Deze server vertrouwen?",
+        "trustMsg": "Het certificaat van “${name}” is niet ondertekend door de autoriteit in het profiel. Vertrouw het alleen als je deze server kent, bijvoorbeeld wanneer je aanbieder je deze vingerafdruk heeft gegeven. Het profiel accepteert dan alleen dit certificaat.",
+        "trustChangedMsg": "Het certificaat van “${name}” is niet het certificaat dat je hebt vertrouwd. Mogelijk onderschept iemand de verbinding. Vertrouw het nieuwe alleen als je aanbieder zei dat het is gewijzigd.",
+        "fingerprint": "SHA-256-vingerafdruk",
+        "publicKeyFingerprint": "SHA-256-vingerafdruk van de openbare sleutel",
+        "trust": "Vertrouwen",
+        "saved": "Opgeslagen, opnieuw verbinden",
+        "saveFailed": "Kon niet in het profiel worden opgeslagen",
+        "challengeMsg": "“${name}” heeft nog een stap nodig om aan te melden. Je antwoord wordt niet opgeslagen.",
+        "challengeAnswer": "Code",
+        "challengeFailed": "De server wacht niet meer op dit antwoord. Maak opnieuw verbinding om het nog eens te proberen.",
+        "browserMsg": "Meld je aan bij “${name}” in het browservenster dat is geopend.",
+        "browserMissing": "Installeer Chrome, Edge of Chromium om je aan te melden en maak daarna opnieuw verbinding.",
+        "browserFailed": "De aanmeldpagina is niet geopend. Maak opnieuw verbinding om het nog eens te proberen.",
+        "browserOldSystem": "Laadt deze pagina niet, werk dan je systeem bij: in VPN-modus heeft aanmelden ${system} of nieuwer nodig."
+      },
+      "protection": {
+        "fullMsg": "Dit profiel is versleuteld door de aanbieder. Je kunt ermee verbinden, maar de configuratie kan niet worden bekeken, bewerkt of gedeeld.",
+        "fieldsMsg": "De servers, adressen en geheimen van dit profiel zijn versleuteld. De andere instellingen kun je wijzigen.",
+        "cannotUnderstand": "Ik begrijp deze link niet. Als het versleutelde inhoud is, voer dan het wachtwoord ervan in.",
+        "subscriptionLocked": "Dit abonnement lijkt vergrendeld. Is dat zo, voer dan het wachtwoord ervan in. De app bewaart het wachtwoord bij het profiel voor de volgende updates.",
+        "wrongPassword": "Het wachtwoord is onjuist. Probeer het opnieuw.",
+        "password": "Wachtwoord",
+        "showPassword": "Wachtwoord tonen",
+        "hidePassword": "Wachtwoord verbergen",
+        "encryptedValue": "Versleuteld",
+        "replace": "Vervangen",
+        "unlock": "Ontgrendelen met wachtwoord",
+        "unlockMsg": "Voer het ontsleutelingswachtwoord in dat de aanbieder je gaf om dit profiel om te zetten in een gewoon profiel.",
+        "unlocked": "Het profiel is nu een gewoon profiel",
+        "cannotOpen": "Deze build van Hiddify kan configuraties die voor de app zijn versleuteld niet openen. Gebruik een officiële build.",
+        "notALinkOrConfig": "De versleutelde inhoud kon niet worden geopend: ${reason}",
+        "persian": "Perzisch",
+        "english": "Engels",
+        "lockPassword": "Wachtwoord (optioneel)",
+        "length": "${chars} tekens, ${sms} sms",
+        "decryptionPassword": "Ontsleutelingswachtwoord (optioneel)",
+        "decryptionPasswordHint": "Alleen daarmee kan de configuratie weer in een gewone worden omgezet",
+        "publicKey": "Openbare sleutel voor configuratieversleuteling",
+        "publicKeyMsg": "Aanbieders versleutelen configuraties voor Hiddify met deze sleutel (HiddifyCli config encrypt)."
+      },
+      "reorder": "Sleep om te herschikken",
       "share": {
         "title": "Profiel delen",
         "scanHint": "Scan dit met Hiddify op een ander apparaat om dit profiel toe te voegen",
@@ -285,7 +517,91 @@
         "copy": "Kopiëren",
         "shareFile": "Delen",
         "saveFile": "Opslaan",
-        "tooLargeToCopy": "Te groot voor het klembord: deel of bewaar het als bestand"
+        "tooLargeToCopy": "Te groot voor het klembord: deel of bewaar het als bestand",
+        "toDevice": {
+          "button": "Naar een ander apparaat sturen",
+          "scanHint": "Open Hiddify op het andere apparaat en tik op + om een profiel toe te voegen: een tv toont daar zijn code, een computer toont hem onder “Ander apparaat”. Scan hem dan. Beide apparaten moeten op hetzelfde netwerk zitten.",
+          "typeHint": "Open Hiddify op het andere apparaat, tik op + om een profiel toe te voegen en kies “Ander apparaat” (een tv toont het vanzelf). Typ het adres dat wordt getoond. Beide apparaten moeten op hetzelfde netwerk zitten.",
+          "typeLabel": "Adres",
+          "send": "Versturen",
+          "sent": "Verstuurd. Druk op het andere apparaat op Importeren om het toe te voegen.",
+          "notCode": "Dit is geen adres dat Hiddify hiervoor toont. Tik op het andere apparaat op + om een profiel toe te voegen om het te tonen.",
+          "expired": "Het andere apparaat accepteert op dit adres geen links. Controleer het adres, of open het daar opnieuw en gebruik het nieuwe.",
+          "busy": "Het andere apparaat heeft te veel links in de wacht staan. Importeer of verwerp ze daar en probeer het opnieuw.",
+          "unreachable": "Het andere apparaat is niet bereikbaar. Controleer of beide op hetzelfde netwerk zitten en of de firewall Hiddify toestaat."
+        },
+        "mode": {
+          "lockStep": "Vergrendelen",
+          "lockStepHint": "Versleutel het voor de Hiddify-app",
+          "lockNone": "Geen",
+          "lockNoneHint": "Iedereen kan het lezen",
+          "lockFields": "Belangrijke delen",
+          "lockFieldsHint": "Servers, adressen en sleutels zijn versleuteld. De rest blijft bewerkbaar",
+          "lockWhole": "Alles",
+          "lockWholeHint": "Alles is versleuteld. Alleen Hiddify kan het uitvoeren",
+          "linkOnly": "Alleen de link wordt vermomd: de inhoud van een abonnement komt onversleuteld van zijn server",
+          "noLockEncrypted": "Al versleuteld: het kan alleen worden vermomd",
+          "disguiseStep": "Vermommen",
+          "disguiseStepHint": "Laat het eruitzien als gewone tekst",
+          "disguiseNone": "Normaal",
+          "disguiseNoneHint": "De tekst zoals hij is",
+          "methodNames": {
+            "letters": "Letters",
+            "mini": "Mini",
+            "compact": "Woorden",
+            "sentence": "Zinnen",
+            "stealth": "Verborgen",
+            "zwc": "Onzichtbaar",
+            "compressed": "Gecomprimeerd"
+          },
+          "methodHints": {
+            "letters": "Letters en cijfers van de taal, het kortst",
+            "mini": "Een korte code in een zin",
+            "compact": "Een lijst met woorden, makkelijk hardop te lezen",
+            "sentence": "Natuurlijk ogende zinnen",
+            "stealth": "Gelijkende letters in gewone tekst, maar voor enkele bytes",
+            "zwc": "Onzichtbare tekens in gewone tekst: alleen voor berichtenapps, sms kan ze verwijderen",
+            "compressed": "Standaardcompressie gz:// of zstd://; alleen bij lange tekst korter, niet vermomd"
+          },
+          "addDecryptionPassword": "Een ontsleutelingswachtwoord toevoegen",
+          "openStep": "Openingswachtwoord",
+          "openStepHint": "Nodig om de tekst te openen",
+          "openNone": "Geen",
+          "openDevice": "Apparaat-ID",
+          "openPassword": "Wachtwoord",
+          "openNoneHint": "Iedereen met Hiddify kan het openen",
+          "openNoneReadableHint": "Iedereen met Hiddify kan het openen en de tekst zelf is leesbaar",
+          "openNoneDisguisedHint": "Vermomde tekst is altijd versleuteld voor de Hiddify-app: elke Hiddify opent hem",
+          "openDeviceHint": "Hiddify opent het alleen vanzelf op het apparaat met dit ID. Elders is het ID het wachtwoord. Plak het ID van de ontvanger om het van hem te maken. Blijft het leeg, dan is alleen de Hiddify-app nodig.",
+          "openPasswordHint": "Hiddify opent het alleen met dit wachtwoord. Blijft het leeg, dan is alleen de Hiddify-app nodig.",
+          "deviceId": "Apparaat-ID (HWID)",
+          "shareText": "Tekst versturen",
+          "shareTextHint": "De tekst zelf, in een berichtenapp of sms",
+          "shareFile": "Bestand versturen",
+          "shareFileHint": "Een .${ext}-bestand, als bijlage",
+          "saveDevice": "Opslaan",
+          "saveDeviceHint": "Sla het op dit apparaat op als .${ext}-bestand",
+          "tooLongForMethod": "Deze tekst is hier te lang voor",
+          "qrShortest": "Te lang voor een QR-code zoals hij is: de code bevat hetzelfde in zijn kortste vorm",
+          "miniBefore": "Tekst vóór de code",
+          "miniAfter": "Tekst na de code",
+          "miniHint": "De code komt ertussen. Leeg laten voor een kant-en-klare zin.",
+          "carrierTitle": "Dragende tekst",
+          "carrierZwcHint": "Het zichtbare bericht. De gegevens zitten er onzichtbaar in verborgen. Leeg laten voor een kant-en-klaar bericht.",
+          "carrierStealthHint": "Gewone tekst waarvan de gelijkende letters de gegevens dragen. Hoe langer, hoe meer erin past. Leeg laten voor een kant-en-klare tekst.",
+          "langTitle": "Taal van de tekst",
+          "langRu": "Russisch",
+          "langZh": "Chinees",
+          "noGain": "Geen winst",
+          "result": "Klaar om te delen",
+          "chars": "${n} tekens",
+          "sms": "${n} sms",
+          "smsUnsupported": "Niet ondersteund in sms: providers verwijderen onzichtbare tekens. Verstuur het in een berichtenapp.",
+          "showAll": "Tik om de hele tekst te zien",
+          "fullText": "De hele tekst",
+          "viewQr": "QR-code",
+          "tooLongForQr": "Te lang voor een QR-code: kopieer, verstuur of bewaar het"
+        }
       },
       "msg": {
         "save": {
@@ -294,7 +610,9 @@
         "invalidUrl": "Ongeldige URL",
         "skippedLinks": "Configuraties die niet konden worden gelezen: ${count}\n${reason}",
         "add": {
-          "failure": "Profiel toevoegen mislukt"
+          "failure": "Profiel toevoegen mislukt",
+          "filesPartial": "${added} toegevoegd\n${failed} mislukt: ${names}",
+          "tooManyLinks": "Te veel links: ${count}\nVoeg er maximaal ${max} tegelijk toe."
         },
         "update": {
           "success": "Profiel bijgewerkt",
@@ -330,6 +648,42 @@
           "noTraffic": "Geen verkeer meer over",
           "updateFailing": "Updates blijven mislukken",
           "updateFailingSince": "Updates mislukken sinds ${date}"
+        }
+      },
+      "updateAll": {
+        "title": "Abonnementen bijwerken",
+        "doneTitle": "Bijwerken voltooid",
+        "preparing": "Voorbereiden…",
+        "progress": "${done} van ${total}",
+        "background": "Doorgaan op de achtergrond",
+        "pill": "Bijwerken ${done}/${total}",
+        "pillDone": "Bijwerken voltooid",
+        "waiting": "Wachten",
+        "updating": "Bijwerken…",
+        "updated": "Bijgewerkt",
+        "local(plural, param=count)": {
+          "one": "$count profiel uit een bestand heeft geen link om van bij te werken",
+          "other": "$count profielen uit bestanden hebben geen link om van bij te werken"
+        },
+        "stat": {
+          "updated": "Bijgewerkt",
+          "files": "Bestanden",
+          "failed": "Mislukt"
+        },
+        "allGood": "Elk abonnement is up-to-date",
+        "none": "Er zijn geen abonnementen om bij te werken",
+        "gone": {
+          "title": "Bestaan niet meer",
+          "hint": "De server van de aanbieder zegt dat deze abonnementen niet bestaan. Verwijderen?"
+        },
+        "stale": {
+          "title": "Mislukt gedurende meer dan 3 dagen",
+          "hint": "Deze abonnementen zijn al meer dan 3 dagen niet bijgewerkt. Verwijderen?",
+          "since": "Mislukt sinds ${date}",
+          "delete(plural, param=count)": {
+            "one": "$count verwijderen",
+            "other": "$count verwijderen"
+          }
         }
       },
       "tools": {
@@ -401,6 +755,7 @@
       "lastUpdate": "Laatste update",
       "form": {
         "nameHint": "Profielnaam",
+        "nameOptionalHint": "Optioneel. Wordt uit het abonnement overgenomen als het leeg is",
         "emptyName": "Naam is verplicht",
         "invalidUrl": "Ongeldige URL",
         "urlHint": "Volledige configuratie-URL",
@@ -413,7 +768,195 @@
         "adminPreferenceAskEachTime": "Elke keer vragen",
         "adminPreferencePreferAdmin": "Altijd beheerdersrechten gebruiken",
         "adminPreferencePreferNoAdmin": "Altijd doorgaan zonder beheerdersrechten",
-        "adminPreferenceReset": "Elke keer vragen naar beheerdersrechten"
+        "adminPreferenceReset": "Elke keer vragen naar beheerdersrechten",
+        "chainAppSetting": "App-instelling ($value)",
+        "chainProfileDefault": "Profielstandaard ($value)"
+      },
+      "filter": {
+        "keepNames": "Alleen overeenkomende namen",
+        "dropNames": "Overeenkomende namen verwijderen",
+        "namesHint": "Eén per regel: tekst of een reguliere expressie",
+        "onlyThese": "Alleen deze",
+        "removeThese": "Deze verwijderen",
+        "onlyTheseHint": "Alleen de aangevinkte blijven. Al het andere wordt verwijderd.",
+        "removeTheseHint": "De aangevinkte worden verwijderd. Al het andere blijft.",
+        "noneLeft": "Laat het filter geen proxy over, dan worden ze allemaal gebruikt.",
+        "noneLeftNow": "Het filter laat geen proxy over, dus ze worden allemaal gebruikt.",
+        "filteredOut": "Weggefilterd",
+        "filteredOutCount": "Weggefilterd: $count van $total. Deze blijven in het profiel maar worden niet gebruikt."
+      }
+    },
+    "configEditor": {
+      "aether": {
+        "title": "Aether",
+        "hint": "Gratis Cloudflare WARP, op jouw manier ingesteld",
+        "protocol": "Protocol",
+        "protocolHint": "Hoe deze proxy Cloudflare bereikt. Bij twee draait de tweede binnen de eerste, wat meer verbergt maar trager is.",
+        "wireGuardHint": "Snel. Sommige netwerken herkennen en blokkeren het.",
+        "masqueHint": "Lijkt op gewoon webverkeer.",
+        "transportSubtitle": "Hoe het verkeer naar Cloudflare reist.",
+        "http3Hint": "Sneller, als het netwerk UDP doorlaat.",
+        "http2Hint": "Voor netwerken die UDP vertragen of blokkeren.",
+        "exitCountry": "Land van de uitgang",
+        "exitCountryPsiphonHint": "Psiphon maakt het eerste contact vanuit dit land, daarna gaat het verkeer direct.",
+        "exitCountryNat64Hint": "Het verkeer gaat via een openbare gateway in dit land. Die kan je verkeer niet lezen.",
+        "obfuscation": "Obfuscatie",
+        "obfuscationHint": "Extra pakketten die het begin van de verbinding verbergen. Automatisch zoekt wat er doorheen komt.",
+        "off": "Uit",
+        "endpointSubtitle": "Het Cloudflare-adres waarmee deze proxy verbindt.",
+        "endpointHint": "Laat leeg om er een te zoeken, of voer er een in, zoals `162.159.198.2:443`.",
+        "scan": "Zoekdiepte",
+        "scanHint": "Hoeveel adressen er worden geprobeerd. Stealth probeert er een paar, langzaam, om minder op te vallen.",
+        "scanFast": "Snel",
+        "scanBalanced": "Gebalanceerd",
+        "scanThorough": "Grondig",
+        "scanStealth": "Stealth",
+        "ipVersion": "IP-versie",
+        "reviewTwoSubtitle": "Dit voegt twee eindpunten toe, het ene binnen het andere. Tik op een eindpunt in de lijst om de opties ervan te wijzigen.",
+        "serverNameHint": "De sitenaam die filters zien. Scheid meerdere met komma’s."
+      },
+      "proxies": "Proxy’s",
+      "endpoints": "Eindpunten",
+      "addProxy": "Proxy toevoegen",
+      "search": "Proxy’s zoeken",
+      "editAsJson": "Bewerken als JSON",
+      "jsonTitle": "Configuratie als JSON",
+      "emptyTitle": "Nog geen proxy’s",
+      "emptyBody": "Kies een protocol en een korte wizard stelt de server, het transport en de beveiliging in. Daarna kun je elke optie wijzigen.",
+      "noMatch": "Geen enkele proxy komt overeen met “$query”.",
+      "duplicate": "Dupliceren",
+      "remove": "Verwijderen",
+      "removed": "$name verwijderd",
+      "removedDetour": "$name verwijderd. Proxy’s die erdoorheen verbonden, verbinden nu direct.",
+      "invalidJson": "Geen geldige JSON: $error",
+      "notAnObject": "De configuratie moet een JSON-object zijn.",
+      "unparsable": "Deze configuratie is geen JSON, dus ze wordt als tekst getoond.",
+      "learnMore": "Meer informatie",
+      "docs": "Documentatie",
+      "newItem": "Nieuwe $protocol",
+      "editItem": "Proxy bewerken",
+      "discardTitle": "Wijzigingen verwerpen?",
+      "discardBody": "Je wijzigingen aan deze proxy gaan verloren.",
+      "general": "Algemeen",
+      "security": "Beveiliging",
+      "transport": "Transport",
+      "multiplex": "Multiplex",
+      "otherOptions": "Overige opties",
+      "connectionOptions": "Verbindingsopties",
+      "connectionOptionsHint": "Hoe de kern de server bereikt: via een andere proxy, een interface, time-outs en pakkettrucs.",
+      "addOption": "Optie toevoegen",
+      "searchOptions": "Opties zoeken",
+      "required": "Verplicht",
+      "invalidNumber": "Voer een getal in",
+      "outOfRange": "Tussen $min en $max",
+      "invalidFormat": "Geen geldige waarde.",
+      "durationHint": "Zoals 30s, 5m of 1h",
+      "defaultValue": "Standaard",
+      "none": "Geen",
+      "kind": "Soort",
+      "addItem": "Toevoegen",
+      "addEntry": "Item toevoegen",
+      "addValueHint": "Een waarde toevoegen",
+      "entryName": "Naam",
+      "entryValue": "Waarde",
+      "unknownProtocol": "De kern kent het protocol “$type” niet, dus het wordt als JSON bewerkt.",
+      "formView": "Formulier",
+      "jsonView": "JSON",
+      "tagTaken": "Een andere proxy heeft deze naam al.",
+      "loadFailed": "De configuratie-editor kon niet worden geladen: $error",
+      "pickTitle": "Een proxy toevoegen",
+      "pickSubtitle": "Kies het protocol dat je server gebruikt.",
+      "pickSearch": "Protocollen zoeken",
+      "endpointBadge": "Eindpunt",
+      "addFromQr": "Een QR-code scannen",
+      "addFromClipboard": "Links plakken van het klembord",
+      "addManually": "Handmatig instellen",
+      "addManuallyHint": "Kies een protocol en vul de server in",
+      "importEmpty": "Geen proxylink gevonden.",
+      "importFailed": "De links konden niet worden gelezen: $error",
+      "deviceFields": "Bestanden en netwerkinterfaces van dit apparaat worden niet gebruikt: ${fields}. Zet certificaten en sleutels in de configuratie zelf.",
+      "importProtected": "Een beveiligd profiel kan niet aan een ander profiel worden toegevoegd.",
+      "imported(plural, param=count)": {
+        "one": "$count proxy toegevoegd",
+        "other": "$count proxy’s toegevoegd"
+      },
+      "cleanUp": {
+        "duplicates": "Duplicaten",
+        "duplicateOf": "Hetzelfde als “$name”",
+        "unreadableHint": "Geen protocol, of een protocol dat deze app niet kent"
+      },
+      "category": {
+        "popular": "Populair",
+        "wireguard": "WireGuard, WARP en MASQUE",
+        "unblock": "Voor lastige netwerken",
+        "dnsTunnel": "DNS-tunnels",
+        "other": "Overig"
+      },
+      "wizard": {
+        "next": "Volgende",
+        "back": "Terug",
+        "skip": "Overslaan",
+        "createDraft": "Concept maken",
+        "step": "Stap $n van $total",
+        "missing": "Vul eerst de velden met * in.",
+        "basicsTitle": "Server",
+        "basicsSubtitle": "Geef deze proxy een naam en zeg waar de server staat.",
+        "nameLabel": "Naam",
+        "nameHint": "Getoond in de proxylijst.",
+        "credentialsTitle": "Account",
+        "credentialsSubtitle": "Wat de server nodig heeft om je binnen te laten. Je aanbieder geeft je deze gegevens.",
+        "transportTitle": "Transport",
+        "transportSubtitle": "Hoe het verkeer naar de server reist. Kies hoe de server is ingesteld.",
+        "transportNone": "TCP",
+        "transportNoneHint": "Rechtstreeks via TCP, zonder iets erbovenop. Het snelst, als het netwerk het toestaat.",
+        "transportWs": "Lijkt op een WebSocket van een website. Werkt via CDN’s zoals Cloudflare.",
+        "transportGrpc": "Lijkt op gRPC via HTTP/2. Werkt via CDN’s die gRPC doorlaten.",
+        "transportHttpupgrade": "Een gewone HTTP-upgrade, lichter dan WebSocket. Werkt via de meeste CDN’s.",
+        "transportXhttp": "XHTTP van Xray: splitst verkeer op in gewone HTTP-verzoeken. Moeilijk te onderscheiden van surfen.",
+        "transportHttp": "HTTP/2-streams, zonder CDN ertussen.",
+        "transportQuic": "QUIC via UDP. Snel, maar sommige netwerken blokkeren UDP.",
+        "securityTitle": "Beveiliging",
+        "securitySubtitle": "Hoe de verbinding wordt versleuteld en hoe ze eruitziet op het netwerk.",
+        "securityNone": "Geen",
+        "securityNoneHint": "Geen TLS. Iedereen onderweg kan het verkeer lezen, tenzij het protocol het zelf versleutelt.",
+        "securityTls": "TLS",
+        "securityTlsHint": "Versleuteld als elke HTTPS-site, en het certificaat van de server wordt gecontroleerd.",
+        "securityReality": "REALITY",
+        "securityRealityHint": "TLS dat de identiteit van een echte site leent. Heeft op de server geen domein of certificaat nodig.",
+        "reviewTitle": "Controleren",
+        "reviewSubtitle": "Het concept opent in de editor, waar je elke optie kunt wijzigen voordat je het toevoegt."
+      },
+      "manual": {
+        "title": "Nieuw profiel",
+        "entry": "Een profiel samenstellen uit proxy’s",
+        "entryHint": "Voeg VLESS, WireGuard, WARP en andere proxy’s een voor een toe, met een wizard en een formulier.",
+        "subscriptionTitle": "Abonnementslink",
+        "nameHint": "Zoals Mijn servers",
+        "empty": "Voeg eerst minstens één proxy toe."
+      },
+      "jsonEditor": {
+        "title": "Configuratie-editor:",
+        "results": "$n resultaten",
+        "changeEditor": "Editor wijzigen",
+        "tree": "Boom",
+        "text": "Tekst",
+        "expandAll": "Alles uitvouwen",
+        "collapseAll": "Alles samenvouwen",
+        "format": "Opmaken",
+        "copy": "Kopiëren",
+        "select": "$path selecteren",
+        "addObject": "Nieuw object toevoegen",
+        "insert": "Invoegen",
+        "append": "Toevoegen aan einde",
+        "string": "Tekenreeks",
+        "number": "Getal",
+        "boolean": "Booleaanse waarde",
+        "object": "Object",
+        "list": "Lijst",
+        "delete": "Verwijderen",
+        "search": "Zoeken",
+        "next": "Volgende",
+        "previous": "Vorige"
       }
     },
     "logs": {
@@ -437,7 +980,14 @@
       "buffer": "Buffer",
       "diagnostics": "Diagnoserapport",
       "diagnosticsMsg": "Crashrapporten, logboeken en je instellingen zonder servers of wachtwoorden, als één zipbestand",
-      "fullReport": "Volledig rapport"
+      "fullReport": "Volledig rapport",
+      "toPhone": {
+        "title": "Downloaden op je telefoon",
+        "scan": "Scan deze code met de camera van je telefoon om $name te downloaden.",
+        "sameNetwork": "Je telefoon en deze tv moeten op hetzelfde wifi-netwerk zitten.",
+        "noNetwork": "Deze tv zit niet op een lokaal netwerk. Maak verbinding met wifi om het bestand op je telefoon te downloaden.",
+        "downloaded": "Gedownload op je telefoon"
+      }
     },
     "about": {
       "title": "Over",
@@ -445,17 +995,33 @@
       "checkForUpdate": "Op updates controleren",
       "betaUpdates": "Bètaupdates",
       "betaUpdatesMsg": "Krijg nieuwe versies voordat ze voor iedereen uitkomen",
+      "autoCheckUpdates": "Op updates controleren",
+      "autoCheckUpdatesMsg": "Zoek naar een nieuwe versie wanneer de app start en terwijl hij draait: eens per dag, of elke 6 uur met bètaupdates. Nieuwe versies komen vaak langs nieuwe blokkades",
       "openWorkingDir": "Werkmap openen",
       "sourceCode": "Broncode",
       "telegramChannel": "Telegram-kanaal",
       "termsAndConditions": "Algemene voorwaarden",
       "privacyPolicy": "Privacybeleid",
       "reportProblem": "Een probleem melden",
-      "reportProblemMsg": "Stuur de logboeken en de status van de app naar de ontwikkelaars"
+      "reportProblemMsg": "Stuur de logboeken en de status van de app naar de ontwikkelaars",
+      "appCommit": "App-commit",
+      "coreVersion": "Kern"
     },
     "settings": {
       "title": "Instellingen",
       "resetTunnel": "VPN-profiel herstellen",
+      "hotkeys": {
+        "title": "Sneltoetsen",
+        "toggleConnection": "Verbinden of verbinding verbreken",
+        "cycleServiceMode": "Naar de volgende servicemodus wisselen",
+        "off": "Uit",
+        "failed": "Registreren mislukt: in gebruik door een andere app of hier niet ondersteund",
+        "failedLinux": "Registreren mislukt: in gebruik door een andere app of hier niet ondersteund (Wayland). Je kunt in plaats daarvan “HiddifyCli app toggle” aan een sneltoets koppelen in de toetsenbordinstellingen van je desktop.",
+        "recordMsg": "Houd Ctrl, Alt, Shift of ${meta} ingedrukt en druk op een letter, een cijfer, F1 tot F12 of spatie. Esc annuleert.",
+        "needModifier": "Houd Ctrl, Alt, Shift of ${meta} ingedrukt met de toets",
+        "unsupportedKey": "Deze toets kan niet worden gebruikt: kies een letter, een cijfer, F1 tot F12 of spatie",
+        "inUse": "Deze sneltoets is al ingesteld voor de andere actie"
+      },
       "options": {
         "import": {
           "clipboard": "Opties importeren van klembord",
@@ -468,6 +1034,10 @@
           "allToFile": "Alle opties exporteren naar bestand"
         },
         "reset": "Opties herstellen"
+      },
+      "subscription": {
+        "title": "Apparaatinfo",
+        "subtitle": "User agent, apparaat-ID en de sleutel voor configuratieversleuteling"
       },
       "general": {
         "title": "Algemeen",
@@ -482,11 +1052,19 @@
         "enableAnalytics": "Analyses inschakelen",
         "enableAnalyticsMsg": "Stuur analyses en crashrapporten van je apparaat om de app te helpen verbeteren",
         "dynamicNotification": "Snelheid tonen in melding",
+        "externalControl": "Bediening vanuit andere apps",
+        "externalControlMsg": "Snelkoppelingen, Tasker en andere apps kunnen de VPN in- en uitschakelen. Als dit uit staat, openen ze alleen Hiddify.",
         "hapticFeedback": "Haptische feedback",
         "alwaysOnVpn": "Altijd-aan-VPN",
         "actionAtClosing": "Bij het sluiten van het venster",
         "autoStart": "Starten bij inloggen",
+        "autoStartMsg": "Verbindt opnieuw als je verbonden was toen je afsloot",
         "silentStart": "Geminimaliseerd starten",
+        "keepInDock": "In het Dock houden",
+        "keepInTaskbar": "In de taakbalk houden",
+        "keepInDockMsg": "Het pictogram blijft staan terwijl het venster verborgen is. Klik erop om het venster te openen",
+        "trayModeLetter": "Modus tonen op het systeemvakpictogram",
+        "trayModeLetterMsg": "Als je verbonden bent, toont een kleine letter de modus: V voor VPN, P voor proxy, S voor systeemproxy, R voor router",
         "ignoreBatteryOptimizations": "Batterijoptimalisatie uitschakelen",
         "ignoreBatteryOptimizationsMsg": "Beperkingen opheffen voor optimale VPN-prestaties",
         "memoryLimit": "Geheugenlimiet",
@@ -495,9 +1073,62 @@
         "clashApiPort": "Clash API-poort",
         "useSystemTlsEngine": "TLS van het systeem gebruiken indien beschikbaar",
         "useSystemTlsEngineMsg": "Verbindingen zonder TLS-vingerafdruk gebruiken de TLS van macOS, iOS of Windows zodra die op dit apparaat een controle doorstaat. Anders lijken ze op Chrome.",
+        "certificateStore": {
+          "title": "Vertrouwde basiscertificaten",
+          "chrome": "Lijst van Chrome (aanbevolen)",
+          "mozilla": "Lijst van Mozilla",
+          "system": "Lijst van dit apparaat"
+        },
         "uploadTestSize": "Grootte van uploadtest",
         "megabytes": "$n MB",
-        "speedTest": "Snelheidstest"
+        "speedTest": "Snelheidstest",
+        "subscriptionUserAgent": "User agent van abonnement",
+        "subscriptionUserAgentDefault": "Standaard: $userAgent",
+        "sendHwid": "Apparaat-ID (HWID) versturen",
+        "sendHwidMsg": "Laat je aanbieder je apparaten tellen, voor abonnementen die tot een aantal apparaten beperkt zijn",
+        "hwid": "Apparaat-ID (HWID)",
+        "hwidMsg": "Elk abonnementsdomein krijgt een eigen ID dat hiervan is afgeleid. Stel een willekeurige waarde in, of herstel om een nieuwe willekeurige te maken.",
+        "hwidAsIsMsg": "Wordt ongewijzigd naar elk abonnement verstuurd. Stel een willekeurige waarde in, zoals de HWID van een andere app, of herstel om een nieuwe willekeurige te maken.",
+        "uniqueHwid": "Een ander apparaat-ID voor elke aanbieder",
+        "uniqueHwidMsg": "Twee aanbieders kunnen niet zien dat ze hetzelfde apparaat zien. Schakel uit om het onderstaande apparaat-ID ongewijzigd te versturen."
+      },
+      "autoSelect": {
+        "title": "Automatisch kiezen",
+        "subtitle": "Hoe een server voor je wordt gekozen",
+        "goal": "Doel",
+        "lowest": "Snelste",
+        "lowestDescription": "De server met de laagste ping. Gaat over naar een server die duidelijk sneller is",
+        "stable": "Meest stabiel",
+        "stableDescription": "Begint op een snelle server en blijft erop tot hij niet meer werkt",
+        "spread": "Spreiden",
+        "spreadDescription": "Spreidt apps en sites over drie goede servers. Elke site houdt zijn eigen server",
+        "firstAlive": "Eerste werkende",
+        "firstAliveDescription": "De eerste server van het profiel die werkt, in de volgorde van het profiel",
+        "gaming": "Gamen",
+        "gamingDescription": "Lage en stabiele ping: servers worden elke minuut ook op jitter getest",
+        "streaming": "Streamen",
+        "streamingDescription": "Snel en stabiel, wisselt zelden van server: servers worden ook op jitter getest",
+        "speed": "Hoogste snelheid",
+        "speedDescription": "De server die het snelst downloadt, niet die met de laagste ping: na elke test downloaden de snelste servers 512 KB of meer, een voor een. Gebruikt meer data",
+        "checkInterval": "Servers testen elke",
+        "checkIntervalDefault": "$interval, de standaard voor dit doel",
+        "checkIntervalMinutes(plural)": {
+          "one": "$n minuut",
+          "other": "$n minuten"
+        },
+        "jitterNote": "Bij gamen en streamen wordt ook de jitter van elke server gemeten, hoeveel de ping schommelt: een paar extra verzoeken per test.",
+        "realSpeedTest": "Servers controleren met een echte overdracht",
+        "realSpeedTestDescription": "De snelste servers moeten ook een upload en een download aankunnen. Een server die faalt, wordt alleen gebruikt als niets anders werkt",
+        "realSpeedTestWarning": "Dit gebruikt veel internetbandbreedte: na elke test van de servers worden de gekozen groottes via meerdere servers verstuurd en ontvangen. Vermijd dit bij een beperkt databundel.",
+        "realSpeedTestNoSize": "Kies een upload- of downloadgrootte: als beide op geen staan, wordt er niets getest.",
+        "realSpeedTestUpload": "Uploadgrootte",
+        "realSpeedTestDownload": "Downloadgrootte",
+        "realSpeedTestMark": "Na elke test krijgen de servers die zo zijn gecontroleerd een snelheidsmeter-markering op de proxypagina: groen als ze slaagden, rood als ze faalden.",
+        "realSpeedTestNone": "Geen",
+        "realSpeedTestKb": "$size KB",
+        "manualNote": "Een server die je handmatig kiest op de proxypagina blijft behouden tot je hier opnieuw een doel kiest.",
+        "balanceGroup": "Automatisch",
+        "spreadNow": "meerdere servers"
       },
       "routing": {
         "title": "Routering",
@@ -538,6 +1169,39 @@
             "validDomainSuffixEx": ".com of .ir",
             "validDomainSuffix": "Geldig “Domeinachtervoegsel”, zoals\n@:pages.settings.routing.routeRule.rule.validDomainSuffixEx",
             "builtinReadOnly": "Een ingebouwde regel kan niet worden gewijzigd. Dupliceer hem en pas de kopie aan.",
+            "proxyFilterTitle": "Welke proxy’s",
+            "proxyFilterModes": {
+              "all": "Alle proxy’s",
+              "contains": "Naam bevat",
+              "exact": "Naam is",
+              "regex": "Regex"
+            },
+            "proxyFilterExample": {
+              "contains": "germany",
+              "exact": "Germany 1",
+              "regex": "🇩🇪|germany"
+            },
+            "proxyFilterAll": "Het verkeer van deze regel kan elke proxy van het profiel gebruiken.",
+            "proxyFilterContains": "Het verkeer van deze regel gaat alleen via de proxy’s waarvan de naam “$text” bevat.",
+            "proxyFilterExact": "Het verkeer van deze regel gaat alleen via de proxy met de naam “$text”.",
+            "proxyFilterRegex": "Het verkeer van deze regel gaat alleen via de proxy’s waarvan de naam overeenkomt met $text.",
+            "proxyFilterGroup": "Hoofdletters en kleine letters zijn gelijk. Ze krijgen een eigen groep op de proxypagina, of, als er maar één overeenkomt, gebruikt de regel die rechtstreeks. Komt er geen overeen, dan wordt de hoofdproxy gebruikt.",
+            "proxyFilterHint": "Alle proxy’s. Of alleen die waarvan de naam overeenkomt, bijv. 🇩🇪|germany: ze krijgen een eigen groep op de proxypagina, of, als er maar één overeenkomt, gebruikt de regel die rechtstreeks",
+            "proxyFilterContainsAny": "Het verkeer van deze regel gaat alleen via de proxy’s waarvan de naam een van deze bevat.",
+            "proxyFilterExactAny": "Het verkeer van deze regel gaat alleen via de proxy’s met deze namen.",
+            "proxyFilterChoose": "Proxy’s kiezen",
+            "proxyFilterMissing": "Geen enkele proxy van het actieve profiel komt overeen: $names",
+            "proxyFilterMissingAll": "Geen enkele proxy van het actieve profiel komt overeen, dus deze regel gebruikt de hoofdproxy.",
+            "proxyDnsTitle": "DNS-server van deze regel",
+            "proxyDnsHint": "Optioneel. Alleen deze server zoekt de domeinen van deze regel op, via de hierboven gekozen proxy’s. Is geen daarvan beschikbaar of staat extra beveiliging aan, dan wordt de regel geblokkeerd.",
+            "proxyDnsInvalid": "Voer een adres met een IP in, zoals https://1.1.1.1/dns-query of tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Kies eerst de proxy’s van deze regel op naam.",
+            "proxyDnsNeedsDomain": "Voeg een domein toe aan deze regel: de DNS-server zoekt alleen de domeinen van de regel op.",
+            "proxyDnsOnlyDomains": "Een regel met een eigen DNS-server kan alleen domeinen hebben. Verwijder: ${conditions}",
+            "proxyDnsFakeDns": "Een regel kan geen eigen DNS-server hebben zolang nep-DNS aanstaat. Zet nep-DNS uit in de DNS-instellingen.",
+            "proxyFilterGroupBlocked": "Hoofdletters en kleine letters zijn gelijk. Komt er geen overeen, dan wordt de regel geblokkeerd.",
+            "proxyFilterMissingAllBlocked": "Geen enkele proxy van het actieve profiel komt overeen, dus deze regel wordt geblokkeerd.",
+            "validProxyFilter": "Een geldige reguliere expressie, zoals 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Naam",
               "outbound": "Uitgaand bij overeenkomst",
@@ -554,7 +1218,9 @@
               "domain": "Domein",
               "domain_suffixe": "Domeinachtervoegsel",
               "domain_keyword": "Domeintrefwoord",
-              "domain_regex": "Domein-regex"
+              "domain_regex": "Domein-regex",
+              "proxy_filter": "Proxyfilter",
+              "proxy_dns": "DNS-server"
             },
             "outbound(map)": {
               "proxy": "Proxy",
@@ -627,6 +1293,11 @@
               "other": "$n toegevoegd"
             },
             "title": "Deel je wijzigingen",
+            "bot": {
+              "where": "Stuurt deze appnamen als één bestand naar onze Telegram-bot, $bot. Geen GitHub-account nodig. Open eerst de bot, verstuur dan het bestand en kies de bot in Telegram.",
+              "open": "De bot openen",
+              "send": "Het bestand versturen"
+            },
             "action": "Doorgaan op GitHub"
           },
           "options": {
@@ -676,8 +1347,13 @@
           "br": "Brazilië (br)",
           "other": "Overig"
         },
+        "githubProxy": "GitHub-proxy",
+        "githubProxyNone": "Geen: als GitHub is geblokkeerd, komen de lijsten en updates van de app van jsDelivr",
         "resolveDestination": "Bestemming omzetten",
+        "resolveDestinationHint": "Zoekt eerst domeinen op, zodat de IP-regels (regio, lokaal netwerk) er ook op van toepassing zijn. Iets trager",
         "ipv6Route": "IPv6",
+        "combineNetworks": "Internetverbindingen combineren",
+        "combineNetworksHint": "Gebruikt wifi, mobiele data en Ethernet tegelijk om je proxy’s te bereiken. Gebruikt mobiele data, ook op wifi.",
         "ipv6RouteHelpTitle": "Waarom staat IPv6 uit?",
         "ipv6RouteTurnOnTitle": "IPv6 inschakelen?",
         "ipv6RouteTurnOn": "Inschakelen",
@@ -689,15 +1365,43 @@
           "ipv4OnlyDescription": "Apps gebruiken alleen IPv4. IPv6 wordt direct geweigerd.",
           "preferIpv4Description": "Eerst IPv4. IPv6 alleen via een proxy waarvan is bevestigd dat hij het doorgeeft.",
           "preferIpv6Description": "Eerst IPv6, alleen via een proxy waarvan is bevestigd dat hij het doorgeeft."
+        },
+        "blockQuic": "QUIC blokkeren",
+        "blockQuicHelp": "QUIC (HTTP/3) draait via UDP. Als de verbinding met je server via TCP loopt (bijvoorbeeld XHTTP, WebSocket of gRPC), is QUIC daarbinnen traag en wachten apps voordat ze terugvallen op TCP.\n\nQUIC blokkeren weigert het meteen, zodat apps direct TCP gebruiken. Verkeer dat direct gaat, behoudt zijn QUIC.\n\nStaat standaard aan. Een abonnement dat QUIC nodig heeft, kan het voor zijn eigen servers uitschakelen met een \"block-quic: false\"-header.",
+        "blockQuicHint": "Apps gebruiken meteen TCP. Een abonnement kan het voor zijn servers uitschakelen",
+        "strictProxyFilter": "Regels zonder passende proxy blokkeren",
+        "strictProxyFilterHint": "Als geen proxy bij het filter van een regel past of extra beveiliging aanstaat, wordt het verkeer geblokkeerd in plaats van de hoofdproxy te gebruiken",
+        "unownedTun": "Verbindingen zonder app",
+        "unownedTunHelp": "Een app die buiten de VPN is gelaten, kan zijn verbinding nog steeds bewust aan het VPN-netwerk binden. Android meldt dan geen app voor die verbinding, en ze gaat via je server naar buiten, waardoor die app het serveradres ziet.\n\nBlokkeren weigert zulke verbindingen. Omzeilen stuurt ze direct, buiten de proxy om. Alleen Android 10 of nieuwer. Als er verkeer niet meer werkt, schakel het dan uit.",
+        "unownedTunModes": {
+          "off": "Uit",
+          "block": "Blokkeren",
+          "bypass": "Omzeilen",
+          "offDescription": "Volg de gebruikelijke regels.",
+          "blockDescription": "Weiger verbindingen die Android niet aan een app kan toeschrijven.",
+          "bypassDescription": "Stuur verbindingen die Android niet aan een app kan toeschrijven direct, niet via de proxy."
+        },
+        "defaultOutbound": "Overig verkeer",
+        "defaultOutboundHelp": "Waar verkeer heen gaat als geen enkele regel hierboven ervoor geldt.\n\nProxy stuurt het via je server. Direct stuurt het zonder de proxy naar buiten, dus alleen het verkeer dat je regels naar de proxy sturen gebruikt hem. Blokkeren weigert het, zodat alleen verkeer dat je regels naar de proxy of direct sturen kan verbinden.\n\nOm de proxy voor maar een paar apps te gebruiken, voeg je een regel toe met \"Uitgaand bij overeenkomst\" op Proxy en de procesnamen van de apps, en zet je dit op Direct. Namen worden nog steeds via je server opgezocht.",
+        "defaultOutboundModes": {
+          "proxy": "Proxy",
+          "direct": "Direct",
+          "block": "Blokkeren",
+          "proxyDescription": "Verkeer waar geen regel op past, gaat via de proxy",
+          "directDescription": "Alleen verkeer dat je regels naar de proxy sturen, gebruikt hem",
+          "blockDescription": "Verkeer waar geen regel op past, wordt geblokkeerd"
         }
       },
       "dns": {
         "title": "DNS",
         "remoteDns": "Externe DNS",
+        "remoteDnsOnly": "Alleen je externe DNS gebruiken",
+        "remoteDnsOnlySubtitle": "Er wordt geen reserve-DNS-server gebruikt voor sites via de proxy. Als de jouwe niet meer antwoordt, openen ze niet.",
         "remoteDnsDomainStrategy": "Domeinstrategie van externe DNS",
         "directDns": "Resolver voor uitgaande server (direct)",
         "directDnsDomainStrategy": "Uitgaande domeinstrategie",
         "enableFakeDns": "Nep-DNS inschakelen",
+        "fakeDnsRule": "Kan niet worden ingeschakeld: de regel ‘${rule}’ heeft een eigen DNS-server",
         "domainStrategy": {
           "auto": "Automatisch",
           "preferIpv6": "IPv6 verkiezen",
@@ -722,6 +1426,17 @@
           "router": "Router"
         },
         "strictRoute": "Strikte route",
+        "autoRedirect": "Automatisch omleiden (nftables)",
+        "autoRedirectHint": "Snellere routering op Linux. Schakel uit als een andere VPN op dit apparaat (OpenVPN, WireGuard) zijn netwerken niet kan bereiken.",
+        "excludedRanges": {
+          "title": "Uitgesloten bereiken",
+          "none": "Geen: alles gaat via de VPN",
+          "offByKillSwitch": "Uit zolang de kill switch aan staat",
+          "hint": "Deze adressen blijven buiten de VPN, alsof die uit stond: de server van een andere VPN, de apparaten van Tailscale, een netwerk van jou. Een proxy, site of DNS-server daarin gaat ook buiten de VPN om.",
+          "tailscale": "Tailscale",
+          "addHint": "IP of bereik, zoals 10.8.0.0/24",
+          "invalid": "Geen IP-adres of bereik"
+        },
         "tunImplementation": "TUN-implementatie",
         "tunImplementations": {
           "sing15": "Sing 15",
@@ -729,16 +1444,24 @@
           "system": "Systeem",
           "gvisor": "gVisor"
         },
+        "tunNotWithKillSwitch": "Systeem en Gemengd werken niet met de kill switch",
         "mixedPort": "Proxypoort (SOCKS5/4, HTTP)",
         "tproxyPort": "Poort voor transparante proxy",
         "directPort": "Directe poort",
         "redirectPort": "Omleidingspoort",
         "lanSharing": "Delen op lokaal netwerk",
+        "lanAllowedIps": "Toegestane apparaten",
+        "lanAllowedIpsAll": "Elk apparaat op het netwerk. Beperk met IP-adressen of bereiken, zoals 192.168.1.20, 192.168.1.0/24",
+        "lanTrustedWifi": "Alleen delen op deze wifi-netwerken",
+        "lanTrustedWifiAll": "Elk netwerk. Geef wifi-namen, gescheiden door ;, om elders niet te delen, zoals op openbaar wifi",
+        "lanTrustWired": "Ook delen op een bekabeld netwerk",
         "connectionSharing": "Verbinding delen",
         "qrCode": "QR-code",
         "closedInVpn": "gesloten in VPN-modus, tenzij gedeeld",
         "proxySecret": "Proxygeheim",
         "noSecret": "Geen geheim: elke app of elk apparaat dat de poort bereikt, kan hem gebruiken",
+        "vpnNeedsSecret": "Stel een proxygeheim in om in VPN-modus te delen",
+        "killSwitchBlocksLan": "De kill switch blokkeert het lokale netwerk. Sta het daar toe om te delen.",
         "generateSecret": "Nieuw genereren",
         "removeSecret": "Het geheim verwijderen?",
         "removeSecretMsg": "Zonder geheim kan elke app op dit apparaat, en elk apparaat op het netwerk tijdens het delen, de proxy gebruiken zonder gebruikersnaam of wachtwoord. Verwijder het op eigen risico.",
@@ -753,11 +1476,16 @@
         "otherPorts": "Overige poorten",
         "closedInVpnLocal": "gesloten in VPN-modus"
       },
+      "advanced": {
+        "title": "Geavanceerd",
+        "subtitle": "Hulpmiddelen om je netwerk te analyseren"
+      },
       "tlsTricks": {
         "title": "TLS-trucs",
         "enable": "Fragment inschakelen",
         "packets": "Fragmentatiepakketten",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, alleen tot en met de servernaam (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",
@@ -771,6 +1499,19 @@
         "padding": {
           "enable": "Padding inschakelen",
           "size": "Paddinggrootte"
+        },
+        "spoof": {
+          "sni": "SNI-spoofing (experimenteel)",
+          "off": "Uit",
+          "method": "Methode voor SNI-spoofing",
+          "needsAdmin": "Heeft beheerdersrechten (root) nodig. Hiddify vraagt erom wanneer je verbindt, tenzij je ervoor hebt gekozen zonder te verbinden. Zonder blijft de SNI-spoofing uit.",
+          "needsRoot": "Heeft rootrechten nodig, die Hiddify op dit apparaat niet heeft: de SNI-spoofing blijft uit.",
+          "needsVpnMode": "Heeft rootrechten nodig, die Hiddify alleen in VPN-modus heeft: in proxymodus blijft de SNI-spoofing uit.",
+          "ttl": "TTL voor SNI-spoofing",
+          "ttlDefault": "Standaard (8)",
+          "fakeTtlInfo": "fake-ttl heeft geen rootrechten nodig. De nep-pakketten worden met een kleine TTL verstuurd, zodat ze de server nooit bereiken: stel de TTL lager in dan het aantal hops naar de server. Mislukken verbindingen, verlaag hem dan.",
+          "embedInfo": "embed heeft geen rootrechten nodig. Mislukken verbindingen, zet de SNI-spoofing dan uit.",
+          "useFakeTtl": "Kies de fake-ttl-methode: die werkt hier zonder rootrechten. De andere methoden hebben root nodig, dus daarmee blijft de SNI-spoofing uit."
         }
       },
       "chain": {
@@ -807,7 +1548,8 @@
             "msg": "Voegt een extra schild toe om je gegevens privé te houden, zelfs als je hoofdprofiel niet te vertrouwen is"
           },
           "mainProfile": {
-            "title": "Hoofdprofiel"
+            "title": "Hoofdprofiel",
+            "ownChain": "Dit profiel heeft zijn eigen instelling"
           },
           "unblocker": {
             "title": "Unblocker",
@@ -858,7 +1600,10 @@
             "count": "Te testen adressen",
             "concurrency": "Parallelle sondes",
             "ports": "Poorten",
-            "cidrs": "Bereiken"
+            "cidrs": "Bereiken",
+            "colos": "Alleen deze datacenters",
+            "excludeColos": "Uitgesloten datacenters",
+            "colosHint": "Luchthavencodes, zoals FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",
@@ -869,6 +1614,7 @@
             "keepalive": "UDP-keepalive (s)",
             "packetSize": "Beginpakketgrootte",
             "reconnectDelay": "Vertraging voor opnieuw verbinden (s)",
+            "disableConnectionId": "QUIC-verbindings-ID uitschakelen",
             "tlsInsecure": "TLS-verificatie overslaan",
             "fragment": "TLS fragmenteren",
             "fragmentDelay": "Terugvalvertraging voor fragment (ms)",
@@ -886,6 +1632,18 @@
         },
         "psiphon": {
           "selectServerRegion": "Serverregio kiezen",
+          "protocolMode": "Protocol",
+          "protocolModes": {
+            "auto": "@:common.auto",
+            "direct": "Direct naar Psiphon-servers",
+            "cdn": "CDN-fronting",
+            "inproxy": "Conduit (in-proxy)"
+          },
+          "oslRootUrl": "URL van versluierde serverlijst (OSL)",
+          "beastMode": "Beast-modus",
+          "beastModeMsg": "Zoek vanaf het begin intensief: elk protocol en meer servers tegelijk. Gebruikt meer batterij en data.",
+          "keepServer": "Hetzelfde Psiphon-uitgangs-IP houden",
+          "keepServerMsg": "Wacht na opnieuw verbinden langer op de laatste Psiphon-server, zodat het uitgangs-IP gelijk blijft. Ook voor Psiphon in je abonnement. Opnieuw verbinden duurt langer als die server niet meer werkt.",
           "regions": {
             "auto": "@:common.auto",
             "at": "Oostenrijk (at)",
@@ -926,6 +1684,407 @@
           "conduitPairingId": "Koppelings-ID van Conduit"
         }
       }
+    },
+    "filternet": {
+      "title": "Filternet analyseren",
+      "entrySubtitle": "Een volledig rapport over je internet en de filtering ervan, om te bewaren of een klacht mee in te dienen",
+      "intro": "Test je internet vanaf dit apparaat, zonder de VPN, en maakt een rapport dat je in een browser kunt openen, als pdf kunt bewaren of met een klacht kunt versturen. Het duurt een minuut of twee en downloadt enkele testbestanden voor de snelheidstest.",
+      "checks": "Het controleert DNS (en of antwoorden vervalst zijn), DNS over HTTPS, TLS, QUIC en DoQ, welke sites op naam (SNI) zijn geblokkeerd, Fastly en cloudaanbieders, en vergelijkt de snelheid naar servers in je land met servers in het buitenland. Zo kan het een zwakke antenne, modem of wifi onderscheiden van filtering door je provider, en stelt het voor wat er doorheen kan komen.",
+      "privacy": "Je IP-adres wordt in het rapport verborgen. Er wordt niets verstuurd: het rapport blijft op dit apparaat tot je het deelt.",
+      "credit": "Gemaakt met FilterNet",
+      "creditSubtitle": "Door Aiden Azad (V7lthronyx), open source onder de MIT-licentie. Tik om het project te bekijken.",
+      "disconnectFirst": "Verbreek eerst de verbinding: als de VPN aan staat, lopen de tests erdoorheen en zeggen ze niets over je internet.",
+      "start": "Analyseren",
+      "again": "Opnieuw analyseren",
+      "stop": "Stoppen",
+      "running": "Analyseren: ${percent}%",
+      "stages": {
+        "region": "Voorbereiden",
+        "probes": "DNS, TLS, QUIC en geblokkeerde sites testen",
+        "speedtest": "Binnenlandse en internationale snelheid vergelijken",
+        "analyze": "Het rapport schrijven"
+      },
+      "done": "Het rapport is klaar.",
+      "open": "Het rapport openen",
+      "save": "Opslaan",
+      "failed": "De analyse is niet voltooid: ${error}",
+      "noReport": "de kern stopte zonder rapport"
+    },
+    "networkCheck": {
+      "title": "Netwerkcontrole",
+      "entry": "Het netwerk controleren",
+      "entryMsg": "Zie wat je netwerk doorlaat zonder de VPN",
+      "intro": "Test vanaf dit apparaat, zonder de VPN, wat je netwerk doorlaat en stelt het soort proxy voor dat erdoorheen kan. Het duurt een paar seconden en maakt ongeveer twaalf verbindingen.",
+      "disconnectFirst": "Verbreek eerst de verbinding: als de VPN aan staat, lopen de controles erdoorheen en zeggen ze niets over je netwerk.",
+      "start": "Controleren",
+      "again": "Opnieuw controleren",
+      "failed": "De controle is niet uitgevoerd: ${error}",
+      "answered": "${ok} van ${total} antwoordden",
+      "time": "${ms} ms",
+      "checks": {
+        "http": {
+          "title": "Gewone HTTP",
+          "about": "Een verzoek aan een server voor verbindingscontrole. Mogelijk antwoordt een inlogpagina of een filter in plaats daarvan."
+        },
+        "systemDns": {
+          "title": "Je DNS",
+          "about": "Namen opgezocht met de eigen DNS-servers van het apparaat, zoals DNS-tunnels hun server bereiken."
+        },
+        "udpDns": {
+          "title": "Openbare DNS via UDP",
+          "about": "Een naam opgezocht bij openbare resolvers. Een antwoord in 10.10.34.x is door een filter ingevoegd."
+        },
+        "tls": {
+          "title": "TLS (HTTPS)",
+          "about": "Een handshake, zoals Chrome die maakt, met bekende sites. De meeste proxy’s hebben dit nodig."
+        },
+        "quic": {
+          "title": "QUIC (UDP)",
+          "about": "Een QUIC-handshake met bekende sites. Protocollen via UDP hebben dit nodig."
+        },
+        "ipv6": {
+          "title": "IPv6",
+          "about": "Een verbinding met openbare IPv6-adressen."
+        }
+      },
+      "status": {
+        "checking": "Controleren",
+        "ok": "Werkt",
+        "partial": "Gedeeltelijk",
+        "failed": "Geblokkeerd"
+      },
+      "suggestion": {
+        "open": {
+          "title": "Het netwerk lijkt open",
+          "text": "TLS bereikt elke geteste site. Elk protocol zou moeten werken."
+        },
+        "openNoUdp": {
+          "title": "Open, maar UDP lijkt geblokkeerd",
+          "text": "TLS bereikt elke geteste site, maar QUIC krijgt geen antwoord. Gebruik proxy’s via TLS: Hysteria2, TUIC, WireGuard en andere via UDP werken mogelijk niet."
+        },
+        "tls": {
+          "title": "Gebruik proxy’s via TLS",
+          "text": "TLS bereikt maar enkele sites. Proxy’s met REALITY, achter een CDN of met TLS-fragment zouden moeten werken."
+        },
+        "udp": {
+          "title": "Probeer protocollen via UDP",
+          "text": "TLS is geblokkeerd maar QUIC komt door. Hysteria2, TUIC, WireGuard of WARP werken mogelijk."
+        },
+        "plain": {
+          "title": "Probeer proxy’s zonder TLS",
+          "text": "Alleen gewone HTTP komt naar buiten. VMess of VLESS via WebSocket of HTTP op poort 80, eventueel achter een CDN, werkt mogelijk."
+        },
+        "dnsTunnel": {
+          "title": "Gebruik een DNS-tunnel",
+          "text": "Alleen DNS komt naar buiten. Een DNS-tunnel (DNSTT, MasterDNS, Soar) is wat overblijft: traag, maar het werkt mogelijk."
+        },
+        "captive": {
+          "title": "Meld je aan bij het netwerk",
+          "text": "Een pagina van het netwerk antwoordt in plaats van de sites. Open een browser, meld je aan en controleer dan opnieuw."
+        },
+        "offline": {
+          "title": "Er komt niets naar buiten",
+          "text": "Geen enkele controle kreeg antwoord. Zorg dat het apparaat online is: het netwerk blokkeert mogelijk op dit moment alles."
+        }
+      }
+    },
+    "leakTest": {
+      "title": "Lektest",
+      "entry": "Op lekken controleren",
+      "again": "Opnieuw testen",
+      "hero": {
+        "running": "Je verbinding controleren…",
+        "progress": "${done} van ${total} controles klaar",
+        "safe": "Geen lekken gevonden",
+        "safeMsg": "Sites zien je proxy, niet jou.",
+        "unsure": "Controleer één ding",
+        "unsureMsg": "Er verschijnt een server buiten je proxy. Zie hieronder of het de jouwe is.",
+        "leak": "Je verbinding lekt",
+        "leakMsg": "Sites kunnen je eigen netwerk zien. Zie hieronder hoe je dit oplost.",
+        "routing": "Sommige sites omzeilen je proxy",
+        "routingMsg": "Geen lekken gevonden, maar je routeringsinstellingen sturen sommige sites direct. Ze zien je eigen adres.",
+        "unknown": "De test is niet voltooid",
+        "unknownMsg": "Een testserver antwoordde niet. Probeer het zo meteen opnieuw.",
+        "disconnected": "Maak verbinding om de test uit te voeren",
+        "disconnectedMsg": "De test controleert wat sites over je kunnen te weten komen terwijl je verbonden bent.",
+        "waiting": "Wachten op de verbinding…",
+        "noTestPort": "De test kan de verbinding niet bereiken",
+        "noTestPortMsg": "Android houdt Hiddify zelf buiten de VPN, dus de test loopt via een privépoort van de verbinding, en die is niet geopend. Maak opnieuw verbinding en test dan opnieuw."
+      },
+      "route": {
+        "you": "Jij",
+        "proxy": "Proxy",
+        "sites": "Sites"
+      },
+      "identity": {
+        "title": "Wat sites zien",
+        "throughProxy": "Je adres via de proxy",
+        "withoutProxy": "Je eigen adres",
+        "notFound": "Kon het niet achterhalen",
+        "hint": "Tik op een adres om het te tonen, houd ingedrukt om het te kopiëren.",
+        "region": "Je regio",
+        "regionFrom": "Van je ${sources}"
+      },
+      "kind": {
+        "proxy": "Je proxy",
+        "publicDns": "Openbare DNS",
+        "yours": "Je netwerk",
+        "other": "Niet je proxy",
+        "yourCountry": "Je land",
+        "configuredDns": "Je DNS"
+      },
+      "source": {
+        "network": "mobiele netwerk",
+        "sim": "simkaart",
+        "timeZone": "tijdzone",
+        "setting": "regio-instelling",
+        "language": "taal"
+      },
+      "dns": {
+        "title": "DNS",
+        "about": "DNS zet de namen van sites om in adressen. Wie antwoordt, kan elke site zien die je bezoekt.",
+        "checking": "Controleren welke servers antwoorden…",
+        "safe": "Sitenamen worden via je proxy opgezocht",
+        "unsure": "Een DNS-server buiten je proxy antwoordt",
+        "leak": "Je eigen netwerk ziet de sites die je bezoekt",
+        "leakCountry": "Een DNS-server in je land ziet de sites die je bezoekt",
+        "unknown": "De DNS-testserver antwoordde niet",
+        "servers": "Servers die antwoordden",
+        "unsureTip": "Als ${org} je internetprovider is, lekt je DNS. Zo niet, dan koos je proxy deze server en onthult hij je niet.",
+        "leakTipProxy": "In proxymodus zoeken apps die niet zijn ingesteld om de proxy te gebruiken zelf namen op. VPN-modus stuurt de DNS van elke app via de proxy.",
+        "leakTipVpn": "Namen worden buiten de proxy opgezocht. Stel de externe DNS in op een openbare server, zoals 1.1.1.1.",
+        "notAnswered": "Je DNS-server is niet degene die antwoordt",
+        "notAnsweredTip": "${server} antwoordde niet via je proxy, dus Hiddify vroeg het aan een reserve-DNS-server. Je opzoekingen lopen nog steeds via de proxy. Controleer het adres, of kies een andere DNS-server.",
+        "yourServer": "Je DNS-server",
+        "answered": "Beantwoordt je opzoekingen, via je proxy",
+        "notAnsweredShort": "Antwoordde niet: een reserveserver wel",
+        "notFound": "Kon zijn adres niet vinden"
+      },
+      "webrtc": {
+        "title": "WebRTC",
+        "about": "Browsers gebruiken WebRTC voor gesprekken. Elke site kan het om je adres vragen, zelfs via een proxy.",
+        "checking": "STUN-servers om je adres vragen…",
+        "safe": "WebRTC toont alleen het adres van je proxy",
+        "blocked": "Er komt geen UDP naar buiten, dus WebRTC toont geen adres",
+        "blockedTip": "Gesprekken in de browser werken mogelijk niet zolang UDP is geblokkeerd.",
+        "unsure": "WebRTC toont een adres dat niet van je proxy is",
+        "leak": "WebRTC toont je eigen adres",
+        "leakCountry": "WebRTC toont een adres in je land",
+        "noAnswer": "Geen antwoord",
+        "unsureTip": "Als ${org} je internetprovider is, onthult WebRTC je.",
+        "leakTipProxy": "In proxymodus gaat UDP niet via de proxy. Gebruik VPN-modus, of schakel WebRTC uit in je browser.",
+        "leakTipV6": "Je IPv6-verkeer omzeilt de proxy. Schakel IPv6 in bij de routeringsinstellingen, of schakel IPv6 uit op dit apparaat.",
+        "leakTipVpn": "UDP omzeilt de proxy. Schakel WebRTC uit in je browser, of gebruik een extensie die het blokkeert."
+      },
+      "routing": {
+        "title": "Routering",
+        "about": "Routeringsregels kunnen sommige sites of apps direct sturen, buiten de proxy om. Die sites zien je eigen adres en je internetprovider ziet welke je bezoekt.",
+        "safe": "Alles gaat via je proxy",
+        "region": "Sites van ${region} omzeilen je proxy",
+        "rules": "Je eigen regels sturen sommig verkeer buiten je proxy om",
+        "both": "Sites van ${region} en je eigen regels omzeilen je proxy",
+        "regionTip": "Sites van ${region} worden direct bereikt: ze zien je eigen adres en je internetprovider ziet ze. Schakel de regioregel uit in de routeringsinstellingen als ze ook via de proxy moeten gaan. De kill switch stuurt ze ook via de proxy.",
+        "rulesTip": "Alles wat deze regels treffen, wordt direct bereikt, met je eigen adres. Controleer of dit is wat je wilt.",
+        "yourRules": "Je regels die direct gaan"
+      },
+      "browser": {
+        "title": "Cookies en vingerafdruk",
+        "verdict": "Aan je browser, niet aan de proxy",
+        "about": "Sites kunnen je herkennen aan cookies en aan de details van je browser, ongeacht je adres. Een proxy kan dat niet veranderen, maar je browser wel.",
+        "tipPrivate": "Gebruik een privévenster voor sites die je niet aan jou gekoppeld wilt hebben.",
+        "tipCookies": "Blokkeer cookies van derden en schakel bescherming tegen tracking in.",
+        "browsers": "Browsers die vingerafdrukken tegengaan",
+        "browsersAbout": "Een site kan je browser herkennen aan de venstergrootte, tijdzone, het besturingssysteem, de versie, lettertypen, en hoe hij canvas tekent en audio afspeelt. Deze browsers verbergen dat, op een van twee manieren.",
+        "randomOrder": "In willekeurige volgorde, elke keer nieuw: geen staat boven de andere.",
+        "uniform": "Ziet eruit als iedereen",
+        "randomized": "Verandert per site",
+        "mullvad": "Mullvad Browser: elke gebruiker ziet er hetzelfde uit, met een standaardvenstergrootte (letterboxing), UTC-tijdzone, één besturingssysteem- en versiereeks, en geen sporen van canvas, audio of lettertypen. Gemaakt met het Tor Project, zonder het Tor-netwerk. Gebruik hem met je proxy.",
+        "tor": "Tor Browser: dezelfde uniforme menigte als Mullvad Browser, via het Tor-netwerk.",
+        "librewolf": "LibreWolf: Firefox met bescherming tegen vingerafdrukken ingeschakeld, letterboxing, UTC-tijdzone en uBlock Origin ingebouwd.",
+        "brave": "Brave: blokkeert trackers en wijzigt de canvas-, audio- en lettertypewaarden die hij per site meldt, zodat een vingerafdruk je niet volgt. Hij meldt je echte venstergrootte.",
+        "extensions": "Extensies zijn gevaarlijk. Elke extensie kan de pagina’s die je opent, je cookies en wat je typt lezen en wegsturen, en elke extensie die je toevoegt maakt je browser makkelijker te herkennen. Houd wat de browser meelevert (uBlock Origin in Mullvad Browser en LibreWolf) en installeer niets anders wat je niet volledig vertrouwt.",
+        "tipTest": "Zie hoe uniek je browser eruitziet voor sites.",
+        "test": "Je browser testen"
+      },
+      "action": {
+        "useVpn": "VPN-modus gebruiken",
+        "dnsSettings": "DNS-instellingen",
+        "routingSettings": "Routeringsinstellingen"
+      },
+      "details": {
+        "network": "Netwerk",
+        "range": "Bereik",
+        "place": "Plaats",
+        "timeZone": "Tijdzone",
+        "registered": "Geregistreerd in ${country}"
+      },
+      "ipv6": {
+        "title": "IPv4 en IPv6",
+        "about": "Veel netwerken voeren IPv6 naast IPv4. Als de proxy alleen IPv4 voert, kan IPv6-verkeer eromheen gaan en je eigen adres tonen.",
+        "checking": "Je adres controleren via IPv4 en IPv6…",
+        "safe": "IPv6 gaat via je proxy",
+        "none": "Er komt geen IPv6 naar buiten, dus het kan niet lekken",
+        "unsure": "IPv6 vertrekt vanaf een netwerk dat niet van je proxy is",
+        "leak": "IPv6 omzeilt je proxy",
+        "leakCountry": "IPv6 toont een adres in je land",
+        "unknown": "De IPv4- en IPv6-testservers antwoordden niet",
+        "unsureTip": "Als ${org} je internetprovider is, omzeilt je IPv6-verkeer de proxy. Schakel IPv6 in bij de routeringsinstellingen, of schakel IPv6 uit op dit apparaat.",
+        "leakTip": "Je IPv6-verkeer omzeilt de proxy. Schakel IPv6 in bij de routeringsinstellingen, of schakel IPv6 uit op dit apparaat.",
+        "noAnswer": "Komt niet naar buiten",
+        "preferred": "Eerst geprobeerd",
+        "fallback": "Terugval"
+      },
+      "torrent": {
+        "title": "Torrent",
+        "about": "Een torrentclient vertelt trackers en peers op welk adres hij bereikbaar is. Dat kan de proxy omzeilen, ook als je browser dat niet doet.",
+        "idle": "Optioneel: test je torrentclient",
+        "waiting": "Wachten op je torrentclient…",
+        "safe": "Je torrentclient toont het adres van je proxy",
+        "unsure": "Je torrentclient toont een adres dat niet van je proxy is",
+        "leak": "Je torrentclient toont je eigen adres",
+        "leakCountry": "Je torrentclient toont een adres in je land",
+        "howTo": "Voeg deze magnetlink toe aan je torrentclient. Er wordt niets gedownload: de enige tracker, op ipleak.net, noteert het adres dat je client doorgeeft. De resultaten verschijnen hier binnen een paar seconden.",
+        "start": "Een magnetlink ophalen",
+        "copy": "Link kopiëren",
+        "open": "Openen in torrentapp",
+        "port": "Poort ${port}",
+        "unsureTip": "Als ${org} je internetprovider is, omzeilt je torrentclient de proxy.",
+        "leakTip": "Je torrentclient omzeilt de proxy. Gebruik VPN-modus, of stel de proxy van de client in op de lokale proxy van Hiddify.",
+        "noAnswer": "ipleak.net antwoordde niet. Opnieuw proberen…"
+      },
+      "services": {
+        "title": "Diensten",
+        "about": "Vraagt elke dienst via de gebruikte proxy, zoals een browser dat zou doen, of hij daar werkt en in welk land hij je plaatst. Tik op een dienst om te zien hoe hij is gecontroleerd.",
+        "running": "${done} van ${total} antwoordden",
+        "summary": "${available} van ${total} werken"
+      },
+      "more": {
+        "title": "Wat sites nog meer zien",
+        "verdict": "Aan je browser en apparaat",
+        "about": "Naast je adres vertelt een browser sites je tijdzone en talen, en kan hij om je locatie vragen. Een proxy verandert daar niets aan.",
+        "timeZone": "Tijdzone",
+        "languages": "Talen",
+        "unknown": "Onbekend",
+        "mismatch": "Je tijdzone ligt in ${country}, maar je adres is elders: sites kunnen zien dat je een proxy gebruikt.",
+        "suggestZone": "Je adres lijkt in de tijdzone ${zone} te liggen. Dit is een schatting op basis van je IP. Stel dit apparaat in op die tijdzone om overeen te komen, en zet het terug als je de verbinding verbreekt.",
+        "dateSettings": "Instellingen voor datum en tijd",
+        "tipLocation": "Laat browsers je locatie niet gebruiken, of laat ze elke keer vragen.",
+        "test": "Volledige controle op ipleak.net"
+      },
+      "copied": "Gekopieerd",
+      "privacy": "De test vraagt ipleak.net, bash.ws, ip.sb en de STUN-servers van Google en Cloudflare. Er gaat niets naar Hiddify."
+    },
+    "connections": {
+      "title": "Verbindingen",
+      "notRunning": "Maak verbinding om te zien wat er door de VPN gaat.",
+      "empty": "Op dit moment geen verbindingen.",
+      "error": "De verbindingen konden niet worden gelezen: ${message}",
+      "filter": "Zoek, of typ een site om te testen",
+      "noMatch": "Op dit moment geen verbinding met ${query}. Test waar er een heen zou gaan:",
+      "testRoute": "Route testen",
+      "routeOf": "Route van ${query}",
+      "count": "${n} verbindingen",
+      "close": "Verbinding sluiten",
+      "closeAll": "Alle verbindingen sluiten",
+      "closeFailed": "Sluiten mislukt: ${message}",
+      "finalRule": "Geen regel: laatste uitgaande verbinding",
+      "showPrograms": "Programmanamen tonen",
+      "showProgramsMsg": "Vraagt het systeem welk programma elke verbinding heeft geopend. Gebruikt iets meer CPU en maakt opnieuw verbinding.",
+      "routeTest": {
+        "title": "Een route testen",
+        "subtitle": "Waar zou een site heen gaan? Er wordt niets geopend.",
+        "hint": "Domein, IP-adres of link",
+        "site": "Site",
+        "address": "IP-adres (optioneel)",
+        "addressHelp": "Wordt gebruikt in plaats van DNS te vragen",
+        "app": "App (optioneel)",
+        "chooseApp": "Een app kiezen",
+        "port": "Poort",
+        "offlineNote": "Niet verbonden, dus DNS is niet gevraagd. Voer het IP-adres van de site in om ook regels op IP-adres te controleren.",
+        "missingRuleSets": "Deze regellijsten konden niet worden gedownload, dus ze zijn niet gecontroleerd: ${names}",
+        "test": "Testen",
+        "dnsAnswer": "DNS-antwoord",
+        "dnsServers": "DNS-servers",
+        "dnsRules": "DNS-regels",
+        "noDnsRule": "Geen DNS-regel kwam overeen: de standaardserver",
+        "rule": "Routeregel",
+        "noRule": "Geen regel kwam overeen: de laatste uitgaande verbinding",
+        "outbound": "Gaat via",
+        "blocked": "Geblokkeerd",
+        "dnsHijack": "Beantwoord door de eigen DNS van de app",
+        "error": "Testen mislukt: ${message}",
+        "note": "Gaat ervan uit dat de naam van de site in het verzoek te zien is. Een echte verbinding kan afwijken, bijvoorbeeld een die de app niet kan lezen."
+      }
+    },
+    "killSwitch": {
+      "title": "Kill switch",
+      "subtitle": "Geen lekken, ook niet als de VPN wegvalt",
+      "on": "Aan",
+      "off": "Uit",
+      "modeLocked": "De kill switch houdt de VPN-modus aan",
+      "stopHint": "De kill switch staat aan. Houd de knop ingedrukt om te stoppen, of schakel de kill switch uit in de instellingen ervan.",
+      "holdToStop": "Ingedrukt houden om te stoppen",
+      "tipBlocks": "Er komt niets buiten de VPN om naar buiten",
+      "tipHold": "Houd de verbindingsknop ingedrukt om te stoppen",
+      "tipStrict": "VPN-modus, strikte routes, geen regio-omzeiling",
+      "tipCustomRouting": "VPN-modus, strikte routes, je routeringsregels",
+      "heroOn": "Je verkeer kan alleen via de VPN naar buiten",
+      "heroOff": "Schakel in zodat er niets buiten de VPN om vertrekt",
+      "how": {
+        "title": "Hoe het je beschermt",
+        "vpn": "Draait in VPN-modus met strikte routes, zodat elke app door de tunnel gaat.",
+        "region": "Sites van je regio gaan ook via de proxy, niet eromheen.",
+        "customRouting": "Aangepaste routering staat aan: sites van je regio en sites die je routeringsregels direct sturen, omzeilen de proxy en zien je eigen IP.",
+        "drop": "Terwijl de VPN verbindt, en als hij wegvalt of Hiddify vanzelf stopt, wordt verkeer geblokkeerd in plaats van direct naar buiten te gaan."
+      },
+      "options": "Opties",
+      "firewall": "Firewallblokkade",
+      "firewallSubtitle": "Een firewallregel van het systeem blokkeert alles buiten de tunnel, ook als de kern crasht.",
+      "firewallStatus": "Firewall",
+      "firewallActive": "Actief: verkeer buiten de tunnel wordt geblokkeerd",
+      "firewallInactive": "Niet actief",
+      "firewallUnknown": "Kan het niet zeggen: maak eenmaal verbinding om te controleren",
+      "firewallCheck": "Controleren",
+      "allowLan": "Lokaal netwerk toestaan",
+      "allowLanSubtitle": "Printers, een NAS en je router werken nog terwijl verkeer wordt geblokkeerd.",
+      "applePush": "Pushmeldingen via de VPN",
+      "applePushSubtitle": "Apple-meldingen gebruiken de proxy en stoppen als die uitvalt. iOS 16.4 of nieuwer. Maak opnieuw verbinding om toe te passen.",
+      "applePushTurnsOn": "Schakelt de kill switch in.",
+      "customRouting": "Aangepaste routering",
+      "customRoutingSubtitle": "Je regio en routeringsregels gelden zoals zonder de kill switch. Sites die direct worden gestuurd, zien je eigen IP.",
+      "customRoutingWarning": {
+        "title": "Aangepaste routering inschakelen?",
+        "msg": "Sites van je regio en sites die je routeringsregels direct sturen, omzeilen de proxy. Ze kunnen je IP lekken: ze zien je eigen IP en netwerk, niet die van de VPN.",
+        "confirm": "Inschakelen"
+      },
+      "hold": "Ingedrukt houden om te stoppen",
+      "holdSubtitle": "Een tik op de verbindingsknop, het systeemvak, de melding of de tegel stopt de VPN niet.",
+      "quick": "Tonen in snelle instellingen",
+      "quickSubtitle": "Zolang de kill switch aan staat, wordt hij daar altijd getoond.",
+      "exitTimeZone": "Een passende tijdzone voorstellen",
+      "exitTimeZoneSubtitle": "De lektest vergelijkt de tijdzone van dit apparaat met die van je server en controleert opnieuw als de server verandert. Hij wijzigt de tijdzone nooit zelf.",
+      "alwaysOn": "Altijd-aan-VPN",
+      "alwaysOnSubtitle": "Schakel in de instellingen van Android ook Verbindingen zonder VPN blokkeren in, zodat verkeer geblokkeerd blijft, ook als Hiddify niet draait.",
+      "leakTest": "Op lekken controleren",
+      "leakTestSubtitle": "Zie wat sites over je kunnen te weten komen",
+      "warning": {
+        "title": "De kill switch inschakelen?",
+        "intro": "Hiddify houdt elke byte binnen de VPN. Dat betekent ook:",
+        "noInternet": "Als de VPN wegvalt of geen verbinding kan maken, heb je geen internet totdat hij opnieuw verbindt of je de kill switch uitschakelt.",
+        "vpnMode": "VPN-modus is vereist en kan niet worden gewijzigd zolang hij aan staat.",
+        "admin": "Op deze computer draait hij met beheerdersrechten, om een firewallregel te behouden.",
+        "region": "Sites van je regio gaan ook via de proxy: ze kunnen trager zijn, en sites die alleen vanuit je land openen, openen mogelijk niet. Aangepaste routering in de opties van de kill switch stuurt ze direct.",
+        "hold": "Houd de verbindingsknop ingedrukt om de verbinding te verbreken.",
+        "confirm": "Inschakelen",
+        "system": "De VPN van Apple stuurt al het verkeer de tunnel in en blokkeert het zolang de tunnel uitvalt. Geen firewallregel of beheerdersrechten nodig."
+      },
+      "bySystem": "Door het systeem gehandhaafd",
+      "bySystemSubtitle": "De VPN van Apple stuurt al het verkeer de tunnel in en blokkeert het zolang de tunnel uitvalt. Geen firewallregel of beheerdersrechten nodig.",
+      "releaseFailed": {
+        "title": "De firewall staat nog aan",
+        "msg": "Hiddify kon de firewall van de kill switch niet verwijderen, dus je internet is mogelijk nog geblokkeerd. Hiddify blijft het op de achtergrond proberen. Nu opnieuw proberen?",
+        "retry": "Opnieuw proberen"
+      }
     }
   },
   "components": {
@@ -951,6 +2110,25 @@
         "other": "Nog $days dagen"
       },
       "remainingUnlimited": "Onbeperkt",
+      "updatedJustNow": "Zojuist bijgewerkt",
+      "updatedMinutesAgo(plural, param=n)": {
+        "one": "$n minuut geleden bijgewerkt",
+        "other": "$n minuten geleden bijgewerkt"
+      },
+      "updatedHoursAgo(plural, param=n)": {
+        "one": "$n uur geleden bijgewerkt",
+        "other": "$n uur geleden bijgewerkt"
+      },
+      "updatedDaysAgo(plural, param=n)": {
+        "one": "$n dag geleden bijgewerkt",
+        "other": "$n dagen geleden bijgewerkt"
+      },
+      "updatedShort": {
+        "now": "nu",
+        "minutes": "${n} min",
+        "hours": "${n} u",
+        "days": "${n} d"
+      },
       "remainingTrafficSemanticLabel": "${consumed} van ${total} verkeer verbruikt",
       "remainingTraffic": "Resterend verkeer",
       "openWebPage": "Webpagina openen",
@@ -965,6 +2143,7 @@
       "sort": {
         "name": "Alfabetisch",
         "lastUpdate": "Recent bijgewerkt",
+        "manual": "Mijn volgorde",
         "expiry": "Expiry date",
         "trafficUsed": "Traffic used",
         "trafficRemaining": "Traffic left"
@@ -1029,6 +2208,10 @@
         "title": "Profiel toevoegen?",
         "message": "Een externe link van “${host}” wil een nieuw profiel toevoegen. Importeren?"
       },
+      "addProfileFromFilesWarning": {
+        "title": "Profielen uit bestanden toevoegen?",
+        "message": "Deze bestanden zijn met Hiddify geopend:\n${names}\nAls profielen toevoegen?"
+      },
       "importRouteRuleByDeepLinkWarning": {
         "title": "Routeregel importeren?",
         "message": "Routeregels bepalen waarheen je verkeer gaat.\nImporteer ze alleen uit een bron die je vertrouwt."
@@ -1082,6 +2265,20 @@
           "cons": [
             "Apps die de systeemproxy negeren, zoals Telegram, veel games en sommige updatetools, zijn niet beschermd.",
             "Als ze niet meer werken, kies dan in plaats daarvan de VPN-modus."
+          ]
+        },
+        "routerMode": "Routermodus",
+        "routerCovers": "Deze computer en de apparaten die hem als gateway gebruiken",
+        "useRouter": "Routermodus gebruiken",
+        "helpRouter": {
+          "what": "VPN-modus voor een heel netwerk: Hiddify voert ook het verkeer van de telefoons, tv’s en computers waarvan de gateway deze computer is, zonder dat er op die apparaten iets hoeft te worden ingesteld.",
+          "pros": [
+            "Elk apparaat achter deze computer gaat via Hiddify.",
+            "Gebruikt nftables, dus het is snel en blijft werken voor apps die proxy’s negeren."
+          ],
+          "cons": [
+            "Heeft beheerdersrechten nodig, net als de VPN-modus.",
+            "De andere apparaten moeten deze computer als gateway gebruiken."
           ]
         }
       },
@@ -1146,8 +2343,120 @@
       "country": "Land",
       "tapToTest": "Tik om te testen",
       "error": "Waarom het mislukte",
+      "errors": "Fouten",
+      "fieldNotRead": "Kon niet worden gelezen en wordt dus niet gebruikt",
+      "realityRejected": "De server heeft deze app niet geaccepteerd: de link is waarschijnlijk verouderd (de sleutel, short id of servernaam is gewijzigd). Haal de link opnieuw op bij je aanbieder en controleer of de datum en tijd van het apparaat kloppen.",
       "keepLoaded": "Proxy vastzetten",
-      "keepLoadedBody": "Hij blijft geladen en getest naast de snelste, wat zijn ping ook is."
+      "keepLoadedBody": "Hij blijft geladen en getest naast de snelste, wat zijn ping ook is.",
+      "changeCountry": "Land wijzigen",
+      "services": "Diensten"
+    },
+    "serviceCheck": {
+      "title": "Dienstcontrole",
+      "subtitle": "Of deze diensten via deze proxy werken en waar ze hem plaatsen",
+      "checkAgain": "Opnieuw controleren",
+      "request": "Een andere dienst aanvragen",
+      "failed": "De controle kon niet worden uitgevoerd: ${error}",
+      "seenAs": "Gezien als ${ip}",
+      "categories": {
+        "ai": "AI",
+        "streaming": "Streaming",
+        "social": "Sociaal",
+        "ipReputation": "IP-reputatie"
+      },
+      "status": {
+        "checking": "Controleren…",
+        "available": "Beschikbaar",
+        "partial": "Gedeeltelijk",
+        "blocked": "Geblokkeerd",
+        "unknown": "Onbekend",
+        "failed": "Geen antwoord"
+      },
+      "services": {
+        "googleSearch": "Google Zoeken",
+        "wikipediaEditing": "Bewerken op Wikipedia",
+        "steam": "Steam-winkel",
+        "ipType": "Adrestype"
+      },
+      "details": {
+        "originalsOnly": "Alleen Netflix Originals",
+        "captcha": "Google vraagt om een CAPTCHA",
+        "editingBlocked": "Bewerkingen vanaf dit adres zijn geblokkeerd",
+        "notOffered": "Niet aangeboden in deze regio",
+        "challenge": "De site vraagt de browser te bewijzen dat het een mens is",
+        "googlePlaces": "Google houdt dit adres voor ${country} en kan dat land aanhouden",
+        "offeredFrom": "Te koop vanaf ${price}",
+        "noPlan": "De pagina biedt geen abonnement aan en geeft geen reden",
+        "addressCountry": "De pagina noemt geen regio. Het land van het adres beslist",
+        "telegramAppsOnly": "De apps verbinden, maar t.me opent niet",
+        "telegramSiteOnly": "t.me opent, maar de server van Telegram antwoordt de apps niet",
+        "awsSiteOnly": "aws.amazon.com opent, maar de aanmeldpagina van de console niet",
+        "awsConsoleOnly": "De aanmeldpagina van de console opent, maar aws.amazon.com niet"
+      },
+      "sheet": {
+        "howChecked": "Hoe het wordt gecontroleerd",
+        "requests": "Verzoeken via de proxy",
+        "noRequests": "De controle deed geen verzoek",
+        "noAnswer": "Geen antwoord",
+        "time": "${ms} ms",
+        "error": "Geen antwoord: ${error}",
+        "redirects": "Doorgestuurd via",
+        "location": "Stuurt door naar",
+        "found": "Waarop het oordeel rust",
+        "answer": "Het antwoord",
+        "copy": "Details kopiëren",
+        "copied": "Gekopieerd",
+        "report": "Een onjuist resultaat melden"
+      },
+      "about": {
+        "chatgpt": "Vraagt de API van OpenAI of het land wordt ondersteund: die antwoordt \"unsupported_country\" waar ChatGPT niet wordt aangeboden. Het land is waar Cloudflare, voor chatgpt.com, het adres plaatst.",
+        "claude": "Opent claude.ai zonder de doorverwijzing te volgen: waar Claude niet wordt aangeboden, stuurt het de bezoeker naar een pagina \"niet beschikbaar in regio\". Het land is waar Cloudflare, voor claude.ai, het adres plaatst.",
+        "gemini": "Opent gemini.google.com, dat zonder CAPTCHA moet antwoorden, zoekt het land op van het adres dat de diensten zien en zoekt het in de lijst van Google met landen waar Gemini wordt aangeboden. De eigen pagina van Google houdt de uitgangen van VPN’s soms voor de landen waar hun gebruikers vandaan komen. Wordt Gemini in dat land niet aangeboden, dan is het resultaat Onbekend.",
+        "grok": "Opent grok.com en leest het land waarin xAI het adres plaatst, en of de pagina zegt dat Grok daar niet beschikbaar is.",
+        "copilot": "Opent copilot.microsoft.com, dat moet antwoorden, en leest de regio waarin Bing, waarvan Copilot de diensten deelt, het adres plaatst.",
+        "antigravity": "Opent antigravity.google, dat moet antwoorden, zoekt het land op van het adres dat de diensten zien en zoekt het in de lijst van Google met landen waar Antigravity wordt aangeboden. Houdt Google het adres voor een land dat niet in de lijst staat, dan is het resultaat Onbekend. Antigravity gaat ook uit van het land van je Google-account, dat geen enkele controle kan zien.",
+        "netflix": "Opent een Netflix Original, aangeboden waar Netflix ook is, en een gelicentieerde titel, alleen aangeboden waar Netflix het adres voor een thuisadres houdt. Het land staat in het adres waarnaar Netflix doorverwijst. Alleen de Original: alleen Originals.",
+        "youtubePremium": "Opent youtube.com/premium en zoekt een abonnement dat te koop is (de prijs, de proefknop). YouTube verkoopt Premium alleen waar het het adres plaatst en zegt elders \"Premium is niet beschikbaar in jouw land\". De tekst \"zonder advertenties\" en het land staan overal op de pagina, dus die beslissen alleen niets.",
+        "spotify": "Opent spotify.com/premium zonder de doorverwijzing te volgen en leest het land waarheen het de bezoeker stuurt.",
+        "primeVideo": "Opent primevideo.com en leest het gebied van de pagina, en of er staat dat de dienst daar beperkt is.",
+        "tiktok": "Opent tiktok.com en leest de regio van de pagina. Noemt de pagina er geen, zoals de korte pagina die TikTok eerst aan sommige adressen toont, dan beslist het land van het adres: TikTok wordt niet aangeboden in China, Hongkong en India.",
+        "discord": "Vraagt de API van Discord waar de apps verbinden: die antwoordt zonder account. Spraak- en videogesprekken worden niet gecontroleerd.",
+        "telegram": "Stuurt een van de servers waarmee de apps van Telegram verbinden het eerste bericht van een verbinding, waarvoor geen account nodig is, en opent t.me. Antwoordt maar een van beide, dan is het resultaat Gedeeltelijk. Spraak- en videogesprekken worden niet gecontroleerd.",
+        "linkedin": "Opent linkedin.com, dat moet antwoorden met de eigen pagina van LinkedIn. LinkedIn weigert adressen die het niet vertrouwt (HTTP 999). Het getoonde land is dat van het adres en bepaalt niets. LinkedIn kan bij het inloggen toch om verificatie vragen, wat geen enkele controle kan zien.",
+        "googleSearch": "Zoekt op Google: Google stuurt een adres dat het voor een bot houdt naar een CAPTCHA-pagina, of weigert met \"te veel verzoeken\".",
+        "wikipediaEditing": "Opent de bewerkpagina van de zandbak van Wikipedia, die zegt wanneer bewerkingen vanaf het adres zijn geblokkeerd, omdat Wikipedia open proxy’s en hostingnetwerken blokkeert.",
+        "steam": "Opent de Steam-winkel en leest het land waarvoor hij prijzen toont.",
+        "notebooklm": "Opent notebooklm.google.com, dat zonder CAPTCHA moet antwoorden, zoekt het land op van het adres dat de diensten zien en zoekt het in de lijst van Google met landen waar NotebookLM wordt aangeboden, die van de Gemini-webapp. Houdt Google het adres voor een land dat niet in de lijst staat, dan is het resultaat Onbekend. NotebookLM gaat ook uit van het land van je Google-account, dat geen enkele controle kan zien.",
+        "qwen": "Opent chat.qwen.ai, dat moet antwoorden zonder het adres af te wijzen of te zeggen dat Qwen niet beschikbaar is in de regio. Qwen publiceert geen lijst met landen, dus niets anders beslist. Het getoonde land is dat van het adres.",
+        "metaAi": "Opent meta.ai, de site van de Meta AI-app en de Muse-modellen ervan, die moet antwoorden zonder het adres af te wijzen of te zeggen dat Meta AI niet beschikbaar is in de regio. Meta biedt het nergens aan in de landen onder sancties, Rusland en China: daar beslist het land van het adres.",
+        "perplexity": "Opent perplexity.ai. Vraagt de site eerst de browser te bewijzen dat het een mens is, zoals bij veel proxy’s, dan wordt in plaats daarvan de API van Perplexity gevraagd, die zonder account antwoordt. Het getoonde land is het land waarin de site het adres plaatst.",
+        "youtubeMusic": "Opent youtube.com/musicpremium en zoekt een abonnement dat te koop is (de prijs, de proefknop), zoals bij YouTube Premium. YouTube verkoopt Music Premium alleen waar het het adres plaatst en zegt elders \"Premium is niet beschikbaar in jouw land\".",
+        "playstation": "Opent playstation.com zonder de doorverwijzing te volgen. Het netwerk van Sony wijst adressen af die het wantrouwt (\"Access Denied\") en stuurt de andere naar de site van hun land. PlayStation Network wordt niet aangeboden in Rusland, Belarus en de landen onder sancties.",
+        "aws": "Opent aws.amazon.com en de aanmeldpagina van de AWS-console. Opent maar een van beide, dan is het resultaat Gedeeltelijk. AWS gaat ook uit van het land en de betaalkaart van je account, die geen enkele controle kan zien.",
+        "ipType": "Vraagt ipquery.io waar het adres is dat de diensten zien, en of het van een datacenter, een VPN, een proxy of Tor is, wat sites ertoe brengt het af te wijzen, met de risicoscore en het netwerk ervan. Cloudflare geeft het land als ipquery.io niet antwoordt."
+      },
+      "address": {
+        "title": "Het adres dat de diensten zien",
+        "network": "Netwerk",
+        "isp": "Aanbieder",
+        "timeZone": "Tijdzone",
+        "coordinates": "Coördinaten",
+        "risk": "Risicoscore",
+        "riskLow": "laag",
+        "riskMedium": "gemiddeld",
+        "riskHigh": "hoog",
+        "kinds": {
+          "residential": "Woonadres",
+          "datacenter": "Datacenter",
+          "vpn": "VPN",
+          "proxy": "Proxy",
+          "tor": "Tor",
+          "mobile": "Mobiel"
+        },
+        "source": "Volgens ${source}",
+        "copy": "Het adres kopiëren",
+        "copied": "Adres gekopieerd"
+      }
     },
     "windowClosing": {
       "askEachTime": "Elke keer vragen",
@@ -1167,7 +2476,8 @@
       "hidePassword": "Wachtwoord verbergen"
     },
     "qrScanner": {
-      "notFound": "Geen QR-code gevonden in deze afbeelding"
+      "notFound": "Geen QR-code gevonden in deze afbeelding",
+      "cameraFailed": "De camera is niet gestart. Je kunt in plaats daarvan een afbeelding van de code kiezen."
     },
     "crashReport": {
       "recommended": "Aanbevolen",
@@ -1179,6 +2489,23 @@
       "notEncrypted": "Logs zijn niet versleuteld",
       "title": "Hiddify is de vorige keer gecrasht",
       "msg": "Stuur een rapport zodat we het oplossen. De logs gaan mee.",
+      "outOfMemoryTitle": "iOS heeft de VPN gesloten",
+      "outOfMemoryMsg": "Hij had meer geheugen nodig dan iOS toestaat. Verstuur een rapport zodat we het kunnen oplossen. De logboeken gaan mee.",
+      "closedByDeviceTitle": "Je apparaat heeft Hiddify gesloten",
+      "closedByDeviceMsg": "De VPN is gestopt, maar dit was geen crash. Schakel batterijbesparing voor Hiddify uit om hem aan te houden, en sta automatisch starten toe als je telefoon die instelling heeft.",
+      "closedByDeviceSteps": {
+        "msg": "De VPN is ook gestopt. Dit was geen crash. Zo houd je hem aan:",
+        "recents": "Houd hem in recente apps",
+        "recentsMsg": "Veeg Hiddify niet weg, of vergrendel hem daar.",
+        "battery": "Batterij",
+        "batteryMsg": "Laat Hiddify zonder beperkingen draaien.",
+        "batteryButton": "Optimalisatie uitschakelen",
+        "autostart": "Automatisch starten",
+        "autostartMsg": "Sta het toe, als je telefoon die instelling heeft.",
+        "appSettings": "App-instellingen openen",
+        "sendReport": "Een rapport versturen",
+        "dontShowAgain": "Niet meer tonen"
+      },
       "sendHiddify": "Naar Hiddify sturen",
       "sendHiddifyMsg": "De app uploadt het rapport zelf",
       "sent": "Rapport verstuurd. Bedankt!",
@@ -1255,16 +2582,28 @@
       "pickByHand": "Kies de proxy’s zelf",
       "region": "Regio",
       "anyRegion": "Elke regio",
+      "sameCountry": "Uitgang in het land van de server",
+      "sameCountryHint": "Laat proxy’s weg waarvan de server en uitgang in verschillende landen liggen, en sommige achter een CDN",
+      "kind": "Protocol",
+      "anyKind": "Elk protocol",
+      "protocols": "Protocollen",
+      "transports": "Transporten",
       "keepAnswering": "Werkende houden",
       "keepingAnswering": "Alleen werkende draaien",
       "answering": "Werkend",
       "everyOne": "Alle",
+      "keepingFirst": "De eerste $n die werken blijven wakker, de rest slaapt",
       "quick": "Snelle test",
       "quickHint": "Stopt zodra de snelste zijn gevonden",
       "quickHelp": "Wat doet dit?",
       "quickFirst": "De snelste van de vorige keer worden eerst getest",
       "quickStop": "Het testen stopt zodra de rest eerder langzamer was",
-      "quickNew": "Nieuwe proxy’s, en proxy’s die een dag niet zijn getest, worden altijd getest"
+      "quickNew": "Nieuwe proxy’s, en proxy’s die een dag niet zijn getest, worden altijd getest",
+      "firstFound": "Stoppen bij de eerste werkende",
+      "firstFoundHint": "Stopt zodra $found proxy’s werken en houdt de $keep snelste",
+      "firstFoundStop": "Het testen stopt zodra $found proxy’s antwoorden. De $keep snelste ervan blijven, de rest wordt niet getest",
+      "firstFoundSaves": "Bespaart data, batterij en geheugen bij een groot abonnement waarvan weinig proxy’s werken",
+      "firstFoundLater": "Elk uur worden de andere opnieuw getest en een snellere neemt een plaats in"
     },
     "keepTags": {
       "title": "Proxy’s kiezen",
@@ -1286,6 +2625,9 @@
       "wake": "Alle laten draaien om te testen",
       "offline": "Maak verbinding om hun ping te zien en ze te testen.",
       "offlineTitle": "Niet verbonden",
+      "otherProfileTitle": "Niet het actieve profiel",
+      "otherProfile": "Een ander profiel is actief. Schakel over naar dit profiel en maak verbinding om de ping ervan te zien.",
+      "switchProfile": "Overschakelen",
       "shown": "$n getoond",
       "noMatch": "Geen proxy komt overeen",
       "chosenHint": "Tik hierboven op een proxy om hem te kiezen",
@@ -1294,6 +2636,8 @@
       "protocol": "Protocol",
       "country": "Regio",
       "anyProtocol": "Elk protocol",
+      "transport": "Transport",
+      "anyTransport": "Elk transport",
       "anyCountry": "Elke regio",
       "otherCountries": "Overige"
     },
@@ -1341,6 +2685,19 @@
       "join": "Kanaal joinen"
     }
   },
+  "desktopControl": {
+    "profiles": "Profiel",
+    "proxies": "Proxy",
+    "moreProxies": "Alle proxy’s…",
+    "copyProxyCommand": "Proxyopdracht voor terminal kopiëren",
+    "shellPosix": "Bash / Zsh",
+    "shellPowershell": "PowerShell",
+    "shellCmd": "Opdrachtprompt",
+    "proxyCommandCopied": "Proxyopdracht gekopieerd: plak hem in een terminal",
+    "localPortClosed": "De lokale proxy is gesloten in VPN-modus. Schakel “Open houden in VPN-modus” in onder Lokale proxy om hem vanuit een terminal te gebruiken.",
+    "killSwitchKeepsVpn": "De kill switch houdt de VPN-modus aan",
+    "noOtherMode": "Er is geen andere modus om naar over te schakelen"
+  },
   "connection": {
     "tapToConnect": "Tik om te verbinden",
     "connect": "Verbinden",
@@ -1357,6 +2714,8 @@
     "errorDetails": "Foutdetails",
     "reconnect": "Opnieuw verbinden",
     "reconnectMsg": "Opnieuw verbinden om wijzigingen toe te passen…",
+    "linkConnectAsk": "Een link vraagt Hiddify om verbinding te maken. Nu verbinden?",
+    "linkDisconnectAsk": "Een link vraagt Hiddify om de verbinding te verbreken. Nu verbreken?",
     "forwarding": {
       "title": "IP-doorsturen in Windows blokkeert de VPN",
       "message": "Het staat aan voor “${adapter}”. Als je het uitschakelt, stoppen de mobiele hotspot en het delen van internet daarop. Hiddify zet het weer aan als je de verbinding verbreekt.",
@@ -1387,6 +2746,8 @@
     }
   },
   "errors": {
+    "githubUnreachable": "Downloaden van GitHub is mislukt. GitHub is op dit netwerk mogelijk geblokkeerd. Maak verbinding met een proxy en probeer het opnieuw, of stel een GitHub-proxy in bij Instellingen › Routering.",
+    "tryAgain": "Opnieuw proberen",
     "unexpected": "Onverwachte fout",
     "connection": {
       "unexpected": "Onverwachte verbindingsfout",
@@ -1400,7 +2761,36 @@
       "notFound": "Profiel niet gevonden",
       "invalidConfig": "Ongeldige configuratie",
       "invalidUrl": "Ongeldige URL",
-      "canceledByUser": "Geannuleerd door gebruiker"
+      "canceledByUser": "Geannuleerd door gebruiker",
+      "content": {
+        "empty": {
+          "title": "Het abonnement is leeg",
+          "why": "De server van de VPN-aanbieder heeft op deze link niets verstuurd."
+        },
+        "html": {
+          "title": "De link opende een webpagina",
+          "why": "De server van de VPN-aanbieder heeft een webpagina verstuurd, geen abonnement. De link is mogelijk onjuist, of de pagina vraagt je om aan te melden."
+        },
+        "text": {
+          "title": "Dit is gewone tekst",
+          "why": "Er zit geen link of configuratie in. Kopieer de hele link of configuratie en probeer het opnieuw."
+        },
+        "unreadable": {
+          "title": "Geen server gevonden in het abonnement",
+          "why": "Hiddify kon geen enkele server lezen in wat het ontving."
+        },
+        "tips": [
+          "Haal de link opnieuw op bij je VPN-aanbieder en kopieer hem volledig",
+          "De link is mogelijk voor een andere app gemaakt: vraag je VPN-aanbieder om een link die in Hiddify werkt"
+        ],
+        "received": "Wat is ontvangen",
+        "headers": "Headers",
+        "body": "Inhoud",
+        "noHeaders": "Geen headers: de inhoud is geplakt of geopend",
+        "truncated": "De eerste $shown van $total bytes",
+        "copy": "Het ontvangene kopiëren",
+        "reason": "Reden"
+      }
     },
     "download": {
       "details": "Details",
@@ -1434,6 +2824,14 @@
         "tips": [
           "Controleer of je de hele link hebt gekopieerd",
           "Vraag je VPN-aanbieder om een nieuwe link: het abonnement is misschien verwijderd"
+        ]
+      },
+      "authRequired": {
+        "title": "Deze link heeft een gebruikersnaam en wachtwoord nodig",
+        "why": "De server van dit abonnement vraagt je om aan te melden.",
+        "tips": [
+          "Voeg de link opnieuw toe en voer de gebruikersnaam en het wachtwoord in die je VPN-aanbieder je gaf",
+          "Neem contact op met je VPN-aanbieder als je ze niet hebt"
         ]
       },
       "denied": {
@@ -1540,7 +2938,8 @@
       "unexpected": "Onverwachte storing",
       "missingVpnPermission": "VPN-toestemming ontbreekt",
       "missingNotificationPermission": "Toestemming voor meldingen ontbreekt",
-      "core": "Kernfout"
+      "core": "Kernfout",
+      "serviceLost": "De VPN-service is gestopt"
     },
     "singbox": {
       "serviceNotRunning": "De service draait niet",
@@ -1548,6 +2947,7 @@
       "missingPrivilegeMsg": "De VPN-modus kan niet starten. Start de app opnieuw als beheerder of wijzig de servicemodus.",
       "tunAddressInUse": "Een andere VPN is actief",
       "tunAddressInUseMsg": "De VPN-modus kan niet starten. Schakel de andere VPN uit of wijzig de servicemodus.",
+      "ruleDns": "Kan geen verbinding maken door de regel ‘${rule}’",
       "portUnavailable": "Poort ${port} is niet beschikbaar",
       "portUnavailableMsg": "Het systeem of een andere app gebruikt deze. Kies een andere poort in de instellingen.",
       "portUnavailableOffer": "Het systeem of een andere app gebruikt deze. Hiddify kan in plaats daarvan poort ${newPort} gebruiken. Apps en apparaten die u met poort ${port} hebt ingesteld, hebben de nieuwe nodig.",
