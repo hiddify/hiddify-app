@@ -44,6 +44,7 @@
     "hide": "Gizlət",
     "exit": "Çıx",
     "reset": "Sıfırla",
+    "invalidValue": "Yanlış dəyər",
     "done": "Hazırdır",
     "decline": "Rədd et",
     "agree": "Razıyam",
@@ -103,11 +104,53 @@
   "pages": {
     "home": {
       "title": "Ana səhifə",
-      "quickSettings": "Sürətli parametrlər"
+      "quickSettings": "Sürətli parametrlər",
+      "quickSettingsEdit": "Bu vərəqdə göstərilən parametrləri seçin",
+      "quickSettingsCustomize": "Fərdiləşdir",
+      "quickSettingsEditDone": "Hazırdır",
+      "tapProfileToSwitch": "Profilləri dəyişmək üçün profilə toxunun"
+    },
+    "homeWidget": {
+      "openApp": "Hiddify-ı aç",
+      "tapAgainToStop": "Dayandırmaq üçün yenidən toxunun",
+      "actions": {
+        "update": "Abunəliyi yenilə",
+        "profile": "Profil seç",
+        "extra": "Əlavə təhlükəsizlik",
+        "unblocker": "Blokaçan",
+        "ipv6": "IPv6",
+        "apps": "Tətbiqə görə marşrutlaşdırma",
+        "lan": "Bağlantı paylaşımı",
+        "killswitch": "Kill switch",
+        "mode": "Proksi rejimi"
+      },
+      "config": {
+        "title": "Vidjet parametrləri",
+        "buttons": "Düymələr",
+        "buttonsHint": "Vidjetin altında bir sırada göstərilir",
+        "save": "Yadda saxla",
+        "noProfiles": "Profillərinizin burada görünməsi üçün Hiddify-ı bir dəfə açın."
+      }
     },
     "proxies": {
       "title": "Proksilər",
       "sort": "Proksiləri sırala",
+      "filter": {
+        "title": "Proksiləri filtrlə",
+        "hopNote": "Yalnız $hop proksilərini “$profile” profilindən götürəndə istifadə olunur.",
+        "subtitle": "Yalnız uyğun gələn proksilər işləyir. Daha yavaşları dincəlir.",
+        "maxPing": "Ən yüksək pinq (ms)",
+        "currentPing": "Cari proksi: $ping ms",
+        "more": "Daha çox seçim",
+        "protocol": "Protokol",
+        "any": "İstənilən",
+        "clear": "Təmizlə",
+        "noMatch": "Filtrə uyğun proksi yoxdur",
+        "hide": "Gizlət",
+        "insecure": "Etibarsız",
+        "invalid": "Yanlış"
+      },
+      "invalidConfig": "Bu konfiqurasiyada xəta var, ona görə qoşula bilmir",
       "testDelay": "Gecikməni yoxla",
       "empty": "Əlçatan proksi yoxdur",
       "connectToSeeProxies": "Proksiləri görmək üçün qoşulun",
@@ -116,23 +159,40 @@
       "unknownIp": "Naməlum IP",
       "checkingIp": "IP yoxlanılır…",
       "switchFailed": "Bu proksiyə keçmək alınmadı. Yenidən cəhd edin.",
+      "testFailed": "Proksiləri yoxlamaq alınmadı. Yenidən cəhd edin.",
       "notResponding": "Cavab vermir",
       "noneResponding": "Heç bir proksi cavab vermir",
+      "mainGroup": "Əsas",
+      "ruleGroupNote": "Marşrutlaşdırma qaydası öz saytlarını bu qrup vasitəsilə göndərir: adı “${filter}” ilə uyğun gələn proksilər. Onlardan birini seçin və ya “Ən sürətli” seçsin.",
+      "deepSearch": {
+        "title": "Axtarışa davam edilsin?",
+        "message": "${name} bir dəqiqə ərzində keçid yolu axtardı (WARP son nöqtəsi və ya Psiphon marşrutu) və tapa bilmədi. Dərin axtarış vaxt limiti olmadan axtarmağa davam edir. Bu saatlarla çəkə, çoxlu batareya və CPU sərf edə bilər.",
+        "start": "Dərin axtarış",
+        "notNow": "İndi yox",
+        "failed": "Dərin axtarışı başlatmaq alınmadı.",
+        "regionTitle": "${region} regionunda server yoxdur?",
+        "regionMessage": "${name} bir dəqiqə ərzində ${region} regionunda Psiphon serveri axtardı və heç birinə çata bilmədi: bu şəbəkə oradakı bütün serverləri blokluyor ola bilər. İstənilən ölkə ilə Psiphon daha çox serverdən və CDN üzərindən keçən marşrutlardan istifadə edə bilər. Dərin axtarış yalnız ${region} regionunda vaxt limiti olmadan axtarmağa davam edir; bu saatlarla çəkə, çoxlu batareya və CPU sərf edə bilər.",
+        "anyRegion": "İstənilən ölkədən istifadə et"
+      },
       "sortOptions": {
         "unsorted": "Standart",
         "name": "Əlifba sırası ilə",
         "delay": "Gecikməyə görə",
         "usage": "İstifadəyə görə",
         "upload": "Yükləmə sürətinə görə",
-        "download": "Endirmə sürətinə görə"
+        "download": "Endirmə sürətinə görə",
+        "lastUse": "Son istifadəyə görə"
       },
       "ipInfo": {
         "address": "IP ünvanı",
         "country": "Ölkə",
-        "organization": "Təşkilat"
+        "organization": "Təşkilat",
+        "serverCountry": "Serverin ölkəsi",
+        "exitCountry": "Çıxış ölkəsi"
       },
       "delay": {
         "result": "Gecikmə: ${delay}ms",
+        "ping": "${ms} ms",
         "timeout": "Gecikmə testinin vaxtı bitdi",
         "unavailable": "Əlçatan deyil",
         "testing": "Gecikmə: yoxlanılır…"
@@ -147,6 +207,16 @@
         "resting": "Yuxuda"
       },
       "signalStyle": "Siqnal üslubu",
+      "usedBefore": "Əvvəl istifadə olunub",
+      "clearUsedMarks": "İstifadə işarələrini təmizlə",
+      "clearUsedMarksFailed": "İstifadə işarələrini təmizləmək alınmadı. Yenidən cəhd edin.",
+      "flag": {
+        "title": "Bayraq göstərir",
+        "bubble": "Çıxış, server balonda",
+        "both": "Server və çıxış, bölünmüş",
+        "server": "Serverin ölkəsi",
+        "exit": "Çıxış ölkəsi"
+      },
       "keepTop": {
         "picking": "$count proksidən ən sürətli $keep seçilir…",
         "pickingBody": "Bütün proksilər bir dəfə yoxlanılır, sonra yalnız ən sürətliləri işləməyə davam edir.",
@@ -171,6 +241,8 @@
         "restingHint": "Yatan proksi yüklənməyib. Oyatmaq üçün toxunun: yüklənir və yoxlanılır. Sancmaq üçün uzun basın.",
         "restingTitle": "$n proksi yatıb",
         "restingWhy": "Yalnız ən sürətlilər oyaq qalır, beləliklə cihazınız sürətli qalır, batareya və data qənaət olunur. İstədiyinizi oyatmaq üçün toxunun.",
+        "retest": "Yenidən yoxla",
+        "retesting": "Yoxlanılır… $n qalıb",
         "fasterElsewhere": "Digər bölgələrdəki $n proksi daha sürətlidir",
         "anyRegion": "Bütün bölgələri göstər",
         "running": "işləyir",
@@ -178,6 +250,7 @@
         "untested": "yoxlanılmağı gözləyir…",
         "modeTop": "Ən sürətli $keep",
         "modeWorking": "Yalnız işləyənlər",
+        "modeWorkingMax": "İşləyənlər · ən çox $n",
         "modeChosen": "Seçdikləriniz",
         "onlyAnswer": "Ən sürətli $keep · yalnız $n cavab verir",
         "working": "işləyir",
@@ -187,7 +260,13 @@
         "test": "Yükləmə sürətini yoxla",
         "failed": "Sürət testini başlatmaq alınmadı",
         "hint": "Toxunun: yükləmə sürəti · Basıb saxlayın: endirmə sürəti",
-        "hintBoth": "Toxunun: hər iki sürət · Basıb saxlayın: endirmə sürəti"
+        "hintBoth": "Toxunun: hər iki sürət · Basıb saxlayın: endirmə sürəti",
+        "queued": "Yoxlanma növbəsi gözlənilir"
+      },
+      "speedCheck": {
+        "title": "Avtomatik sürət yoxlaması",
+        "passed": "${seconds} san.-də keçdi",
+        "failed": "Alınmadı"
       },
       "speedTest": {
         "title": "Sürət testi",
@@ -212,7 +291,10 @@
         "cleared": "Təmizlənib",
         "which": "Hansı proksilər",
         "shown": "Göstərilən ($n)",
-        "chosen": "Seçilən ($n)"
+        "chosen": "Seçilən ($n)",
+        "untested": "Yoxlanılmayıb ($n)",
+        "parallel": "Eyni anda proksilər",
+        "parallelNote": "Bir neçəsini eyni anda yoxlamaq daha sürətlidir, lakin onlar internetinizi bölüşür, ona görə hər biri daha aşağı sürət göstərir. Bir-bir yoxlamaq ən dəqiqdir."
       },
       "single": {
         "share": "Paylaş",
@@ -224,6 +306,24 @@
         "editConfirm": "Köçür və redaktə et",
         "savedAsProfile": "“${name}” yeni profilinə köçürüldü",
         "failed": "Bu proksinin konfiqurasiyasını oxumaq alınmadı"
+      },
+      "insecure": {
+        "badge": "Etibarsız",
+        "title": "Bu proksi təhlükəsiz deyil",
+        "plaintext": "Bu cihaz ilə proksi serveri arasındakı trafiki heç nə şifrələmir: TLS istifadə etmir və öz şifrələməsi yoxdur. Şəbəkəniz, internet provayderiniz və ya onu filtrləyən hər kəs göndərdiyiniz və aldığınız məlumatı oxuya və dəyişə bilər.",
+        "noCipher": "Bu proksinin şifrələməsi söndürülüb (“none” üsulu) və yerinə TLS yoxdur. Şəbəkəniz, internet provayderiniz və ya onu filtrləyən hər kəs göndərdiyiniz və aldığınız məlumatı oxuya və dəyişə bilər.",
+        "weakCipher": "Bu proksi trafiki yalnız zəif üsulla (məsələn, table, rc4 və ya xor) qarışdırır, yolda hər kəs onu aça bilər, ona görə oxunub dəyişdirilə bilər.",
+        "tlsInsecure": "Bu proksi TLS-i sabitlənmiş sertifikat olmadan etibarsız rejimdə istifadə edir: istənilən sertifikatı qəbul edir, ona görə yolda hər kəs serverin yerinə keçib trafikinizi oxuya və ya dəyişə bilər.",
+        "unknown": "Nüvə bu proksini təhlükəsiz deyil kimi qeyd etdi ($reason).",
+        "advice": "HTTPS olan saytlar qorunmuş qalır, lakin qalan hər şey, o cümlədən DNS və daxil olduğunuz saytlar görünə bilər. TLS, REALITY və ya öz şifrələməsi olan proksiyə üstünlük verin və ya provayderinizdən təhlükəsiz konfiqurasiya istəyin."
+      },
+      "serverUpgrade": {
+        "badge": "Server yenilənməlidir",
+        "title": "Bu server yenilənməlidir",
+        "realityClassicalKeyShare": "Bu REALITY serveri Hiddify-ın cari versiyalarının əl sıxmasına cavab vermədi, ona görə Hiddify ona köhnə, daha kiçik əl sıxması ilə qoşulur. Bu ehtiyat üsul müvəqqətidir və ${date} tarixində silinəcək: bundan sonra server yenilənməsə, Hiddify ilə işləməyəcək.",
+        "unknown": "Bu server ${date} tarixində silinəcək uyğunluq rejiminə ($id) əsaslanır.",
+        "advice": "Bu serveri siz idarə edirsinizsə, onun Xray nüvəsini ən son versiyaya yeniləyin (3x-ui, Marzban və ya panelinizdə). İdarə etmirsinizsə, bu mesajı provayderinizə göndərin.",
+        "profile": "Bu profilin bir serveri yenilənməlidir"
       }
     },
     "profiles": {
@@ -267,14 +367,146 @@
           "footer": "Bu səhifə yalnız televizorda “Profil əlavə et” açıq olduqda və yalnız yerli şəbəkənizdə işləyir."
         }
       },
+      "fromDevice": {
+        "button": "Digər cihaz",
+        "title": "Digər cihazdan əlavə et",
+        "scan": "Hiddify olan telefonda bu kodu Paylaş › Digər cihaza göndər bölməsindən skan edin. Və ya istənilən telefonun kamerası ilə skan edin, yaxud aşağıdakı ünvanı digər cihazda Hiddify-da və ya brauzerdə yazın.",
+        "sameNetwork": "Hər iki cihaz eyni yerli şəbəkədə olmalıdır. Firewall soruşarsa, Hiddify-a şəxsi şəbəkələrdə icazə verin.",
+        "noNetwork": "Bu kompüter yerli şəbəkədə deyil. Digər cihazdan keçid əlavə etmək üçün onu Wi-Fi-a və ya kabelə qoşun.",
+        "locked": "Çox sayda yanlış kod cəhd edildiyi üçün bu bloklandı. Yeni kod üçün bunu bağlayıb yenidən açın.",
+        "received": "Digər cihazdan alındı",
+        "from": "Göndərən: $address",
+        "page": {
+          "title": "Kompüterinizdəki Hiddify-a göndərin",
+          "intro": "Dörd sürətli addımda kompüterinizə abunəlik əlavə edin.",
+          "steps": {
+            "network": {
+              "title": "Eyni şəbəkəyə qoşulun",
+              "body": "Bu cihaz və kompüter eyni yerli şəbəkədə olmalıdır, əks halda bu səhifə kompüterə çata bilməz."
+            },
+            "copy": {
+              "title": "Keçidi köçürün",
+              "body": "Provayderinizdən abunəlik keçidini və ya hər hansı proksi keçidini və ya konfiqurasiyanı köçürün."
+            },
+            "paste": {
+              "title": "Bura yapışdırın",
+              "body": "Aşağıdakı xanaya toxunun, keçidi yapışdırın, sonra “Göndər” düyməsinə toxunun."
+            },
+            "confirm": {
+              "title": "Kompüterdə təsdiq edin",
+              "body": "Keçid kompüterdəki Hiddify-da görünür. Orada İdxal et düyməsini basın. Siz basana qədər heç nə əlavə olunmur."
+            }
+          },
+          "label": "Abunəlik keçidi",
+          "hint": "Abunəlik keçidini və ya konfiqurasiyanı yapışdırın",
+          "send": "Göndər",
+          "sentTitle": "Kompüterinizə göndərildi",
+          "sent": "İndi əlavə etmək üçün kompüterdə İdxal et düyməsini basın. Aşağıdan başqa keçid də göndərə bilərsiniz.",
+          "empty": "Əvvəlcə keçidi yapışdırın.",
+          "footer": "Bu səhifə yalnız kompüterdəki Hiddify-da “Digər cihaz” açıq olduqda və yalnız yerli şəbəkənizdə işləyir."
+        }
+      },
+      "qrImage": {
+        "button": "Ekrandakı QR",
+        "found": {
+          "one": "$n QR kod tapıldı",
+          "other": "$n QR kod tapıldı"
+        },
+        "add": {
+          "one": "$n profil əlavə et",
+          "other": "$n profil əlavə et"
+        },
+        "noCode": "QR kod tapılmadı",
+        "unreadable": "Şəkli oxumaq alınmadı",
+        "failed": "Ekranı çəkmək alınmadı",
+        "unsupported": "Bu masaüstü tətbiqlərə ekranı çəkməyə icazə vermir. QR kodu şəkil kimi yadda saxlayın və Fayl ilə əlavə edin.",
+        "permission": {
+          "title": "Ekran yazısına icazə verin",
+          "message": "Hiddify-ı Sistem parametrlərində aktiv edin.",
+          "openSettings": "Parametrləri aç"
+        }
+      },
+      "addFrom": {
+        "clipboardTip": "Keçid, konfiqurasiya və ya QR kod şəkli · $shortcut",
+        "fileTip": "Profil faylı və ya QR kod şəkli",
+        "screenTip": "Ekrandakı QR kodu seçin",
+        "clipboardNoText": "Əvvəlcə keçidi və ya konfiqurasiyanı köçürün",
+        "clipboardEmpty": "Əvvəlcə keçidi, konfiqurasiyanı və ya QR kod şəklini köçürün",
+        "fileEmpty": "Bu faylda profil və ya QR kod yoxdur"
+      },
+      "severalLinks": {
+        "title": "${n} profil əlavə edilsin?",
+        "message": "Mətndə bu ünvanlara keçidlər var:\n${hosts}",
+        "all": "Hamısını əlavə et",
+        "one": "Yalnız birincini"
+      },
+      "duplicate": {
+        "title": "Profil artıq əlavə edilib",
+        "message": "“${name}” artıq profillərinizdədir. Həmin profildən istifadə edək, yoxsa onun surətini yeni profil kimi əlavə edək?",
+        "useExisting": "Mövcud olandan istifadə et",
+        "addCopy": "Surət əlavə et"
+      },
       "update": "Profili yenilə",
       "viewAllProfiles": "Bütün profillərə bax",
       "activeProfileName": "Aktiv profilin adı: “${name}”",
       "nonActiveProfileName": "“${name}” profilini aktiv et",
+      "serverless": "Serversiz",
+      "serverlessHint": "Yalnız serversiz: onun proksiləri arada server olmadan saytlara birbaşa qoşulur. IP ilə bloklanan saytlara çatmaq mümkün olmur.",
       "freeSubNotFound": "Pulsuz abunəlik tapılmadı",
       "freeSubNotFoundForRegion": "“${region}” üçün pulsuz abunəlik tapılmadı",
       "failedToLoad": "Yükləmək alınmadı",
       "updateSubscriptions": "Abunəlikləri yenilə",
+      "credentials": {
+        "subscriptionTitle": "Abunəliyə daxil olun",
+        "subscriptionMsg": "Bu keçidin serveri istifadəçi adı və parol tələb edir. Onlar profilin keçidində saxlanılır.",
+        "openvpnTitle": "OpenVPN serverinə daxil olun",
+        "openvpnMsg": "“${name}” istifadəçi adı və parol tələb edir. Onlar profildə saxlanılır.",
+        "sstpTitle": "SSTP serverinə daxil olun",
+        "openconnectTitle": "OpenConnect serverinə daxil olun",
+        "wrong": "İstifadəçi adı və ya parol yanlışdır. Yenidən cəhd edin.",
+        "username": "İstifadəçi adı",
+        "trustTitle": "Bu servera etibar edilsin?",
+        "trustMsg": "“${name}” serverinin sertifikatı profilindəki orqan tərəfindən imzalanmayıb. Ona yalnız bu serveri tanıyırsınızsa etibar edin, məsələn, provayderiniz sizə bu barmaq izini veribsə. Bundan sonra profil yalnız bu sertifikatı qəbul edir.",
+        "trustChangedMsg": "“${name}” serverinin sertifikatı etibar etdiyiniz sertifikat deyil. Kimsə bağlantını ələ keçirə bilər. Yenisinə yalnız provayderiniz onun dəyişdiyini bildiribsə etibar edin.",
+        "fingerprint": "SHA-256 barmaq izi",
+        "publicKeyFingerprint": "Açıq açarın SHA-256 barmaq izi",
+        "trust": "Etibar et",
+        "saved": "Yadda saxlanıldı, yenidən qoşulur",
+        "saveFailed": "Profildə yadda saxlamaq alınmadı",
+        "challengeMsg": "“${name}” daxil olmaq üçün bir addım da tələb edir. Cavabınız yadda saxlanılmır.",
+        "challengeAnswer": "Kod",
+        "challengeFailed": "Server artıq bu cavabı gözləmir. Yenidən cəhd üçün yenidən qoşulun.",
+        "browserMsg": "Açılan brauzer pəncərəsində “${name}” hesabına daxil olun.",
+        "browserMissing": "Daxil olmaq üçün Chrome, Edge və ya Chromium quraşdırın, sonra yenidən qoşulun.",
+        "browserFailed": "Giriş səhifəsi açılmadı. Yenidən cəhd üçün yenidən qoşulun.",
+        "browserOldSystem": "Bu səhifə yüklənmirsə, sisteminizi yeniləyin: VPN rejimində daxil olmaq üçün ${system} və ya daha yeni versiya lazımdır."
+      },
+      "protection": {
+        "fullMsg": "Bu profil provayderi tərəfindən şifrələnib. Onunla qoşula bilərsiniz, lakin konfiqurasiyasına baxmaq, onu redaktə etmək və ya paylaşmaq olmaz.",
+        "fieldsMsg": "Bu profilin serverləri, ünvanları və sirləri şifrələnib. Digər parametrlərini dəyişə bilərsiniz.",
+        "cannotUnderstand": "Bu keçidi başa düşmürəm. Şifrələnmiş məzmundursa, onun parolunu daxil edin.",
+        "subscriptionLocked": "Bu abunəlik kilidli görünür. Kilidlidirsə, parolunu daxil edin. Tətbiq parolu növbəti yenilənmələr üçün profillə birlikdə saxlayır.",
+        "wrongPassword": "Parol yanlışdır. Yenidən cəhd edin.",
+        "password": "Parol",
+        "showPassword": "Parolu göstər",
+        "hidePassword": "Parolu gizlət",
+        "encryptedValue": "Şifrələnib",
+        "replace": "Əvəz et",
+        "unlock": "Parolla kilidi aç",
+        "unlockMsg": "Bu profili adi profilə çevirmək üçün provayderin verdiyi şifrəaçma parolunu daxil edin.",
+        "unlocked": "Profil artıq adi profildir",
+        "cannotOpen": "Hiddify-ın bu quruluşu tətbiq üçün şifrələnmiş konfiqurasiyaları aça bilmir. Rəsmi quruluşdan istifadə edin.",
+        "notALinkOrConfig": "Şifrələnmiş məzmunu açmaq alınmadı: ${reason}",
+        "persian": "Fars dili",
+        "english": "İngilis dili",
+        "lockPassword": "Parol (istəyə bağlı)",
+        "length": "${chars} simvol, ${sms} SMS",
+        "decryptionPassword": "Şifrəaçma parolu (istəyə bağlı)",
+        "decryptionPasswordHint": "Onunla və yalnız onunla konfiqurasiya yenidən adi konfiqurasiyaya çevrilə bilər",
+        "publicKey": "Konfiqurasiya şifrələmə açıq açarı",
+        "publicKeyMsg": "Provayderlər konfiqurasiyaları Hiddify üçün bu açarla şifrələyir (HiddifyCli config encrypt)."
+      },
+      "reorder": "Sıranı dəyişmək üçün sürüşdürün",
       "share": {
         "title": "Profili paylaş",
         "scanHint": "Bu profili əlavə etmək üçün başqa cihazda Hiddify ilə skan edin",
@@ -285,7 +517,91 @@
         "copy": "Köçür",
         "shareFile": "Paylaş",
         "saveFile": "Yadda saxla",
-        "tooLargeToCopy": "Buferə sığmayacaq qədər böyükdür: fayl kimi paylaşın və ya yadda saxlayın"
+        "tooLargeToCopy": "Buferə sığmayacaq qədər böyükdür: fayl kimi paylaşın və ya yadda saxlayın",
+        "toDevice": {
+          "button": "Digər cihaza göndər",
+          "scanHint": "Digər cihazda Hiddify-ı açın və profil əlavə etmək üçün + düyməsinə toxunun: televizor kodu orada göstərir, kompüter “Digər cihaz” altında göstərir. Sonra onu skan edin. Hər iki cihaz eyni şəbəkədə olmalıdır.",
+          "typeHint": "Digər cihazda Hiddify-ı açın, profil əlavə etmək üçün + düyməsinə toxunun və “Digər cihaz” seçin (televizor onu özü göstərir). Göstərilən ünvanı yazın. Hər iki cihaz eyni şəbəkədə olmalıdır.",
+          "typeLabel": "Ünvan",
+          "send": "Göndər",
+          "sent": "Göndərildi. Əlavə etmək üçün digər cihazda İdxal et düyməsini basın.",
+          "notCode": "Bu, Hiddify-ın bunun üçün göstərdiyi ünvan deyil. Onu göstərmək üçün digər cihazda profil əlavə etmək üçün + düyməsinə toxunun.",
+          "expired": "Digər cihaz bu ünvanda keçid qəbul etmir. Ünvanı yoxlayın və ya orada yenidən açıb yeni ünvandan istifadə edin.",
+          "busy": "Digər cihazda çox keçid gözləyir. Orada onları idxal edin və ya atın, sonra yenidən cəhd edin.",
+          "unreachable": "Digər cihaza çatmaq alınmadı. Hər ikisinin eyni şəbəkədə olduğuna və firewall-un Hiddify-a icazə verdiyinə əmin olun."
+        },
+        "mode": {
+          "lockStep": "Kilid",
+          "lockStepHint": "Hiddify tətbiqi üçün şifrələ",
+          "lockNone": "Yoxdur",
+          "lockNoneHint": "Hər kəs oxuya bilər",
+          "lockFields": "Vacib hissələr",
+          "lockFieldsHint": "Serverlər, ünvanlar və açarlar şifrələnir; qalanı redaktə oluna bilir",
+          "lockWhole": "Hamısı",
+          "lockWholeHint": "Hər şey şifrələnir; yalnız Hiddify onu işlədə bilər",
+          "linkOnly": "Yalnız keçid gizlədilir: abunəliyin məzmunu serverdən açıq şəkildə gəlir",
+          "noLockEncrypted": "Artıq şifrələnib: yalnız gizlədilə bilər",
+          "disguiseStep": "Gizlət",
+          "disguiseStepHint": "Adi mətn kimi göstər",
+          "disguiseNone": "Adi",
+          "disguiseNoneHint": "Mətn olduğu kimi",
+          "methodNames": {
+            "letters": "Hərflər",
+            "mini": "Mini",
+            "compact": "Sözlər",
+            "sentence": "Cümlələr",
+            "stealth": "Gizli",
+            "zwc": "Görünməz",
+            "compressed": "Sıxılmış"
+          },
+          "methodHints": {
+            "letters": "Dilin hərfləri və rəqəmləri, ən qısa",
+            "mini": "Cümlənin içində qısa kod",
+            "compact": "Səsləndirmək asan olan sözlər siyahısı",
+            "sentence": "Təbii görünən cümlələr",
+            "stealth": "Adi mətndə oxşar hərflər, yalnız bir neçə bayt üçün",
+            "zwc": "Adi mətndə görünməz simvollar: yalnız messencerlər üçün, SMS onları silə bilər",
+            "compressed": "Standart gz:// və ya zstd:// sıxması; yalnız uzun mətn üçün qısadır, gizlədilmir"
+          },
+          "addDecryptionPassword": "Şifrəaçma parolu əlavə et",
+          "openStep": "Açma parolu",
+          "openStepHint": "Mətni açmaq üçün lazımdır",
+          "openNone": "Yoxdur",
+          "openDevice": "Cihaz ID-si",
+          "openPassword": "Parol",
+          "openNoneHint": "Hiddify olan hər kəs aça bilər",
+          "openNoneReadableHint": "Hiddify olan hər kəs aça bilər və mətnin özü oxuna bilər",
+          "openNoneDisguisedHint": "Gizlədilmiş mətn həmişə Hiddify tətbiqi üçün şifrələnir: istənilən Hiddify onu açır",
+          "openDeviceHint": "Hiddify onu özü yalnız bu ID-li cihazda açır; başqa yerdə ID onun parolu olur. Onu alıcıya aid etmək üçün alıcının ID-sini yapışdırın. Boş buraxılsa, yalnız Hiddify tətbiqi lazımdır.",
+          "openPasswordHint": "Hiddify onu yalnız bu parolla açır. Boş buraxılsa, yalnız Hiddify tətbiqi lazımdır.",
+          "deviceId": "Cihaz ID-si (HWID)",
+          "shareText": "Mətni göndər",
+          "shareTextHint": "Mətnin özü, messencerə və ya SMS-ə",
+          "shareFile": "Faylı göndər",
+          "shareFileHint": "Əlavə kimi .${ext} faylı",
+          "saveDevice": "Yadda saxla",
+          "saveDeviceHint": "Onu bu cihazda .${ext} faylı kimi yadda saxlayın",
+          "tooLongForMethod": "Bu mətn onun üçün çox uzundur",
+          "qrShortest": "QR kod üçün olduğu kimi çox uzundur: kod eyni məlumatı ən qısa formada saxlayır",
+          "miniBefore": "Koddan əvvəlki mətn",
+          "miniAfter": "Koddan sonrakı mətn",
+          "miniHint": "Kod bunların arasında yerləşir. Hazır cümlə üçün boş buraxın.",
+          "carrierTitle": "Daşıyıcı mətn",
+          "carrierZwcHint": "Görünən mesaj; məlumat onun içində görünməz şəkildə gizlənir. Hazır mətn üçün boş buraxın.",
+          "carrierStealthHint": "Oxşar hərfləri məlumat daşıyan adi mətn; nə qədər uzundursa, bir o qədər çox saxlayır. Hazır mətn üçün boş buraxın.",
+          "langTitle": "Mətnin dili",
+          "langRu": "Rus dili",
+          "langZh": "Çin dili",
+          "noGain": "Qazanc yoxdur",
+          "result": "Paylaşmağa hazırdır",
+          "chars": "${n} simvol",
+          "sms": "${n} SMS",
+          "smsUnsupported": "SMS-də dəstəklənmir: operatorlar görünməz simvolları silir. Messencerdə göndərin.",
+          "showAll": "Mətnin hamısını görmək üçün toxunun",
+          "fullText": "Mətnin hamısı",
+          "viewQr": "QR kod",
+          "tooLongForQr": "QR kod üçün çox uzundur: köçürün, göndərin və ya yadda saxlayın"
+        }
       },
       "msg": {
         "save": {
@@ -294,7 +610,9 @@
         "invalidUrl": "Yanlış URL",
         "skippedLinks": "Oxuna bilməyən konfiqurasiyalar: ${count}\n${reason}",
         "add": {
-          "failure": "Profil əlavə etmək alınmadı"
+          "failure": "Profil əlavə etmək alınmadı",
+          "filesPartial": "${added} əlavə edildi\n${failed} alınmadı: ${names}",
+          "tooManyLinks": "Çox keçid: ${count}\nBir dəfəyə ən çox ${max} əlavə edin."
         },
         "update": {
           "success": "Profil yeniləndi",
@@ -330,6 +648,42 @@
           "noTraffic": "Trafik qalmayıb",
           "updateFailing": "Yenilənmələr alınmır",
           "updateFailingSince": "Yenilənmələr ${date} tarixindən alınmır"
+        }
+      },
+      "updateAll": {
+        "title": "Abunəliklər yenilənir",
+        "doneTitle": "Yenilənmə bitdi",
+        "preparing": "Hazırlanır…",
+        "progress": "${done}/${total}",
+        "background": "Arxa planda davam et",
+        "pill": "Yenilənir ${done}/${total}",
+        "pillDone": "Yenilənmə bitdi",
+        "waiting": "Gözləyir",
+        "updating": "Yenilənir…",
+        "updated": "Yeniləndi",
+        "local(plural, param=count)": {
+          "one": "Fayldan olan $count profilin yenilənmək üçün keçidi yoxdur",
+          "other": "Fayllardan olan $count profilin yenilənmək üçün keçidi yoxdur"
+        },
+        "stat": {
+          "updated": "Yeniləndi",
+          "files": "Fayllar",
+          "failed": "Alınmadı"
+        },
+        "allGood": "Bütün abunəliklər aktualdır",
+        "none": "Yenilənəcək abunəlik yoxdur",
+        "gone": {
+          "title": "Artıq mövcud deyil",
+          "hint": "Provayderin serveri bu abunəliklərin mövcud olmadığını bildirir. Silinsinlər?"
+        },
+        "stale": {
+          "title": "3 gündən çoxdur alınmır",
+          "hint": "Bu abunəliklər 3 gündən çoxdur yenilənməyib. Silinsinlər?",
+          "since": "${date} tarixindən alınmır",
+          "delete(plural, param=count)": {
+            "one": "Sil: $count",
+            "other": "Sil: $count"
+          }
         }
       },
       "tools": {
@@ -401,6 +755,7 @@
       "lastUpdate": "Son yenilənmə",
       "form": {
         "nameHint": "Profilin adı",
+        "nameOptionalHint": "İstəyə bağlı. Boşdursa, abunəlikdən götürülür",
         "emptyName": "Ad tələb olunur",
         "invalidUrl": "Yanlış URL",
         "urlHint": "Tam konfiqurasiya URL-i",
@@ -413,7 +768,195 @@
         "adminPreferenceAskEachTime": "Hər dəfə soruş",
         "adminPreferencePreferAdmin": "Həmişə administrator icazəsindən istifadə et",
         "adminPreferencePreferNoAdmin": "Həmişə administrator icazəsi olmadan davam et",
-        "adminPreferenceReset": "Administrator icazəsini hər dəfə soruş"
+        "adminPreferenceReset": "Administrator icazəsini hər dəfə soruş",
+        "chainAppSetting": "Tətbiq parametri ($value)",
+        "chainProfileDefault": "Profil standartı ($value)"
+      },
+      "filter": {
+        "keepNames": "Yalnız uyğun gələn adlar",
+        "dropNames": "Uyğun gələn adları sil",
+        "namesHint": "Hər sətirdə bir dənə: mətn və ya requlyar ifadə",
+        "onlyThese": "Yalnız bunlar",
+        "removeThese": "Bunları sil",
+        "onlyTheseHint": "Yalnız işarələnənlər qalır. Qalan hər şey silinir.",
+        "removeTheseHint": "İşarələnənlər silinir. Qalan hər şey qalır.",
+        "noneLeft": "Filtr heç bir proksi qoymasa, hamısından istifadə olunur.",
+        "noneLeftNow": "Filtr heç bir proksi qoymur, ona görə hamısından istifadə olunur.",
+        "filteredOut": "Filtrdən çıxarılıb",
+        "filteredOutCount": "Filtrdən çıxarılıb: $total proksidən $count. Bunlar profildə qalır, lakin istifadə olunmur."
+      }
+    },
+    "configEditor": {
+      "aether": {
+        "title": "Aether",
+        "hint": "Pulsuz Cloudflare WARP, sizin üsulunuzla qurulub",
+        "protocol": "Protokol",
+        "protocolHint": "Bu proksinin Cloudflare-ə necə çatdığı. İkisi olduqda, ikincisi birincinin içində işləyir; bu daha çox gizlədir, lakin daha yavaşdır.",
+        "wireGuardHint": "Sürətlidir. Bəzi şəbəkələr onu tanıyıb bloklayır.",
+        "masqueHint": "Adi veb trafikinə bənzəyir.",
+        "transportSubtitle": "Trafikin Cloudflare-ə necə getdiyi.",
+        "http3Hint": "Şəbəkə UDP-yə icazə verdikdə daha sürətlidir.",
+        "http2Hint": "UDP-ni yavaşladan və ya bloklayan şəbəkələr üçün.",
+        "exitCountry": "Çıxış ölkəsi",
+        "exitCountryPsiphonHint": "Psiphon ilk əlaqəni bu ölkədən qurur, sonra trafik birbaşa gedir.",
+        "exitCountryNat64Hint": "Trafik bu ölkədəki ictimai şlüzdən keçir. O, trafikinizi oxuya bilməz.",
+        "obfuscation": "Obfuskasiya",
+        "obfuscationHint": "Bağlantının başlanğıcını gizlədən əlavə paketlər. Avto keçənləri axtarır.",
+        "off": "Söndürülüb",
+        "endpointSubtitle": "Bu proksinin qoşulduğu Cloudflare ünvanı.",
+        "endpointHint": "Skan edilməsi üçün boş buraxın və ya `162.159.198.2:443` kimi birini daxil edin.",
+        "scan": "Skan dərinliyi",
+        "scanHint": "Neçə ünvanın yoxlanılacağı. Gizli rejim diqqəti az çəkmək üçün bir neçəsini yavaş-yavaş yoxlayır.",
+        "scanFast": "Sürətli",
+        "scanBalanced": "Balanslı",
+        "scanThorough": "Hərtərəfli",
+        "scanStealth": "Gizli",
+        "ipVersion": "IP versiyası",
+        "reviewTwoSubtitle": "Bu, biri digərinin içində olan iki son nöqtə əlavə edir. Seçimlərini dəyişmək üçün siyahıdan birinə toxunun.",
+        "serverNameHint": "Filtrlərin gördüyü sayt adı. Bir neçəsini vergüllə ayırın."
+      },
+      "proxies": "Proksilər",
+      "endpoints": "Son nöqtələr",
+      "addProxy": "Proksi əlavə et",
+      "search": "Proksiləri axtar",
+      "editAsJson": "JSON kimi redaktə et",
+      "jsonTitle": "JSON kimi konfiqurasiya",
+      "emptyTitle": "Hələ proksi yoxdur",
+      "emptyBody": "Protokol seçin, qısa sehrbaz serveri, nəqliyyatı və təhlükəsizliyi qurur. Sonra hər seçimi dəyişə bilərsiniz.",
+      "noMatch": "“$query” sorğusuna uyğun proksi yoxdur.",
+      "duplicate": "Surətini yarat",
+      "remove": "Sil",
+      "removed": "$name silindi",
+      "removedDetour": "$name silindi. Onun vasitəsilə qoşulan proksilər indi birbaşa qoşulur.",
+      "invalidJson": "Düzgün JSON deyil: $error",
+      "notAnObject": "Konfiqurasiya JSON obyekti olmalıdır.",
+      "unparsable": "Bu konfiqurasiya JSON deyil, ona görə mətn kimi göstərilir.",
+      "learnMore": "Ətraflı öyrən",
+      "docs": "Sənədlər",
+      "newItem": "Yeni $protocol",
+      "editItem": "Proksini redaktə et",
+      "discardTitle": "Dəyişikliklər atılsın?",
+      "discardBody": "Bu proksidə etdiyiniz dəyişikliklər itəcək.",
+      "general": "Ümumi",
+      "security": "Təhlükəsizlik",
+      "transport": "Nəqliyyat",
+      "multiplex": "Multipleks",
+      "otherOptions": "Digər seçimlər",
+      "connectionOptions": "Bağlantı seçimləri",
+      "connectionOptionsHint": "Nüvənin servera necə çatdığı: başqa proksi, interfeys, vaxt aşımları və paket hiylələri vasitəsilə.",
+      "addOption": "Seçim əlavə et",
+      "searchOptions": "Seçimləri axtar",
+      "required": "Tələb olunur",
+      "invalidNumber": "Rəqəm daxil edin",
+      "outOfRange": "$min ilə $max arasında",
+      "invalidFormat": "Düzgün dəyər deyil.",
+      "durationHint": "Məsələn, 30s, 5m və ya 1h",
+      "defaultValue": "Standart",
+      "none": "Yoxdur",
+      "kind": "Növ",
+      "addItem": "Əlavə et",
+      "addEntry": "Giriş əlavə et",
+      "addValueHint": "Dəyər əlavə et",
+      "entryName": "Ad",
+      "entryValue": "Dəyər",
+      "unknownProtocol": "Nüvə “$type” protokolunu tanımır, ona görə JSON kimi redaktə olunur.",
+      "formView": "Forma",
+      "jsonView": "JSON",
+      "tagTaken": "Başqa proksinin artıq bu adı var.",
+      "loadFailed": "Konfiqurasiya redaktoru yüklənmədi: $error",
+      "pickTitle": "Proksi əlavə et",
+      "pickSubtitle": "Serverinizin istifadə etdiyi protokolu seçin.",
+      "pickSearch": "Protokolları axtar",
+      "endpointBadge": "Son nöqtə",
+      "addFromQr": "QR kodu skan et",
+      "addFromClipboard": "Keçidləri buferdən yapışdır",
+      "addManually": "Əllə qur",
+      "addManuallyHint": "Protokol seçin və serveri doldurun",
+      "importEmpty": "Proksi keçidi tapılmadı.",
+      "importFailed": "Keçidləri oxumaq alınmadı: $error",
+      "deviceFields": "Bu cihazın faylları və şəbəkə interfeysləri istifadə olunmur: ${fields}. Sertifikat və açarları konfiqurasiyanın özünə yerləşdirin.",
+      "importProtected": "Qorunan profili başqa profilə əlavə etmək olmaz.",
+      "imported(plural, param=count)": {
+        "one": "$count proksi əlavə edildi",
+        "other": "$count proksi əlavə edildi"
+      },
+      "cleanUp": {
+        "duplicates": "Dublikatlar",
+        "duplicateOf": "“$name” ilə eynidir",
+        "unreadableHint": "Protokol yoxdur və ya tətbiqin tanımadığı protokoldur"
+      },
+      "category": {
+        "popular": "Populyar",
+        "wireguard": "WireGuard, WARP və MASQUE",
+        "unblock": "Çətin şəbəkələr üçün",
+        "dnsTunnel": "DNS tunelləri",
+        "other": "Digər"
+      },
+      "wizard": {
+        "next": "Növbəti",
+        "back": "Geri",
+        "skip": "Keç",
+        "createDraft": "Qaralama yarat",
+        "step": "Addım $n/$total",
+        "missing": "Əvvəlcə * ilə işarələnmiş sahələri doldurun.",
+        "basicsTitle": "Server",
+        "basicsSubtitle": "Bu proksiyə ad verin və serverinin harada olduğunu göstərin.",
+        "nameLabel": "Ad",
+        "nameHint": "Proksi siyahısında göstərilir.",
+        "credentialsTitle": "Hesab",
+        "credentialsSubtitle": "Server sizi içəri buraxmaq üçün nə tələb edir. Bunları provayderiniz verir.",
+        "transportTitle": "Nəqliyyat",
+        "transportSubtitle": "Trafikin servera necə getdiyi. Serverin qurulduğu variantı seçin.",
+        "transportNone": "TCP",
+        "transportNoneHint": "Üstündə heç nə olmadan birbaşa TCP ilə. Şəbəkə icazə verdikdə ən sürətlisi.",
+        "transportWs": "Veb saytın WebSocket-inə bənzəyir. Cloudflare kimi CDN-lər üzərindən işləyir.",
+        "transportGrpc": "HTTP/2 üzərində gRPC-yə bənzəyir. gRPC buraxan CDN-lər üzərindən işləyir.",
+        "transportHttpupgrade": "Sadə HTTP yüksəltməsi, WebSocket-dən yüngül. Əksər CDN-lər üzərindən işləyir.",
+        "transportXhttp": "Xray-in XHTTP-si: trafiki adi HTTP sorğularına bölür. Gəzintidən ayırd etmək çətindir.",
+        "transportHttp": "Arada CDN olmadan HTTP/2 axınları.",
+        "transportQuic": "UDP üzərindən QUIC. Sürətlidir, lakin bəzi şəbəkələr UDP-ni bloklayır.",
+        "securityTitle": "Təhlükəsizlik",
+        "securitySubtitle": "Bağlantının necə şifrələndiyi və şəbəkədə necə göründüyü.",
+        "securityNone": "Yoxdur",
+        "securityNoneHint": "TLS yoxdur. Protokol özü şifrələməsə, yolda hər kəs trafiki oxuya bilər.",
+        "securityTls": "TLS",
+        "securityTlsHint": "İstənilən HTTPS sayt kimi şifrələnir və serverin sertifikatı yoxlanılır.",
+        "securityReality": "REALITY",
+        "securityRealityHint": "Real saytın kimliyini götürən TLS. Serverdə domen və ya sertifikat tələb etmir.",
+        "reviewTitle": "Yoxlama",
+        "reviewSubtitle": "Qaralama redaktorda açılır, orada əlavə etməzdən əvvəl hər seçimi dəyişə bilərsiniz."
+      },
+      "manual": {
+        "title": "Yeni profil",
+        "entry": "Proksilərdən profil qur",
+        "entryHint": "VLESS, WireGuard, WARP və digər proksiləri sehrbaz və forma ilə bir-bir əlavə edin.",
+        "subscriptionTitle": "Abunəlik keçidi",
+        "nameHint": "Məsələn, Mənim serverlərim",
+        "empty": "Əvvəlcə ən azı bir proksi əlavə edin."
+      },
+      "jsonEditor": {
+        "title": "Konfiqurasiya redaktoru:",
+        "results": "$n nəticə",
+        "changeEditor": "Redaktoru dəyiş",
+        "tree": "Ağac",
+        "text": "Mətn",
+        "expandAll": "Hamısını aç",
+        "collapseAll": "Hamısını yığ",
+        "format": "Formatla",
+        "copy": "Köçür",
+        "select": "Seç: $path",
+        "addObject": "Yeni obyekt əlavə et",
+        "insert": "Daxil et",
+        "append": "Sona əlavə et",
+        "string": "Sətir",
+        "number": "Rəqəm",
+        "boolean": "Məntiqi",
+        "object": "Obyekt",
+        "list": "Siyahı",
+        "delete": "Sil",
+        "search": "Axtar",
+        "next": "Növbəti",
+        "previous": "Əvvəlki"
       }
     },
     "logs": {
@@ -437,7 +980,14 @@
       "buffer": "Bufer",
       "diagnostics": "Diaqnostika hesabatı",
       "diagnosticsMsg": "Çökmə hesabatları, jurnallar və serversiz, parolsuz parametrləriniz, bir zip faylında",
-      "fullReport": "Tam hesabat"
+      "fullReport": "Tam hesabat",
+      "toPhone": {
+        "title": "Telefonunuza endirin",
+        "scan": "$name faylını endirmək üçün bu kodu telefonunuzun kamerası ilə skan edin.",
+        "sameNetwork": "Telefonunuz və bu televizor eyni Wi-Fi şəbəkəsində olmalıdır.",
+        "noNetwork": "Bu televizor yerli şəbəkədə deyil. Faylı telefonunuza endirmək üçün onu Wi-Fi-a qoşun.",
+        "downloaded": "Telefonunuza endirildi"
+      }
     },
     "about": {
       "title": "Haqqında",
@@ -445,17 +995,33 @@
       "checkForUpdate": "Yenilənməni yoxla",
       "betaUpdates": "Beta yenilənmələri",
       "betaUpdatesMsg": "Yeni versiyaları hamı üçün buraxılmazdan əvvəl əldə edin",
+      "autoCheckUpdates": "Yenilənmələri yoxla",
+      "autoCheckUpdatesMsg": "Tətbiq başlayanda və işləyərkən yeni versiyanı axtar: gündə bir dəfə, beta yenilənmələri ilə isə hər 6 saatdan bir. Yeni versiyalar çox vaxt yeni bloklardan keçir",
       "openWorkingDir": "İş qovluğunu aç",
       "sourceCode": "Mənbə kodu",
       "telegramChannel": "Telegram kanalı",
       "termsAndConditions": "İstifadə şərtləri",
       "privacyPolicy": "Məxfilik siyasəti",
       "reportProblem": "Problem barədə məlumat ver",
-      "reportProblemMsg": "Jurnalları və tətbiqin vəziyyətini tərtibatçılara göndərin"
+      "reportProblemMsg": "Jurnalları və tətbiqin vəziyyətini tərtibatçılara göndərin",
+      "appCommit": "Tətbiq commit-i",
+      "coreVersion": "Nüvə"
     },
     "settings": {
       "title": "Parametrlər",
       "resetTunnel": "VPN profilini sıfırla",
+      "hotkeys": {
+        "title": "Klaviatura qısayolları",
+        "toggleConnection": "Qoşul və ya bağlantını kəs",
+        "cycleServiceMode": "Növbəti xidmət rejiminə keç",
+        "off": "Söndürülüb",
+        "failed": "Qeydiyyatdan keçirmək alınmadı: başqa tətbiq tərəfindən tutulub və ya burada dəstəklənmir",
+        "failedLinux": "Qeydiyyatdan keçirmək alınmadı: başqa tətbiq tərəfindən tutulub və ya burada dəstəklənmir (Wayland). Əvəzində masaüstünüzün klaviatura parametrlərində “HiddifyCli app toggle” əmrini qısayola bağlaya bilərsiniz.",
+        "recordMsg": "Ctrl, Alt, Shift və ya ${meta} düyməsini basılı saxlayıb hərf, rəqəm, F1-dən F12-yə qədər düymə və ya Space basın. Esc ləğv edir.",
+        "needModifier": "Düymə ilə birlikdə Ctrl, Alt, Shift və ya ${meta} düyməsini basılı saxlayın",
+        "unsupportedKey": "Bu düymədən istifadə etmək olmaz: hərf, rəqəm, F1-dən F12-yə qədər düymə və ya Space seçin",
+        "inUse": "Bu qısayol artıq digər əməliyyat üçün təyin edilib"
+      },
       "options": {
         "import": {
           "clipboard": "Parametrləri buferdən idxal et",
@@ -468,6 +1034,10 @@
           "allToFile": "Bütün parametrləri fayla ixrac et"
         },
         "reset": "Parametrləri sıfırla"
+      },
+      "subscription": {
+        "title": "Cihaz məlumatı",
+        "subtitle": "User agent, cihaz ID-si və konfiqurasiya şifrələmə açarı"
       },
       "general": {
         "title": "Ümumi",
@@ -482,11 +1052,19 @@
         "enableAnalytics": "Analitikanı aktiv et",
         "enableAnalyticsMsg": "Tətbiqin yaxşılaşmasına kömək üçün cihazınızdan analitika və çökmə hesabatları göndər",
         "dynamicNotification": "Sürəti bildirişdə göstər",
+        "externalControl": "Digər tətbiqlərdən idarəetmə",
+        "externalControlMsg": "Shortcuts, Tasker və digər tətbiqlər VPN-i qoşa və ya kəsə bilər. Söndürülübsə, yalnız Hiddify-ı açırlar.",
         "hapticFeedback": "Titrəyişli əks-əlaqə",
         "alwaysOnVpn": "Həmişə aktiv VPN",
         "actionAtClosing": "Pəncərə bağlananda",
         "autoStart": "Girişdə başlat",
+        "autoStartMsg": "Çıxanda qoşulu idisə, yenidən qoşulur",
         "silentStart": "Yığılmış başlat",
+        "keepInDock": "Dock-da saxla",
+        "keepInTaskbar": "Tapşırıqlar panelində saxla",
+        "keepInDockMsg": "Pəncərə gizlədiləndə də işarə qalır; pəncərəni açmaq üçün ona klikləyin",
+        "trayModeLetter": "Rejimi tepsi işarəsində göstər",
+        "trayModeLetterMsg": "Qoşulduqda kiçik hərf rejimi göstərir: VPN üçün V, proksi üçün P, sistem proksisi üçün S, router üçün R",
         "ignoreBatteryOptimizations": "Batareya optimallaşdırmasını söndür",
         "ignoreBatteryOptimizationsMsg": "VPN-in ən yaxşı işləməsi üçün məhdudiyyətləri götür",
         "memoryLimit": "Yaddaş limiti",
@@ -495,9 +1073,62 @@
         "clashApiPort": "Clash API portu",
         "useSystemTlsEngine": "Mümkün olduqda sistemin TLS-indən istifadə et",
         "useSystemTlsEngineMsg": "TLS barmaq izi olmayan bağlantılar bu cihazda yoxlamadan keçdikdən sonra macOS, iOS və ya Windows-un TLS-indən istifadə edir; əks halda Chrome kimi görünürlər.",
+        "certificateStore": {
+          "title": "Etibarlı kök sertifikatlar",
+          "chrome": "Chrome siyahısı (tövsiyə olunur)",
+          "mozilla": "Mozilla siyahısı",
+          "system": "Bu cihazın siyahısı"
+        },
         "uploadTestSize": "Yükləmə testinin həcmi",
         "megabytes": "$n MB",
-        "speedTest": "Sürət testi"
+        "speedTest": "Sürət testi",
+        "subscriptionUserAgent": "Abunəlik user agent-i",
+        "subscriptionUserAgentDefault": "Standart: $userAgent",
+        "sendHwid": "Cihaz ID-sini (HWID) göndər",
+        "sendHwidMsg": "Cihaz sayı ilə məhdudlaşan abunəliklər üçün provayderinizə cihazlarınızı saymağa imkan verir",
+        "hwid": "Cihaz ID-si (HWID)",
+        "hwidMsg": "Hər abunəlik domeni bundan yaradılmış öz ID-sini alır. İstənilən dəyər təyin edin və ya yeni təsadüfi ID yaratmaq üçün sıfırlayın.",
+        "hwidAsIsMsg": "Hər abunəliyə olduğu kimi göndərilir. İstənilən dəyər, məsələn, başqa tətbiqin HWID-ni təyin edin və ya yeni təsadüfi ID yaratmaq üçün sıfırlayın.",
+        "uniqueHwid": "Hər provayder üçün fərqli cihaz ID-si",
+        "uniqueHwidMsg": "İki provayder eyni cihazı gördüyünü bilə bilməz. Aşağıdakı cihaz ID-sini olduğu kimi göndərmək üçün söndürün."
+      },
+      "autoSelect": {
+        "title": "Avtomatik seçim",
+        "subtitle": "Sizin üçün serverin necə seçildiyi",
+        "goal": "Məqsəd",
+        "lowest": "Ən sürətli",
+        "lowestDescription": "Ən aşağı pinqi olan server; açıq-aydın daha sürətli olana keçir",
+        "stable": "Ən sabit",
+        "stableDescription": "Sürətli serverdən başlayır və işləməyi dayandırana qədər onda qalır",
+        "spread": "Paylanma",
+        "spreadDescription": "Tətbiq və saytları üç yaxşı server arasında paylayır; hər sayt öz serverində qalır",
+        "firstAlive": "İlk işləyən",
+        "firstAliveDescription": "Profilin sırası ilə profilin işləyən ilk serveri",
+        "gaming": "Oyun",
+        "gamingDescription": "Aşağı və sabit pinq: serverlər hər dəqiqə jitter üçün də yoxlanılır",
+        "streaming": "Yayım",
+        "streamingDescription": "Sürətli və sabit, serveri nadir dəyişir: serverlər jitter üçün də yoxlanılır",
+        "speed": "Ən yüksək sürət",
+        "speedDescription": "Pinqi ən aşağı olan deyil, ən sürətli endirən server: hər testdən sonra ən sürətli serverlər bir-bir 512 KB və ya daha çox endirir. Daha çox trafik sərf edir",
+        "checkInterval": "Serverləri bu aralıqla yoxla",
+        "checkIntervalDefault": "$interval, bu məqsəd üçün standartdır",
+        "checkIntervalMinutes(plural)": {
+          "one": "$n dəqiqə",
+          "other": "$n dəqiqə"
+        },
+        "jitterNote": "Oyun və yayım hər serverin jitter-ini, yəni pinqinin nə qədər dəyişdiyini də ölçür: hər testdə bir neçə əlavə sorğu.",
+        "realSpeedTest": "Serverləri real ötürmə ilə yoxla",
+        "realSpeedTestDescription": "Ən sürətli serverlər yükləmə və endirməni də daşımalıdır; alınmayan yalnız başqa heç nə işləməyəndə istifadə olunur",
+        "realSpeedTestWarning": "Bu, çoxlu internet trafiki sərf edir: serverlərin hər testindən sonra seçdiyiniz həcmlər onlardan bir neçəsi vasitəsilə göndərilir və qəbul edilir. Məhdud data planında bundan çəkinin.",
+        "realSpeedTestNoSize": "Yükləmə və ya endirmə həcmi seçin: hər ikisi “yoxdur” olduqda heç nə yoxlanılmır.",
+        "realSpeedTestUpload": "Yükləmə həcmi",
+        "realSpeedTestDownload": "Endirmə həcmi",
+        "realSpeedTestMark": "Hər testdən sonra bu üsulla yoxlanılan serverlər proksilər səhifəsində spidometr işarəsi alır: keçənlər yaşıl, alınmayanlar qırmızı.",
+        "realSpeedTestNone": "Yoxdur",
+        "realSpeedTestKb": "$size KB",
+        "manualNote": "Proksilər səhifəsində əllə seçdiyiniz server burada yenidən məqsəd seçənə qədər saxlanılır.",
+        "balanceGroup": "Avto",
+        "spreadNow": "bir neçə server"
       },
       "routing": {
         "title": "Marşrutlaşdırma",
@@ -538,6 +1169,39 @@
             "validDomainSuffixEx": ".com və ya .ir",
             "validDomainSuffix": "Düzgün “Domen şəkilçisi”, məsələn:\n@:pages.settings.routing.routeRule.rule.validDomainSuffixEx",
             "builtinReadOnly": "Daxili qaydanı dəyişmək olmaz. Onun surətini yaradın və surəti redaktə edin.",
+            "proxyFilterTitle": "Hansı proksilər",
+            "proxyFilterModes": {
+              "all": "Bütün proksilər",
+              "contains": "Ad ehtiva edir",
+              "exact": "Ad belədir",
+              "regex": "Regex"
+            },
+            "proxyFilterExample": {
+              "contains": "germany",
+              "exact": "Germany 1",
+              "regex": "🇩🇪|germany"
+            },
+            "proxyFilterAll": "Bu qaydanın trafiki profilin hər proksisindən istifadə edə bilər.",
+            "proxyFilterContains": "Bu qaydanın trafiki yalnız adında “$text” olan proksilərdən keçir.",
+            "proxyFilterExact": "Bu qaydanın trafiki yalnız adı “$text” olan proksidən keçir.",
+            "proxyFilterRegex": "Bu qaydanın trafiki yalnız adı $text ilə uyğun gələn proksilərdən keçir.",
+            "proxyFilterGroup": "Böyük və kiçik hərflər eynidir. Onlar proksilər səhifəsində öz qrupunu alır, yalnız biri uyğun gələrsə, qayda ondan birbaşa istifadə edir; heç biri uyğun gəlmirsə, əsas proksi istifadə olunur.",
+            "proxyFilterHint": "Bütün proksilər. Və ya yalnız adı uyğun gələnlər, məsələn, 🇩🇪|germany: onlar proksilər səhifəsində öz qrupunu alır, yalnız biri uyğun gələrsə, qayda ondan birbaşa istifadə edir",
+            "proxyFilterContainsAny": "Bu qaydanın trafiki yalnız adında bunlardan hər hansı biri olan proksilərdən keçir.",
+            "proxyFilterExactAny": "Bu qaydanın trafiki yalnız bu adları daşıyan proksilərdən keçir.",
+            "proxyFilterChoose": "Proksiləri seçin",
+            "proxyFilterMissing": "Aktiv profilin heç bir proksisi uyğun gəlmir: $names",
+            "proxyFilterMissingAll": "Aktiv profilin heç bir proksisi uyğun gəlmir, ona görə bu qayda əsas proksidən istifadə edir.",
+            "proxyDnsTitle": "Bu qaydanın DNS serveri",
+            "proxyDnsHint": "İstəyə bağlı. Bu qaydanın domenlərini yalnız bu server, yuxarıda seçilən proksilərdən keçərək axtarır. Heç biri əlçatan deyilsə və ya əlavə təhlükəsizlik aktivdirsə, qayda bloklanır.",
+            "proxyDnsInvalid": "IP olan ünvan daxil edin, məsələn https://1.1.1.1/dns-query və ya tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Əvvəlcə bu qaydanın proksilərini ada görə seçin.",
+            "proxyDnsNeedsDomain": "Bu qaydaya domen əlavə edin: DNS serveri yalnız qaydanın öz domenlərini axtarır.",
+            "proxyDnsOnlyDomains": "Öz DNS serveri olan qaydada yalnız domenlər ola bilər. Silin: ${conditions}",
+            "proxyDnsFakeDns": "Saxta DNS aktiv olduqda qaydanın öz DNS serveri ola bilməz. DNS ayarlarında saxta DNS-i söndürün.",
+            "proxyFilterGroupBlocked": "Böyük və kiçik hərflər fərqlənmir. Heç biri uyğun gəlməsə, qayda bloklanır.",
+            "proxyFilterMissingAllBlocked": "Aktiv profilin heç bir proksisi uyğun gəlmir, ona görə bu qayda bloklanır.",
+            "validProxyFilter": "Düzgün requlyar ifadə, məsələn, 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Ad",
               "outbound": "Uyğun gəlsə çıxış",
@@ -554,7 +1218,9 @@
               "domain": "Domen",
               "domain_suffixe": "Domen şəkilçisi",
               "domain_keyword": "Domen açar sözü",
-              "domain_regex": "Domen regex"
+              "domain_regex": "Domen regex",
+              "proxy_filter": "Proksi filtri",
+              "proxy_dns": "DNS serveri"
             },
             "outbound(map)": {
               "proxy": "Proksi",
@@ -627,6 +1293,11 @@
               "other": "$n əlavə edildi"
             },
             "title": "Dəyişikliklərinizi paylaşın",
+            "bot": {
+              "where": "Bu tətbiq adlarını bir fayl kimi Telegram botumuza, $bot botuna göndərir. GitHub hesabı lazım deyil. Əvvəlcə botu açın, sonra faylı göndərin və Telegram-da botu seçin.",
+              "open": "Botu aç",
+              "send": "Faylı göndər"
+            },
             "action": "GitHub-da davam et"
           },
           "options": {
@@ -676,8 +1347,13 @@
           "br": "Braziliya (br)",
           "other": "Digər"
         },
+        "githubProxy": "GitHub proksisi",
+        "githubProxyNone": "Yoxdur: GitHub bloklanıbsa, tətbiqin siyahıları və yenilənmələri jsDelivr-dən gəlir",
         "resolveDestination": "Təyinatı həll et",
+        "resolveDestinationHint": "IP qaydalarının (region, LAN) onlara da tətbiq olunması üçün əvvəlcə domenləri axtarır; bir az yavaşdır",
         "ipv6Route": "IPv6",
+        "combineNetworks": "İnternet bağlantılarını birləşdir",
+        "combineNetworksHint": "Proksilərinizə çatmaq üçün Wi-Fi, mobil data və Ethernet-dən eyni vaxtda istifadə edir. Wi-Fi olsa belə mobil datadan istifadə edir.",
         "ipv6RouteHelpTitle": "IPv6 niyə söndürülüb?",
         "ipv6RouteTurnOnTitle": "IPv6 aktiv edilsin?",
         "ipv6RouteTurnOn": "Aktiv et",
@@ -689,15 +1365,43 @@
           "ipv4OnlyDescription": "Tətbiqlər yalnız IPv4 istifadə edir. IPv6 dərhal rədd edilir.",
           "preferIpv4Description": "Əvvəlcə IPv4. IPv6 yalnız onu daşıdığı təsdiqlənmiş proksi vasitəsilə.",
           "preferIpv6Description": "Əvvəlcə IPv6, yalnız onu daşıdığı təsdiqlənmiş proksi vasitəsilə."
+        },
+        "blockQuic": "QUIC-i blokla",
+        "blockQuicHelp": "QUIC (HTTP/3) UDP üzərindən işləyir. Serverinizə bağlantı TCP üzərindən getdikdə (məsələn, XHTTP, WebSocket və ya gRPC), onun içindəki QUIC yavaş işləyir və tətbiqlər TCP-yə keçməzdən əvvəl gözləyir.\n\nQUIC-i bloklamaq onu dərhal rədd edir, tətbiqlər dərhal TCP-dən istifadə edir. Birbaşa gedən trafik öz QUIC-ini saxlayır.\n\nStandart olaraq aktivdir. QUIC tələb edən abunəlik öz serverləri üçün onu \"block-quic: false\" başlığı ilə söndürə bilər.",
+        "blockQuicHint": "Tətbiqlər dərhal TCP-dən istifadə edir; abunəlik öz serverləri üçün bunu söndürə bilər",
+        "strictProxyFilter": "Uyğun proksisi olmayan qaydaları blokla",
+        "strictProxyFilterHint": "Qaydanın filtrinə heç bir proksi uyğun gəlmirsə və ya əlavə təhlükəsizlik aktivdirsə, trafiki əsas proksidən keçmək əvəzinə bloklanır",
+        "unownedTun": "Tətbiqsiz bağlantılar",
+        "unownedTunHelp": "VPN-dən kənarda saxlanılan tətbiq bağlantısını qəsdən VPN şəbəkəsinə bağlaya bilər. Onda Android həmin bağlantı üçün heç bir tətbiq göstərmir və o, serverinizdən çıxır, bu da həmin tətbiqə server ünvanını göstərir.\n\nBlokla belə bağlantıları rədd edir. Yan keç onları proksidən kənarda birbaşa göndərir. Yalnız Android 10 və ya daha yeni; bəzi trafik işləməzsə, söndürün.",
+        "unownedTunModes": {
+          "off": "Söndürülüb",
+          "block": "Blokla",
+          "bypass": "Yan keç",
+          "offDescription": "Adi qaydalara əməl et.",
+          "blockDescription": "Android-in tətbiqə aid edə bilmədiyi bağlantıları rədd et.",
+          "bypassDescription": "Android-in tətbiqə aid edə bilmədiyi bağlantıları proksi vasitəsilə yox, birbaşa göndər."
+        },
+        "defaultOutbound": "Digər trafik",
+        "defaultOutboundHelp": "Yuxarıdakı heç bir qayda uyğun gəlmədikdə trafikin hara getdiyi.\n\nProksi onu serveriniz vasitəsilə göndərir. Birbaşa onu proksisiz çıxarır, yəni proksidən yalnız qaydalarınızın proksiyə göndərdiyi trafik istifadə edir. Blokla onu rədd edir, yəni yalnız qaydalarınızın proksiyə və ya birbaşa göndərdiyi trafik qoşula bilər.\n\nProksidən yalnız bir neçə tətbiq üçün istifadə etmək üçün “Uyğun gəlsə çıxış” Proksi olan və tətbiqlərin proses adlarını daşıyan qayda əlavə edin, sonra bunu Birbaşa edin. Adlar yenə serveriniz vasitəsilə axtarılır.",
+        "defaultOutboundModes": {
+          "proxy": "Proksi",
+          "direct": "Birbaşa",
+          "block": "Blokla",
+          "proxyDescription": "Heç bir qaydaya uyğun gəlməyən trafik proksidən keçir",
+          "directDescription": "Proksidən yalnız qaydalarınızın proksiyə göndərdiyi trafik istifadə edir",
+          "blockDescription": "Heç bir qaydaya uyğun gəlməyən trafik bloklanır"
         }
       },
       "dns": {
         "title": "DNS",
         "remoteDns": "Uzaq DNS",
+        "remoteDnsOnly": "Yalnız uzaq DNS-dən istifadə et",
+        "remoteDnsOnlySubtitle": "Proksi ilə açılan saytlar üçün ehtiyat DNS serveri istifadə olunmur. Sizinki cavab verməyi dayandırsa, onlar açılmayacaq.",
         "remoteDnsDomainStrategy": "Uzaq DNS domen strategiyası",
         "directDns": "Çıxış serveri resolver-i (birbaşa)",
         "directDnsDomainStrategy": "Çıxış domen strategiyası",
         "enableFakeDns": "Saxta DNS-i aktiv et",
+        "fakeDnsRule": "Aktiv etmək olmur: “${rule}” qaydasının öz DNS serveri var",
         "domainStrategy": {
           "auto": "Avto",
           "preferIpv6": "IPv6-ya üstünlük ver",
@@ -722,6 +1426,17 @@
           "router": "Router"
         },
         "strictRoute": "Sərt marşrut",
+        "autoRedirect": "Avtomatik yönləndirmə (nftables)",
+        "autoRedirectHint": "Linux-da daha sürətli marşrutlaşdırma. Bu cihazdakı başqa VPN (OpenVPN, WireGuard) öz şəbəkələrinə çata bilmirsə, söndürün.",
+        "excludedRanges": {
+          "title": "İstisna edilən aralıqlar",
+          "none": "Yoxdur: hər şey VPN-dən keçir",
+          "offByKillSwitch": "Kill switch aktiv olduqda söndürülür",
+          "hint": "Bu ünvanlar VPN söndürülmüş kimi ondan kənarda qalır: başqa VPN-in serveri, Tailscale cihazları, sizin şəbəkəniz. Onlardakı proksi, sayt və ya DNS serveri də VPN-dən kənara çıxır.",
+          "tailscale": "Tailscale",
+          "addHint": "IP və ya aralıq, məsələn, 10.8.0.0/24",
+          "invalid": "IP ünvanı və ya aralıq deyil"
+        },
         "tunImplementation": "TUN reallaşdırması",
         "tunImplementations": {
           "sing15": "Sing 15",
@@ -729,16 +1444,24 @@
           "system": "Sistem",
           "gvisor": "gVisor"
         },
+        "tunNotWithKillSwitch": "Sistem və Qarışıq kill switch ilə işləmir",
         "mixedPort": "Proksi portu (SOCKS5/4, HTTP)",
         "tproxyPort": "Şəffaf proksi portu",
         "directPort": "Birbaşa port",
         "redirectPort": "Yönləndirmə portu",
         "lanSharing": "Yerli şəbəkədə paylaş",
+        "lanAllowedIps": "İcazə verilən cihazlar",
+        "lanAllowedIpsAll": "Şəbəkədəki hər cihaz. IP ünvanları və ya aralıqları ilə məhdudlaşdırın, məsələn, 192.168.1.20, 192.168.1.0/24",
+        "lanTrustedWifi": "Yalnız bu Wi-Fi şəbəkələrində paylaş",
+        "lanTrustedWifiAll": "Hər şəbəkə. Başqa yerdə, məsələn, ictimai Wi-Fi-da paylaşımı dayandırmaq üçün Wi-Fi adlarını ; ilə ayıraraq yazın",
+        "lanTrustWired": "Kabelli şəbəkədə də paylaş",
         "connectionSharing": "Bağlantı paylaşımı",
         "qrCode": "QR kod",
         "closedInVpn": "VPN rejimində paylaşılmayıbsa bağlıdır",
         "proxySecret": "Proksi sirri",
         "noSecret": "Sirr yoxdur: porta çatan hər tətbiq və ya cihaz istifadə edə bilər",
+        "vpnNeedsSecret": "VPN rejimində paylaşmaq üçün proksi sirri təyin edin",
+        "killSwitchBlocksLan": "Kill switch yerli şəbəkəni bloklayır. Paylaşmaq üçün orada icazə verin.",
         "generateSecret": "Yenisini yarat",
         "removeSecret": "Sirr silinsin?",
         "removeSecretMsg": "Sirr olmadan bu cihazdakı hər tətbiq və paylaşım zamanı şəbəkədəki hər cihaz istifadəçi adı və parol olmadan proksidən istifadə edə bilər. Öz riskinizlə silin.",
@@ -753,11 +1476,16 @@
         "otherPorts": "Digər portlar",
         "closedInVpnLocal": "VPN rejimində bağlıdır"
       },
+      "advanced": {
+        "title": "Əlavə",
+        "subtitle": "Şəbəkənizi təhlil etmək üçün alətlər"
+      },
       "tlsTricks": {
         "title": "TLS hiylələri",
         "enable": "Fraqmenti aktiv et",
         "packets": "Fraqmentasiya paketləri",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, yalnız server adına qədər (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",
@@ -771,6 +1499,19 @@
         "padding": {
           "enable": "Doldurmanı aktiv et",
           "size": "Doldurma ölçüsü"
+        },
+        "spoof": {
+          "sni": "SNI saxtalaşdırma (eksperimental)",
+          "off": "Söndürülüb",
+          "method": "SNI saxtalaşdırma üsulu",
+          "needsAdmin": "Administrator (root) icazəsi lazımdır. Onsuz qoşulmağı seçmədinizsə, Hiddify qoşularkən bunu soruşur; onsuz SNI saxtalaşdırma söndürülmüş qalır.",
+          "needsRoot": "Hiddify-ın bu cihazda olmayan root icazəsi lazımdır: SNI saxtalaşdırma söndürülmüş qalır.",
+          "needsVpnMode": "Hiddify-ın yalnız VPN rejimində olan root icazəsi lazımdır: proksi rejimində SNI saxtalaşdırma söndürülmüş qalır.",
+          "ttl": "SNI saxtalaşdırma TTL-i",
+          "ttlDefault": "Standart (8)",
+          "fakeTtlInfo": "fake-ttl root icazəsi tələb etmir. Saxta paket kiçik TTL ilə göndərilir ki, serverə çatmasın: TTL-i serverə qədər olan hop sayından aşağı təyin edin. Bağlantılar alınmasa, onu azaldın.",
+          "embedInfo": "embed root icazəsi tələb etmir. Bağlantılar alınmasa, SNI saxtalaşdırmasını söndürün.",
+          "useFakeTtl": "fake-ttl üsulunu seçin: o, burada root icazəsi olmadan işləyir. Digər üsullar root tələb edir, onlarla SNI saxtalaşdırma söndürülmüş qalır."
         }
       },
       "chain": {
@@ -807,7 +1548,8 @@
             "msg": "Əsas profiliniz etibarsız olsa belə, məlumatlarınızı məxfi saxlamaq üçün əlavə qoruma qatı əlavə edir"
           },
           "mainProfile": {
-            "title": "Əsas profil"
+            "title": "Əsas profil",
+            "ownChain": "Bu profilin öz parametri var"
           },
           "unblocker": {
             "title": "Blokaçan",
@@ -858,7 +1600,10 @@
             "count": "Yoxlanılacaq ünvanlar",
             "concurrency": "Paralel yoxlamalar",
             "ports": "Portlar",
-            "cidrs": "Aralıqlar"
+            "cidrs": "Aralıqlar",
+            "colos": "Yalnız bu məlumat mərkəzləri",
+            "excludeColos": "İstisna edilən məlumat mərkəzləri",
+            "colosHint": "Hava limanı kodları, məsələn FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",
@@ -869,6 +1614,7 @@
             "keepalive": "UDP keepalive (san.)",
             "packetSize": "İlkin paket ölçüsü",
             "reconnectDelay": "Yenidən qoşulma gecikməsi (san.)",
+            "disableConnectionId": "QUIC bağlantı ID-sini söndür",
             "tlsInsecure": "TLS yoxlamasını keç",
             "fragment": "TLS fraqmenti",
             "fragmentDelay": "Fraqment ehtiyat gecikməsi (ms)",
@@ -886,6 +1632,18 @@
         },
         "psiphon": {
           "selectServerRegion": "Server regionunu seç",
+          "protocolMode": "Protokol",
+          "protocolModes": {
+            "auto": "@:common.auto",
+            "direct": "Psiphon serverlərinə birbaşa",
+            "cdn": "CDN fronting",
+            "inproxy": "Conduit (in-proxy)"
+          },
+          "oslRootUrl": "Obfuskasiya edilmiş server siyahısı (OSL) URL-i",
+          "beastMode": "Beast rejimi",
+          "beastModeMsg": "Əvvəldən güclü axtarış: bütün protokollar və eyni anda daha çox server. Daha çox batareya və trafik sərf edir.",
+          "keepServer": "Eyni Psiphon çıxış IP-sini saxla",
+          "keepServerMsg": "Yenidən qoşulmadan sonra çıxış IP-si eyni qalsın deyə son Psiphon serverini daha uzun gözləyir. Abunəliyinizdəki Psiphon üçün də. O server artıq işləmirsə, yenidən qoşulma daha yavaş olur.",
           "regions": {
             "auto": "@:common.auto",
             "at": "Avstriya (at)",
@@ -926,6 +1684,407 @@
           "conduitPairingId": "Conduit cütləşdirmə ID-si"
         }
       }
+    },
+    "filternet": {
+      "title": "Filternet-i təhlil et",
+      "entrySubtitle": "İnterneti və onun filtrlənməsi barədə tam hesabat, saxlamaq və ya şikayət etmək üçün",
+      "intro": "İnternetinizi bu cihazdan VPN olmadan yoxlayır və brauzerdə aça, PDF kimi saxlaya və ya şikayətlə göndərə biləcəyiniz hesabat yazır. Bir-iki dəqiqə çəkir və sürət testi üçün bəzi test faylları endirir.",
+      "checks": "DNS-i (və cavabların saxta olub-olmadığını), DNS over HTTPS-i, TLS-i, QUIC və DoQ-u, hansı saytların adla (SNI) bloklandığını, Fastly və bulud provayderlərini yoxlayır, ölkənizin daxilindəki serverlərlə xaricdəki serverlərə sürəti müqayisə edir. Bunun əsasında zəif antenanı, modemi və ya Wi-Fi-ı operatorunuzun filtrindən ayırır və nəyin keçə biləcəyini təklif edir.",
+      "privacy": "IP ünvanınız hesabatda gizlədilir. Heç yerə heç nə göndərilmir: hesabat siz paylaşana qədər bu cihazda qalır.",
+      "credit": "FilterNet ilə hazırlanıb",
+      "creditSubtitle": "Aiden Azad (V7lthronyx) tərəfindən, MIT lisenziyası ilə açıq mənbə. Layihəyə baxmaq üçün toxunun.",
+      "disconnectFirst": "Əvvəlcə bağlantını kəsin: VPN aktiv olduqda testlər onun üzərindən keçir və internetiniz haqqında heç nə demir.",
+      "start": "Təhlil et",
+      "again": "Yenidən təhlil et",
+      "stop": "Dayandır",
+      "running": "Təhlil edilir: ${percent}%",
+      "stages": {
+        "region": "Hazırlanır",
+        "probes": "DNS, TLS, QUIC və bloklanmış saytlar yoxlanılır",
+        "speedtest": "Yerli və beynəlxalq sürət müqayisə edilir",
+        "analyze": "Hesabat yazılır"
+      },
+      "done": "Hesabat hazırdır.",
+      "open": "Hesabatı aç",
+      "save": "Yadda saxla",
+      "failed": "Təhlil başa çatmadı: ${error}",
+      "noReport": "nüvə hesabatsız bitdi"
+    },
+    "networkCheck": {
+      "title": "Şəbəkə yoxlaması",
+      "entry": "Şəbəkəni yoxla",
+      "entryMsg": "Şəbəkənizin VPN olmadan nəyi buraxdığını görün",
+      "intro": "Şəbəkənizin VPN olmadan nəyi buraxdığını bu cihazdan yoxlayır və çıxa biləcək proksi növünü təklif edir. Bir neçə saniyə çəkir və təxminən on iki bağlantı qurur.",
+      "disconnectFirst": "Əvvəlcə bağlantını kəsin: VPN aktiv olduqda yoxlamalar onun üzərindən keçir və şəbəkəniz haqqında heç nə demir.",
+      "start": "Yoxla",
+      "again": "Yenidən yoxla",
+      "failed": "Yoxlama işləmədi: ${error}",
+      "answered": "${total} yoxlamadan ${ok} cavab verdi",
+      "time": "${ms} ms",
+      "checks": {
+        "http": {
+          "title": "Sadə HTTP",
+          "about": "Bağlantı yoxlama serverinə sorğu. Əvəzində giriş səhifəsi və ya filtr cavab verə bilər."
+        },
+        "systemDns": {
+          "title": "Sizin DNS-iniz",
+          "about": "Adlar cihazın öz DNS serverləri ilə axtarılır, DNS tunelləri serverlərinə belə çatır."
+        },
+        "udpDns": {
+          "title": "UDP üzərindən ictimai DNS",
+          "about": "Ad ictimai resolver-lərdə axtarılır. 10.10.34.x ünvanındakı cavab filtr tərəfindən qoyulub."
+        },
+        "tls": {
+          "title": "TLS (HTTPS)",
+          "about": "Tanınmış saytlarla Chrome-un etdiyi kimi əl sıxma. Əksər proksilər buna ehtiyac duyur."
+        },
+        "quic": {
+          "title": "QUIC (UDP)",
+          "about": "Tanınmış saytlarla QUIC əl sıxması. UDP üzərindəki protokollar buna ehtiyac duyur."
+        },
+        "ipv6": {
+          "title": "IPv6",
+          "about": "İctimai IPv6 ünvanlarına bağlantı."
+        }
+      },
+      "status": {
+        "checking": "Yoxlanılır",
+        "ok": "İşləyir",
+        "partial": "Qismən",
+        "failed": "Bloklanıb"
+      },
+      "suggestion": {
+        "open": {
+          "title": "Şəbəkə açıq görünür",
+          "text": "TLS yoxlanılan bütün saytlara çatır. İstənilən protokol işləməlidir."
+        },
+        "openNoUdp": {
+          "title": "Açıqdır, amma UDP bloklanıb kimi görünür",
+          "text": "TLS yoxlanılan bütün saytlara çatır, lakin QUIC cavab almır. TLS üzərindən proksilərdən istifadə edin: Hysteria2, TUIC, WireGuard və UDP üzərindəki digərləri işləməyə bilər."
+        },
+        "tls": {
+          "title": "TLS üzərindən proksilərdən istifadə edin",
+          "text": "TLS yalnız bəzi saytlara çatır. REALITY ilə, CDN arxasındakı və ya TLS fraqmenti olan proksilər işləməlidir."
+        },
+        "udp": {
+          "title": "UDP üzərindəki protokolları sınayın",
+          "text": "TLS bloklanıb, lakin QUIC keçir. Hysteria2, TUIC, WireGuard və ya WARP işləyə bilər."
+        },
+        "plain": {
+          "title": "TLS olmayan proksiləri sınayın",
+          "text": "Yalnız sadə HTTP çıxır. 80-ci portda WebSocket və ya HTTP üzərindən VMess və ya VLESS, ola bilsin CDN arxasında, işləyə bilər."
+        },
+        "dnsTunnel": {
+          "title": "DNS tunelindən istifadə edin",
+          "text": "Yalnız DNS çıxır. Qalan yeganə yol DNS tunelidir (DNSTT, MasterDNS, Soar): yavaşdır, lakin işləyə bilər."
+        },
+        "captive": {
+          "title": "Şəbəkəyə daxil olun",
+          "text": "Saytların əvəzinə şəbəkənin səhifəsi cavab verir. Brauzeri açın, daxil olun, sonra yenidən yoxlayın."
+        },
+        "offline": {
+          "title": "Heç nə çıxmır",
+          "text": "Heç bir yoxlama cavab almadı. Cihazın onlayn olduğuna əmin olun: şəbəkə hazırda hər şeyi bloklaya bilər."
+        }
+      }
+    },
+    "leakTest": {
+      "title": "Sızma testi",
+      "entry": "Sızmaları yoxla",
+      "again": "Yenidən yoxla",
+      "hero": {
+        "running": "Bağlantınız yoxlanılır…",
+        "progress": "${total} yoxlamadan ${done} tamamlandı",
+        "safe": "Sızma tapılmadı",
+        "safeMsg": "Saytlar sizi yox, proksinizi görür.",
+        "unsure": "Bir şeyi yoxlayın",
+        "unsureMsg": "Proksinizdən kənarda server görünür. Aşağıda onun sizin olub-olmadığına baxın.",
+        "leak": "Bağlantınız sızdırır",
+        "leakMsg": "Saytlar öz şəbəkənizi görə bilir. Düzəltməyin yoluna aşağıda baxın.",
+        "routing": "Bəzi saytlar proksinizi yan keçir",
+        "routingMsg": "Sızma tapılmadı, lakin marşrutlaşdırma parametrləriniz bəzi saytları birbaşa göndərir. Onlar öz ünvanınızı görür.",
+        "unknown": "Test başa çatmadı",
+        "unknownMsg": "Test serveri cavab vermədi. Bir azdan yenidən cəhd edin.",
+        "disconnected": "Testi işə salmaq üçün qoşulun",
+        "disconnectedMsg": "Test qoşulu olduğunuz müddətdə saytların sizin haqqınızda nə öyrənə biləcəyini yoxlayır.",
+        "waiting": "Bağlantı gözlənilir…",
+        "noTestPort": "Test bağlantıya çata bilmir",
+        "noTestPortMsg": "Android Hiddify-ın özünü VPN-dən kənarda saxlayır, ona görə test bağlantının şəxsi portu ilə gedir və o açılmadı. Yenidən qoşulun, sonra yenidən yoxlayın."
+      },
+      "route": {
+        "you": "Siz",
+        "proxy": "Proksi",
+        "sites": "Saytlar"
+      },
+      "identity": {
+        "title": "Saytların gördükləri",
+        "throughProxy": "Proksi vasitəsilə ünvanınız",
+        "withoutProxy": "Öz ünvanınız",
+        "notFound": "Öyrənmək alınmadı",
+        "hint": "Ünvanı göstərmək üçün toxunun, köçürmək üçün basılı saxlayın.",
+        "region": "Regionunuz",
+        "regionFrom": "${sources} əsasında"
+      },
+      "kind": {
+        "proxy": "Proksiniz",
+        "publicDns": "İctimai DNS",
+        "yours": "Şəbəkəniz",
+        "other": "Proksiniz deyil",
+        "yourCountry": "Ölkəniz",
+        "configuredDns": "Sizin DNS-iniz"
+      },
+      "source": {
+        "network": "mobil şəbəkə",
+        "sim": "SIM kart",
+        "timeZone": "saat qurşağı",
+        "setting": "region parametri",
+        "language": "dil"
+      },
+      "dns": {
+        "title": "DNS",
+        "about": "DNS saytların adlarını ünvanlara çevirir. Cavab verən hər kəs daxil olduğunuz bütün saytları görə bilər.",
+        "checking": "Hansı serverlərin cavab verdiyi yoxlanılır…",
+        "safe": "Saytların adları proksiniz vasitəsilə axtarılır",
+        "unsure": "Proksinizdən kənarda DNS serveri cavab verir",
+        "leak": "Öz şəbəkəniz daxil olduğunuz saytları görür",
+        "leakCountry": "Ölkənizdəki DNS serveri daxil olduğunuz saytları görür",
+        "unknown": "DNS test serveri cavab vermədi",
+        "servers": "Cavab verən serverlər",
+        "unsureTip": "${org} internet provayderinizdirsə, DNS-iniz sızır. Deyilsə, proksiniz bu serveri seçib və o, sizi ifşa etmir.",
+        "leakTipProxy": "Proksi rejimində proksidən istifadə üçün ayarlanmayan tətbiqlər adları özləri axtarır. VPN rejimi hər tətbiqin DNS-ini proksi vasitəsilə göndərir.",
+        "leakTipVpn": "Adlar proksidən kənarda axtarılır. Uzaq DNS-i 1.1.1.1 kimi ictimai serverə təyin edin.",
+        "notAnswered": "Cavab verən sizin DNS serveriniz deyil",
+        "notAnsweredTip": "${server} proksiniz vasitəsilə cavab vermədi, ona görə Hiddify ehtiyat DNS serverindən soruşdu. Sorğularınız yenə proksi vasitəsilə gedir. Ünvanı yoxlayın və ya başqa DNS serveri seçin.",
+        "yourServer": "Sizin DNS serveriniz",
+        "answered": "Sorğularınıza proksiniz vasitəsilə cavab verir",
+        "notAnsweredShort": "Cavab vermədi: ehtiyat server verdi",
+        "notFound": "Ünvanını tapmaq alınmadı"
+      },
+      "webrtc": {
+        "title": "WebRTC",
+        "about": "Brauzerlər zənglər üçün WebRTC-dən istifadə edir. İstənilən sayt ondan ünvanınızı soruşa bilər, hətta proksi ilə belə.",
+        "checking": "STUN serverlərindən ünvanınız soruşulur…",
+        "safe": "WebRTC yalnız proksinizin ünvanını göstərir",
+        "blocked": "UDP çıxmır, ona görə WebRTC heç bir ünvan göstərmir",
+        "blockedTip": "UDP bloklandıqda brauzerdəki zənglər işləməyə bilər.",
+        "unsure": "WebRTC proksinizin olmayan ünvanı göstərir",
+        "leak": "WebRTC öz ünvanınızı göstərir",
+        "leakCountry": "WebRTC ölkənizdəki ünvanı göstərir",
+        "noAnswer": "Cavab yoxdur",
+        "unsureTip": "${org} internet provayderinizdirsə, WebRTC sizi ifşa edir.",
+        "leakTipProxy": "Proksi rejimində UDP proksi vasitəsilə getmir. VPN rejimindən istifadə edin və ya brauzerinizdə WebRTC-ni söndürün.",
+        "leakTipV6": "IPv6 trafikiniz proksini yan keçir. Marşrutlaşdırma parametrlərində IPv6-nı aktiv edin və ya bu cihazda IPv6-nı söndürün.",
+        "leakTipVpn": "UDP proksini yan keçir. Brauzerinizdə WebRTC-ni söndürün və ya onu bloklayan əlavədən istifadə edin."
+      },
+      "routing": {
+        "title": "Marşrutlaşdırma",
+        "about": "Marşrutlaşdırma qaydaları bəzi saytları və ya tətbiqləri proksini yan keçərək birbaşa göndərə bilər. Bu saytlar öz ünvanınızı görür, internet provayderiniz isə hansılara daxil olduğunuzu görür.",
+        "safe": "Hər şey proksiniz vasitəsilə gedir",
+        "region": "${region} saytları proksinizi yan keçir",
+        "rules": "Öz qaydalarınız bəzi trafiki proksinizdən yan keçirir",
+        "both": "${region} saytları və öz qaydalarınız proksinizi yan keçir",
+        "regionTip": "${region} saytlarına birbaşa çatılır: onlar öz ünvanınızı görür, internet provayderiniz isə onları görür. Onların da proksi vasitəsilə getməsini istəyirsinizsə, marşrutlaşdırma parametrlərində region qaydasını söndürün. Kill switch də onları proksi vasitəsilə göndərir.",
+        "rulesTip": "Bu qaydalara uyğun gələn hər şeyə öz ünvanınızla birbaşa çatılır. Bunun istədiyiniz olduğunu yoxlayın.",
+        "yourRules": "Birbaşa gedən qaydalarınız"
+      },
+      "browser": {
+        "title": "Kukilər və barmaq izi",
+        "verdict": "Proksiyə yox, brauzerinizə bağlıdır",
+        "about": "Saytlar ünvanınızdan asılı olmayaraq sizi kukilər və brauzerinizin təfərrüatları ilə tanıya bilər. Proksi bunu dəyişə bilməz, brauzeriniz isə dəyişə bilər.",
+        "tipPrivate": "Sizinlə əlaqələndirilməsini istəmədiyiniz saytlar üçün məxfi pəncərədən istifadə edin.",
+        "tipCookies": "Üçüncü tərəf kukilərini bloklayın və izləmədən qorunmanı aktiv edin.",
+        "browsers": "Barmaq izinə qarşı duran brauzerlər",
+        "browsersAbout": "Sayt brauzerinizi pəncərə ölçüsü, saat qurşağı, əməliyyat sistemi, versiya, şriftlər və canvas çəkməsi ilə audio oxutması üzrə ayırd edə bilər. Bu brauzerlər bunu iki üsuldan biri ilə gizlədir.",
+        "randomOrder": "Təsadüfi sırada, hər dəfə yeni sıralanır: heç biri digərlərindən üstün deyil.",
+        "uniform": "Hamı kimi görünür",
+        "randomized": "Hər sayt üçün dəyişir",
+        "mullvad": "Mullvad Browser: hər istifadəçi eyni görünür, standart pəncərə ölçüsü (letterboxing), UTC saat qurşağı, bir OS və versiya sətri var, canvas, audio və ya şrift izləri yoxdur. Tor Project ilə hazırlanıb, Tor şəbəkəsi olmadan; onu proksinizlə istifadə edin.",
+        "tor": "Tor Browser: Mullvad Browser ilə eyni vahid kütlə, Tor şəbəkəsi üzərindən.",
+        "librewolf": "LibreWolf: barmaq izinə qarşı müqaviməti, letterboxing-i, UTC saat qurşağını və daxili uBlock Origin-i aktiv edilmiş Firefox.",
+        "brave": "Brave: izləyiciləri bloklayır və bildirdiyi canvas, audio və şrift dəyərlərini hər sayt üçün dəyişir, ona görə barmaq izi sizi izləmir. Real pəncərə ölçünüzü bildirir.",
+        "extensions": "Əlavələr təhlükəlidir. Hər biri açdığınız səhifələri, kukilərinizi və yazdıqlarınızı oxuyub göndərə bilər; əlavə etdiyiniz hər biri brauzerinizi ayırd etməyi asanlaşdırır. Brauzerin özü ilə gələnləri saxlayın (Mullvad Browser və LibreWolf-da uBlock Origin) və tam etibar etmədiyiniz heç nə quraşdırmayın.",
+        "tipTest": "Brauzerinizin saytlara nə qədər unikal göründüyünə baxın.",
+        "test": "Brauzerinizi yoxlayın"
+      },
+      "action": {
+        "useVpn": "VPN rejimindən istifadə et",
+        "dnsSettings": "DNS parametrləri",
+        "routingSettings": "Marşrutlaşdırma parametrləri"
+      },
+      "details": {
+        "network": "Şəbəkə",
+        "range": "Aralıq",
+        "place": "Yer",
+        "timeZone": "Saat qurşağı",
+        "registered": "${country} ölkəsində qeydiyyatdan keçib"
+      },
+      "ipv6": {
+        "title": "IPv4 və IPv6",
+        "about": "Bir çox şəbəkə IPv4 ilə yanaşı IPv6 da daşıyır. Proksi yalnız IPv4 daşıyırsa, IPv6 trafiki onu yan keçib öz ünvanınızı göstərə bilər.",
+        "checking": "Ünvanınız IPv4 və IPv6 üzərindən yoxlanılır…",
+        "safe": "IPv6 proksiniz vasitəsilə gedir",
+        "none": "IPv6 çıxmır, ona görə sızma ola bilməz",
+        "unsure": "IPv6 proksinizin olmayan şəbəkədən çıxır",
+        "leak": "IPv6 proksinizi yan keçir",
+        "leakCountry": "IPv6 ölkənizdəki ünvanı göstərir",
+        "unknown": "IPv4 və IPv6 test serverləri cavab vermədi",
+        "unsureTip": "${org} internet provayderinizdirsə, IPv6 trafikiniz proksini yan keçir. Marşrutlaşdırma parametrlərində IPv6-nı aktiv edin və ya bu cihazda IPv6-nı söndürün.",
+        "leakTip": "IPv6 trafikiniz proksini yan keçir. Marşrutlaşdırma parametrlərində IPv6-nı aktiv edin və ya bu cihazda IPv6-nı söndürün.",
+        "noAnswer": "Çıxmır",
+        "preferred": "İlk cəhd edilən",
+        "fallback": "Ehtiyat"
+      },
+      "torrent": {
+        "title": "Torrent",
+        "about": "Torrent klienti izləyicilərə və həmtəkliflərə çatıla biləcəyi ünvanı bildirir. Brauzeriniz yan keçməsə belə, o proksini yan keçə bilər.",
+        "idle": "İstəyə bağlı: torrent klientinizi yoxlayın",
+        "waiting": "Torrent klientiniz gözlənilir…",
+        "safe": "Torrent klientiniz proksinizin ünvanını göstərir",
+        "unsure": "Torrent klientiniz proksinizin olmayan ünvanı göstərir",
+        "leak": "Torrent klientiniz öz ünvanınızı göstərir",
+        "leakCountry": "Torrent klientiniz ölkənizdəki ünvanı göstərir",
+        "howTo": "Bu magnet keçidini torrent klientinizə əlavə edin. O, heç nə endirmir: yeganə izləyicisi olan ipleak.net klientinizin elan etdiyi ünvanı qeyd edir. Nəticələr bir neçə saniyə ərzində burada görünür.",
+        "start": "Magnet keçidi al",
+        "copy": "Keçidi köçür",
+        "open": "Torrent tətbiqində aç",
+        "port": "Port ${port}",
+        "unsureTip": "${org} internet provayderinizdirsə, torrent klientiniz proksini yan keçir.",
+        "leakTip": "Torrent klientiniz proksini yan keçir. VPN rejimindən istifadə edin və ya klientin proksisini Hiddify-ın yerli proksisinə təyin edin.",
+        "noAnswer": "ipleak.net cavab vermədi. Yenidən cəhd edilir…"
+      },
+      "services": {
+        "title": "Xidmətlər",
+        "about": "Hər xidmətdən istifadə olunan proksi vasitəsilə, brauzer kimi, orada işləyib-işləmədiyini və sizi hansı ölkədə göstərdiyini soruşur. Necə yoxlandığını görmək üçün xidmətə toxunun.",
+        "running": "${total} xidmətdən ${done} cavab verdi",
+        "summary": "${total} xidmətdən ${available} işləyir"
+      },
+      "more": {
+        "title": "Saytların daha nə gördüyü",
+        "verdict": "Brauzerinizə və cihazınıza bağlıdır",
+        "about": "Ünvanınızdan əlavə, brauzer saytlara saat qurşağınızı və dillərinizi bildirir və məkanınızı soruşa bilər. Proksi bunların heç birini dəyişmir.",
+        "timeZone": "Saat qurşağı",
+        "languages": "Dillər",
+        "unknown": "Naməlum",
+        "mismatch": "Saat qurşağınız ${country} ölkəsindədir, lakin ünvanınız başqa yerdədir: saytlar proksi istifadə etdiyinizi bilə bilər.",
+        "suggestZone": "Ünvanınız ${zone} saat qurşağında görünür. Bu, IP-nizə əsasən təxmindir. Uyğunlaşdırmaq üçün cihazınızı həmin saat qurşağına təyin edin və bağlantını kəsəndə geri qaytarın.",
+        "dateSettings": "Tarix və saat parametrləri",
+        "tipLocation": "Brauzerlərə məkanınızdan istifadə etməyə icazə verməyin və ya hər dəfə soruşmalarına imkan verin.",
+        "test": "ipleak.net saytında tam yoxlama"
+      },
+      "copied": "Köçürüldü",
+      "privacy": "Test ipleak.net, bash.ws, ip.sb saytlarından və Google ilə Cloudflare-in STUN serverlərindən soruşur. Hiddify-a heç nə göndərilmir."
+    },
+    "connections": {
+      "title": "Bağlantılar",
+      "notRunning": "VPN-dən nələrin keçdiyini görmək üçün qoşulun.",
+      "empty": "Hazırda bağlantı yoxdur.",
+      "error": "Bağlantıları oxumaq alınmadı: ${message}",
+      "filter": "Axtarın və ya yoxlamaq üçün sayt yazın",
+      "noMatch": "Hazırda ${query} ünvanına bağlantı yoxdur. Birinin hara gedəcəyini yoxlayın:",
+      "testRoute": "Marşrutu yoxla",
+      "routeOf": "${query} marşrutu",
+      "count": "${n} bağlantı",
+      "close": "Bağlantını bağla",
+      "closeAll": "Bütün bağlantıları bağla",
+      "closeFailed": "Bağlamaq alınmadı: ${message}",
+      "finalRule": "Qayda yoxdur: yekun çıxış",
+      "showPrograms": "Proqram adlarını göstər",
+      "showProgramsMsg": "Hər bağlantını hansı proqramın açdığını sistemdən soruşur. Bir az daha çox CPU sərf edir və yenidən qoşulur.",
+      "routeTest": {
+        "title": "Marşrutu yoxla",
+        "subtitle": "Sayt hara gedərdi? Heç nə açılmır.",
+        "hint": "Domen, IP ünvanı və ya keçid",
+        "site": "Sayt",
+        "address": "IP ünvanı (istəyə bağlı)",
+        "addressHelp": "DNS-dən soruşmaq əvəzinə istifadə olunur",
+        "app": "Tətbiq (istəyə bağlı)",
+        "chooseApp": "Tətbiq seçin",
+        "port": "Port",
+        "offlineNote": "Qoşulu deyil, ona görə DNS-dən soruşulmadı. Qaydaları IP ünvanı ilə də yoxlamaq üçün saytın IP ünvanını daxil edin.",
+        "missingRuleSets": "Bu qayda siyahılarını endirmək alınmadı, ona görə yoxlanılmadı: ${names}",
+        "test": "Yoxla",
+        "dnsAnswer": "DNS cavabı",
+        "dnsServers": "DNS serverləri",
+        "dnsRules": "DNS qaydaları",
+        "noDnsRule": "Heç bir DNS qaydası uyğun gəlmədi: standart server",
+        "rule": "Marşrut qaydası",
+        "noRule": "Heç bir qayda uyğun gəlmədi: yekun çıxış",
+        "outbound": "Keçdiyi yol",
+        "blocked": "Bloklanıb",
+        "dnsHijack": "Tətbiqin öz DNS-i cavab verdi",
+        "error": "Yoxlamaq alınmadı: ${message}",
+        "note": "Saytın adının sorğuda görünməsini fərz edir. Real bağlantı fərqli ola bilər, məsələn, tətbiqin oxuya bilmədiyi bağlantı."
+      }
+    },
+    "killSwitch": {
+      "title": "Kill switch",
+      "subtitle": "VPN kəsilsə belə sızma yoxdur",
+      "on": "Aktiv",
+      "off": "Söndürülüb",
+      "modeLocked": "Kill switch VPN rejimini aktiv saxlayır",
+      "stopHint": "Kill switch aktivdir. Dayandırmaq üçün düyməni basılı saxlayın və ya kill switch-i parametrlərində söndürün.",
+      "holdToStop": "Dayandırmaq üçün basılı saxlayın",
+      "tipBlocks": "VPN-dən yan keçərək heç nə çıxmır",
+      "tipHold": "Dayandırmaq üçün qoşul düyməsini basılı saxlayın",
+      "tipStrict": "VPN rejimi, sərt marşrutlar, region üzrə yan keçmə yoxdur",
+      "tipCustomRouting": "VPN rejimi, sərt marşrutlar, marşrutlaşdırma qaydalarınız",
+      "heroOn": "Trafikiniz yalnız VPN vasitəsilə çıxa bilər",
+      "heroOff": "Heç nə VPN-dən kənara çıxmasın deyə aktiv edin",
+      "how": {
+        "title": "Sizi necə qoruyur",
+        "vpn": "Sərt marşrutlarla VPN rejimində işləyir, ona görə hər tətbiq tunel vasitəsilə gedir.",
+        "region": "Regionunuzun saytları da proksini yan keçmir, onun vasitəsilə gedir.",
+        "customRouting": "Fərdi marşrutlaşdırma aktivdir: regionunuzun saytları və marşrutlaşdırma qaydalarınızın birbaşa göndərdikləri proksini yan keçir və öz IP-nizi görür.",
+        "drop": "VPN qoşularkən, kəsilərsə və ya Hiddify özü dayanarsa, trafik birbaşa çıxmaq əvəzinə bloklanır."
+      },
+      "options": "Seçimlər",
+      "firewall": "Firewall bloku",
+      "firewallSubtitle": "Sistem firewall qaydası tunelin kənarındakı hər şeyi bloklayır, nüvə çöksə belə.",
+      "firewallStatus": "Firewall",
+      "firewallActive": "Aktivdir: tunelin kənarındakı trafik bloklanır",
+      "firewallInactive": "Aktiv deyil",
+      "firewallUnknown": "Müəyyən etmək olmur: yoxlamaq üçün bir dəfə qoşulun",
+      "firewallCheck": "Yoxla",
+      "allowLan": "Yerli şəbəkəyə icazə ver",
+      "allowLanSubtitle": "Trafik bloklananda printerlər, NAS və routeriniz yenə işləyir.",
+      "applePush": "Push bildirişləri VPN vasitəsilə",
+      "applePushSubtitle": "Apple bildirişləri proksidən istifadə edir və o sönərsə dayanır. iOS 16.4 və ya daha yeni. Tətbiq etmək üçün yenidən qoşulun.",
+      "applePushTurnsOn": "Kill switch-i aktiv edir.",
+      "customRouting": "Fərdi marşrutlaşdırma",
+      "customRoutingSubtitle": "Regionunuz və marşrutlaşdırma qaydalarınız kill switch olmadığı kimi tətbiq olunur. Birbaşa göndərilən saytlar öz IP-nizi görür.",
+      "customRoutingWarning": {
+        "title": "Fərdi marşrutlaşdırma aktiv edilsin?",
+        "msg": "Regionunuzun saytları və marşrutlaşdırma qaydalarınızın birbaşa göndərdikləri proksini yan keçəcək. Onlar IP-nizi sızdıra bilər: VPN-in yox, öz IP-nizi və şəbəkənizi görürlər.",
+        "confirm": "Aktiv et"
+      },
+      "hold": "Dayandırmaq üçün basılı saxlayın",
+      "holdSubtitle": "Qoşul düyməsinə, tepsiyə, bildirişə və ya plitəyə toxunmaq VPN-i dayandırmır.",
+      "quick": "Sürətli parametrlərdə göstər",
+      "quickSubtitle": "Kill switch aktiv olduqda həmişə orada göstərilir.",
+      "exitTimeZone": "Uyğun saat qurşağı təklif et",
+      "exitTimeZoneSubtitle": "Sızma testi bu cihazın saat qurşağını serverinizinki ilə müqayisə edir və server dəyişdikdə yenidən yoxlayır. Saat qurşağını heç vaxt özü dəyişmir.",
+      "alwaysOn": "Həmişə aktiv VPN",
+      "alwaysOnSubtitle": "Hiddify işləməyəndə də trafik bloklu qalsın deyə Android parametrlərində “VPN olmadan bağlantıları blokla” seçimini də aktiv edin.",
+      "leakTest": "Sızmaları yoxla",
+      "leakTestSubtitle": "Saytların sizin haqqınızda nə öyrənə biləcəyinə baxın",
+      "warning": {
+        "title": "Kill switch aktiv edilsin?",
+        "intro": "Hiddify hər baytı VPN daxilində saxlayacaq. Bu həm də o deməkdir ki:",
+        "noInternet": "VPN kəsilərsə və ya qoşula bilməzsə, yenidən qoşulana və ya kill switch-i söndürənə qədər internetiniz olmayacaq.",
+        "vpnMode": "VPN rejimi tələb olunur və aktiv olduqda dəyişdirilə bilməz.",
+        "admin": "Bu kompüterdə firewall qaydasını yerində saxlamaq üçün administrator hüquqları ilə işləyir.",
+        "region": "Regionunuzun saytları da proksi vasitəsilə gedir: onlar daha yavaş ola bilər, yalnız ölkənizin daxilindən açılan saytlar isə açılmaya bilər. Kill switch seçimlərindəki fərdi marşrutlaşdırma onları birbaşa göndərir.",
+        "hold": "Bağlantını kəsmək üçün qoşul düyməsini basılı saxlayın.",
+        "confirm": "Aktiv et",
+        "system": "Apple VPN-i bütün trafiki tunelə göndərir və tunel sönəndə onu bloklayır. Firewall qaydası və ya administrator hüquqları lazım deyil."
+      },
+      "bySystem": "Sistem tərəfindən saxlanılır",
+      "bySystemSubtitle": "Apple VPN-i bütün trafiki tunelə göndərir və tunel sönəndə onu bloklayır. Firewall qaydası və ya administrator hüquqları lazım deyil.",
+      "releaseFailed": {
+        "title": "Firewall hələ də aktivdir",
+        "msg": "Hiddify kill switch firewall-unu silə bilmədi, ona görə internetiniz hələ də bloklu ola bilər. Hiddify arxa planda cəhd etməyə davam edir. İndi yenidən cəhd edilsin?",
+        "retry": "Yenidən cəhd et"
+      }
     }
   },
   "components": {
@@ -951,6 +2110,25 @@
         "other": "$days gün qalıb"
       },
       "remainingUnlimited": "Limitsiz",
+      "updatedJustNow": "İndicə yenilənib",
+      "updatedMinutesAgo(plural, param=n)": {
+        "one": "$n dəqiqə əvvəl yenilənib",
+        "other": "$n dəqiqə əvvəl yenilənib"
+      },
+      "updatedHoursAgo(plural, param=n)": {
+        "one": "$n saat əvvəl yenilənib",
+        "other": "$n saat əvvəl yenilənib"
+      },
+      "updatedDaysAgo(plural, param=n)": {
+        "one": "$n gün əvvəl yenilənib",
+        "other": "$n gün əvvəl yenilənib"
+      },
+      "updatedShort": {
+        "now": "indi",
+        "minutes": "${n} dəq",
+        "hours": "${n} saat",
+        "days": "${n} gün"
+      },
       "remainingTrafficSemanticLabel": "Ümumi ${total} trafikdən ${consumed} istifadə olunub",
       "remainingTraffic": "Qalan trafik",
       "openWebPage": "Veb səhifəni aç",
@@ -965,6 +2143,7 @@
       "sort": {
         "name": "Əlifba sırası ilə",
         "lastUpdate": "Yaxınlarda yenilənənlər",
+        "manual": "Mənim sıram",
         "expiry": "Expiry date",
         "trafficUsed": "Traffic used",
         "trafficRemaining": "Traffic left"
@@ -1029,6 +2208,10 @@
         "title": "Profil əlavə edilsin?",
         "message": "“${host}” saytından xarici keçid yeni profil əlavə etmək istəyir. İdxal edilsin?"
       },
+      "addProfileFromFilesWarning": {
+        "title": "Fayllardan profillər əlavə edilsin?",
+        "message": "Bu fayllar Hiddify ilə açıldı:\n${names}\nOnlar profil kimi əlavə edilsin?"
+      },
       "importRouteRuleByDeepLinkWarning": {
         "title": "Marşrut qaydası idxal edilsin?",
         "message": "Marşrut qaydaları trafikinizin hara getdiyini müəyyən edir.\nYalnız etibar etdiyiniz mənbədən idxal edin."
@@ -1082,6 +2265,20 @@
           "cons": [
             "Telegram, bir çox oyun və bəzi yeniləmə alətləri kimi sistem proksisini nəzərə almayan tətbiqlər qorunmur.",
             "Əgər işləməsələr, əvəzinə VPN rejimini seçin."
+          ]
+        },
+        "routerMode": "Router rejimi",
+        "routerCovers": "Bu kompüter və onu şlüz kimi istifadə edən cihazlar",
+        "useRouter": "Router rejimindən istifadə et",
+        "helpRouter": {
+          "what": "Bütün şəbəkə üçün VPN rejimi: Hiddify şlüzü bu kompüter olan telefonların, televizorların və kompüterlərin trafikini də daşıyır, onlarda heç nə ayarlamaq lazım deyil.",
+          "pros": [
+            "Bu kompüterin arxasındakı hər cihaz Hiddify vasitəsilə gedir.",
+            "nftables istifadə edir, ona görə sürətlidir və proksiləri nəzərə almayan tətbiqlər üçün də işləməyə davam edir."
+          ],
+          "cons": [
+            "VPN rejimi kimi administrator icazəsi lazımdır.",
+            "Digər cihazlar bu kompüterdən şlüz kimi istifadə etməlidir."
           ]
         }
       },
@@ -1146,8 +2343,120 @@
       "country": "Ölkə",
       "tapToTest": "Yoxlamaq üçün toxunun",
       "error": "Niyə alınmadı",
+      "errors": "Xətalar",
+      "fieldNotRead": "Oxuna bilmədi, ona görə istifadə olunmur",
+      "realityRejected": "Server bu tətbiqi qəbul etmədi: keçid çox güman ki köhnəlib (açarı, short id-si və ya server adı dəyişib). Keçidi provayderinizdən yenidən alın və cihazın tarix və saatının düzgün olduğunu yoxlayın.",
       "keepLoaded": "Proksini sanc",
-      "keepLoadedBody": "Pinqindən asılı olmayaraq ən sürətlilərin yanında yüklənmiş və yoxlanılmış qalır."
+      "keepLoadedBody": "Pinqindən asılı olmayaraq ən sürətlilərin yanında yüklənmiş və yoxlanılmış qalır.",
+      "changeCountry": "Ölkəni dəyiş",
+      "services": "Xidmətlər"
+    },
+    "serviceCheck": {
+      "title": "Xidmət yoxlaması",
+      "subtitle": "Bu xidmətlərin bu proksi vasitəsilə işləyib-işləmədiyi və onu harada göstərdiyi",
+      "checkAgain": "Yenidən yoxla",
+      "request": "Başqa xidmət istə",
+      "failed": "Yoxlama işləmədi: ${error}",
+      "seenAs": "${ip} kimi görünür",
+      "categories": {
+        "ai": "Süni intellekt",
+        "streaming": "Yayım",
+        "social": "Sosial",
+        "ipReputation": "IP reputasiyası"
+      },
+      "status": {
+        "checking": "Yoxlanılır…",
+        "available": "Əlçatandır",
+        "partial": "Qismən",
+        "blocked": "Bloklanıb",
+        "unknown": "Naməlum",
+        "failed": "Cavab yoxdur"
+      },
+      "services": {
+        "googleSearch": "Google Search",
+        "wikipediaEditing": "Wikipedia redaktəsi",
+        "steam": "Steam mağazası",
+        "ipType": "Ünvan növü"
+      },
+      "details": {
+        "originalsOnly": "Yalnız Netflix orijinalları",
+        "captcha": "Google CAPTCHA tələb edir",
+        "editingBlocked": "Bu ünvandan redaktələr bloklanıb",
+        "notOffered": "Bu regionda təklif olunmur",
+        "challenge": "Sayt brauzerdən insan olduğunu sübut etməsini tələb edir",
+        "googlePlaces": "Google bu ünvanı ${country} ölkəsi sayır və həmin ölkəyə görə qərar verə bilər",
+        "offeredFrom": "${price} qiymətindən satışdadır",
+        "noPlan": "Səhifə heç bir plan təklif etmir və səbəb göstərmir",
+        "addressCountry": "Səhifə region bildirmir; ünvanın ölkəsi həll edir",
+        "telegramAppsOnly": "Tətbiqlər qoşulur, lakin t.me açılmır",
+        "telegramSiteOnly": "t.me açılır, lakin Telegram serveri tətbiqlərə cavab vermir",
+        "awsSiteOnly": "aws.amazon.com açılır, lakin konsolun giriş səhifəsi açılmır",
+        "awsConsoleOnly": "Konsolun giriş səhifəsi açılır, lakin aws.amazon.com açılmır"
+      },
+      "sheet": {
+        "howChecked": "Necə yoxlanılır",
+        "requests": "Proksi vasitəsilə sorğular",
+        "noRequests": "Yoxlama heç bir sorğu etmədi",
+        "noAnswer": "Cavab yoxdur",
+        "time": "${ms} ms",
+        "error": "Cavab yoxdur: ${error}",
+        "redirects": "Bundan yönləndirildi",
+        "location": "Yönləndirir",
+        "found": "Nəticənin əsaslandığı",
+        "answer": "Cavab",
+        "copy": "Təfərrüatları köçür",
+        "copied": "Köçürüldü",
+        "report": "Yanlış nəticə barədə bildir"
+      },
+      "about": {
+        "chatgpt": "OpenAI API-sindən ölkənin dəstəklənib-dəstəklənmədiyini soruşur: ChatGPT-nin təklif olunmadığı yerdə “unsupported_country” cavabı verir. Ölkə chatgpt.com-un qarşısındakı Cloudflare-in ünvanı yerləşdirdiyi ölkədir.",
+        "claude": "claude.ai-ı yönləndirməsinə əməl etmədən açır: Claude-un təklif olunmadığı yerdə ziyarətçini “regionda əlçatan deyil” səhifəsinə göndərir. Ölkə claude.ai-ın qarşısındakı Cloudflare-in ünvanı yerləşdirdiyi ölkədir.",
+        "gemini": "gemini.google.com-u açır, o, CAPTCHA olmadan cavab verməlidir, xidmətlərin gördüyü ünvanın ölkəsini axtarır və onu Google-un Gemini təklif olunan ölkələr siyahısında tapır. Google-un öz səhifəsi bəzən VPN çıxışlarını istifadəçilərinin gəldiyi ölkələr sayır. Gemini həmin ölkədə təklif olunmursa, nəticə Naməlum olur.",
+        "grok": "grok.com-u açır və xAI-nin ünvanı yerləşdirdiyi ölkəni, həmçinin səhifənin Grok-un orada əlçatan olmadığını bildirib-bildirmədiyini oxuyur.",
+        "copilot": "copilot.microsoft.com-u açır, o cavab verməlidir, və Copilot-un xidmətlərini paylaşdığı Bing-in ünvanı yerləşdirdiyi regionu oxuyur.",
+        "antigravity": "antigravity.google-u açır, o cavab verməlidir, xidmətlərin gördüyü ünvanın ölkəsini axtarır və onu Google-un Antigravity təklif olunan ölkələr siyahısında tapır. Google ünvanı siyahıda olmayan ölkə sayırsa, nəticə Naməlum olur. Antigravity həm də Google hesabınızın ölkəsinə görə işləyir, bunu heç bir yoxlama görə bilməz.",
+        "netflix": "Netflix hər yerdə təklif olunan Netflix orijinalını və yalnız Netflix-in ünvanı ev sayıdığı yerdə təklif olunan lisenziyalı başlığı açır. Ölkə Netflix-in yönləndirdiyi ünvandadır. Yalnız orijinal: yalnız orijinallar.",
+        "youtubePremium": "youtube.com/premium-u açır və satışda olan plan axtarır (qiyməti, sınaq düyməsi). YouTube Premium-u yalnız ünvanı yerləşdirdiyi ölkələrdə satır, başqa yerdə “Premium ölkənizdə əlçatan deyil” yazır; “reklamsız” mətni və ölkə hər yerdə səhifədə olur, ona görə tək başına heç nəyi həll etmirlər.",
+        "spotify": "spotify.com/premium-u yönləndirməsinə əməl etmədən açır və ziyarətçini göndərdiyi ölkəni oxuyur.",
+        "primeVideo": "primevideo.com-u açır və səhifənin ərazisini, həmçinin xidmətin orada məhdud olduğunu bildirib-bildirmədiyini oxuyur.",
+        "tiktok": "tiktok.com-u açır və səhifənin regionunu oxuyur. TikTok-un bəzi ünvanlara əvvəlcə verdiyi qısa səhifədə olduğu kimi səhifə region bildirmirsə, ünvanın ölkəsi həll edir: TikTok Çində, Honq Konqda və Hindistanda təklif olunmur.",
+        "discord": "Discord API-sindən tətbiqlərinin harada qoşulduğunu soruşur: hesabsız cavab verir. Səsli və video zənglər yoxlanılmır.",
+        "telegram": "Telegram tətbiqlərinin qoşulduğu serverlərdən birinə hesab tələb etməyən bağlantının ilk mesajını göndərir və t.me-ni açır. Yalnız biri cavab verirsə, nəticə Qismən olur. Səsli və video zənglər yoxlanılmır.",
+        "linkedin": "linkedin.com saytını açır, o, LinkedIn-in öz səhifəsi ilə cavab verməlidir. LinkedIn etibar etmədiyi ünvanları rədd edir (HTTP 999). Göstərilən ölkə ünvanın ölkəsidir və heç nəyi həll etmir. LinkedIn daxil olarkən yenə də kimliyinizi təsdiqləməyi istəyə bilər, bunu heç bir yoxlama görə bilməz.",
+        "googleSearch": "Google-da axtarış edir: Google bot saydığı ünvanı CAPTCHA səhifəsinə göndərir və ya “çox sorğu” ilə rədd edir.",
+        "wikipediaEditing": "Wikipedia sandbox-ının redaktə səhifəsini açır, Wikipedia açıq proksiləri və hosting şəbəkələrini blokladığı kimi, ünvandan redaktələr bloklananda bunu bildirir.",
+        "steam": "Steam mağazasını açır və qiymətləri göstərdiyi ölkəni oxuyur.",
+        "notebooklm": "notebooklm.google.com-u açır, o, CAPTCHA olmadan cavab verməlidir, xidmətlərin gördüyü ünvanın ölkəsini axtarır və onu Google-un NotebookLM təklif olunan, yəni Gemini veb tətbiqi ölkələri siyahısında tapır. Google ünvanı siyahıda olmayan ölkə sayırsa, nəticə Naməlum olur. NotebookLM həm də Google hesabınızın ölkəsinə görə işləyir, bunu heç bir yoxlama görə bilməz.",
+        "qwen": "chat.qwen.ai-ı açır, o, ünvanı rədd etmədən və Qwen-in regionda əlçatan olmadığını demədən cavab verməlidir. Qwen ölkə siyahısı dərc etmir, ona görə başqa heç nə həll etmir; göstərilən ölkə ünvanın ölkəsidir.",
+        "metaAi": "Meta AI tətbiqinin və Muse modellərinin saytı olan meta.ai-ı açır, o, ünvanı rədd etmədən və Meta AI-nin regionda əlçatan olmadığını demədən cavab verməlidir. Meta onu sanksiya altındakı ölkələrdə, Rusiyada və Çində heç yerdə təklif etmir: orada ünvanın ölkəsi həll edir.",
+        "perplexity": "perplexity.ai-ı açır. Sayt əvvəlcə, bir çox proksi üçün etdiyi kimi, brauzerdən insan olduğunu sübut etməsini tələb edərsə, əvəzinə hesabsız cavab verən Perplexity API-sindən soruşur. Göstərilən ölkə saytın ünvanı yerləşdirdiyi ölkədir.",
+        "youtubeMusic": "youtube.com/musicpremium-u açır və YouTube Premium-da olduğu kimi satışda olan plan axtarır (qiyməti, sınaq düyməsi). YouTube Music Premium-u yalnız ünvanı yerləşdirdiyi ölkələrdə satır, başqa yerdə “Premium ölkənizdə əlçatan deyil” yazır.",
+        "playstation": "playstation.com-u yönləndirməsinə əməl etmədən açır. Sony-nin şəbəkəsi etibar etmədiyi ünvanları rədd edir (“Access Denied”), digərlərini isə ölkələrinin saytına göndərir. PlayStation Network Rusiyada, Belarusda və sanksiya altındakı ölkələrdə təklif olunmur.",
+        "aws": "aws.amazon.com-u və AWS konsolunun giriş səhifəsini açır. Yalnız biri açılırsa, nəticə Qismən olur. AWS həm də hesabınızın ölkəsinə və ödəniş kartına görə işləyir, bunu heç bir yoxlama görə bilməz.",
+        "ipType": "ipquery.io-dan xidmətlərin gördüyü ünvanın harada olduğunu və onun datacenter, VPN, proksi və ya Tor-a aid olub-olmadığını soruşur: saytların onu rədd etməsinin səbəbi budur; risk balı və şəbəkəsi ilə birlikdə. ipquery.io cavab vermədikdə ölkəni Cloudflare bildirir."
+      },
+      "address": {
+        "title": "Xidmətlərin gördüyü ünvan",
+        "network": "Şəbəkə",
+        "isp": "Provayder",
+        "timeZone": "Saat qurşağı",
+        "coordinates": "Koordinatlar",
+        "risk": "Risk balı",
+        "riskLow": "aşağı",
+        "riskMedium": "orta",
+        "riskHigh": "yüksək",
+        "kinds": {
+          "residential": "Yaşayış",
+          "datacenter": "Datacenter",
+          "vpn": "VPN",
+          "proxy": "Proksi",
+          "tor": "Tor",
+          "mobile": "Mobil"
+        },
+        "source": "${source} məlumatına görə",
+        "copy": "Ünvanı köçür",
+        "copied": "Ünvan köçürüldü"
+      }
     },
     "windowClosing": {
       "askEachTime": "Hər dəfə soruş",
@@ -1167,7 +2476,8 @@
       "hidePassword": "Parolu gizlət"
     },
     "qrScanner": {
-      "notFound": "Bu şəkildə QR kod tapılmadı"
+      "notFound": "Bu şəkildə QR kod tapılmadı",
+      "cameraFailed": "Kamera başlamadı. Əvəzində kodun şəklini seçə bilərsiniz."
     },
     "crashReport": {
       "recommended": "Tövsiyə olunur",
@@ -1179,6 +2489,23 @@
       "notEncrypted": "Loglar şifrələnməyib",
       "title": "Hiddify son dəfə çökdü",
       "msg": "Düzəltməyimiz üçün hesabat göndərin. Loglar da əlavə olunur.",
+      "outOfMemoryTitle": "iOS VPN-i bağladı",
+      "outOfMemoryMsg": "O, iOS-un icazə verdiyindən çox yaddaş tələb etdi. Düzəltməyimiz üçün hesabat göndərin. Loglar da əlavə olunur.",
+      "closedByDeviceTitle": "Cihazınız Hiddify-ı bağladı",
+      "closedByDeviceMsg": "VPN dayandı, lakin bu çökmə deyildi. Onu aktiv saxlamaq üçün Hiddify üçün batareya qənaətini söndürün və telefonunuzda belə parametr varsa, avtomatik başlamağa icazə verin.",
+      "closedByDeviceSteps": {
+        "msg": "VPN də dayandı. Bu çökmə deyildi. Aktiv qalmasına kömək üçün:",
+        "recents": "Son tətbiqlərdə saxlayın",
+        "recentsMsg": "Hiddify-ı sürüşdürüb atmayın və ya orada kilidləyin.",
+        "battery": "Batareya",
+        "batteryMsg": "Hiddify məhdudiyyətsiz işləsin.",
+        "batteryButton": "Optimallaşdırmanı söndür",
+        "autostart": "Avtomatik başlama",
+        "autostartMsg": "Telefonunuzda belə parametr varsa, icazə verin.",
+        "appSettings": "Tətbiq parametrlərini aç",
+        "sendReport": "Hesabat göndər",
+        "dontShowAgain": "Bir daha göstərmə"
+      },
       "sendHiddify": "Hiddify-a göndər",
       "sendHiddifyMsg": "Tətbiq hesabatı özü yükləyir",
       "sent": "Hesabat göndərildi. Təşəkkür edirik!",
@@ -1255,16 +2582,28 @@
       "pickByHand": "Proksiləri özünüz seçin",
       "region": "Region",
       "anyRegion": "İstənilən region",
+      "sameCountry": "Serverin ölkəsində çıxış",
+      "sameCountryHint": "Serveri və çıxışı fərqli ölkələrdə olan proksiləri və CDN arxasındakı bəzilərini kənarda qoyur",
+      "kind": "Protokol",
+      "anyKind": "İstənilən protokol",
+      "protocols": "Protokollar",
+      "transports": "Nəqliyyatlar",
       "keepAnswering": "Cavab verənləri saxla",
       "keepingAnswering": "Yalnız cavab verənlər işləyir",
       "answering": "İşləyir",
       "everyOne": "Hamısı",
+      "keepingFirst": "İşləyən ilk $n proksi oyaq qalır, digərləri yatır",
       "quick": "Sürətli test",
       "quickHint": "Ən sürətlilər tapılan kimi dayanır",
       "quickHelp": "Bu nə edir?",
       "quickFirst": "Əvvəlcə keçən dəfəki ən sürətlilər yoxlanılır",
       "quickStop": "Qalanlar əvvəl daha yavaş olubsa, test dayanır",
-      "quickNew": "Yeni proksilər və bir gündür yoxlanılmayanlar həmişə yoxlanılır"
+      "quickNew": "Yeni proksilər və bir gündür yoxlanılmayanlar həmişə yoxlanılır",
+      "firstFound": "İlk işləyəndə dayan",
+      "firstFoundHint": "$found proksi işlədikdə dayanır, ən sürətli $keep proksini saxlayır",
+      "firstFoundStop": "$found proksi cavab verən kimi test dayanır; onlardan ən sürətli $keep qalır, qalanları yoxlanılmır",
+      "firstFoundSaves": "Az proksinin işlədiyi böyük abunəlikdə trafikə, batareyaya və yaddaşa qənaət edir",
+      "firstFoundLater": "Hər saat digərləri yenidən yoxlanılır və daha sürətlisi yer alır"
     },
     "keepTags": {
       "title": "Proksiləri seçin",
@@ -1286,6 +2625,9 @@
       "wake": "Yoxlamaq üçün hamısını işə sal",
       "offline": "Pinqlərini görmək və yoxlamaq üçün qoşulun.",
       "offlineTitle": "Qoşulmayıb",
+      "otherProfileTitle": "Aktiv profil deyil",
+      "otherProfile": "Başqa profil aktivdir. Pinqini görmək üçün buna keçin və qoşulun.",
+      "switchProfile": "Keç",
       "shown": "$n göstərilir",
       "noMatch": "Uyğun proksi yoxdur",
       "chosenHint": "Seçmək üçün yuxarıdakı proksiyə toxunun",
@@ -1294,6 +2636,8 @@
       "protocol": "Protokol",
       "country": "Region",
       "anyProtocol": "İstənilən protokol",
+      "transport": "Nəqliyyat",
+      "anyTransport": "İstənilən nəqliyyat",
       "anyCountry": "İstənilən region",
       "otherCountries": "Digərləri"
     },
@@ -1341,6 +2685,19 @@
       "join": "Kanala qoşul"
     }
   },
+  "desktopControl": {
+    "profiles": "Profil",
+    "proxies": "Proksi",
+    "moreProxies": "Bütün proksilər…",
+    "copyProxyCommand": "Terminal proksi əmrini köçür",
+    "shellPosix": "Bash / Zsh",
+    "shellPowershell": "PowerShell",
+    "shellCmd": "Command Prompt",
+    "proxyCommandCopied": "Proksi əmri köçürüldü: terminalda yapışdırın",
+    "localPortClosed": "Yerli proksi VPN rejimində bağlıdır. Ondan terminaldan istifadə etmək üçün Yerli proksi bölməsində “VPN rejimində açıq saxla” seçimini aktiv edin.",
+    "killSwitchKeepsVpn": "Kill switch VPN rejimini saxlayır",
+    "noOtherMode": "Keçid ediləcək başqa rejim yoxdur"
+  },
   "connection": {
     "tapToConnect": "Qoşulmaq üçün toxunun",
     "connect": "Qoşul",
@@ -1357,6 +2714,8 @@
     "errorDetails": "Xətanın təfərrüatları",
     "reconnect": "Yenidən qoşul",
     "reconnectMsg": "Dəyişiklikləri tətbiq etmək üçün yenidən qoşulur…",
+    "linkConnectAsk": "Keçid Hiddify-dan qoşulmağı xahiş edir. İndi qoşulsun?",
+    "linkDisconnectAsk": "Keçid Hiddify-dan bağlantını kəsməyi xahiş edir. İndi kəsilsin?",
     "forwarding": {
       "title": "Windows-da IP yönləndirmə VPN-i bloklayır",
       "message": "“${adapter}” üçün aktivdir. Söndürsəniz, onun üzərindəki mobil hotspot və internet paylaşımı dayanır. Bağlantını kəsəndə Hiddify onu yenidən yandırır.",
@@ -1387,6 +2746,8 @@
     }
   },
   "errors": {
+    "githubUnreachable": "GitHub-dan endirmək alınmadı, bu şəbəkədə bloklanmış ola bilər. Proksiyə qoşulub yenidən cəhd edin və ya Parametrlər › Marşrutlaşdırma bölməsində GitHub proksisi təyin edin.",
+    "tryAgain": "Yenidən cəhd edin",
     "unexpected": "Gözlənilməz xəta",
     "connection": {
       "unexpected": "Gözlənilməz bağlantı xətası",
@@ -1400,7 +2761,36 @@
       "notFound": "Profil tapılmadı",
       "invalidConfig": "Yanlış konfiqurasiya",
       "invalidUrl": "Yanlış URL",
-      "canceledByUser": "İstifadəçi tərəfindən ləğv edildi"
+      "canceledByUser": "İstifadəçi tərəfindən ləğv edildi",
+      "content": {
+        "empty": {
+          "title": "Abunəlik boşdur",
+          "why": "VPN provayderin serveri bu keçiddə heç nə göndərmədi."
+        },
+        "html": {
+          "title": "Keçid veb səhifə açdı",
+          "why": "VPN provayderin serveri abunəlik yox, veb səhifə göndərdi. Keçid yanlış ola bilər və ya səhifə sizdən daxil olmağı tələb edir."
+        },
+        "text": {
+          "title": "Bu, sadə mətndir",
+          "why": "Burada keçid və ya konfiqurasiya yoxdur. Keçidin və ya konfiqurasiyanın hamısını köçürüb yenidən cəhd edin."
+        },
+        "unreadable": {
+          "title": "Abunəlikdə server tapılmadı",
+          "why": "Hiddify aldığı məlumatda heç bir serveri oxuya bilmədi."
+        },
+        "tips": [
+          "Keçidi VPN provayderinizdən yenidən alın və tam köçürün",
+          "Keçid başqa tətbiq üçün hazırlanmış ola bilər: VPN provayderinizdən Hiddify-da işləyən keçid istəyin"
+        ],
+        "received": "Alınanlar",
+        "headers": "Başlıqlar",
+        "body": "Məzmun",
+        "noHeaders": "Başlıq yoxdur: məzmun yapışdırılıb və ya açılıb",
+        "truncated": "İlk $shown bayt, cəmi $total",
+        "copy": "Alınanları köçür",
+        "reason": "Səbəb"
+      }
     },
     "download": {
       "details": "Təfərrüatlar",
@@ -1434,6 +2824,14 @@
         "tips": [
           "Keçidin hamısını kopyaladığınızı yoxlayın",
           "VPN provayderinizdən yeni keçid istəyin: abunəlik silinmiş ola bilər"
+        ]
+      },
+      "authRequired": {
+        "title": "Bu keçid istifadəçi adı və parol tələb edir",
+        "why": "Bu abunəliyin serveri sizdən daxil olmağı tələb edir.",
+        "tips": [
+          "Keçidi yenidən əlavə edin və VPN provayderinizin verdiyi istifadəçi adı və parolu daxil edin",
+          "Onlar sizdə yoxdursa, VPN provayderinizlə əlaqə saxlayın"
         ]
       },
       "denied": {
@@ -1540,7 +2938,8 @@
       "unexpected": "Gözlənilməz xəta",
       "missingVpnPermission": "VPN icazəsi yoxdur",
       "missingNotificationPermission": "Bildiriş icazəsi yoxdur",
-      "core": "Nüvə xətası"
+      "core": "Nüvə xətası",
+      "serviceLost": "VPN xidməti dayandı"
     },
     "singbox": {
       "serviceNotRunning": "Xidmət işləmir",
@@ -1548,6 +2947,7 @@
       "missingPrivilegeMsg": "VPN rejimi başlaya bilmir. Tətbiqi administrator kimi yenidən işə salın və ya xidmət rejimini dəyişin.",
       "tunAddressInUse": "Başqa VPN aktivdir",
       "tunAddressInUseMsg": "VPN rejimi başlaya bilmir. Digər VPN-i söndürün və ya xidmət rejimini dəyişin.",
+      "ruleDns": "“${rule}” qaydasına görə qoşulmaq olmur",
       "portUnavailable": "${port} portu əlçatan deyil",
       "portUnavailableMsg": "Onu sistem və ya başqa tətbiq istifadə edir. Ayarlarda başqa port seçin.",
       "portUnavailableOffer": "Onu sistem və ya başqa tətbiq istifadə edir. Hiddify əvəzinə ${newPort} portundan istifadə edə bilər. ${port} portu ilə qurduğunuz tətbiq və cihazlara yeni port lazımdır.",

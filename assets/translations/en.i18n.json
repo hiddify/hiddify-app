@@ -1186,6 +1186,15 @@
             "proxyFilterChoose": "Choose proxies",
             "proxyFilterMissing": "No proxy of the active profile matches: $names",
             "proxyFilterMissingAll": "No proxy of the active profile matches, so this rule uses the main proxy.",
+            "proxyDnsTitle": "DNS server of this rule",
+            "proxyDnsHint": "Optional. Only this server looks up the domains of this rule, through the proxies chosen above. If none of them is available, or extra security is on, the rule is blocked.",
+            "proxyDnsInvalid": "Enter an address with an IP, like https://1.1.1.1/dns-query or tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Choose the proxies of this rule by name first.",
+            "proxyDnsNeedsDomain": "Add a domain to this rule: its DNS server only looks up the rule’s own domains.",
+            "proxyDnsOnlyDomains": "A rule with its own DNS server can only have domains. Remove: ${conditions}",
+            "proxyDnsFakeDns": "A rule can’t have its own DNS server while fake DNS is on. Turn off fake DNS in the DNS settings.",
+            "proxyFilterGroupBlocked": "Upper and lower case are the same. If none matches, the rule is blocked.",
+            "proxyFilterMissingAllBlocked": "No proxy of the active profile matches, so this rule is blocked.",
             "validProxyFilter": "A valid regular expression, like 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Name",
@@ -1204,7 +1213,8 @@
               "domain_suffixe": "Domain suffix",
               "domain_keyword": "Domain keyword",
               "domain_regex": "Domain regex",
-              "proxy_filter": "Proxy filter"
+              "proxy_filter": "Proxy filter",
+              "proxy_dns": "DNS server"
             },
             "outbound(map)": {
               "proxy": "Proxy",
@@ -1353,6 +1363,8 @@
         "blockQuic": "Block QUIC",
         "blockQuicHelp": "QUIC (HTTP/3) runs over UDP. When the connection to your server runs over TCP (XHTTP, WebSocket or gRPC, for example), QUIC inside it is slow, and apps wait before they fall back to TCP.\n\nBlocking QUIC refuses it at once, so apps use TCP right away. Traffic that goes direct keeps its QUIC.\n\nOn by default. A subscription that needs QUIC can turn it off for its own servers with a \"block-quic: false\" header.",
         "blockQuicHint": "Apps use TCP at once; a subscription can turn it off for its servers",
+        "strictProxyFilter": "Block rules without a matching proxy",
+        "strictProxyFilterHint": "If no proxy matches a rule’s filter, or extra security is on, its traffic is blocked instead of using the main proxy",
         "unownedTun": "Connections with no app",
         "unownedTunHelp": "An app left out of the VPN can still bind its connection to the VPN network on purpose. Android then reports no app for that connection, and it leaves through your server, which shows the server address to that app.\n\nBlock refuses such connections. Bypass sends them direct, outside the proxy. Android 10 or newer only; if some traffic stops working, turn it off.",
         "unownedTunModes": {
@@ -1383,6 +1395,7 @@
         "directDns": "Outbound server resolver (direct)",
         "directDnsDomainStrategy": "Outbound domain strategy",
         "enableFakeDns": "Turn on fake DNS",
+        "fakeDnsRule": "Can’t be turned on: the rule “${rule}” has its own DNS server",
         "domainStrategy": {
           "auto": "Auto",
           "preferIpv6": "Prefer IPv6",
@@ -1466,6 +1479,7 @@
         "enable": "Turn on fragment",
         "packets": "Fragmentation packets",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, up to the server name (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",
@@ -1490,6 +1504,7 @@
           "ttl": "SNI spoof TTL",
           "ttlDefault": "Default (8)",
           "fakeTtlInfo": "fake-ttl needs no root permission. The fake is sent with a small TTL so it never reaches the server: set the TTL lower than the number of hops to the server. If connections fail, lower it.",
+          "embedInfo": "embed needs no root permission. If connections fail, turn the SNI spoof off.",
           "useFakeTtl": "Choose the fake-ttl method: it works here without root permission. The other methods need root, so with them the SNI spoof stays off."
         }
       },
@@ -1579,7 +1594,10 @@
             "count": "Addresses to probe",
             "concurrency": "Parallel probes",
             "ports": "Ports",
-            "cidrs": "Ranges"
+            "cidrs": "Ranges",
+            "colos": "Only these data centers",
+            "excludeColos": "Excluded data centers",
+            "colosHint": "Airport codes, such as FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",
@@ -2319,6 +2337,8 @@
       "country": "Country",
       "tapToTest": "Tap to test",
       "error": "Why it failed",
+      "errors": "Errors",
+      "fieldNotRead": "Couldn’t be read, so it isn’t used",
       "realityRejected": "The server did not accept this app: the link is likely out of date (its key, short id or server name changed). Get the link again from your provider, and check that the device date and time are correct.",
       "keepLoaded": "Pin proxy",
       "keepLoadedBody": "It stays loaded and tested beside the fastest ones, whatever its ping.",
@@ -2396,6 +2416,7 @@
         "tiktok": "Opens tiktok.com and reads the region of the page. When the page tells none, as the short page TikTok first serves some addresses does, the country of the address decides: TikTok is not offered in China, Hong Kong and India.",
         "discord": "Asks Discord's API where its apps connect: it answers without an account. Voice and video calls are not checked.",
         "telegram": "Sends one of the servers Telegram's apps connect to the first message of a connection, which needs no account, and opens t.me. If only one of them answers, the result is Partly. Voice and video calls are not checked.",
+        "linkedin": "Opens linkedin.com, which must answer with LinkedIn's own page. LinkedIn turns away addresses it distrusts (HTTP 999). The country shown is the address's, and decides nothing. LinkedIn may still ask you to verify yourself when you sign in, which no check can see.",
         "googleSearch": "Searches Google: Google sends an address it takes for a bot to a CAPTCHA page, or refuses with \"too many requests\".",
         "wikipediaEditing": "Opens the edit page of Wikipedia's sandbox, which says when edits from the address are blocked, as Wikipedia blocks open proxies and hosting networks.",
         "steam": "Opens the Steam store and reads the country it shows prices for.",
@@ -2919,6 +2940,7 @@
       "missingPrivilegeMsg": "VPN mode can’t start. Relaunch the app as administrator or change service mode.",
       "tunAddressInUse": "Another VPN is active",
       "tunAddressInUseMsg": "VPN mode can’t start. Turn off the other VPN or change service mode.",
+      "ruleDns": "Can’t connect because of the rule “${rule}”",
       "portUnavailable": "Port ${port} is unavailable",
       "portUnavailableMsg": "The system or another app is using it. Choose another port in the settings.",
       "portUnavailableOffer": "The system or another app is using it. Hiddify can use port ${newPort} instead. Apps and devices you set up with port ${port} need the new one.",
