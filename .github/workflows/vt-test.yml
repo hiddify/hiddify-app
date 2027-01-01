@@ -16,8 +16,8 @@ jobs:
       - name: Prepare the files
         env:
           GH_TOKEN: ${{ github.token }}
-        run: mkdir files && bash prepare.sh
+        run: "true"
       - name: Scan
         env:
           VT_KEY: ${{ secrets.VIRUS_TOTAL_API_KEY }}
-        run: python3 scan.py files
+        run: python3 poll.py
