@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiddify/core/localization/translations.dart';
@@ -56,6 +58,16 @@ class _FakeCore implements HiddifyCoreService {
   Future<ConfigEncryptResponse> configEncrypt(String content, {required String mode, String password = ''}) async {
     if (password.isNotEmpty) await sealing?.future;
     return ConfigEncryptResponse(content: mode == 'open' ? 'ENV:$password:$content' : 'henc://$mode');
+  }
+
+  /// what the core makes of a config as links
+  ExportLinksResponse links = ExportLinksResponse();
+  String? exported;
+
+  @override
+  Future<ExportLinksResponse> exportLinks(String content) async {
+    exported = content;
+    return links;
   }
 
   @override
@@ -343,6 +355,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
@@ -501,5 +514,98 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('AAAA'), findsOneWidget, reason: 'the prefix is never shown');
     expect(find.text(mode.openNoneHint), findsOneWidget, reason: 'an encrypted text cannot be read as it is');
+  });
+
+  testWidgets('base64 of a config is of its minified JSON, and not sealed for the app', (tester) async {
+    const indented = '{\n  "outbounds": [\n    {"type": "direct"}\n  ]\n}';
+    await pump(tester, ShareProfileDialog(name: 'p', loadConfig: () async => indented));
+    await tester.tap(find.text(mode.methodNames.base64));
+    await tester.pumpAndSettle();
+    expect(find.text(base64Encode(utf8.encode('{"outbounds":[{"type":"direct"}]}'))), findsOneWidget);
+  });
+
+  group('as share links', () {
+    final format = t.pages.profiles.share.format;
+    const one = 'vless://id@192.0.2.1:443#one';
+    const two = 'trojan://pw@192.0.2.2:443#two';
+    final links = [ExportedLink(name: 'one', link: one), ExportedLink(name: 'two', link: two)];
+
+    Future<_FakeCore> open(WidgetTester tester, ExportLinksResponse response) async {
+      final core = _FakeCore()..links = response;
+      await pump(
+        tester,
+        ShareProfileDialog(name: 'p', loadConfig: () async => config),
+        core: core,
+      );
+      expect(core.exported, isNull, reason: 'a Hiddify config at first: no links are made');
+      await tester.tap(find.text(format.links));
+      await tester.pumpAndSettle();
+      return core;
+    }
+
+    testWidgets('plain at first, for other apps, with the steps of a config', (tester) async {
+      final core = await open(tester, ExportLinksResponse(links: links));
+      expect(core.exported, config);
+      expect(find.text('$one\n$two'), findsOneWidget);
+      expect(find.text(mode.lockWhole), findsOneWidget);
+      expect(find.text(mode.lockFields), findsNothing, reason: 'only a JSON has important parts');
+      expect(find.text(mode.openStep), findsOneWidget);
+
+      await tester.tap(find.text(mode.methodNames.base64));
+      await tester.pumpAndSettle();
+      expect(find.text(base64Encode(utf8.encode('$one\n$two'))), findsOneWidget);
+      expect(find.text(mode.methodHints.base64), findsOneWidget, reason: 'it says that this is no encryption');
+      expect(find.text(mode.openNoneReadableHint), findsOneWidget);
+
+      await tester.tap(find.text(mode.methodNames.letters));
+      await tester.pumpAndSettle();
+      expect(find.text('letters:ENV::$one\n$two'), findsOneWidget);
+    });
+
+    testWidgets('locked or sealed, base64 is the sealed text itself', (tester) async {
+      await open(tester, ExportLinksResponse(links: links));
+      await tester.tap(find.text(mode.methodNames.base64));
+      await tester.tap(find.text(mode.lockWhole));
+      await tester.pumpAndSettle();
+      expect(find.text('full'), findsOneWidget, reason: 'without its prefix, and not encoded twice');
+      expect(find.text(mode.methodHints.base64), findsNothing, reason: 'this one is encryption');
+    });
+
+    testWidgets('what links do not have is told', (tester) async {
+      await open(
+        tester,
+        ExportLinksResponse(
+          links: [
+            ExportedLink(name: 'one', link: one, lost: ['tls.min_version']),
+          ],
+          skipped: [SkippedLink(name: 'x', reason: 'shadowtls: not supported')],
+          skippedLinks: 3,
+        ),
+      );
+      expect(find.text(format.lost(options: 'tls.min_version')), findsOneWidget);
+      expect(find.text(format.skipped(count: 3, reason: 'x: shadowtls: not supported')), findsOneWidget);
+      expect(find.text(one), findsOneWidget);
+    });
+
+    testWidgets('a config with none says so, and has nothing to copy', (tester) async {
+      await open(tester, ExportLinksResponse());
+      expect(find.text(format.noLinks), findsOneWidget);
+      expect(find.text(t.pages.profiles.share.copy), findsNothing);
+    });
+
+    testWidgets('a subscription, or an encrypted profile, is not offered as links', (tester) async {
+      await pump(
+        tester,
+        ShareProfileDialog(name: 'p', link: 'https://example.com/sub', loadConfig: () async => config),
+      );
+      expect(find.text(format.links), findsNothing);
+      expect(find.text(mode.methodNames.base64), findsNothing);
+      await pump(
+        tester,
+        ShareProfileDialog(key: UniqueKey(), name: 'p', loadConfig: () async => '', encryptedText: 'henc://x'),
+      );
+      expect(find.text(format.links), findsNothing);
+      expect(find.text(mode.methodNames.base64), findsNothing);
+    });
   });
 }

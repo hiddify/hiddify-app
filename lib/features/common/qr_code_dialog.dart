@@ -149,6 +149,7 @@ class ShareProfileDialog extends HookConsumerWidget {
     final qrSize = (MediaQuery.sizeOf(context).height * 0.28).clamp(160.0, QrCodeDialogConst.qrBoxSize);
     final wide = isWide(context);
     final json = config.data;
+    final format = useState(ShareFormat.config);
 
     return Dialog(
       // narrower margins than a dialog's 40: on a phone the options need the room
@@ -190,23 +191,49 @@ class ShareProfileDialog extends HookConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // a subscription is shared by its link, whose content its server sends plain
-                    _StealthShare(
-                      source: link ?? json,
-                      failed: link == null && config.hasError,
-                      name: name,
-                      qrSize: qrSize,
-                      wide: wide,
-                      allowLock: link == null,
-                      lockNote: link == null ? configHint : share.mode.linkOnly,
-                    ),
+                    // a subscription is its link already; what has none is shared as a config or as links
+                    if (link == null) ...[
+                      const Gap(14),
+                      ShareChoice(
+                        value: format.value,
+                        options: [
+                          (ShareFormat.config, Icons.data_object_rounded, share.format.config, share.format.configHint),
+                          (ShareFormat.links, Icons.link_rounded, share.format.links, share.format.linksHint),
+                        ],
+                        onChanged: (v) => format.value = v,
+                      ),
+                    ],
+                    if (link == null && format.value == ShareFormat.links)
+                      _LinkShare(
+                        config: json,
+                        failed: config.hasError,
+                        name: name,
+                        qrSize: qrSize,
+                        wide: wide,
+                        note: configHint,
+                      )
+                    else
+                      // a subscription is shared by its link, whose content its server sends plain
+                      _StealthShare(
+                        source: link ?? json,
+                        failure: link == null && config.hasError ? share.configFailed : null,
+                        name: name,
+                        qrSize: qrSize,
+                        wide: wide,
+                        allowLock: link == null,
+                        allowBase64: link == null,
+                        lockNote: link == null ? configHint : share.mode.linkOnly,
+                      ),
                     if (link != null) ...[
                       if (_canSendToDevice && ref.watch(isAndroidTvProvider).value == false) ...[
                         const Gap(8),
                         _SendToDevice(link),
                       ],
                     ],
-                    if (link == null && json != null && json.length > maxClipboardChars) ...[
+                    if (link == null &&
+                        format.value == ShareFormat.config &&
+                        json != null &&
+                        json.length > maxClipboardChars) ...[
                       const Gap(8),
                       Row(
                         children: [
@@ -234,6 +261,109 @@ class ShareProfileDialog extends HookConsumerWidget {
   /// Phones scan the receiver's code; a computer, without a camera, types the address it shows. A
   /// TV sends nothing: typing an address with a remote is no easier than typing the link.
   static bool get _canSendToDevice => PlatformUtils.isAndroid || PlatformUtils.isIOS || PlatformUtils.isDesktop;
+}
+
+/// What a profile without a link, or one proxy, is shared as.
+enum ShareFormat {
+  /// its configuration, which keeps everything and can be encrypted for the Hiddify app
+  config,
+
+  /// the share links of its proxies, which any app reads unless they are locked or disguised
+  links,
+}
+
+/// Shares the proxies of [config] (null while it is built) as their share links, with the same steps as a config. The
+/// core writes them, and tells what links have no place for.
+class _LinkShare extends HookConsumerWidget {
+  const _LinkShare({
+    required this.config,
+    required this.failed,
+    required this.name,
+    required this.qrSize,
+    required this.wide,
+    this.note,
+  });
+
+  final String? config;
+
+  /// [config] could not be built.
+  final bool failed;
+  final String name;
+  final double qrSize;
+  final bool wide;
+
+  /// What is shared, when it is not a whole profile.
+  final String? note;
+
+  /// The most options named in a note.
+  static const _maxLost = 6;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final share = ref.watch(translationsProvider).requireValue.pages.profiles.share;
+    final format = share.format;
+    final core = ref.read(hiddifyCoreServiceProvider);
+    final config = this.config;
+    final exported = useFuture(
+      useMemoized(() => config == null ? null : core.exportLinks(config), [config]),
+      preserveState: false,
+    );
+    final response = exported.data;
+    final links = response?.links.map((l) => l.link).join('\n') ?? '';
+    final skipped = response?.skipped.firstOrNull;
+    final lost = {...?response?.links.expand((l) => l.lost)}.toList();
+
+    return _StealthShare(
+      source: links.isEmpty ? null : links,
+      failure: switch (response) {
+        _ when failed || exported.hasError => share.configFailed,
+        final r? when r.error.isNotEmpty => r.error,
+        _? when links.isEmpty => format.noLinks,
+        _ => null,
+      },
+      notes: [
+        if (skipped != null)
+          format.skipped(
+            count: response!.skippedLinks,
+            reason: [if (skipped.name.isNotEmpty) skipped.name, skipped.reason].join(': '),
+          ),
+        if (lost.isNotEmpty)
+          format.lost(options: [...lost.take(_maxLost), if (lost.length > _maxLost) '…'].join(', ')),
+      ],
+      // links are for other apps too, which read no disguise
+      initialMethod: null,
+      name: name,
+      qrSize: qrSize,
+      wide: wide,
+      lockNote: note,
+    );
+  }
+}
+
+/// A line over a result that says what it lacks.
+class _NoteLine extends StatelessWidget {
+  const _NoteLine(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final s = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline_rounded, size: 16, color: s.onSurfaceVariant),
+          const Gap(6),
+          Expanded(
+            child: Text(text, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Shares an encrypted profile as the encrypted text it came as, or disguised as ordinary text.
@@ -270,6 +400,7 @@ class _EncryptedShare extends HookConsumerWidget {
                 qrSize: 200,
                 wide: wide,
                 allowLock: false,
+                allowBase64: false,
                 sourceReadable: false,
                 lockNote: t.pages.profiles.share.mode.noLockEncrypted,
               ),
@@ -289,8 +420,11 @@ class _StealthShare extends HookConsumerWidget {
     required this.name,
     required this.qrSize,
     this.wide = false,
-    this.failed = false,
+    this.failure,
+    this.notes = const [],
+    this.initialMethod = defaultMethod,
     this.allowLock = true,
+    this.allowBase64 = true,
     this.sourceReadable = true,
     this.lockNote,
   });
@@ -302,9 +436,16 @@ class _StealthShare extends HookConsumerWidget {
   /// The steps and the result side by side, not one over the other.
   final bool wide;
 
-  /// [source] could not be built.
-  final bool failed;
+  /// Why [source] could not be built.
+  final String? failure;
+
+  /// Said over the result: what [source] lacks of what is shared.
+  final List<String> notes;
+
+  /// The disguise it starts with.
+  final String? initialMethod;
   final bool allowLock;
+  final bool allowBase64;
 
   /// Whether [source], when it has no lock step, can be read as it is.
   final bool sourceReadable;
@@ -314,13 +455,12 @@ class _StealthShare extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final mode = t.pages.profiles.share.mode;
-    final theme = Theme.of(context);
-    final s = theme.colorScheme;
     final core = ref.read(hiddifyCoreServiceProvider);
     final source = this.source;
     // the device ID is ready for when the user locks a disguised text to a device
     final options = useState(
       StealthOptions(
+        method: initialMethod,
         deviceId: ref.read(SubscriptionPreferences.hwid),
         lang: defaultDisguiseLang(t.$meta.locale.languageCode, ref.read(ConfigOptions.region)),
       ),
@@ -367,6 +507,17 @@ class _StealthShare extends HookConsumerWidget {
     // receiving app what the text is once the disguise is off
     final disguised = needEnvelope ? opened.data : lockedText;
     final plain = sealed ? envelope : bare; // what normal shows
+    // a sealed text is base64 already: a second one would only make it longer, and no app would read it
+    final base64 = useMemoized(
+      () => plain == null || !allowBase64
+          ? null
+          : sealed || alreadySealed
+          ? plain
+          : base64Text(plain),
+      [plain, allowBase64, sealed, alreadySealed],
+    );
+    // the method the core writes, and null for the two that need none
+    final coreMethod = isReadableMethod(o.method) ? null : o.method;
     final eager = disguised != null && disguised.length <= eagerEncodeChars;
     final encoded = useFuture(
       useMemoized(
@@ -375,13 +526,13 @@ class _StealthShare extends HookConsumerWidget {
             : encodeVariants(
                 core,
                 disguised,
-                eager ? encodifyMethods : [?o.method],
+                eager ? encodifyMethods : [?coreMethod],
                 lang: o.lang,
-                picked: o.method,
+                picked: coreMethod,
                 carriers: carriers,
               ).then((variants) => (of: disguised, variants: variants)),
         // the picked method is a key: only its failure is an error, so a pick asks again
-        [disguised, o.lang, o.method, carriersKey],
+        [disguised, o.lang, coreMethod, carriersKey],
       ),
     );
     // useFuture keeps its last data while the next is made, so the lengths of the other methods stay
@@ -395,23 +546,26 @@ class _StealthShare extends HookConsumerWidget {
         ? null
         : o.method == null
         ? plain
+        : o.method == base64Method
+        ? base64
         : variants?.texts[o.method];
     final error =
         locked.error ??
-        (sealed || o.method != null ? opened.error : null) ??
-        (o.method == null ? null : encoded.error ?? variants?.error);
+        (sealed || coreMethod != null ? opened.error : null) ??
+        (coreMethod == null ? null : encoded.error ?? variants?.error);
     final busy =
-        !failed &&
+        failure == null &&
         (source == null ||
             locked.connectionState == ConnectionState.waiting ||
-            ((sealed || (o.method != null && needEnvelope)) && opened.connectionState == ConnectionState.waiting) ||
-            (o.method != null && encoded.connectionState == ConnectionState.waiting) ||
+            ((sealed || (coreMethod != null && needEnvelope)) && opened.connectionState == ConnectionState.waiting) ||
+            (coreMethod != null && encoded.connectionState == ConnectionState.waiting) ||
             passwordPending ||
             carriersKey != carriersNow);
     final lengths = {
       for (final MapEntry(:key, :value) in (variants?.texts ?? const <String?, String>{}).entries)
         if (key != null) key: value.runes.length,
       null: ?plain?.runes.length,
+      base64Method: ?base64?.runes.length,
     };
 
     final isJson = useMemoized(() => text != null && isJsonText(text), [text]);
@@ -421,28 +575,19 @@ class _StealthShare extends HookConsumerWidget {
     // the sealed text.
     final qrData = useMemoized(() {
       if (text == null) return null;
-      String compact(String v) {
-        // a JSON config without its indentation: the scanner imports it like a pasted config
-        try {
-          return isJsonText(v) ? jsonEncode(jsonDecode(v)) : v;
-        } catch (_) {
-          return v;
-        }
-      }
-
       // the byte limit is under any code's capacity; the package has the last word all the same
       bool fits(String v) => utf8.encode(v).length <= ShareProfileDialog.maxQrBytes && _QrCode.fits(v);
-      final shown = compact(text);
+      final shown = compactJson(text);
       if (fits(shown)) return shown;
       // of what the picked form holds: the sealed text for a disguise
-      final base = o.method == null || !needEnvelope ? plain : envelope;
-      final shorter = [if (base != null) compact(base), ?variants?.texts[compressedMethod]].where(fits).toList()
+      final base = coreMethod == null || !needEnvelope ? plain : envelope;
+      final shorter = [if (base != null) compactJson(base), ?variants?.texts[compressedMethod]].where(fits).toList()
         ..sort((a, b) => utf8.encode(a).length.compareTo(utf8.encode(b).length));
       return shorter.firstOrNull;
-    }, [text, plain, envelope, needEnvelope, variants]);
+    }, [text, plain, envelope, needEnvelope, coreMethod, variants]);
     // said under the code when it is not the text shown (a JSON's indentation aside)
     final qrDiffers = qrData != null && text != null && qrData != text && !isJson;
-    final rtl = o.method != null && o.lang == 'fa';
+    final rtl = coreMethod != null && o.lang == 'fa';
 
     // arrow keys and a TV remote's D-pad walk the controls as they are read: the steps, then the result
     final steps = FocusTraversalGroup(
@@ -453,11 +598,108 @@ class _StealthShare extends HookConsumerWidget {
         lengths: lengths,
         allowLock: allowLock,
         allowFields: allowFields,
+        allowBase64: allowBase64,
         sourceReadable: sourceReadable,
         lockNote: lockNote,
       ),
     );
-    final result = FocusTraversalGroup(
+    final result = _ShareResult(
+      busy: busy,
+      error: failure ?? error?.toString(),
+      notes: notes,
+      text: text,
+      qrData: qrData,
+      qrNote: qrDiffers ? mode.qrShortest : null,
+      qrSize: qrSize,
+      rtl: rtl,
+      invisible: o.method == 'zwc',
+      name: name,
+      extension: isJson ? 'json' : 'txt',
+    );
+    return _StepsAndResult(wide: wide, steps: steps, result: result);
+  }
+}
+
+/// The steps of a share and its result: side by side where there is room (a desktop, a tablet, a TV), so that the
+/// result stays in sight while the steps are changed.
+class _StepsAndResult extends StatelessWidget {
+  const _StepsAndResult({required this.wide, required this.steps, required this.result});
+
+  final bool wide;
+  final Widget steps;
+  final Widget result;
+
+  @override
+  Widget build(BuildContext context) {
+    if (wide) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(flex: 11, child: steps),
+            const Gap(24),
+            Expanded(flex: 9, child: result),
+          ],
+        ),
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [const Gap(14), steps, const Gap(16), result],
+    );
+  }
+}
+
+/// The result of a share: a QR code, when it is short enough, over the start of its text, to copy, send or save.
+class _ShareResult extends ConsumerWidget {
+  const _ShareResult({
+    required this.busy,
+    required this.text,
+    required this.qrData,
+    required this.qrSize,
+    required this.name,
+    required this.extension,
+    this.error,
+    this.qrNote,
+    this.notes = const [],
+    this.rtl = false,
+    this.invisible = false,
+  });
+
+  /// [text] is still being made.
+  final bool busy;
+  final String? error;
+  final String? text;
+
+  /// What the code holds; null for a text too long for one.
+  final String? qrData;
+
+  /// Said under the code.
+  final String? qrNote;
+  final double qrSize;
+
+  /// Said over the code: what the text does not have of what is shared.
+  final List<String> notes;
+  final bool rtl;
+
+  /// The text hides its data in invisible characters, which do not survive SMS.
+  final bool invisible;
+  final String name;
+
+  /// A saved or sent file's.
+  final String extension;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translationsProvider).requireValue;
+    final mode = t.pages.profiles.share.mode;
+    final theme = Theme.of(context);
+    final s = theme.colorScheme;
+    final text = this.text;
+    final qrData = this.qrData;
+    return FocusTraversalGroup(
       policy: ReadingOrderTraversalPolicy(),
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -496,10 +738,8 @@ class _StealthShare extends HookConsumerWidget {
                           ),
                         ],
                       ),
-                      if (failed)
-                        _ErrorLine(t.pages.profiles.share.configFailed)
-                      else if (error != null)
-                        _ErrorLine('$error'),
+                      if (error case final error?) _ErrorLine(error),
+                      for (final note in notes) _NoteLine(note),
                       if (text != null) ...[
                         const Gap(8),
                         AnimatedSize(
@@ -525,10 +765,10 @@ class _StealthShare extends HookConsumerWidget {
                                           ),
                                         ),
                                       ),
-                                      if (qrDiffers) ...[
+                                      if (qrNote case final note?) ...[
                                         const Gap(6),
                                         Text(
-                                          mode.qrShortest,
+                                          note,
                                           textAlign: TextAlign.center,
                                           style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant),
                                         ),
@@ -581,7 +821,7 @@ class _StealthShare extends HookConsumerWidget {
                           children: [
                             _Badge(Icons.text_fields_rounded, mode.chars(n: text.runes.length)),
                             // invisible characters do not survive SMS: the count would mislead
-                            if (o.method == 'zwc')
+                            if (invisible)
                               _Badge(Icons.sms_outlined, mode.sms(n: smsParts(text)), struck: mode.smsUnsupported)
                             else
                               _Badge(Icons.sms_outlined, mode.sms(n: smsParts(text))),
@@ -595,7 +835,7 @@ class _StealthShare extends HookConsumerWidget {
                           ),
                         ],
                         const Gap(12),
-                        _ConfigActions(json: text, name: name, extension: isJson ? 'json' : 'txt'),
+                        _ConfigActions(json: text, name: name, extension: extension),
                       ],
                     ],
                   ),
@@ -605,26 +845,6 @@ class _StealthShare extends HookConsumerWidget {
           ),
         ),
       ),
-    );
-    // side by side where there is room (a desktop, a tablet, a TV): the result stays in sight
-    // while the steps are changed
-    if (wide) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 14),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(flex: 11, child: steps),
-            const Gap(24),
-            Expanded(flex: 9, child: result),
-          ],
-        ),
-      );
-    }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [const Gap(14), steps, const Gap(16), result],
     );
   }
 }
@@ -1527,10 +1747,7 @@ class _FieldEditor extends HookWidget {
       children: [
         field,
         TextButton.icon(
-          style: TextButton.styleFrom(
-            foregroundColor: theme.colorScheme.error,
-            visualDensity: VisualDensity.compact,
-          ),
+          style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error, visualDensity: VisualDensity.compact),
           onPressed: remove.onRemove,
           icon: const Icon(Icons.lock_open_rounded, size: 18),
           label: Text(remove.label),

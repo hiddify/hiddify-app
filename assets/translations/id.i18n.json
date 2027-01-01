@@ -530,6 +530,15 @@
           "busy": "Terlalu banyak tautan yang menunggu di perangkat lain. Impor atau buang tautan itu di sana, lalu coba lagi.",
           "unreachable": "Tidak dapat menjangkau perangkat lain. Pastikan kedua perangkat berada di jaringan yang sama dan firewall-nya mengizinkan Hiddify."
         },
+        "format": {
+          "config": "Konfigurasi Hiddify",
+          "configHint": "Menyimpan semua pengaturan dan dapat dienkripsi untuk aplikasi Hiddify",
+          "links": "Tautan berbagi",
+          "linksHint": "Aplikasi lain juga dapat mengimpornya, kecuali jika Anda mengunci atau menyamarkannya",
+          "skipped": "Tanpa tautan berbagi: ${count}\n${reason}",
+          "lost": "Opsi yang tidak dapat dimuat tautan: ${options}",
+          "noLinks": "Tidak satu pun proxy ini dapat ditulis sebagai tautan"
+        },
         "mode": {
           "lockStep": "Kunci",
           "lockStepHint": "Enkripsi untuk aplikasi Hiddify",
@@ -546,6 +555,7 @@
           "disguiseNone": "Normal",
           "disguiseNoneHint": "Teks apa adanya",
           "methodNames": {
+            "base64": "Base64",
             "letters": "Huruf",
             "mini": "Mini",
             "compact": "Kata",
@@ -555,6 +565,7 @@
             "compressed": "Terkompresi"
           },
           "methodHints": {
+            "base64": "Base64 standar, seperti pada langganan. Ini bukan enkripsi",
             "letters": "Huruf dan angka bahasa tersebut, yang terpendek",
             "mini": "Kode pendek di dalam kalimat",
             "compact": "Daftar kata, mudah dibacakan",

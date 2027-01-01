@@ -524,6 +524,15 @@
           "busy": "另一台设备等待的链接太多。请在那边的设备上导入或丢弃一些链接后再试。",
           "unreachable": "无法连接到另一台设备。请确保两台设备在同一网络中，并且其防火墙允许 Hiddify。"
         },
+        "format": {
+          "config": "Hiddify 配置",
+          "configHint": "保留所有设置，并可为 Hiddify 应用加密",
+          "links": "分享链接",
+          "linksHint": "其他应用也能导入，除非你将其锁定或伪装",
+          "skipped": "没有分享链接：${count}\n${reason}",
+          "lost": "链接无法包含的选项：${options}",
+          "noLinks": "这些代理都无法写成分享链接"
+        },
         "mode": {
           "lockStep": "锁定",
           "lockStepHint": "为 Hiddify 应用加密",
@@ -540,6 +549,7 @@
           "disguiseNone": "正常",
           "disguiseNoneHint": "保持原样文本",
           "methodNames": {
+            "base64": "Base64",
             "letters": "字母",
             "mini": "迷你",
             "compact": "词语",
@@ -549,6 +559,7 @@
             "compressed": "压缩"
           },
           "methodHints": {
+            "base64": "标准 base64，与订阅内容相同。它不是加密",
             "letters": "该语言的字母和数字，最短",
             "mini": "句子中的短代码",
             "compact": "单词列表，便于朗读",

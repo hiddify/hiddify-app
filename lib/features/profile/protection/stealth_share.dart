@@ -92,7 +92,7 @@ bool compressionGainsNothing(Map<String?, int> lengths) {
 /// letters make of it. `stealth` hides a bit in each look-alike letter, so it suits a few bytes
 /// only. Such a method is still offered, dimmed.
 bool methodTooLong(Map<String?, int> lengths, String? method) {
-  if (method == null || method == defaultMethod || method == compressedMethod) return false;
+  if (isReadableMethod(method) || method == defaultMethod || method == compressedMethod) return false;
   final letters = lengths[defaultMethod];
   final length = lengths[method];
   return letters != null && length != null && length > 4 * letters;
@@ -100,6 +100,25 @@ bool methodTooLong(Map<String?, int> lengths, String? method) {
 
 /// Plain gzip or zstd compression as a `gz://` or `zstd://` text: no language, no password.
 const compressedMethod = 'compressed';
+
+/// Standard base64, which other apps read too. Made here, not by the core: it is no disguise, so the text is not sealed
+/// for the Hiddify app.
+const base64Method = 'base64';
+
+/// Whether [method] leaves the text one that anyone can read, in any app: as it is, or in base64.
+bool isReadableMethod(String? method) => method == null || method == base64Method;
+
+/// [text] in base64 on one line; a JSON config is minified first, so it is as short as it can be.
+String base64Text(String text) => base64Encode(utf8.encode(compactJson(text)));
+
+/// [text] without its whitespace when it is JSON, else as it is.
+String compactJson(String text) {
+  try {
+    return jsonEncode(jsonDecode(text));
+  } catch (_) {
+    return text;
+  }
+}
 
 /// Up to this length every method is encoded at once, so each tile shows its length and a pick
 /// shows at once; past it only the picked method is (`stealth` makes about 20 characters a byte).
@@ -404,6 +423,7 @@ class StealthPanel extends ConsumerWidget {
     this.lengths = const {},
     this.allowLock = true,
     this.allowFields = true,
+    this.allowBase64 = true,
     this.sourceReadable = true,
     this.lockNote,
   });
@@ -413,11 +433,16 @@ class StealthPanel extends ConsumerWidget {
   final Map<String?, int> lengths;
   final bool allowLock;
   final bool allowFields;
+
+  /// false for what is no config or links: nothing reads a subscription link in base64, and an encrypted text is
+  /// base64 already
+  final bool allowBase64;
   final bool sourceReadable;
   final String? lockNote;
 
   static const _methodIcons = <String?, IconData>{
     null: Icons.notes_rounded,
+    base64Method: Icons.tag_rounded,
     'letters': Icons.translate_rounded,
     'mini': Icons.short_text_rounded,
     'compact': Icons.format_list_bulleted_rounded,
@@ -444,6 +469,7 @@ class StealthPanel extends ConsumerWidget {
         gainsNothing(method) ? mode.noGain : (lengths[method] == null ? null : mode.chars(n: lengths[method]!));
     String methodName(String? m) => switch (m) {
       null => mode.disguiseNone,
+      base64Method => mode.methodNames.base64,
       'letters' => mode.methodNames.letters,
       'mini' => mode.methodNames.mini,
       'compact' => mode.methodNames.compact,
@@ -454,6 +480,9 @@ class StealthPanel extends ConsumerWidget {
     };
     String methodHint(String? m) => switch (m) {
       null => mode.disguiseNoneHint,
+      // what is sealed is base64 already, and shown as it is
+      base64Method when options.lock == ShareLock.whole || options.opening != OpenLock.none => mode.disguiseNoneHint,
+      base64Method => mode.methodHints.base64,
       'letters' => mode.methodHints.letters,
       'mini' => mode.methodHints.mini,
       'compact' => mode.methodHints.compact,
@@ -487,7 +516,7 @@ class StealthPanel extends ConsumerWidget {
               spacing: gap,
               runSpacing: gap,
               children: [
-                for (final m in <String?>[null, ...encodifyMethods])
+                for (final m in <String?>[null, if (allowBase64) base64Method, ...encodifyMethods])
                   SizedBox(
                     width: width,
                     child: _OptionTile(
@@ -539,7 +568,7 @@ class StealthPanel extends ConsumerWidget {
           ),
         // the language of the words and letters: not for the text as it is, nor for compression; only
         // English and the user's own languages, and no choice at all when English is the only one
-        if (options.method != null && options.method != compressedMethod && langs.length > 1)
+        if (!isReadableMethod(options.method) && options.method != compressedMethod && langs.length > 1)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: _LangPicker(
@@ -1209,7 +1238,7 @@ class _OpenLockPicker extends HookConsumerWidget {
       OpenLock.device => mode.openDeviceHint,
       OpenLock.password => mode.openPasswordHint,
       // a disguise is sealed for the app whatever is picked here
-      OpenLock.none when options.method != null => mode.openNoneDisguisedHint,
+      OpenLock.none when !isReadableMethod(options.method) => mode.openNoneDisguisedHint,
       OpenLock.none => readable ? mode.openNoneReadableHint : mode.openNoneHint,
     };
     final field = switch (options.opening) {
@@ -1359,3 +1388,31 @@ InputDecoration _fieldDecoration(BuildContext context, String label, IconData ic
   contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
 );
+
+/// A pick of one of a few ways, side by side, with the hint of the one picked under them.
+class ShareChoice<T> extends StatelessWidget {
+  const ShareChoice({super.key, required this.value, required this.options, required this.onChanged});
+
+  final T value;
+  final List<(T value, IconData icon, String label, String hint)> options;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        children: [
+          for (final (i, (option, icon, label, _)) in options.indexed) ...[
+            if (i > 0) const Gap(6),
+            Expanded(
+              child: _OptionTile(icon: icon, label: label, selected: option == value, onTap: () => onChanged(option)),
+            ),
+          ],
+        ],
+      ),
+      for (final (option, _, _, hint) in options)
+        if (option == value) _Hint(hint),
+    ],
+  );
+}

@@ -524,6 +524,15 @@
           "busy": "The other device has too many links waiting. Import or discard them there, then try again.",
           "unreachable": "Couldn't reach the other device. Make sure both are on the same network and that its firewall allows Hiddify."
         },
+        "format": {
+          "config": "Hiddify config",
+          "configHint": "Keeps every setting, and can be encrypted for the Hiddify app",
+          "links": "Share links",
+          "linksHint": "Other apps can import them too, unless you lock or disguise them",
+          "skipped": "No share link for ${count}\n${reason}",
+          "lost": "Options a link can’t carry: ${options}",
+          "noLinks": "None of these proxies can be written as a share link"
+        },
         "mode": {
           "lockStep": "Lock",
           "lockStepHint": "Encrypt it for the Hiddify app",
@@ -540,6 +549,7 @@
           "disguiseNone": "Normal",
           "disguiseNoneHint": "The text as it is",
           "methodNames": {
+            "base64": "Base64",
             "letters": "Letters",
             "mini": "Mini",
             "compact": "Words",
@@ -549,6 +559,7 @@
             "compressed": "Compressed"
           },
           "methodHints": {
+            "base64": "Standard base64, as in a subscription. It is not encryption",
             "letters": "Letters and digits of the language, the shortest",
             "mini": "A short code inside a sentence",
             "compact": "A list of words, easy to read aloud",

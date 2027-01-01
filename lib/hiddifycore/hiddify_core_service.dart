@@ -382,6 +382,10 @@ class HiddifyCoreService with InfraLogger {
         ConfigEncryptRequest(content: utf8.encode(content), mode: mode, password: password),
       ));
 
+  /// The proxies of [content], a config, as share links. An encrypted config is refused, in the response.
+  Future<ExportLinksResponse> exportLinks(String content) =>
+      _onFront((c) => c.exportLinks(ExportLinksRequest(content: utf8.encode(content))));
+
   /// The user's GitHub proxy for a download. With [httpsOnly], for what the app then runs (its update and the
   /// SHA-256 that update is checked with), not one with an http address: anyone on the way could change both (#3211).
   String _githubMirror({required bool httpsOnly}) {

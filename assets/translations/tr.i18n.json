@@ -530,6 +530,15 @@
           "busy": "Diğer cihazda bekleyen çok fazla bağlantı var. Orada bunları içe aktarın veya vazgeçin, sonra tekrar deneyin.",
           "unreachable": "Diğer cihaza ulaşılamadı. İkisinin de aynı ağda olduğundan ve güvenlik duvarının Hiddify'a izin verdiğinden emin olun."
         },
+        "format": {
+          "config": "Hiddify yapılandırması",
+          "configHint": "Tüm ayarları korur ve Hiddify uygulaması için şifrelenebilir",
+          "links": "Paylaşım bağlantıları",
+          "linksHint": "Kilitlemediğiniz veya gizlemediğiniz sürece diğer uygulamalar da içe aktarabilir",
+          "skipped": "Paylaşım bağlantısı yok: ${count}\n${reason}",
+          "lost": "Bağlantıya sığmayan seçenekler: ${options}",
+          "noLinks": "Bu proxy'lerin hiçbiri bağlantı olarak yazılamıyor"
+        },
         "mode": {
           "lockStep": "Kilit",
           "lockStepHint": "Hiddify uygulaması için şifrele",
@@ -546,6 +555,7 @@
           "disguiseNone": "Normal",
           "disguiseNoneHint": "Metin olduğu gibi",
           "methodNames": {
+            "base64": "Base64",
             "letters": "Harfler",
             "mini": "Mini",
             "compact": "Kelimeler",
@@ -555,6 +565,7 @@
             "compressed": "Sıkıştırılmış"
           },
           "methodHints": {
+            "base64": "Aboneliklerdeki gibi standart base64. Şifreleme değildir",
             "letters": "Dilin harfleri ve rakamları, en kısası",
             "mini": "Bir cümlenin içinde kısa bir kod",
             "compact": "Sesli okumaya uygun bir kelime listesi",

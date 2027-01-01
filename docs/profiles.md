@@ -274,6 +274,14 @@ with no profile, or one that is gone, whenever the active profile changes; `boot
   profile. The message of a removal says when others connected through it, and its undo restores them. The
   JSON view keeps the last good value of a proxy while a field the form reads has the wrong type
   (`wrongTypeField`).
+- **Sharing as links:** a profile without a subscription link, or one proxy, is shared as its configuration or as share
+  links (`ShareFormat` in `qr_code_dialog.dart`). The links come from the core's `ExportLinks` and start as they are,
+  so that other apps read them; they can be locked, sealed and disguised like a config, for Hiddify alone. Of the
+  disguises, `base64` (`base64Text`, made in Dart) is for both and is the one other apps read: it is not sealed for the
+  app, and a JSON is minified first. A text that is locked whole or has an opening password is base64 already, and
+  stays as it is. The core reads each
+  link again and compares it: options that links have no place for, and proxies without a link, are told above the
+  result. A subscription, whose link is shared already, and an encrypted profile are not offered as links.
 - **Sharing one proxy:** the ⋮ menu of a proxy in the config editor has "Share" (`singleProxyConfigOf`): the
   same dialog as the proxies page (copy JSON, QR, save), with that proxy alone and the proxies it dials through.
   A protected profile has no "Share" there (`ConfigEditor.canShare` from `ProfileLock.canShareConfig`), as on

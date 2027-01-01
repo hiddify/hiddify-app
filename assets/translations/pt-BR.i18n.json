@@ -530,6 +530,15 @@
           "busy": "O outro dispositivo tem links demais aguardando. Importe ou descarte-os lá e tente de novo.",
           "unreachable": "Não foi possível alcançar o outro dispositivo. Confirme que os dois estão na mesma rede e que o firewall dele permite o Hiddify."
         },
+        "format": {
+          "config": "Configuração do Hiddify",
+          "configHint": "Mantém todas as configurações e pode ser criptografada para o app Hiddify",
+          "links": "Links de compartilhamento",
+          "linksHint": "Outros apps também podem importá-los, a menos que você os bloqueie ou disfarce",
+          "skipped": "Sem link de compartilhamento: ${count}\n${reason}",
+          "lost": "Opções que não cabem em um link: ${options}",
+          "noLinks": "Nenhum destes proxies pode ser escrito como link"
+        },
         "mode": {
           "lockStep": "Bloqueio",
           "lockStepHint": "Criptografar para o app Hiddify",
@@ -546,6 +555,7 @@
           "disguiseNone": "Normal",
           "disguiseNoneHint": "O texto como está",
           "methodNames": {
+            "base64": "Base64",
             "letters": "Letras",
             "mini": "Mini",
             "compact": "Palavras",
@@ -555,6 +565,7 @@
             "compressed": "Compactado"
           },
           "methodHints": {
+            "base64": "Base64 padrão, como em uma assinatura. Não é criptografia",
             "letters": "Letras e dígitos do idioma, o mais curto",
             "mini": "Um código curto dentro de uma frase",
             "compact": "Uma lista de palavras, fácil de ler em voz alta",

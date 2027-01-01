@@ -3496,6 +3496,207 @@ class ConfigInspectResponse extends $pb.GeneratedMessage {
   void clearError() => $_clearField(6);
 }
 
+class ExportLinksRequest extends $pb.GeneratedMessage {
+  factory ExportLinksRequest({
+    $core.List<$core.int>? content,
+  }) {
+    final result = create();
+    if (content != null) result.content = content;
+    return result;
+  }
+
+  ExportLinksRequest._();
+
+  factory ExportLinksRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory ExportLinksRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ExportLinksRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..a<$core.List<$core.int>>(1, _omitFieldNames ? '' : 'content', $pb.PbFieldType.OY)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ExportLinksRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ExportLinksRequest copyWith(void Function(ExportLinksRequest) updates) =>
+      super.copyWith((message) => updates(message as ExportLinksRequest)) as ExportLinksRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ExportLinksRequest create() => ExportLinksRequest._();
+  @$core.override
+  ExportLinksRequest createEmptyInstance() => create();
+  static $pb.PbList<ExportLinksRequest> createRepeated() => $pb.PbList<ExportLinksRequest>();
+  @$core.pragma('dart2js:noInline')
+  static ExportLinksRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ExportLinksRequest>(create);
+  static ExportLinksRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.List<$core.int> get content => $_getN(0);
+  @$pb.TagNumber(1)
+  set content($core.List<$core.int> value) => $_setBytes(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasContent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearContent() => $_clearField(1);
+}
+
+class ExportLinksResponse extends $pb.GeneratedMessage {
+  factory ExportLinksResponse({
+    $core.Iterable<ExportedLink>? links,
+    $core.Iterable<SkippedLink>? skipped,
+    $core.int? skippedLinks,
+    $core.String? error,
+  }) {
+    final result = create();
+    if (links != null) result.links.addAll(links);
+    if (skipped != null) result.skipped.addAll(skipped);
+    if (skippedLinks != null) result.skippedLinks = skippedLinks;
+    if (error != null) result.error = error;
+    return result;
+  }
+
+  ExportLinksResponse._();
+
+  factory ExportLinksResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory ExportLinksResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ExportLinksResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..pPM<ExportedLink>(1, _omitFieldNames ? '' : 'links', subBuilder: ExportedLink.create)
+    ..pPM<SkippedLink>(2, _omitFieldNames ? '' : 'skipped', subBuilder: SkippedLink.create)
+    ..aI(3, _omitFieldNames ? '' : 'skippedLinks')
+    ..aOS(4, _omitFieldNames ? '' : 'error')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ExportLinksResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ExportLinksResponse copyWith(void Function(ExportLinksResponse) updates) =>
+      super.copyWith((message) => updates(message as ExportLinksResponse)) as ExportLinksResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ExportLinksResponse create() => ExportLinksResponse._();
+  @$core.override
+  ExportLinksResponse createEmptyInstance() => create();
+  static $pb.PbList<ExportLinksResponse> createRepeated() => $pb.PbList<ExportLinksResponse>();
+  @$core.pragma('dart2js:noInline')
+  static ExportLinksResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ExportLinksResponse>(create);
+  static ExportLinksResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<ExportedLink> get links => $_getList(0);
+
+  /// the proxies that have no link; the first 200 when there are more
+  @$pb.TagNumber(2)
+  $pb.PbList<SkippedLink> get skipped => $_getList(1);
+
+  /// how many they are
+  @$pb.TagNumber(3)
+  $core.int get skippedLinks => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set skippedLinks($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasSkippedLinks() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearSkippedLinks() => $_clearField(3);
+
+  /// why the config could not be read; empty when it was
+  @$pb.TagNumber(4)
+  $core.String get error => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set error($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasError() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearError() => $_clearField(4);
+}
+
+/// A proxy as a share link, or as a chain of them ("link -> hop").
+class ExportedLink extends $pb.GeneratedMessage {
+  factory ExportedLink({
+    $core.String? name,
+    $core.String? link,
+    $core.Iterable<$core.String>? lost,
+  }) {
+    final result = create();
+    if (name != null) result.name = name;
+    if (link != null) result.link = link;
+    if (lost != null) result.lost.addAll(lost);
+    return result;
+  }
+
+  ExportedLink._();
+
+  factory ExportedLink.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory ExportedLink.fromJson($core.String json, [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ExportedLink',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'hcore'), createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'name')
+    ..aOS(2, _omitFieldNames ? '' : 'link')
+    ..pPS(3, _omitFieldNames ? '' : 'lost')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ExportedLink clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ExportedLink copyWith(void Function(ExportedLink) updates) =>
+      super.copyWith((message) => updates(message as ExportedLink)) as ExportedLink;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ExportedLink create() => ExportedLink._();
+  @$core.override
+  ExportedLink createEmptyInstance() => create();
+  static $pb.PbList<ExportedLink> createRepeated() => $pb.PbList<ExportedLink>();
+  @$core.pragma('dart2js:noInline')
+  static ExportedLink getDefault() => _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ExportedLink>(create);
+  static ExportedLink? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get name => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set name($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasName() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearName() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get link => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set link($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasLink() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearLink() => $_clearField(2);
+
+  /// the options that are not the same when the link is read again, such as "tls.min_version"
+  @$pb.TagNumber(3)
+  $pb.PbList<$core.String> get lost => $_getList(2);
+}
+
 class ChangeHiddifySettingsRequest extends $pb.GeneratedMessage {
   factory ChangeHiddifySettingsRequest({
     $core.String? hiddifySettingsJson,

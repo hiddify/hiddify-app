@@ -339,6 +339,15 @@ class CoreClient extends $grpc.Client {
     return $createUnaryCall(_$configInspect, request, options: options);
   }
 
+  /// Writes the proxies of a config (sing-box JSON, or any content that Parse reads) as share links. An encrypted one is
+  /// refused. What a link has no place for is told with it.
+  $grpc.ResponseFuture<$0.ExportLinksResponse> exportLinks(
+    $0.ExportLinksRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$exportLinks, request, options: options);
+  }
+
   /// Forgets which proxies the user picked before (OutboundInfo.last_use), of this run and the
   /// earlier ones.
   $grpc.ResponseFuture<$1.Response> clearUsedMarks(
@@ -463,9 +472,7 @@ class CoreClient extends $grpc.Client {
     $0.SignInProxyRequest request, {
     $grpc.CallOptions? options,
   }) {
-    return $createStreamingCall(
-        _$signInProxy, $async.Stream.fromIterable([request]),
-        options: options);
+    return $createStreamingCall(_$signInProxy, $async.Stream.fromIterable([request]), options: options);
   }
 
   /// Tells the tag a running proxy has in its profile as saved, to share or edit it: a proxy keeps the tag
@@ -582,6 +589,10 @@ class CoreClient extends $grpc.Client {
       '/hcore.Core/ConfigInspect',
       ($0.ConfigInspectRequest value) => value.writeToBuffer(),
       $0.ConfigInspectResponse.fromBuffer);
+  static final _$exportLinks = $grpc.ClientMethod<$0.ExportLinksRequest, $0.ExportLinksResponse>(
+      '/hcore.Core/ExportLinks',
+      ($0.ExportLinksRequest value) => value.writeToBuffer(),
+      $0.ExportLinksResponse.fromBuffer);
   static final _$clearUsedMarks = $grpc.ClientMethod<$1.Empty, $1.Response>(
       '/hcore.Core/ClearUsedMarks', ($1.Empty value) => value.writeToBuffer(), $1.Response.fromBuffer);
   static final _$networkCheck = $grpc.ClientMethod<$1.Empty, $0.NetworkCheckReport>(
@@ -614,16 +625,12 @@ class CoreClient extends $grpc.Client {
       '/hcore.Core/AnswerAuthChallenge',
       ($0.AnswerAuthChallengeRequest value) => value.writeToBuffer(),
       $1.Response.fromBuffer);
-  static final _$signInProxy =
-      $grpc.ClientMethod<$0.SignInProxyRequest, $0.SignInProxyInfo>(
-          '/hcore.Core/SignInProxy',
-          ($0.SignInProxyRequest value) => value.writeToBuffer(),
-          $0.SignInProxyInfo.fromBuffer);
-  static final _$tagInProfile =
-      $grpc.ClientMethod<$0.TagInProfileRequest, $0.TagInProfileResponse>(
-          '/hcore.Core/TagInProfile',
-          ($0.TagInProfileRequest value) => value.writeToBuffer(),
-          $0.TagInProfileResponse.fromBuffer);
+  static final _$signInProxy = $grpc.ClientMethod<$0.SignInProxyRequest, $0.SignInProxyInfo>(
+      '/hcore.Core/SignInProxy', ($0.SignInProxyRequest value) => value.writeToBuffer(), $0.SignInProxyInfo.fromBuffer);
+  static final _$tagInProfile = $grpc.ClientMethod<$0.TagInProfileRequest, $0.TagInProfileResponse>(
+      '/hcore.Core/TagInProfile',
+      ($0.TagInProfileRequest value) => value.writeToBuffer(),
+      $0.TagInProfileResponse.fromBuffer);
 }
 
 @$pb.GrpcServiceName('hcore.Core')
@@ -872,6 +879,13 @@ abstract class CoreServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) => $0.ConfigInspectRequest.fromBuffer(value),
         ($0.ConfigInspectResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.ExportLinksRequest, $0.ExportLinksResponse>(
+        'ExportLinks',
+        exportLinks_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.ExportLinksRequest.fromBuffer(value),
+        ($0.ExportLinksResponse value) => value.writeToBuffer()));
     $addMethod($grpc.ServiceMethod<$1.Empty, $1.Response>('ClearUsedMarks', clearUsedMarks_Pre, false, false,
         ($core.List<$core.int> value) => $1.Empty.fromBuffer(value), ($1.Response value) => value.writeToBuffer()));
     $addMethod($grpc.ServiceMethod<$1.Empty, $0.NetworkCheckReport>(
@@ -949,26 +963,22 @@ abstract class CoreServiceBase extends $grpc.Service {
         answerAuthChallenge_Pre,
         false,
         false,
-        ($core.List<$core.int> value) =>
-            $0.AnswerAuthChallengeRequest.fromBuffer(value),
+        ($core.List<$core.int> value) => $0.AnswerAuthChallengeRequest.fromBuffer(value),
         ($1.Response value) => value.writeToBuffer()));
     $addMethod($grpc.ServiceMethod<$0.SignInProxyRequest, $0.SignInProxyInfo>(
         'SignInProxy',
         signInProxy_Pre,
         false,
         true,
-        ($core.List<$core.int> value) =>
-            $0.SignInProxyRequest.fromBuffer(value),
+        ($core.List<$core.int> value) => $0.SignInProxyRequest.fromBuffer(value),
         ($0.SignInProxyInfo value) => value.writeToBuffer()));
-    $addMethod(
-        $grpc.ServiceMethod<$0.TagInProfileRequest, $0.TagInProfileResponse>(
-            'TagInProfile',
-            tagInProfile_Pre,
-            false,
-            false,
-            ($core.List<$core.int> value) =>
-                $0.TagInProfileRequest.fromBuffer(value),
-            ($0.TagInProfileResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.TagInProfileRequest, $0.TagInProfileResponse>(
+        'TagInProfile',
+        tagInProfile_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.TagInProfileRequest.fromBuffer(value),
+        ($0.TagInProfileResponse value) => value.writeToBuffer()));
   }
 
   $async.Future<$0.CoreInfoResponse> start_Pre($grpc.ServiceCall $call, $async.Future<$0.StartRequest> $request) async {
@@ -1230,6 +1240,13 @@ abstract class CoreServiceBase extends $grpc.Service {
 
   $async.Future<$0.ConfigInspectResponse> configInspect($grpc.ServiceCall call, $0.ConfigInspectRequest request);
 
+  $async.Future<$0.ExportLinksResponse> exportLinks_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.ExportLinksRequest> $request) async {
+    return exportLinks($call, await $request);
+  }
+
+  $async.Future<$0.ExportLinksResponse> exportLinks($grpc.ServiceCall call, $0.ExportLinksRequest request);
+
   $async.Future<$1.Response> clearUsedMarks_Pre($grpc.ServiceCall $call, $async.Future<$1.Empty> $request) async {
     return clearUsedMarks($call, await $request);
   }
@@ -1311,23 +1328,19 @@ abstract class CoreServiceBase extends $grpc.Service {
     return answerAuthChallenge($call, await $request);
   }
 
-  $async.Future<$1.Response> answerAuthChallenge(
-      $grpc.ServiceCall call, $0.AnswerAuthChallengeRequest request);
+  $async.Future<$1.Response> answerAuthChallenge($grpc.ServiceCall call, $0.AnswerAuthChallengeRequest request);
 
-  $async.Stream<$0.SignInProxyInfo> signInProxy_Pre($grpc.ServiceCall $call,
-      $async.Future<$0.SignInProxyRequest> $request) async* {
+  $async.Stream<$0.SignInProxyInfo> signInProxy_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.SignInProxyRequest> $request) async* {
     yield* signInProxy($call, await $request);
   }
 
-  $async.Stream<$0.SignInProxyInfo> signInProxy(
-      $grpc.ServiceCall call, $0.SignInProxyRequest request);
+  $async.Stream<$0.SignInProxyInfo> signInProxy($grpc.ServiceCall call, $0.SignInProxyRequest request);
 
   $async.Future<$0.TagInProfileResponse> tagInProfile_Pre(
-      $grpc.ServiceCall $call,
-      $async.Future<$0.TagInProfileRequest> $request) async {
+      $grpc.ServiceCall $call, $async.Future<$0.TagInProfileRequest> $request) async {
     return tagInProfile($call, await $request);
   }
 
-  $async.Future<$0.TagInProfileResponse> tagInProfile(
-      $grpc.ServiceCall call, $0.TagInProfileRequest request);
+  $async.Future<$0.TagInProfileResponse> tagInProfile($grpc.ServiceCall call, $0.TagInProfileRequest request);
 }

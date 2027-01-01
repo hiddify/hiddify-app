@@ -1079,6 +1079,51 @@ final $typed_data.Uint8List configInspectResponseDescriptor =
         'CghjYW5fb3BlbhgDIAEoCFIHY2FuT3BlbhIXCgdpc19saW5rGAQgASgIUgZpc0xpbmsSHQoKcH'
         'VibGljX2tleRgFIAEoCVIJcHVibGljS2V5EhQKBWVycm9yGAYgASgJUgVlcnJvcg==');
 
+@$core.Deprecated('Use exportLinksRequestDescriptor instead')
+const ExportLinksRequest$json = {
+  '1': 'ExportLinksRequest',
+  '2': [
+    {'1': 'content', '3': 1, '4': 1, '5': 12, '10': 'content'},
+  ],
+};
+
+/// Descriptor for `ExportLinksRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List exportLinksRequestDescriptor =
+    $convert.base64Decode('ChJFeHBvcnRMaW5rc1JlcXVlc3QSGAoHY29udGVudBgBIAEoDFIHY29udGVudA==');
+
+@$core.Deprecated('Use exportLinksResponseDescriptor instead')
+const ExportLinksResponse$json = {
+  '1': 'ExportLinksResponse',
+  '2': [
+    {'1': 'links', '3': 1, '4': 3, '5': 11, '6': '.hcore.ExportedLink', '10': 'links'},
+    {'1': 'skipped', '3': 2, '4': 3, '5': 11, '6': '.hcore.SkippedLink', '10': 'skipped'},
+    {'1': 'skipped_links', '3': 3, '4': 1, '5': 5, '10': 'skippedLinks'},
+    {'1': 'error', '3': 4, '4': 1, '5': 9, '10': 'error'},
+  ],
+};
+
+/// Descriptor for `ExportLinksResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List exportLinksResponseDescriptor =
+    $convert.base64Decode('ChNFeHBvcnRMaW5rc1Jlc3BvbnNlEikKBWxpbmtzGAEgAygLMhMuaGNvcmUuRXhwb3J0ZWRMaW'
+        '5rUgVsaW5rcxIsCgdza2lwcGVkGAIgAygLMhIuaGNvcmUuU2tpcHBlZExpbmtSB3NraXBwZWQS'
+        'IwoNc2tpcHBlZF9saW5rcxgDIAEoBVIMc2tpcHBlZExpbmtzEhQKBWVycm9yGAQgASgJUgVlcn'
+        'Jvcg==');
+
+@$core.Deprecated('Use exportedLinkDescriptor instead')
+const ExportedLink$json = {
+  '1': 'ExportedLink',
+  '2': [
+    {'1': 'name', '3': 1, '4': 1, '5': 9, '10': 'name'},
+    {'1': 'link', '3': 2, '4': 1, '5': 9, '10': 'link'},
+    {'1': 'lost', '3': 3, '4': 3, '5': 9, '10': 'lost'},
+  ],
+};
+
+/// Descriptor for `ExportedLink`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List exportedLinkDescriptor =
+    $convert.base64Decode('CgxFeHBvcnRlZExpbmsSEgoEbmFtZRgBIAEoCVIEbmFtZRISCgRsaW5rGAIgASgJUgRsaW5rEh'
+        'IKBGxvc3QYAyADKAlSBGxvc3Q=');
+
 @$core.Deprecated('Use changeHiddifySettingsRequestDescriptor instead')
 const ChangeHiddifySettingsRequest$json = {
   '1': 'ChangeHiddifySettingsRequest',
