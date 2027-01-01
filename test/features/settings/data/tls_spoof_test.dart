@@ -26,6 +26,14 @@ void main() {
     }
   });
 
+  test('embed needs no administrator rights, and is what iOS always sends', () {
+    expect(ConfigOptions.tlsSpoofMethods, contains('embed'));
+    expect(ConfigOptions.tlsSpoofNeedsAdmin('embed'), isFalse);
+    expect(ConfigOptions.tlsSpoofOnlyMethod(isAndroid: false, isIOS: true), 'embed');
+    expect(ConfigOptions.tlsSpoofOnlyMethod(isAndroid: true, isIOS: false), 'fake-ttl');
+    expect(ConfigOptions.tlsSpoofOnlyMethod(isAndroid: false, isIOS: false), isNull);
+  });
+
   test('the spoof method and its TTL reach the core', () async {
     final container = await containerWith({'tls-spoof-sni': 'www.google.com'});
     expect(tricks(container)['spoof-ttl'], 0);

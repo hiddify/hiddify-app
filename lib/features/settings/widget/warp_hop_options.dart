@@ -204,6 +204,20 @@ class _ScannerSection extends ConsumerWidget {
           scanner.cidrs.join(', '),
           (v) => save(scanner.copyWith(cidrs: _list(v))),
         ),
+        _TextTile(
+          text.colos,
+          Icons.flight_land_rounded,
+          scanner.colos.join(', '),
+          (v) => save(scanner.copyWith(colos: parseColos(v))),
+          empty: text.colosHint,
+        ),
+        _TextTile(
+          text.excludeColos,
+          Icons.block_rounded,
+          scanner.excludeColos.join(', '),
+          (v) => save(scanner.copyWith(excludeColos: parseColos(v))),
+          empty: text.colosHint,
+        ),
       ],
     );
   }
@@ -461,14 +475,15 @@ class _NumberTile extends ConsumerWidget {
   }
 }
 
-/// A text of a WARP block; empty is the core's default, shown as auto.
+/// A text of a WARP block; empty is the core's default, shown as [empty] or auto.
 class _TextTile extends ConsumerWidget {
-  const _TextTile(this.title, this.icon, this.value, this.onSaved);
+  const _TextTile(this.title, this.icon, this.value, this.onSaved, {this.empty});
 
   final String title;
   final IconData icon;
   final String value;
   final ValueChanged<String> onSaved;
+  final String? empty;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -476,7 +491,7 @@ class _TextTile extends ConsumerWidget {
     return ListTile(
       leading: Icon(icon),
       title: Text(title),
-      subtitle: Text(value.isEmpty ? t.common.auto : value, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: Text(value.isEmpty ? empty ?? t.common.auto : value, maxLines: 2, overflow: TextOverflow.ellipsis),
       onTap: () async {
         final input = await ref
             .read(dialogNotifierProvider.notifier)
@@ -491,6 +506,10 @@ class _TextTile extends ConsumerWidget {
     );
   }
 }
+
+/// The airport codes in a list the user typed, with commas or spaces; what is no code is left out.
+List<String> parseColos(String input) =>
+    input.toUpperCase().split(RegExp('[^A-Z0-9]+')).where(RegExp(r'^[A-Z]{3}$').hasMatch).toSet().toList();
 
 /// The items of a comma separated list.
 List<String> _list(String input) => input.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();

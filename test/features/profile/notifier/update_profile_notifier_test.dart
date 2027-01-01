@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:hiddify/core/haptic/haptic_service.dart';
+import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
@@ -68,7 +71,61 @@ class _Connection extends ConnectionNotifier {
   Future<void> reconnect(ProfileEntity? profile, {bool restart = false}) async => reconnected.add(profile);
 }
 
+class _Dialogs extends DialogNotifier {
+  final failures = <Object>[];
+
+  @override
+  void build() {}
+
+  @override
+  Future<void> showDownloadFailure(ProfileDownloadFailure failure, {String? action, ProfileEntity? gone}) async =>
+      failures.add(failure);
+}
+
+class _Haptic extends HapticService {
+  @override
+  bool build() => false;
+
+  @override
+  Future<void> lightImpact() async {}
+}
+
 void main() {
+  // #3211: a tap while "update all" had the profile showed nothing, whatever came of it
+  test("the user's own update of a profile a bulk one has tells how it ended, once", () async {
+    final repo = _Repo();
+    final dialogs = _Dialogs();
+    final container = ProviderContainer(
+      overrides: [
+        profileRepositoryProvider.overrideWith((ref) => repo),
+        translationsProvider.overrideWith((ref) => AppLocale.en.build()),
+        dialogNotifierProvider.overrideWith(() => dialogs),
+        hapticServiceProvider.overrideWith(_Haptic.new),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(profileRepositoryProvider.future);
+    container.listen(translationsProvider, (_, _) {});
+    await container.read(translationsProvider.future);
+    final provider = updateProfileNotifierProvider('a');
+    container.listen(provider, (_, _) {});
+    final profile =
+        ProfileEntity.remote(id: 'a', active: false, name: 'a', url: 'https://example.com/sub', lastUpdate: DateTime(2026))
+            as RemoteProfileEntity;
+
+    final bulk = container.read(provider.notifier).updateProfile(profile, isBulk: true);
+    await pumpEventQueue();
+    final own = container.read(provider.notifier).updateProfile(profile);
+    repo.finish(left(const ProfileFailure.download(DownloadProblem.notFound)));
+    await Future.wait([bulk, own]);
+    expect(repo.updates, 1);
+    expect(dialogs.failures, hasLength(1));
+
+    // the next bulk update is silent again
+    await container.read(provider.notifier).updateProfile(profile, isBulk: true);
+    expect(dialogs.failures, hasLength(1));
+  });
+
   test('an update of the active profile reconnects with the profile as updated', () async {
     final before =
         ProfileEntity.remote(id: 'a', active: true, name: 'a', url: 'https://example.com/sub', lastUpdate: DateTime(2026))

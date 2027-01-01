@@ -12,6 +12,7 @@ class TlsTricksPage extends HookConsumerWidget {
 
   String _presentFragmentPackets(TranslationsEn t, String value) => switch (value) {
     "tlshello" => t.pages.settings.tlsTricks.packetsTlsHello,
+    "sni" => t.pages.settings.tlsTricks.packetsSni,
     "1-1" => t.pages.settings.tlsTricks.packets1_1,
     "1-2" => t.pages.settings.tlsTricks.packets1_2,
     "1-3" => t.pages.settings.tlsTricks.packets1_3,
@@ -29,16 +30,22 @@ class TlsTricksPage extends HookConsumerWidget {
     final rawSpoofPossible = PlatformUtils.isDesktop && Release.read() != Release.appStore;
     // fake-ttl needs no rights, but the kernel's vmsplice: Linux and Android only (hiddify-core#257)
     final fakeTtlPossible = PlatformUtils.isAndroid || PlatformUtils.isLinux;
-    final spoofPossible = rawSpoofPossible || fakeTtlPossible;
+    final storedMethod = ref.watch(ConfigOptions.tlsSpoofMethod);
+    // embed needs neither, and is all iOS can send (#3212). It works on a desktop too, where it is shown
+    // only when an imported settings file set it: the core then sends it
+    final embedPossible =
+        PlatformUtils.isIOS || (PlatformUtils.isDesktop && storedMethod == ConfigOptions.tlsSpoofEmbed);
+    final spoofPossible = rawSpoofPossible || fakeTtlPossible || embedPossible;
     final spoofMethods = [
       if (rawSpoofPossible) ...ConfigOptions.tlsSpoofRawMethods,
       if (fakeTtlPossible) ConfigOptions.tlsSpoofFakeTtl,
+      if (embedPossible) ConfigOptions.tlsSpoofEmbed,
     ];
-    final storedMethod = ref.watch(ConfigOptions.tlsSpoofMethod);
     // the stored method may be one this device cannot send (the default is a raw-packet method, and a
-    // phone has only fake-ttl): show the one that is offered, not a name missing from the list
+    // phone has one method of its own): show the one that is offered, not a name missing from the list
     final spoofMethod = spoofMethods.isEmpty || spoofMethods.contains(storedMethod) ? storedMethod : spoofMethods.first;
     final fakeTtl = spoofMethod == ConfigOptions.tlsSpoofFakeTtl;
+    final needsNoRights = spoofPossible && !ConfigOptions.tlsSpoofNeedsAdmin(spoofMethod);
     // an imported settings file may keep spaces around the name (the core trims them)
     final spoofSni = ref.watch(ConfigOptions.tlsSpoofSni).trim();
     return Scaffold(
@@ -54,7 +61,7 @@ class TlsTricksPage extends HookConsumerWidget {
           ChoicePreferenceWidget(
             selected: ref.watch(ConfigOptions.fragmentPackets),
             preferences: ref.watch(ConfigOptions.fragmentPackets.notifier),
-            choices: const ["tlshello", "1-1", "1-2", "1-3", "1-4", "1-5"],
+            choices: ConfigOptions.fragmentPacketChoices,
             title: t.pages.settings.tlsTricks.packets,
             icon: Icons.layers_rounded,
             presentChoice: (value) => _presentFragmentPackets(t, value),
@@ -143,11 +150,13 @@ class TlsTricksPage extends HookConsumerWidget {
           // with the raw-packet methods the core needs administrator/root rights, which the app never
           // has on Android or iOS. On macOS the core never asks for them (NeedAdminBgService is
           // Windows/Linux only): it has them only in VPN mode (system extension, root tunnel service).
-          // fake-ttl needs none, on Linux and Android
+          // fake-ttl (Linux and Android) and embed (iOS) need none
           ListTile(
-            leading: Icon(fakeTtl && fakeTtlPossible ? Icons.info_outline_rounded : Icons.admin_panel_settings_rounded),
+            leading: Icon(needsNoRights ? Icons.info_outline_rounded : Icons.admin_panel_settings_rounded),
             subtitle: Text(
-              fakeTtl && fakeTtlPossible
+              spoofMethod == ConfigOptions.tlsSpoofEmbed && embedPossible
+                  ? t.pages.settings.tlsTricks.spoof.embedInfo
+                  : fakeTtl && fakeTtlPossible
                   ? t.pages.settings.tlsTricks.spoof.fakeTtlInfo
                   : !rawSpoofPossible
                   ? (fakeTtlPossible ? t.pages.settings.tlsTricks.spoof.useFakeTtl : t.pages.settings.tlsTricks.spoof.needsRoot)

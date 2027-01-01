@@ -63,14 +63,18 @@ void main() {
       ],
     );
     await container.read(addProfileNotifierProvider.notifier).addConfig('content', name: 'a');
+    // a core that does not list them: no button, so the toast has the reason
+    repo.skipped = (count: 3, reason: 'vless:// unknown transport type: x', links: []);
+    await container.read(addProfileNotifierProvider.notifier).addConfig('content', name: 'c');
     repo.skipped = null;
     await container.read(addProfileNotifierProvider.notifier).addConfig('content', name: 'b');
 
     expect(notifications.shown, [
+      ('info', 'Profile saved\nConfigs that couldn’t be read: 3'),
       ('info', 'Profile saved\nConfigs that couldn’t be read: 3\nvless:// unknown transport type: x'),
       ('success', 'Profile saved'),
     ]);
     // the button that lists each of them (hiddify-core#284)
-    expect(notifications.actions.single?.label, 'Details');
+    expect(notifications.actions.map((action) => action?.label), ['Details', null]);
   });
 }

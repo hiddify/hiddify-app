@@ -1,7 +1,10 @@
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
+import 'package:hiddify/features/route_rules/model/rule_dns.dart';
+import 'package:hiddify/features/route_rules/notifier/rule_notifier.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/route_rules/widget/setting_detail_chips.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
@@ -54,6 +57,11 @@ class RuleTile extends HookConsumerWidget {
     final theme = Theme.of(context);
     final builtin = BuiltinRule.of(rule);
     final region = ref.watch(ConfigOptions.region);
+    // it came in another way than the editor (an import), or Fake DNS was turned on since
+    final dnsProblem = ruleDnsProblem(rule, fakeDns: ref.watch(ConfigOptions.enableFakeDns))?.present(
+      t,
+      ruleDnsConflicts(rule),
+    );
     final scrollController = useScrollController();
     ref.listen(rulesNotifierProvider, (_, _) {
       if (scrollController.offset > 0) scrollController.jumpTo(0);
@@ -140,10 +148,33 @@ class RuleTile extends HookConsumerWidget {
               ),
               trailing: Switch(
                 value: rule.enabled,
-                onChanged: (value) async =>
-                    await ref.read(rulesNotifierProvider.notifier).updateEnabled(value, rule.listOrder),
+                onChanged: (value) async {
+                  // the core would not start with it
+                  if (value && dnsProblem != null) {
+                    ref.read(inAppNotificationControllerProvider).showErrorToast(dnsProblem);
+                    return;
+                  }
+                  await ref.read(rulesNotifierProvider.notifier).updateEnabled(value, rule.listOrder);
+                },
               ),
             ),
+            if (dnsProblem != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.warning_amber_rounded, size: 16, color: theme.colorScheme.error),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        '${RuleEnum.proxyDns.present(t)}: $dnsProblem',
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             SettingDetailChips<MapEntry>(
               values: detailChipsValue().entries.toList(),
               scrollController: scrollController,

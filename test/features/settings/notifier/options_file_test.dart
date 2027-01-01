@@ -135,6 +135,36 @@ void main() {
     );
   });
 
+  for (final (label, input) in [
+    ('invalid strict switch', '{"strict-proxy-filter":"true","route-rule":{"rules":[{"name":"new"}]}}'),
+    ('invalid fake DNS switch', '{"strict-proxy-filter":false,"enable-fake-dns":"false"}'),
+    ('invalid outbound for other traffic', '{"default-outbound":1,"route-rule":{"rules":[{"name":"new"}]}}'),
+    ('invalid rule list', '{"strict-proxy-filter":false,"route-rule":{"rules":"bad"}}'),
+    ('invalid rule object', '{"strict-proxy-filter":false,"route-rule":42}'),
+  ]) {
+    test('an import with $label leaves the routing policy intact', () async {
+      final target = await device();
+      target.listen(ConfigOptions.ownSingboxConfigOptions, (_, _) {});
+      await target.read(ConfigOptions.strictProxyFilter.notifier).update(true);
+      final before = await export(target);
+      await expectLater(target.read(configOptionNotifierProvider.notifier).importJson(input), throwsFormatException);
+      expect(await export(target), before);
+    });
+  }
+
+  // it was told as a success, with nothing imported
+  test('what is no options file is refused', () async {
+    final target = await device();
+    for (final input in ['[]', '42', '"text"', 'null', 'my password']) {
+      await expectLater(
+        target.read(configOptionNotifierProvider.notifier).importJson(input),
+        // the error goes in the log: nothing of the clipboard in it
+        throwsA(isFormatException.having((e) => '$e', 'text', isNot(contains('password')))),
+        reason: input,
+      );
+    }
+  });
+
   test('the routing rules come over, and a file without them leaves the ones here', () async {
     final from = await device();
     // the connection's options keep the rules alive in the app

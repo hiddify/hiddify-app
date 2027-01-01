@@ -85,6 +85,7 @@ class Rule extends $pb.GeneratedMessage {
     $core.Iterable<$core.String>? domainKeywords,
     $core.Iterable<$core.String>? domainRegexes,
     $core.String? proxyFilter,
+    $core.String? proxyDns,
   }) {
     final result = create();
     if (listOrder != null) result.listOrder = listOrder;
@@ -106,6 +107,7 @@ class Rule extends $pb.GeneratedMessage {
     if (domainKeywords != null) result.domainKeywords.addAll(domainKeywords);
     if (domainRegexes != null) result.domainRegexes.addAll(domainRegexes);
     if (proxyFilter != null) result.proxyFilter = proxyFilter;
+    if (proxyDns != null) result.proxyDns = proxyDns;
     return result;
   }
 
@@ -138,6 +140,7 @@ class Rule extends $pb.GeneratedMessage {
     ..pPS(17, _omitFieldNames ? '' : 'domain_keyword', protoName: 'domain_keywords')
     ..pPS(18, _omitFieldNames ? '' : 'domain_regex', protoName: 'domain_regexes')
     ..aOS(19, _omitFieldNames ? '' : 'proxy_filter')
+    ..aOS(20, _omitFieldNames ? '' : 'proxy_dns')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -245,10 +248,12 @@ class Rule extends $pb.GeneratedMessage {
   /// profile's proxies, e.g. "🇩🇪|germany". The rule's traffic goes to a group of the proxies whose
   /// name matches it: a selector beside the main one, shown with the filter as its name (its tag
   /// ends in "§rule-N§"), with its own auto and balance groups, where the user picks as in the main
-  /// one. Rules with the same filter share it. Empty, matching no proxy, not a valid expression, or
-  /// the extra security chain: the main proxy. A filter that matches most proxies (".") makes keep
-  /// top keep the group's fastest too, so it keeps more. The rule's domains are resolved by the
-  /// remote DNS, through the main proxy, as for any proxy rule.
+  /// one. Rules with the same filter share it. Empty uses the main proxy. An invalid expression, no
+  /// match or the extra security chain also uses the main proxy, unless strict-proxy-filter is on or
+  /// proxy_dns is set: then the rule blocks its traffic, and its DNS rule, if it has one, returns
+  /// REFUSED. A filter that matches most proxies (".") makes keep top keep the group's fastest too,
+  /// so it keeps more. Without proxy_dns the rule's domains are resolved by the remote DNS, through
+  /// the main proxy, as for any proxy rule.
   @$pb.TagNumber(19)
   $core.String get proxyFilter => $_getSZ(18);
   @$pb.TagNumber(19)
@@ -257,6 +262,20 @@ class Rule extends $pb.GeneratedMessage {
   $core.bool hasProxyFilter() => $_has(18);
   @$pb.TagNumber(19)
   void clearProxyFilter() => $_clearField(19);
+
+  /// An IP-based DNS server reached only through the filtered proxy, for example
+  /// https://192.0.2.1:7443/dns-query. Requires a domain condition and fake DNS off.
+  /// Network, protocol, port, IP, rule-set, process and package conditions are not supported.
+  /// A setting that does not fit this is an error, and the core does not start.
+  /// If the filter cannot be applied, block this rule and refuse its DNS queries.
+  @$pb.TagNumber(20)
+  $core.String get proxyDns => $_getSZ(19);
+  @$pb.TagNumber(20)
+  set proxyDns($core.String value) => $_setString(19, value);
+  @$pb.TagNumber(20)
+  $core.bool hasProxyDns() => $_has(19);
+  @$pb.TagNumber(20)
+  void clearProxyDns() => $_clearField(20);
 }
 
 const $core.bool _omitFieldNames = $core.bool.fromEnvironment('protobuf.omit_field_names');

@@ -194,6 +194,20 @@ void main() {
     expect(find.text(strings.about.aws), findsOneWidget);
   });
 
+  testWidgets('LinkedIn is listed by its name and tells how it is checked', (tester) async {
+    final t = await show(tester);
+    final linkedin = ServiceCheckResult(
+      id: 'linkedin',
+      category: ServiceCategory.SERVICE_CATEGORY_SOCIAL,
+      status: ServiceStatus.SERVICE_STATUS_AVAILABLE,
+    );
+    reports.add(ServiceCheckReport(tag: 'proxy', done: true, results: [linkedin]));
+    await tester.pump();
+    await tester.tap(find.text('LinkedIn'));
+    await tester.pumpAndSettle();
+    expect(find.text(t.dialogs.serviceCheck.about.linkedin), findsOneWidget);
+  });
+
   testWidgets("NotebookLM is listed by Google's new name and its old one", (tester) async {
     await show(tester);
     reports.add(
@@ -292,6 +306,53 @@ void main() {
     expect(find.descendant(of: sheet, matching: find.text('0 / 100 · ${a.riskLow}')), findsOneWidget);
     expect(find.descendant(of: sheet, matching: find.text(a.source(source: 'ipquery.io'))), findsOneWidget);
   });
+
+  // Android draws the app under its navigation bar, which hid the sheet's last button (#3184).
+  for (final (id, opener) in [('gemini', 'Gemini'), ('ip_type', '203.0.113.10')]) {
+    testWidgets("the sheet of $id scrolls its last button clear of the system's bar", (tester) async {
+      // wider than a phone: the test font is, and the dialog's buttons overflow at 412
+      const screen = Size(600, 915);
+      const systemBar = 48.0;
+      tester.view.physicalSize = screen;
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(bottom: systemBar);
+      tester.view.viewPadding = const FakeViewPadding(bottom: systemBar);
+      addTearDown(tester.view.reset);
+
+      final t = await show(tester);
+      reports.add(
+        ServiceCheckReport(
+          tag: 'proxy',
+          done: true,
+          address: ServiceCheckAddress(ip: '203.0.113.10', countryCode: 'FR', country: 'France', source: 'ipquery.io'),
+          results: [
+            ServiceCheckResult(
+              id: id,
+              category: ServiceCategory.SERVICE_CATEGORY_AI,
+              status: ServiceStatus.SERVICE_STATUS_AVAILABLE,
+              steps: [
+                for (var i = 0; i < 12; i++) ServiceCheckStep(url: 'https://example.com/$i', code: 200, found: ['ok']),
+              ],
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.text(opener));
+      await tester.pumpAndSettle();
+
+      final list = find.descendant(of: find.byType(ServiceCheckDetails), matching: find.byType(ListView));
+      for (var i = 0; i < 6; i++) {
+        await tester.drag(list, const Offset(0, -900));
+        await tester.pumpAndSettle();
+      }
+      final report = find.ancestor(
+        of: find.text(t.dialogs.serviceCheck.sheet.report),
+        matching: find.bySubtype<FilledButton>(),
+      );
+      expect(tester.getBottomRight(report).dy, lessThanOrEqualTo(screen.height - systemBar));
+    });
+  }
 
   testWidgets('a check that cannot run says why', (tester) async {
     final t = await show(tester);

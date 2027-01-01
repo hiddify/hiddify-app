@@ -66,4 +66,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(notifier.moves, [(1, 2)]);
   });
+
+  // #3201: the buttons lay over the last profile, most when a narrow screen puts them on two rows
+  testWidgets('the buttons do not cover the last profile', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final container = ProviderContainer(
+      overrides: [
+        translationsProvider.overrideWith((ref) => AppLocale.en.build()),
+        profilesNotifierProvider.overrideWith(() => _Profiles([for (var i = 0; i < 12; i++) _p('P$i')])),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(translationsProvider.future);
+    await tester.runAsync(() => container.read(sharedPreferencesProvider.future));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: Scaffold(body: ProfilesModal())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 8; i++) {
+      await tester.drag(find.byType(ReorderableListView), const Offset(0, -150));
+      await tester.pumpAndSettle();
+    }
+    final last = tester.getRect(find.ancestor(of: find.text('P11'), matching: find.byType(Card)).first);
+    final sort = tester.getRect(
+      find.ancestor(of: find.byIcon(Icons.sort_rounded), matching: find.bySubtype<FilledButton>()),
+    );
+    expect(last.bottom, lessThanOrEqualTo(sort.top));
+  });
 }

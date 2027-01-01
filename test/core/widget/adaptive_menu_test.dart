@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/widget/adaptive_menu.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -137,5 +138,54 @@ void main() {
     // wrapped over more than one line instead of widening the menu
     expect(subtitle.height, greaterThan(title.height * 1.5));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opening the menu closes the notification that would cover it', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          scaffoldMessengerKey: messengerKey,
+          // around the Navigator, as in the app
+          builder: (context, child) => SnackBarHost(child: child!),
+          home: Scaffold(
+            body: Stack(
+              children: [
+                Positioned(
+                  top: 440,
+                  left: 0,
+                  child: AdaptiveMenu(
+                    items: [
+                      for (final name in ['Pin', 'Share', 'Edit', 'Filter proxies', 'Delete'])
+                        AdaptiveMenuItem(title: name, onTap: () {}),
+                    ],
+                    builder: (context, toggle, child) =>
+                        IconButton(onPressed: toggle, icon: const Icon(Icons.more_vert)),
+                    child: null,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    showAppSnackBar(messengerKey.currentState!, 'Profile deleted', type: NotificationType.success);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Profile deleted'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    // well under the notification's own 4 s
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+
+    expect(find.text('Profile deleted'), findsNothing);
+    expect(find.byType(MenuItemButton).hitTestable(), findsNWidgets(5));
   });
 }

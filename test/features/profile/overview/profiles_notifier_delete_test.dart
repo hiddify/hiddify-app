@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:hiddify/core/localization/translations.dart';
+import 'package:hiddify/core/model/failures.dart';
 import 'package:hiddify/core/notification/in_app_notification_controller.dart';
 import 'package:hiddify/core/preferences/preferences_provider.dart';
+import 'package:hiddify/core/router/dialog/dialog_notifier.dart';
 import 'package:hiddify/features/connection/model/connection_status.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/profile/data/profile_data_providers.dart';
@@ -23,6 +25,7 @@ class _Repo implements ProfileRepository {
   _Repo(this.stored);
   final Map<String, ProfileEntity> stored;
   final deleted = <(String, bool)>[];
+  ProfileFailure? failure;
 
   @override
   Stream<Either<ProfileFailure, List<ProfileEntity>>> watchAll({
@@ -34,7 +37,9 @@ class _Repo implements ProfileRepository {
   TaskEither<ProfileFailure, ProfileEntity?> getById(String id) => TaskEither.right(stored[id]);
 
   @override
-  TaskEither<ProfileFailure, Unit> deleteById(String id, bool isActive) => TaskEither(() async {
+  TaskEither<ProfileFailure, Unit> deleteById(String id) => TaskEither(() async {
+    if (failure case final failure?) return left(failure);
+    final isActive = stored[id]!.active;
     deleted.add((id, isActive));
     stored.remove(id);
     // as the DAO: another one becomes the active one
@@ -82,8 +87,23 @@ class _Active extends ActiveProfile {
 }
 
 class _Toasts implements InAppNotificationController {
+  int success = 0;
+
+  @override
+  void showSuccessToast(String message, {ToastAction? action}) => success++;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+class _Dialogs extends DialogNotifier {
+  final failures = <PresentableError>[];
+
+  @override
+  void build() {}
+
+  @override
+  Future<void> showCustomAlertFromErr(PresentableError err) async => failures.add(err);
 }
 
 ProfileEntity _p(String id, {required bool active}) =>
@@ -92,19 +112,24 @@ ProfileEntity _p(String id, {required bool active}) =>
 void main() {
   late _Repo repo;
   late _Connection connection;
+  late _Toasts toasts;
+  late _Dialogs dialogs;
   late ProviderContainer container;
 
   Future<ProfilesNotifier> setUpWith(List<ProfileEntity> now) async {
     SharedPreferences.setMockInitialValues({});
     repo = _Repo({for (final p in now) p.id: p});
     connection = _Connection();
+    toasts = _Toasts();
+    dialogs = _Dialogs();
     container = ProviderContainer(
       overrides: [
         profileRepositoryProvider.overrideWith((ref) => repo),
         translationsProvider.overrideWith((ref) => AppLocale.en.build()),
         connectionNotifierProvider.overrideWith(() => connection),
         activeProfileProvider.overrideWith(() => _Active(now.where((p) => p.active).firstOrNull)),
-        inAppNotificationControllerProvider.overrideWithValue(_Toasts()),
+        inAppNotificationControllerProvider.overrideWithValue(toasts),
+        dialogNotifierProvider.overrideWith(() => dialogs),
       ],
     );
     addTearDown(container.dispose);
@@ -129,6 +154,20 @@ void main() {
     await notifier.deleteProfiles([_p('A', active: false)]);
     expect(repo.deleted, [('A', true)]);
     expect(connection.aborted, 1);
+  });
+
+  // #3211
+  test('one profile that cannot be deleted tells why, not that it was deleted', () async {
+    final notifier = await setUpWith([_p('A', active: false)]);
+    repo.failure = const ProfileFailure.unexpected('disk I/O error');
+    await notifier.deleteProfile(_p('A', active: false));
+    expect(dialogs.failures, hasLength(1));
+    expect(toasts.success, 0);
+
+    repo.failure = null;
+    await notifier.deleteProfile(_p('A', active: false));
+    expect(dialogs.failures, hasLength(1));
+    expect(toasts.success, 1);
   });
 
   test('a profile deleted meanwhile is left alone', () async {

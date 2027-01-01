@@ -15,6 +15,7 @@ import 'package:hiddify/features/profile/notifier/active_profile_notifier.dart';
 import 'package:hiddify/features/route_rules/notifier/rules_notifier.dart';
 import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/features/settings/model/tun_excluded_range.dart';
+import 'package:hiddify/hiddifycore/generated/v2/config/route_rule.pb.dart' show RouteRule;
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/custom_loggers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart' show Provider;
@@ -69,11 +70,14 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
       while (true) {
         final now = (options: ref.read(ConfigOptions.singboxConfigOptions), apps: ref.read(_routedApps));
         if (now == last || !ref.read(serviceRunningProvider)) return;
-        await _apply(last, now);
+        try {
+          await _apply(last, now);
+        } catch (e, st) {
+          // the ones that came meanwhile are still followed, with this one: all the settings are sent (#3211)
+          loggy.warning("error applying a changed setting", e, st);
+        }
         last = now;
       }
-    } catch (e, st) {
-      loggy.warning("error applying a changed setting", e, st);
     } finally {
       _following = false;
     }
@@ -220,29 +224,54 @@ class ConfigOptionNotifier extends _$ConfigOptionNotifier with AppLogger {
   Future<void> importJson(String input) => _importJson(input);
 
   Future<void> _importJson(String input) async {
-    if (jsonDecode(input) case final Map<String, dynamic> map) {
-      for (final option in ConfigOptions.preferences.entries) {
-        final query = option.key.split('.').map((e) => '["$e"]').join();
-        final res = JsonPath('\$$query').read(map).firstOrNull;
-        if (res?.value case final value?) {
-          try {
-            if (value is List && identical(option.value, ConfigOptions.tunExcludeRanges)) {
-              // the file has only the ranges that are on: the user's others stay in the list, off
-              final ranges = TunExcludedRange.withEnabled(ref.read(ConfigOptions.tunExcludeRanges), value.cast());
-              await ref.read(ConfigOptions.tunExcludeRanges.notifier).update(ranges);
-            } else {
-              await ref.read(option.value.notifier).importValue(value);
-            }
-          } catch (e) {
-            // the type alone: the value can be a secret of the user's
-            loggy.warning("setting [${option.key}] not imported: ${e.runtimeType}");
+    final Object? map;
+    try {
+      map = jsonDecode(input);
+    } on FormatException {
+      // its text quotes the input, which may be anything that was on the clipboard, and goes in the log
+      throw const FormatException('Not an options file');
+    }
+    if (map is! Map<String, dynamic>) throw const FormatException('Not an options file');
+    // A malformed rule list must not leave the old rules with a new fallback policy, or vice versa.
+    for (final key in ['strict-proxy-filter', 'enable-fake-dns']) {
+      if (map.containsKey(key) && map[key] is! bool) throw FormatException('Invalid setting: $key');
+    }
+    if (map.containsKey('default-outbound') && map['default-outbound'] is! String) {
+      throw const FormatException('Invalid setting: default-outbound');
+    }
+    RouteRule? rules;
+    if (map.containsKey('route-rule')) {
+      final value = map['route-rule'];
+      if (value is! Map<String, dynamic>) throw const FormatException('Invalid routing rules');
+      try {
+        rules = RouteRule()..mergeFromProto3Json(value, ignoreUnknownFields: true);
+      } catch (_) {
+        // A parser error can include the user's private domains.
+        throw const FormatException('Invalid routing rules');
+      }
+    }
+
+    for (final option in ConfigOptions.preferences.entries) {
+      final query = option.key.split('.').map((e) => '["$e"]').join();
+      final res = JsonPath('\$$query').read(map).firstOrNull;
+      if (res?.value case final value?) {
+        try {
+          if (value is List && identical(option.value, ConfigOptions.tunExcludeRanges)) {
+            // the file has only the ranges that are on: the user's others stay in the list, off
+            final ranges = TunExcludedRange.withEnabled(ref.read(ConfigOptions.tunExcludeRanges), value.cast());
+            await ref.read(ConfigOptions.tunExcludeRanges.notifier).update(ranges);
+          } else {
+            await ref.read(option.value.notifier).importValue(value);
           }
+        } catch (e) {
+          // the type alone: the value can be a secret of the user's
+          loggy.warning("setting [${option.key}] not imported: ${e.runtimeType}");
         }
       }
-      // after the region, which decides whether the list has the region's rule
-      if (map['route-rule'] case final Map<String, dynamic> rules) {
-        await ref.read(rulesNotifierProvider.notifier).importOptions(rules);
-      }
+    }
+    // after the region, which decides whether the list has the region's rule
+    if (rules != null) {
+      await ref.read(rulesNotifierProvider.notifier).importOptions(rules);
     }
   }
 

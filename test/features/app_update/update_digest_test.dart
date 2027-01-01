@@ -422,7 +422,9 @@ class _Core extends HiddifyCoreService {
     required String userAgent,
     void Function(int received, int total)? onProgress,
     Future<void>? cancel,
+    bool httpsMirrorOnly = false,
   }) async {
+    expect(httpsMirrorOnly, isTrue, reason: 'an update must not come through an http mirror');
     await client.download(url, path, onReceiveProgress: onProgress);
     final length = await File(path).length();
     return DownloadFileProgress(

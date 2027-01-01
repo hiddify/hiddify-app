@@ -13,6 +13,7 @@ import 'package:hiddify/features/profile/data/profile_repository.dart';
 import 'package:hiddify/features/profile/model/profile_entity.dart';
 import 'package:hiddify/features/profile/model/profile_failure.dart';
 import 'package:hiddify/features/profile/notifier/profile_notifier.dart';
+import 'package:hiddify/features/profile/protection/password_dialog.dart';
 import 'package:hiddify/features/profile/widget/several_links_dialog.dart';
 import 'package:hiddify/hiddifycore/generated/v2/hcore/hcore.pb.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service.dart';
@@ -27,6 +28,10 @@ class _Repo implements ProfileRepository {
   final remotes = <_Remote>[];
   final locals = <String>[];
   Set<String> failing = {};
+
+  /// What the user answers for the password of a locked subscription, when one is asked for.
+  bool locked = false;
+  final passwords = <String?>[];
 
   /// The first download goes on until it completes, and then ends as cancelled.
   Completer<void>? cancelled;
@@ -44,6 +49,12 @@ class _Repo implements ProfileRepository {
             return left(const ProfileFailure.cancelByUser());
           }
           if (failing.contains(url)) return left(const ProfileFailure.invalidConfig('bad'));
+          if (locked) {
+            final ask = args[#askPassword] as OpeningPasswordCallback;
+            passwords
+              ..add(await ask(wrong: false))
+              ..add(await ask(wrong: true));
+          }
           remotes.add((
             url: url,
             name: (args[#userOverride] as UserOverride?)?.name,
@@ -85,10 +96,15 @@ class _Dialogs extends DialogNotifier {
 
   @override
   Future<T?> show<T>(Widget child, {bool barrierDismissible = true}) async {
+    if (child is PasswordDialog) {
+      passwordErrors.add(child.error);
+      return 'typed' as T;
+    }
     asked.add((child as SeveralLinksDialog).hosts);
     return choice as T?;
   }
 
+  final passwordErrors = <String?>[];
   final asked = <List<String>>[];
   SeveralLinksChoice? choice;
 
@@ -160,6 +176,15 @@ void main() {
       expect(notifications.shown, [('success', 'Profile saved')]);
     }
     expect(repo.locals, isEmpty);
+  });
+
+  // hiddify-app#3185
+  test('a link whose content is locked asks for its password, again after a wrong one', () async {
+    repo.locked = true;
+    await notifier().addClipboard(a);
+    expect(repo.passwords, ['typed', 'typed']);
+    expect(dialogs.passwordErrors, [null, 'The password is wrong. Try again.']);
+    expect(notifications.shown, [('success', 'Profile saved')]);
   });
 
   test('import links keep their names', () async {

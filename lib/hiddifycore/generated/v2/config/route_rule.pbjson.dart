@@ -97,6 +97,7 @@ const Rule$json = {
     {'1': 'domain_keywords', '3': 17, '4': 3, '5': 9, '10': 'domain_keyword'},
     {'1': 'domain_regexes', '3': 18, '4': 3, '5': 9, '10': 'domain_regex'},
     {'1': 'proxy_filter', '3': 19, '4': 1, '5': 9, '10': 'proxy_filter'},
+    {'1': 'proxy_dns', '3': 20, '4': 1, '5': 9, '10': 'proxy_dns'},
   ],
 };
 
@@ -114,4 +115,4 @@ final $typed_data.Uint8List ruleDescriptor =
         'VfaXBfY2lkchIXCgdkb21haW5zGA8gAygJUgZkb21haW4SJgoPZG9tYWluX3N1ZmZpeGVzGBAg'
         'AygJUg1kb21haW5fc3VmZml4EicKD2RvbWFpbl9rZXl3b3JkcxgRIAMoCVIOZG9tYWluX2tleX'
         'dvcmQSJAoOZG9tYWluX3JlZ2V4ZXMYEiADKAlSDGRvbWFpbl9yZWdleBIiCgxwcm94eV9maWx0'
-        'ZXIYEyABKAlSDHByb3h5X2ZpbHRlcg==');
+        'ZXIYEyABKAlSDHByb3h5X2ZpbHRlchIcCglwcm94eV9kbnMYFCABKAlSCXByb3h5X2Rucw==');

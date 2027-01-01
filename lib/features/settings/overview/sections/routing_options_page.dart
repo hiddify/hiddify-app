@@ -616,6 +616,13 @@ class _PinnedOptions extends ConsumerWidget {
           value: ref.watch(ConfigOptions.blockQuic),
           onChanged: ref.read(ConfigOptions.blockQuic.notifier).update,
         ),
+        divider,
+        SwitchListTile.adaptive(
+          title: Text(routing.strictProxyFilter),
+          subtitle: Text(routing.strictProxyFilterHint),
+          value: ref.watch(ConfigOptions.strictProxyFilter),
+          onChanged: ref.read(ConfigOptions.strictProxyFilter.notifier).update,
+        ),
         if (PlatformUtils.isIOS) ...[divider, const _ApplePushOption()],
         if (PlatformUtils.isAndroid) ...[
           divider,
