@@ -44,6 +44,7 @@
     "hide": "ደብቅ",
     "exit": "ውጣ",
     "reset": "ዳግም አስጀምር",
+    "invalidValue": "ልክ ያልሆነ እሴት",
     "done": "ተጠናቋል",
     "decline": "አልቀበልም",
     "agree": "እስማማለሁ",
@@ -103,11 +104,53 @@
   "pages": {
     "home": {
       "title": "መነሻ",
-      "quickSettings": "ፈጣን ቅንብሮች"
+      "quickSettings": "ፈጣን ቅንብሮች",
+      "quickSettingsEdit": "ይህ ሉህ የሚያሳያቸውን ቅንብሮች ይምረጡ",
+      "quickSettingsCustomize": "አብጅ",
+      "quickSettingsEditDone": "ተጠናቋል",
+      "tapProfileToSwitch": "መገለጫዎችን ለመቀየር መገለጫውን ይንኩ"
+    },
+    "homeWidget": {
+      "openApp": "Hiddifyን ክፈት",
+      "tapAgainToStop": "ለማቆም እንደገና ይንኩ",
+      "actions": {
+        "update": "ምዝገባን አዘምን",
+        "profile": "መገለጫ ምረጥ",
+        "extra": "ተጨማሪ ደህንነት",
+        "unblocker": "መክፈቻ",
+        "ipv6": "IPv6",
+        "apps": "በመተግበሪያ ላይ የተመሠረተ መስመር ማስያዝ",
+        "lan": "ግንኙነት ማጋራት",
+        "killswitch": "ኪል ስዊች",
+        "mode": "የፕሮክሲ ሁነታ"
+      },
+      "config": {
+        "title": "የዊጀት ቅንብሮች",
+        "buttons": "አዝራሮች",
+        "buttonsHint": "ከዊጀቱ በታች በአንድ ረድፍ ይታያሉ",
+        "save": "አስቀምጥ",
+        "noProfiles": "መገለጫዎችዎን እዚህ ለመዘርዘር Hiddifyን አንድ ጊዜ ይክፈቱ።"
+      }
     },
     "proxies": {
       "title": "ፕሮክሲዎች",
       "sort": "ፕሮክሲዎችን ደርድር",
+      "filter": {
+        "title": "ፕሮክሲዎችን አጣራ",
+        "hopNote": "$hop ፕሮክሲዎቹን ከ«$profile» ሲወስድ ብቻ ጥቅም ላይ ይውላል።",
+        "subtitle": "የሚዛመዱ ፕሮክሲዎች ብቻ ይሠራሉ። ቀርፋፋዎቹ ያርፋሉ።",
+        "maxPing": "ከፍተኛው ፒንግ (ms)",
+        "currentPing": "አሁን ያለው ፕሮክሲ፦ $ping ms",
+        "more": "ተጨማሪ አማራጮች",
+        "protocol": "ፕሮቶኮል",
+        "any": "ማንኛውም",
+        "clear": "አጽዳ",
+        "noMatch": "ከማጣሪያው ጋር የሚዛመድ ፕሮክሲ የለም",
+        "hide": "ደብቅ",
+        "insecure": "ደህንነቱ ያልተጠበቀ",
+        "invalid": "ልክ ያልሆነ"
+      },
+      "invalidConfig": "ይህ ውቅር ስህተት ስላለበት መገናኘት አይችልም",
       "testDelay": "መዘግየትን ሞክር",
       "empty": "ምንም ፕሮክሲ የለም",
       "connectToSeeProxies": "ፕሮክሲዎችን ለማየት ይገናኙ",
@@ -116,23 +159,40 @@
       "unknownIp": "ያልታወቀ IP",
       "checkingIp": "IP በመፈተሽ ላይ…",
       "switchFailed": "ወደዚህ ፕሮክሲ መቀየር አልተቻለም። እንደገና ይሞክሩ።",
+      "testFailed": "ፕሮክሲዎቹን መሞከር አልተቻለም። እንደገና ይሞክሩ።",
       "notResponding": "ምላሽ አይሰጥም",
       "noneResponding": "ምንም ፕሮክሲ ምላሽ አይሰጥም",
+      "mainGroup": "ዋና",
+      "ruleGroupNote": "የማስያዣ ደንብ የድር ጣቢያዎቹን በዚህ ቡድን በኩል ይልካል፦ ስማቸው ከ«${filter}» ጋር የሚዛመድ ፕሮክሲዎች። ከእነሱ አንዱን ይምረጡ ወይም «ፈጣኑ» እንዲመርጥ ይተዉት።",
+      "deepSearch": {
+        "title": "መፈለግ ይቀጥል?",
+        "message": "${name} ለአንድ ደቂቃ የሚያልፍበትን መንገድ (የWARP መገናኛ ወይም የPsiphon መንገድ) ፈልጎ አላገኘም። ጥልቅ ፍለጋ ያለ ጊዜ ገደብ መፈለጉን ይቀጥላል። ሰዓታት ሊወስድ እና ብዙ ባትሪና ሲፒዩ ሊጠቀም ይችላል።",
+        "start": "ጥልቅ ፍለጋ",
+        "notNow": "አሁን አይደለም",
+        "failed": "ጥልቅ ፍለጋውን መጀመር አልተቻለም።",
+        "regionTitle": "በ${region} አገልጋይ የለም?",
+        "regionMessage": "${name} ለአንድ ደቂቃ በ${region} ያለ የPsiphon አገልጋይ ፈልጎ አንዱንም አላገኘም፦ ይህ አውታረ መረብ እዚያ ያሉትን አገልጋዮች ሁሉ ሊያግድ ይችላል። ማንኛውም አገር ሲፈቀድ Psiphon እጅግ ብዙ አገልጋዮችን እና በCDN በኩል የሚያልፉ መንገዶችን መጠቀም ይችላል። ጥልቅ ፍለጋ በ${region} ብቻ ያለ ጊዜ ገደብ መፈለጉን ይቀጥላል፤ ሰዓታት ሊወስድ እና ብዙ ባትሪና ሲፒዩ ሊጠቀም ይችላል።",
+        "anyRegion": "ማንኛውንም አገር ተጠቀም"
+      },
       "sortOptions": {
         "unsorted": "ነባሪ",
         "name": "በፊደል ተራ",
         "delay": "በመዘግየት",
         "usage": "በአጠቃቀም",
         "upload": "በመጫን ፍጥነት",
-        "download": "በማውረድ ፍጥነት"
+        "download": "በማውረድ ፍጥነት",
+        "lastUse": "በመጨረሻ አጠቃቀም"
       },
       "ipInfo": {
         "address": "የIP አድራሻ",
         "country": "አገር",
-        "organization": "ድርጅት"
+        "organization": "ድርጅት",
+        "serverCountry": "የአገልጋይ አገር",
+        "exitCountry": "የመውጫ አገር"
       },
       "delay": {
         "result": "መዘግየት፦ ${delay}ms",
+        "ping": "${ms} ms",
         "timeout": "የመዘግየት ሙከራ ጊዜ አልፏል",
         "unavailable": "አይገኝም",
         "testing": "መዘግየት፦ በመሞከር ላይ…"
@@ -147,6 +207,16 @@
         "resting": "ተኝቷል"
       },
       "signalStyle": "የምልክት ዘይቤ",
+      "usedBefore": "ከዚህ በፊት ጥቅም ላይ የዋለ",
+      "clearUsedMarks": "የአጠቃቀም ምልክቶችን አጽዳ",
+      "clearUsedMarksFailed": "የአጠቃቀም ምልክቶችን ማጽዳት አልተቻለም። እንደገና ይሞክሩ።",
+      "flag": {
+        "title": "ባንዲራው የሚያሳየው",
+        "bubble": "መውጫ፣ አገልጋዩ በአረፋ ውስጥ",
+        "both": "አገልጋይና መውጫ፣ የተከፈለ",
+        "server": "የአገልጋይ አገር",
+        "exit": "የመውጫ አገር"
+      },
       "keepTop": {
         "picking": "ከ$count ውስጥ $keep ፈጣኖችን በመፈለግ ላይ…",
         "pickingBody": "ሁሉም ፕሮክሲዎች አንድ ጊዜ ይሞከራሉ፤ ከዚያ ፈጣኖቹ ብቻ መሥራታቸውን ይቀጥላሉ።",
@@ -171,6 +241,8 @@
         "restingHint": "የተኛ ፕሮክሲ አልተጫነም። ለማንቃት ይንኩት፤ ይጫናል፣ ይሞከራልም። ለመሰካት ደግሞ ተጭነው ይያዙት።",
         "restingTitle": "$n ፕሮክሲዎች እየተኙ ነው",
         "restingWhy": "ፈጣኖቹ ብቻ ነቅተው ይቆያሉ፤ በዚህ መሣሪያዎ ፈጣን ሆኖ ባትሪና ዳታ ይቆጥባል። ማንኛውንም ለማንቃት ይንኩት።",
+        "retest": "እንደገና ሞክር",
+        "retesting": "በመሞከር ላይ… $n ቀርቷል",
         "fasterElsewhere": "በሌሎች አካባቢዎች ያሉ $n ፕሮክሲዎች የበለጠ ፈጣን ናቸው",
         "anyRegion": "ሁሉንም አካባቢዎች አሳይ",
         "running": "እየሰራ",
@@ -178,6 +250,7 @@
         "untested": "የሚቀረው ሙከራ…",
         "modeTop": "ከፍተኛ $keep",
         "modeWorking": "የሚሰሩት ብቻ",
+        "modeWorkingMax": "የሚሠሩ · እስከ $n",
         "modeChosen": "ምርጫዎ",
         "onlyAnswer": "ከፍተኛ $keep · $n ብቻ ይመልሳሉ",
         "working": "የሚሰራ",
@@ -187,7 +260,13 @@
         "test": "የመጫን ፍጥነትን ሞክር",
         "failed": "የፍጥነት ሙከራውን መጀመር አልተቻለም",
         "hint": "ንካ፦ የመጫን ፍጥነት · ተጭነህ ያዝ፦ የማውረድ ፍጥነት",
-        "hintBoth": "ንካ፦ ሁለቱም ፍጥነቶች · ተጭነህ ያዝ፦ የማውረድ ፍጥነት"
+        "hintBoth": "ንካ፦ ሁለቱም ፍጥነቶች · ተጭነህ ያዝ፦ የማውረድ ፍጥነት",
+        "queued": "ለመሞከር ተራውን በመጠበቅ ላይ"
+      },
+      "speedCheck": {
+        "title": "ራስ-ሰር የፍጥነት ፍተሻ",
+        "passed": "በ${seconds} ሴ አልፏል",
+        "failed": "አልተሳካም"
       },
       "speedTest": {
         "title": "የፍጥነት ሙከራ",
@@ -212,7 +291,10 @@
         "cleared": "ጸድቷል",
         "which": "የትኞቹ ፕሮክሲዎች",
         "shown": "የሚታዩ ($n)",
-        "chosen": "የተመረጡ ($n)"
+        "chosen": "የተመረጡ ($n)",
+        "untested": "ያልተሞከሩ ($n)",
+        "parallel": "በአንድ ጊዜ ፕሮክሲዎች",
+        "parallelNote": "ብዙዎችን በአንድ ጊዜ መሞከር ፈጣን ነው፤ ግን ኢንተርኔትዎን ይጋራሉ፣ ስለዚህ እያንዳንዱ ዝቅተኛ ፍጥነት ያሳያል። አንድ በአንድ መሞከር በጣም ትክክለኛ ነው።"
       },
       "single": {
         "share": "አጋራ",
@@ -224,6 +306,24 @@
         "editConfirm": "ቅዳና አርትዕ",
         "savedAsProfile": "ወደ አዲሱ መገለጫ «${name}» ተቀድቷል",
         "failed": "የዚህን ፕሮክሲ ውቅር ማንበብ አልተቻለም"
+      },
+      "insecure": {
+        "badge": "ደህንነቱ ያልተጠበቀ",
+        "title": "ይህ ፕሮክሲ ደህንነቱ የተጠበቀ አይደለም",
+        "plaintext": "በዚህ መሣሪያና በፕሮክሲ አገልጋዩ መካከል ያለውን ትራፊክ ምንም የሚያመሰጥረው የለም፦ TLS አይጠቀምም የራሱም ምስጠራ የለውም። አውታረ መረብዎ፣ አይኤስፒዎ ወይም የሚያጣራው ማንኛውም ሰው የሚልኩትንና የሚቀበሉትን ማንበብና መቀየር ይችላል።",
+        "noCipher": "የዚህ ፕሮክሲ ምስጠራ ጠፍቷል (ዘዴ \"none\") እና TLS በቦታው የለም። አውታረ መረብዎ፣ አይኤስፒዎ ወይም የሚያጣራው ማንኛውም ሰው የሚልኩትንና የሚቀበሉትን ማንበብና መቀየር ይችላል።",
+        "weakCipher": "ይህ ፕሮክሲ ትራፊኩን የሚያዛባው በደካማ ዘዴ ብቻ ነው (እንደ table፣ rc4 ወይም xor)፤ በመንገድ ላይ ያለ ማንኛውም ሰው ሊፈታው ስለሚችል ሊነበብና ሊቀየር ይችላል።",
+        "tlsInsecure": "ይህ ፕሮክሲ TLSን ያለተሰካ ሰርቲፊኬት በአደገኛ ሁነታ ይጠቀማል፦ ማንኛውንም ሰርቲፊኬት ይቀበላል፣ ስለዚህ በመንገድ ላይ ያለ ማንኛውም ሰው አገልጋዩን መስሎ ትራፊክዎን ማንበብ ወይም መቀየር ይችላል።",
+        "unknown": "ኮሩ ይህን ፕሮክሲ ደህንነቱ ያልተጠበቀ ብሎ ምልክት አድርጎበታል ($reason)።",
+        "advice": "HTTPS ያላቸው ድር ጣቢያዎች ይጠበቃሉ፤ ነገር ግን DNSንና የሚጎበኟቸውን ድር ጣቢያዎች ጨምሮ ሌላው ሁሉ ሊታይ ይችላል። TLS፣ REALITY ወይም የራሱ ምስጠራ ያለውን ፕሮክሲ ይምረጡ፣ ወይም ከአቅራቢዎ ደህንነቱ የተጠበቀ ውቅር ይጠይቁ።"
+      },
+      "serverUpgrade": {
+        "badge": "አገልጋዩ ማዘመን ያስፈልገዋል",
+        "title": "ይህ አገልጋይ ማዘመን ያስፈልገዋል",
+        "realityClassicalKeyShare": "ይህ የREALITY አገልጋይ ለአሁኖቹ የHiddify ስሪቶች የእጅ መጨባበጥ መልስ አልሰጠም፣ ስለዚህ Hiddify በቀድሞና ትንሽ የእጅ መጨባበጥ ያገናኘዋል። ይህ ተለዋጭ ጊዜያዊ ነው እና በ${date} ይወገዳል፦ ከዚያ በኋላ አገልጋዩ ካልዘመነ ከHiddify ጋር መሥራት ያቆማል።",
+        "unknown": "ይህ አገልጋይ በ${date} በሚወገድ የተኳሃኝነት ሁነታ ($id) ላይ ይመካል።",
+        "advice": "ይህን አገልጋይ የሚያስተዳድሩ ከሆነ የXray ኮሩን ወደ አዲሱ ስሪት ያዘምኑ (በ3x-ui፣ Marzban ወይም በፓነልዎ)። ካልሆነ ይህን መልእክት ለአቅራቢዎ ይላኩ።",
+        "profile": "የዚህ መገለጫ አንድ አገልጋይ ማዘመን ያስፈልገዋል"
       }
     },
     "profiles": {
@@ -267,14 +367,146 @@
           "footer": "ይህ ገጽ የሚሠራው በቲቪው ላይ «መገለጫ ጨምር» ክፍት ሲሆንና በአካባቢያዊ አውታረ መረብዎ ላይ ብቻ ነው።"
         }
       },
+      "fromDevice": {
+        "button": "ሌላ መሣሪያ",
+        "title": "ከሌላ መሣሪያ ጨምር",
+        "scan": "Hiddify ባለው ስልክ ከማጋራት › ወደ ሌላ መሣሪያ ላክ ይህን ኮድ ይቃኙ። ወይም በማንኛውም ስልክ ካሜራ ይቃኙት፣ ወይም ከታች ያለውን አድራሻ በሌላኛው መሣሪያ ላይ በHiddify ወይም በአሳሽ ይጻፉ።",
+        "sameNetwork": "ሁለቱም መሣሪያዎች በተመሳሳይ አካባቢያዊ አውታረ መረብ ላይ መሆን አለባቸው። ፋየርዎል ከጠየቀ Hiddifyን በግል አውታረ መረቦች ላይ ይፍቀዱ።",
+        "noNetwork": "ይህ ኮምፒውተር ከአካባቢያዊ አውታረ መረብ ጋር አልተገናኘም። ከሌላ መሣሪያ አገናኝ ለመጨመር ከWi-Fi ወይም ከኬብል ጋር ያገናኙት።",
+        "locked": "ብዙ የተሳሳቱ ኮዶች ስለተሞከሩ ይህ ተቆልፏል። ይህን ዘግተው ለአዲስ ኮድ እንደገና ይክፈቱት።",
+        "received": "ከሌላ መሣሪያ ደርሷል",
+        "from": "ከ$address",
+        "page": {
+          "title": "በኮምፒውተርዎ ላይ ወዳለው Hiddify ይላኩ",
+          "intro": "ምዝገባን በአራት ፈጣን ደረጃዎች ወደ ኮምፒውተርዎ ይጨምሩ።",
+          "steps": {
+            "network": {
+              "title": "ከተመሳሳይ አውታረ መረብ ጋር ይገናኙ",
+              "body": "ይህ መሣሪያና ኮምፒውተሩ በተመሳሳይ አካባቢያዊ አውታረ መረብ ላይ መሆን አለባቸው፤ አለበለዚያ ይህ ገጽ ኮምፒውተሩን ሊደርስ አይችልም።"
+            },
+            "copy": {
+              "title": "አገናኝዎን ይቅዱ",
+              "body": "የምዝገባ አገናኙን ከአቅራቢዎ ወይም ማንኛውንም የፕሮክሲ አገናኝ ወይም ውቅር ይቅዱ።"
+            },
+            "paste": {
+              "title": "እዚህ ይለጥፉ",
+              "body": "ከታች ያለውን ሳጥን ይንኩ፣ አገናኙን ይለጥፉና «ላክ» የሚለውን ይንኩ።"
+            },
+            "confirm": {
+              "title": "በኮምፒውተሩ ላይ ያረጋግጡ",
+              "body": "አገናኙ በኮምፒውተሩ ላይ በHiddify ውስጥ ይታያል። እዚያ አስመጣ የሚለውን ይጫኑ። እስኪጫኑ ድረስ ምንም አይጨመርም።"
+            }
+          },
+          "label": "የምዝገባ አገናኝ",
+          "hint": "የምዝገባ አገናኝ ወይም ውቅር ይለጥፉ",
+          "send": "ላክ",
+          "sentTitle": "ወደ ኮምፒውተርዎ ተልኳል",
+          "sent": "አሁን ለመጨመር በኮምፒውተሩ ላይ አስመጣ የሚለውን ይጫኑ። ከታች ሌላ አገናኝ መላክ ይችላሉ።",
+          "empty": "መጀመሪያ አገናኝ ይለጥፉ።",
+          "footer": "ይህ ገጽ የሚሠራው በኮምፒውተሩ ላይ በHiddify ውስጥ «ሌላ መሣሪያ» ክፍት ሲሆንና በአካባቢያዊ አውታረ መረብዎ ላይ ብቻ ነው።"
+        }
+      },
+      "qrImage": {
+        "button": "QR በማያ ገጽ ላይ",
+        "found": {
+          "one": "$n QR ኮድ ተገኝቷል",
+          "other": "$n QR ኮዶች ተገኝተዋል"
+        },
+        "add": {
+          "one": "$n መገለጫ ጨምር",
+          "other": "$n መገለጫዎች ጨምር"
+        },
+        "noCode": "ምንም QR ኮድ አልተገኘም",
+        "unreadable": "ምስሉን ማንበብ አልተቻለም",
+        "failed": "ማያ ገጹን መቅረጽ አልተቻለም",
+        "unsupported": "ይህ ዴስክቶፕ መተግበሪያዎች ማያ ገጹን እንዲቀርጹ አይፈቅድም። የQR ኮዱን እንደ ምስል አስቀምጠው በፋይል ይጨምሩት።",
+        "permission": {
+          "title": "የማያ ገጽ ቀረጻን ፍቀድ",
+          "message": "በሲስተም ቅንብሮች ውስጥ Hiddifyን ያብሩ።",
+          "openSettings": "ቅንብሮችን ክፈት"
+        }
+      },
+      "addFrom": {
+        "clipboardTip": "አገናኝ፣ ውቅር ወይም የQR ኮድ ምስል · $shortcut",
+        "fileTip": "የመገለጫ ፋይል ወይም የQR ኮድ ምስል",
+        "screenTip": "በማያ ገጹ ላይ QR ኮድ ይምረጡ",
+        "clipboardNoText": "መጀመሪያ አገናኝ ወይም ውቅር ይቅዱ",
+        "clipboardEmpty": "መጀመሪያ አገናኝ፣ ውቅር ወይም የQR ኮድ ምስል ይቅዱ",
+        "fileEmpty": "በዚህ ፋይል ውስጥ ምንም መገለጫ ወይም QR ኮድ የለም"
+      },
+      "severalLinks": {
+        "title": "${n} መገለጫዎች ይጨመሩ?",
+        "message": "ጽሑፉ ወደሚከተሉት አገናኞች አሉት፦\n${hosts}",
+        "all": "ሁሉንም ጨምር",
+        "one": "የመጀመሪያውን ብቻ"
+      },
+      "duplicate": {
+        "title": "መገለጫው አስቀድሞ ተጨምሯል",
+        "message": "«${name}» አስቀድሞ በመገለጫዎችዎ ውስጥ አለ። ያንን መገለጫ ይጠቀሙ ወይስ ቅጂውን እንደ አዲስ መገለጫ ይጨምሩ?",
+        "useExisting": "ያለውን ተጠቀም",
+        "addCopy": "ቅጂ ጨምር"
+      },
       "update": "መገለጫ አዘምን",
       "viewAllProfiles": "ሁሉንም መገለጫዎች ይመልከቱ",
       "activeProfileName": "የንቁ መገለጫ ስም፦ «${name}»",
       "nonActiveProfileName": "«${name}»ን እንደ ንቁ መገለጫ ምረጥ",
+      "serverless": "ሰርቨር-አልባ",
+      "serverlessHint": "ሰርቨር-አልባ ብቻ፦ ፕሮክሲዎቹ በመካከል አገልጋይ ሳይኖር በቀጥታ ከድር ጣቢያዎቹ ጋር ይገናኛሉ። በIP የታገዱ ድር ጣቢያዎች ሊደረስባቸው አይችልም።",
       "freeSubNotFound": "ምንም ነጻ ምዝገባ አልተገኘም",
       "freeSubNotFoundForRegion": "ለ«${region}» ምንም ነጻ ምዝገባ አልተገኘም",
       "failedToLoad": "መጫን አልተቻለም",
       "updateSubscriptions": "ምዝገባዎችን አዘምን",
+      "credentials": {
+        "subscriptionTitle": "ወደ ምዝገባው ይግቡ",
+        "subscriptionMsg": "የዚህ አገናኝ አገልጋይ የተጠቃሚ ስምና የይለፍ ቃል ይጠይቃል። በመገለጫው አገናኝ ውስጥ ይቀመጣሉ።",
+        "openvpnTitle": "ወደ OpenVPN አገልጋይ ይግቡ",
+        "openvpnMsg": "«${name}» የተጠቃሚ ስምና የይለፍ ቃል ይጠይቃል። በመገለጫው ውስጥ ይቀመጣሉ።",
+        "sstpTitle": "ወደ SSTP አገልጋይ ይግቡ",
+        "openconnectTitle": "ወደ OpenConnect አገልጋይ ይግቡ",
+        "wrong": "የተጠቃሚ ስሙ ወይም የይለፍ ቃሉ ትክክል አይደለም። እንደገና ይሞክሩ።",
+        "username": "የተጠቃሚ ስም",
+        "trustTitle": "ይህን አገልጋይ ይመኑ?",
+        "trustMsg": "የ«${name}» ሰርቲፊኬት በመገለጫው ውስጥ ባለው ባለሥልጣን አልተፈረመም። አገልጋዩን ካወቁት ብቻ ይመኑት፤ ለምሳሌ አቅራቢዎ ይህን አሻራ ከሰጠዎት። ከዚያ መገለጫው ይህን ሰርቲፊኬት ብቻ ይቀበላል።",
+        "trustChangedMsg": "የ«${name}» ሰርቲፊኬት ያመኑት አይደለም። አንድ ሰው ግንኙነቱን እየጠለፈ ሊሆን ይችላል። አቅራቢዎ እንደተቀየረ ከነገረዎት ብቻ አዲሱን ይመኑ።",
+        "fingerprint": "SHA-256 አሻራ",
+        "publicKeyFingerprint": "የይፋዊ ቁልፉ SHA-256 አሻራ",
+        "trust": "እመን",
+        "saved": "ተቀምጧል፣ እንደገና በመገናኘት ላይ",
+        "saveFailed": "በመገለጫው ውስጥ ማስቀመጥ አልተቻለም",
+        "challengeMsg": "«${name}» ለመግባት አንድ ተጨማሪ እርምጃ ያስፈልገዋል። መልስዎ አይቀመጥም።",
+        "challengeAnswer": "ኮድ",
+        "challengeFailed": "አገልጋዩ ይህን መልስ ከእንግዲህ አይጠብቅም። እንደገና ለመሞከር እንደገና ይገናኙ።",
+        "browserMsg": "በተከፈተው የአሳሽ መስኮት ውስጥ ወደ «${name}» ይግቡ።",
+        "browserMissing": "ለመግባት Chrome፣ Edge ወይም Chromium ጭነው እንደገና ይገናኙ።",
+        "browserFailed": "የመግቢያ ገጹ አልተከፈተም። እንደገና ለመሞከር እንደገና ይገናኙ።",
+        "browserOldSystem": "ይህ ገጽ ካልተጫነ ሲስተምዎን ያዘምኑ፦ በVPN ሁነታ መግባት ${system} ወይም ከዚያ በኋላ ያለ ስሪት ይፈልጋል።"
+      },
+      "protection": {
+        "fullMsg": "ይህ መገለጫ በአቅራቢው ተመስጥሯል። ከእሱ ጋር መገናኘት ይችላሉ፤ ነገር ግን ውቅሩ ሊታይ፣ ሊስተካከል ወይም ሊጋራ አይችልም።",
+        "fieldsMsg": "የዚህ መገለጫ አገልጋዮች፣ አድራሻዎችና ሚስጥሮች ተመስጥረዋል። ሌሎች ቅንብሮቹን መቀየር ይችላሉ።",
+        "cannotUnderstand": "ይህን አገናኝ አልገባኝም። የተመሰጠረ ይዘት ከሆነ የይለፍ ቃሉን ያስገቡ።",
+        "subscriptionLocked": "ይህ ምዝገባ የተቆለፈ ይመስላል። ከሆነ የይለፍ ቃሉን ያስገቡ። መተግበሪያው ለቀጣይ ዝመናዎች የይለፍ ቃሉን ከመገለጫው ጋር ያስቀምጣል።",
+        "wrongPassword": "የይለፍ ቃሉ ትክክል አይደለም። እንደገና ይሞክሩ።",
+        "password": "የይለፍ ቃል",
+        "showPassword": "የይለፍ ቃል አሳይ",
+        "hidePassword": "የይለፍ ቃል ደብቅ",
+        "encryptedValue": "የተመሰጠረ",
+        "replace": "ተካ",
+        "unlock": "በይለፍ ቃል ክፈት",
+        "unlockMsg": "ይህን መገለጫ ወደ መደበኛ ለመቀየር አቅራቢው የሰጠዎትን የመፍቻ የይለፍ ቃል ያስገቡ።",
+        "unlocked": "መገለጫው አሁን መደበኛ መገለጫ ነው",
+        "cannotOpen": "ይህ የHiddify ግንባታ ለመተግበሪያው የተመሰጠሩ ውቅሮችን መክፈት አይችልም። ኦፊሴላዊ ግንባታ ይጠቀሙ።",
+        "notALinkOrConfig": "የተመሰጠረውን ይዘት መክፈት አልተቻለም፦ ${reason}",
+        "persian": "ፋርስኛ",
+        "english": "እንግሊዝኛ",
+        "lockPassword": "የይለፍ ቃል (አማራጭ)",
+        "length": "${chars} ቁምፊዎች፣ ${sms} ኤስኤምኤስ",
+        "decryptionPassword": "የመፍቻ የይለፍ ቃል (አማራጭ)",
+        "decryptionPasswordHint": "በእሱ ብቻ ውቅሩ ወደ መደበኛ ሊመለስ ይችላል",
+        "publicKey": "የውቅር ምስጠራ ይፋዊ ቁልፍ",
+        "publicKeyMsg": "አቅራቢዎች ለHiddify ውቅሮችን በዚህ ቁልፍ ያመስጥራሉ (HiddifyCli config encrypt)።"
+      },
+      "reorder": "ለማስተካከል ይጎትቱ",
       "share": {
         "title": "መገለጫ አጋራ",
         "scanHint": "ይህን መገለጫ ለመጨመር በሌላ መሣሪያ ላይ በHiddify ይቃኙት",
@@ -285,7 +517,91 @@
         "copy": "ቅዳ",
         "shareFile": "አጋራ",
         "saveFile": "አስቀምጥ",
-        "tooLargeToCopy": "ለቅንጥብ ሰሌዳ በጣም ትልቅ ነው፤ እንደ ፋይል ያጋሩት ወይም ያስቀምጡት"
+        "tooLargeToCopy": "ለቅንጥብ ሰሌዳ በጣም ትልቅ ነው፤ እንደ ፋይል ያጋሩት ወይም ያስቀምጡት",
+        "toDevice": {
+          "button": "ወደ ሌላ መሣሪያ ላክ",
+          "scanHint": "በሌላኛው መሣሪያ Hiddifyን ከፍተው መገለጫ ለመጨመር + ይንኩ፦ ቲቪ ኮዱን እዚያ ያሳያል፣ ኮምፒውተር ደግሞ በ«ሌላ መሣሪያ» ስር ያሳያል። ከዚያ ይቃኙት። ሁለቱም መሣሪያዎች በተመሳሳይ አውታረ መረብ ላይ መሆን አለባቸው።",
+          "typeHint": "በሌላኛው መሣሪያ Hiddifyን ከፍተው መገለጫ ለመጨመር + ይንኩና «ሌላ መሣሪያ» ይምረጡ (ቲቪ በራሱ ያሳያል)። የሚያሳየውን አድራሻ ይጻፉ። ሁለቱም መሣሪያዎች በተመሳሳይ አውታረ መረብ ላይ መሆን አለባቸው።",
+          "typeLabel": "አድራሻ",
+          "send": "ላክ",
+          "sent": "ተልኳል። ለመጨመር በሌላኛው መሣሪያ ላይ አስመጣ የሚለውን ይጫኑ።",
+          "notCode": "ይህ Hiddify ለዚህ የሚያሳየው አድራሻ አይደለም። ለማሳየት በሌላኛው መሣሪያ መገለጫ ለመጨመር + ይንኩ።",
+          "expired": "ሌላኛው መሣሪያ በዚህ አድራሻ አገናኞችን አይቀበልም። አድራሻውን ይፈትሹ፣ ወይም እዚያ እንደገና ከፍተው አዲሱን ይጠቀሙ።",
+          "busy": "ሌላኛው መሣሪያ ብዙ አገናኞች ተጠባብቀዋል። እዚያ አስመጥተው ወይም ጥለው እንደገና ይሞክሩ።",
+          "unreachable": "ሌላኛው መሣሪያ ላይ መድረስ አልተቻለም። ሁለቱም በተመሳሳይ አውታረ መረብ ላይ መሆናቸውን እና ፋየርዎሉ Hiddifyን እንደሚፈቅድ ያረጋግጡ።"
+        },
+        "mode": {
+          "lockStep": "ቆልፍ",
+          "lockStepHint": "ለHiddify መተግበሪያ አመስጥር",
+          "lockNone": "ምንም",
+          "lockNoneHint": "ማንኛውም ሰው ሊያነበው ይችላል",
+          "lockFields": "አስፈላጊ ክፍሎች",
+          "lockFieldsHint": "አገልጋዮች፣ አድራሻዎችና ቁልፎች ይመሰጠራሉ፤ የቀረው ሊስተካከል ይችላል",
+          "lockWhole": "ሁሉም",
+          "lockWholeHint": "ሁሉም ነገር ይመሰጠራል፤ Hiddify ብቻ ሊያሄደው ይችላል",
+          "linkOnly": "አገናኙ ብቻ ይሸሸጋል፦ የምዝገባ ይዘት ከአገልጋዩ በግልጽ ይመጣል",
+          "noLockEncrypted": "አስቀድሞ ተመስጥሯል፦ መሸሸግ ብቻ ይቻላል",
+          "disguiseStep": "ደብቅ",
+          "disguiseStepHint": "እንደ ተራ ጽሑፍ እንዲመስል ያድርጉት",
+          "disguiseNone": "መደበኛ",
+          "disguiseNoneHint": "ጽሑፉ እንዳለ",
+          "methodNames": {
+            "letters": "ፊደላት",
+            "mini": "ሚኒ",
+            "compact": "ቃላት",
+            "sentence": "ዓረፍተ ነገሮች",
+            "stealth": "የተደበቀ",
+            "zwc": "የማይታይ",
+            "compressed": "የተጨመቀ"
+          },
+          "methodHints": {
+            "letters": "የቋንቋው ፊደላትና አሃዞች፣ በጣም አጭሩ",
+            "mini": "በዓረፍተ ነገር ውስጥ አጭር ኮድ",
+            "compact": "ለማንበብ ቀላል የሆነ የቃላት ዝርዝር",
+            "sentence": "ተፈጥሯዊ የሚመስሉ ዓረፍተ ነገሮች",
+            "stealth": "በተራ ጽሑፍ ውስጥ ተመሳሳይ የሚመስሉ ፊደላት፣ ለጥቂት ባይቶች ብቻ",
+            "zwc": "በተራ ጽሑፍ ውስጥ የማይታዩ ቁምፊዎች፦ ለመልእክት መላላኪያዎች ብቻ፣ ኤስኤምኤስ ሊያጠፋቸው ይችላል",
+            "compressed": "መደበኛ gz:// ወይም zstd:// መጭመቅ፤ ለረጅም ጽሑፍ ብቻ አጭር ያደርጋል፣ አይሸሸግም"
+          },
+          "addDecryptionPassword": "የመፍቻ የይለፍ ቃል ጨምር",
+          "openStep": "የመክፈቻ የይለፍ ቃል",
+          "openStepHint": "ጽሑፉን ለመክፈት ያስፈልጋል",
+          "openNone": "ምንም",
+          "openDevice": "የመሣሪያ መታወቂያ",
+          "openPassword": "የይለፍ ቃል",
+          "openNoneHint": "Hiddify ያለው ማንኛውም ሰው ሊከፍተው ይችላል",
+          "openNoneReadableHint": "Hiddify ያለው ማንኛውም ሰው ሊከፍተው ይችላል፣ ጽሑፉም ራሱ ሊነበብ ይችላል",
+          "openNoneDisguisedHint": "የተደበቀ ጽሑፍ ሁልጊዜ ለHiddify መተግበሪያ ይመሰጠራል፦ ማንኛውም Hiddify ይከፍተዋል",
+          "openDeviceHint": "Hiddify በራሱ የሚከፍተው ይህ መታወቂያ ባለው መሣሪያ ላይ ብቻ ነው፤ በሌላ ቦታ መታወቂያው የይለፍ ቃሉ ነው። የተቀባዩን መታወቂያ ለጥፈው የእሱ ያድርጉት። ባዶ ከተተወ የHiddify መተግበሪያ ብቻ ያስፈልጋል።",
+          "openPasswordHint": "Hiddify የሚከፍተው በዚህ የይለፍ ቃል ብቻ ነው። ባዶ ከተተወ የHiddify መተግበሪያ ብቻ ያስፈልጋል።",
+          "deviceId": "የመሣሪያ መታወቂያ (HWID)",
+          "shareText": "ጽሑፍ ላክ",
+          "shareTextHint": "ጽሑፉ ራሱ፣ ወደ መልእክት መላላኪያ ወይም ኤስኤምኤስ",
+          "shareFile": "ፋይል ላክ",
+          "shareFileHint": "እንደ ተያያዥ የ.${ext} ፋይል",
+          "saveDevice": "አስቀምጥ",
+          "saveDeviceHint": "በዚህ መሣሪያ ላይ እንደ .${ext} ፋይል አስቀምጥ",
+          "tooLongForMethod": "ይህ ጽሑፍ ለእሱ በጣም ረጅም ነው",
+          "qrShortest": "እንዳለ ለQR ኮድ በጣም ረጅም ነው፦ ኮዱ በጣም አጭር በሆነው ቅርጹ ተመሳሳዩን ይይዛል",
+          "miniBefore": "ከኮዱ በፊት ያለ ጽሑፍ",
+          "miniAfter": "ከኮዱ በኋላ ያለ ጽሑፍ",
+          "miniHint": "ኮዱ በመካከላቸው ይገባል። ዝግጁ ዓረፍተ ነገር ለማግኘት ባዶ ይተዉ።",
+          "carrierTitle": "የተሸካሚ ጽሑፍ",
+          "carrierZwcHint": "የሚታየው መልእክት፤ ውሂቡ በውስጡ በማይታይ መንገድ ይደበቃል። ዝግጁ ለማግኘት ባዶ ይተዉ።",
+          "carrierStealthHint": "ተመሳሳይ የሚመስሉ ፊደላቱ ውሂቡን የሚይዙበት ተራ ጽሑፍ፤ ረጅም ሲሆን ብዙ ይይዛል። ዝግጁ ለማግኘት ባዶ ይተዉ።",
+          "langTitle": "የጽሑፉ ቋንቋ",
+          "langRu": "ሩሲያኛ",
+          "langZh": "ቻይንኛ",
+          "noGain": "ጥቅም የለውም",
+          "result": "ለማጋራት ዝግጁ",
+          "chars": "${n} ቁምፊዎች",
+          "sms": "${n} ኤስኤምኤስ",
+          "smsUnsupported": "በኤስኤምኤስ አይደገፍም፦ አገልግሎት አቅራቢዎች የማይታዩ ቁምፊዎችን ይጥላሉ። በመልእክት መላላኪያ ይላኩት።",
+          "showAll": "ሙሉውን ጽሑፍ ለማየት ይንኩ",
+          "fullText": "ሙሉው ጽሑፍ",
+          "viewQr": "QR ኮድ",
+          "tooLongForQr": "ለQR ኮድ በጣም ረጅም ነው፦ ይቅዱት፣ ይላኩት ወይም ያስቀምጡት"
+        }
       },
       "msg": {
         "save": {
@@ -294,7 +610,9 @@
         "invalidUrl": "ልክ ያልሆነ URL",
         "skippedLinks": "ሊነበቡ ያልቻሉ ውቅሮች፦ ${count}\n${reason}",
         "add": {
-          "failure": "መገለጫ መጨመር አልተቻለም"
+          "failure": "መገለጫ መጨመር አልተቻለም",
+          "filesPartial": "${added} ተጨምሯል\n${failed} አልተሳካም፦ ${names}",
+          "tooManyLinks": "በጣም ብዙ አገናኞች፦ ${count}\nበአንድ ጊዜ እስከ ${max} ድረስ ይጨምሩ።"
         },
         "update": {
           "success": "መገለጫ ተዘምኗል",
@@ -330,6 +648,42 @@
           "noTraffic": "ምንም ትራፊክ አልቀረም",
           "updateFailing": "ዝመናዎች ደጋግመው ይወድቃሉ",
           "updateFailingSince": "ዝመናዎች ከ${date} ጀምሮ እየወደቁ ነው"
+        }
+      },
+      "updateAll": {
+        "title": "ምዝገባዎችን በማዘመን ላይ",
+        "doneTitle": "ዝመናው ተጠናቋል",
+        "preparing": "በመዘጋጀት ላይ…",
+        "progress": "${done} ከ${total}",
+        "background": "በጀርባ ቀጥል",
+        "pill": "በማዘመን ላይ ${done}/${total}",
+        "pillDone": "ዝመናው ተጠናቋል",
+        "waiting": "በመጠበቅ ላይ",
+        "updating": "በማዘመን ላይ…",
+        "updated": "ተዘምኗል",
+        "local(plural, param=count)": {
+          "one": "ከፋይል የመጣ $count መገለጫ የሚዘመንበት አገናኝ የለውም",
+          "other": "ከፋይሎች የመጡ $count መገለጫዎች የሚዘመኑበት አገናኝ የላቸውም"
+        },
+        "stat": {
+          "updated": "ተዘምኗል",
+          "files": "ፋይሎች",
+          "failed": "አልተሳካም"
+        },
+        "allGood": "ሁሉም ምዝገባዎች የዘመኑ ናቸው",
+        "none": "የሚዘመኑ ምዝገባዎች የሉም",
+        "gone": {
+          "title": "ከእንግዲህ የሉም",
+          "hint": "የአቅራቢው አገልጋይ እነዚህ ምዝገባዎች የሉም ይላል። ይሰረዙ?"
+        },
+        "stale": {
+          "title": "ከ3 ቀናት በላይ እየወደቁ ነው",
+          "hint": "እነዚህ ምዝገባዎች ከ3 ቀናት በላይ አልተዘመኑም። ይሰረዙ?",
+          "since": "ከ${date} ጀምሮ እየወደቀ ነው",
+          "delete(plural, param=count)": {
+            "one": "$count ሰርዝ",
+            "other": "$count ሰርዝ"
+          }
         }
       },
       "tools": {
@@ -401,6 +755,7 @@
       "lastUpdate": "የመጨረሻ ዝመና",
       "form": {
         "nameHint": "የመገለጫ ስም",
+        "nameOptionalHint": "አማራጭ። ባዶ ከሆነ ከምዝገባው ይወሰዳል",
         "emptyName": "ስም ያስፈልጋል",
         "invalidUrl": "ልክ ያልሆነ URL",
         "urlHint": "ሙሉ የውቅር URL",
@@ -413,7 +768,195 @@
         "adminPreferenceAskEachTime": "በየጊዜው ጠይቅ",
         "adminPreferencePreferAdmin": "ሁልጊዜ የአስተዳዳሪ ፈቃድ ተጠቀም",
         "adminPreferencePreferNoAdmin": "ሁልጊዜ ያለ አስተዳዳሪ ፈቃድ ቀጥል",
-        "adminPreferenceReset": "ስለ አስተዳዳሪ ፈቃድ በየጊዜው ጠይቅ"
+        "adminPreferenceReset": "ስለ አስተዳዳሪ ፈቃድ በየጊዜው ጠይቅ",
+        "chainAppSetting": "የመተግበሪያ ቅንብር ($value)",
+        "chainProfileDefault": "የመገለጫ ነባሪ ($value)"
+      },
+      "filter": {
+        "keepNames": "የሚዛመዱ ስሞች ብቻ",
+        "dropNames": "የሚዛመዱ ስሞችን አስወግድ",
+        "namesHint": "በአንድ መስመር አንድ፦ ጽሑፍ ወይም መደበኛ አገላለጽ",
+        "onlyThese": "እነዚህ ብቻ",
+        "removeThese": "እነዚህን አስወግድ",
+        "onlyTheseHint": "ምልክት የተደረገባቸው ብቻ ይቀራሉ። የቀረው ሁሉ ይወገዳል።",
+        "removeTheseHint": "ምልክት የተደረገባቸው ይወገዳሉ። የቀረው ሁሉ ይቀራል።",
+        "noneLeft": "ማጣሪያው ምንም ፕሮክሲ ካላስቀረ ሁሉም ጥቅም ላይ ይውላሉ።",
+        "noneLeftNow": "ማጣሪያው ምንም ፕሮክሲ አላስቀረም፣ ስለዚህ ሁሉም ጥቅም ላይ ይውላሉ።",
+        "filteredOut": "ተጣርተው የወጡ",
+        "filteredOutCount": "ተጣርተው የወጡ፦ ከ$total $count። እነዚህ በመገለጫው ውስጥ ይቀራሉ ግን ጥቅም ላይ አይውሉም።"
+      }
+    },
+    "configEditor": {
+      "aether": {
+        "title": "Aether",
+        "hint": "ነጻ Cloudflare WARP፣ በእርስዎ መንገድ የተዘጋጀ",
+        "protocol": "ፕሮቶኮል",
+        "protocolHint": "ይህ ፕሮክሲ Cloudflareን የሚደርስበት መንገድ። ሁለት ሲሆኑ ሁለተኛው በመጀመሪያው ውስጥ ይሠራል፤ ይህ የበለጠ ይደብቃል ግን ቀርፋፋ ነው።",
+        "wireGuardHint": "ፈጣን። አንዳንድ አውታረ መረቦች ይለዩታል እና ያግዱታል።",
+        "masqueHint": "ተራ የድር ትራፊክ ይመስላል።",
+        "transportSubtitle": "ትራፊኩ ወደ Cloudflare የሚጓዝበት መንገድ።",
+        "http3Hint": "አውታረ መረቡ UDPን ሲያሳልፍ ፈጣን ነው።",
+        "http2Hint": "UDPን ለሚያዘገዩ ወይም ለሚያግዱ አውታረ መረቦች።",
+        "exitCountry": "የመውጫ አገር",
+        "exitCountryPsiphonHint": "Psiphon የመጀመሪያውን ግንኙነት ከዚህ አገር ያደርጋል፣ ከዚያ ትራፊኩ በቀጥታ ይሄዳል።",
+        "exitCountryNat64Hint": "ትራፊኩ በዚህ አገር ባለ ይፋዊ መተላለፊያ በኩል ያልፋል። ትራፊክዎን ማንበብ አይችልም።",
+        "obfuscation": "ማደናገሪያ",
+        "obfuscationHint": "የግንኙነቱን ጅማሬ የሚደብቁ ተጨማሪ ፓኬቶች። ራስ-ሰር የሚያልፈውን ይፈልጋል።",
+        "off": "ጠፍቷል",
+        "endpointSubtitle": "ይህ ፕሮክሲ የሚገናኝበት የCloudflare አድራሻ።",
+        "endpointHint": "ለመፈለግ ባዶ ይተዉት፣ ወይም እንደ `162.159.198.2:443` ያለ አድራሻ ያስገቡ።",
+        "scan": "የፍተሻ ጥልቀት",
+        "scanHint": "ምን ያህል አድራሻዎች ይሞከሩ። ስውር ትኩረትን ለመቀነስ ጥቂቶችን በዝግታ ይሞክራል።",
+        "scanFast": "ፈጣን",
+        "scanBalanced": "ሚዛናዊ",
+        "scanThorough": "ጥልቅ",
+        "scanStealth": "ስውር",
+        "ipVersion": "የIP ስሪት",
+        "reviewTwoSubtitle": "ይህ አንዱ በሌላው ውስጥ ያሉ ሁለት መገናኛዎችን ይጨምራል። አማራጮቹን ለመቀየር በዝርዝሩ ውስጥ አንዱን ይንኩ።",
+        "serverNameHint": "ማጣሪያዎች የሚያዩት የድር ጣቢያ ስም። ብዙዎችን በኮማ ይለዩ።"
+      },
+      "proxies": "ፕሮክሲዎች",
+      "endpoints": "መገናኛዎች",
+      "addProxy": "ፕሮክሲ ጨምር",
+      "search": "ፕሮክሲዎችን ፈልግ",
+      "editAsJson": "እንደ JSON አርትዕ",
+      "jsonTitle": "ውቅር እንደ JSON",
+      "emptyTitle": "እስካሁን ምንም ፕሮክሲ የለም",
+      "emptyBody": "ፕሮቶኮል ይምረጡ፤ አንድ አጭር አዋቂ አገልጋዩን፣ ትራንስፖርቱንና ደህንነቱን ያዘጋጃል። ከዚያ በኋላ ሁሉንም አማራጮች መቀየር ይችላሉ።",
+      "noMatch": "ከ«$query» ጋር የሚዛመድ ፕሮክሲ የለም።",
+      "duplicate": "ድገም",
+      "remove": "አስወግድ",
+      "removed": "$name ተወግዷል",
+      "removedDetour": "$name ተወግዷል። በእሱ በኩል ይገናኙ የነበሩ ፕሮክሲዎች አሁን በቀጥታ ይገናኛሉ።",
+      "invalidJson": "ልክ ያልሆነ JSON፦ $error",
+      "notAnObject": "ውቅሩ የJSON ነገር መሆን አለበት።",
+      "unparsable": "ይህ ውቅር JSON አይደለም፣ ስለዚህ እንደ ጽሑፍ ይታያል።",
+      "learnMore": "ተጨማሪ ይወቁ",
+      "docs": "ሰነድ",
+      "newItem": "አዲስ $protocol",
+      "editItem": "ፕሮክሲ አርትዕ",
+      "discardTitle": "ለውጦች ይጣሉ?",
+      "discardBody": "በዚህ ፕሮክሲ ላይ ያደረጓቸው ለውጦች ይጠፋሉ።",
+      "general": "አጠቃላይ",
+      "security": "ደህንነት",
+      "transport": "ትራንስፖርት",
+      "multiplex": "ማልቲፕሌክስ",
+      "otherOptions": "ሌሎች አማራጮች",
+      "connectionOptions": "የግንኙነት አማራጮች",
+      "connectionOptionsHint": "ኮሩ አገልጋዩን የሚደርስበት መንገድ፦ በሌላ ፕሮክሲ፣ በበይነገጽ፣ በጊዜ ገደቦችና በፓኬት ዘዴዎች።",
+      "addOption": "አማራጭ ጨምር",
+      "searchOptions": "አማራጮችን ፈልግ",
+      "required": "ያስፈልጋል",
+      "invalidNumber": "ቁጥር ያስገቡ",
+      "outOfRange": "በ$min እና $max መካከል",
+      "invalidFormat": "ልክ ያልሆነ እሴት።",
+      "durationHint": "እንደ 30s፣ 5m ወይም 1h",
+      "defaultValue": "ነባሪ",
+      "none": "ምንም",
+      "kind": "ዓይነት",
+      "addItem": "ጨምር",
+      "addEntry": "ግቤት ጨምር",
+      "addValueHint": "እሴት ጨምር",
+      "entryName": "ስም",
+      "entryValue": "እሴት",
+      "unknownProtocol": "ኮሩ «$type» ፕሮቶኮልን አያውቅም፣ ስለዚህ እንደ JSON ይስተካከላል።",
+      "formView": "ቅጽ",
+      "jsonView": "JSON",
+      "tagTaken": "ሌላ ፕሮክሲ አስቀድሞ ይህ ስም አለው።",
+      "loadFailed": "የውቅር አርታዒው መጫን አልቻለም፦ $error",
+      "pickTitle": "ፕሮክሲ ጨምር",
+      "pickSubtitle": "አገልጋይዎ የሚጠቀምበትን ፕሮቶኮል ይምረጡ።",
+      "pickSearch": "ፕሮቶኮሎችን ፈልግ",
+      "endpointBadge": "መገናኛ",
+      "addFromQr": "QR ኮድ ቃኝ",
+      "addFromClipboard": "አገናኞችን ከቅንጥብ ሰሌዳ ለጥፍ",
+      "addManually": "በእጅ አዘጋጅ",
+      "addManuallyHint": "ፕሮቶኮል ይምረጡና አገልጋዩን ይሙሉ",
+      "importEmpty": "ምንም የፕሮክሲ አገናኝ አልተገኘም።",
+      "importFailed": "አገናኞቹን ማንበብ አልተቻለም፦ $error",
+      "deviceFields": "የዚህ መሣሪያ ፋይሎችና የአውታረ መረብ በይነገጾች ጥቅም ላይ አይውሉም፦ ${fields}። ሰርቲፊኬቶችንና ቁልፎችን በውቅሩ ውስጥ ያስገቡ።",
+      "importProtected": "የተጠበቀ መገለጫ ወደ ሌላ መገለጫ ሊጨመር አይችልም።",
+      "imported(plural, param=count)": {
+        "one": "$count ፕሮክሲ ተጨምሯል",
+        "other": "$count ፕሮክሲዎች ተጨምረዋል"
+      },
+      "cleanUp": {
+        "duplicates": "ተደጋጋሚዎች",
+        "duplicateOf": "ከ«$name» ጋር ተመሳሳይ",
+        "unreadableHint": "ፕሮቶኮል የለውም፣ ወይም መተግበሪያው የማያውቀው ነው"
+      },
+      "category": {
+        "popular": "ተወዳጅ",
+        "wireguard": "WireGuard፣ WARP እና MASQUE",
+        "unblock": "ለአስቸጋሪ አውታረ መረቦች",
+        "dnsTunnel": "DNS ዋሻዎች",
+        "other": "ሌላ"
+      },
+      "wizard": {
+        "next": "ቀጣይ",
+        "back": "ተመለስ",
+        "skip": "ዝለል",
+        "createDraft": "ረቂቅ ፍጠር",
+        "step": "ደረጃ $n ከ$total",
+        "missing": "መጀመሪያ በ* ምልክት የተደረገባቸውን መስኮች ይሙሉ።",
+        "basicsTitle": "አገልጋይ",
+        "basicsSubtitle": "ለዚህ ፕሮክሲ ስም ይስጡና አገልጋዩ የት እንዳለ ይግለጹ።",
+        "nameLabel": "ስም",
+        "nameHint": "በፕሮክሲ ዝርዝር ውስጥ ይታያል።",
+        "credentialsTitle": "መለያ",
+        "credentialsSubtitle": "አገልጋዩ እንዲያስገባዎት የሚያስፈልገው። እነዚህን አቅራቢዎ ይሰጥዎታል።",
+        "transportTitle": "ትራንስፖርት",
+        "transportSubtitle": "ትራፊኩ ወደ አገልጋዩ የሚጓዝበት መንገድ። አገልጋዩ የተዘጋጀበትን ይምረጡ።",
+        "transportNone": "TCP",
+        "transportNoneHint": "በቀጥታ በTCP፣ ምንም ነገር ሳይጨመርበት። አውታረ መረቡ ሲፈቅድ በጣም ፈጣኑ።",
+        "transportWs": "የድር ጣቢያ WebSocket ይመስላል። እንደ Cloudflare ባሉ CDNዎች በኩል ይሠራል።",
+        "transportGrpc": "በHTTP/2 ላይ gRPC ይመስላል። gRPCን በሚያሳልፉ CDNዎች በኩል ይሠራል።",
+        "transportHttpupgrade": "ተራ የHTTP ማሻሻያ፣ ከWebSocket ቀላል። በአብዛኛዎቹ CDNዎች በኩል ይሠራል።",
+        "transportXhttp": "የXray XHTTP፦ ትራፊኩን ወደ ተራ የHTTP ጥያቄዎች ይከፋፍላል። ከማሰስ ለመለየት አስቸጋሪ ነው።",
+        "transportHttp": "የHTTP/2 ዥረቶች፣ በመካከል CDN ሳይኖር።",
+        "transportQuic": "QUIC በUDP ላይ። ፈጣን፣ ግን አንዳንድ አውታረ መረቦች UDPን ያግዳሉ።",
+        "securityTitle": "ደህንነት",
+        "securitySubtitle": "ግንኙነቱ እንዴት እንደሚመሰጠር እና በአውታረ መረቡ ላይ ምን እንደሚመስል።",
+        "securityNone": "ምንም",
+        "securityNoneHint": "TLS የለም። ፕሮቶኮሉ በራሱ ካላመሰጠረው በስተቀር በመንገድ ላይ ያለ ማንኛውም ሰው ትራፊኩን ማንበብ ይችላል።",
+        "securityTls": "TLS",
+        "securityTlsHint": "እንደ ማንኛውም HTTPS ድር ጣቢያ የተመሰጠረ ሲሆን የአገልጋዩ ሰርቲፊኬት ይፈተሻል።",
+        "securityReality": "REALITY",
+        "securityRealityHint": "የእውነተኛ ድር ጣቢያ ማንነት የሚበደር TLS። በአገልጋዩ ላይ ዶሜይን ወይም ሰርቲፊኬት አያስፈልገውም።",
+        "reviewTitle": "ክለሳ",
+        "reviewSubtitle": "ረቂቁ በአርታዒው ውስጥ ይከፈታል፤ ከመጨመርዎ በፊት ሁሉንም አማራጮች እዚያ መቀየር ይችላሉ።"
+      },
+      "manual": {
+        "title": "አዲስ መገለጫ",
+        "entry": "ከፕሮክሲዎች መገለጫ ገንባ",
+        "entryHint": "VLESS፣ WireGuard፣ WARP እና ሌሎች ፕሮክሲዎችን በአዋቂና በቅጽ አንድ በአንድ ይጨምሩ።",
+        "subscriptionTitle": "የምዝገባ አገናኝ",
+        "nameHint": "እንደ የእኔ አገልጋዮች",
+        "empty": "መጀመሪያ ቢያንስ አንድ ፕሮክሲ ይጨምሩ።"
+      },
+      "jsonEditor": {
+        "title": "የውቅር አርታዒ፦",
+        "results": "$n ውጤቶች",
+        "changeEditor": "አርታዒ ቀይር",
+        "tree": "ዛፍ",
+        "text": "ጽሑፍ",
+        "expandAll": "ሁሉንም ዘርጋ",
+        "collapseAll": "ሁሉንም ሰብስብ",
+        "format": "ቅረጽ",
+        "copy": "ቅዳ",
+        "select": "$path ምረጥ",
+        "addObject": "አዲስ ነገር ጨምር",
+        "insert": "አስገባ",
+        "append": "አያይዝ",
+        "string": "ሕብረቁምፊ",
+        "number": "ቁጥር",
+        "boolean": "ቡሊያን",
+        "object": "ነገር",
+        "list": "ዝርዝር",
+        "delete": "ሰርዝ",
+        "search": "ፈልግ",
+        "next": "ቀጣይ",
+        "previous": "ቀዳሚ"
       }
     },
     "logs": {
@@ -437,7 +980,14 @@
       "buffer": "ማከማቻ",
       "diagnostics": "የምርመራ ሪፖርት",
       "diagnosticsMsg": "የብልሽት ሪፖርቶች፣ መዝገቦችና ቅንብሮችዎ ያለ አገልጋዮችና የይለፍ ቃላት፣ በአንድ ዚፕ",
-      "fullReport": "ሙሉ ሪፖርት"
+      "fullReport": "ሙሉ ሪፖርት",
+      "toPhone": {
+        "title": "በስልክዎ ላይ ያውርዱ",
+        "scan": "$nameን ለማውረድ ይህን ኮድ በስልክዎ ካሜራ ይቃኙ።",
+        "sameNetwork": "ስልክዎና ይህ ቲቪ በተመሳሳይ የWi-Fi አውታረ መረብ ላይ መሆን አለባቸው።",
+        "noNetwork": "ይህ ቲቪ ከአካባቢያዊ አውታረ መረብ ጋር አልተገናኘም። ፋይሉን በስልክዎ ለማውረድ ከWi-Fi ጋር ያገናኙት።",
+        "downloaded": "ወደ ስልክዎ ወርዷል"
+      }
     },
     "about": {
       "title": "ስለ መተግበሪያው",
@@ -445,17 +995,33 @@
       "checkForUpdate": "ዝመና ፈልግ",
       "betaUpdates": "የቤታ ዝመናዎች",
       "betaUpdatesMsg": "አዲስ ስሪቶችን ለሁሉም ከመለቀቃቸው በፊት ያግኙ",
+      "autoCheckUpdates": "ዝመናዎችን ፈልግ",
+      "autoCheckUpdatesMsg": "መተግበሪያው ሲጀምርና ሲሠራ አዲስ ስሪት ይፈልጋል፦ በቀን አንድ ጊዜ፣ ወይም በቤታ ዝመናዎች በየ6 ሰዓቱ። አዳዲስ ስሪቶች አዳዲስ እገዳዎችን ብዙ ጊዜ ያልፋሉ",
       "openWorkingDir": "የሥራ አቃፊን ክፈት",
       "sourceCode": "ምንጭ ኮድ",
       "telegramChannel": "የTelegram ቻናል",
       "termsAndConditions": "ውሎችና ሁኔታዎች",
       "privacyPolicy": "የግላዊነት ፖሊሲ",
       "reportProblem": "ችግር ሪፖርት አድርግ",
-      "reportProblemMsg": "መዝገቦችን እና የመተግበሪያውን ሁኔታ ለገንቢዎች ይላኩ"
+      "reportProblemMsg": "መዝገቦችን እና የመተግበሪያውን ሁኔታ ለገንቢዎች ይላኩ",
+      "appCommit": "የመተግበሪያ ኮሚት",
+      "coreVersion": "ኮር"
     },
     "settings": {
       "title": "ቅንብሮች",
       "resetTunnel": "የVPN መገለጫን ዳግም አስጀምር",
+      "hotkeys": {
+        "title": "የቁልፍ ሰሌዳ አቋራጮች",
+        "toggleConnection": "ተገናኝ ወይም አቋርጥ",
+        "cycleServiceMode": "ወደ ቀጣዩ የአገልግሎት ሁነታ ቀይር",
+        "off": "ጠፍቷል",
+        "failed": "መመዝገብ አልተቻለም፦ በሌላ መተግበሪያ ተይዟል ወይም እዚህ አይደገፍም",
+        "failedLinux": "መመዝገብ አልተቻለም፦ በሌላ መተግበሪያ ተይዟል ወይም እዚህ አይደገፍም (Wayland)። በምትኩ «HiddifyCli app toggle»ን በዴስክቶፕዎ የቁልፍ ሰሌዳ ቅንብሮች ውስጥ ከአቋራጭ ጋር ማያያዝ ይችላሉ።",
+        "recordMsg": "Ctrl፣ Alt፣ Shift ወይም ${meta}ን ይዘው ፊደል፣ አሃዝ፣ F1 እስከ F12 ወይም Space ይጫኑ። Esc ይሰርዛል።",
+        "needModifier": "ከቁልፉ ጋር Ctrl፣ Alt፣ Shift ወይም ${meta}ን ይያዙ",
+        "unsupportedKey": "ይህ ቁልፍ ጥቅም ላይ ሊውል አይችልም፦ ፊደል፣ አሃዝ፣ F1 እስከ F12 ወይም Space ይምረጡ",
+        "inUse": "ይህ አቋራጭ አስቀድሞ ለሌላኛው እርምጃ ተዘጋጅቷል"
+      },
       "options": {
         "import": {
           "clipboard": "አማራጮችን ከቅንጥብ ሰሌዳ አስመጣ",
@@ -468,6 +1034,10 @@
           "allToFile": "ሁሉንም አማራጮች ወደ ፋይል ላክ"
         },
         "reset": "አማራጮችን ዳግም አስጀምር"
+      },
+      "subscription": {
+        "title": "የመሣሪያ መረጃ",
+        "subtitle": "የተጠቃሚ ወኪል፣ የመሣሪያ መታወቂያ እና የውቅር ምስጠራ ቁልፍ"
       },
       "general": {
         "title": "አጠቃላይ",
@@ -482,11 +1052,19 @@
         "enableAnalytics": "ትንታኔን አብራ",
         "enableAnalyticsMsg": "መተግበሪያውን ለማሻሻል እንዲረዳ ትንታኔና የብልሽት ሪፖርቶችን ከመሣሪያዎ ይላኩ",
         "dynamicNotification": "ፍጥነትን በማሳወቂያ አሳይ",
+        "externalControl": "ከሌሎች መተግበሪያዎች መቆጣጠር",
+        "externalControlMsg": "አቋራጮች፣ Tasker እና ሌሎች መተግበሪያዎች VPNን ማገናኘትና ማቋረጥ ይችላሉ። ሲጠፋ Hiddifyን ብቻ ይከፍታሉ።",
         "hapticFeedback": "የንዝረት ግብረ መልስ",
         "alwaysOnVpn": "ሁልጊዜ የሚሠራ VPN",
         "actionAtClosing": "መስኮቱን ሲዘጉ",
         "autoStart": "ሲገቡ ጀምር",
+        "autoStartMsg": "ሲወጡ ተገናኝቶ ከነበረ እንደገና ይገናኛል",
         "silentStart": "ተሸጉጦ ጀምር",
+        "keepInDock": "በDock ውስጥ አቆይ",
+        "keepInTaskbar": "በተግባር አሞሌ ውስጥ አቆይ",
+        "keepInDockMsg": "መስኮቱ ሲደበቅ አዶው ይቆያል፤ መስኮቱን ለመክፈት ይጫኑት",
+        "trayModeLetter": "ሁነታውን በትሬይ አዶ ላይ አሳይ",
+        "trayModeLetterMsg": "ሲገናኝ ትንሽ ፊደል ሁነታውን ያሳያል፦ V ለVPN፣ P ለፕሮክሲ፣ S ለሲስተም ፕሮክሲ፣ R ለራውተር",
         "ignoreBatteryOptimizations": "የባትሪ ማመቻቸትን አጥፋ",
         "ignoreBatteryOptimizationsMsg": "ለተሻለ የVPN አፈጻጸም ገደቦችን ያስወግዱ",
         "memoryLimit": "የማህደረ ትውስታ ገደብ",
@@ -495,9 +1073,62 @@
         "clashApiPort": "የClash API ወደብ",
         "useSystemTlsEngine": "ሲገኝ የሲስተሙን TLS ተጠቀም",
         "useSystemTlsEngineMsg": "የTLS አሻራ የሌላቸው ግንኙነቶች በዚህ መሣሪያ ላይ ፍተሻ ካለፈ የmacOS፣ iOS ወይም Windows TLS ይጠቀማሉ፤ ካልሆነ እንደ Chrome ይመስላሉ።",
+        "certificateStore": {
+          "title": "የታመኑ ዋና ሰርቲፊኬቶች",
+          "chrome": "የChrome ዝርዝር (የሚመከር)",
+          "mozilla": "የMozilla ዝርዝር",
+          "system": "የዚህ መሣሪያ ዝርዝር"
+        },
         "uploadTestSize": "የመጫን ሙከራ መጠን",
         "megabytes": "$n MB",
-        "speedTest": "የፍጥነት ሙከራ"
+        "speedTest": "የፍጥነት ሙከራ",
+        "subscriptionUserAgent": "የምዝገባ የተጠቃሚ ወኪል",
+        "subscriptionUserAgentDefault": "ነባሪ፦ $userAgent",
+        "sendHwid": "የመሣሪያ መታወቂያ (HWID) ላክ",
+        "sendHwidMsg": "በመሣሪያ ብዛት ለተገደቡ ምዝገባዎች አቅራቢዎ መሣሪያዎችዎን እንዲቆጥር ያስችለዋል",
+        "hwid": "የመሣሪያ መታወቂያ (HWID)",
+        "hwidMsg": "እያንዳንዱ የምዝገባ ዶሜይን ከዚህ የተሠራ የራሱ መታወቂያ ያገኛል። ማንኛውንም እሴት ያዘጋጁ፣ ወይም አዲስ የዘፈቀደ ለማድረግ ዳግም ያስጀምሩ።",
+        "hwidAsIsMsg": "እንዳለ ወደ እያንዳንዱ ምዝገባ ይላካል። እንደ ሌላ መተግበሪያ HWID ያለ ማንኛውንም እሴት ያዘጋጁ፣ ወይም አዲስ የዘፈቀደ ለማድረግ ዳግም ያስጀምሩ።",
+        "uniqueHwid": "ለእያንዳንዱ አቅራቢ የተለየ የመሣሪያ መታወቂያ",
+        "uniqueHwidMsg": "ሁለት አቅራቢዎች አንድ መሣሪያ እንደሚያዩ ማወቅ አይችሉም። ከታች ያለውን የመሣሪያ መታወቂያ እንዳለ ለመላክ ያጥፉት።"
+      },
+      "autoSelect": {
+        "title": "ራስ-ሰር ምርጫ",
+        "subtitle": "አገልጋይ እንዴት እንደሚመረጥልዎ",
+        "goal": "ግብ",
+        "lowest": "ፈጣኑ",
+        "lowestDescription": "ዝቅተኛ ፒንግ ያለው አገልጋይ፤ በግልጽ ወደ ፈጠነ ይሸጋገራል",
+        "stable": "በጣም የተረጋጋ",
+        "stableDescription": "በፈጣን አገልጋይ ይጀምራል እና እስኪቆም ድረስ በእሱ ላይ ይቆያል",
+        "spread": "የተሰራጨ",
+        "spreadDescription": "መተግበሪያዎችንና ድር ጣቢያዎችን በሦስት ጥሩ አገልጋዮች ላይ ያሰራጫል፤ እያንዳንዱ ድር ጣቢያ የራሱን ይይዛል",
+        "firstAlive": "የመጀመሪያው የሚሠራ",
+        "firstAliveDescription": "በመገለጫው ቅደም ተከተል የመገለጫው የመጀመሪያ የሚሠራ አገልጋይ",
+        "gaming": "ጌሚንግ",
+        "gamingDescription": "ዝቅተኛና የተረጋጋ ፒንግ፦ አገልጋዮች በየደቂቃው ለጂተርም ይሞከራሉ",
+        "streaming": "ዥረት",
+        "streamingDescription": "ፈጣንና የተረጋጋ፣ አገልጋይ እምብዛም አይቀይርም፦ አገልጋዮች ለጂተርም ይሞከራሉ",
+        "speed": "ከፍተኛ ፍጥነት",
+        "speedDescription": "በጣም ፈጣን የሚያወርደው አገልጋይ እንጂ ዝቅተኛ ፒንግ ያለው አይደለም፦ ከእያንዳንዱ ሙከራ በኋላ ፈጣኖቹ አገልጋዮች አንድ በአንድ 512 KB ወይም ከዚያ በላይ ያወርዳሉ። ተጨማሪ ዳታ ይጠቀማል",
+        "checkInterval": "አገልጋዮችን በየሚሞከሩበት",
+        "checkIntervalDefault": "$interval፣ ለዚህ ግብ ነባሪው",
+        "checkIntervalMinutes(plural)": {
+          "one": "$n ደቂቃ",
+          "other": "$n ደቂቃዎች"
+        },
+        "jitterNote": "ጌሚንግና ዥረት የእያንዳንዱን አገልጋይ ጂተርም ይለካሉ፣ ማለትም ፒንጉ ምን ያህል እንደሚዋዥቅ፦ በእያንዳንዱ ሙከራ ጥቂት ተጨማሪ ጥያቄዎች።",
+        "realSpeedTest": "አገልጋዮችን በእውነተኛ ዝውውር ፈትሽ",
+        "realSpeedTestDescription": "ፈጣኖቹ አገልጋዮች መጫንና ማውረድም ማከናወን አለባቸው፤ የሚወድቅ ሌላ ምንም ሲያቅተው ብቻ ጥቅም ላይ ይውላል",
+        "realSpeedTestWarning": "ይህ ብዙ የኢንተርኔት ባንድዊድዝ ይጠቀማል፦ አገልጋዮቹ በተሞከሩ ቁጥር የመረጧቸው መጠኖች በጥቂቶቹ በኩል ይላካሉ ይቀበላሉም። በተገደበ የዳታ ጥቅል ላይ ያስወግዱት።",
+        "realSpeedTestNoSize": "የመጫን ወይም የማውረድ መጠን ይምረጡ፦ ሁለቱም «ምንም» ሲሆኑ ምንም አይሞከርም።",
+        "realSpeedTestUpload": "የመጫን መጠን",
+        "realSpeedTestDownload": "የማውረድ መጠን",
+        "realSpeedTestMark": "ከእያንዳንዱ ሙከራ በኋላ በዚህ መንገድ የተፈተሹ አገልጋዮች በፕሮክሲዎች ገጽ ላይ የፍጥነት መለኪያ ምልክት ያገኛሉ፦ ካለፉ አረንጓዴ፣ ከወደቁ ቀይ።",
+        "realSpeedTestNone": "ምንም",
+        "realSpeedTestKb": "$size KB",
+        "manualNote": "በፕሮክሲዎች ገጽ ላይ በእጅ የመረጡት አገልጋይ እዚህ እንደገና ግብ እስኪመርጡ ድረስ ይቆያል።",
+        "balanceGroup": "ራስ-ሰር",
+        "spreadNow": "በርካታ አገልጋዮች"
       },
       "routing": {
         "title": "መስመር ማስያዝ",
@@ -538,6 +1169,39 @@
             "validDomainSuffixEx": ".com ወይም .ir",
             "validDomainSuffix": "ትክክለኛ «የዶሜይን ቅጥያ» እንደ\n@:pages.settings.routing.routeRule.rule.validDomainSuffixEx",
             "builtinReadOnly": "አብሮ የተሰራ ደንብ ሊለወጥ አይችልም። ደንቡን ደግመው ቅጂውን ያርትዑ።",
+            "proxyFilterTitle": "የትኞቹ ፕሮክሲዎች",
+            "proxyFilterModes": {
+              "all": "ሁሉም ፕሮክሲዎች",
+              "contains": "ስሙ የያዘው",
+              "exact": "ስሙ የሆነው",
+              "regex": "Regex"
+            },
+            "proxyFilterExample": {
+              "contains": "germany",
+              "exact": "Germany 1",
+              "regex": "🇩🇪|germany"
+            },
+            "proxyFilterAll": "የዚህ ደንብ ትራፊክ ማንኛውንም የመገለጫውን ፕሮክሲ መጠቀም ይችላል።",
+            "proxyFilterContains": "የዚህ ደንብ ትራፊክ የሚያልፈው ስማቸው «$text» በያዙ ፕሮክሲዎች በኩል ብቻ ነው።",
+            "proxyFilterExact": "የዚህ ደንብ ትራፊክ የሚያልፈው «$text» በተባለው ፕሮክሲ በኩል ብቻ ነው።",
+            "proxyFilterRegex": "የዚህ ደንብ ትራፊክ የሚያልፈው ስማቸው ከ$text ጋር በሚዛመድ ፕሮክሲዎች በኩል ብቻ ነው።",
+            "proxyFilterGroup": "ትልልቅና ትናንሽ ፊደላት እኩል ናቸው። በፕሮክሲዎች ገጽ ላይ የራሳቸው ቡድን ያገኛሉ፣ ወይም አንድ ብቻ ሲዛመድ ደንቡ በቀጥታ ይጠቀምበታል፤ ምንም ካልተዛመደ ዋናው ፕሮክሲ ጥቅም ላይ ይውላል።",
+            "proxyFilterHint": "ሁሉም ፕሮክሲዎች። ወይም ስማቸው የሚዛመድ ብቻ፣ ለምሳሌ 🇩🇪|germany፦ በፕሮክሲዎች ገጽ ላይ የራሳቸው ቡድን ያገኛሉ፣ ወይም አንድ ብቻ ሲዛመድ ደንቡ በቀጥታ ይጠቀምበታል",
+            "proxyFilterContainsAny": "የዚህ ደንብ ትራፊክ የሚያልፈው ስማቸው ከእነዚህ ማንኛውንም በያዙ ፕሮክሲዎች በኩል ብቻ ነው።",
+            "proxyFilterExactAny": "የዚህ ደንብ ትራፊክ የሚያልፈው እነዚህ ስሞች ባሏቸው ፕሮክሲዎች በኩል ብቻ ነው።",
+            "proxyFilterChoose": "ፕሮክሲዎችን ምረጥ",
+            "proxyFilterMissing": "የንቁ መገለጫው ምንም ፕሮክሲ አይዛመድም፦ $names",
+            "proxyFilterMissingAll": "የንቁ መገለጫው ምንም ፕሮክሲ አይዛመድም፣ ስለዚህ ይህ ደንብ ዋናውን ፕሮክሲ ይጠቀማል።",
+            "proxyDnsTitle": "የዚህ ደንብ DNS አገልጋይ",
+            "proxyDnsHint": "አማራጭ። የዚህን ደንብ ዶሜይኖች ይህ አገልጋይ ብቻ ከላይ በተመረጡት ፕሮክሲዎች በኩል ይፈልጋል። አንዳቸውም ካልተገኙ ወይም ተጨማሪ ደህንነት ከበራ ደንቡ ይታገዳል።",
+            "proxyDnsInvalid": "IP ያለው አድራሻ ያስገቡ፣ ለምሳሌ https://1.1.1.1/dns-query ወይም tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "በመጀመሪያ የዚህን ደንብ ፕሮክሲዎች በስም ይምረጡ።",
+            "proxyDnsNeedsDomain": "ለዚህ ደንብ ዶሜይን ያክሉ፦ የDNS አገልጋዩ የደንቡን ዶሜይኖች ብቻ ይፈልጋል።",
+            "proxyDnsOnlyDomains": "የራሱ DNS አገልጋይ ያለው ደንብ ዶሜይኖችን ብቻ ሊይዝ ይችላል። ያስወግዱ፦ ${conditions}",
+            "proxyDnsFakeDns": "የሐሰት DNS በርቶ ሳለ ደንብ የራሱ DNS አገልጋይ ሊኖረው አይችልም። በDNS ቅንብሮች ውስጥ የሐሰት DNSን ያጥፉ።",
+            "proxyFilterGroupBlocked": "ትልቅና ትንሽ ፊደላት አንድ ናቸው። ምንም ካልተዛመደ ደንቡ ይታገዳል።",
+            "proxyFilterMissingAllBlocked": "የንቁ መገለጫው ምንም ፕሮክሲ አይዛመድም፣ ስለዚህ ይህ ደንብ ይታገዳል።",
+            "validProxyFilter": "ልክ የሆነ መደበኛ አገላለጽ፣ እንደ 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "ስም",
               "outbound": "ሲዛመድ የሚወጣበት",
@@ -554,7 +1218,9 @@
               "domain": "ዶሜይን",
               "domain_suffixe": "የዶሜይን ቅጥያ",
               "domain_keyword": "የዶሜይን ቁልፍ ቃል",
-              "domain_regex": "የዶሜይን regex"
+              "domain_regex": "የዶሜይን regex",
+              "proxy_filter": "የፕሮክሲ ማጣሪያ",
+              "proxy_dns": "DNS አገልጋይ"
             },
             "outbound(map)": {
               "proxy": "ፕሮክሲ",
@@ -627,6 +1293,11 @@
               "other": "$n ተጨምረዋል"
             },
             "title": "ለውጦችዎን ያጋሩ",
+            "bot": {
+              "where": "እነዚህን የመተግበሪያ ስሞች እንደ አንድ ፋይል ወደ Telegram ቦታችን $bot ይልካል። የGitHub መለያ አያስፈልግም። መጀመሪያ ቦቱን ይክፈቱ፣ ከዚያ ፋይሉን ይላኩና በTelegram ቦቱን ይምረጡ።",
+              "open": "ቦቱን ክፈት",
+              "send": "ፋይሉን ላክ"
+            },
             "action": "በGitHub ላይ ቀጥል"
           },
           "options": {
@@ -676,8 +1347,13 @@
           "br": "ብራዚል (br)",
           "other": "ሌላ"
         },
+        "githubProxy": "GitHub ፕሮክሲ",
+        "githubProxyNone": "ምንም፦ GitHub ከታገደ የመተግበሪያው ዝርዝሮችና ዝመናዎች ከjsDelivr ይመጣሉ",
         "resolveDestination": "መድረሻን ፍታ",
+        "resolveDestinationHint": "የIP ደንቦች (ክልል፣ LAN) በእነሱም ላይ እንዲተገበሩ ዶሜይኖችን መጀመሪያ ይፈልጋል፤ ትንሽ ቀርፋፋ ነው",
         "ipv6Route": "IPv6",
+        "combineNetworks": "የኢንተርኔት ግንኙነቶችን አጣምር",
+        "combineNetworksHint": "ፕሮክሲዎችዎን ለመድረስ Wi-Fi፣ የሞባይል ዳታና Ethernetን በአንድ ጊዜ ይጠቀማል። በWi-Fi ላይም የሞባይል ዳታ ይጠቀማል።",
         "ipv6RouteHelpTitle": "IPv6 ለምን ጠፍቷል?",
         "ipv6RouteTurnOnTitle": "IPv6ን ያብሩ?",
         "ipv6RouteTurnOn": "አብራ",
@@ -689,15 +1365,43 @@
           "ipv4OnlyDescription": "መተግበሪያዎች IPv4 ብቻ ይጠቀማሉ። IPv6 ወዲያው ውድቅ ይደረጋል።",
           "preferIpv4Description": "IPv4 መጀመሪያ። IPv6 እንደሚሸከም በተረጋገጠ ፕሮክሲ በኩል ብቻ።",
           "preferIpv6Description": "IPv6 መጀመሪያ፣ እንደሚሸከም በተረጋገጠ ፕሮክሲ በኩል ብቻ።"
+        },
+        "blockQuic": "QUICን አግድ",
+        "blockQuicHelp": "QUIC (HTTP/3) በUDP ላይ ይሠራል። ወደ አገልጋይዎ ያለው ግንኙነት በTCP ሲሠራ (ለምሳሌ XHTTP፣ WebSocket ወይም gRPC) በውስጡ ያለው QUIC ቀርፋፋ ነው፣ መተግበሪያዎችም ወደ TCP ከመመለሳቸው በፊት ይጠብቃሉ።\n\nQUICን ማገድ ወዲያውኑ ውድቅ ያደርገዋል፣ ስለዚህ መተግበሪያዎች ወዲያው TCP ይጠቀማሉ። በቀጥታ የሚሄድ ትራፊክ QUICውን ይይዛል።\n\nበነባሪ በርቷል። QUIC የሚፈልግ ምዝገባ ለራሱ አገልጋዮች \"block-quic: false\" በሚል ራስጌ ሊያጠፋው ይችላል።",
+        "blockQuicHint": "መተግበሪያዎች ወዲያው TCP ይጠቀማሉ፤ ምዝገባ ለአገልጋዮቹ ሊያጠፋው ይችላል",
+        "strictProxyFilter": "የሚዛመድ ፕሮክሲ የሌላቸውን ደንቦች አግድ",
+        "strictProxyFilterHint": "ከደንቡ ማጣሪያ ጋር የሚዛመድ ፕሮክሲ ከሌለ ወይም ተጨማሪ ደህንነት ከበራ፣ ትራፊኩ ዋናውን ፕሮክሲ ከመጠቀም ይልቅ ይታገዳል",
+        "unownedTun": "መተግበሪያ የሌላቸው ግንኙነቶች",
+        "unownedTunHelp": "ከVPN የተገለለ መተግበሪያ ግንኙነቱን ሆን ብሎ ከVPN አውታረ መረብ ጋር ማያያዝ ይችላል። Android ከዚያ ለዚያ ግንኙነት ምንም መተግበሪያ እንደሌለ ሪፖርት ያደርጋል፣ እና በአገልጋይዎ በኩል ይወጣል፣ ይህም የአገልጋዩን አድራሻ ለዚያ መተግበሪያ ያሳያል።\n\nአግድ እንዲህ ያሉ ግንኙነቶችን ውድቅ ያደርጋል። እለፍ ከፕሮክሲው ውጭ በቀጥታ ይልካቸዋል። Android 10 ወይም አዲስ ብቻ፤ የተወሰነ ትራፊክ መሥራት ካቆመ ያጥፉት።",
+        "unownedTunModes": {
+          "off": "ጠፍቷል",
+          "block": "አግድ",
+          "bypass": "እለፍ",
+          "offDescription": "የተለመዱትን ደንቦች ተከተል።",
+          "blockDescription": "Android ወደ መተግበሪያ መከታተል የማይችላቸውን ግንኙነቶች ውድቅ አድርግ።",
+          "bypassDescription": "Android ወደ መተግበሪያ መከታተል የማይችላቸውን ግንኙነቶች በፕሮክሲው ሳይሆን በቀጥታ ላክ።"
+        },
+        "defaultOutbound": "ሌላ ትራፊክ",
+        "defaultOutboundHelp": "ከላይ ምንም ደንብ ሳይዛመድ ሲቀር ትራፊኩ የሚሄድበት።\n\nፕሮክሲ በአገልጋይዎ በኩል ይልከዋል። ቀጥታ ያለ ፕሮክሲ ይልከዋል፣ ስለዚህ ደንቦችዎ ወደ ፕሮክሲ የሚልኩት ትራፊክ ብቻ ይጠቀምበታል። አግድ ውድቅ ያደርገዋል፣ ስለዚህ ደንቦችዎ ወደ ፕሮክሲ ወይም ቀጥታ የሚልኩት ትራፊክ ብቻ መገናኘት ይችላል።\n\nፕሮክሲውን ለጥቂት መተግበሪያዎች ብቻ ለመጠቀም «ሲዛመድ የሚወጣበት» ወደ ፕሮክሲ የተዘጋጀና የመተግበሪያዎቹ የሂደት ስሞች ያለው ደንብ ይጨምሩና ይህን ወደ ቀጥታ ያዘጋጁ። ስሞች አሁንም በአገልጋይዎ በኩል ይፈለጋሉ።",
+        "defaultOutboundModes": {
+          "proxy": "ፕሮክሲ",
+          "direct": "ቀጥታ",
+          "block": "አግድ",
+          "proxyDescription": "ምንም ደንብ የማይዛመደው ትራፊክ በፕሮክሲው በኩል ያልፋል",
+          "directDescription": "ደንቦችዎ ወደ ፕሮክሲ የሚልኩት ትራፊክ ብቻ ይጠቀምበታል",
+          "blockDescription": "ምንም ደንብ የማይዛመደው ትራፊክ ይታገዳል"
         }
       },
       "dns": {
         "title": "DNS",
         "remoteDns": "የርቀት DNS",
+        "remoteDnsOnly": "የርቀት DNSዎን ብቻ ይጠቀሙ",
+        "remoteDnsOnlySubtitle": "ለፕሮክሲ ድር ጣቢያዎች ምንም ምትኬ DNS አገልጋይ ጥቅም ላይ አይውልም። የእርስዎ መልስ መስጠት ካቆመ አይከፈቱም።",
         "remoteDnsDomainStrategy": "የርቀት DNS ዶሜይን ስልት",
         "directDns": "የወጪ አገልጋይ መፍቻ (ቀጥታ)",
         "directDnsDomainStrategy": "የወጪ ዶሜይን ስልት",
         "enableFakeDns": "የሐሰት DNSን አብራ",
+        "fakeDnsRule": "ሊበራ አይችልም፦ ደንቡ “${rule}” የራሱ DNS አገልጋይ አለው",
         "domainStrategy": {
           "auto": "በራስ-ሰር",
           "preferIpv6": "IPv6ን ይመረጥ",
@@ -722,6 +1426,17 @@
           "router": "ራውተር"
         },
         "strictRoute": "ጥብቅ መስመር",
+        "autoRedirect": "ራስ-ሰር አቅጣጫ ማስቀየር (nftables)",
+        "autoRedirectHint": "በLinux ላይ ፈጣን መስመር ማስያዝ። በዚህ መሣሪያ ላይ ያለ ሌላ VPN (OpenVPN፣ WireGuard) አውታረ መረቦቹን ማግኘት ካልቻለ ያጥፉት።",
+        "excludedRanges": {
+          "title": "የተገለሉ ክልሎች",
+          "none": "ምንም፦ ሁሉም ነገር በVPN በኩል ያልፋል",
+          "offByKillSwitch": "ኪል ስዊች ሲበራ ጠፍቷል",
+          "hint": "እነዚህ አድራሻዎች VPN እንደጠፋ ሁሉ ከVPN ውጭ ይቆያሉ፦ የሌላ VPN አገልጋይ፣ የTailscale መሣሪያዎች፣ የእርስዎ አውታረ መረብ። በእነሱ ውስጥ ያለ ፕሮክሲ፣ ድር ጣቢያ ወይም DNS አገልጋይም ከVPN ውጭ ይሄዳል።",
+          "tailscale": "Tailscale",
+          "addHint": "IP ወይም ክልል፣ እንደ 10.8.0.0/24",
+          "invalid": "የIP አድራሻ ወይም ክልል አይደለም"
+        },
         "tunImplementation": "የTUN አተገባበር",
         "tunImplementations": {
           "sing15": "Sing 15",
@@ -729,16 +1444,24 @@
           "system": "ሲስተም",
           "gvisor": "gVisor"
         },
+        "tunNotWithKillSwitch": "ሲስተምና ድብልቅ ከኪል ስዊች ጋር አይሠሩም",
         "mixedPort": "የፕሮክሲ ወደብ (SOCKS5/4፣ HTTP)",
         "tproxyPort": "የግልጽ ፕሮክሲ ወደብ",
         "directPort": "ቀጥታ ወደብ",
         "redirectPort": "የማዞሪያ ወደብ",
         "lanSharing": "በአካባቢያዊ አውታረ መረብ ላይ አጋራ",
+        "lanAllowedIps": "የተፈቀዱ መሣሪያዎች",
+        "lanAllowedIpsAll": "በአውታረ መረቡ ላይ ያለ ሁሉም መሣሪያ። በIP አድራሻዎች ወይም ክልሎች ይገድቡ፣ እንደ 192.168.1.20፣ 192.168.1.0/24",
+        "lanTrustedWifi": "በእነዚህ የWi-Fi አውታረ መረቦች ላይ ብቻ አጋራ",
+        "lanTrustedWifiAll": "ሁሉም አውታረ መረብ። በሌላ ቦታ ማጋራትን ለማቆም፣ ለምሳሌ በሕዝብ Wi-Fi ላይ፣ የWi-Fi ስሞችን በ; ለይተው ይስጡ",
+        "lanTrustWired": "በባለገመድ አውታረ መረብ ላይም አጋራ",
         "connectionSharing": "ግንኙነት ማጋራት",
         "qrCode": "QR ኮድ",
         "closedInVpn": "በVPN ሁነታ ዝግ ነው፣ ካልተጋራ በስተቀር",
         "proxySecret": "የፕሮክሲ ሚስጥር",
         "noSecret": "ሚስጥር የለም፦ ወደቡን የሚደርስ ማንኛውም መተግበሪያ ወይም መሣሪያ ሊጠቀምበት ይችላል",
+        "vpnNeedsSecret": "በVPN ሁነታ ለማጋራት የፕሮክሲ ሚስጥር ያዘጋጁ",
+        "killSwitchBlocksLan": "ኪል ስዊች አካባቢያዊ አውታረ መረቡን ያግዳል። ለማጋራት እዚያ ይፍቀዱ።",
         "generateSecret": "አዲስ ፍጠር",
         "removeSecret": "ሚስጥሩ ይወገድ?",
         "removeSecretMsg": "ያለ ሚስጥር በዚህ መሣሪያ ላይ ያለ ማንኛውም መተግበሪያ፣ እንዲሁም ሲያጋሩ በአውታረ መረቡ ላይ ያለ ማንኛውም መሣሪያ፣ ያለ ተጠቃሚ ስምና የይለፍ ቃል ፕሮክሲውን መጠቀም ይችላል። በራስዎ ኃላፊነት ያስወግዱት።",
@@ -753,11 +1476,16 @@
         "otherPorts": "ሌሎች ወደቦች",
         "closedInVpnLocal": "በVPN ሁነታ ዝግ ነው"
       },
+      "advanced": {
+        "title": "የላቀ",
+        "subtitle": "አውታረ መረብዎን ለመተንተን የሚያግዙ መሣሪያዎች"
+      },
       "tlsTricks": {
         "title": "የTLS ዘዴዎች",
         "enable": "ፍርስራሽን አብራ",
         "packets": "የመበጣጠስ ፓኬቶች",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello፣ እስከ አገልጋዩ ስም (SNI) ድረስ ብቻ",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",
@@ -771,6 +1499,19 @@
         "padding": {
           "enable": "ንጣፍን አብራ",
           "size": "የንጣፍ መጠን"
+        },
+        "spoof": {
+          "sni": "SNI ማጭበርበር (ሙከራዊ)",
+          "off": "ጠፍቷል",
+          "method": "የSNI ማጭበርበር ዘዴ",
+          "needsAdmin": "የአስተዳዳሪ (root) ፈቃድ ያስፈልገዋል። ያለ እሱ ለመገናኘት ካልመረጡ በስተቀር Hiddify ሲገናኙ ይጠይቃል፤ ያለ እሱ የSNI ማጭበርበር እንደጠፋ ይቆያል።",
+          "needsRoot": "root ፈቃድ ያስፈልገዋል፣ ይህም Hiddify በዚህ መሣሪያ ላይ የለውም፦ የSNI ማጭበርበር እንደጠፋ ይቆያል።",
+          "needsVpnMode": "root ፈቃድ ያስፈልገዋል፣ ይህም Hiddify በVPN ሁነታ ብቻ አለው፦ በፕሮክሲ ሁነታ የSNI ማጭበርበር እንደጠፋ ይቆያል።",
+          "ttl": "የSNI ማጭበርበር TTL",
+          "ttlDefault": "ነባሪ (8)",
+          "fakeTtlInfo": "fake-ttl root ፈቃድ አያስፈልገውም። ሐሰተኛው በትንሽ TTL ይላካል፣ ስለዚህ አገልጋዩን አይደርስም፦ TTLውን ወደ አገልጋዩ ካሉት ሆፖች ቁጥር ያነሰ ያድርጉት። ግንኙነቶች ካልተሳኩ ዝቅ ያድርጉት።",
+          "embedInfo": "embed root ፈቃድ አያስፈልገውም። ግንኙነቶች ካልተሳኩ የSNI ማጭበርበርን ያጥፉ።",
+          "useFakeTtl": "fake-ttl ዘዴን ይምረጡ፦ እዚህ ያለ root ፈቃድ ይሠራል። ሌሎቹ ዘዴዎች root ያስፈልጋቸዋል፣ ስለዚህ ከእነሱ ጋር የSNI ማጭበርበር እንደጠፋ ይቆያል።"
         }
       },
       "chain": {
@@ -807,7 +1548,8 @@
             "msg": "ዋናው መገለጫዎ የማይታመን ቢሆንም እንኳ ዳታዎን ግላዊ ለማድረግ ተጨማሪ ጋሻ ይጨምራል"
           },
           "mainProfile": {
-            "title": "ዋና መገለጫ"
+            "title": "ዋና መገለጫ",
+            "ownChain": "ይህ መገለጫ የራሱ ቅንብር አለው"
           },
           "unblocker": {
             "title": "መክፈቻ",
@@ -858,7 +1600,10 @@
             "count": "የሚመረመሩ አድራሻዎች",
             "concurrency": "ትይዩ ምርመራዎች",
             "ports": "ወደቦች",
-            "cidrs": "ክልሎች"
+            "cidrs": "ክልሎች",
+            "colos": "እነዚህ የዳታ ማዕከሎች ብቻ",
+            "excludeColos": "የማይካተቱ የዳታ ማዕከሎች",
+            "colosHint": "የአውሮፕላን ማረፊያ ኮዶች፣ እንደ FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",
@@ -869,6 +1614,7 @@
             "keepalive": "የUDP keepalive (s)",
             "packetSize": "የመጀመሪያ ፓኬት መጠን",
             "reconnectDelay": "እንደገና የመገናኘት መዘግየት (s)",
+            "disableConnectionId": "የQUIC ግንኙነት መታወቂያን አጥፋ",
             "tlsInsecure": "የTLS ማረጋገጫን ዝለል",
             "fragment": "TLSን አፈራርስ",
             "fragmentDelay": "የፍርስራሽ ተለዋጭ መዘግየት (ms)",
@@ -886,6 +1632,18 @@
         },
         "psiphon": {
           "selectServerRegion": "የአገልጋይ ክልል ምረጥ",
+          "protocolMode": "ፕሮቶኮል",
+          "protocolModes": {
+            "auto": "@:common.auto",
+            "direct": "በቀጥታ ወደ Psiphon አገልጋዮች",
+            "cdn": "CDN ፍሮንቲንግ",
+            "inproxy": "Conduit (in-proxy)"
+          },
+          "oslRootUrl": "የተደበቀ የአገልጋይ ዝርዝር (OSL) URL",
+          "beastMode": "የቢስት ሁነታ",
+          "beastModeMsg": "ከመጀመሪያው አጥብቆ ይፈልጋል፦ ሁሉንም ፕሮቶኮሎችና ብዙ አገልጋዮችን በአንድ ጊዜ። ተጨማሪ ባትሪና ዳታ ይጠቀማል።",
+          "keepServer": "ተመሳሳዩን የPsiphon መውጫ IP አቆይ",
+          "keepServerMsg": "እንደገና ከተገናኙ በኋላ የመውጫ IP እንዲቆይ ለመጨረሻው የPsiphon አገልጋይ ረዘም ብሎ ይጠብቃል። በምዝገባዎ ውስጥ ላለው Psiphon ጭምር። ያ አገልጋይ ከእንግዲህ ካልሠራ እንደገና መገናኘት ቀርፋፋ ነው።",
           "regions": {
             "auto": "@:common.auto",
             "at": "ኦስትሪያ (at)",
@@ -926,6 +1684,407 @@
           "conduitPairingId": "የConduit ማጣመሪያ መለያ"
         }
       }
+    },
+    "filternet": {
+      "title": "ፊልተርኔትን ተንትን",
+      "entrySubtitle": "ስለ ኢንተርኔትዎና ስለሚደረግበት ማጣሪያ ሙሉ ሪፖርት፣ ለማስቀመጥ ወይም ቅሬታ ለማቅረብ",
+      "intro": "ኢንተርኔትዎን ከዚህ መሣሪያ ያለ VPN ይፈትናል፣ እና በአሳሽ ሊከፍቱት፣ እንደ PDF ሊያስቀምጡት ወይም ከቅሬታ ጋር ሊልኩት የሚችሉትን ሪፖርት ይጽፋል። አንድ ወይም ሁለት ደቂቃ ይወስዳል እና ለፍጥነት ሙከራው አንዳንድ የሙከራ ፋይሎችን ያወርዳል።",
+      "checks": "DNSን (እና መልሶቹ የተጭበረበሩ መሆናቸውን)፣ DNS over HTTPSን፣ TLSን፣ QUICንና DoQን፣ በስም (SNI) የታገዱ ድር ጣቢያዎችን፣ Fastlyንና የክላውድ አቅራቢዎችን ይፈትሻል፣ እና በአገርዎ ውስጥ ያሉ አገልጋዮችን ፍጥነት ከውጭ አገር አገልጋዮች ጋር ያወዳድራል። ከዚያ ደካማ አንቴናን፣ ሞደምን ወይም Wi-Fiን በኦፕሬተርዎ ከሚደረግ ማጣሪያ ይለያል፣ እና ምን ሊያልፍ እንደሚችል ይጠቁማል።",
+      "privacy": "የIP አድራሻዎ በሪፖርቱ ውስጥ ተደብቋል። ምንም ወደ የትም አይላክም፦ ሪፖርቱ እስኪያጋሩት ድረስ በዚህ መሣሪያ ላይ ይቆያል።",
+      "credit": "በFilterNet የተሠራ",
+      "creditSubtitle": "በAiden Azad (V7lthronyx)፣ በMIT ፈቃድ ክፍት ምንጭ። ፕሮጀክቱን ለማየት ይንኩ።",
+      "disconnectFirst": "መጀመሪያ ያቋርጡ፦ VPN ሲበራ ሙከራዎቹ በእሱ በኩል ያልፋሉ እና ስለ ኢንተርኔትዎ ምንም አይናገሩም።",
+      "start": "ተንትን",
+      "again": "እንደገና ተንትን",
+      "stop": "አቁም",
+      "running": "በመተንተን ላይ፦ ${percent}%",
+      "stages": {
+        "region": "በመዘጋጀት ላይ",
+        "probes": "DNS፣ TLS፣ QUIC እና የታገዱ ድር ጣቢያዎችን በመሞከር ላይ",
+        "speedtest": "የሀገር ውስጥና ዓለም አቀፍ ፍጥነትን በማወዳደር ላይ",
+        "analyze": "ሪፖርቱን በመጻፍ ላይ"
+      },
+      "done": "ሪፖርቱ ዝግጁ ነው።",
+      "open": "ሪፖርቱን ክፈት",
+      "save": "አስቀምጥ",
+      "failed": "ትንተናው አልተጠናቀቀም፦ ${error}",
+      "noReport": "ኮሩ ያለ ሪፖርት ተጠናቋል"
+    },
+    "networkCheck": {
+      "title": "የአውታረ መረብ ፍተሻ",
+      "entry": "አውታረ መረቡን ፈትሽ",
+      "entryMsg": "አውታረ መረብዎ ያለ VPN ምን እንደሚያሳልፍ ይመልከቱ",
+      "intro": "አውታረ መረብዎ ያለ VPN ምን እንደሚያሳልፍ ከዚህ መሣሪያ ይፈትናል፣ እና ሊወጣ የሚችለውን የፕሮክሲ ዓይነት ይጠቁማል። ጥቂት ሰከንዶች ይወስዳል እና ወደ ደርዘን ግንኙነቶችን ያደርጋል።",
+      "disconnectFirst": "መጀመሪያ ያቋርጡ፦ VPN ሲበራ ፍተሻዎቹ በእሱ በኩል ያልፋሉ እና ስለ አውታረ መረብዎ ምንም አይናገሩም።",
+      "start": "ፈትሽ",
+      "again": "እንደገና ፈትሽ",
+      "failed": "ፍተሻው አልሠራም፦ ${error}",
+      "answered": "ከ${total} ${ok} መልሰዋል",
+      "time": "${ms} ms",
+      "checks": {
+        "http": {
+          "title": "ተራ HTTP",
+          "about": "ወደ የግንኙነት መፈተሻ አገልጋይ የተላከ ጥያቄ። በምትኩ የመግቢያ ገጽ ወይም ማጣሪያ ሊመልስ ይችላል።"
+        },
+        "systemDns": {
+          "title": "የእርስዎ DNS",
+          "about": "ስሞች በመሣሪያው ራሱ DNS አገልጋዮች ይፈለጋሉ፣ DNS ዋሻዎች አገልጋያቸውን እንደሚደርሱበት መንገድ።"
+        },
+        "udpDns": {
+          "title": "ይፋዊ DNS በUDP",
+          "about": "ስም በይፋዊ ፈታሾች ይፈለጋል። በ10.10.34.x የመጣ መልስ በማጣሪያ የገባ ነው።"
+        },
+        "tls": {
+          "title": "TLS (HTTPS)",
+          "about": "ከታወቁ ድር ጣቢያዎች ጋር Chrome እንደሚያደርገው የእጅ መጨባበጥ። አብዛኞቹ ፕሮክሲዎች ይፈልጉታል።"
+        },
+        "quic": {
+          "title": "QUIC (UDP)",
+          "about": "ከታወቁ ድር ጣቢያዎች ጋር የQUIC የእጅ መጨባበጥ። በUDP ላይ ያሉ ፕሮቶኮሎች ይፈልጉታል።"
+        },
+        "ipv6": {
+          "title": "IPv6",
+          "about": "ወደ ይፋዊ IPv6 አድራሻዎች ግንኙነት።"
+        }
+      },
+      "status": {
+        "checking": "በመፈተሽ ላይ",
+        "ok": "ይሠራል",
+        "partial": "በከፊል",
+        "failed": "ታግዷል"
+      },
+      "suggestion": {
+        "open": {
+          "title": "አውታረ መረቡ ክፍት ይመስላል",
+          "text": "TLS የተፈተኑትን ድር ጣቢያዎች ሁሉ ይደርሳል። ማንኛውም ፕሮቶኮል መሥራት አለበት።"
+        },
+        "openNoUdp": {
+          "title": "ክፍት ነው፣ ግን UDP የታገደ ይመስላል",
+          "text": "TLS የተፈተኑትን ድር ጣቢያዎች ሁሉ ይደርሳል፣ ግን QUIC መልስ አያገኝም። በTLS ላይ ያሉ ፕሮክሲዎችን ይጠቀሙ፦ Hysteria2፣ TUIC፣ WireGuard እና ሌሎች በUDP ላይ ያሉ ላይሠሩ ይችላሉ።"
+        },
+        "tls": {
+          "title": "በTLS ላይ ያሉ ፕሮክሲዎችን ይጠቀሙ",
+          "text": "TLS አንዳንድ ድር ጣቢያዎችን ብቻ ይደርሳል። REALITY ያላቸው፣ ከCDN ጀርባ ያሉ ወይም TLS ፍርስራሽ ያላቸው ፕሮክሲዎች መሥራት አለባቸው።"
+        },
+        "udp": {
+          "title": "በUDP ላይ ያሉ ፕሮቶኮሎችን ይሞክሩ",
+          "text": "TLS ታግዷል ግን QUIC ያልፋል። Hysteria2፣ TUIC፣ WireGuard ወይም WARP ሊሠሩ ይችላሉ።"
+        },
+        "plain": {
+          "title": "ያለ TLS ፕሮክሲዎችን ይሞክሩ",
+          "text": "ተራ HTTP ብቻ ይወጣል። በWebSocket ወይም በፖርት 80 HTTP ላይ ያለ VMess ወይም VLESS፣ ምናልባት ከCDN ጀርባ፣ ሊሠራ ይችላል።"
+        },
+        "dnsTunnel": {
+          "title": "DNS ዋሻ ይጠቀሙ",
+          "text": "DNS ብቻ ይወጣል። DNS ዋሻ (DNSTT፣ MasterDNS፣ Soar) የቀረው ነው፦ ቀርፋፋ ነው፣ ግን ሊሠራ ይችላል።"
+        },
+        "captive": {
+          "title": "ወደ አውታረ መረቡ ይግቡ",
+          "text": "በድር ጣቢያዎቹ ፈንታ የአውታረ መረቡ ገጽ ይመልሳል። አሳሽ ከፍተው ይግቡና እንደገና ይፈትሹ።"
+        },
+        "offline": {
+          "title": "ምንም አይወጣም",
+          "text": "ምንም ፍተሻ መልስ አላገኘም። መሣሪያው በመስመር ላይ መሆኑን ያረጋግጡ፦ አውታረ መረቡ አሁን ሁሉንም ሊያግድ ይችላል።"
+        }
+      }
+    },
+    "leakTest": {
+      "title": "የፍሰት ሙከራ",
+      "entry": "ፍሰቶችን ፈትሽ",
+      "again": "እንደገና ሞክር",
+      "hero": {
+        "running": "ግንኙነትዎን በመፈተሽ ላይ…",
+        "progress": "ከ${total} ${done} ፍተሻዎች ተጠናቀዋል",
+        "safe": "ምንም ፍሰት አልተገኘም",
+        "safeMsg": "ድር ጣቢያዎች ፕሮክሲዎን ያያሉ እንጂ እርስዎን አይደለም።",
+        "unsure": "አንድ ነገር ይፈትሹ",
+        "unsureMsg": "ከፕሮክሲዎ ውጭ ያለ አገልጋይ ይታያል። የእርስዎ መሆኑን ከታች ይመልከቱ።",
+        "leak": "ግንኙነትዎ ይፈሳል",
+        "leakMsg": "ድር ጣቢያዎች የራስዎን አውታረ መረብ ማየት ይችላሉ። እንዴት እንደሚያስተካክሉት ከታች ይመልከቱ።",
+        "routing": "አንዳንድ ድር ጣቢያዎች ፕሮክሲዎን አልፈው ይሄዳሉ",
+        "routingMsg": "ምንም ፍሰት አልተገኘም፣ ነገር ግን የመስመር ማስያዣ ቅንብሮችዎ አንዳንድ ድር ጣቢያዎችን በቀጥታ ይልካሉ። የራስዎን አድራሻ ያያሉ።",
+        "unknown": "ሙከራው አልተጠናቀቀም",
+        "unknownMsg": "የሙከራ አገልጋይ መልስ አልሰጠም። ትንሽ ቆይተው እንደገና ይሞክሩ።",
+        "disconnected": "ሙከራውን ለማሄድ ይገናኙ",
+        "disconnectedMsg": "ሙከራው በተገናኙበት ጊዜ ድር ጣቢያዎች ስለ እርስዎ ምን ሊያውቁ እንደሚችሉ ይፈትሻል።",
+        "waiting": "ግንኙነቱን በመጠበቅ ላይ…",
+        "noTestPort": "ሙከራው ግንኙነቱን መድረስ አይችልም",
+        "noTestPortMsg": "Android Hiddifyን ራሱን ከVPN ውጭ ያቆያል፣ ስለዚህ ሙከራው በግንኙነቱ የግል ወደብ በኩል ያልፋል፣ እና አልተከፈተም። እንደገና ይገናኙና እንደገና ይሞክሩ።"
+      },
+      "route": {
+        "you": "እርስዎ",
+        "proxy": "ፕሮክሲ",
+        "sites": "ድር ጣቢያዎች"
+      },
+      "identity": {
+        "title": "ድር ጣቢያዎች የሚያዩት",
+        "throughProxy": "በፕሮክሲው በኩል አድራሻዎ",
+        "withoutProxy": "የራስዎ አድራሻ",
+        "notFound": "ማወቅ አልተቻለም",
+        "hint": "አድራሻን ለማሳየት ይንኩ፣ ለመቅዳት ተጭነው ይያዙ።",
+        "region": "ክልልዎ",
+        "regionFrom": "ከእርስዎ ${sources}"
+      },
+      "kind": {
+        "proxy": "ፕሮክሲዎ",
+        "publicDns": "ይፋዊ DNS",
+        "yours": "አውታረ መረብዎ",
+        "other": "ፕሮክሲዎ አይደለም",
+        "yourCountry": "አገርዎ",
+        "configuredDns": "የእርስዎ DNS"
+      },
+      "source": {
+        "network": "የሞባይል አውታረ መረብ",
+        "sim": "ሲም ካርድ",
+        "timeZone": "የሰዓት ሰቅ",
+        "setting": "የክልል ቅንብር",
+        "language": "ቋንቋ"
+      },
+      "dns": {
+        "title": "DNS",
+        "about": "DNS የድር ጣቢያዎችን ስሞች ወደ አድራሻዎች ይቀይራል። የሚመልሰው ሁሉ የሚጎበኟቸውን ድር ጣቢያዎች ሁሉ ማየት ይችላል።",
+        "checking": "የትኞቹ አገልጋዮች እንደሚመልሱ በመፈተሽ ላይ…",
+        "safe": "የድር ጣቢያ ስሞች በፕሮክሲዎ በኩል ይፈለጋሉ",
+        "unsure": "ከፕሮክሲዎ ውጭ ያለ DNS አገልጋይ ይመልሳል",
+        "leak": "የራስዎ አውታረ መረብ የሚጎበኟቸውን ድር ጣቢያዎች ያያል",
+        "leakCountry": "በአገርዎ ያለ DNS አገልጋይ የሚጎበኟቸውን ድር ጣቢያዎች ያያል",
+        "unknown": "የDNS መፈተሻ አገልጋይ መልስ አልሰጠም",
+        "servers": "የመለሱ አገልጋዮች",
+        "unsureTip": "${org} የኢንተርኔት አቅራቢዎ ከሆነ DNSዎ ይፈሳል። ካልሆነ ፕሮክሲዎ ይህን አገልጋይ መርጧል፣ እና እርስዎን አያጋልጥም።",
+        "leakTipProxy": "በፕሮክሲ ሁነታ ፕሮክሲውን እንዲጠቀሙ ያልተዘጋጁ መተግበሪያዎች ስሞችን ራሳቸው ይፈልጋሉ። የVPN ሁነታ የእያንዳንዱን መተግበሪያ DNS በፕሮክሲው በኩል ይልካል።",
+        "leakTipVpn": "ስሞች ከፕሮክሲው ውጭ ይፈለጋሉ። የርቀት DNSን እንደ 1.1.1.1 ወዳለ ይፋዊ አገልጋይ ያዘጋጁ።",
+        "notAnswered": "የሚመልሰው የእርስዎ DNS አገልጋይ አይደለም",
+        "notAnsweredTip": "${server} በፕሮክሲዎ በኩል መልስ አልሰጠም፣ ስለዚህ Hiddify ተለዋጭ DNS አገልጋይ ጠየቀ። ፍለጋዎችዎ አሁንም በፕሮክሲው በኩል ያልፋሉ። አድራሻውን ይፈትሹ ወይም ሌላ DNS አገልጋይ ይምረጡ።",
+        "yourServer": "የእርስዎ DNS አገልጋይ",
+        "answered": "ፍለጋዎችዎን በፕሮክሲዎ በኩል ይመልሳል",
+        "notAnsweredShort": "መልስ አልሰጠም፦ ተለዋጭ አገልጋይ መለሰ",
+        "notFound": "አድራሻውን ማግኘት አልተቻለም"
+      },
+      "webrtc": {
+        "title": "WebRTC",
+        "about": "አሳሾች ለጥሪዎች WebRTCን ይጠቀማሉ። ማንኛውም ድር ጣቢያ በፕሮክሲ በኩል እንኳ አድራሻዎን ሊጠይቀው ይችላል።",
+        "checking": "የSTUN አገልጋዮችን አድራሻዎን በመጠየቅ ላይ…",
+        "safe": "WebRTC የፕሮክሲዎን አድራሻ ብቻ ያሳያል",
+        "blocked": "ምንም UDP አይወጣም፣ ስለዚህ WebRTC ምንም አድራሻ አያሳይም",
+        "blockedTip": "UDP በታገደበት ጊዜ በአሳሽ ውስጥ ያሉ ጥሪዎች ላይሠሩ ይችላሉ።",
+        "unsure": "WebRTC የፕሮክሲዎ ያልሆነ አድራሻ ያሳያል",
+        "leak": "WebRTC የራስዎን አድራሻ ያሳያል",
+        "leakCountry": "WebRTC በአገርዎ ያለ አድራሻ ያሳያል",
+        "noAnswer": "መልስ የለም",
+        "unsureTip": "${org} የኢንተርኔት አቅራቢዎ ከሆነ WebRTC እርስዎን ያጋልጣል።",
+        "leakTipProxy": "በፕሮክሲ ሁነታ UDP በፕሮክሲው በኩል አያልፍም። የVPN ሁነታን ይጠቀሙ ወይም በአሳሽዎ ውስጥ WebRTCን ያጥፉ።",
+        "leakTipV6": "የIPv6 ትራፊክዎ ፕሮክሲውን አልፎ ይሄዳል። በመስመር ማስያዣ ቅንብሮች ውስጥ IPv6ን ያብሩ ወይም በዚህ መሣሪያ ላይ IPv6ን ያጥፉ።",
+        "leakTipVpn": "UDP ፕሮክሲውን አልፎ ይሄዳል። በአሳሽዎ ውስጥ WebRTCን ያጥፉ ወይም የሚያግድ ቅጥያ ይጠቀሙ።"
+      },
+      "routing": {
+        "title": "መስመር ማስያዝ",
+        "about": "የመስመር ማስያዣ ደንቦች አንዳንድ ድር ጣቢያዎችን ወይም መተግበሪያዎችን ፕሮክሲውን አልፈው በቀጥታ ሊልኩ ይችላሉ። እነዚያ ድር ጣቢያዎች የራስዎን አድራሻ ያያሉ፣ የኢንተርኔት አቅራቢዎም የትኞቹን እንደሚጎበኙ ያያል።",
+        "safe": "ሁሉም ነገር በፕሮክሲዎ በኩል ያልፋል",
+        "region": "የ${region} ድር ጣቢያዎች ፕሮክሲዎን አልፈው ይሄዳሉ",
+        "rules": "የራስዎ ደንቦች የተወሰነ ትራፊክ ፕሮክሲዎን አልፎ እንዲሄድ ያደርጋሉ",
+        "both": "የ${region} ድር ጣቢያዎችና የራስዎ ደንቦች ፕሮክሲዎን አልፈው ይሄዳሉ",
+        "regionTip": "የ${region} ድር ጣቢያዎች በቀጥታ ይደረሳሉ፦ የራስዎን አድራሻ ያያሉ፣ የኢንተርኔት አቅራቢዎም ያያቸዋል። በፕሮክሲው በኩልም እንዲሄዱ ከፈለጉ የክልሉን ደንብ በመስመር ማስያዣ ቅንብሮች ውስጥ ያጥፉት። ኪል ስዊችም በፕሮክሲው በኩል ይልካቸዋል።",
+        "rulesTip": "እነዚህ ደንቦች የሚዛመዱት ሁሉ በቀጥታ፣ በራስዎ አድራሻ ይደረሳል። ይህ የሚፈልጉት መሆኑን ያረጋግጡ።",
+        "yourRules": "በቀጥታ የሚሄዱ ደንቦችዎ"
+      },
+      "browser": {
+        "title": "ኩኪዎችና የጣት አሻራ",
+        "verdict": "የአሳሽዎ እንጂ የፕሮክሲው ጉዳይ አይደለም",
+        "about": "ድር ጣቢያዎች አድራሻዎ ምንም ይሁን ምን በኩኪዎችና በአሳሽዎ ዝርዝሮች ሊያውቁዎት ይችላሉ። ፕሮክሲ ያን መቀየር አይችልም፣ አሳሽዎ ግን ይችላል።",
+        "tipPrivate": "ከእርስዎ ጋር እንዲገናኙ ለማይፈልጓቸው ድር ጣቢያዎች የግል መስኮት ይጠቀሙ።",
+        "tipCookies": "የሶስተኛ ወገን ኩኪዎችን ያግዱ እና የክትትል ጥበቃን ያብሩ።",
+        "browsers": "የጣት አሻራን የሚከላከሉ አሳሾች",
+        "browsersAbout": "ድር ጣቢያ አሳሽዎን በመስኮት መጠኑ፣ በሰዓት ሰቁ፣ በስርዓተ ክወናው፣ በስሪቱ፣ በፎንቶቹ፣ እንዲሁም ካንቫስ በሚስልበትና ድምጽ በሚያጫውትበት መንገድ መለየት ይችላል። እነዚህ አሳሾች ይህን በሁለት መንገዶች በአንዱ ይደብቃሉ።",
+        "randomOrder": "በዘፈቀደ ቅደም ተከተል ተዘርዝረዋል፣ በእያንዳንዱ ጊዜ አዲስ፦ አንዳቸውም ከሌሎች በላይ አልተሰለፉም።",
+        "uniform": "ሁሉንም ይመስላል",
+        "randomized": "ለእያንዳንዱ ድር ጣቢያ ይቀየራል",
+        "mullvad": "Mullvad Browser፦ እያንዳንዱ ተጠቃሚ አንድ ዓይነት ይመስላል፣ በመደበኛ የመስኮት መጠን (letterboxing)፣ UTC የሰዓት ሰቅ፣ አንድ ስርዓተ ክወናና የስሪት ሕብረቁምፊ፣ እና ምንም የካንቫስ፣ ድምጽ ወይም የፎንት ዱካ ሳይኖር። ከTor Project ጋር የተሠራ፣ ያለ Tor አውታረ መረብ፤ ከፕሮክሲዎ ጋር ይጠቀሙት።",
+        "tor": "Tor Browser፦ እንደ Mullvad Browser ያው አንድ ዓይነት ሕዝብ፣ በTor አውታረ መረብ ላይ።",
+        "librewolf": "LibreWolf፦ የጣት አሻራ መከላከያ የበራለት Firefox፣ letterboxing፣ UTC የሰዓት ሰቅ፣ እና uBlock Origin አብሮ የተገነባ።",
+        "brave": "Brave፦ መከታተያዎችን ያግዳል እና ለእያንዳንዱ ድር ጣቢያ የሚያሳውቀውን የካንቫስ፣ የድምጽና የፎንት እሴቶች ይቀይራል፣ ስለዚህ የጣት አሻራ አይከተልዎትም። እውነተኛውን የመስኮት መጠንዎን ያሳውቃል።",
+        "extensions": "ቅጥያዎች አደገኛ ናቸው። እያንዳንዳቸው የሚከፍቷቸውን ገጾች፣ ኩኪዎችዎንና የሚጽፉትን ማንበብና መላክ ይችላሉ፤ እና የሚጨምሩት እያንዳንዱ አሳሽዎን ለመለየት ቀላል ያደርገዋል። አሳሹ አብሮ የሚመጣውን ያቆዩ (በMullvad Browser እና LibreWolf ውስጥ uBlock Origin) እና ሙሉ በሙሉ የማያምኑትን ሌላ ምንም አይጫኑ።",
+        "tipTest": "አሳሽዎ ለድር ጣቢያዎች ምን ያህል ልዩ እንደሚመስል ይመልከቱ።",
+        "test": "አሳሽዎን ይሞክሩ"
+      },
+      "action": {
+        "useVpn": "የVPN ሁነታን ተጠቀም",
+        "dnsSettings": "የDNS ቅንብሮች",
+        "routingSettings": "የመስመር ማስያዣ ቅንብሮች"
+      },
+      "details": {
+        "network": "አውታረ መረብ",
+        "range": "ክልል",
+        "place": "ቦታ",
+        "timeZone": "የሰዓት ሰቅ",
+        "registered": "በ${country} የተመዘገበ"
+      },
+      "ipv6": {
+        "title": "IPv4 እና IPv6",
+        "about": "ብዙ አውታረ መረቦች IPv6ን ከIPv4 ጎን ለጎን ይይዛሉ። ፕሮክሲው IPv4 ብቻ ከያዘ የIPv6 ትራፊክ ፕሮክሲውን አልፎ ሄዶ የራስዎን አድራሻ ሊያሳይ ይችላል።",
+        "checking": "አድራሻዎን በIPv4 እና በIPv6 በመፈተሽ ላይ…",
+        "safe": "IPv6 በፕሮክሲዎ በኩል ያልፋል",
+        "none": "ምንም IPv6 አይወጣም፣ ስለዚህ ሊፈስ አይችልም",
+        "unsure": "IPv6 የፕሮክሲዎ ካልሆነ አውታረ መረብ ይወጣል",
+        "leak": "IPv6 ፕሮክሲዎን አልፎ ይሄዳል",
+        "leakCountry": "IPv6 በአገርዎ ያለ አድራሻ ያሳያል",
+        "unknown": "የIPv4 እና IPv6 መፈተሻ አገልጋዮች መልስ አልሰጡም",
+        "unsureTip": "${org} የኢንተርኔት አቅራቢዎ ከሆነ የIPv6 ትራፊክዎ ፕሮክሲውን አልፎ ይሄዳል። በመስመር ማስያዣ ቅንብሮች ውስጥ IPv6ን ያብሩ ወይም በዚህ መሣሪያ ላይ IPv6ን ያጥፉ።",
+        "leakTip": "የIPv6 ትራፊክዎ ፕሮክሲውን አልፎ ይሄዳል። በመስመር ማስያዣ ቅንብሮች ውስጥ IPv6ን ያብሩ ወይም በዚህ መሣሪያ ላይ IPv6ን ያጥፉ።",
+        "noAnswer": "አይወጣም",
+        "preferred": "መጀመሪያ የተሞከረ",
+        "fallback": "ተለዋጭ"
+      },
+      "torrent": {
+        "title": "ቶረንት",
+        "about": "ቶረንት ክላይንት ለመከታተያዎችና ለአቻዎች የሚደረስበትን አድራሻ ይነግራል። አሳሽዎ ባያደርግም ፕሮክሲውን አልፎ ሊሄድ ይችላል።",
+        "idle": "አማራጭ፦ የቶረንት ክላይንትዎን ይሞክሩ",
+        "waiting": "የቶረንት ክላይንትዎን በመጠበቅ ላይ…",
+        "safe": "የቶረንት ክላይንትዎ የፕሮክሲዎን አድራሻ ያሳያል",
+        "unsure": "የቶረንት ክላይንትዎ የፕሮክሲዎ ያልሆነ አድራሻ ያሳያል",
+        "leak": "የቶረንት ክላይንትዎ የራስዎን አድራሻ ያሳያል",
+        "leakCountry": "የቶረንት ክላይንትዎ በአገርዎ ያለ አድራሻ ያሳያል",
+        "howTo": "ይህን የማግኔት አገናኝ ወደ ቶረንት ክላይንትዎ ይጨምሩ። ምንም አያወርድም፦ ብቸኛው መከታተያው፣ በipleak.net፣ ክላይንትዎ የሚያሳውቀውን አድራሻ ይመዘግባል። ውጤቶቹ በጥቂት ሰከንዶች ውስጥ እዚህ ይታያሉ።",
+        "start": "የማግኔት አገናኝ አግኝ",
+        "copy": "አገናኝ ቅዳ",
+        "open": "በቶረንት መተግበሪያ ክፈት",
+        "port": "ወደብ ${port}",
+        "unsureTip": "${org} የኢንተርኔት አቅራቢዎ ከሆነ የቶረንት ክላይንትዎ ፕሮክሲውን አልፎ ይሄዳል።",
+        "leakTip": "የቶረንት ክላይንትዎ ፕሮክሲውን አልፎ ይሄዳል። የVPN ሁነታን ይጠቀሙ ወይም የክላይንቱን ፕሮክሲ ወደ Hiddify አካባቢያዊ ፕሮክሲ ያዘጋጁ።",
+        "noAnswer": "ipleak.net መልስ አልሰጠም። እንደገና በመሞከር ላይ…"
+      },
+      "services": {
+        "title": "አገልግሎቶች",
+        "about": "እያንዳንዱን አገልግሎት አሳሽ እንደሚያደርገው በጥቅም ላይ ባለው ፕሮክሲ በኩል እዚያ እንደሚሠራና በየትኛው አገር እንደሚያስቀምጥዎ ይጠይቃል። እንዴት እንደተፈተሸ ለማየት አገልግሎቱን ይንኩ።",
+        "running": "ከ${total} ${done} መልሰዋል",
+        "summary": "ከ${total} ${available} ይሠራሉ"
+      },
+      "more": {
+        "title": "ድር ጣቢያዎች ሌላ የሚያዩት",
+        "verdict": "የአሳሽዎና የመሣሪያዎ ጉዳይ ነው",
+        "about": "ከአድራሻዎ በተጨማሪ አሳሽ ለድር ጣቢያዎች የሰዓት ሰቅዎንና ቋንቋዎችዎን ይነግራል፣ እና ቦታዎን ሊጠይቅ ይችላል። ፕሮክሲ ከእነዚህ አንዱንም አይቀይርም።",
+        "timeZone": "የሰዓት ሰቅ",
+        "languages": "ቋንቋዎች",
+        "unknown": "ያልታወቀ",
+        "mismatch": "የሰዓት ሰቅዎ በ${country} ነው፣ ነገር ግን አድራሻዎ በሌላ ቦታ ነው፦ ድር ጣቢያዎች ፕሮክሲ እንደሚጠቀሙ ማወቅ ይችላሉ።",
+        "suggestZone": "አድራሻዎ በ${zone} የሰዓት ሰቅ ያለ ይመስላል። ይህ ከIPዎ የተገመተ ነው። ለማዛመድ ይህን መሣሪያ ወደዚያ የሰዓት ሰቅ ያዘጋጁት፣ ሲያቋርጡም መልሰው ያዘጋጁት።",
+        "dateSettings": "የቀንና ሰዓት ቅንብሮች",
+        "tipLocation": "አሳሾች ቦታዎን እንዲጠቀሙ አይፍቀዱ፣ ወይም በየጊዜው እንዲጠይቁ ያድርጉ።",
+        "test": "ሙሉ ፍተሻ በipleak.net"
+      },
+      "copied": "ተቀድቷል",
+      "privacy": "ሙከራው ipleak.net፣ bash.ws፣ ip.sb እና የGoogle እና Cloudflare STUN አገልጋዮችን ይጠይቃል። ምንም ወደ Hiddify አይሄድም።"
+    },
+    "connections": {
+      "title": "ግንኙነቶች",
+      "notRunning": "በVPN በኩል ምን እንደሚያልፍ ለማየት ይገናኙ።",
+      "empty": "አሁን ምንም ግንኙነት የለም።",
+      "error": "ግንኙነቶቹን ማንበብ አልተቻለም፦ ${message}",
+      "filter": "ፈልግ፣ ወይም ለመሞከር ድር ጣቢያ ጻፍ",
+      "noMatch": "አሁን ወደ ${query} ምንም ግንኙነት የለም። አንዱ የሚሄድበትን ይሞክሩ፦",
+      "testRoute": "መስመሩን ሞክር",
+      "routeOf": "የ${query} መስመር",
+      "count": "${n} ግንኙነቶች",
+      "close": "ግንኙነትን ዝጋ",
+      "closeAll": "ሁሉንም ግንኙነቶች ዝጋ",
+      "closeFailed": "መዝጋት አልተቻለም፦ ${message}",
+      "finalRule": "ደንብ የለም፦ የመጨረሻ መውጫ",
+      "showPrograms": "የፕሮግራም ስሞችን አሳይ",
+      "showProgramsMsg": "እያንዳንዱን ግንኙነት የትኛው ፕሮግራም እንደከፈተው ሲስተሙን ይጠይቃል። ትንሽ ተጨማሪ ሲፒዩ ይጠቀማል፣ እና እንደገና ይገናኛል።",
+      "routeTest": {
+        "title": "መስመር ሞክር",
+        "subtitle": "ድር ጣቢያ ወዴት ይሄዳል? ምንም አይከፈትም።",
+        "hint": "ዶሜይን፣ IP አድራሻ ወይም አገናኝ",
+        "site": "ድር ጣቢያ",
+        "address": "IP አድራሻ (አማራጭ)",
+        "addressHelp": "DNSን ከመጠየቅ ይልቅ ጥቅም ላይ ይውላል",
+        "app": "መተግበሪያ (አማራጭ)",
+        "chooseApp": "መተግበሪያ ምረጥ",
+        "port": "ወደብ",
+        "offlineNote": "አልተገናኘም፣ ስለዚህ DNS አልተጠየቀም። ደንቦችን በIP አድራሻም ለመፈተሽ የድር ጣቢያውን IP አድራሻ ያስገቡ።",
+        "missingRuleSets": "እነዚህን የደንብ ዝርዝሮች ማውረድ አልተቻለም፣ ስለዚህ አልተፈተሹም፦ ${names}",
+        "test": "ሞክር",
+        "dnsAnswer": "የDNS መልስ",
+        "dnsServers": "DNS አገልጋዮች",
+        "dnsRules": "DNS ደንቦች",
+        "noDnsRule": "ምንም DNS ደንብ አልተዛመደም፦ ነባሪው አገልጋይ",
+        "rule": "የመስመር ደንብ",
+        "noRule": "ምንም ደንብ አልተዛመደም፦ የመጨረሻው መውጫ",
+        "outbound": "የሚያልፈው በ",
+        "blocked": "ታግዷል",
+        "dnsHijack": "በመተግበሪያው የራሱ DNS ተመልሷል",
+        "error": "መሞከር አልተቻለም፦ ${message}",
+        "note": "የድር ጣቢያው ስም በጥያቄው ውስጥ እንደሚታይ ይገምታል። እውነተኛ ግንኙነት ሊለይ ይችላል፣ ለምሳሌ መተግበሪያው ማንበብ የማይችለው።"
+      }
+    },
+    "killSwitch": {
+      "title": "ኪል ስዊች",
+      "subtitle": "VPN ቢቋረጥም ምንም ፍሰት የለም",
+      "on": "በርቷል",
+      "off": "ጠፍቷል",
+      "modeLocked": "ኪል ስዊች የVPN ሁነታን እንደበራ ያቆያል",
+      "stopHint": "ኪል ስዊች በርቷል። ለማቆም አዝራሩን ተጭነው ይያዙ፣ ወይም ኪል ስዊችን በቅንብሮቹ ውስጥ ያጥፉ።",
+      "holdToStop": "ለማቆም ተጭነው ይያዙ",
+      "tipBlocks": "ምንም ነገር VPNን አልፎ አይወጣም",
+      "tipHold": "ለማቆም የግንኙነት አዝራሩን ተጭነው ይያዙ",
+      "tipStrict": "የVPN ሁነታ፣ ጥብቅ መስመሮች፣ የክልል ማለፍ የለም",
+      "tipCustomRouting": "የVPN ሁነታ፣ ጥብቅ መስመሮች፣ የእርስዎ የመስመር ማስያዣ ደንቦች",
+      "heroOn": "ትራፊክዎ በVPN በኩል ብቻ መውጣት ይችላል",
+      "heroOff": "ምንም ነገር ከVPN ውጭ እንዳይወጣ ያብሩት",
+      "how": {
+        "title": "እንዴት እንደሚጠብቅዎት",
+        "vpn": "በVPN ሁነታ በጥብቅ መስመሮች ይሠራል፣ ስለዚህ እያንዳንዱ መተግበሪያ በዋሻው በኩል ያልፋል።",
+        "region": "የክልልዎ ድር ጣቢያዎችም በፕሮክሲው በኩል ያልፋሉ እንጂ አልፈው አይሄዱም።",
+        "customRouting": "ብጁ መስመር ማስያዝ በርቷል፦ የክልልዎ እና የመስመር ማስያዣ ደንቦችዎ በቀጥታ የሚልኳቸው ድር ጣቢያዎች ፕሮክሲውን አልፈው ይሄዳሉ እና የራስዎን IP ያያሉ።",
+        "drop": "VPN በሚገናኝበት ጊዜ፣ እንዲሁም ከተቋረጠ ወይም Hiddify በራሱ ካቆመ፣ ትራፊክ በቀጥታ ከመውጣት ይልቅ ይታገዳል።"
+      },
+      "options": "አማራጮች",
+      "firewall": "የፋየርዎል እገዳ",
+      "firewallSubtitle": "የሲስተም ፋየርዎል ደንብ ኮሩ ቢበላሽም ከዋሻው ውጭ ያለውን ሁሉ ያግዳል።",
+      "firewallStatus": "ፋየርዎል",
+      "firewallActive": "ንቁ፦ ከዋሻው ውጭ ያለ ትራፊክ ታግዷል",
+      "firewallInactive": "ንቁ አይደለም",
+      "firewallUnknown": "ማወቅ አልተቻለም፦ ለመፈተሽ አንድ ጊዜ ይገናኙ",
+      "firewallCheck": "ፈትሽ",
+      "allowLan": "አካባቢያዊ አውታረ መረብን ፍቀድ",
+      "allowLanSubtitle": "ትራፊክ በሚታገድበት ጊዜም አታሚዎች፣ NAS እና ራውተርዎ ይሠራሉ።",
+      "applePush": "የግፋ ማሳወቂያዎች በVPN በኩል",
+      "applePushSubtitle": "የApple ማሳወቂያዎች ፕሮክሲውን ይጠቀማሉ እና ከተቋረጠ ያቆማሉ። iOS 16.4 ወይም ከዚያ በኋላ። ለመተግበር እንደገና ይገናኙ።",
+      "applePushTurnsOn": "ኪል ስዊችን ያበራል።",
+      "customRouting": "ብጁ መስመር ማስያዝ",
+      "customRoutingSubtitle": "ክልልዎና የመስመር ማስያዣ ደንቦችዎ ያለ ኪል ስዊች እንደሚሆኑት ይተገበራሉ። በቀጥታ የሚላኩ ድር ጣቢያዎች የራስዎን IP ያያሉ።",
+      "customRoutingWarning": {
+        "title": "ብጁ መስመር ማስያዝ ይብራ?",
+        "msg": "የክልልዎ እና የመስመር ማስያዣ ደንቦችዎ በቀጥታ የሚልኳቸው ድር ጣቢያዎች ፕሮክሲውን አልፈው ይሄዳሉ። IPዎን ሊያፈስሱ ይችላሉ፦ የVPNን ሳይሆን የራስዎን IP እና አውታረ መረብ ያያሉ።",
+        "confirm": "አብራ"
+      },
+      "hold": "ለማቆም ተጭነው ይያዙ",
+      "holdSubtitle": "የግንኙነት አዝራሩን፣ ትሬዩን፣ ማሳወቂያውን ወይም ሰቅሉን መንካት VPNን አያቆምም።",
+      "quick": "በፈጣን ቅንብሮች ውስጥ አሳይ",
+      "quickSubtitle": "ኪል ስዊች በርቶ ሳለ ሁልጊዜ እዚያ ይታያል።",
+      "exitTimeZone": "ተዛማጅ የሰዓት ሰቅ ጠቁም",
+      "exitTimeZoneSubtitle": "የፍሰት ሙከራው የዚህን መሣሪያ የሰዓት ሰቅ ከአገልጋይዎ ጋር ያወዳድራል፣ አገልጋዩ ሲቀየርም እንደገና ይፈትሻል። የሰዓት ሰቁን ራሱ ፈጽሞ አይቀይርም።",
+      "alwaysOn": "ሁልጊዜ የሚሠራ VPN",
+      "alwaysOnSubtitle": "Hiddify በማይሠራበት ጊዜም ትራፊክ እንደታገደ እንዲቆይ በAndroid ቅንብሮች ውስጥ «ያለ VPN ግንኙነቶችን አግድ»ንም ያብሩ።",
+      "leakTest": "ፍሰቶችን ፈትሽ",
+      "leakTestSubtitle": "ድር ጣቢያዎች ስለ እርስዎ ምን ሊያውቁ እንደሚችሉ ይመልከቱ",
+      "warning": {
+        "title": "ኪል ስዊች ይብራ?",
+        "intro": "Hiddify እያንዳንዱን ባይት በVPN ውስጥ ያቆያል። ይህም ማለት፦",
+        "noInternet": "VPN ቢቋረጥ ወይም መገናኘት ባይችል እስኪገናኝ ወይም ኪል ስዊችን እስኪያጠፉ ድረስ ኢንተርኔት አይኖርዎትም።",
+        "vpnMode": "የVPN ሁነታ ያስፈልጋል እና በርቶ ሳለ ሊቀየር አይችልም።",
+        "admin": "በዚህ ኮምፒውተር ላይ የፋየርዎል ደንብ በቦታው ለማቆየት በአስተዳዳሪ መብቶች ይሠራል።",
+        "region": "የክልልዎ ድር ጣቢያዎችም በፕሮክሲው በኩል ያልፋሉ፦ ቀርፋፋ ሊሆኑ ይችላሉ፣ ከአገርዎ ውስጥ ብቻ የሚከፈቱ ድር ጣቢያዎችም ላይከፈቱ ይችላሉ። በኪል ስዊች አማራጮች ውስጥ ያለው ብጁ መስመር ማስያዝ በቀጥታ ይልካቸዋል።",
+        "hold": "ለማቋረጥ የግንኙነት አዝራሩን ተጭነው ይያዙ።",
+        "confirm": "አብራ",
+        "system": "የApple VPN ሁሉንም ትራፊክ ወደ ዋሻው ይልካል እና ዋሻው ሲቋረጥ ያግደዋል። የፋየርዎል ደንብ ወይም የአስተዳዳሪ መብቶች አያስፈልጉም።"
+      },
+      "bySystem": "በሲስተሙ የሚጠበቅ",
+      "bySystemSubtitle": "የApple VPN ሁሉንም ትራፊክ ወደ ዋሻው ይልካል እና ዋሻው ሲቋረጥ ያግደዋል። የፋየርዎል ደንብ ወይም የአስተዳዳሪ መብቶች አያስፈልጉም።",
+      "releaseFailed": {
+        "title": "ፋየርዎሉ አሁንም በርቷል",
+        "msg": "Hiddify የኪል ስዊች ፋየርዎሉን ማስወገድ አልቻለም፣ ስለዚህ ኢንተርኔትዎ አሁንም ታግዶ ሊሆን ይችላል። Hiddify በጀርባ መሞከሩን ይቀጥላል። አሁን እንደገና ይሞክሩ?",
+        "retry": "እንደገና ሞክር"
+      }
     }
   },
   "components": {
@@ -951,6 +2110,25 @@
         "other": "$days ቀናት ቀርተዋል"
       },
       "remainingUnlimited": "ያልተገደበ",
+      "updatedJustNow": "አሁን ተዘምኗል",
+      "updatedMinutesAgo(plural, param=n)": {
+        "one": "ከ$n ደቂቃ በፊት ተዘምኗል",
+        "other": "ከ$n ደቂቃዎች በፊት ተዘምኗል"
+      },
+      "updatedHoursAgo(plural, param=n)": {
+        "one": "ከ$n ሰዓት በፊት ተዘምኗል",
+        "other": "ከ$n ሰዓታት በፊት ተዘምኗል"
+      },
+      "updatedDaysAgo(plural, param=n)": {
+        "one": "ከ$n ቀን በፊት ተዘምኗል",
+        "other": "ከ$n ቀናት በፊት ተዘምኗል"
+      },
+      "updatedShort": {
+        "now": "አሁን",
+        "minutes": "${n}ደ",
+        "hours": "${n}ሰ",
+        "days": "${n}ቀ"
+      },
       "remainingTrafficSemanticLabel": "ከ${total} ትራፊክ ${consumed} ተጠቅመዋል",
       "remainingTraffic": "የቀረ ትራፊክ",
       "openWebPage": "ድረ ገጽ ክፈት",
@@ -965,6 +2143,7 @@
       "sort": {
         "name": "በፊደል ተራ",
         "lastUpdate": "በቅርብ የተዘመነ",
+        "manual": "የእኔ ቅደም ተከተል",
         "expiry": "Expiry date",
         "trafficUsed": "Traffic used",
         "trafficRemaining": "Traffic left"
@@ -1029,6 +2208,10 @@
         "title": "መገለጫ ይጨመር?",
         "message": "ከ«${host}» የመጣ ውጫዊ አገናኝ አዲስ መገለጫ ሊጨምር ይፈልጋል። ይመጣ?"
       },
+      "addProfileFromFilesWarning": {
+        "title": "መገለጫዎችን ከፋይሎች ይጨመሩ?",
+        "message": "እነዚህ ፋይሎች በHiddify ተከፍተዋል፦\n${names}\nእንደ መገለጫዎች ይጨመሩ?"
+      },
       "importRouteRuleByDeepLinkWarning": {
         "title": "የመስመር ደንብ ይመጣ?",
         "message": "የመስመር ደንቦች ትራፊክዎ ወዴት እንደሚሄድ ይወስናሉ።\nከሚያምኑት ምንጭ ብቻ ያስመጧቸው።"
@@ -1082,6 +2265,20 @@
           "cons": [
             "የሲስተም ፕሮክሲን የማይቀበሉ እንደ Telegram፣ ብዙ ጨዋታዎችና አንዳንድ የማዘመኛ መሣሪያዎች ያሉ መተግበሪያዎች አይጠበቁም።",
             "መሥራት ካቆሙ በምትኩ የVPN ሁነታን ይምረጡ።"
+          ]
+        },
+        "routerMode": "የራውተር ሁነታ",
+        "routerCovers": "ይህ ኮምፒውተርና እንደ መተላለፊያቸው የሚጠቀሙት መሣሪያዎች",
+        "useRouter": "የራውተር ሁነታን ተጠቀም",
+        "helpRouter": {
+          "what": "ለሙሉ አውታረ መረብ የVPN ሁነታ፦ Hiddify መተላለፊያቸው ይህ ኮምፒውተር የሆኑትን የስልኮች፣ ቲቪዎችና ኮምፒውተሮች ትራፊክም ይሸከማል፣ በእነሱ ላይ ምንም ሳያስፈልግ።",
+          "pros": [
+            "ከዚህ ኮምፒውተር ጀርባ ያለ እያንዳንዱ መሣሪያ በHiddify በኩል ያልፋል።",
+            "nftablesን ይጠቀማል፣ ስለዚህ ፈጣን ነው እና ፕሮክሲዎችን ለሚተዉ መተግበሪያዎች መሥራቱን ይቀጥላል።"
+          ],
+          "cons": [
+            "እንደ VPN ሁነታ የአስተዳዳሪ ፈቃድ ያስፈልገዋል።",
+            "ሌሎቹ መሣሪያዎች ይህን ኮምፒውተር እንደ መተላለፊያቸው መጠቀም አለባቸው።"
           ]
         }
       },
@@ -1146,8 +2343,120 @@
       "country": "አገር",
       "tapToTest": "ለመሞከር ይንኩ",
       "error": "ለምን እንዳልተሳካ",
+      "errors": "ስህተቶች",
+      "fieldNotRead": "ሊነበብ ስላልቻለ ጥቅም ላይ አልዋለም",
+      "realityRejected": "አገልጋዩ ይህን መተግበሪያ አልተቀበለውም፦ አገናኙ ጊዜው ያለፈበት ሳይሆን አይቀርም (ቁልፉ፣ አጭሩ መታወቂያ ወይም የአገልጋዩ ስም ተቀይሯል)። አገናኙን ከአቅራቢዎ እንደገና ያግኙ፣ እና የመሣሪያው ቀንና ሰዓት ትክክል መሆናቸውን ያረጋግጡ።",
       "keepLoaded": "ፕሮክሲውን ሰካ",
-      "keepLoadedBody": "ፒንጉ ምንም ቢሆን ከፈጣኖቹ ጎን ተጭኖ ይቆያል፣ ይሞከራልም።"
+      "keepLoadedBody": "ፒንጉ ምንም ቢሆን ከፈጣኖቹ ጎን ተጭኖ ይቆያል፣ ይሞከራልም።",
+      "changeCountry": "አገር ቀይር",
+      "services": "አገልግሎቶች"
+    },
+    "serviceCheck": {
+      "title": "የአገልግሎት ፍተሻ",
+      "subtitle": "እነዚህ አገልግሎቶች በዚህ ፕሮክሲ በኩል ይሠሩ እንደሆነና የት እንደሚያስቀምጡት",
+      "checkAgain": "እንደገና ፈትሽ",
+      "request": "ሌላ አገልግሎት ጠይቅ",
+      "failed": "ፍተሻው መሥራት አልቻለም፦ ${error}",
+      "seenAs": "እንደ ${ip} ይታያል",
+      "categories": {
+        "ai": "AI",
+        "streaming": "ዥረት",
+        "social": "ማኅበራዊ",
+        "ipReputation": "የIP ስም"
+      },
+      "status": {
+        "checking": "በመፈተሽ ላይ…",
+        "available": "ይገኛል",
+        "partial": "በከፊል",
+        "blocked": "ታግዷል",
+        "unknown": "ያልታወቀ",
+        "failed": "መልስ የለም"
+      },
+      "services": {
+        "googleSearch": "Google Search",
+        "wikipediaEditing": "የWikipedia አርትዖት",
+        "steam": "Steam ሱቅ",
+        "ipType": "የአድራሻ ዓይነት"
+      },
+      "details": {
+        "originalsOnly": "የNetflix ኦሪጅናሎች ብቻ",
+        "captcha": "Google CAPTCHA ይጠይቃል",
+        "editingBlocked": "ከዚህ አድራሻ የሚደረጉ አርትዖቶች ታግደዋል",
+        "notOffered": "በዚህ ክልል አይሰጥም",
+        "challenge": "ድር ጣቢያው አሳሹ ሰው መሆኑን እንዲያረጋግጥ ይጠይቃል",
+        "googlePlaces": "Google ይህን አድራሻ እንደ ${country} ይወስደዋል እና በዚያ አገር ሊሄድ ይችላል",
+        "offeredFrom": "ከ${price} ጀምሮ ለሽያጭ",
+        "noPlan": "ገጹ ምንም ዕቅድ አያቀርብም ምክንያትም አይሰጥም",
+        "addressCountry": "ገጹ ምንም ክልል አይናገርም፤ የአድራሻው አገር ይወስናል",
+        "telegramAppsOnly": "መተግበሪያዎቹ ይገናኛሉ፣ ግን t.me አይከፈትም",
+        "telegramSiteOnly": "t.me ይከፈታል፣ ግን የTelegram አገልጋይ ለመተግበሪያዎቹ መልስ አይሰጥም",
+        "awsSiteOnly": "aws.amazon.com ይከፈታል፣ ግን የኮንሶሉ የመግቢያ ገጽ አይከፈትም",
+        "awsConsoleOnly": "የኮንሶሉ የመግቢያ ገጽ ይከፈታል፣ ግን aws.amazon.com አይከፈትም"
+      },
+      "sheet": {
+        "howChecked": "እንዴት እንደሚፈተሽ",
+        "requests": "በፕሮክሲው በኩል ጥያቄዎች",
+        "noRequests": "ፍተሻው ምንም ጥያቄ አላደረገም",
+        "noAnswer": "መልስ የለም",
+        "time": "${ms} ms",
+        "error": "መልስ የለም፦ ${error}",
+        "redirects": "በዚህ በኩል ተዛውሯል",
+        "location": "ወደዚህ ያዛውራል",
+        "found": "ብይኑ የተመሠረተበት",
+        "answer": "መልሱ",
+        "copy": "ዝርዝሮችን ቅዳ",
+        "copied": "ተቀድቷል",
+        "report": "የተሳሳተ ውጤት ሪፖርት አድርግ"
+      },
+      "about": {
+        "chatgpt": "የOpenAI API አገሩ የሚደገፍ መሆኑን ይጠይቃል፦ ChatGPT በማይሰጥበት «unsupported_country» ብሎ ይመልሳል። አገሩ ከchatgpt.com ፊት ያለው Cloudflare አድራሻውን የሚያስቀምጥበት ነው።",
+        "claude": "claude.aiን ማዛወሪያውን ሳይከተል ይከፍታል፦ Claude በማይሰጥበት ጎብኚውን «በክልል የማይገኝ» ወደሚል ገጽ ይልካል። አገሩ ከclaude.ai ፊት ያለው Cloudflare አድራሻውን የሚያስቀምጥበት ነው።",
+        "gemini": "ያለ CAPTCHA መመለስ ያለበትን gemini.google.comን ይከፍታል፣ አገልግሎቶቹ የሚያዩትን አድራሻ አገር ይፈልጋል፣ እና Gemini በሚሰጥባቸው አገሮች የGoogle ዝርዝር ውስጥ ያገኘዋል። የGoogle ራሱ ገጽ አንዳንድ ጊዜ የVPNዎችን መውጫዎች ተጠቃሚዎቻቸው ከመጡበት አገሮች አድርጎ ይወስዳል። Gemini በዚያ አገር የማይሰጥ ከሆነ ውጤቱ «ያልታወቀ» ነው።",
+        "grok": "grok.comን ይከፍታል እና xAI አድራሻውን የሚያስቀምጥበትን አገር፣ እንዲሁም ገጹ Grok እዚያ እንደማይገኝ ይናገር እንደሆነ ያነባል።",
+        "copilot": "መመለስ ያለበትን copilot.microsoft.comን ይከፍታል፣ እና Copilot አገልግሎቶቹን የሚጋራው Bing አድራሻውን የሚያስቀምጥበትን ክልል ያነባል።",
+        "antigravity": "መመለስ ያለበትን antigravity.googleን ይከፍታል፣ አገልግሎቶቹ የሚያዩትን አድራሻ አገር ይፈልጋል፣ እና Antigravity በሚሰጥባቸው አገሮች የGoogle ዝርዝር ውስጥ ያገኘዋል። Google አድራሻውን በዝርዝሩ ውስጥ ለሌለ አገር ከወሰደ ውጤቱ «ያልታወቀ» ነው። Antigravity የGoogle መለያዎን አገርም ይመለከታል፣ ይህን ደግሞ ምንም ፍተሻ ሊያየው አይችልም።",
+        "netflix": "Netflix ባለበት ሁሉ የሚሰጠውን Netflix ኦሪጅናል፣ እና Netflix አድራሻውን ለቤት ብቻ በሚወስድበት የሚሰጥ ፈቃድ ያለው ርዕስ ይከፍታል። አገሩ Netflix በሚያዛውርበት አድራሻ ውስጥ ነው። ኦሪጅናሉ ብቻ፦ የኦሪጅናሎች ብቻ።",
+        "youtubePremium": "youtube.com/premiumን ይከፍታል እና ለሽያጭ የቀረበ ዕቅድ ይፈልጋል (ዋጋውን፣ የሙከራ አዝራሩን)። YouTube Premiumን የሚሸጠው አድራሻውን በሚያስቀምጥበት ብቻ ነው፣ በሌላ ቦታ «Premium በአገርዎ አይገኝም» ይላል፤ «ከማስታወቂያ ነጻ» ጽሑፉና አገሩ በሁሉም ቦታ በገጹ ላይ ስላሉ ብቻቸውን ምንም አይወስኑም።",
+        "spotify": "spotify.com/premiumን ማዛወሪያውን ሳይከተል ይከፍታል፣ እና ጎብኚውን የሚልክበትን አገር ያነባል።",
+        "primeVideo": "primevideo.comን ይከፍታል እና የገጹን ግዛት፣ እንዲሁም ገጹ አገልግሎቱ እዚያ የተገደበ ነው ይል እንደሆነ ያነባል።",
+        "tiktok": "tiktok.comን ይከፍታል እና የገጹን ክልል ያነባል። ገጹ ምንም ሳይናገር ሲቀር፣ TikTok መጀመሪያ ለአንዳንድ አድራሻዎች እንደሚያቀርበው አጭር ገጽ፣ የአድራሻው አገር ይወስናል፦ TikTok በቻይና፣ በሆንግ ኮንግና በሕንድ አይሰጥም።",
+        "discord": "የDiscord API መተግበሪያዎቹ የት እንደሚገናኙ ይጠይቃል፦ ያለ መለያ ይመልሳል። የድምፅና የቪዲዮ ጥሪዎች አይፈተሹም።",
+        "telegram": "የTelegram መተግበሪያዎች ከሚገናኙባቸው አገልጋዮች ለአንዱ የግንኙነት የመጀመሪያ መልእክት ይልካል፣ ይህም መለያ አያስፈልገውም፣ እና t.meን ይከፍታል። ከሁለቱ አንዱ ብቻ ከመለሰ ውጤቱ «በከፊል» ነው። የድምፅና የቪዲዮ ጥሪዎች አይፈተሹም።",
+        "linkedin": "linkedin.comን ይከፍታል፣ ይህም በLinkedIn የራሱ ገጽ መመለስ አለበት። LinkedIn የማያምናቸውን አድራሻዎች ውድቅ ያደርጋል (HTTP 999)። የሚታየው አገር የአድራሻው ነው፣ ውጤቱንም አይወስንም። ሲገቡ LinkedIn ማንነትዎን እንዲያረጋግጡ ሊጠይቅ ይችላል፣ ይህንን የትኛውም ምርመራ ማየት አይችልም።",
+        "googleSearch": "Googleን ይፈልጋል፦ Google ቦት ነው ብሎ የሚወስደውን አድራሻ ወደ CAPTCHA ገጽ ይልካል፣ ወይም «በጣም ብዙ ጥያቄዎች» ብሎ ውድቅ ያደርጋል።",
+        "wikipediaEditing": "የWikipedia ሳንድቦክስ የአርትዖት ገጽን ይከፍታል፣ ይህም Wikipedia ክፍት ፕሮክሲዎችንና የማስተናገጃ አውታረ መረቦችን እንደሚያግድ ከአድራሻው የሚደረጉ አርትዖቶች ሲታገዱ ይናገራል።",
+        "steam": "የSteam ሱቅን ይከፍታል እና ዋጋዎችን የሚያሳይበትን አገር ያነባል።",
+        "notebooklm": "ያለ CAPTCHA መመለስ ያለበትን notebooklm.google.comን ይከፍታል፣ አገልግሎቶቹ የሚያዩትን አድራሻ አገር ይፈልጋል፣ እና NotebookLM በሚሰጥባቸው አገሮች፣ ማለትም በGemini ድር መተግበሪያ አገሮች፣ የGoogle ዝርዝር ውስጥ ያገኘዋል። Google አድራሻውን በዝርዝሩ ውስጥ ለሌለ አገር ከወሰደ ውጤቱ «ያልታወቀ» ነው። NotebookLM የGoogle መለያዎን አገርም ይመለከታል፣ ይህን ደግሞ ምንም ፍተሻ ሊያየው አይችልም።",
+        "qwen": "አድራሻውን ሳይመልስ ወይም Qwen በክልሉ እንደማይገኝ ሳይናገር መመለስ ያለበትን chat.qwen.aiን ይከፍታል። Qwen የአገሮች ዝርዝር አያወጣም፣ ስለዚህ ሌላ ምንም አይወስንም፤ የሚታየው አገር የአድራሻው ነው።",
+        "metaAi": "የMeta AI መተግበሪያና የMuse ሞዴሎቹ ድር ጣቢያ የሆነውን meta.aiን ይከፍታል፣ ይህም አድራሻውን ሳይመልስ ወይም Meta AI በክልሉ እንደማይገኝ ሳይናገር መመለስ አለበት። Meta በማዕቀብ በተጣለባቸው አገሮች፣ በሩሲያና በቻይና የትም አይሰጠውም፦ እዚያ የአድራሻው አገር ይወስናል።",
+        "perplexity": "perplexity.aiን ይከፍታል። ድር ጣቢያው መጀመሪያ አሳሹ ሰው መሆኑን እንዲያረጋግጥ ከጠየቀ፣ ለብዙ ፕሮክሲዎች እንደሚያደርገው፣ ይልቁንም ያለ መለያ የሚመልሰውን የPerplexity APIን ይጠይቃል። የሚታየው አገር ድር ጣቢያው አድራሻውን የሚያስቀምጥበት ነው።",
+        "youtubeMusic": "youtube.com/musicpremiumን ይከፍታል እና እንደ YouTube Premium ለሽያጭ የቀረበ ዕቅድ ይፈልጋል (ዋጋውን፣ የሙከራ አዝራሩን)። YouTube Music Premiumን የሚሸጠው አድራሻውን በሚያስቀምጥበት ብቻ ነው፣ በሌላ ቦታ «Premium በአገርዎ አይገኝም» ይላል።",
+        "playstation": "playstation.comን ማዛወሪያውን ሳይከተል ይከፍታል። የSony አውታረ መረብ የማያምንባቸውን አድራሻዎች ይመልሳል («Access Denied») እና ሌሎቹን ወደ አገራቸው ድር ጣቢያ ይልካል። PlayStation Network በሩሲያ፣ በቤላሩስና በማዕቀብ በተጣለባቸው አገሮች አይሰጥም።",
+        "aws": "aws.amazon.comን እና የAWS ኮንሶል የመግቢያ ገጽን ይከፍታል። ከሁለቱ አንዱ ብቻ ከተከፈተ ውጤቱ «በከፊል» ነው። AWS የመለያዎን አገርና የክፍያ ካርድም ይመለከታል፣ ይህን ደግሞ ምንም ፍተሻ ሊያየው አይችልም።",
+        "ipType": "አገልግሎቶቹ የሚያዩት አድራሻ የት እንዳለና የዳታ ማዕከል፣ VPN፣ ፕሮክሲ ወይም Tor መሆኑን ipquery.ioን ይጠይቃል፣ ይህም ድር ጣቢያዎች እንዲመልሱት የሚያደርግ ነው፣ ከአደጋ ነጥቡና ከአውታረ መረቡ ጋር። ipquery.io መልስ ካልሰጠ Cloudflare አገሩን ይናገራል።"
+      },
+      "address": {
+        "title": "አገልግሎቶቹ የሚያዩት አድራሻ",
+        "network": "አውታረ መረብ",
+        "isp": "አቅራቢ",
+        "timeZone": "የሰዓት ሰቅ",
+        "coordinates": "መጋጠሚያዎች",
+        "risk": "የአደጋ ነጥብ",
+        "riskLow": "ዝቅተኛ",
+        "riskMedium": "መካከለኛ",
+        "riskHigh": "ከፍተኛ",
+        "kinds": {
+          "residential": "የመኖሪያ",
+          "datacenter": "የዳታ ማዕከል",
+          "vpn": "VPN",
+          "proxy": "ፕሮክሲ",
+          "tor": "Tor",
+          "mobile": "ሞባይል"
+        },
+        "source": "እንደ ${source}",
+        "copy": "አድራሻውን ቅዳ",
+        "copied": "አድራሻው ተቀድቷል"
+      }
     },
     "windowClosing": {
       "askEachTime": "በየጊዜው ጠይቅ",
@@ -1167,7 +2476,8 @@
       "hidePassword": "የይለፍ ቃል ደብቅ"
     },
     "qrScanner": {
-      "notFound": "በዚህ ምስል ውስጥ QR ኮድ አልተገኘም"
+      "notFound": "በዚህ ምስል ውስጥ QR ኮድ አልተገኘም",
+      "cameraFailed": "ካሜራው አልጀመረም። በምትኩ የኮዱን ምስል መምረጥ ይችላሉ።"
     },
     "crashReport": {
       "recommended": "የሚመከር",
@@ -1179,6 +2489,23 @@
       "notEncrypted": "መዝገቦቹ አልተመሰጠሩም",
       "title": "Hiddify ባለፈው ጊዜ ተበላሽቷል",
       "msg": "እንድናስተካክለው ሪፖርት ይላኩ። መዝገቦቹ አብረው ይላካሉ።",
+      "outOfMemoryTitle": "iOS VPNን ዘግቶታል",
+      "outOfMemoryMsg": "iOS ከሚፈቅደው በላይ ማህደረ ትውስታ ያስፈልገው ነበር። እንድናስተካክለው ሪፖርት ይላኩ። መዝገቦቹ አብረው ይመጣሉ።",
+      "closedByDeviceTitle": "መሣሪያዎ Hiddifyን ዘግቶታል",
+      "closedByDeviceMsg": "VPN ቆሟል፣ ነገር ግን ይህ ብልሽት አልነበረም። እንዲበራ ለማቆየት ለHiddify የባትሪ ቁጠባን ያጥፉ፣ ስልክዎ ያንን ቅንብር ካለው ራስ-ሰር ጅምርን ይፍቀዱ።",
+      "closedByDeviceSteps": {
+        "msg": "VPN ደግሞ ቆሟል። ይህ ብልሽት አልነበረም። እንዲበራ ለማቆየት የሚረዱ፦",
+        "recents": "በቅርብ መተግበሪያዎች ውስጥ ያቆዩት",
+        "recentsMsg": "Hiddifyን አያንሸራትቱ፣ ወይም እዚያ ይቆልፉት።",
+        "battery": "ባትሪ",
+        "batteryMsg": "Hiddify ያለ ገደብ እንዲሠራ ይፍቀዱ።",
+        "batteryButton": "ማመቻቸትን አጥፋ",
+        "autostart": "ራስ-ሰር ጅምር",
+        "autostartMsg": "ስልክዎ ያንን ቅንብር ካለው ይፍቀዱት።",
+        "appSettings": "የመተግበሪያ ቅንብሮችን ክፈት",
+        "sendReport": "ሪፖርት ላክ",
+        "dontShowAgain": "እንደገና አታሳይ"
+      },
       "sendHiddify": "ወደ Hiddify ላክ",
       "sendHiddifyMsg": "መተግበሪያው ሪፖርቱን ራሱ ይሰቅላል",
       "sent": "ሪፖርቱ ተልኳል። እናመሰግናለን!",
@@ -1255,16 +2582,28 @@
       "pickByHand": "ፕሮክሲዎቹን ራስዎ ይምረጡ",
       "region": "ክልል",
       "anyRegion": "ማንኛውም ክልል",
+      "sameCountry": "መውጫ በአገልጋዩ አገር",
+      "sameCountryHint": "አገልጋያቸውና መውጫቸው በተለያዩ አገሮች ያሉ ፕሮክሲዎችን እና ከCDN ጀርባ ያሉ አንዳንዶችን ያስቀራል",
+      "kind": "ፕሮቶኮል",
+      "anyKind": "ማንኛውም ፕሮቶኮል",
+      "protocols": "ፕሮቶኮሎች",
+      "transports": "ትራንስፖርቶች",
       "keepAnswering": "የሚሠሩትን አቆይ",
       "keepingAnswering": "የሚሠሩት ብቻ ይሠራሉ",
       "answering": "የሚሠራ",
       "everyOne": "ሁሉም",
+      "keepingFirst": "የሚሠሩት የመጀመሪያዎቹ $n ነቅተው ይቆያሉ፣ ሌሎቹ ይተኛሉ",
       "quick": "ፈጣን ሙከራ",
       "quickHint": "ፈጣኖቹ እንደተገኙ ይቆማል",
       "quickHelp": "ምን ያደርጋል?",
       "quickFirst": "ከባለፈው ጊዜ ፈጣኖቹ መጀመሪያ ይሞከራሉ",
       "quickStop": "የቀሩት ከዚህ በፊት ቀርፋፋ ከነበሩ ሙከራው ይቆማል",
-      "quickNew": "አዳዲስ ፕሮክሲዎችና ለአንድ ቀን ያልተሞከሩት ሁልጊዜ ይሞከራሉ"
+      "quickNew": "አዳዲስ ፕሮክሲዎችና ለአንድ ቀን ያልተሞከሩት ሁልጊዜ ይሞከራሉ",
+      "firstFound": "በመጀመሪያው በሚሠራ ላይ አቁም",
+      "firstFoundHint": "$found ፕሮክሲዎች ሲሠሩ ይቆማል፣ $keep ፈጣኖችን ያቆያል",
+      "firstFoundStop": "$found ፕሮክሲዎች እንደመለሱ ሙከራው ይቆማል፤ ከእነሱ $keep ፈጣኖቹ ይቀራሉ፣ የተቀሩት አይሞከሩም",
+      "firstFoundSaves": "ጥቂት ፕሮክሲዎች በሚሠሩበት ትልቅ ምዝገባ ላይ ዳታ፣ ባትሪና ማህደረ ትውስታ ይቆጥባል",
+      "firstFoundLater": "በየሰዓቱ ሌሎቹ እንደገና ይሞከራሉ፣ እና ፈጣን የሆነ ቦታ ይወስዳል"
     },
     "keepTags": {
       "title": "ፕሮክሲዎችን ምረጥ",
@@ -1286,6 +2625,9 @@
       "wake": "ለመሞከር ሁሉንም አሂድ",
       "offline": "ፒንጋቸውን ለማየትና ለመሞከር ይገናኙ።",
       "offlineTitle": "አልተገናኘም",
+      "otherProfileTitle": "ንቁ መገለጫ አይደለም",
+      "otherProfile": "ሌላ መገለጫ ንቁ ነው። ወደዚህ ይቀይሩና ፒንጉን ለማየት ይገናኙ።",
+      "switchProfile": "ቀይር",
       "shown": "$n ይታያሉ",
       "noMatch": "የሚዛመድ ፕሮክሲ የለም",
       "chosenHint": "ለመምረጥ ከላይ ያለውን ፕሮክሲ ይንኩ",
@@ -1294,6 +2636,8 @@
       "protocol": "ፕሮቶኮል",
       "country": "ክልል",
       "anyProtocol": "ማንኛውም ፕሮቶኮል",
+      "transport": "ትራንስፖርት",
+      "anyTransport": "ማንኛውም ትራንስፖርት",
       "anyCountry": "ማንኛውም ክልል",
       "otherCountries": "ሌሎች"
     },
@@ -1341,6 +2685,19 @@
       "join": "ቻናሉን ተቀላቀል"
     }
   },
+  "desktopControl": {
+    "profiles": "መገለጫ",
+    "proxies": "ፕሮክሲ",
+    "moreProxies": "ሁሉም ፕሮክሲዎች…",
+    "copyProxyCommand": "የተርሚናል ፕሮክሲ ትዕዛዝ ቅዳ",
+    "shellPosix": "Bash / Zsh",
+    "shellPowershell": "PowerShell",
+    "shellCmd": "Command Prompt",
+    "proxyCommandCopied": "የፕሮክሲ ትዕዛዝ ተቀድቷል፦ በተርሚናል ውስጥ ይለጥፉት",
+    "localPortClosed": "አካባቢያዊ ፕሮክሲው በVPN ሁነታ ዝግ ነው። ከተርሚናል ለመጠቀም በአካባቢያዊ ፕሮክሲ ስር «በVPN ሁነታ ክፍት አድርገው ያቆዩ»ን ያብሩ።",
+    "killSwitchKeepsVpn": "ኪል ስዊች የVPN ሁነታን ያቆያል",
+    "noOtherMode": "የሚቀየርበት ሌላ ሁነታ የለም"
+  },
   "connection": {
     "tapToConnect": "ለመገናኘት ይንኩ",
     "connect": "ይገናኙ",
@@ -1357,6 +2714,8 @@
     "errorDetails": "የስህተት ዝርዝሮች",
     "reconnect": "እንደገና ይገናኙ",
     "reconnectMsg": "ለውጦችን ለመተግበር እንደገና በመገናኘት ላይ…",
+    "linkConnectAsk": "አንድ አገናኝ Hiddify እንዲገናኝ ይጠይቃል። አሁን ይገናኝ?",
+    "linkDisconnectAsk": "አንድ አገናኝ Hiddify እንዲያቋርጥ ይጠይቃል። አሁን ያቋርጥ?",
     "forwarding": {
       "title": "በWindows ውስጥ ያለው IP ማስተላለፍ VPNን ያግዳል",
       "message": "ለ“${adapter}” በርቷል። ሲያጠፉት በእሱ ላይ ያለው የሞባይል ሆትስፖት እና የኢንተርኔት ማጋራት ይቆማል። ግንኙነቱን ሲያቋርጡ Hiddify መልሶ ያበራዋል።",
@@ -1387,6 +2746,8 @@
     }
   },
   "errors": {
+    "githubUnreachable": "ከGitHub ማውረድ አልተቻለም፣ ይህ አውታረ መረብ ሊያግደው ይችላል። ከፕሮክሲ ጋር ተገናኝተው እንደገና ይሞክሩ፣ ወይም በቅንብሮች › መስመር ማስያዝ ውስጥ የGitHub ፕሮክሲ ያዘጋጁ።",
+    "tryAgain": "እንደገና ሞክር",
     "unexpected": "ያልተጠበቀ ስህተት",
     "connection": {
       "unexpected": "ያልተጠበቀ የግንኙነት ስህተት",
@@ -1400,7 +2761,36 @@
       "notFound": "መገለጫ አልተገኘም",
       "invalidConfig": "ልክ ያልሆነ ውቅር",
       "invalidUrl": "ልክ ያልሆነ URL",
-      "canceledByUser": "በተጠቃሚ ተሰርዟል"
+      "canceledByUser": "በተጠቃሚ ተሰርዟል",
+      "content": {
+        "empty": {
+          "title": "ምዝገባው ባዶ ነው",
+          "why": "የVPN አቅራቢው አገልጋይ በዚህ አገናኝ ምንም አልላከም።"
+        },
+        "html": {
+          "title": "አገናኙ የድር ገጽ ከፍቷል",
+          "why": "የVPN አቅራቢው አገልጋይ ምዝገባ ሳይሆን የድር ገጽ ልኳል። አገናኙ የተሳሳተ ሊሆን ይችላል፣ ወይም ገጹ እንዲገቡ ይጠይቃል።"
+        },
+        "text": {
+          "title": "ይህ ተራ ጽሑፍ ነው",
+          "why": "አገናኝ ወይም ውቅር የለውም። ሙሉውን አገናኝ ወይም ውቅር ቀድተው እንደገና ይሞክሩ።"
+        },
+        "unreadable": {
+          "title": "በምዝገባው ውስጥ ምንም አገልጋይ አልተገኘም",
+          "why": "Hiddify በተቀበለው ውስጥ ምንም አገልጋይ ማንበብ አልቻለም።"
+        },
+        "tips": [
+          "አገናኙን ከVPN አቅራቢዎ እንደገና ያግኙና ሙሉውን ይቅዱት",
+          "አገናኙ ለሌላ መተግበሪያ የተሠራ ሊሆን ይችላል፦ በHiddify የሚሠራ አገናኝ ከVPN አቅራቢዎ ይጠይቁ"
+        ],
+        "received": "የተቀበለው",
+        "headers": "ራስጌዎች",
+        "body": "ይዘት",
+        "noHeaders": "ራስጌዎች የሉም፦ ይዘቱ ተለጥፏል ወይም ተከፍቷል",
+        "truncated": "የመጀመሪያዎቹ $shown ከ$total ባይቶች",
+        "copy": "የተቀበለውን ቅዳ",
+        "reason": "ምክንያት"
+      }
     },
     "download": {
       "details": "ዝርዝሮች",
@@ -1434,6 +2824,14 @@
         "tips": [
           "አገናኙን በሙሉ እንደቀዱ ያረጋግጡ",
           "ከVPN አቅራቢዎ አዲስ አገናኝ ይጠይቁ፦ ምዝገባው ተወግዶ ሊሆን ይችላል"
+        ]
+      },
+      "authRequired": {
+        "title": "ይህ አገናኝ የተጠቃሚ ስምና የይለፍ ቃል ያስፈልገዋል",
+        "why": "የዚህ ምዝገባ አገልጋይ እንዲገቡ ይጠይቃል።",
+        "tips": [
+          "አገናኙን እንደገና ጨምረው የVPN አቅራቢዎ የሰጠዎትን የተጠቃሚ ስምና የይለፍ ቃል ያስገቡ",
+          "ከሌለዎት የVPN አቅራቢዎን ያነጋግሩ"
         ]
       },
       "denied": {
@@ -1540,7 +2938,8 @@
       "unexpected": "ያልተጠበቀ ውድቀት",
       "missingVpnPermission": "የVPN ፈቃድ የለም",
       "missingNotificationPermission": "የማሳወቂያ ፈቃድ የለም",
-      "core": "የኮር ስህተት"
+      "core": "የኮር ስህተት",
+      "serviceLost": "የVPN አገልግሎት ቆሟል"
     },
     "singbox": {
       "serviceNotRunning": "አገልግሎቱ እየሠራ አይደለም",
@@ -1548,6 +2947,7 @@
       "missingPrivilegeMsg": "የVPN ሁነታ መጀመር አይችልም። መተግበሪያውን እንደ አስተዳዳሪ እንደገና ያስጀምሩት ወይም የአገልግሎት ሁነታን ይቀይሩ።",
       "tunAddressInUse": "ሌላ VPN ንቁ ነው",
       "tunAddressInUseMsg": "የVPN ሁነታ መጀመር አይችልም። ሌላውን VPN ያጥፉ ወይም የአገልግሎት ሁነታን ይቀይሩ።",
+      "ruleDns": "በደንቡ “${rule}” ምክንያት መገናኘት አልተቻለም",
       "portUnavailable": "ወደብ ${port} አይገኝም",
       "portUnavailableMsg": "ስርዓቱ ወይም ሌላ መተግበሪያ እየተጠቀመበት ነው። በቅንብሮች ውስጥ ሌላ ወደብ ይምረጡ።",
       "portUnavailableOffer": "ስርዓቱ ወይም ሌላ መተግበሪያ እየተጠቀመበት ነው። Hiddify በምትኩ ወደብ ${newPort} መጠቀም ይችላል። በወደብ ${port} ያዋቀሯቸው መተግበሪያዎች እና መሣሪያዎች አዲሱን ወደብ ይፈልጋሉ።",
