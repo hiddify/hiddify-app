@@ -1,6 +1,53 @@
 # Changelog
 
 
+## 6.5.0 (2027-01-01)
+
+#### New
+
+* A person's traffic is the same number in every mode.
+* Links stay good in every mode, a prompt for a taken port, SOCKS only after a warning.
+* Internal panel to share the connection with people.
+* Share a profile or a proxy as share links.
+* Udphop mode packetLocal, a new local port every few packets.
+* Add Anonymous WARP free profile.
+* Fakehost2 mask, retry MASQUE after a refused handshake.
+
+#### Fix
+
+* Update a subscription behind a DNS that gives a filter's address.
+* Look a subscription's server up with an encrypted DNS when the device's finds nothing.
+* Make the Russian panel hints clearer.
+* Counts from before a reset stay away, no keys in backups, the local port without shared SOCKS.
+* An HTTP proxy link with a mask is a proxy.
+* End the false positives of Kaspersky and AhnLab.
+* Warn when a server's key changed, keep its passwords out of backups.
+* Share a proxy with the one its handshake goes through.
+* Let a phone sleep, and take less memory for long lists.
+* Explain a server Psiphon can't reach, and resolve the scanner's names directly.
+* Tidy the counts and filter chips of the keep top card.
+* Stop the proxy engine when Windows ends the session.
+* Put the port of a searched address in the port field.
+
+#### Other
+
+* Record hiddify-core release 6.5.0.
+* Update hiddify-core.
+* Bump hiddify-core.
+* Update hiddify-core.
+* Update hiddify-core.
+* Update hiddify-core.
+* Bump hiddify-core.
+* Wait for the second connect, however busy the machine is.
+* Update hiddify-core.
+* Bump hiddify-core.
+* Bump hiddify-core.
+* Bump hiddify-core.
+* Bump hiddify-core.
+* Bump hiddify-core.
+* Bump hiddify-core.
+* Bump hiddify-core.
+
 ## 6.4.0 (2026-12-31)
 
 #### New
