@@ -23,7 +23,9 @@ runs:
       run: |
         set -euo pipefail
         [[ "$BUILD" =~ ^[0-9]+$ ]] || { echo "::error::build number '$BUILD' is not a whole number"; exit 1; }
-        perl -pi -e "s/^(version: *[^+]+)\+\d+ *\$/\${1}+$BUILD/" pubspec.yaml
+        # git checks the file out with CRLF on Windows
+        perl -pi -e "s/^(version: *[^+]+)\+\d+ *(\r?)\$/\${1}+$BUILD\${2}/" pubspec.yaml
         perl -pi -e "s/CURRENT_PROJECT_VERSION = \d+;/CURRENT_PROJECT_VERSION = $BUILD;/" ios/Runner.xcodeproj/project.pbxproj
         grep -n '^version:' pubspec.yaml
+        grep -Eq "^version:.*\+$BUILD[[:space:]]*\$" pubspec.yaml || { echo "::error::pubspec.yaml did not take the build number $BUILD"; exit 1; }
         echo "Build number: $BUILD"
