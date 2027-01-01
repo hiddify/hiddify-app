@@ -2276,6 +2276,7 @@
       "errors": "Errores",
       "fieldNotRead": "No se pudo leer, por eso no se usa",
       "realityRejected": "El servidor no aceptó esta app: es probable que el enlace esté desactualizado (cambió su clave, su short id o el nombre del servidor). Vuelve a pedir el enlace a tu proveedor y comprueba que la fecha y la hora del dispositivo sean correctas.",
+      "psiphonRefused": "Psiphon no pudo conectarse al servidor de este proxy. Prueba con WARP o con otro proxy.",
       "keepLoaded": "Fijar proxy",
       "keepLoadedBody": "Se queda cargado y probado junto a los más rápidos, sea cual sea su ping.",
       "changeCountry": "Cambiar de país",

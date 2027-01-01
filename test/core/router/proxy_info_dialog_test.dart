@@ -132,6 +132,24 @@ void main() {
     expect(find.text(reason), findsOneWidget, reason: "the core's own words stay");
   });
 
+  // #3215: the Psiphon server's refusal read as a fault of the proxy or the tunnel
+  testWidgets('a proxy whose server Psiphon does not reach says what to change', (tester) async {
+    const reason =
+        'psiphon is connected, but its server could not or would not connect to this destination: '
+        'ssh: rejected: administratively prohibited';
+    final t = await show(tester, OutboundInfo(tag: 'proxy', tagDisplay: 'proxy', urlTestDelay: 65535, error: reason));
+    expect(find.text(t.dialogs.proxyInfo.psiphonRefused), findsOneWidget);
+    expect(find.text(reason), findsOneWidget, reason: "the core's own words stay");
+  });
+
+  testWidgets('a Psiphon without a tunnel does not say so', (tester) async {
+    final t = await show(
+      tester,
+      OutboundInfo(tag: 'proxy', tagDisplay: 'proxy', urlTestDelay: 65535, error: 'psiphon: no active tunnels'),
+    );
+    expect(find.text(t.dialogs.proxyInfo.psiphonRefused), findsNothing);
+  });
+
   testWidgets('a proxy that works has no failure box', (tester) async {
     final t = await show(tester, OutboundInfo(tag: 'proxy', tagDisplay: 'proxy', urlTestDelay: 120));
     expect(find.text(t.dialogs.proxyInfo.error), findsNothing);

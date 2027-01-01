@@ -2276,6 +2276,7 @@
       "errors": "Fehler",
       "fieldNotRead": "Nicht lesbar, wird daher nicht verwendet",
       "realityRejected": "Der Server hat diese App nicht akzeptiert: Der Link ist wahrscheinlich veraltet (Schlüssel, Short-ID oder Servername wurden geändert). Holen Sie sich den Link erneut von Ihrem Anbieter und prüfen Sie, ob Datum und Uhrzeit des Geräts stimmen.",
+      "psiphonRefused": "Psiphon konnte keine Verbindung zum Server dieses Proxys herstellen. Versuchen Sie es mit WARP oder einem anderen Proxy.",
       "keepLoaded": "Proxy anheften",
       "keepLoadedBody": "Er bleibt neben den schnellsten geladen und getestet, egal wie hoch sein Ping ist.",
       "changeCountry": "Land ändern",

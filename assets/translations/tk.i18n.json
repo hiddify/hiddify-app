@@ -2276,6 +2276,7 @@
       "errors": "Ýalňyşlyklar",
       "fieldNotRead": "Okap bolmady, şonuň üçin ulanylmaýar",
       "realityRejected": "Serwer bu programmany kabul etmedi: baglanyşyk köne bolmagy mümkin (onuň açary, gysga id-si ýa-da serwer ady üýtgän). Baglanyşygy üpjün edijiňizden gaýtadan alyň we enjamyň senesiniň we wagtynyň dogrudygyny barlaň.",
+      "psiphonRefused": "Psiphon bu proksiniň serwerine birigip bilmedi. WARP-y ýa-da başga proksini synap görüň.",
       "keepLoaded": "Proksini berkit",
       "keepLoadedBody": "Pingi nähili bolsa-da, iň çaltlaryň ýanynda ýüklenen we barlanan bolup galýar.",
       "changeCountry": "Ýurdy üýtget",

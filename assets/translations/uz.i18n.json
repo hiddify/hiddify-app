@@ -2276,6 +2276,7 @@
       "errors": "Xatolar",
       "fieldNotRead": "O‘qib bo‘lmadi, shuning uchun ishlatilmaydi",
       "realityRejected": "Server bu ilovani qabul qilmadi: havola ehtimol eskirgan (uning kaliti, short id yoki server nomi o‘zgargan). Havolani provayderingizdan qayta oling va qurilmaning sanasi va vaqti to‘g‘riligini tekshiring.",
+      "psiphonRefused": "Psiphon bu proksining serveriga ulana olmadi. WARP yoki boshqa proksini sinab ko‘ring.",
       "keepLoaded": "Proksini mahkamlash",
       "keepLoadedBody": "Pingi qanday bo‘lishidan qat’i nazar, u eng tezlar yonida yuklangan va tekshirilgan holda qoladi.",
       "changeCountry": "Davlatni o‘zgartirish",

@@ -2276,6 +2276,7 @@
       "errors": "Xətalar",
       "fieldNotRead": "Oxuna bilmədi, ona görə istifadə olunmur",
       "realityRejected": "Server bu tətbiqi qəbul etmədi: keçid çox güman ki köhnəlib (açarı, short id-si və ya server adı dəyişib). Keçidi provayderinizdən yenidən alın və cihazın tarix və saatının düzgün olduğunu yoxlayın.",
+      "psiphonRefused": "Psiphon bu proksinin serverinə qoşula bilmədi. WARP-ı və ya başqa proksini sınayın.",
       "keepLoaded": "Proksini sanc",
       "keepLoadedBody": "Pinqindən asılı olmayaraq ən sürətlilərin yanında yüklənmiş və yoxlanılmış qalır.",
       "changeCountry": "Ölkəni dəyiş",

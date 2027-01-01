@@ -77,6 +77,10 @@ class ConnectionHealthSheet extends ConsumerWidget {
 
     // the first thing that stops the traffic, in the order the steps connect
     final (summaryState, summary) = switch (health) {
+      _ when health.refusedByPsiphon && hopState == HealthState.ok => (
+        HealthState.failed,
+        t.dialogs.proxyInfo.psiphonRefused,
+      ),
       _ when health.core != HealthState.ok => (
         health.core,
         health.core == HealthState.failed ? h.coreNone : h.coreTesting,
@@ -126,7 +130,7 @@ class ConnectionHealthSheet extends ConsumerWidget {
       onTap: () => setChain(chain == null),
       trailing: Switch(value: chain != null, onChanged: setChain),
       actions: [
-        if (chain != null && hopState == HealthState.failed)
+        if (chain != null && (hopState == HealthState.failed || health.refusedByPsiphon))
           OutlinedButton(
             onPressed: () {
               Navigator.of(context).pop();

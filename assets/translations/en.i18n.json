@@ -2270,6 +2270,7 @@
       "errors": "Errors",
       "fieldNotRead": "Couldn’t be read, so it isn’t used",
       "realityRejected": "The server did not accept this app: the link is likely out of date (its key, short id or server name changed). Get the link again from your provider, and check that the device date and time are correct.",
+      "psiphonRefused": "Psiphon couldn’t connect to this proxy’s server. Try WARP or another proxy.",
       "keepLoaded": "Pin proxy",
       "keepLoadedBody": "It stays loaded and tested beside the fastest ones, whatever its ping.",
       "changeCountry": "Change country",

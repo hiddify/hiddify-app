@@ -2276,6 +2276,7 @@
       "errors": "오류",
       "fieldNotRead": "읽을 수 없어 사용하지 않습니다",
       "realityRejected": "서버가 이 앱을 받아들이지 않았습니다. 링크가 오래되었을 가능성이 높습니다(키, short id 또는 서버 이름이 변경됨). 제공자에게 링크를 다시 받고, 기기의 날짜와 시간이 올바른지 확인하세요.",
+      "psiphonRefused": "Psiphon이 이 프록시의 서버에 연결하지 못했습니다. WARP 또는 다른 프록시를 사용해 보세요.",
       "keepLoaded": "프록시 고정",
       "keepLoadedBody": "핑과 상관없이 가장 빠른 프록시와 함께 로드된 채 테스트됩니다.",
       "changeCountry": "국가 변경",

@@ -2276,6 +2276,7 @@
       "errors": "Hatalar",
       "fieldNotRead": "Okunamadı, bu yüzden kullanılmıyor",
       "realityRejected": "Sunucu bu uygulamayı kabul etmedi: bağlantı büyük olasılıkla eski (anahtarı, short id'si veya sunucu adı değişti). Bağlantıyı sağlayıcınızdan yeniden alın ve cihazın tarih ile saatinin doğru olduğunu kontrol edin.",
+      "psiphonRefused": "Psiphon bu proxy’nin sunucusuna bağlanamadı. WARP’ı veya başka bir proxy’yi deneyin.",
       "keepLoaded": "Proxy'yi sabitle",
       "keepLoadedBody": "Pingi ne olursa olsun, en hızlıların yanında yüklü ve test edilmiş kalır.",
       "changeCountry": "Ülkeyi değiştir",

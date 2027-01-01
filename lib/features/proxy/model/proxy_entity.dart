@@ -218,6 +218,11 @@ class ActiveProxyCardData {
 }
 
 extension OutboundInfoCard on OutboundInfo {
+  /// Psiphon is up, but its server did not open the connection to this proxy's server (hiddify-sing-box
+  /// protocol/psiphon/h_refused.go): its rules forbid the address, or that server did not answer it (#3215).
+  bool get refusedByPsiphon =>
+      error.contains('psiphon is connected, but its server could not or would not connect to this destination');
+
   /// The name, without the core's hidden suffix.
   String get name => _sanitizedTag(tag);
 

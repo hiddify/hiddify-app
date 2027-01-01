@@ -2276,6 +2276,7 @@
       "errors": "Kesalahan",
       "fieldNotRead": "Tidak dapat dibaca, jadi tidak digunakan",
       "realityRejected": "Server tidak menerima aplikasi ini: tautannya kemungkinan sudah usang (kunci, short id, atau nama servernya berubah). Dapatkan lagi tautannya dari penyedia Anda, dan pastikan tanggal serta waktu perangkat sudah benar.",
+      "psiphonRefused": "Psiphon tidak dapat terhubung ke server proxy ini. Coba WARP atau proxy lain.",
       "keepLoaded": "Sematkan proxy",
       "keepLoadedBody": "Proxy tetap dimuat dan diuji bersama yang tercepat, berapa pun pingnya.",
       "changeCountry": "Ganti negara",

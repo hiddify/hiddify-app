@@ -23,6 +23,25 @@ OutboundGroupList _list({required OutboundInfo pick, int fastest = 80, OutboundI
 );
 
 void main() {
+  // #3215
+  test('a server the Psiphon unblocker does not reach is told apart from a dead one', () {
+    ConnectionHealth health(String error, {ChainStatus chain = ChainStatus.unblocker, int delay = _timeout}) =>
+        ConnectionHealth.from(
+          const NoAvailableProxies(),
+          _list(
+            pick: _proxy('mine', delay)..error = error,
+            hop: _proxy('psiphon', 90, status: Status.READY),
+          ),
+          chain,
+        );
+    const refused =
+        'psiphon is connected, but its server could not or would not connect to this destination: ssh: rejected';
+    expect(health(refused).refusedByPsiphon, isTrue);
+    expect(health('timeout').refusedByPsiphon, isFalse);
+    expect(health(refused, delay: 90).refusedByPsiphon, isFalse);
+    expect(health(refused, chain: ChainStatus.extraSecurity).refusedByPsiphon, isFalse);
+  });
+
   test('a dead pick while lowest works offers the fastest', () {
     final h = ConnectionHealth.from(const Connected(), _list(pick: _proxy('mine', _timeout)), ChainStatus.off);
     expect(h.pick, HealthState.failed);

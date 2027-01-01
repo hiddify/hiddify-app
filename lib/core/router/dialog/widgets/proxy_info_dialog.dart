@@ -469,7 +469,15 @@ class _Errors extends ConsumerWidget {
     final reason = proxy.error;
     final items = [
       if (reason.isNotEmpty)
-        (title: info.error, note: _isRealityRejected(reason) ? info.realityRejected : null, reason: reason),
+        (
+          title: info.error,
+          note: switch (reason) {
+            _ when _isRealityRejected(reason) => info.realityRejected,
+            _ when proxy.refusedByPsiphon => info.psiphonRefused,
+            _ => null,
+          },
+          reason: reason,
+        ),
       for (final field in proxy.fieldErrors) (title: field.name, note: info.fieldNotRead, reason: field.reason),
     ];
     return DecoratedBox(

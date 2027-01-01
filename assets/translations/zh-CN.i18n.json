@@ -2270,6 +2270,7 @@
       "errors": "错误",
       "fieldNotRead": "无法读取，因此未使用",
       "realityRejected": "服务器不接受此应用：链接很可能已过期（其密钥、短 ID 或服务器名称已更改）。请向服务商重新获取链接，并检查设备的日期和时间是否正确。",
+      "psiphonRefused": "Psiphon 无法连接到此代理的服务器。请尝试 WARP 或其他代理。",
       "keepLoaded": "固定代理",
       "keepLoadedBody": "无论延迟多高，它都会和最快的代理一起保持加载并接受测试。",
       "changeCountry": "更改国家",

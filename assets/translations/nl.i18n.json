@@ -2276,6 +2276,7 @@
       "errors": "Fouten",
       "fieldNotRead": "Kon niet worden gelezen en wordt dus niet gebruikt",
       "realityRejected": "De server heeft deze app niet geaccepteerd: de link is waarschijnlijk verouderd (de sleutel, short id of servernaam is gewijzigd). Haal de link opnieuw op bij je aanbieder en controleer of de datum en tijd van het apparaat kloppen.",
+      "psiphonRefused": "Psiphon kon geen verbinding maken met de server van deze proxy. Probeer WARP of een andere proxy.",
       "keepLoaded": "Proxy vastzetten",
       "keepLoadedBody": "Hij blijft geladen en getest naast de snelste, wat zijn ping ook is.",
       "changeCountry": "Land wijzigen",

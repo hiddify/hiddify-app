@@ -96,6 +96,10 @@ class ConnectionHealth {
     };
   }
 
+  /// The picked server is down because the Psiphon unblocker, itself up, does not reach it.
+  bool get refusedByPsiphon =>
+      chain == ChainType.unblocker && pick == HealthState.failed && (server?.refusedByPsiphon ?? false);
+
   /// The hop is up but its ping times out, as opposed to the hop failing to set up.
   bool get hopNoReply => hop?.status == Status.READY && hopState == HealthState.failed;
 
