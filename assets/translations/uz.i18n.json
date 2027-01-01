@@ -44,6 +44,7 @@
     "hide": "Yashirish",
     "exit": "Chiqish",
     "reset": "Asliga qaytarish",
+    "invalidValue": "Yaroqsiz qiymat",
     "done": "Tayyor",
     "decline": "Rad etish",
     "agree": "Qabul qilish",
@@ -103,11 +104,53 @@
   "pages": {
     "home": {
       "title": "Bosh sahifa",
-      "quickSettings": "Tezkor sozlamalar"
+      "quickSettings": "Tezkor sozlamalar",
+      "quickSettingsEdit": "Bu varaq ko‘rsatadigan sozlamalarni tanlang",
+      "quickSettingsCustomize": "Sozlash",
+      "quickSettingsEditDone": "Tayyor",
+      "tapProfileToSwitch": "Profilni almashtirish uchun profilni bosing"
+    },
+    "homeWidget": {
+      "openApp": "Hiddify’ni ochish",
+      "tapAgainToStop": "To‘xtatish uchun yana bosing",
+      "actions": {
+        "update": "Obunani yangilash",
+        "profile": "Profilni tanlash",
+        "extra": "Qo‘shimcha xavfsizlik",
+        "unblocker": "Blokdan chiqargich",
+        "ipv6": "IPv6",
+        "apps": "Ilovalar bo‘yicha marshrutlash",
+        "lan": "Ulanishni ulashish",
+        "killswitch": "Kill switch",
+        "mode": "Proksi rejimi"
+      },
+      "config": {
+        "title": "Vidjet sozlamalari",
+        "buttons": "Tugmalar",
+        "buttonsHint": "Vidjet ostida bir qatorda ko‘rsatiladi",
+        "save": "Saqlash",
+        "noProfiles": "Profillaringiz shu yerda ko‘rinishi uchun Hiddify’ni bir marta oching."
+      }
     },
     "proxies": {
       "title": "Proksilar",
       "sort": "Proksilarni saralash",
+      "filter": {
+        "title": "Proksilarni filtrlash",
+        "hopNote": "Faqat $hop proksilarini “$profile” profilidan olganda ishlatiladi.",
+        "subtitle": "Faqat mos proksilar ishlaydi. Sekinroqlari dam oladi.",
+        "maxPing": "Eng yuqori ping (ms)",
+        "currentPing": "Joriy proksi: $ping ms",
+        "more": "Qo‘shimcha parametrlar",
+        "protocol": "Protokol",
+        "any": "Istalgan",
+        "clear": "Tozalash",
+        "noMatch": "Filtrga mos proksi yo‘q",
+        "hide": "Yashirish",
+        "insecure": "Xavfsiz emas",
+        "invalid": "Yaroqsiz"
+      },
+      "invalidConfig": "Bu konfiguratsiyada xato bor, shuning uchun ulana olmaydi",
       "testDelay": "Kechikishni tekshirish",
       "empty": "Mavjud proksi yo‘q",
       "connectToSeeProxies": "Proksilarni ko‘rish uchun ulaning",
@@ -116,23 +159,40 @@
       "unknownIp": "Noma’lum IP",
       "checkingIp": "IP tekshirilmoqda…",
       "switchFailed": "Bu proksiga o‘tib bo‘lmadi. Qayta urinib ko‘ring.",
+      "testFailed": "Proksilarni tekshirib bo‘lmadi. Qayta urinib ko‘ring.",
       "notResponding": "Javob bermayapti",
       "noneResponding": "Hech bir proksi javob bermayapti",
+      "mainGroup": "Asosiy",
+      "ruleGroupNote": "Marshrutlash qoidasi bu saytlarni shu guruh orqali yuboradi: nomi “${filter}” ga mos keladigan proksilar. Ulardan birini tanlang yoki “Eng tez” tanlasin.",
+      "deepSearch": {
+        "title": "Qidirish davom etsinmi?",
+        "message": "${name} bir daqiqa davomida o‘tish yo‘lini (WARP endpoint yoki Psiphon yo‘nalishi) qidirdi, lekin topolmadi. Chuqur qidiruv vaqt chegarasiz qidirishda davom etadi. Bu bir necha soat olishi, batareya va protsessorni ko‘p sarflashi mumkin.",
+        "start": "Chuqur qidiruv",
+        "notNow": "Hozir emas",
+        "failed": "Chuqur qidiruvni boshlab bo‘lmadi.",
+        "regionTitle": "${region} da server yo‘qmi?",
+        "regionMessage": "${name} bir daqiqa davomida ${region} da Psiphon serverini qidirdi, lekin hech biriga yetib bormadi: bu tarmoq u yerdagi barcha serverlarni bloklayotgan bo‘lishi mumkin. Istalgan davlat bilan Psiphon ancha ko‘p serverlardan foydalana oladi va CDN orqali yo‘naltiradi. Chuqur qidiruv faqat ${region} da vaqt chegarasiz qidirishda davom etadi; bu bir necha soat olishi, batareya va protsessorni ko‘p sarflashi mumkin.",
+        "anyRegion": "Istalgan davlatdan foydalanish"
+      },
       "sortOptions": {
         "unsorted": "Standart",
         "name": "Alifbo bo‘yicha",
         "delay": "Kechikish bo‘yicha",
         "usage": "Foydalanish bo‘yicha",
         "upload": "Yuborish tezligi bo‘yicha",
-        "download": "Yuklab olish tezligi bo‘yicha"
+        "download": "Yuklab olish tezligi bo‘yicha",
+        "lastUse": "Oxirgi foydalanish bo‘yicha"
       },
       "ipInfo": {
         "address": "IP manzil",
         "country": "Davlat",
-        "organization": "Tashkilot"
+        "organization": "Tashkilot",
+        "serverCountry": "Server davlati",
+        "exitCountry": "Chiqish davlati"
       },
       "delay": {
         "result": "Kechikish: ${delay}ms",
+        "ping": "${ms} ms",
         "timeout": "Kechikishni tekshirish vaqti tugadi",
         "unavailable": "Mavjud emas",
         "testing": "Kechikish: tekshirilmoqda…"
@@ -147,6 +207,16 @@
         "resting": "Uxlayapti"
       },
       "signalStyle": "Signal uslubi",
+      "usedBefore": "Avval ishlatilgan",
+      "clearUsedMarks": "Ishlatilgan belgilarni tozalash",
+      "clearUsedMarksFailed": "Ishlatilgan belgilarni tozalab bo‘lmadi. Qayta urinib ko‘ring.",
+      "flag": {
+        "title": "Bayroq ko‘rsatadi",
+        "bubble": "Chiqish, server pufakchada",
+        "both": "Server va chiqish, bo‘lingan",
+        "server": "Server davlati",
+        "exit": "Chiqish davlati"
+      },
       "keepTop": {
         "picking": "$count tadan eng tez $keep tasi tanlanmoqda…",
         "pickingBody": "Barcha proksilar bir marta tekshiriladi, keyin faqat eng tezlari ishlashda qoladi.",
@@ -171,6 +241,8 @@
         "restingHint": "Uxlayotgan proksi yuklanmagan. Uyg‘otish uchun bosing: u yuklanadi va tekshiriladi. Mahkamlash uchun uzoq bosib turing.",
         "restingTitle": "$n ta proksi mudrayapti",
         "restingWhy": "Faqat eng tezlari uyg‘oq qoladi, shunda qurilmangiz tez ishlaydi, batareya va trafik tejaladi. Uyg‘otish uchun istalganini bosing.",
+        "retest": "Qayta tekshirish",
+        "retesting": "Tekshirilmoqda… $n ta qoldi",
         "fasterElsewhere": "Boshqa hududlardagi $n ta proksi tezroq",
         "anyRegion": "Barcha hududlarni ko‘rsatish",
         "running": "ishlayapti",
@@ -178,6 +250,7 @@
         "untested": "tekshirilishi kerak…",
         "modeTop": "Eng tez $keep ta",
         "modeWorking": "Faqat ishlaydiganlar",
+        "modeWorkingMax": "Ishlaydiganlar · $n tagacha",
         "modeChosen": "Siz tanlaganlar",
         "onlyAnswer": "Eng tez $keep ta · faqat $n tasi javob beradi",
         "working": "ishlaydi",
@@ -187,7 +260,13 @@
         "test": "Yuborish tezligini tekshirish",
         "failed": "Tezlik testini boshlab bo‘lmadi",
         "hint": "Bosish: yuborish tezligi · Bosib turish: yuklab olish tezligi",
-        "hintBoth": "Bosish: ikkala tezlik · Bosib turish: yuklab olish tezligi"
+        "hintBoth": "Bosish: ikkala tezlik · Bosib turish: yuklab olish tezligi",
+        "queued": "Tekshirilish navbatini kutmoqda"
+      },
+      "speedCheck": {
+        "title": "Avtomatik tezlik tekshiruvi",
+        "passed": "${seconds} soniyada o‘tdi",
+        "failed": "Muvaffaqiyatsiz"
       },
       "speedTest": {
         "title": "Tezlik testi",
@@ -212,7 +291,10 @@
         "cleared": "Tozalandi",
         "which": "Qaysi proksilar",
         "shown": "Ko‘rsatilgan ($n)",
-        "chosen": "Tanlangan ($n)"
+        "chosen": "Tanlangan ($n)",
+        "untested": "Tekshirilmagan ($n)",
+        "parallel": "Bir vaqtdagi proksilar",
+        "parallelNote": "Bir nechtasini bir vaqtda tekshirish tezroq, lekin ular internetingizni bo‘lishadi, shuning uchun har birining tezligi pastroq ko‘rinadi. Birma-bir tekshirish eng aniq natija beradi."
       },
       "single": {
         "share": "Ulashish",
@@ -224,6 +306,24 @@
         "editConfirm": "Nusxalash va tahrirlash",
         "savedAsProfile": "“${name}” yangi profiliga nusxalandi",
         "failed": "Bu proksining konfiguratsiyasini o‘qib bo‘lmadi"
+      },
+      "insecure": {
+        "badge": "Xavfsiz emas",
+        "title": "Bu proksi xavfsiz emas",
+        "plaintext": "Bu qurilma bilan proksi server orasidagi trafikni hech narsa shifrlamaydi: u TLS ishlatmaydi va o‘zining shifrlashi ham yo‘q. Tarmog‘ingiz, internet provayderingiz yoki uni filtrlayotgan har kim siz yuborgan va olgan ma’lumotni o‘qiy va o‘zgartira oladi.",
+        "noCipher": "Bu proksining shifrlashi o‘chirilgan (“none” usuli) va uning o‘rniga TLS ham yo‘q. Tarmog‘ingiz, internet provayderingiz yoki uni filtrlayotgan har kim siz yuborgan va olgan ma’lumotni o‘qiy va o‘zgartira oladi.",
+        "weakCipher": "Bu proksi trafikni faqat zaif usul (masalan, table, rc4 yoki xor) bilan chalkashtiradi, yo‘ldagi har kim uni ocha oladi, shuning uchun uni o‘qish va o‘zgartirish mumkin.",
+        "tlsInsecure": "Bu proksi TLS’ni mahkamlangan sertifikatsiz xavfsiz bo‘lmagan rejimda ishlatadi: u istalgan sertifikatni qabul qiladi, shuning uchun yo‘ldagi har kim serverning o‘rnini egallab, trafigingizni o‘qiy yoki o‘zgartira oladi.",
+        "unknown": "Yadro bu proksini xavfsiz emas deb belgiladi ($reason).",
+        "advice": "HTTPS’li saytlar himoyalangan bo‘lib qoladi, lekin qolgan hamma narsa, jumladan DNS va kirgan saytlaringiz ko‘rinib turadi. TLS, REALITY yoki o‘z shifrlashi bor proksini tanlang yoki provayderingizdan xavfsiz konfiguratsiya so‘rang."
+      },
+      "serverUpgrade": {
+        "badge": "Server yangilanishi kerak",
+        "title": "Bu serverni yangilash kerak",
+        "realityClassicalKeyShare": "Bu REALITY serveri Hiddify’ning joriy versiyalari handshake’iga javob bermadi, shuning uchun Hiddify unga eskiroq, kichikroq handshake bilan ulanadi. Bu zaxira usul vaqtinchalik va ${date} sanasida olib tashlanadi: undan keyin server yangilanmasa, Hiddify bilan ishlamay qoladi.",
+        "unknown": "Bu server ${date} sanasida olib tashlanadigan moslik rejimiga ($id) tayanadi.",
+        "advice": "Agar bu serverni o‘zingiz boshqarsangiz, uning Xray yadrosini eng so‘nggi versiyaga yangilang (3x-ui, Marzban yoki panelingizda). Aks holda bu xabarni provayderingizga yuboring.",
+        "profile": "Bu profildagi serverni yangilash kerak"
       }
     },
     "profiles": {
@@ -267,14 +367,146 @@
           "footer": "Bu sahifa faqat televizorda “Profil qo‘shish” ochiq turganda va faqat mahalliy tarmog‘ingizda ishlaydi."
         }
       },
+      "fromDevice": {
+        "button": "Boshqa qurilma",
+        "title": "Boshqa qurilmadan qo‘shish",
+        "scan": "Hiddify o‘rnatilgan telefonda Ulashish › Boshqa qurilmaga yuborish bo‘limidagi bu kodni skanerlang. Yoki uni istalgan telefon kamerasi bilan skanerlang yoki quyidagi manzilni boshqa qurilmadagi Hiddify’ga yoki brauzerga kiriting.",
+        "sameNetwork": "Ikkala qurilma ham bir xil mahalliy tarmoqda bo‘lishi kerak. Xavfsizlik devori so‘rasa, Hiddify’ga xususiy tarmoqlarda ruxsat bering.",
+        "noNetwork": "Bu kompyuter mahalliy tarmoqda emas. Boshqa qurilmadan havola qo‘shish uchun uni Wi-Fi yoki kabelga ulang.",
+        "locked": "Noto‘g‘ri kod juda ko‘p kiritildi, shuning uchun bu bloklandi. Yangi kod olish uchun buni yopib, qayta oching.",
+        "received": "Boshqa qurilmadan qabul qilindi",
+        "from": "$address manzilidan",
+        "page": {
+          "title": "Kompyuteringizdagi Hiddify’ga yuborish",
+          "intro": "Obunani kompyuteringizga to‘rt oddiy qadamda qo‘shing.",
+          "steps": {
+            "network": {
+              "title": "Bir xil tarmoqqa ulaning",
+              "body": "Bu qurilma va kompyuter bir xil mahalliy tarmoqda bo‘lishi kerak, aks holda bu sahifa kompyuterga yetib bormaydi."
+            },
+            "copy": {
+              "title": "Havolani nusxalang",
+              "body": "Provayderingizdan obuna havolasini yoki istalgan proksi havolasi yoki konfiguratsiyani nusxalang."
+            },
+            "paste": {
+              "title": "Bu yerga joylang",
+              "body": "Pastdagi maydonni bosing, havolani joylang, so‘ng “Yuborish” tugmasini bosing."
+            },
+            "confirm": {
+              "title": "Kompyuterda tasdiqlang",
+              "body": "Havola kompyuterdagi Hiddify’da ko‘rinadi. U yerda “Import qilish” tugmasini bosing. Siz bosmaguncha hech narsa qo‘shilmaydi."
+            }
+          },
+          "label": "Obuna havolasi",
+          "hint": "Obuna havolasi yoki konfiguratsiyani joylang",
+          "send": "Yuborish",
+          "sentTitle": "Kompyuteringizga yuborildi",
+          "sent": "Endi qo‘shish uchun kompyuterda “Import qilish” tugmasini bosing. Quyida yana bir havola yuborishingiz mumkin.",
+          "empty": "Avval havolani joylang.",
+          "footer": "Bu sahifa faqat kompyuterdagi Hiddify’da “Boshqa qurilma” ochiq turganda va faqat mahalliy tarmog‘ingizda ishlaydi."
+        }
+      },
+      "qrImage": {
+        "button": "Ekrandagi QR",
+        "found": {
+          "one": "$n ta QR kod topildi",
+          "other": "$n ta QR kod topildi"
+        },
+        "add": {
+          "one": "$n ta profil qo‘shish",
+          "other": "$n ta profil qo‘shish"
+        },
+        "noCode": "QR kod topilmadi",
+        "unreadable": "Rasmni o‘qib bo‘lmadi",
+        "failed": "Ekranni suratga olib bo‘lmadi",
+        "unsupported": "Bu kompyuter ilovalarga ekranni suratga olishga ruxsat bermaydi. QR kodni rasm sifatida saqlang va “Fayl” orqali qo‘shing.",
+        "permission": {
+          "title": "Ekranni yozib olishga ruxsat bering",
+          "message": "Tizim sozlamalarida Hiddify’ni yoqing.",
+          "openSettings": "Sozlamalarni ochish"
+        }
+      },
+      "addFrom": {
+        "clipboardTip": "Havola, konfiguratsiya yoki QR kod rasmi · $shortcut",
+        "fileTip": "Profil fayli yoki QR kod rasmi",
+        "screenTip": "Ekrandagi QR kodni tanlang",
+        "clipboardNoText": "Avval havola yoki konfiguratsiyani nusxalang",
+        "clipboardEmpty": "Avval havola, konfiguratsiya yoki QR kod rasmini nusxalang",
+        "fileEmpty": "Bu faylda profil yoki QR kod yo‘q"
+      },
+      "severalLinks": {
+        "title": "${n} ta profil qo‘shilsinmi?",
+        "message": "Matnda quyidagilarga havolalar bor:\n${hosts}",
+        "all": "Hammasini qo‘shish",
+        "one": "Faqat birinchisini"
+      },
+      "duplicate": {
+        "title": "Profil allaqachon qo‘shilgan",
+        "message": "“${name}” profillaringiz orasida allaqachon bor. Shu profildan foydalanasizmi yoki uning nusxasini yangi profil sifatida qo‘shasizmi?",
+        "useExisting": "Mavjudidan foydalanish",
+        "addCopy": "Nusxasini qo‘shish"
+      },
       "update": "Profilni yangilash",
       "viewAllProfiles": "Barcha profillarni ko‘rish",
       "activeProfileName": "Faol profil nomi: “${name}”",
       "nonActiveProfileName": "“${name}” profilini faol qilib tanlash",
+      "serverless": "Serversiz",
+      "serverlessHint": "Faqat serversiz: uning proksilari saytlarga to‘g‘ridan-to‘g‘ri ulanadi, oradagi server yo‘q. IP bo‘yicha bloklangan saytlarga yetib bo‘lmaydi.",
       "freeSubNotFound": "Bepul obuna topilmadi",
       "freeSubNotFoundForRegion": "“${region}” uchun bepul obuna topilmadi",
       "failedToLoad": "Yuklab bo‘lmadi",
       "updateSubscriptions": "Obunalarni yangilash",
+      "credentials": {
+        "subscriptionTitle": "Obunaga kiring",
+        "subscriptionMsg": "Bu havola serveri foydalanuvchi nomi va parolni so‘raydi. Ular profil havolasida saqlanadi.",
+        "openvpnTitle": "OpenVPN serveriga kiring",
+        "openvpnMsg": "“${name}” foydalanuvchi nomi va parolni so‘raydi. Ular profilda saqlanadi.",
+        "sstpTitle": "SSTP serveriga kiring",
+        "openconnectTitle": "OpenConnect serveriga kiring",
+        "wrong": "Foydalanuvchi nomi yoki parol noto‘g‘ri. Qayta urinib ko‘ring.",
+        "username": "Foydalanuvchi nomi",
+        "trustTitle": "Bu serverga ishonasizmi?",
+        "trustMsg": "“${name}” sertifikati profilidagi vakolatli tashkilot tomonidan imzolanmagan. Unga faqat bu serverni bilsangiz ishoning, masalan, provayderingiz sizga shu barmoq izini bergan bo‘lsa. Shunda profil faqat shu sertifikatni qabul qiladi.",
+        "trustChangedMsg": "“${name}” sertifikati siz ishongan sertifikat emas. Kimdir ulanishni tutib olayotgan bo‘lishi mumkin. Yangisiga faqat provayderingiz uning o‘zgarganini aytgan bo‘lsa ishoning.",
+        "fingerprint": "SHA-256 barmoq izi",
+        "publicKeyFingerprint": "Ochiq kalitning SHA-256 barmoq izi",
+        "trust": "Ishonish",
+        "saved": "Saqlandi, qayta ulanmoqda",
+        "saveFailed": "Uni profilda saqlab bo‘lmadi",
+        "challengeMsg": "“${name}” ga kirish uchun yana bir qadam kerak. Javobingiz saqlanmaydi.",
+        "challengeAnswer": "Kod",
+        "challengeFailed": "Server bu javobni endi kutmayapti. Qayta urinish uchun qayta ulaning.",
+        "browserMsg": "Ochilgan brauzer oynasida “${name}” ga kiring.",
+        "browserMissing": "Kirish uchun Chrome, Edge yoki Chromium o‘rnating, so‘ng qayta ulaning.",
+        "browserFailed": "Kirish sahifasi ochilmadi. Qayta urinish uchun qayta ulaning.",
+        "browserOldSystem": "Bu sahifa yuklanmasa, tizimingizni yangilang: VPN rejimida kirish uchun ${system} yoki undan yangisi kerak."
+      },
+      "protection": {
+        "fullMsg": "Bu profil provayderi tomonidan shifrlangan. U bilan ulanishingiz mumkin, lekin uning konfiguratsiyasini ko‘rib, tahrirlab yoki ulashib bo‘lmaydi.",
+        "fieldsMsg": "Bu profilning serverlari, manzillari va sirlari shifrlangan. Uning boshqa sozlamalarini o‘zgartirishingiz mumkin.",
+        "cannotUnderstand": "Bu havolani tushunmayapman. Agar bu shifrlangan kontent bo‘lsa, uning parolini kiriting.",
+        "subscriptionLocked": "Bu obuna qulflangandek ko‘rinadi. Shunday bo‘lsa, uning parolini kiriting. Ilova parolni keyingi yangilanishlar uchun profil bilan birga saqlaydi.",
+        "wrongPassword": "Parol noto‘g‘ri. Qayta urinib ko‘ring.",
+        "password": "Parol",
+        "showPassword": "Parolni ko‘rsatish",
+        "hidePassword": "Parolni yashirish",
+        "encryptedValue": "Shifrlangan",
+        "replace": "Almashtirish",
+        "unlock": "Parol bilan qulfni ochish",
+        "unlockMsg": "Bu profilni oddiy profilga aylantirish uchun provayder bergan shifrni ochish parolini kiriting.",
+        "unlocked": "Profil endi oddiy profil",
+        "cannotOpen": "Hiddify’ning bu yig‘masi ilova uchun shifrlangan konfiguratsiyalarni ocha olmaydi. Rasmiy yig‘madan foydalaning.",
+        "notALinkOrConfig": "Shifrlangan kontentni ochib bo‘lmadi: ${reason}",
+        "persian": "Forscha",
+        "english": "Inglizcha",
+        "lockPassword": "Parol (ixtiyoriy)",
+        "length": "${chars} belgi, ${sms} SMS",
+        "decryptionPassword": "Shifrni ochish paroli (ixtiyoriy)",
+        "decryptionPasswordHint": "Faqat u bilan konfiguratsiyani yana oddiy holatga qaytarish mumkin",
+        "publicKey": "Konfiguratsiyani shifrlash uchun ochiq kalit",
+        "publicKeyMsg": "Provayderlar konfiguratsiyalarni Hiddify uchun shu kalit bilan shifrlaydi (HiddifyCli config encrypt)."
+      },
+      "reorder": "Tartibini o‘zgartirish uchun suring",
       "share": {
         "title": "Profilni ulashish",
         "scanHint": "Bu profilni qo‘shish uchun uni boshqa qurilmadagi Hiddify bilan skanerlang",
@@ -285,7 +517,91 @@
         "copy": "Nusxalash",
         "shareFile": "Ulashish",
         "saveFile": "Saqlash",
-        "tooLargeToCopy": "Vaqtinchalik xotira uchun juda katta: uni fayl sifatida ulashing yoki saqlang"
+        "tooLargeToCopy": "Vaqtinchalik xotira uchun juda katta: uni fayl sifatida ulashing yoki saqlang",
+        "toDevice": {
+          "button": "Boshqa qurilmaga yuborish",
+          "scanHint": "Boshqa qurilmada Hiddify’ni oching va profil qo‘shish uchun + tugmasini bosing: televizor kodni shu yerda ko‘rsatadi, kompyuter esa “Boshqa qurilma” ostida. So‘ng uni skanerlang. Ikkala qurilma ham bir xil tarmoqda bo‘lishi kerak.",
+          "typeHint": "Boshqa qurilmada Hiddify’ni oching, profil qo‘shish uchun + tugmasini bosing va “Boshqa qurilma” ni tanlang (televizor buni o‘zi ko‘rsatadi). U ko‘rsatgan manzilni kiriting. Ikkala qurilma ham bir xil tarmoqda bo‘lishi kerak.",
+          "typeLabel": "Manzil",
+          "send": "Yuborish",
+          "sent": "Yuborildi. Qo‘shish uchun boshqa qurilmada “Import qilish” tugmasini bosing.",
+          "notCode": "Bu Hiddify buning uchun ko‘rsatadigan manzil emas. Uni ko‘rsatish uchun boshqa qurilmada profil qo‘shish uchun + tugmasini bosing.",
+          "expired": "Boshqa qurilma bu manzilda havola qabul qilmaydi. Manzilni tekshiring yoki uni u yerda qayta oching va yangisidan foydalaning.",
+          "busy": "Boshqa qurilmada kutayotgan havolalar juda ko‘p. Ularni u yerda import qiling yoki bekor qiling, so‘ng qayta urinib ko‘ring.",
+          "unreachable": "Boshqa qurilmaga yetib bo‘lmadi. Ikkalasi ham bir xil tarmoqda ekaniga va uning xavfsizlik devori Hiddify’ga ruxsat berishiga ishonch hosil qiling."
+        },
+        "mode": {
+          "lockStep": "Qulflash",
+          "lockStepHint": "Uni Hiddify ilovasi uchun shifrlash",
+          "lockNone": "Yo‘q",
+          "lockNoneHint": "Istalgan kishi o‘qiy oladi",
+          "lockFields": "Muhim qismlar",
+          "lockFieldsHint": "Serverlar, manzillar va kalitlar shifrlanadi; qolgani tahrirlanadigan bo‘lib qoladi",
+          "lockWhole": "Hammasi",
+          "lockWholeHint": "Hammasi shifrlanadi; faqat Hiddify uni ishga tushira oladi",
+          "linkOnly": "Faqat havola yashiriladi: obuna kontenti serverdan oddiy holda keladi",
+          "noLockEncrypted": "Allaqachon shifrlangan: uni faqat yashirish mumkin",
+          "disguiseStep": "Yashirish",
+          "disguiseStepHint": "Uni oddiy matnga o‘xshatish",
+          "disguiseNone": "Oddiy",
+          "disguiseNoneHint": "Matn o‘z holicha",
+          "methodNames": {
+            "letters": "Harflar",
+            "mini": "Mini",
+            "compact": "So‘zlar",
+            "sentence": "Gaplar",
+            "stealth": "Yashirin",
+            "zwc": "Ko‘rinmas",
+            "compressed": "Siqilgan"
+          },
+          "methodHints": {
+            "letters": "Tilning harflari va raqamlari, eng qisqasi",
+            "mini": "Gap ichidagi qisqa kod",
+            "compact": "So‘zlar ro‘yxati, ovoz chiqarib o‘qish oson",
+            "sentence": "Tabiiy ko‘rinadigan gaplar",
+            "stealth": "Oddiy matndagi o‘xshash harflar, faqat bir necha bayt uchun",
+            "zwc": "Oddiy matndagi ko‘rinmas belgilar: faqat messenjerlar uchun, SMS ularni olib tashlashi mumkin",
+            "compressed": "Standart gz:// yoki zstd:// siqish; faqat uzun matn uchun qisqaroq, yashirilmaydi"
+          },
+          "addDecryptionPassword": "Shifrni ochish parolini qo‘shish",
+          "openStep": "Ochish paroli",
+          "openStepHint": "Matnni ochish uchun kerak",
+          "openNone": "Yo‘q",
+          "openDevice": "Qurilma ID’si",
+          "openPassword": "Parol",
+          "openNoneHint": "Hiddify bor istalgan kishi uni ocha oladi",
+          "openNoneReadableHint": "Hiddify bor istalgan kishi uni ocha oladi, matnning o‘zini esa o‘qish mumkin",
+          "openNoneDisguisedHint": "Yashirilgan matn har doim Hiddify ilovasi uchun shifrlanadi: istalgan Hiddify uni ochadi",
+          "openDeviceHint": "Hiddify uni o‘zi faqat shu ID’li qurilmada ochadi; boshqa joyda ID uning paroli bo‘ladi. Uni qabul qiluvchiniki qilish uchun uning ID’sini joylang. Bo‘sh qoldirilsa, faqat Hiddify ilovasi kerak bo‘ladi.",
+          "openPasswordHint": "Hiddify uni faqat shu parol bilan ochadi. Bo‘sh qoldirilsa, faqat Hiddify ilovasi kerak bo‘ladi.",
+          "deviceId": "Qurilma ID’si (HWID)",
+          "shareText": "Matnni yuborish",
+          "shareTextHint": "Matnning o‘zi, messenjer yoki SMS’ga",
+          "shareFile": "Faylni yuborish",
+          "shareFileHint": ".${ext} fayli, ilova sifatida",
+          "saveDevice": "Saqlash",
+          "saveDeviceHint": "Uni shu qurilmada .${ext} fayli sifatida saqlash",
+          "tooLongForMethod": "Bu matn unga juda uzun",
+          "qrShortest": "QR kod uchun o‘z holicha juda uzun: kod bir xil ma’lumotni eng qisqa shaklida saqlaydi",
+          "miniBefore": "Koddan oldingi matn",
+          "miniAfter": "Koddan keyingi matn",
+          "miniHint": "Kod ular orasiga qo‘yiladi. Tayyor gap uchun bo‘sh qoldiring.",
+          "carrierTitle": "Tashuvchi matn",
+          "carrierZwcHint": "Ko‘rinadigan xabar; ma’lumot uning ichida ko‘rinmas holda yashirinadi. Tayyori uchun bo‘sh qoldiring.",
+          "carrierStealthHint": "O‘xshash harflari ma’lumotni tashiydigan oddiy matn; u qancha uzun bo‘lsa, shuncha ko‘p sig‘adi. Tayyori uchun bo‘sh qoldiring.",
+          "langTitle": "Matn tili",
+          "langRu": "Rus tili",
+          "langZh": "Xitoy tili",
+          "noGain": "Foyda yo‘q",
+          "result": "Ulashishga tayyor",
+          "chars": "${n} belgi",
+          "sms": "${n} SMS",
+          "smsUnsupported": "SMS’da qo‘llab-quvvatlanmaydi: operatorlar ko‘rinmas belgilarni tashlab yuboradi. Uni messenjerda yuboring.",
+          "showAll": "Butun matnni ko‘rish uchun bosing",
+          "fullText": "Butun matn",
+          "viewQr": "QR kod",
+          "tooLongForQr": "QR kod uchun juda uzun: nusxalang, yuboring yoki saqlang"
+        }
       },
       "msg": {
         "save": {
@@ -294,7 +610,9 @@
         "invalidUrl": "URL noto‘g‘ri",
         "skippedLinks": "O‘qib bo‘lmagan konfiguratsiyalar: ${count}\n${reason}",
         "add": {
-          "failure": "Profil qo‘shib bo‘lmadi"
+          "failure": "Profil qo‘shib bo‘lmadi",
+          "filesPartial": "${added} ta qo‘shildi\n${failed} ta qo‘shilmadi: ${names}",
+          "tooManyLinks": "Havolalar juda ko‘p: ${count}\nBir vaqtda ${max} tagacha qo‘shing."
         },
         "update": {
           "success": "Profil yangilandi",
@@ -331,6 +649,42 @@
           "updateFailing": "Yangilanish doim xato beradi",
           "updateFailingSince": "Yangilanish ${date} sanasidan beri xato beradi"
         }
+      },
+      "updateAll": {
+        "title": "Obunalar yangilanmoqda",
+        "doneTitle": "Yangilash yakunlandi",
+        "preparing": "Tayyorgarlik ko‘rilmoqda…",
+        "progress": "${total} dan ${done}",
+        "background": "Fonda davom ettirish",
+        "pill": "Yangilanmoqda ${done}/${total}",
+        "pillDone": "Yangilash yakunlandi",
+        "waiting": "Kutilmoqda",
+        "updating": "Yangilanmoqda…",
+        "updated": "Yangilandi",
+        "local(plural, param=count)": {
+          "one": "Fayldan olingan $count profilni yangilash uchun havola yo‘q",
+          "other": "Fayllardan olingan $count profilni yangilash uchun havola yo‘q"
+        },
+        "stat": {
+          "updated": "Yangilandi",
+          "files": "Fayllar",
+          "failed": "Muvaffaqiyatsiz"
+        },
+        "allGood": "Barcha obunalar yangi",
+        "none": "Yangilanadigan obunalar yo‘q",
+        "gone": {
+          "title": "Endi mavjud emas",
+          "hint": "Provayder serveri bu obunalar mavjud emasligini aytmoqda. Ularni o‘chirasizmi?"
+        },
+        "stale": {
+          "title": "3 kundan ortiq xato bermoqda",
+          "hint": "Bu obunalar 3 kundan ortiq yangilanmadi. Ularni o‘chirasizmi?",
+          "since": "${date} sanasidan beri xato bermoqda",
+          "delete(plural, param=count)": {
+            "one": "$count ta o‘chirish",
+            "other": "$count ta o‘chirish"
+          }
+        }
       }
     },
     "profileDetails": {
@@ -338,6 +692,7 @@
       "lastUpdate": "Oxirgi yangilanish",
       "form": {
         "nameHint": "Profil nomi",
+        "nameOptionalHint": "Ixtiyoriy. Bo‘sh bo‘lsa, obunadan olinadi",
         "emptyName": "Nomi kiritilishi shart",
         "invalidUrl": "URL noto‘g‘ri",
         "urlHint": "To‘liq konfiguratsiya URL’i",
@@ -350,7 +705,195 @@
         "adminPreferenceAskEachTime": "Har safar so‘rash",
         "adminPreferencePreferAdmin": "Doim administrator ruxsatidan foydalanish",
         "adminPreferencePreferNoAdmin": "Doim administrator ruxsatisiz davom etish",
-        "adminPreferenceReset": "Administrator ruxsati haqida har safar so‘rash"
+        "adminPreferenceReset": "Administrator ruxsati haqida har safar so‘rash",
+        "chainAppSetting": "Ilova sozlamasi ($value)",
+        "chainProfileDefault": "Profilning standarti ($value)"
+      },
+      "filter": {
+        "keepNames": "Faqat mos nomlar",
+        "dropNames": "Mos nomlarni olib tashlash",
+        "namesHint": "Har qatorda bittadan: matn yoki muntazam ifoda",
+        "onlyThese": "Faqat shular",
+        "removeThese": "Shularni olib tashlash",
+        "onlyTheseHint": "Faqat belgilanganlar qoladi. Qolgan hammasi olib tashlanadi.",
+        "removeTheseHint": "Belgilanganlar olib tashlanadi. Qolgan hammasi qoladi.",
+        "noneLeft": "Filtr birorta ham proksi qoldirmasa, hammasi ishlatiladi.",
+        "noneLeftNow": "Filtr birorta ham proksi qoldirmadi, shuning uchun hammasi ishlatilmoqda.",
+        "filteredOut": "Filtrlab tashlangan",
+        "filteredOutCount": "Filtrlab tashlangan: $total tadan $count tasi. Bular profilda qoladi, lekin ishlatilmaydi."
+      }
+    },
+    "configEditor": {
+      "aether": {
+        "title": "Aether",
+        "hint": "Bepul Cloudflare WARP, o‘zingizga moslab sozlangan",
+        "protocol": "Protokol",
+        "protocolHint": "Bu proksi Cloudflare’ga qanday yetib boradi. Ikkitasi bo‘lsa, ikkinchisi birinchisining ichida ishlaydi: bu ko‘proq yashiradi, lekin sekinroq.",
+        "wireGuardHint": "Tez. Ba’zi tarmoqlar uni taniydi va bloklaydi.",
+        "masqueHint": "Oddiy veb trafikka o‘xshaydi.",
+        "transportSubtitle": "Trafik Cloudflare’ga qanday boradi.",
+        "http3Hint": "Tarmoq UDP’ni o‘tkazsa, tezroq.",
+        "http2Hint": "UDP’ni sekinlashtiradigan yoki bloklaydigan tarmoqlar uchun.",
+        "exitCountry": "Chiqish davlati",
+        "exitCountryPsiphonHint": "Psiphon birinchi aloqani shu davlatdan o‘rnatadi, so‘ng trafik to‘g‘ridan-to‘g‘ri ketadi.",
+        "exitCountryNat64Hint": "Trafik shu davlatdagi ochiq shlyuz orqali o‘tadi. U trafigingizni o‘qiy olmaydi.",
+        "obfuscation": "Obfuskatsiya",
+        "obfuscationHint": "Ulanish boshlanishini yashiradigan qo‘shimcha paketlar. Avto o‘tadiganini qidiradi.",
+        "off": "O‘chiq",
+        "endpointSubtitle": "Bu proksi ulanadigan Cloudflare manzili.",
+        "endpointHint": "Skanerlash uchun bo‘sh qoldiring yoki `162.159.198.2:443` kabi manzil kiriting.",
+        "scan": "Skanerlash chuqurligi",
+        "scanHint": "Nechta manzilni sinash kerak. Yashirin rejim e’tiborni kamroq tortish uchun bir nechtasini sekin sinaydi.",
+        "scanFast": "Tez",
+        "scanBalanced": "Muvozanatli",
+        "scanThorough": "Puxta",
+        "scanStealth": "Yashirin",
+        "ipVersion": "IP versiyasi",
+        "reviewTwoSubtitle": "Bu bir-birining ichidagi ikkita endpoint qo‘shadi. Parametrlarini o‘zgartirish uchun ro‘yxatdan birini bosing.",
+        "serverNameHint": "Filtrlar ko‘radigan sayt nomi. Bir nechtasini vergul bilan ajrating."
+      },
+      "proxies": "Proksilar",
+      "endpoints": "Endpointlar",
+      "addProxy": "Proksi qo‘shish",
+      "search": "Proksilarni qidirish",
+      "editAsJson": "JSON sifatida tahrirlash",
+      "jsonTitle": "JSON ko‘rinishidagi konfiguratsiya",
+      "emptyTitle": "Hali proksi yo‘q",
+      "emptyBody": "Protokolni tanlang, qisqa yordamchi server, transport va xavfsizlikni sozlaydi. Keyin har bir parametrni o‘zgartirishingiz mumkin.",
+      "noMatch": "“$query” ga mos proksi yo‘q.",
+      "duplicate": "Nusxa yaratish",
+      "remove": "Olib tashlash",
+      "removed": "$name olib tashlandi",
+      "removedDetour": "$name olib tashlandi. U orqali ulangan proksilar endi to‘g‘ridan-to‘g‘ri ulanadi.",
+      "invalidJson": "Yaroqli JSON emas: $error",
+      "notAnObject": "Konfiguratsiya JSON obyekti bo‘lishi kerak.",
+      "unparsable": "Bu konfiguratsiya JSON emas, shuning uchun matn sifatida ko‘rsatilmoqda.",
+      "learnMore": "Batafsil",
+      "docs": "Hujjatlar",
+      "newItem": "Yangi $protocol",
+      "editItem": "Proksini tahrirlash",
+      "discardTitle": "O‘zgarishlar bekor qilinsinmi?",
+      "discardBody": "Bu proksiga kiritgan o‘zgarishlaringiz yo‘qoladi.",
+      "general": "Umumiy",
+      "security": "Xavfsizlik",
+      "transport": "Transport",
+      "multiplex": "Multipleks",
+      "otherOptions": "Boshqa parametrlar",
+      "connectionOptions": "Ulanish parametrlari",
+      "connectionOptionsHint": "Yadro serverga qanday yetib boradi: boshqa proksi, interfeys, kutish vaqtlari va paket hiylalari orqali.",
+      "addOption": "Parametr qo‘shish",
+      "searchOptions": "Parametrlarni qidirish",
+      "required": "Majburiy",
+      "invalidNumber": "Raqam kiriting",
+      "outOfRange": "$min va $max orasida",
+      "invalidFormat": "Yaroqsiz qiymat.",
+      "durationHint": "Masalan, 30s, 5m yoki 1h",
+      "defaultValue": "Standart",
+      "none": "Yo‘q",
+      "kind": "Turi",
+      "addItem": "Qo‘shish",
+      "addEntry": "Yozuv qo‘shish",
+      "addValueHint": "Qiymat qo‘shish",
+      "entryName": "Nomi",
+      "entryValue": "Qiymat",
+      "unknownProtocol": "Yadro “$type” protokolini bilmaydi, shuning uchun u JSON sifatida tahrirlanadi.",
+      "formView": "Shakl",
+      "jsonView": "JSON",
+      "tagTaken": "Boshqa proksi allaqachon shu nomga ega.",
+      "loadFailed": "Konfiguratsiya muharririni yuklab bo‘lmadi: $error",
+      "pickTitle": "Proksi qo‘shish",
+      "pickSubtitle": "Serveringiz ishlatadigan protokolni tanlang.",
+      "pickSearch": "Protokollarni qidirish",
+      "endpointBadge": "Endpoint",
+      "addFromQr": "QR kodni skanerlash",
+      "addFromClipboard": "Havolalarni vaqtinchalik xotiradan joylash",
+      "addManually": "Qo‘lda sozlash",
+      "addManuallyHint": "Protokolni tanlang va serverni to‘ldiring",
+      "importEmpty": "Proksi havolasi topilmadi.",
+      "importFailed": "Havolalarni o‘qib bo‘lmadi: $error",
+      "deviceFields": "Bu qurilmaning fayllari va tarmoq interfeyslari ishlatilmaydi: ${fields}. Sertifikat va kalitlarni konfiguratsiyaning o‘ziga joylang.",
+      "importProtected": "Himoyalangan profilni boshqa profilga qo‘shib bo‘lmaydi.",
+      "imported(plural, param=count)": {
+        "one": "$count ta proksi qo‘shildi",
+        "other": "$count ta proksi qo‘shildi"
+      },
+      "cleanUp": {
+        "duplicates": "Takrorlar",
+        "duplicateOf": "“$name” bilan bir xil",
+        "unreadableHint": "Protokol yo‘q yoki ilova bilmaydigan protokol"
+      },
+      "category": {
+        "popular": "Mashhur",
+        "wireguard": "WireGuard, WARP va MASQUE",
+        "unblock": "Qiyin tarmoqlar uchun",
+        "dnsTunnel": "DNS tunnellari",
+        "other": "Boshqa"
+      },
+      "wizard": {
+        "next": "Keyingisi",
+        "back": "Orqaga",
+        "skip": "O‘tkazib yuborish",
+        "createDraft": "Qoralama yaratish",
+        "step": "$n-qadam, jami $total",
+        "missing": "Avval * bilan belgilangan maydonlarni to‘ldiring.",
+        "basicsTitle": "Server",
+        "basicsSubtitle": "Bu proksiga nom bering va serveri qayerdaligini ko‘rsating.",
+        "nameLabel": "Nomi",
+        "nameHint": "Proksilar ro‘yxatida ko‘rsatiladi.",
+        "credentialsTitle": "Hisob",
+        "credentialsSubtitle": "Server sizni kiritishi uchun nima kerak. Buni provayderingiz beradi.",
+        "transportTitle": "Transport",
+        "transportSubtitle": "Trafik serverga qanday boradi. Server sozlangan usulni tanlang.",
+        "transportNone": "TCP",
+        "transportNoneHint": "To‘g‘ridan-to‘g‘ri TCP orqali, ustiga hech narsasiz. Tarmoq ruxsat bersa, eng tezi.",
+        "transportWs": "Veb-saytning WebSocket’iga o‘xshaydi. Cloudflare kabi CDN’lar orqali ishlaydi.",
+        "transportGrpc": "HTTP/2 ustidagi gRPC’ga o‘xshaydi. gRPC’ni o‘tkazadigan CDN’lar orqali ishlaydi.",
+        "transportHttpupgrade": "Oddiy HTTP upgrade, WebSocket’dan yengilroq. Ko‘pchilik CDN’lar orqali ishlaydi.",
+        "transportXhttp": "Xray’ning XHTTP’si: trafikni oddiy HTTP so‘rovlarga bo‘ladi. Oddiy ko‘rishdan ajratish qiyin.",
+        "transportHttp": "HTTP/2 oqimlari, oraliqda CDN’siz.",
+        "transportQuic": "UDP ustidagi QUIC. Tez, lekin ba’zi tarmoqlar UDP’ni bloklaydi.",
+        "securityTitle": "Xavfsizlik",
+        "securitySubtitle": "Ulanish qanday shifrlanadi va tarmoqda qanday ko‘rinadi.",
+        "securityNone": "Yo‘q",
+        "securityNoneHint": "TLS yo‘q. Protokol o‘zi shifrlamasa, yo‘ldagi har kim trafikni o‘qiy oladi.",
+        "securityTls": "TLS",
+        "securityTlsHint": "Har qanday HTTPS sayti kabi shifrlanadi va serverning sertifikati tekshiriladi.",
+        "securityReality": "REALITY",
+        "securityRealityHint": "Haqiqiy saytning shaxsini oladigan TLS. Serverda domen yoki sertifikat kerak emas.",
+        "reviewTitle": "Ko‘rib chiqish",
+        "reviewSubtitle": "Qoralama muharrirda ochiladi, qo‘shishdan oldin u yerda har bir parametrni o‘zgartirishingiz mumkin."
+      },
+      "manual": {
+        "title": "Yangi profil",
+        "entry": "Proksilardan profil yaratish",
+        "entryHint": "VLESS, WireGuard, WARP va boshqa proksilarni yordamchi va shakl orqali birma-bir qo‘shing.",
+        "subscriptionTitle": "Obuna havolasi",
+        "nameHint": "Masalan, Mening serverlarim",
+        "empty": "Avval kamida bitta proksi qo‘shing."
+      },
+      "jsonEditor": {
+        "title": "Konfiguratsiya muharriri:",
+        "results": "$n ta natija",
+        "changeEditor": "Muharrirni almashtirish",
+        "tree": "Daraxt",
+        "text": "Matn",
+        "expandAll": "Hammasini ochish",
+        "collapseAll": "Hammasini yig‘ish",
+        "format": "Formatlash",
+        "copy": "Nusxalash",
+        "select": "$path ni tanlash",
+        "addObject": "Yangi obyekt qo‘shish",
+        "insert": "Qo‘yish",
+        "append": "Oxiriga qo‘shish",
+        "string": "Satr",
+        "number": "Son",
+        "boolean": "Mantiqiy",
+        "object": "Obyekt",
+        "list": "Ro‘yxat",
+        "delete": "O‘chirish",
+        "search": "Qidirish",
+        "next": "Keyingisi",
+        "previous": "Oldingisi"
       }
     },
     "logs": {
@@ -374,7 +917,14 @@
       "buffer": "Bufer",
       "diagnostics": "Diagnostika hisoboti",
       "diagnosticsMsg": "Ishdan chiqish hisobotlari, jurnallar va serverlar hamda parollarsiz sozlamalaringiz, bitta zip faylda",
-      "fullReport": "To‘liq hisobot"
+      "fullReport": "To‘liq hisobot",
+      "toPhone": {
+        "title": "Telefoningizga yuklab olish",
+        "scan": "$name faylini yuklab olish uchun bu kodni telefoningiz kamerasi bilan skanerlang.",
+        "sameNetwork": "Telefoningiz va bu televizor bir xil Wi-Fi tarmog‘ida bo‘lishi kerak.",
+        "noNetwork": "Bu televizor mahalliy tarmoqda emas. Faylni telefoningizga yuklab olish uchun uni Wi-Fi’ga ulang.",
+        "downloaded": "Telefoningizga yuklab olindi"
+      }
     },
     "about": {
       "title": "Ilova haqida",
@@ -382,17 +932,33 @@
       "checkForUpdate": "Yangilanishni tekshirish",
       "betaUpdates": "Beta yangilanishlar",
       "betaUpdatesMsg": "Yangi versiyalarni hamma uchun chiqarilishidan oldin oling",
+      "autoCheckUpdates": "Yangilanishlarni tekshirish",
+      "autoCheckUpdatesMsg": "Ilova ishga tushganda va ishlab turganda yangi versiyani qidiradi: kuniga bir marta yoki beta yangilanishlar bilan har 6 soatda. Yangi versiyalar ko‘pincha yangi bloklardan o‘tib ketadi",
       "openWorkingDir": "Ishchi jildni ochish",
       "sourceCode": "Manba kodi",
       "telegramChannel": "Telegram kanali",
       "termsAndConditions": "Foydalanish shartlari",
       "privacyPolicy": "Maxfiylik siyosati",
       "reportProblem": "Muammo haqida xabar berish",
-      "reportProblemMsg": "Jurnallar va ilova holatini dasturchilarga yuboring"
+      "reportProblemMsg": "Jurnallar va ilova holatini dasturchilarga yuboring",
+      "appCommit": "Ilova commit’i",
+      "coreVersion": "Yadro"
     },
     "settings": {
       "title": "Sozlamalar",
       "resetTunnel": "VPN profilini asliga qaytarish",
+      "hotkeys": {
+        "title": "Klaviatura yorliqlari",
+        "toggleConnection": "Ulanish yoki uzish",
+        "cycleServiceMode": "Keyingi xizmat rejimiga o‘tish",
+        "off": "O‘chiq",
+        "failed": "Ro‘yxatdan o‘tkazib bo‘lmadi: boshqa ilova band qilgan yoki bu yerda qo‘llab-quvvatlanmaydi",
+        "failedLinux": "Ro‘yxatdan o‘tkazib bo‘lmadi: boshqa ilova band qilgan yoki bu yerda qo‘llab-quvvatlanmaydi (Wayland). Buning o‘rniga “HiddifyCli app toggle” buyrug‘ini ish stolingiz klaviatura sozlamalarida yorliqqa biriktirishingiz mumkin.",
+        "recordMsg": "Ctrl, Alt, Shift yoki ${meta} ni bosib turing va harf, raqam, F1–F12 yoki Probel tugmasini bosing. Esc bekor qiladi.",
+        "needModifier": "Tugma bilan birga Ctrl, Alt, Shift yoki ${meta} ni bosib turing",
+        "unsupportedKey": "Bu tugmani ishlatib bo‘lmaydi: harf, raqam, F1–F12 yoki Probel tanlang",
+        "inUse": "Bu yorliq boshqa amal uchun allaqachon o‘rnatilgan"
+      },
       "options": {
         "import": {
           "clipboard": "Sozlamalarni vaqtinchalik xotiradan import qilish",
@@ -405,6 +971,10 @@
           "allToFile": "Barcha sozlamalarni faylga eksport qilish"
         },
         "reset": "Sozlamalarni asliga qaytarish"
+      },
+      "subscription": {
+        "title": "Qurilma haqida ma’lumot",
+        "subtitle": "User agent, qurilma ID’si va konfiguratsiyani shifrlash kaliti"
       },
       "general": {
         "title": "Umumiy",
@@ -420,11 +990,19 @@
         "enableAnalytics": "Analitikani yoqish",
         "enableAnalyticsMsg": "Ilovani yaxshilashga yordam berish uchun qurilmangizdan analitika va ishdan chiqish hisobotlarini yuborish",
         "dynamicNotification": "Bildirishnomada tezlikni ko‘rsatish",
+        "externalControl": "Boshqa ilovalardan boshqarish",
+        "externalControlMsg": "Yorliqlar, Tasker va boshqa ilovalar VPN’ni ulashi va uzishi mumkin. O‘chiq bo‘lsa, ular faqat Hiddify’ni ochadi.",
         "hapticFeedback": "Tebranish bilan javob",
         "alwaysOnVpn": "Doim yoqilgan VPN",
         "actionAtClosing": "Oynani yopishda",
         "autoStart": "Kirishda ishga tushirish",
+        "autoStartMsg": "Chiqishingizda ulangan bo‘lsa, yana ulanadi",
         "silentStart": "Kichraytirilgan holda ishga tushirish",
+        "keepInDock": "Dock’da saqlash",
+        "keepInTaskbar": "Vazifalar panelida saqlash",
+        "keepInDockMsg": "Oyna yashirilganda ham belgi qoladi; oynani ochish uchun uni bosing",
+        "trayModeLetter": "Tray belgisida rejimni ko‘rsatish",
+        "trayModeLetterMsg": "Ulangan paytda kichik harf rejimni ko‘rsatadi: V — VPN, P — proksi, S — tizim proksisi, R — router",
         "ignoreBatteryOptimizations": "Batareya optimallashtirishni o‘chirib qo‘yish",
         "ignoreBatteryOptimizationsMsg": "VPN yaxshi ishlashi uchun cheklovlarni olib tashlash",
         "memoryLimit": "Xotira chegarasi",
@@ -433,6 +1011,12 @@
         "clashApiPort": "Clash API porti",
         "useSystemTlsEngine": "Mavjud bo‘lsa, tizim TLS’idan foydalanish",
         "useSystemTlsEngineMsg": "TLS barmoq izisiz ulanishlar bu qurilmada tekshiruvdan o‘tgach macOS, iOS yoki Windows TLS’ini ishlatadi; aks holda ular Chrome kabi ko‘rinadi.",
+        "certificateStore": {
+          "title": "Ishonchli ildiz sertifikatlari",
+          "chrome": "Chrome ro‘yxati (tavsiya etiladi)",
+          "mozilla": "Mozilla ro‘yxati",
+          "system": "Bu qurilmaning ro‘yxati"
+        },
         "uploadTestSize": "Yuborish testi hajmi",
         "megabytes": "$n MB",
         "speedTest": "Tezlik testi",
@@ -456,7 +1040,54 @@
           "full": "Full"
         },
         "autoLightFrom": "Light theme from",
-        "autoDarkFrom": "Dark theme from"
+        "autoDarkFrom": "Dark theme from",
+        "subscriptionUserAgent": "Obuna user agent’i",
+        "subscriptionUserAgentDefault": "Standart: $userAgent",
+        "sendHwid": "Qurilma ID’sini (HWID) yuborish",
+        "sendHwidMsg": "Provayderingizga qurilmalaringizni sanash imkonini beradi, qurilmalar soni cheklangan obunalar uchun",
+        "hwid": "Qurilma ID’si (HWID)",
+        "hwidMsg": "Har bir obuna domeni shu ID’dan yaratilgan o‘z ID’sini oladi. Uni istalgan qiymatga o‘rnating yoki yangi tasodifiy ID yaratish uchun asliga qaytaring.",
+        "hwidAsIsMsg": "Har bir obunaga o‘zgarishsiz yuboriladi. Uni istalgan qiymatga, masalan boshqa ilovaning HWID’iga o‘rnating yoki yangi tasodifiy ID yaratish uchun asliga qaytaring.",
+        "uniqueHwid": "Har bir provayder uchun boshqa qurilma ID’si",
+        "uniqueHwidMsg": "Ikki provayder bir xil qurilmani ko‘rayotganini bilolmaydi. Quyidagi qurilma ID’sini o‘zgarishsiz yuborish uchun o‘chiring."
+      },
+      "autoSelect": {
+        "title": "Avtomatik tanlash",
+        "subtitle": "Server siz uchun qanday tanlanadi",
+        "goal": "Maqsad",
+        "lowest": "Eng tez",
+        "lowestDescription": "Eng past pingli server; aniq tezroq bo‘lganiga o‘tadi",
+        "stable": "Eng barqaror",
+        "stableDescription": "Tez serverdan boshlaydi va u ishlamay qolguncha unda qoladi",
+        "spread": "Taqsimlash",
+        "spreadDescription": "Ilovalar va saytlarni uchta yaxshi server bo‘ylab taqsimlaydi; har bir sayt o‘zinikida qoladi",
+        "firstAlive": "Birinchi ishlaydigan",
+        "firstAliveDescription": "Profilning birinchi ishlaydigan serveri, profil tartibida",
+        "gaming": "O‘yin",
+        "gamingDescription": "Past va barqaror ping: serverlar har daqiqada jitter uchun ham tekshiriladi",
+        "streaming": "Striming",
+        "streamingDescription": "Tez va barqaror, server kam almashadi: serverlar jitter uchun ham tekshiriladi",
+        "speed": "Eng yuqori tezlik",
+        "speedDescription": "Eng past pingli emas, eng tez yuklab oladigan server: har bir tekshiruvdan keyin eng tez serverlar birma-bir 512 KB yoki undan ko‘proq yuklab oladi. Ko‘proq trafik sarflaydi",
+        "checkInterval": "Serverlarni tekshirish oralig‘i",
+        "checkIntervalDefault": "$interval, bu maqsad uchun standart",
+        "checkIntervalMinutes(plural)": {
+          "one": "$n daqiqa",
+          "other": "$n daqiqa"
+        },
+        "jitterNote": "O‘yin va striming har bir serverning jitterini, ya’ni pingi qanchalik tebranishini ham o‘lchaydi: har bir tekshiruvda yana bir nechta so‘rov.",
+        "realSpeedTest": "Serverlarni haqiqiy uzatish bilan tekshirish",
+        "realSpeedTestDescription": "Eng tez serverlar yuborish va yuklab olishni ham bajarishi kerak; muvaffaqiyatsiz bo‘lgani faqat boshqa hech narsa ishlamaganda ishlatiladi",
+        "realSpeedTestWarning": "Bu internet tezligini ko‘p sarflaydi: serverlarni har safar tekshirgandan keyin tanlagan hajmlaringiz ularning bir nechtasi orqali yuboriladi va qabul qilinadi. Cheklangan tarifda undan saqlaning.",
+        "realSpeedTestNoSize": "Yuborish yoki yuklab olish hajmini tanlang: ikkalasi ham “Yo‘q” bo‘lsa, hech narsa tekshirilmaydi.",
+        "realSpeedTestUpload": "Yuborish hajmi",
+        "realSpeedTestDownload": "Yuklab olish hajmi",
+        "realSpeedTestMark": "Har bir tekshiruvdan keyin shu tarzda tekshirilgan serverlar proksilar sahifasida spidometr belgisini oladi: o‘tgan bo‘lsa yashil, o‘tmagan bo‘lsa qizil.",
+        "realSpeedTestNone": "Yo‘q",
+        "realSpeedTestKb": "$size KB",
+        "manualNote": "Proksilar sahifasida qo‘lda tanlagan serveringiz bu yerda yana maqsad tanlaguningizcha saqlanadi.",
+        "balanceGroup": "Avto",
+        "spreadNow": "bir nechta server"
       },
       "routing": {
         "title": "Marshrutlash",
@@ -497,6 +1128,39 @@
             "validDomainSuffixEx": ".com yoki .ir",
             "validDomainSuffix": "Yaroqli “Domen qo‘shimchasi”, masalan\n@:pages.settings.routing.routeRule.rule.validDomainSuffixEx",
             "builtinReadOnly": "O‘rnatilgan qoidani o‘zgartirib bo‘lmaydi. Undan nusxa olib, nusxasini tahrirlang.",
+            "proxyFilterTitle": "Qaysi proksilar",
+            "proxyFilterModes": {
+              "all": "Barcha proksilar",
+              "contains": "Nomida bor",
+              "exact": "Nomi",
+              "regex": "Regex"
+            },
+            "proxyFilterExample": {
+              "contains": "germany",
+              "exact": "Germany 1",
+              "regex": "🇩🇪|germany"
+            },
+            "proxyFilterAll": "Bu qoida trafigi profilning har qanday proksisidan foydalana oladi.",
+            "proxyFilterContains": "Bu qoida trafigi faqat nomida “$text” bor proksilar orqali o‘tadi.",
+            "proxyFilterExact": "Bu qoida trafigi faqat “$text” nomli proksi orqali o‘tadi.",
+            "proxyFilterRegex": "Bu qoida trafigi faqat nomi $text ga mos keladigan proksilar orqali o‘tadi.",
+            "proxyFilterGroup": "Katta va kichik harflar bir xil hisoblanadi. Ular proksilar sahifasida o‘z guruhini oladi yoki faqat bittasi mos kelsa, qoida uni to‘g‘ridan-to‘g‘ri ishlatadi; hech biri mos kelmasa, asosiy proksi ishlatiladi.",
+            "proxyFilterHint": "Barcha proksilar. Yoki faqat nomi mos keladiganlar, masalan 🇩🇪|germany: ular proksilar sahifasida o‘z guruhini oladi yoki faqat bittasi mos kelsa, qoida uni to‘g‘ridan-to‘g‘ri ishlatadi",
+            "proxyFilterContainsAny": "Bu qoida trafigi faqat nomida bulardan biri bor proksilar orqali o‘tadi.",
+            "proxyFilterExactAny": "Bu qoida trafigi faqat shu nomli proksilar orqali o‘tadi.",
+            "proxyFilterChoose": "Proksilarni tanlash",
+            "proxyFilterMissing": "Faol profilning birorta proksisi mos kelmaydi: $names",
+            "proxyFilterMissingAll": "Faol profilning birorta proksisi mos kelmaydi, shuning uchun bu qoida asosiy proksidan foydalanadi.",
+            "proxyDnsTitle": "Bu qoidaning DNS serveri",
+            "proxyDnsHint": "Ixtiyoriy. Bu qoidaning domenlarini faqat shu server yuqorida tanlangan proksilar orqali qidiradi. Ularning hech biri mavjud bo‘lmasa yoki qo‘shimcha xavfsizlik yoqilgan bo‘lsa, qoida bloklanadi.",
+            "proxyDnsInvalid": "IP bor manzilni kiriting, masalan https://1.1.1.1/dns-query yoki tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Avval bu qoidaning proksilarini nomi bo‘yicha tanlang.",
+            "proxyDnsNeedsDomain": "Bu qoidaga domen qo‘shing: uning DNS serveri faqat qoidaning o‘z domenlarini qidiradi.",
+            "proxyDnsOnlyDomains": "O‘z DNS serveri bor qoidada faqat domenlar bo‘lishi mumkin. Olib tashlang: ${conditions}",
+            "proxyDnsFakeDns": "Soxta DNS yoqilganda qoidaning o‘z DNS serveri bo‘la olmaydi. DNS sozlamalarida soxta DNS’ni o‘chiring.",
+            "proxyFilterGroupBlocked": "Katta va kichik harflar farqlanmaydi. Hech biri mos kelmasa, qoida bloklanadi.",
+            "proxyFilterMissingAllBlocked": "Faol profilning birorta proksisi mos kelmaydi, shuning uchun bu qoida bloklanadi.",
+            "validProxyFilter": "Yaroqli muntazam ifoda, masalan 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Nomi",
               "outbound": "Mos kelsa, chiquvchi",
@@ -513,7 +1177,9 @@
               "domain": "Domen",
               "domain_suffixe": "Domen qo‘shimchasi",
               "domain_keyword": "Domen kalit so‘zi",
-              "domain_regex": "Domen regex"
+              "domain_regex": "Domen regex",
+              "proxy_filter": "Proksi filtri",
+              "proxy_dns": "DNS serveri"
             },
             "outbound(map)": {
               "proxy": "Proksi",
@@ -586,6 +1252,11 @@
               "other": "$n ta qo‘shildi"
             },
             "title": "O‘zgarishlaringizni ulashing",
+            "bot": {
+              "where": "Bu ilova nomlarini bitta fayl sifatida Telegram botimizga, $bot ga yuboradi. GitHub akkaunti kerak emas. Avval botni oching, so‘ng faylni yuboring va Telegram’da botni tanlang.",
+              "open": "Botni ochish",
+              "send": "Faylni yuborish"
+            },
             "action": "GitHub’da davom etish"
           },
           "options": {
@@ -635,8 +1306,13 @@
           "br": "Braziliya (br)",
           "other": "Boshqa"
         },
+        "githubProxy": "GitHub proksisi",
+        "githubProxyNone": "Yo‘q: GitHub bloklangan bo‘lsa, ilovaning ro‘yxatlari va yangilanishlari jsDelivr’dan keladi",
         "resolveDestination": "Manzilni aniqlash",
+        "resolveDestinationHint": "Domenlarni avval aniqlaydi, shunda IP qoidalari (hudud, LAN) ularga ham qo‘llanadi; biroz sekinroq",
         "ipv6Route": "IPv6",
+        "combineNetworks": "Internet ulanishlarini birlashtirish",
+        "combineNetworksHint": "Proksilaringizga yetib borish uchun Wi-Fi, mobil internet va Ethernet’dan bir vaqtda foydalanadi. Wi-Fi’da ham mobil internetni ishlatadi.",
         "ipv6RouteHelpTitle": "IPv6 nega o‘chiq?",
         "ipv6RouteTurnOnTitle": "IPv6 yoqilsinmi?",
         "ipv6RouteTurnOn": "Yoqish",
@@ -648,15 +1324,43 @@
           "ipv4OnlyDescription": "Ilovalar faqat IPv4 ishlatadi. IPv6 darhol rad etiladi.",
           "preferIpv4Description": "Avval IPv4. IPv6 faqat uni o‘tkazishi tasdiqlangan proksi orqali.",
           "preferIpv6Description": "Avval IPv6, faqat uni o‘tkazishi tasdiqlangan proksi orqali."
+        },
+        "blockQuic": "QUIC’ni bloklash",
+        "blockQuicHelp": "QUIC (HTTP/3) UDP orqali ishlaydi. Serveringizga ulanish TCP orqali ishlaganda (masalan, XHTTP, WebSocket yoki gRPC), uning ichidagi QUIC sekin bo‘ladi va ilovalar TCP’ga o‘tishdan oldin kutadi.\n\nQUIC’ni bloklash uni darhol rad etadi, shunda ilovalar bevosita TCP’dan foydalanadi. To‘g‘ridan-to‘g‘ri ketadigan trafik o‘z QUIC’ini saqlaydi.\n\nStandart bo‘yicha yoqilgan. QUIC kerak bo‘lgan obuna uni o‘z serverlari uchun \"block-quic: false\" sarlavhasi bilan o‘chirishi mumkin.",
+        "blockQuicHint": "Ilovalar darhol TCP’dan foydalanadi; obuna buni o‘z serverlari uchun o‘chirishi mumkin",
+        "strictProxyFilter": "Mos proksisi yo‘q qoidalarni bloklash",
+        "strictProxyFilterHint": "Qoida filtriga birorta proksi mos kelmasa yoki qo‘shimcha xavfsizlik yoqilgan bo‘lsa, trafigi asosiy proksidan o‘tish o‘rniga bloklanadi",
+        "unownedTun": "Ilovasiz ulanishlar",
+        "unownedTunHelp": "VPN’dan chiqarilgan ilova baribir o‘z ulanishini ataylab VPN tarmog‘iga bog‘lashi mumkin. Shunda Android bu ulanish uchun ilovani ko‘rsatmaydi va u serveringiz orqali chiqadi, bu esa o‘sha ilovaga server manzilini ko‘rsatadi.\n\n“Bloklash” bunday ulanishlarni rad etadi. “Chetlab o‘tish” ularni proksidan tashqari to‘g‘ridan-to‘g‘ri yuboradi. Faqat Android 10 va undan yangisida; ba’zi trafik ishlamay qolsa, buni o‘chiring.",
+        "unownedTunModes": {
+          "off": "O‘chiq",
+          "block": "Bloklash",
+          "bypass": "Chetlab o‘tish",
+          "offDescription": "Odatiy qoidalarga amal qilinadi.",
+          "blockDescription": "Android ilovaga bog‘lay olmaydigan ulanishlar rad etiladi.",
+          "bypassDescription": "Android ilovaga bog‘lay olmaydigan ulanishlar proksi orqali emas, to‘g‘ridan-to‘g‘ri yuboriladi."
+        },
+        "defaultOutbound": "Boshqa trafik",
+        "defaultOutboundHelp": "Yuqoridagi birorta qoida mos kelmaganda trafik qayerga ketadi.\n\n“Proksi” uni serveringiz orqali yuboradi. “To‘g‘ridan-to‘g‘ri” uni proksisiz chiqaradi, shuning uchun proksidan faqat qoidalaringiz proksiga yuboradigan trafik foydalanadi. “Bloklash” uni rad etadi, shuning uchun faqat qoidalaringiz proksiga yoki to‘g‘ridan-to‘g‘ri yuboradigan trafik ulana oladi.\n\nProksidan faqat bir nechta ilova uchun foydalanish uchun “Mos kelsa, chiquvchi” Proksiga o‘rnatilgan va ilovalarning jarayon nomlari bilan qoida qo‘shing, so‘ng buni “To‘g‘ridan-to‘g‘ri” ga o‘rnating. Nomlar baribir serveringiz orqali aniqlanadi.",
+        "defaultOutboundModes": {
+          "proxy": "Proksi",
+          "direct": "To‘g‘ridan-to‘g‘ri",
+          "block": "Bloklash",
+          "proxyDescription": "Birorta qoidaga mos kelmagan trafik proksi orqali o‘tadi",
+          "directDescription": "Proksidan faqat qoidalaringiz proksiga yuboradigan trafik foydalanadi",
+          "blockDescription": "Birorta qoidaga mos kelmagan trafik bloklanadi"
         }
       },
       "dns": {
         "title": "DNS",
         "remoteDns": "Masofaviy DNS",
+        "remoteDnsOnly": "Faqat masofaviy DNS’ingizdan foydalanish",
+        "remoteDnsOnlySubtitle": "Proksi orqali ochiladigan saytlar uchun zaxira DNS serveri ishlatilmaydi. Sizniki javob bermay qolsa, ular ochilmaydi.",
         "remoteDnsDomainStrategy": "Masofaviy DNS domen strategiyasi",
         "directDns": "Chiquvchi server resolveri (to‘g‘ridan-to‘g‘ri)",
         "directDnsDomainStrategy": "Chiquvchi domen strategiyasi",
         "enableFakeDns": "Soxta DNS’ni yoqish",
+        "fakeDnsRule": "Yoqib bo‘lmaydi: “${rule}” qoidasining o‘z DNS serveri bor",
         "domainStrategy": {
           "auto": "Avto",
           "preferIpv6": "IPv6 afzal",
@@ -681,6 +1385,17 @@
           "router": "Router"
         },
         "strictRoute": "Qat’iy marshrut",
+        "autoRedirect": "Avto yo‘naltirish (nftables)",
+        "autoRedirectHint": "Linux’da tezroq marshrutlash. Bu qurilmadagi boshqa VPN (OpenVPN, WireGuard) o‘z tarmoqlariga yeta olmasa, uni o‘chiring.",
+        "excludedRanges": {
+          "title": "Chiqarib tashlangan oraliqlar",
+          "none": "Yo‘q: hammasi VPN orqali o‘tadi",
+          "offByKillSwitch": "Kill switch yoqilganda o‘chiq",
+          "hint": "Bu manzillar VPN’dan tashqarida qoladi, go‘yo u o‘chiq: boshqa VPN serveri, Tailscale qurilmalari, o‘zingizning tarmog‘ingiz. Ulardagi proksi, sayt yoki DNS serveri ham VPN’dan tashqariga chiqadi.",
+          "tailscale": "Tailscale",
+          "addHint": "IP yoki oraliq, masalan 10.8.0.0/24",
+          "invalid": "IP manzil yoki oraliq emas"
+        },
         "tunImplementation": "TUN amalga oshirilishi",
         "tunImplementations": {
           "sing15": "Sing 15",
@@ -688,16 +1403,24 @@
           "system": "Tizim",
           "gvisor": "gVisor"
         },
+        "tunNotWithKillSwitch": "System va Mixed kill switch bilan ishlamaydi",
         "mixedPort": "Proksi porti (SOCKS5/4, HTTP)",
         "tproxyPort": "Shaffof proksi porti",
         "directPort": "To‘g‘ridan-to‘g‘ri port",
         "redirectPort": "Yo‘naltirish porti",
         "lanSharing": "Mahalliy tarmoqda ulashish",
+        "lanAllowedIps": "Ruxsat etilgan qurilmalar",
+        "lanAllowedIpsAll": "Tarmoqdagi har bir qurilma. IP manzillar yoki oraliqlar bilan cheklang, masalan 192.168.1.20, 192.168.1.0/24",
+        "lanTrustedWifi": "Faqat shu Wi-Fi tarmoqlarida ulashish",
+        "lanTrustedWifiAll": "Har bir tarmoq. Boshqa joylarda, masalan ommaviy Wi-Fi’da ulashishni to‘xtatish uchun Wi-Fi nomlarini ; bilan ajratib yozing",
+        "lanTrustWired": "Simli tarmoqda ham ulashish",
         "connectionSharing": "Ulanishni ulashish",
         "qrCode": "QR kod",
         "closedInVpn": "VPN rejimida ulashilmasa, yopiq",
         "proxySecret": "Proksi siri",
         "noSecret": "Sir yo‘q: portga yetib boradigan istalgan ilova yoki qurilma undan foydalana oladi",
+        "vpnNeedsSecret": "VPN rejimida ulashish uchun proksi sirini o‘rnating",
+        "killSwitchBlocksLan": "Kill switch mahalliy tarmoqni bloklaydi. Ulashish uchun unga u yerda ruxsat bering.",
         "generateSecret": "Yangisini yaratish",
         "removeSecret": "Sir olib tashlansinmi?",
         "removeSecretMsg": "Sirsiz bu qurilmadagi istalgan ilova, ulashish vaqtida esa tarmoqdagi istalgan qurilma proksidan foydalanuvchi nomi va parolsiz foydalana oladi. Buni o‘z javobgarligingizda olib tashlang.",
@@ -712,11 +1435,16 @@
         "otherPorts": "Boshqa portlar",
         "closedInVpnLocal": "VPN rejimida yopiq"
       },
+      "advanced": {
+        "title": "Qo‘shimcha",
+        "subtitle": "Tarmog‘ingizni tahlil qilish vositalari"
+      },
       "tlsTricks": {
         "title": "TLS hiylalari",
         "enable": "Fragmentni yoqish",
         "packets": "Fragmentatsiya paketlari",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, faqat server nomigacha (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",
@@ -730,6 +1458,19 @@
         "padding": {
           "enable": "To‘ldirishni yoqish",
           "size": "To‘ldirish hajmi"
+        },
+        "spoof": {
+          "sni": "SNI soxtalashtirish (tajribaviy)",
+          "off": "O‘chiq",
+          "method": "SNI soxtalashtirish usuli",
+          "needsAdmin": "Administrator (root) ruxsati kerak. Hiddify uni ulanganingizda so‘raydi, agar ularsiz ulanishni tanlamagan bo‘lsangiz; ruxsatsiz SNI soxtalashtirish o‘chiq qoladi.",
+          "needsRoot": "Root ruxsati kerak, Hiddify’da bu qurilmada u yo‘q: SNI soxtalashtirish o‘chiq qoladi.",
+          "needsVpnMode": "Root ruxsati kerak, Hiddify’da u faqat VPN rejimida bor: proksi rejimida SNI soxtalashtirish o‘chiq qoladi.",
+          "ttl": "SNI soxtalashtirish TTL’i",
+          "ttlDefault": "Standart (8)",
+          "fakeTtlInfo": "fake-ttl uchun root ruxsati kerak emas. Soxta paket kichik TTL bilan yuboriladi va serverga hech qachon yetib bormaydi: TTL’ni serverga boradigan hoplar sonidan kichikroq qilib o‘rnating. Ulanishlar xato bersa, uni kamaytiring.",
+          "embedInfo": "embed uchun root ruxsati kerak emas. Ulanishlar xato bersa, SNI soxtalashtirishni o‘chiring.",
+          "useFakeTtl": "fake-ttl usulini tanlang: u bu yerda root ruxsatisiz ishlaydi. Boshqa usullar uchun root kerak, shuning uchun ular bilan SNI soxtalashtirish o‘chiq qoladi."
         }
       },
       "chain": {
@@ -766,7 +1507,8 @@
             "msg": "Asosiy profilingizga ishonmasangiz ham, ma’lumotlaringizni maxfiy saqlash uchun qo‘shimcha himoya qo‘shadi"
           },
           "mainProfile": {
-            "title": "Asosiy profil"
+            "title": "Asosiy profil",
+            "ownChain": "Bu profilning o‘z sozlamasi bor"
           },
           "unblocker": {
             "title": "Blokdan chiqargich",
@@ -817,7 +1559,10 @@
             "count": "Tekshiriladigan manzillar",
             "concurrency": "Parallel tekshiruvlar",
             "ports": "Portlar",
-            "cidrs": "Diapazonlar"
+            "cidrs": "Diapazonlar",
+            "colos": "Faqat shu maʼlumot markazlari",
+            "excludeColos": "Chiqarib tashlangan maʼlumot markazlari",
+            "colosHint": "Aeroport kodlari, masalan FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",
@@ -828,6 +1573,7 @@
             "keepalive": "UDP keepalive (s)",
             "packetSize": "Boshlang‘ich paket hajmi",
             "reconnectDelay": "Qayta ulanish kechikishi (s)",
+            "disableConnectionId": "QUIC ulanish ID’sini o‘chirish",
             "tlsInsecure": "TLS tekshiruvini o‘tkazib yuborish",
             "fragment": "TLS fragmenti",
             "fragmentDelay": "Fragment zaxira kechikishi (ms)",
@@ -845,6 +1591,18 @@
         },
         "psiphon": {
           "selectServerRegion": "Server hududini tanlash",
+          "protocolMode": "Protokol",
+          "protocolModes": {
+            "auto": "@:common.auto",
+            "direct": "Psiphon serverlariga to‘g‘ridan-to‘g‘ri",
+            "cdn": "CDN fronting",
+            "inproxy": "Conduit (in-proxy)"
+          },
+          "oslRootUrl": "Obfuskatsiyalangan server ro‘yxati (OSL) URL’i",
+          "beastMode": "Beast rejimi",
+          "beastModeMsg": "Boshidanoq qattiq qidirish: bir vaqtda barcha protokollar va ko‘proq serverlar. Batareya va trafikni ko‘proq sarflaydi.",
+          "keepServer": "Psiphon chiqish IP’sini saqlash",
+          "keepServerMsg": "Qayta ulangandan keyin chiqish IP’si o‘zgarmasligi uchun oxirgi Psiphon serverini uzoqroq kutadi. Obunangizdagi Psiphon uchun ham. Server endi ishlamasa, qayta ulanish sekinroq bo‘ladi.",
           "regions": {
             "auto": "@:common.auto",
             "at": "Avstriya (at)",
@@ -885,6 +1643,407 @@
           "conduitPairingId": "Conduit juftlash ID’si"
         }
       }
+    },
+    "filternet": {
+      "title": "Filternet’ni tahlil qilish",
+      "entrySubtitle": "Internetingiz va uning filtrlanishi haqida to‘liq hisobot, saqlash yoki shikoyat qilish uchun",
+      "intro": "Internetingizni VPN’siz, shu qurilmadan tekshiradi va brauzerda ochish, PDF sifatida saqlash yoki shikoyat bilan yuborish mumkin bo‘lgan hisobot yozadi. Bir-ikki daqiqa oladi va tezlik testi uchun ba’zi sinov fayllarini yuklab oladi.",
+      "checks": "U DNS (va javoblar soxtami), DNS over HTTPS, TLS, QUIC va DoQ’ni, qaysi saytlar nomi (SNI) bo‘yicha bloklanganini, Fastly va bulut provayderlarini tekshiradi hamda mamlakatingiz ichidagi serverlar tezligini chet eldagilar bilan solishtiradi. Shundan u kuchsiz antenna, modem yoki Wi-Fi’ni operatoringiz filtrlashidan ajratadi va nima o‘tishi mumkinligini tavsiya qiladi.",
+      "privacy": "IP manzilingiz hisobotda yashirilgan. Hech qayerga hech narsa yuborilmaydi: hisobot ulashmaguningizcha shu qurilmada qoladi.",
+      "credit": "FilterNet yordamida yaratilgan",
+      "creditSubtitle": "Aiden Azad (V7lthronyx) tomonidan, MIT litsenziyasi ostidagi ochiq manba. Loyihani ko‘rish uchun bosing.",
+      "disconnectFirst": "Avval uzing: VPN yoqilganda testlar u orqali o‘tadi va internetingiz haqida hech narsa demaydi.",
+      "start": "Tahlil qilish",
+      "again": "Qayta tahlil qilish",
+      "stop": "To‘xtatish",
+      "running": "Tahlil qilinmoqda: ${percent}%",
+      "stages": {
+        "region": "Tayyorgarlik ko‘rilmoqda",
+        "probes": "DNS, TLS, QUIC va bloklangan saytlar tekshirilmoqda",
+        "speedtest": "Mahalliy va xalqaro tezlik solishtirilmoqda",
+        "analyze": "Hisobot yozilmoqda"
+      },
+      "done": "Hisobot tayyor.",
+      "open": "Hisobotni ochish",
+      "save": "Saqlash",
+      "failed": "Tahlil yakunlanmadi: ${error}",
+      "noReport": "yadro hisobotsiz tugadi"
+    },
+    "networkCheck": {
+      "title": "Tarmoq tekshiruvi",
+      "entry": "Tarmoqni tekshirish",
+      "entryMsg": "Tarmog‘ingiz VPN’siz nimani o‘tkazishini ko‘ring",
+      "intro": "Tarmog‘ingiz nimani o‘tkazishini VPN’siz, shu qurilmadan tekshiradi va chiqib ketishi mumkin bo‘lgan proksi turini tavsiya qiladi. Bir necha soniya oladi va o‘nga yaqin ulanish qiladi.",
+      "disconnectFirst": "Avval uzing: VPN yoqilganda tekshiruvlar u orqali o‘tadi va tarmog‘ingiz haqida hech narsa demaydi.",
+      "start": "Tekshirish",
+      "again": "Qayta tekshirish",
+      "failed": "Tekshiruv bajarilmadi: ${error}",
+      "answered": "${total} tadan ${ok} tasi javob berdi",
+      "time": "${ms} ms",
+      "checks": {
+        "http": {
+          "title": "Oddiy HTTP",
+          "about": "Ulanishni tekshirish serveriga so‘rov. Uning o‘rniga kirish sahifasi yoki filtr javob berishi mumkin."
+        },
+        "systemDns": {
+          "title": "DNS’ingiz",
+          "about": "Nomlar qurilmaning o‘z DNS serverlari orqali aniqlanadi, DNS tunnellari serverlariga shunday yetib boradi."
+        },
+        "udpDns": {
+          "title": "UDP orqali ommaviy DNS",
+          "about": "Nom ommaviy resolverlarda aniqlanadi. 10.10.34.x dagi javobni filtr kiritgan."
+        },
+        "tls": {
+          "title": "TLS (HTTPS)",
+          "about": "Chrome qilganidek, taniqli saytlar bilan handshake. Ko‘pchilik proksilarga u kerak."
+        },
+        "quic": {
+          "title": "QUIC (UDP)",
+          "about": "Taniqli saytlar bilan QUIC handshake’i. UDP ustidagi protokollarga u kerak."
+        },
+        "ipv6": {
+          "title": "IPv6",
+          "about": "Ommaviy IPv6 manzillarga ulanish."
+        }
+      },
+      "status": {
+        "checking": "Tekshirilmoqda",
+        "ok": "Ishlaydi",
+        "partial": "Qisman",
+        "failed": "Bloklangan"
+      },
+      "suggestion": {
+        "open": {
+          "title": "Tarmoq ochiq ko‘rinadi",
+          "text": "TLS tekshirilgan barcha saytlarga yetib boradi. Istalgan protokol ishlashi kerak."
+        },
+        "openNoUdp": {
+          "title": "Ochiq, lekin UDP bloklangandek",
+          "text": "TLS tekshirilgan barcha saytlarga yetib boradi, lekin QUIC javob olmaydi. TLS ustidagi proksilardan foydalaning: Hysteria2, TUIC, WireGuard va UDP ustidagi boshqalar ishlamasligi mumkin."
+        },
+        "tls": {
+          "title": "TLS ustidagi proksilardan foydalaning",
+          "text": "TLS faqat ba’zi saytlarga yetib boradi. REALITY’li, CDN ortidagi yoki TLS fragment’li proksilar ishlashi kerak."
+        },
+        "udp": {
+          "title": "UDP ustidagi protokollarni sinab ko‘ring",
+          "text": "TLS bloklangan, lekin QUIC o‘tadi. Hysteria2, TUIC, WireGuard yoki WARP ishlashi mumkin."
+        },
+        "plain": {
+          "title": "TLS’siz proksilarni sinab ko‘ring",
+          "text": "Faqat oddiy HTTP chiqadi. 80-portdagi WebSocket yoki HTTP ustidagi VMess yoki VLESS, ehtimol CDN ortida, ishlashi mumkin."
+        },
+        "dnsTunnel": {
+          "title": "DNS tunnelidan foydalaning",
+          "text": "Faqat DNS chiqadi. Qolgan yo‘l DNS tunneli (DNSTT, MasterDNS, Soar): sekin, lekin ishlashi mumkin."
+        },
+        "captive": {
+          "title": "Tarmoqqa kiring",
+          "text": "Saytlar o‘rniga tarmoqning sahifasi javob beradi. Brauzerni oching, kiring, so‘ng qayta tekshiring."
+        },
+        "offline": {
+          "title": "Hech narsa chiqmaydi",
+          "text": "Birorta tekshiruv javob olmadi. Qurilma onlayn ekaniga ishonch hosil qiling: tarmoq hozir hamma narsani bloklayotgan bo‘lishi mumkin."
+        }
+      }
+    },
+    "leakTest": {
+      "title": "Sizib chiqish testi",
+      "entry": "Sizib chiqishni tekshirish",
+      "again": "Qayta tekshirish",
+      "hero": {
+        "running": "Ulanishingiz tekshirilmoqda…",
+        "progress": "${total} tadan ${done} ta tekshiruv bajarildi",
+        "safe": "Sizib chiqish topilmadi",
+        "safeMsg": "Saytlar sizni emas, proksingizni ko‘radi.",
+        "unsure": "Bir narsani tekshiring",
+        "unsureMsg": "Proksingizdan tashqaridagi server ko‘rinmoqda. U sizniki ekanini quyida ko‘ring.",
+        "leak": "Ulanishingiz sizib chiqmoqda",
+        "leakMsg": "Saytlar sizning tarmog‘ingizni ko‘ra oladi. Uni qanday tuzatishni quyida ko‘ring.",
+        "routing": "Ba’zi saytlar proksingizni chetlab o‘tadi",
+        "routingMsg": "Sizib chiqish topilmadi, lekin marshrutlash sozlamalaringiz ba’zi saytlarni to‘g‘ridan-to‘g‘ri yuboradi. Ular sizning manzilingizni ko‘radi.",
+        "unknown": "Test yakunlanmadi",
+        "unknownMsg": "Test serveri javob bermadi. Birozdan keyin qayta urinib ko‘ring.",
+        "disconnected": "Testni o‘tkazish uchun ulaning",
+        "disconnectedMsg": "Test siz ulangan paytda saytlar siz haqingizda nimani bilishi mumkinligini tekshiradi.",
+        "waiting": "Ulanish kutilmoqda…",
+        "noTestPort": "Test ulanishga yeta olmaydi",
+        "noTestPortMsg": "Android Hiddify’ning o‘zini VPN’dan tashqarida saqlaydi, shuning uchun test ulanishning xususiy porti orqali o‘tadi va u ochilmadi. Qayta ulaning, so‘ng yana tekshiring."
+      },
+      "route": {
+        "you": "Siz",
+        "proxy": "Proksi",
+        "sites": "Saytlar"
+      },
+      "identity": {
+        "title": "Saytlar nimani ko‘radi",
+        "throughProxy": "Proksi orqali manzilingiz",
+        "withoutProxy": "O‘z manzilingiz",
+        "notFound": "Aniqlab bo‘lmadi",
+        "hint": "Manzilni ko‘rsatish uchun uni bosing, nusxalash uchun bosib turing.",
+        "region": "Hududingiz",
+        "regionFrom": "${sources} bo‘yicha"
+      },
+      "kind": {
+        "proxy": "Proksingiz",
+        "publicDns": "Ommaviy DNS",
+        "yours": "Tarmog‘ingiz",
+        "other": "Proksingiz emas",
+        "yourCountry": "Mamlakatingiz",
+        "configuredDns": "DNS’ingiz"
+      },
+      "source": {
+        "network": "mobil tarmoq",
+        "sim": "SIM karta",
+        "timeZone": "vaqt mintaqasi",
+        "setting": "hudud sozlamasi",
+        "language": "til"
+      },
+      "dns": {
+        "title": "DNS",
+        "about": "DNS saytlar nomini manzillarga aylantiradi. Javob bergan har kim kirgan saytlaringizni ko‘ra oladi.",
+        "checking": "Qaysi serverlar javob berayotgani tekshirilmoqda…",
+        "safe": "Saytlar nomlari proksingiz orqali aniqlanmoqda",
+        "unsure": "Proksingizdan tashqaridagi DNS serveri javob bermoqda",
+        "leak": "O‘z tarmog‘ingiz kirgan saytlaringizni ko‘radi",
+        "leakCountry": "Mamlakatingizdagi DNS serveri kirgan saytlaringizni ko‘radi",
+        "unknown": "DNS test serveri javob bermadi",
+        "servers": "Javob bergan serverlar",
+        "unsureTip": "${org} internet provayderingiz bo‘lsa, DNS’ingiz sizib chiqmoqda. Aks holda bu serverni proksingiz tanlagan va u sizni oshkor qilmaydi.",
+        "leakTipProxy": "Proksi rejimida proksidan foydalanishga sozlanmagan ilovalar nomlarni o‘zlari aniqlaydi. VPN rejimi har bir ilovaning DNS’ini proksi orqali yuboradi.",
+        "leakTipVpn": "Nomlar proksidan tashqarida aniqlanmoqda. Masofaviy DNS’ni 1.1.1.1 kabi ommaviy serverga o‘rnating.",
+        "notAnswered": "Javob berayotgan sizning DNS serveringiz emas",
+        "notAnsweredTip": "${server} proksingiz orqali javob bermadi, shuning uchun Hiddify zaxira DNS serveridan so‘radi. So‘rovlaringiz baribir proksi orqali o‘tadi. Manzilni tekshiring yoki boshqa DNS serverini tanlang.",
+        "yourServer": "DNS serveringiz",
+        "answered": "So‘rovlaringizga proksingiz orqali javob beradi",
+        "notAnsweredShort": "Javob bermadi: zaxira server javob berdi",
+        "notFound": "Manzilini topib bo‘lmadi"
+      },
+      "webrtc": {
+        "title": "WebRTC",
+        "about": "Brauzerlar qo‘ng‘iroqlar uchun WebRTC’dan foydalanadi. Istalgan sayt undan manzilingizni so‘rashi mumkin, hatto proksi orqali ham.",
+        "checking": "STUN serverlaridan manzilingiz so‘ralmoqda…",
+        "safe": "WebRTC faqat proksingiz manzilini ko‘rsatadi",
+        "blocked": "UDP chiqmaydi, shuning uchun WebRTC manzil ko‘rsatmaydi",
+        "blockedTip": "UDP bloklangan paytda brauzerdagi qo‘ng‘iroqlar ishlamasligi mumkin.",
+        "unsure": "WebRTC proksingizniki bo‘lmagan manzilni ko‘rsatadi",
+        "leak": "WebRTC o‘z manzilingizni ko‘rsatadi",
+        "leakCountry": "WebRTC mamlakatingizdagi manzilni ko‘rsatadi",
+        "noAnswer": "Javob yo‘q",
+        "unsureTip": "${org} internet provayderingiz bo‘lsa, WebRTC sizni oshkor qiladi.",
+        "leakTipProxy": "Proksi rejimida UDP proksi orqali o‘tmaydi. VPN rejimidan foydalaning yoki brauzeringizda WebRTC’ni o‘chiring.",
+        "leakTipV6": "IPv6 trafigingiz proksini chetlab o‘tadi. Marshrutlash sozlamalarida IPv6’ni yoqing yoki bu qurilmada IPv6’ni o‘chiring.",
+        "leakTipVpn": "UDP proksini chetlab o‘tadi. Brauzeringizda WebRTC’ni o‘chiring yoki uni bloklaydigan kengaytmadan foydalaning."
+      },
+      "routing": {
+        "title": "Marshrutlash",
+        "about": "Marshrutlash qoidalari ba’zi saytlar yoki ilovalarni proksini chetlab, to‘g‘ridan-to‘g‘ri yuborishi mumkin. Bu saytlar sizning manzilingizni ko‘radi, internet provayderingiz esa qaysilariga kirganingizni ko‘radi.",
+        "safe": "Hammasi proksingiz orqali o‘tadi",
+        "region": "${region} saytlari proksingizni chetlab o‘tadi",
+        "rules": "O‘z qoidalaringiz ba’zi trafikni proksingizni chetlab yuboradi",
+        "both": "${region} saytlari va o‘z qoidalaringiz proksingizni chetlab o‘tadi",
+        "regionTip": "${region} saytlariga to‘g‘ridan-to‘g‘ri ulaniladi: ular sizning manzilingizni ko‘radi, internet provayderingiz esa ularni ko‘radi. Ular ham proksi orqali o‘tishi kerak bo‘lsa, marshrutlash sozlamalarida hudud qoidasini o‘chiring. Kill switch ham ularni proksi orqali yuboradi.",
+        "rulesTip": "Bu qoidalarga mos kelgan hamma narsaga o‘z manzilingiz bilan to‘g‘ridan-to‘g‘ri ulaniladi. Bu siz xohlagan narsa ekaniga ishonch hosil qiling.",
+        "yourRules": "To‘g‘ridan-to‘g‘ri ketadigan qoidalaringiz"
+      },
+      "browser": {
+        "title": "Cookie’lar va barmoq izi",
+        "verdict": "Proksiga emas, brauzeringizga bog‘liq",
+        "about": "Saytlar sizni manzilingizdan qat’i nazar, cookie’lar va brauzeringiz tafsilotlari bo‘yicha taniy oladi. Proksi buni o‘zgartira olmaydi, lekin brauzeringiz o‘zgartira oladi.",
+        "tipPrivate": "Siz bilan bog‘lanishini istamagan saytlar uchun maxfiy oynadan foydalaning.",
+        "tipCookies": "Uchinchi tomon cookie’larini bloklang va kuzatuvdan himoyani yoqing.",
+        "browsers": "Barmoq izi olinishiga qarshi brauzerlar",
+        "browsersAbout": "Sayt brauzeringizni oyna o‘lchami, vaqt mintaqasi, operatsion tizim, versiya, shriftlar hamda canvas chizishi va audio ijro etishi bo‘yicha ajrata oladi. Bu brauzerlar buni ikki usuldan biri bilan yashiradi.",
+        "randomOrder": "Tasodifiy tartibda, har safar yangi ro‘yxatlangan: birortasi boshqalardan yuqori baholanmagan.",
+        "uniform": "Hamma kabi ko‘rinadi",
+        "randomized": "Har bir sayt uchun o‘zgaradi",
+        "mullvad": "Mullvad Browser: har bir foydalanuvchi bir xil ko‘rinadi: standart oyna o‘lchami (letterboxing), UTC vaqt mintaqasi, bitta OS va versiya satri, canvas, audio yoki shrift izlarisiz. Tor Project bilan birga yaratilgan, Tor tarmog‘isiz; undan proksingiz bilan foydalaning.",
+        "tor": "Tor Browser: Mullvad Browser kabi bir xil yagona olomon, Tor tarmog‘i orqali.",
+        "librewolf": "LibreWolf: barmoq izidan himoya yoqilgan Firefox, letterboxing, UTC vaqt mintaqasi va o‘rnatilgan uBlock Origin bilan.",
+        "brave": "Brave: trekerlarni bloklaydi va har bir sayt uchun bildiradigan canvas, audio va shrift qiymatlarini o‘zgartiradi, shuning uchun barmoq izi sizga ergashmaydi. U haqiqiy oyna o‘lchamingizni bildiradi.",
+        "extensions": "Kengaytmalar xavfli. Har biri siz ochgan sahifalarni, cookie’laringizni va yozganlaringizni o‘qib, uzoqqa yuborishi mumkin; qo‘shgan har bir kengaytma brauzeringizni ajratishni osonlashtiradi. Brauzer bilan kelgan narsani saqlang (Mullvad Browser va LibreWolf’da uBlock Origin) va to‘liq ishonmaydigan boshqa hech narsani o‘rnatmang.",
+        "tipTest": "Brauzeringiz saytlarga qanchalik noyob ko‘rinishini ko‘ring.",
+        "test": "Brauzeringizni tekshirish"
+      },
+      "action": {
+        "useVpn": "VPN rejimidan foydalanish",
+        "dnsSettings": "DNS sozlamalari",
+        "routingSettings": "Marshrutlash sozlamalari"
+      },
+      "details": {
+        "network": "Tarmoq",
+        "range": "Oraliq",
+        "place": "Joy",
+        "timeZone": "Vaqt mintaqasi",
+        "registered": "${country} da ro‘yxatdan o‘tgan"
+      },
+      "ipv6": {
+        "title": "IPv4 va IPv6",
+        "about": "Ko‘p tarmoqlar IPv4 bilan birga IPv6 ham tashiydi. Proksi faqat IPv4 tashisa, IPv6 trafik uni chetlab o‘tib, o‘z manzilingizni ko‘rsatishi mumkin.",
+        "checking": "Manzilingiz IPv4 va IPv6 orqali tekshirilmoqda…",
+        "safe": "IPv6 proksingiz orqali o‘tadi",
+        "none": "IPv6 chiqmaydi, shuning uchun sizib chiqa olmaydi",
+        "unsure": "IPv6 proksingizniki bo‘lmagan tarmoqdan chiqadi",
+        "leak": "IPv6 proksingizni chetlab o‘tadi",
+        "leakCountry": "IPv6 mamlakatingizdagi manzilni ko‘rsatadi",
+        "unknown": "IPv4 va IPv6 test serverlari javob bermadi",
+        "unsureTip": "${org} internet provayderingiz bo‘lsa, IPv6 trafigingiz proksini chetlab o‘tadi. Marshrutlash sozlamalarida IPv6’ni yoqing yoki bu qurilmada IPv6’ni o‘chiring.",
+        "leakTip": "IPv6 trafigingiz proksini chetlab o‘tadi. Marshrutlash sozlamalarida IPv6’ni yoqing yoki bu qurilmada IPv6’ni o‘chiring.",
+        "noAnswer": "Chiqmaydi",
+        "preferred": "Birinchi sinaladi",
+        "fallback": "Zaxira"
+      },
+      "torrent": {
+        "title": "Torrent",
+        "about": "Torrent klient trekerlar va peerlarga o‘ziga ulanish mumkin bo‘lgan manzilni aytadi. U brauzeringiz o‘tmaganda ham proksini chetlab o‘tishi mumkin.",
+        "idle": "Ixtiyoriy: torrent klientingizni tekshiring",
+        "waiting": "Torrent klientingiz kutilmoqda…",
+        "safe": "Torrent klientingiz proksingiz manzilini ko‘rsatadi",
+        "unsure": "Torrent klientingiz proksingizniki bo‘lmagan manzilni ko‘rsatadi",
+        "leak": "Torrent klientingiz o‘z manzilingizni ko‘rsatadi",
+        "leakCountry": "Torrent klientingiz mamlakatingizdagi manzilni ko‘rsatadi",
+        "howTo": "Bu magnet havolani torrent klientingizga qo‘shing. U hech narsa yuklamaydi: uning yagona trekeri ipleak.net’da klientingiz e’lon qilgan manzilni qayd etadi. Natijalar bir necha soniya ichida shu yerda chiqadi.",
+        "start": "Magnet havolani olish",
+        "copy": "Havolani nusxalash",
+        "open": "Torrent ilovasida ochish",
+        "port": "Port ${port}",
+        "unsureTip": "${org} internet provayderingiz bo‘lsa, torrent klientingiz proksini chetlab o‘tadi.",
+        "leakTip": "Torrent klientingiz proksini chetlab o‘tadi. VPN rejimidan foydalaning yoki klientning proksisini Hiddify’ning mahalliy proksisiga o‘rnating.",
+        "noAnswer": "ipleak.net javob bermadi. Qayta urinilmoqda…"
+      },
+      "services": {
+        "title": "Xizmatlar",
+        "about": "Har bir xizmatdan ishlatilayotgan proksi orqali, brauzer kabi, u yerda ishlashini va sizni qaysi davlatga joylashini so‘raydi. Qanday tekshirilganini ko‘rish uchun xizmatni bosing.",
+        "running": "${total} tadan ${done} tasi javob berdi",
+        "summary": "${total} tadan ${available} tasi ishlaydi"
+      },
+      "more": {
+        "title": "Saytlar yana nimani ko‘radi",
+        "verdict": "Brauzeringiz va qurilmangizga bog‘liq",
+        "about": "Manzilingizdan tashqari, brauzer saytlarga vaqt mintaqangiz va tillaringizni aytadi hamda joylashuvingizni so‘rashi mumkin. Proksi bulardan hech birini o‘zgartirmaydi.",
+        "timeZone": "Vaqt mintaqasi",
+        "languages": "Tillar",
+        "unknown": "Noma’lum",
+        "mismatch": "Vaqt mintaqangiz ${country} da, lekin manzilingiz boshqa joyda: saytlar sizning proksi ishlatayotganingizni bilishi mumkin.",
+        "suggestZone": "Manzilingiz ${zone} vaqt mintaqasida ko‘rinadi. Bu IP’ingizdan qilingan taxmin. Moslashtirish uchun bu qurilmani o‘sha vaqt mintaqasiga o‘rnating va uzganingizda qaytarib qo‘ying.",
+        "dateSettings": "Sana va vaqt sozlamalari",
+        "tipLocation": "Brauzerlarga joylashuvingizdan foydalanishga ruxsat bermang yoki har safar so‘rashlariga ruxsat bering.",
+        "test": "ipleak.net’da to‘liq tekshiruv"
+      },
+      "copied": "Nusxalandi",
+      "privacy": "Test ipleak.net, bash.ws, ip.sb hamda Google va Cloudflare’ning STUN serverlaridan so‘raydi. Hiddify’ga hech narsa yuborilmaydi."
+    },
+    "connections": {
+      "title": "Ulanishlar",
+      "notRunning": "VPN orqali nima o‘tayotganini ko‘rish uchun ulaning.",
+      "empty": "Hozir ulanishlar yo‘q.",
+      "error": "Ulanishlarni o‘qib bo‘lmadi: ${message}",
+      "filter": "Qidiring yoki tekshirish uchun saytni yozing",
+      "noMatch": "Hozir ${query} ga ulanish yo‘q. Ulanish qayerga ketishini tekshiring:",
+      "testRoute": "Marshrutni tekshirish",
+      "routeOf": "${query} marshruti",
+      "count": "${n} ta ulanish",
+      "close": "Ulanishni yopish",
+      "closeAll": "Barcha ulanishlarni yopish",
+      "closeFailed": "Yopib bo‘lmadi: ${message}",
+      "finalRule": "Qoida yo‘q: yakuniy chiquvchi",
+      "showPrograms": "Dastur nomlarini ko‘rsatish",
+      "showProgramsMsg": "Tizimdan har bir ulanishni qaysi dastur ochganini so‘raydi. Protsessorni biroz ko‘proq ishlatadi va qayta ulanadi.",
+      "routeTest": {
+        "title": "Marshrutni tekshirish",
+        "subtitle": "Sayt qayerga boradi? Hech narsa ochilmaydi.",
+        "hint": "Domen, IP manzil yoki havola",
+        "site": "Sayt",
+        "address": "IP manzil (ixtiyoriy)",
+        "addressHelp": "DNS’dan so‘rash o‘rniga ishlatiladi",
+        "app": "Ilova (ixtiyoriy)",
+        "chooseApp": "Ilovani tanlash",
+        "port": "Port",
+        "offlineNote": "Ulanmagan, shuning uchun DNS’dan so‘ralmadi. Qoidalarni IP manzil bo‘yicha ham tekshirish uchun saytning IP manzilini kiriting.",
+        "missingRuleSets": "Bu qoidalar ro‘yxatini yuklab bo‘lmadi, shuning uchun ular tekshirilmadi: ${names}",
+        "test": "Tekshirish",
+        "dnsAnswer": "DNS javobi",
+        "dnsServers": "DNS serverlari",
+        "dnsRules": "DNS qoidalari",
+        "noDnsRule": "Birorta DNS qoidasi mos kelmadi: standart server",
+        "rule": "Marshrut qoidasi",
+        "noRule": "Birorta qoida mos kelmadi: yakuniy chiquvchi",
+        "outbound": "Shu orqali o‘tadi",
+        "blocked": "Bloklangan",
+        "dnsHijack": "Ilovaning o‘z DNS’i javob berdi",
+        "error": "Tekshirib bo‘lmadi: ${message}",
+        "note": "Saytning nomi so‘rovda ko‘rinadi deb faraz qiladi. Haqiqiy ulanish boshqacha bo‘lishi mumkin, masalan, ilova o‘qiy olmaydigan ulanish."
+      }
+    },
+    "killSwitch": {
+      "title": "Kill switch",
+      "subtitle": "VPN uzilsa ham sizib chiqish yo‘q",
+      "on": "Yoqiq",
+      "off": "O‘chiq",
+      "modeLocked": "Kill switch VPN rejimini yoqiq saqlaydi",
+      "stopHint": "Kill switch yoqilgan. To‘xtatish uchun tugmani bosib turing yoki kill switch’ni uning sozlamalarida o‘chiring.",
+      "holdToStop": "To‘xtatish uchun bosib turing",
+      "tipBlocks": "VPN’ni chetlab hech narsa chiqmaydi",
+      "tipHold": "To‘xtatish uchun ulanish tugmasini bosib turing",
+      "tipStrict": "VPN rejimi, qat’iy marshrutlar, hududni chetlab o‘tishsiz",
+      "tipCustomRouting": "VPN rejimi, qat’iy marshrutlar, o‘z marshrutlash qoidalaringiz",
+      "heroOn": "Trafigingiz faqat VPN orqali chiqa oladi",
+      "heroOff": "VPN’dan tashqarida hech narsa chiqmasligi uchun uni yoqing",
+      "how": {
+        "title": "U sizni qanday himoya qiladi",
+        "vpn": "Qat’iy marshrutlar bilan VPN rejimida ishlaydi, shuning uchun har bir ilova tunnel orqali o‘tadi.",
+        "region": "Hududingiz saytlari ham proksini chetlab emas, u orqali o‘tadi.",
+        "customRouting": "Maxsus marshrutlash yoqilgan: hududingiz saytlari va marshrutlash qoidalaringiz to‘g‘ridan-to‘g‘ri yuboradigan saytlar proksini chetlab o‘tadi va sizning IP’ingizni ko‘radi.",
+        "drop": "VPN ulanayotganda, uzilganda yoki Hiddify o‘zi to‘xtaganda trafik to‘g‘ridan-to‘g‘ri chiqmasdan, bloklanadi."
+      },
+      "options": "Parametrlar",
+      "firewall": "Firewall bloki",
+      "firewallSubtitle": "Tizim firewall qoidasi tunnelidan tashqaridagi hamma narsani bloklaydi, yadro ishdan chiqqanda ham.",
+      "firewallStatus": "Firewall",
+      "firewallActive": "Faol: tunnel tashqarisidagi trafik bloklangan",
+      "firewallInactive": "Faol emas",
+      "firewallUnknown": "Aniqlab bo‘lmadi: tekshirish uchun bir marta ulaning",
+      "firewallCheck": "Tekshirish",
+      "allowLan": "Mahalliy tarmoqqa ruxsat berish",
+      "allowLanSubtitle": "Trafik bloklanganda ham printerlar, NAS va routeringiz ishlaydi.",
+      "applePush": "Push-bildirishnomalar VPN orqali",
+      "applePushSubtitle": "Apple bildirishnomalari proksidan foydalanadi va u o‘chib qolsa, to‘xtaydi. iOS 16.4 yoki undan yangisi. Qo‘llash uchun qayta ulaning.",
+      "applePushTurnsOn": "Kill switch’ni yoqadi.",
+      "customRouting": "Maxsus marshrutlash",
+      "customRoutingSubtitle": "Hududingiz va marshrutlash qoidalaringiz kill switch’siz bo‘lgani kabi qo‘llanadi. To‘g‘ridan-to‘g‘ri yuborilgan saytlar sizning IP’ingizni ko‘radi.",
+      "customRoutingWarning": {
+        "title": "Maxsus marshrutlash yoqilsinmi?",
+        "msg": "Hududingiz saytlari va marshrutlash qoidalaringiz to‘g‘ridan-to‘g‘ri yuboradigan saytlar proksini chetlab o‘tadi. Ular IP’ingizni oshkor qilishi mumkin: ular VPN’ning emas, sizning IP va tarmog‘ingizni ko‘radi.",
+        "confirm": "Yoqish"
+      },
+      "hold": "To‘xtatish uchun bosib turing",
+      "holdSubtitle": "Ulanish tugmasini, tray, bildirishnoma yoki plitkani bir marta bosish VPN’ni to‘xtatmaydi.",
+      "quick": "Tezkor sozlamalarda ko‘rsatish",
+      "quickSubtitle": "Kill switch yoqilgan paytda u u yerda doim ko‘rsatiladi.",
+      "exitTimeZone": "Mos vaqt mintaqasini taklif qilish",
+      "exitTimeZoneSubtitle": "Sizib chiqish testi bu qurilmaning vaqt mintaqasini serveringiznikiga solishtiradi va server o‘zgarganda yana tekshiradi. U vaqt mintaqasini hech qachon o‘zi o‘zgartirmaydi.",
+      "alwaysOn": "Doim yoqilgan VPN",
+      "alwaysOnSubtitle": "Hiddify ishlamayotganda ham trafik bloklangan bo‘lishi uchun Android sozlamalarida “VPN’siz ulanishlarni bloklash” ni ham yoqing.",
+      "leakTest": "Sizib chiqishni tekshirish",
+      "leakTestSubtitle": "Saytlar siz haqingizda nimani bilishini ko‘ring",
+      "warning": {
+        "title": "Kill switch yoqilsinmi?",
+        "intro": "Hiddify har bir baytni VPN ichida ushlab turadi. Bu shuningdek quyidagilarni anglatadi:",
+        "noInternet": "VPN uzilib qolsa yoki ulana olmasa, u yana ulanguncha yoki kill switch’ni o‘chirguningizcha internetingiz bo‘lmaydi.",
+        "vpnMode": "VPN rejimi majburiy va u yoqilgan paytda o‘zgartirib bo‘lmaydi.",
+        "admin": "Bu kompyuterda u firewall qoidasini joyida saqlash uchun administrator huquqlari bilan ishlaydi.",
+        "region": "Hududingiz saytlari ham proksi orqali o‘tadi: ular sekinroq bo‘lishi mumkin, faqat mamlakatingiz ichidan ochiladigan saytlar esa ochilmasligi mumkin. Kill switch parametrlaridagi maxsus marshrutlash ularni to‘g‘ridan-to‘g‘ri yuboradi.",
+        "hold": "Uzish uchun ulanish tugmasini bosib turing.",
+        "confirm": "Yoqish",
+        "system": "Apple VPN’i barcha trafikni tunnelga yuboradi va tunnel o‘chiq paytda uni bloklaydi. Firewall qoidasi yoki administrator huquqlari kerak emas."
+      },
+      "bySystem": "Tizim tomonidan saqlanadi",
+      "bySystemSubtitle": "Apple VPN’i barcha trafikni tunnelga yuboradi va tunnel o‘chiq paytda uni bloklaydi. Firewall qoidasi yoki administrator huquqlari kerak emas.",
+      "releaseFailed": {
+        "title": "Firewall hali yoqilgan",
+        "msg": "Hiddify kill switch firewall’ini olib tashlay olmadi, shuning uchun internetingiz hali ham bloklangan bo‘lishi mumkin. Hiddify fonda urinishda davom etadi. Hozir qayta urinib ko‘rasizmi?",
+        "retry": "Qayta urinish"
+      }
     }
   },
   "components": {
@@ -910,6 +2069,25 @@
         "other": "$days kun qoldi"
       },
       "remainingUnlimited": "Cheksiz",
+      "updatedJustNow": "Hozirgina yangilandi",
+      "updatedMinutesAgo(plural, param=n)": {
+        "one": "$n daqiqa oldin yangilandi",
+        "other": "$n daqiqa oldin yangilandi"
+      },
+      "updatedHoursAgo(plural, param=n)": {
+        "one": "$n soat oldin yangilandi",
+        "other": "$n soat oldin yangilandi"
+      },
+      "updatedDaysAgo(plural, param=n)": {
+        "one": "$n kun oldin yangilandi",
+        "other": "$n kun oldin yangilandi"
+      },
+      "updatedShort": {
+        "now": "hozir",
+        "minutes": "${n} daq",
+        "hours": "${n} soat",
+        "days": "${n} kun"
+      },
       "remainingTrafficSemanticLabel": "${total} trafikdan ${consumed} sarflandi",
       "remainingTraffic": "Qolgan trafik",
       "openWebPage": "Veb sahifani ochish",
@@ -923,7 +2101,8 @@
       "title": "Saralash",
       "sort": {
         "name": "Alifbo bo‘yicha",
-        "lastUpdate": "Yaqinda yangilangan"
+        "lastUpdate": "Yaqinda yangilangan",
+        "manual": "Mening tartibim"
       },
       "direction": {
         "newestFirst": "Avval yangilari",
@@ -981,6 +2160,10 @@
         "title": "Profil qo‘shilsinmi?",
         "message": "“${host}” saytidagi tashqi havola yangi profil qo‘shmoqchi. Import qilinsinmi?"
       },
+      "addProfileFromFilesWarning": {
+        "title": "Fayllardan profillar qo‘shilsinmi?",
+        "message": "Bu fayllar Hiddify bilan ochildi:\n${names}\nUlarni profil sifatida qo‘shasizmi?"
+      },
       "importRouteRuleByDeepLinkWarning": {
         "title": "Marshrut qoidasi import qilinsinmi?",
         "message": "Marshrut qoidalari trafigingiz qayerga ketishini belgilaydi.\nUlarni faqat ishonchli manbadan import qiling."
@@ -1034,6 +2217,20 @@
           "cons": [
             "Tizim proksisiga e’tibor bermaydigan ilovalar, masalan Telegram, ko‘p o‘yinlar va ba’zi yangilash vositalari himoyalanmaydi.",
             "Ular ishlamay qolsa, o‘rniga VPN rejimini tanlang."
+          ]
+        },
+        "routerMode": "Router rejimi",
+        "routerCovers": "Bu kompyuter va uni shlyuz sifatida ishlatadigan qurilmalar",
+        "useRouter": "Router rejimidan foydalanish",
+        "helpRouter": {
+          "what": "Butun tarmoq uchun VPN rejimi: Hiddify shlyuzi shu kompyuter bo‘lgan telefon, televizor va kompyuterlarning trafigini ham tashiydi, ularda hech narsa sozlash shart emas.",
+          "pros": [
+            "Bu kompyuter ortidagi har bir qurilma Hiddify orqali o‘tadi.",
+            "nftables’dan foydalanadi, shuning uchun tez va proksilarni e’tiborsiz qoldiradigan ilovalar uchun ham ishlashda davom etadi."
+          ],
+          "cons": [
+            "VPN rejimi kabi administrator ruxsati kerak.",
+            "Boshqa qurilmalar bu kompyuterni shlyuz sifatida ishlatishi kerak."
           ]
         }
       },
@@ -1098,8 +2295,120 @@
       "country": "Davlat",
       "tapToTest": "Tekshirish uchun bosing",
       "error": "Nega muvaffaqiyatsiz bo‘ldi",
+      "errors": "Xatolar",
+      "fieldNotRead": "O‘qib bo‘lmadi, shuning uchun ishlatilmaydi",
+      "realityRejected": "Server bu ilovani qabul qilmadi: havola ehtimol eskirgan (uning kaliti, short id yoki server nomi o‘zgargan). Havolani provayderingizdan qayta oling va qurilmaning sanasi va vaqti to‘g‘riligini tekshiring.",
       "keepLoaded": "Proksini mahkamlash",
-      "keepLoadedBody": "Pingi qanday bo‘lishidan qat’i nazar, u eng tezlar yonida yuklangan va tekshirilgan holda qoladi."
+      "keepLoadedBody": "Pingi qanday bo‘lishidan qat’i nazar, u eng tezlar yonida yuklangan va tekshirilgan holda qoladi.",
+      "changeCountry": "Davlatni o‘zgartirish",
+      "services": "Xizmatlar"
+    },
+    "serviceCheck": {
+      "title": "Xizmatlarni tekshirish",
+      "subtitle": "Bu xizmatlar shu proksi orqali ishlaydimi va uni qayerda deb biladi",
+      "checkAgain": "Qayta tekshirish",
+      "request": "Boshqa xizmatni so‘rash",
+      "failed": "Tekshiruvni bajarib bo‘lmadi: ${error}",
+      "seenAs": "${ip} sifatida ko‘rinadi",
+      "categories": {
+        "ai": "AI",
+        "streaming": "Striming",
+        "social": "Ijtimoiy tarmoqlar",
+        "ipReputation": "IP obro‘si"
+      },
+      "status": {
+        "checking": "Tekshirilmoqda…",
+        "available": "Mavjud",
+        "partial": "Qisman",
+        "blocked": "Bloklangan",
+        "unknown": "Noma’lum",
+        "failed": "Javob yo‘q"
+      },
+      "services": {
+        "googleSearch": "Google Search",
+        "wikipediaEditing": "Wikipedia tahrirlash",
+        "steam": "Steam do‘koni",
+        "ipType": "Manzil turi"
+      },
+      "details": {
+        "originalsOnly": "Faqat Netflix originallari",
+        "captcha": "Google CAPTCHA so‘raydi",
+        "editingBlocked": "Bu manzildan tahrirlash bloklangan",
+        "notOffered": "Bu hududda taklif etilmaydi",
+        "challenge": "Sayt brauzerdan odam ekanini isbotlashni so‘raydi",
+        "googlePlaces": "Google bu manzilni ${country} deb biladi va shu davlat bo‘yicha ish tutishi mumkin",
+        "offeredFrom": "${price} dan sotuvda",
+        "noPlan": "Sahifada tarif yo‘q va sababi aytilmagan",
+        "addressCountry": "Sahifa hududni aytmaydi; manzil davlati hal qiladi",
+        "telegramAppsOnly": "Ilovalar ulanadi, lekin t.me ochilmaydi",
+        "telegramSiteOnly": "t.me ochiladi, lekin Telegram serveri ilovalarga javob bermaydi",
+        "awsSiteOnly": "aws.amazon.com ochiladi, lekin konsolning kirish sahifasi ochilmaydi",
+        "awsConsoleOnly": "Konsolning kirish sahifasi ochiladi, lekin aws.amazon.com ochilmaydi"
+      },
+      "sheet": {
+        "howChecked": "Qanday tekshiriladi",
+        "requests": "Proksi orqali so‘rovlar",
+        "noRequests": "Tekshiruv hech qanday so‘rov yubormadi",
+        "noAnswer": "Javob yo‘q",
+        "time": "${ms} ms",
+        "error": "Javob yo‘q: ${error}",
+        "redirects": "Qayta yo‘naltirish orqali",
+        "location": "Yo‘naltiriladi",
+        "found": "Xulosa nimaga asoslangan",
+        "answer": "Javob",
+        "copy": "Tafsilotlarni nusxalash",
+        "copied": "Nusxalandi",
+        "report": "Noto‘g‘ri natija haqida xabar berish"
+      },
+      "about": {
+        "chatgpt": "OpenAI API’sidan davlat qo‘llab-quvvatlanishini so‘raydi: ChatGPT taklif etilmaydigan joyda u \"unsupported_country\" deb javob beradi. Davlat deb chatgpt.com oldidagi Cloudflare manzilni qayerga joylashini hisoblaydi.",
+        "claude": "claude.ai’ni uning yo‘naltirishiga ergashmasdan ochadi: Claude taklif etilmaydigan joyda u tashrif buyuruvchini “hududda mavjud emas” sahifasiga yuboradi. Davlat deb claude.ai oldidagi Cloudflare manzilni qayerga joylashini hisoblaydi.",
+        "gemini": "gemini.google.com’ni ochadi, u CAPTCHA’siz javob berishi kerak, xizmatlar ko‘radigan manzilning davlatini aniqlaydi va uni Google’ning Gemini taklif etiladigan davlatlar ro‘yxatidan qidiradi. Google’ning o‘z sahifasi ba’zan VPN chiqishlarini foydalanuvchilari kelgan davlatlar deb oladi. Gemini o‘sha davlatda taklif etilmasa, natija “Noma’lum” bo‘ladi.",
+        "grok": "grok.com’ni ochadi va xAI manzilni qaysi davlatga joylashini hamda sahifada Grok u yerda mavjud emasligi aytilgan-aytilmaganini o‘qiydi.",
+        "copilot": "copilot.microsoft.com’ni ochadi, u javob berishi kerak, va Copilot xizmatlarini bo‘lishadigan Bing manzilni qaysi hududga joylashini o‘qiydi.",
+        "antigravity": "antigravity.google’ni ochadi, u javob berishi kerak, xizmatlar ko‘radigan manzilning davlatini aniqlaydi va uni Google’ning Antigravity taklif etiladigan davlatlar ro‘yxatidan qidiradi. Google manzilni ro‘yxatda yo‘q davlat deb bilsa, natija “Noma’lum” bo‘ladi. Antigravity Google akkauntingiz davlatiga ham qaraydi, buni hech bir tekshiruv ko‘ra olmaydi.",
+        "netflix": "Netflix originalini, Netflix qayerda bo‘lsa, o‘sha yerda taklif etiladigan filmni va faqat Netflix manzilni uy deb biladigan joydagina taklif etiladigan litsenziyali filmni ochadi. Davlat Netflix yo‘naltiradigan manzilda bo‘ladi. Faqat original: faqat originallar.",
+        "youtubePremium": "youtube.com/premium’ni ochadi va sotuvdagi tarifni qidiradi (narxi, sinov tugmasi). YouTube Premium’ni faqat manzilni qayerga joylasa, o‘sha yerda sotadi, boshqa joyda esa “Premium sizning mamlakatingizda mavjud emas” deydi; uning “reklamasiz” matni va davlati sahifada hamma joyda bor, shuning uchun ular yolg‘iz o‘zi hech narsani hal qilmaydi.",
+        "spotify": "spotify.com/premium’ni uning yo‘naltirishiga ergashmasdan ochadi va tashrif buyuruvchi yo‘naltiriladigan davlatni o‘qiydi.",
+        "primeVideo": "primevideo.com’ni ochadi va sahifaning hududini hamda unda xizmat u yerda cheklangan deyilgan-deyilmaganini o‘qiydi.",
+        "tiktok": "tiktok.com’ni ochadi va sahifaning hududini o‘qiydi. Sahifa hech qanday hududni aytmasa, TikTok ba’zi manzillarga birinchi beradigan qisqa sahifa kabi, manzil davlati hal qiladi: TikTok Xitoy, Gonkong va Hindistonda taklif etilmaydi.",
+        "discord": "Discord API’sidan uning ilovalari qayerga ulanishini so‘raydi: u akkauntsiz javob beradi. Ovozli va video qo‘ng‘iroqlar tekshirilmaydi.",
+        "telegram": "Telegram ilovalari ulanadigan serverlardan biriga ulanishning birinchi xabarini yuboradi, bunga akkaunt kerak emas, va t.me’ni ochadi. Ulardan faqat biri javob bersa, natija “Qisman” bo‘ladi. Ovozli va video qo‘ng‘iroqlar tekshirilmaydi.",
+        "linkedin": "linkedin.com saytini ochadi, u LinkedIn’ning o‘z sahifasi bilan javob berishi kerak. LinkedIn ishonmagan manzillarni rad etadi (HTTP 999). Ko‘rsatilgan mamlakat manzilniki bo‘lib, hech narsani hal qilmaydi. Kirishda LinkedIn baribir shaxsingizni tasdiqlashni so‘rashi mumkin, buni hech qanday tekshiruv ko‘ra olmaydi.",
+        "googleSearch": "Google’da qidiradi: Google botga o‘xshagan manzilni CAPTCHA sahifasiga yuboradi yoki “juda ko‘p so‘rov” deb rad etadi.",
+        "wikipediaEditing": "Wikipedia sinov maydonining tahrirlash sahifasini ochadi, u manzildan tahrirlash bloklanganda buni aytadi, chunki Wikipedia ochiq proksilar va xosting tarmoqlarini bloklaydi.",
+        "steam": "Steam do‘konini ochadi va u narxlarni qaysi davlat uchun ko‘rsatayotganini o‘qiydi.",
+        "notebooklm": "notebooklm.google.com’ni ochadi, u CAPTCHA’siz javob berishi kerak, xizmatlar ko‘radigan manzilning davlatini aniqlaydi va uni Google’ning NotebookLM taklif etiladigan davlatlar ro‘yxatidan, ya’ni Gemini veb-ilovasi davlatlaridan qidiradi. Google manzilni ro‘yxatda yo‘q davlat deb bilsa, natija “Noma’lum” bo‘ladi. NotebookLM Google akkauntingiz davlatiga ham qaraydi, buni hech bir tekshiruv ko‘ra olmaydi.",
+        "qwen": "chat.qwen.ai’ni ochadi, u manzilni qaytarmasdan yoki Qwen hududda mavjud emasligini aytmasdan javob berishi kerak. Qwen davlatlar ro‘yxatini e’lon qilmaydi, shuning uchun boshqa hech narsa hal qilmaydi; ko‘rsatilgan davlat manzilniki.",
+        "metaAi": "meta.ai’ni, Meta AI ilovasi va uning Muse modellari saytini ochadi, u manzilni qaytarmasdan yoki Meta AI hududda mavjud emasligini aytmasdan javob berishi kerak. Meta uni sanksiya qo‘llangan davlatlarda, Rossiya va Xitoyda hech qayerda taklif etmaydi: u yerda manzil davlati hal qiladi.",
+        "perplexity": "perplexity.ai’ni ochadi. Sayt avval brauzerdan odam ekanini isbotlashni so‘rasa, ko‘p proksilarda shunday qiladi, uning o‘rniga Perplexity API’sidan so‘raydi, u akkauntsiz javob beradi. Ko‘rsatilgan davlat sayt manzilni joylagan davlatdir.",
+        "youtubeMusic": "youtube.com/musicpremium’ni ochadi va YouTube Premium kabi sotuvdagi tarifni qidiradi (narxi, sinov tugmasi). YouTube Music Premium’ni faqat manzilni qayerga joylasa, o‘sha yerda sotadi, boshqa joyda esa “Premium sizning mamlakatingizda mavjud emas” deydi.",
+        "playstation": "playstation.com’ni uning yo‘naltirishiga ergashmasdan ochadi. Sony tarmog‘i ishonmaydigan manzillarni qaytaradi (“Access Denied”), qolganlarini o‘z davlati saytiga yuboradi. PlayStation Network Rossiya, Belarus va sanksiya qo‘llangan davlatlarda taklif etilmaydi.",
+        "aws": "aws.amazon.com’ni va AWS konsolining kirish sahifasini ochadi. Ulardan faqat biri ochilsa, natija “Qisman” bo‘ladi. AWS akkauntingiz davlati va to‘lov kartasiga ham qaraydi, buni hech bir tekshiruv ko‘ra olmaydi.",
+        "ipType": "ipquery.io’dan xizmatlar ko‘radigan manzil qayerdaligini va u ma’lumotlar markazi, VPN, proksi yoki Tor’ga tegishli ekanini, ya’ni saytlar uni rad etishiga sabab bo‘ladigan narsani, xavf bahosi va tarmog‘i bilan birga so‘raydi. ipquery.io javob bermasa, davlatni Cloudflare aytadi."
+      },
+      "address": {
+        "title": "Xizmatlar ko‘radigan manzil",
+        "network": "Tarmoq",
+        "isp": "Provayder",
+        "timeZone": "Vaqt mintaqasi",
+        "coordinates": "Koordinatalar",
+        "risk": "Xavf bahosi",
+        "riskLow": "past",
+        "riskMedium": "o‘rtacha",
+        "riskHigh": "yuqori",
+        "kinds": {
+          "residential": "Uy tarmog‘i",
+          "datacenter": "Ma’lumotlar markazi",
+          "vpn": "VPN",
+          "proxy": "Proksi",
+          "tor": "Tor",
+          "mobile": "Mobil"
+        },
+        "source": "${source} ma’lumotiga ko‘ra",
+        "copy": "Manzilni nusxalash",
+        "copied": "Manzil nusxalandi"
+      }
     },
     "windowClosing": {
       "askEachTime": "Har safar so‘rash",
@@ -1119,7 +2428,8 @@
       "hidePassword": "Parolni yashirish"
     },
     "qrScanner": {
-      "notFound": "Bu rasmda QR kod topilmadi"
+      "notFound": "Bu rasmda QR kod topilmadi",
+      "cameraFailed": "Kamera ishga tushmadi. Uning o‘rniga kodning rasmini tanlashingiz mumkin."
     },
     "crashReport": {
       "recommended": "Tavsiya etiladi",
@@ -1131,6 +2441,23 @@
       "notEncrypted": "Loglar shifrlanmagan",
       "title": "Hiddify oxirgi safar ishdan chiqdi",
       "msg": "Tuzatishimiz uchun hisobot yuboring. Loglar ham qoʻshiladi.",
+      "outOfMemoryTitle": "iOS VPN’ni yopdi",
+      "outOfMemoryMsg": "U iOS ruxsat bergandan ko‘proq xotira talab qildi. Tuzatishimiz uchun hisobot yuboring. Jurnallar ham birga yuboriladi.",
+      "closedByDeviceTitle": "Qurilmangiz Hiddify’ni yopdi",
+      "closedByDeviceMsg": "VPN to‘xtadi, lekin bu ishdan chiqish emas edi. Uni yoqiq saqlash uchun Hiddify uchun batareyani tejashni o‘chiring va telefoningizda shunday sozlama bo‘lsa, avtomatik ishga tushirishga ruxsat bering.",
+      "closedByDeviceSteps": {
+        "msg": "VPN ham to‘xtadi. Bu ishdan chiqish emas edi. Yoqiq saqlashga yordam berish uchun:",
+        "recents": "Uni oxirgi ilovalarda saqlang",
+        "recentsMsg": "Hiddify’ni surib tashlamang yoki uni u yerda qulflang.",
+        "battery": "Batareya",
+        "batteryMsg": "Hiddify’ga cheklovsiz ishlashga ruxsat bering.",
+        "batteryButton": "Optimallashtirishni o‘chirish",
+        "autostart": "Avtomatik ishga tushirish",
+        "autostartMsg": "Telefoningizda shunday sozlama bo‘lsa, ruxsat bering.",
+        "appSettings": "Ilova sozlamalarini ochish",
+        "sendReport": "Hisobot yuborish",
+        "dontShowAgain": "Boshqa ko‘rsatilmasin"
+      },
       "sendHiddify": "Hiddify'ga yuborish",
       "sendHiddifyMsg": "Ilova hisobotni oʻzi yuklaydi",
       "sent": "Hisobot yuborildi. Rahmat!",
@@ -1207,16 +2534,28 @@
       "pickByHand": "Proksilarni o‘zingiz tanlang",
       "region": "Hudud",
       "anyRegion": "Istalgan hudud",
+      "sameCountry": "Server davlatida chiqish",
+      "sameCountryHint": "Serveri va chiqishi turli davlatlarda bo‘lgan proksilarni hamda CDN ortidagi ba’zilarini chiqarib tashlaydi",
+      "kind": "Protokol",
+      "anyKind": "Istalgan protokol",
+      "protocols": "Protokollar",
+      "transports": "Transportlar",
       "keepAnswering": "Ishlayotganlarini qoldirish",
       "keepingAnswering": "Faqat ishlayotganlari ishlaydi",
       "answering": "Ishlayapti",
       "everyOne": "Hammasi",
+      "keepingFirst": "Ishlaydigan birinchi $n tasi uyg‘oq qoladi, qolganlari uxlaydi",
       "quick": "Tezkor test",
       "quickHint": "Eng tezlari topilgach to‘xtaydi",
       "quickHelp": "Bu nima qiladi?",
       "quickFirst": "Avval o‘tgan safargi eng tezlari tekshiriladi",
       "quickStop": "Qolganlari avval sekinroq bo‘lgan bo‘lsa, tekshiruv to‘xtaydi",
-      "quickNew": "Yangi proksilar va bir kundan beri tekshirilmaganlari doim tekshiriladi"
+      "quickNew": "Yangi proksilar va bir kundan beri tekshirilmaganlari doim tekshiriladi",
+      "firstFound": "Birinchi ishlaydigan bilan to‘xtash",
+      "firstFoundHint": "$found ta proksi ishlagach to‘xtaydi, eng tez $keep tasini qoldiradi",
+      "firstFoundStop": "$found ta proksi javob berishi bilan tekshiruv to‘xtaydi; ulardan eng tez $keep tasi qoladi, qolganlari tekshirilmaydi",
+      "firstFoundSaves": "Kam proksi ishlaydigan katta obunada trafik, batareya va xotirani tejaydi",
+      "firstFoundLater": "Har soatda qolganlari yana tekshiriladi va tezroq bo‘lgani joy oladi"
     },
     "keepTags": {
       "title": "Proksilarni tanlash",
@@ -1238,6 +2577,9 @@
       "wake": "Tekshirish uchun hammasini ishga tushirish",
       "offline": "Ularning pingini ko‘rish va tekshirish uchun ulaning.",
       "offlineTitle": "Ulanmagan",
+      "otherProfileTitle": "Faol profil emas",
+      "otherProfile": "Boshqa profil faol. Pingini ko‘rish uchun shu profilga o‘ting va ulaning.",
+      "switchProfile": "O‘tish",
       "shown": "$n ta ko‘rsatilgan",
       "noMatch": "Mos proksi yo‘q",
       "chosenHint": "Tanlash uchun yuqoridagi proksini bosing",
@@ -1246,6 +2588,8 @@
       "protocol": "Protokol",
       "country": "Hudud",
       "anyProtocol": "Istalgan protokol",
+      "transport": "Transport",
+      "anyTransport": "Istalgan transport",
       "anyCountry": "Istalgan hudud",
       "otherCountries": "Boshqalar"
     },
@@ -1293,6 +2637,19 @@
       "join": "Kanalga qo‘shilish"
     }
   },
+  "desktopControl": {
+    "profiles": "Profil",
+    "proxies": "Proksi",
+    "moreProxies": "Barcha proksilar…",
+    "copyProxyCommand": "Terminal uchun proksi buyrug‘ini nusxalash",
+    "shellPosix": "Bash / Zsh",
+    "shellPowershell": "PowerShell",
+    "shellCmd": "Command Prompt",
+    "proxyCommandCopied": "Proksi buyrug‘i nusxalandi: uni terminalga joylang",
+    "localPortClosed": "VPN rejimida mahalliy proksi yopiq. Uni terminaldan ishlatish uchun “Mahalliy proksi” ostida “VPN rejimida ochiq qoldirish” ni yoqing.",
+    "killSwitchKeepsVpn": "Kill switch VPN rejimini saqlab turadi",
+    "noOtherMode": "O‘tish uchun boshqa rejim yo‘q"
+  },
   "connection": {
     "tapToConnect": "Ulanish uchun bosing",
     "connect": "Ulanish",
@@ -1309,6 +2666,8 @@
     "errorDetails": "Xato tafsilotlari",
     "reconnect": "Qayta ulanish",
     "reconnectMsg": "O‘zgarishlarni qo‘llash uchun qayta ulanmoqda…",
+    "linkConnectAsk": "Havola Hiddify’dan ulanishni so‘rayapti. Hozir ulanasizmi?",
+    "linkDisconnectAsk": "Havola Hiddify’dan uzilishni so‘rayapti. Hozir uzasizmi?",
     "forwarding": {
       "title": "Windows’dagi IP yo‘naltirish VPN’ni to‘sib qo‘ymoqda",
       "message": "U “${adapter}” uchun yoqilgan. O‘chirsangiz, undagi mobil hotspot va internet ulashish to‘xtaydi. Uzilganingizda Hiddify uni qayta yoqadi.",
@@ -1339,6 +2698,8 @@
     }
   },
   "errors": {
+    "githubUnreachable": "GitHub’dan yuklab bo‘lmadi, u bu tarmoqda bloklangan bo‘lishi mumkin. Proksiga ulanib qayta urinib ko‘ring yoki Sozlamalar › Marshrutlash bo‘limida GitHub proksisini o‘rnating.",
+    "tryAgain": "Qayta urinish",
     "unexpected": "Kutilmagan xato",
     "connection": {
       "unexpected": "Kutilmagan ulanish xatosi",
@@ -1352,7 +2713,36 @@
       "notFound": "Profil topilmadi",
       "invalidConfig": "Konfiguratsiya noto‘g‘ri",
       "invalidUrl": "URL noto‘g‘ri",
-      "canceledByUser": "Foydalanuvchi bekor qildi"
+      "canceledByUser": "Foydalanuvchi bekor qildi",
+      "content": {
+        "empty": {
+          "title": "Obuna bo‘sh",
+          "why": "VPN provayderi serveri bu havolada hech narsa yubormadi."
+        },
+        "html": {
+          "title": "Havola veb-sahifani ochdi",
+          "why": "VPN provayderi serveri obuna emas, veb-sahifa yubordi. Havola noto‘g‘ri bo‘lishi yoki sahifa kirishni so‘rashi mumkin."
+        },
+        "text": {
+          "title": "Bu oddiy matn",
+          "why": "Unda havola yoki konfiguratsiya yo‘q. Havola yoki konfiguratsiyaning hammasini nusxalab, qayta urinib ko‘ring."
+        },
+        "unreadable": {
+          "title": "Obunada server topilmadi",
+          "why": "Hiddify olingan ma’lumotdan birorta serverni o‘qiy olmadi."
+        },
+        "tips": [
+          "Havolani VPN provayderingizdan qayta oling va uni to‘liq nusxalang",
+          "Havola boshqa ilova uchun yaratilgan bo‘lishi mumkin: VPN provayderingizdan Hiddify’da ishlaydigan havola so‘rang"
+        ],
+        "received": "Olingan ma’lumot",
+        "headers": "Sarlavhalar",
+        "body": "Kontent",
+        "noHeaders": "Sarlavhalar yo‘q: kontent joylangan yoki ochilgan",
+        "truncated": "$total baytdan birinchi $shown tasi",
+        "copy": "Olingan ma’lumotni nusxalash",
+        "reason": "Sabab"
+      }
     },
     "download": {
       "details": "Tafsilotlar",
@@ -1386,6 +2776,14 @@
         "tips": [
           "Havolani to‘liq nusxalaganingizni tekshiring",
           "VPN provayderingizdan yangi havola so‘rang: obuna o‘chirilgan bo‘lishi mumkin"
+        ]
+      },
+      "authRequired": {
+        "title": "Bu havola foydalanuvchi nomi va parol talab qiladi",
+        "why": "Bu obuna serveri kirishingizni so‘raydi.",
+        "tips": [
+          "Havolani qayta qo‘shing va VPN provayderingiz bergan foydalanuvchi nomi va parolni kiriting",
+          "Agar ular sizda bo‘lmasa, VPN provayderingizga murojaat qiling"
         ]
       },
       "denied": {
@@ -1492,7 +2890,8 @@
       "unexpected": "Kutilmagan nosozlik",
       "missingVpnPermission": "VPN ruxsati yo‘q",
       "missingNotificationPermission": "Bildirishnoma ruxsati yo‘q",
-      "core": "Yadro xatosi"
+      "core": "Yadro xatosi",
+      "serviceLost": "VPN xizmati to‘xtadi"
     },
     "singbox": {
       "serviceNotRunning": "Xizmat ishlamayapti",
@@ -1500,6 +2899,7 @@
       "missingPrivilegeMsg": "VPN rejimi ishga tushmadi. Ilovani administrator sifatida qayta ishga tushiring yoki xizmat rejimini o‘zgartiring.",
       "tunAddressInUse": "Boshqa VPN faol",
       "tunAddressInUseMsg": "VPN rejimi ishga tushmadi. Boshqa VPN’ni o‘chiring yoki xizmat rejimini o‘zgartiring.",
+      "ruleDns": "“${rule}” qoidasi sababli ulanib bo‘lmayapti",
       "portUnavailable": "${port} porti mavjud emas",
       "portUnavailableMsg": "Undan tizim yoki boshqa ilova foydalanmoqda. Sozlamalarda boshqa portni tanlang.",
       "portUnavailableOffer": "Undan tizim yoki boshqa ilova foydalanmoqda. Hiddify o‘rniga ${newPort} portidan foydalanishi mumkin. ${port} porti bilan sozlangan ilova va qurilmalarga yangi port kerak.",

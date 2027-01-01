@@ -44,6 +44,7 @@
     "hide": "Gizle",
     "exit": "Çyk",
     "reset": "Başlangyja gaýtar",
+    "invalidValue": "Nädogry baha",
     "done": "Taýýar",
     "decline": "Ret et",
     "agree": "Razy",
@@ -103,11 +104,53 @@
   "pages": {
     "home": {
       "title": "Baş sahypa",
-      "quickSettings": "Çalt sazlamalar"
+      "quickSettings": "Çalt sazlamalar",
+      "quickSettingsEdit": "Bu sahypada görkeziljek sazlamalary saýlaň",
+      "quickSettingsCustomize": "Düzet",
+      "quickSettingsEditDone": "Taýýar",
+      "tapProfileToSwitch": "Profilleri çalyşmak üçin profile basyň"
+    },
+    "homeWidget": {
+      "openApp": "Hiddify-y aç",
+      "tapAgainToStop": "Togtatmak üçin ýene basyň",
+      "actions": {
+        "update": "Abunalygy täzele",
+        "profile": "Profil saýla",
+        "extra": "Goşmaça howpsuzlyk",
+        "unblocker": "Petik aýyryjy",
+        "ipv6": "IPv6",
+        "apps": "Programma boýunça ugrukdyrma",
+        "lan": "Baglanyşygy paýlaşmak",
+        "killswitch": "Kill switch",
+        "mode": "Proksi rejimi"
+      },
+      "config": {
+        "title": "Widget sazlamalary",
+        "buttons": "Düwmeler",
+        "buttonsHint": "Widgetiň aşagynda bir hatarda görkezilýär",
+        "save": "Sakla",
+        "noProfiles": "Profilleriňizi bu ýerde görmek üçin Hiddify-y bir gezek açyň."
+      }
     },
     "proxies": {
       "title": "Proksiler",
       "sort": "Proksileri tertiple",
+      "filter": {
+        "title": "Proksileri süz",
+        "hopNote": "Diňe $hop öz proksilerini “$profile” profilinden alanda ulanylýar.",
+        "subtitle": "Diňe gabat gelýän proksiler işleýär. Haýallary dynç alýar.",
+        "maxPing": "Iň ýokary ping (ms)",
+        "currentPing": "Häzirki proksi: $ping ms",
+        "more": "Has köp sazlama",
+        "protocol": "Protokol",
+        "any": "Islendik",
+        "clear": "Arassala",
+        "noMatch": "Süzgüje gabat gelýän proksi ýok",
+        "hide": "Gizle",
+        "insecure": "Howpsuz däl",
+        "invalid": "Nädogry"
+      },
+      "invalidConfig": "Bu konfigurasiýada säwlik bar, şonuň üçin baglanyp bilmeýär",
       "testDelay": "Gijikmäni barla",
       "empty": "Elýeterli proksi ýok",
       "connectToSeeProxies": "Proksileri görmek üçin baglanyň",
@@ -116,23 +159,40 @@
       "unknownIp": "Näbelli IP",
       "checkingIp": "IP barlanýar…",
       "switchFailed": "Bu proksä geçip bolmady. Gaýtadan synanyşyň.",
+      "testFailed": "Proksileri barlap bolmady. Gaýtadan synanyşyň.",
       "notResponding": "Jogap bermeýär",
       "noneResponding": "Hiç bir proksi jogap bermeýär",
+      "mainGroup": "Esasy",
+      "ruleGroupNote": "Ugrukdyrma düzgüni öz saýtlaryny şu topar arkaly iberýär: ady “${filter}” bilen gabat gelýän proksiler. Olaryň birini saýlaň ýa-da “Iň çalt” saýlasyn.",
+      "deepSearch": {
+        "title": "Gözlemegi dowam edýärsiňizmi?",
+        "message": "${name} bir minut ýol gözledi (WARP endpoint ýa-da Psiphon ugry) we hiç zat tapmady. Çuň gözleg wagt çäklendirmesiz gözlemegi dowam edýär. Ol sagatlap dowam edip, batareýany we CPU-ny köp sarp edip biler.",
+        "start": "Çuň gözleg",
+        "notNow": "Häzir däl",
+        "failed": "Çuň gözlegi başlap bolmady.",
+        "regionTitle": "${region} sebitinde serwer ýokmy?",
+        "regionMessage": "${name} bir minut ${region} sebitinde Psiphon serwerini gözledi we hiç birine ýetip bilmedi: bu ulgam şol ýerdäki ähli serwerleri petiklän bolmagy mümkin. Islendik ýurt bilen Psiphon has köp serwer we CDN arkaly ugurlary ulanyp biler. Çuň gözleg wagt çäklendirmesiz diňe ${region} sebitinde gözlemegi dowam edýär; ol sagatlap dowam edip, batareýany we CPU-ny köp sarp edip biler.",
+        "anyRegion": "Islendik ýurdy ulan"
+      },
       "sortOptions": {
         "unsorted": "Adaty",
         "name": "Elipbiý boýunça",
         "delay": "Gijikme boýunça",
         "usage": "Ulanylyşy boýunça",
         "upload": "Ýükläp bermek tizligi boýunça",
-        "download": "Ýükläp almak tizligi boýunça"
+        "download": "Ýükläp almak tizligi boýunça",
+        "lastUse": "Soňky ulanylyşy boýunça"
       },
       "ipInfo": {
         "address": "IP salgysy",
         "country": "Ýurt",
-        "organization": "Guramasy"
+        "organization": "Guramasy",
+        "serverCountry": "Serweriň ýurdy",
+        "exitCountry": "Çykyş ýurdy"
       },
       "delay": {
         "result": "Gijikme: ${delay}ms",
+        "ping": "${ms} ms",
         "timeout": "Gijikme synagynyň wagty gutardy",
         "unavailable": "Elýeterli däl",
         "testing": "Gijikme: barlanýar…"
@@ -147,6 +207,16 @@
         "resting": "Uklaýar"
       },
       "signalStyle": "Signal görnüşi",
+      "usedBefore": "Öň ulanylan",
+      "clearUsedMarks": "Ulanylan belgileri arassala",
+      "clearUsedMarksFailed": "Ulanylan belgileri arassalap bolmady. Gaýtadan synanyşyň.",
+      "flag": {
+        "title": "Baýdak görkezýär",
+        "bubble": "Çykyş, serwer köpürjikde",
+        "both": "Serwer we çykyş, bölünen",
+        "server": "Serweriň ýurdy",
+        "exit": "Çykyş ýurdy"
+      },
       "keepTop": {
         "picking": "$count proksiň iň çalt $keep sanysy saýlanýar…",
         "pickingBody": "Ähli proksiler bir gezek barlanýar, soňra diňe iň çaltlary işlemegini dowam edýär.",
@@ -171,6 +241,8 @@
         "restingHint": "Uklaýan proksi ýüklenmedik. Oýarmak üçin ony basyň: ol ýüklenýär we barlanýar. Berkitmek üçin uzak basyň.",
         "restingTitle": "$n proksi dynç alýar",
         "restingWhy": "Diňe iň çaltlary oýa galýar, şeýdip enjamyňyz çalt galýar, batareýa we data tygşytlanýar. Islän proksiňizi oýarmak üçin basyň.",
+        "retest": "Gaýtadan barla",
+        "retesting": "Barlanýar… $n galdy",
         "fasterElsewhere": "Beýleki sebitlerdäki $n proksi has çalt",
         "anyRegion": "Ähli sebitleri görkez",
         "running": "işleýär",
@@ -178,6 +250,7 @@
         "untested": "barlanmaly…",
         "modeTop": "Iň çalt $keep",
         "modeWorking": "Diňe işleýänler",
+        "modeWorkingMax": "Işleýänler · $n çenli",
         "modeChosen": "Siziň saýlanlaryňyz",
         "onlyAnswer": "Iň çalt $keep · diňe $n jogap berýär",
         "working": "işleýär",
@@ -187,7 +260,13 @@
         "test": "Ýükläp bermek tizligini barla",
         "failed": "Tizlik synagyny başlap bolmady",
         "hint": "Basyň: ýükläp bermek tizligi · Basyp duruň: ýükläp almak tizligi",
-        "hintBoth": "Basyň: iki tizlik · Basyp duruň: ýükläp almak tizligi"
+        "hintBoth": "Basyň: iki tizlik · Basyp duruň: ýükläp almak tizligi",
+        "queued": "Barlanmak üçin nobata garaşýar"
+      },
+      "speedCheck": {
+        "title": "Awtomatiki tizlik barlagy",
+        "passed": "${seconds} s içinde geçdi",
+        "failed": "Şowsuz"
       },
       "speedTest": {
         "title": "Tizlik synagy",
@@ -212,7 +291,10 @@
         "cleared": "Arassalandy",
         "which": "Haýsy proksiler",
         "shown": "Görkezilen ($n)",
-        "chosen": "Saýlanan ($n)"
+        "chosen": "Saýlanan ($n)",
+        "untested": "Barlanmadyk ($n)",
+        "parallel": "Bir wagtda proksiler",
+        "parallelNote": "Birnäçesini bir wagtda barlamak çalt, ýöne olar internetiňizi paýlaşýar, şonuň üçin her biri pes tizlik görkezýär. Birin-birin barlamak iň takygy."
       },
       "single": {
         "share": "Paýlaş",
@@ -224,6 +306,24 @@
         "editConfirm": "Göçür we üýtget",
         "savedAsProfile": "“${name}” täze profile göçürildi",
         "failed": "Bu proksiniň konfigurasiýasyny okap bolmady"
+      },
+      "insecure": {
+        "badge": "Howpsuz däl",
+        "title": "Bu proksi howpsuz däl",
+        "plaintext": "Bu enjam bilen proksi serweriň arasyndaky trafigi hiç zat şifrlemeýär: ol TLS ulanmaýar we öz şifrlemesi ýok. Ulgamyňyz, internet üpjünçiňiz ýa-da ony süzýän islendik adam iberýän we alýan zatlaryňyzy okap we üýtgedip biler.",
+        "noCipher": "Bu proksiniň şifrlemesi öçük (“none” usuly) we onuň ornuny TLS tutmaýar. Ulgamyňyz, internet üpjünçiňiz ýa-da ony süzýän islendik adam iberýän we alýan zatlaryňyzy okap we üýtgedip biler.",
+        "weakCipher": "Bu proksi trafigi diňe ýolda islendik adamyň açyp biljek ejiz usul bilen (mysal üçin table, rc4 ýa-da xor) bulaşdyrýar, şonuň üçin ony okap we üýtgedip bolýar.",
+        "tlsInsecure": "Bu proksi TLS-i berkidilen sertifikatsyz howpsuz däl rejimde ulanýar: ol islendik sertifikaty kabul edýär, şonuň üçin ýolda islendik adam serweriň ornuny tutup, trafigiňizi okap ýa-da üýtgedip biler.",
+        "unknown": "Ýadro bu proksini howpsuz däl diýip belledi ($reason).",
+        "advice": "HTTPS ulanýan saýtlar goralan bolup galýar, ýöne galan hemme zat, şol sanda DNS we baryp görýän saýtlaryňyz görünip biler. TLS, REALITY ýa-da öz şifrlemesi bolan proksini saýlaň ýa-da üpjün edijiňizden howpsuz konfigurasiýa soraň."
+      },
+      "serverUpgrade": {
+        "badge": "Serwer täzelenmeli",
+        "title": "Bu serwer täzelenmeli",
+        "realityClassicalKeyShare": "Bu REALITY serweri Hiddify-yň häzirki wersiýalarynyň handshake-ine jogap bermedi, şonuň üçin Hiddify oňa has köne, has kiçi handshake bilen baglanýar. Bu ätiýaçlyk wagtlaýyn we ${date} senesinde aýrylar: şondan soň serwer täzelenmese, Hiddify bilen işlemeýär.",
+        "unknown": "Bu serwer ${date} senesinde aýrylajak sazlaşyk rejimine daýanýar ($id).",
+        "advice": "Bu serweri özüňiz dolandyrýan bolsaňyz, onuň Xray ýadrosyny iň soňky wersiýa täzeläň (3x-ui, Marzban ýa-da panelleriňizde). Dolandyrmaýan bolsaňyz, bu habary üpjün edijiňize iberiň.",
+        "profile": "Bu profiliň bir serweri täzelenmeli"
       }
     },
     "profiles": {
@@ -267,14 +367,146 @@
           "footer": "Bu sahypa diňe telewizorda “Profil goş” açyk bolanda we diňe ýerli ulgamyňyzda işleýär."
         }
       },
+      "fromDevice": {
+        "button": "Başga enjam",
+        "title": "Başga enjamdan goş",
+        "scan": "Hiddify bar telefonda Paýlaş › Başga enjama ibermek bölüminden bu kody skanerläň. Ýa-da islendik telefonyň kamerasy bilen skanerläň ýa-da aşakdaky salgyny beýleki enjamdaky Hiddify-da ýa-da brauzerde ýazyň.",
+        "sameNetwork": "Iki enjam hem bir ýerli ulgamda bolmaly. Firewall sorasa, Hiddify-a hususy ulgamlarda rugsat beriň.",
+        "noNetwork": "Bu kompýuter ýerli ulgamda däl. Başga enjamdan baglanyşyk goşmak üçin ony Wi-Fi-a ýa-da kabele birikdiriň.",
+        "locked": "Ýalňyş kod köp gezek synanyşyldy, şonuň üçin bu gulplandy. Muny ýapyp, täze kod üçin gaýtadan açyň.",
+        "received": "Başga enjamdan alyndy",
+        "from": "$address salgysyndan",
+        "page": {
+          "title": "Kompýuteriňizdäki Hiddify-a iberiň",
+          "intro": "Abunalygy dört ýönekeý ädimde kompýuteriňize goşuň.",
+          "steps": {
+            "network": {
+              "title": "Şol bir ulgama birikiň",
+              "body": "Bu enjam we kompýuter bir ýerli ulgamda bolmaly, bolmasa bu sahypa kompýutere ýetip bilmeýär."
+            },
+            "copy": {
+              "title": "Baglanyşygy göçüriň",
+              "body": "Üpjün edijiňizden abunalyk baglanyşygyny ýa-da islendik proksi baglanyşygyny ýa-da konfigurasiýany göçüriň."
+            },
+            "paste": {
+              "title": "Bu ýere goýuň",
+              "body": "Aşakdaky meýdana basyň, baglanyşygy goýuň, soňra “Iber” düwmesine basyň."
+            },
+            "confirm": {
+              "title": "Kompýuterde tassyklaň",
+              "body": "Baglanyşyk kompýuterdäki Hiddify-da peýda bolýar. Şol ýerde Import et düwmesine basyň. Siz basmaýança hiç zat goşulmaýar."
+            }
+          },
+          "label": "Abunalyk baglanyşygy",
+          "hint": "Abunalyk baglanyşygyny ýa-da konfigurasiýany goýuň",
+          "send": "Iber",
+          "sentTitle": "Kompýuteriňize iberildi",
+          "sent": "Indi goşmak üçin kompýuterde Import et düwmesine basyň. Aşakda başga baglanyşyk iberip bilersiňiz.",
+          "empty": "Ilki baglanyşygy goýuň.",
+          "footer": "Bu sahypa diňe kompýuterdäki Hiddify-da “Başga enjam” açyk bolanda we diňe ýerli ulgamyňyzda işleýär."
+        }
+      },
+      "qrImage": {
+        "button": "Ekranda QR",
+        "found": {
+          "one": "$n QR kod tapyldy",
+          "other": "$n QR kod tapyldy"
+        },
+        "add": {
+          "one": "$n profil goş",
+          "other": "$n profil goş"
+        },
+        "noCode": "QR kod tapylmady",
+        "unreadable": "Suraty okap bolmady",
+        "failed": "Ekrany surata alyp bolmady",
+        "unsupported": "Bu iş stoly programmalara ekrany surata almaga rugsat bermeýär. QR kody surat hökmünde saklap, Faýl arkaly goşuň.",
+        "permission": {
+          "title": "Ekran ýazgysyna rugsat ber",
+          "message": "Ulgam sazlamalarynda Hiddify-y açyň.",
+          "openSettings": "Sazlamalary aç"
+        }
+      },
+      "addFrom": {
+        "clipboardTip": "Baglanyşyk, konfigurasiýa ýa-da QR kod suraty · $shortcut",
+        "fileTip": "Profil faýly ýa-da QR kod suraty",
+        "screenTip": "Ekranda QR kody saýlaň",
+        "clipboardNoText": "Ilki baglanyşygy ýa-da konfigurasiýany göçüriň",
+        "clipboardEmpty": "Ilki baglanyşygy, konfigurasiýany ýa-da QR kod suratyny göçüriň",
+        "fileEmpty": "Bu faýlda profil ýa-da QR kod ýok"
+      },
+      "severalLinks": {
+        "title": "${n} profil goşulsynmy?",
+        "message": "Tekstde şu ýerlere baglanyşyklar bar:\n${hosts}",
+        "all": "Hemmesini goş",
+        "one": "Diňe birinjisini"
+      },
+      "duplicate": {
+        "title": "Profil eýýäm goşulypdyr",
+        "message": "“${name}” eýýäm profilleriňizde bar. Şol profili ulanyp bilersiňiz ýa-da onuň nusgasyny täze profil hökmünde goşup bilersiňiz?",
+        "useExisting": "Barlysyny ulan",
+        "addCopy": "Nusgasyny goş"
+      },
       "update": "Profili täzele",
       "viewAllProfiles": "Ähli profilleri gör",
       "activeProfileName": "Işjeň profiliň ady: “${name}”",
       "nonActiveProfileName": "“${name}” profilini işjeň hökmünde saýla",
+      "serverless": "Serwersiz",
+      "serverlessHint": "Diňe serwersiz: onuň proksileri saýtlara göni baglanýar, arada serwer ýok. IP boýunça petiklenen saýtlara ýetip bolmaýar.",
       "freeSubNotFound": "Mugt abunalyk tapylmady",
       "freeSubNotFoundForRegion": "“${region}” üçin mugt abunalyk tapylmady",
       "failedToLoad": "Ýüklenmedi",
       "updateSubscriptions": "Abunalyklary täzele",
+      "credentials": {
+        "subscriptionTitle": "Abunalyga giriň",
+        "subscriptionMsg": "Bu baglanyşygyň serweri ulanyjy adyny we paroly soraýar. Olar profiliň baglanyşygynda saklanýar.",
+        "openvpnTitle": "OpenVPN serwerine giriň",
+        "openvpnMsg": "“${name}” ulanyjy adyny we paroly soraýar. Olar profilde saklanýar.",
+        "sstpTitle": "SSTP serwerine giriň",
+        "openconnectTitle": "OpenConnect serwerine giriň",
+        "wrong": "Ulanyjy ady ýa-da parol ýalňyş. Gaýtadan synanyşyň.",
+        "username": "Ulanyjy ady",
+        "trustTitle": "Bu serwere ynanýarsyňyzmy?",
+        "trustMsg": "“${name}” sertifikaty profildäki ygtyýarly guramanyň eli bilen gol çekilmändir. Oňa diňe bu serweri tanasaňyz ynanyň, mysal üçin üpjün edijiňiz size bu barmak yzyny beren bolsa. Şonda profil diňe şu sertifikaty kabul edýär.",
+        "trustChangedMsg": "“${name}” sertifikaty siziň ynanan sertifikatyňyz däl. Kimdir baglanyşygy bökdeýän bolmagy mümkin. Täzesine diňe üpjün edijiňiz onuň üýtgändigini aýdan bolsa ynanyň.",
+        "fingerprint": "SHA-256 barmak yzy",
+        "publicKeyFingerprint": "Açyk açaryň SHA-256 barmak yzy",
+        "trust": "Ynan",
+        "saved": "Saklandy, gaýtadan baglanylýar",
+        "saveFailed": "Ony profilde saklap bolmady",
+        "challengeMsg": "“${name}” girmek üçin ýene bir ädime mätäç. Jogabyňyz saklanmaýar.",
+        "challengeAnswer": "Kod",
+        "challengeFailed": "Serwer indi bu jogaba garaşmaýar. Gaýtadan synanyşmak üçin gaýtadan baglanyň.",
+        "browserMsg": "Açylan brauzer penjiresinde “${name}” hasabyna giriň.",
+        "browserMissing": "Girmek üçin Chrome, Edge ýa-da Chromium guruň, soňra gaýtadan baglanyň.",
+        "browserFailed": "Giriş sahypasy açylmady. Gaýtadan synanyşmak üçin gaýtadan baglanyň.",
+        "browserOldSystem": "Bu sahypa ýüklenmese, ulgamyňyzy täzeläň: VPN rejiminde girmek üçin ${system} ýa-da has täze wersiýa gerek."
+      },
+      "protection": {
+        "fullMsg": "Bu profil üpjün edijisi tarapyndan şifrlenen. Siz onuň bilen baglanyp bilersiňiz, ýöne onuň konfigurasiýasyny görüp, üýtgedip ýa-da paýlaşyp bolmaýar.",
+        "fieldsMsg": "Bu profiliň serwerleri, salgylary we gizlin maglumatlary şifrlenen. Beýleki sazlamalaryny üýtgedip bilersiňiz.",
+        "cannotUnderstand": "Bu baglanyşyga düşünmedim. Eger ol şifrlenen mazmun bolsa, onuň parolyny giriziň.",
+        "subscriptionLocked": "Bu abunalyk gulplanan ýaly görünýär. Eger gulplanan bolsa, onuň parolyny giriziň. Programma paroly profil bilen bilelikde indiki täzelemeler üçin saklaýar.",
+        "wrongPassword": "Parol ýalňyş. Gaýtadan synanyşyň.",
+        "password": "Parol",
+        "showPassword": "Paroly görkez",
+        "hidePassword": "Paroly gizle",
+        "encryptedValue": "Şifrlenen",
+        "replace": "Çalyş",
+        "unlock": "Parol bilen gulpy aç",
+        "unlockMsg": "Bu profili adaty profile öwürmek üçin üpjün edijiň beren şifr açmak parolyny giriziň.",
+        "unlocked": "Profil indi adaty profil",
+        "cannotOpen": "Hiddify-yň bu gurluşygy programma üçin şifrlenen konfigurasiýalary aça bilmeýär. Resmi gurluşygy ulanyň.",
+        "notALinkOrConfig": "Şifrlenen mazmuny açyp bolmady: ${reason}",
+        "persian": "Parsça",
+        "english": "Iňlisçe",
+        "lockPassword": "Parol (hökman däl)",
+        "length": "${chars} simwol, ${sms} SMS",
+        "decryptionPassword": "Şifr açmak paroly (hökman däl)",
+        "decryptionPasswordHint": "Diňe onuň bilen konfigurasiýany ýene adaty konfigurasiýa öwürmek bolar",
+        "publicKey": "Konfigurasiýa şifrlemesiniň açyk açary",
+        "publicKeyMsg": "Üpjün edijiler konfigurasiýalary Hiddify üçin şu açar bilen şifrleýär (HiddifyCli config encrypt)."
+      },
+      "reorder": "Tertibini üýtgetmek üçin süýräň",
       "share": {
         "title": "Profili paýlaş",
         "scanHint": "Bu profili goşmak üçin ony başga enjamda Hiddify bilen skanerläň",
@@ -285,7 +517,91 @@
         "copy": "Göçür",
         "shareFile": "Paýlaş",
         "saveFile": "Sakla",
-        "tooLargeToCopy": "Bufere sygmaýar: ony faýl hökmünde paýlaşyň ýa-da saklaň"
+        "tooLargeToCopy": "Bufere sygmaýar: ony faýl hökmünde paýlaşyň ýa-da saklaň",
+        "toDevice": {
+          "button": "Başga enjama iber",
+          "scanHint": "Başga enjamda Hiddify-y açyp, profil goşmak üçin + düwmesine basyň: telewizor kodyny şol ýerde görkezýär, kompýuter bolsa ony “Başga enjam” astynda görkezýär. Soňra ony skanerläň. Iki enjam hem bir ulgamda bolmaly.",
+          "typeHint": "Başga enjamda Hiddify-y açyň, profil goşmak üçin + düwmesine basyň we “Başga enjam” saýlaň (telewizor ony özi görkezýär). Görkezilen salgyny ýazyň. Iki enjam hem bir ulgamda bolmaly.",
+          "typeLabel": "Salgy",
+          "send": "Iber",
+          "sent": "Iberildi. Goşmak üçin başga enjamda Import et düwmesine basyň.",
+          "notCode": "Bu Hiddify-yň bu iş üçin görkezýän salgysy däl. Ony görkezmek üçin başga enjamda profil goşmak üçin + düwmesine basyň.",
+          "expired": "Başga enjam bu salgyda baglanyşyk kabul etmeýär. Salgyny barlaň ýa-da ony şol ýerde täzeden açyp, täze salgyny ulanyň.",
+          "busy": "Başga enjamda garaşýan baglanyşyk gaty köp. Olary şol ýerde import ediň ýa-da taşlaň, soňra gaýtadan synanyşyň.",
+          "unreachable": "Başga enjama ýetip bolmady. Iki enjamyň hem bir ulgamdadygyna we onuň firewall-yň Hiddify-a rugsat berýändigine göz ýetiriň."
+        },
+        "mode": {
+          "lockStep": "Gulpla",
+          "lockStepHint": "Hiddify programmasy üçin şifrle",
+          "lockNone": "Ýok",
+          "lockNoneHint": "Islendik adam okap biler",
+          "lockFields": "Möhüm bölekler",
+          "lockFieldsHint": "Serwerler, salgylar we açarlar şifrlenýär; galany üýtgedilip bilner",
+          "lockWhole": "Hemmesi",
+          "lockWholeHint": "Hemme zat şifrlenýär; ony diňe Hiddify işledip biler",
+          "linkOnly": "Diňe baglanyşyk gizlenýär: abunalygyň mazmuny serwerinden ýönekeý gelýär",
+          "noLockEncrypted": "Eýýäm şifrlenen: ony diňe gizläp bolýar",
+          "disguiseStep": "Gizle",
+          "disguiseStepHint": "Adaty tekste meňzet",
+          "disguiseNone": "Adaty",
+          "disguiseNoneHint": "Tekst şol bolşy ýaly",
+          "methodNames": {
+            "letters": "Harplar",
+            "mini": "Kiçi",
+            "compact": "Sözler",
+            "sentence": "Sözlemler",
+            "stealth": "Gizlin",
+            "zwc": "Görünmeýän",
+            "compressed": "Gysylan"
+          },
+          "methodHints": {
+            "letters": "Diliň harplary we sanlary, iň gysgasy",
+            "mini": "Sözlemiň içindäki gysga kod",
+            "compact": "Sözleriň sanawy, ýokary ses bilen okamak aňsat",
+            "sentence": "Tebigy görünýän sözlemler",
+            "stealth": "Adaty tekstde meňzeş harplar, diňe birnäçe baýt üçin",
+            "zwc": "Adaty tekstde görünmeýän simwollar: diňe messenjerler üçin, SMS olary aýryp biler",
+            "compressed": "Standart gz:// ýa-da zstd:// gysmak; diňe uzyn tekst üçin gysgalýar, gizlenmeýär"
+          },
+          "addDecryptionPassword": "Şifr açmak parolyny goş",
+          "openStep": "Açmak paroly",
+          "openStepHint": "Teksti açmak üçin gerek",
+          "openNone": "Ýok",
+          "openDevice": "Enjam ID-si",
+          "openPassword": "Parol",
+          "openNoneHint": "Hiddify bar islendik adam ony açyp biler",
+          "openNoneReadableHint": "Hiddify bar islendik adam ony açyp biler, tekstiň özi hem okalýar",
+          "openNoneDisguisedHint": "Gizlenen tekst hemişe Hiddify programmasy üçin şifrlenýär: islendik Hiddify ony açýar",
+          "openDeviceHint": "Hiddify ony özi diňe şu ID-li enjamda açýar; başga ýerde ID onuň paroly bolýar. Ony alyjynyň etmek üçin onuň ID-sini goýuň. Boş goýulsa, diňe Hiddify programmasy gerek.",
+          "openPasswordHint": "Hiddify ony diňe şu parol bilen açýar. Boş goýulsa, diňe Hiddify programmasy gerek.",
+          "deviceId": "Enjam ID-si (HWID)",
+          "shareText": "Teksti iber",
+          "shareTextHint": "Tekstiň özi, messenjere ýa-da SMS-e",
+          "shareFile": "Faýly iber",
+          "shareFileHint": ".${ext} faýly, goşundy hökmünde",
+          "saveDevice": "Sakla",
+          "saveDeviceHint": "Ony bu enjamda .${ext} faýly hökmünde sakla",
+          "tooLongForMethod": "Bu tekst onuň üçin gaty uzyn",
+          "qrShortest": "Şol bolşy ýaly QR kod üçin gaty uzyn: kod şol bir zady iň gysga görnüşinde saklaýar",
+          "miniBefore": "Koddan öňki tekst",
+          "miniAfter": "Koddan soňky tekst",
+          "miniHint": "Kod olaryň arasyna goýulýar. Taýýar sözlem üçin boş goýuň.",
+          "carrierTitle": "Daşaýjy tekst",
+          "carrierZwcHint": "Görünýän habar; maglumat onuň içinde görünmeýän ýagdaýda gizlenýär. Taýýar üçin boş goýuň.",
+          "carrierStealthHint": "Meňzeş harplary maglumaty göterýän adaty tekst; näçe uzyn bolsa, şonça köp saklaýar. Taýýar üçin boş goýuň.",
+          "langTitle": "Tekstiň dili",
+          "langRu": "Rusça",
+          "langZh": "Hytaýça",
+          "noGain": "Peýda ýok",
+          "result": "Paýlaşmaga taýýar",
+          "chars": "${n} simwol",
+          "sms": "${n} SMS",
+          "smsUnsupported": "SMS-de goldanylmaýar: operatorlar görünmeýän simwollary aýyrýar. Ony messenjerde iberiň.",
+          "showAll": "Tutuş teksti görmek üçin basyň",
+          "fullText": "Tutuş tekst",
+          "viewQr": "QR kod",
+          "tooLongForQr": "QR kod üçin gaty uzyn: ony göçüriň, iberiň ýa-da saklaň"
+        }
       },
       "msg": {
         "save": {
@@ -294,7 +610,9 @@
         "invalidUrl": "Nädogry URL",
         "skippedLinks": "Okalyp bilinmedik konfigurasiýalar: ${count}\n${reason}",
         "add": {
-          "failure": "Profil goşmak şowsuz boldy"
+          "failure": "Profil goşmak şowsuz boldy",
+          "filesPartial": "${added} goşuldy\n${failed} şowsuz boldy: ${names}",
+          "tooManyLinks": "Baglanyşyk gaty köp: ${count}\nBir gezekde ${max} çenli goşup bilersiňiz."
         },
         "update": {
           "success": "Profil täzelendi",
@@ -331,6 +649,42 @@
           "updateFailing": "Täzelemeler yzygiderli şowsuz bolýar",
           "updateFailingSince": "Täzelemeler ${date} senesinden bäri şowsuz"
         }
+      },
+      "updateAll": {
+        "title": "Abunalyklar täzelenýär",
+        "doneTitle": "Täzeleme gutardy",
+        "preparing": "Taýýarlanylýar…",
+        "progress": "${total} içinden ${done}",
+        "background": "Fonda dowam et",
+        "pill": "Täzelenýär ${done}/${total}",
+        "pillDone": "Täzeleme gutardy",
+        "waiting": "Garaşylýar",
+        "updating": "Täzelenýär…",
+        "updated": "Täzelendi",
+        "local(plural, param=count)": {
+          "one": "Faýldan alnan $count profiliň täzeleniljek baglanyşygy ýok",
+          "other": "Faýllardan alnan $count profiliň täzeleniljek baglanyşygy ýok"
+        },
+        "stat": {
+          "updated": "Täzelendi",
+          "files": "Faýllar",
+          "failed": "Şowsuz"
+        },
+        "allGood": "Ähli abunalyk täze",
+        "none": "Täzeläp boljak abunalyk ýok",
+        "gone": {
+          "title": "Indi ýok",
+          "hint": "Üpjün edijiniň serweri bu abunalyklaryň ýokdugyny aýdýar. Olar pozulsynmy?"
+        },
+        "stale": {
+          "title": "3 günden gowrak şowsuz",
+          "hint": "Bu abunalyklar 3 günden gowrak wagt bäri täzelenmedi. Olar pozulsynmy?",
+          "since": "${date} senesinden bäri şowsuz",
+          "delete(plural, param=count)": {
+            "one": "$count sanysyny poz",
+            "other": "$count sanysyny poz"
+          }
+        }
       }
     },
     "profileDetails": {
@@ -338,6 +692,7 @@
       "lastUpdate": "Soňky täzelenme",
       "form": {
         "nameHint": "Profiliň ady",
+        "nameOptionalHint": "Hökman däl. Boş bolsa, abunalykdan alynýar",
         "emptyName": "Ady zerur",
         "invalidUrl": "Nädogry URL",
         "urlHint": "Doly konfigurasiýa URL-y",
@@ -350,7 +705,195 @@
         "adminPreferenceAskEachTime": "Her gezek soramak",
         "adminPreferencePreferAdmin": "Hemişe administrator rugsadyny ulanmak",
         "adminPreferencePreferNoAdmin": "Hemişe administrator rugsadysyz dowam etmek",
-        "adminPreferenceReset": "Administrator rugsady barada her gezek soramak"
+        "adminPreferenceReset": "Administrator rugsady barada her gezek soramak",
+        "chainAppSetting": "Programma sazlamasy ($value)",
+        "chainProfileDefault": "Profiliň adaty bahasy ($value)"
+      },
+      "filter": {
+        "keepNames": "Diňe gabat gelýän atlar",
+        "dropNames": "Gabat gelýän atlary aýyr",
+        "namesHint": "Her setirde bir: tekst ýa-da regulýar aňlatma",
+        "onlyThese": "Diňe şular",
+        "removeThese": "Şulary aýyr",
+        "onlyTheseHint": "Diňe bellenenler galýar. Galanlarynyň hemmesi aýrylýar.",
+        "removeTheseHint": "Bellenenler aýrylýar. Galanlarynyň hemmesi galýar.",
+        "noneLeft": "Süzgüç hiç bir proksi galdyrmasa, olaryň hemmesi ulanylýar.",
+        "noneLeftNow": "Süzgüç hiç bir proksi galdyrmaýar, şonuň üçin olaryň hemmesi ulanylýar.",
+        "filteredOut": "Süzülip aýrylan",
+        "filteredOutCount": "Süzülip aýrylan: $total içinden $count. Olar profilde galýar, ýöne ulanylmaýar."
+      }
+    },
+    "configEditor": {
+      "aether": {
+        "title": "Aether",
+        "hint": "Mugt Cloudflare WARP, özüňize ýaraşykly sazlanan",
+        "protocol": "Protokol",
+        "protocolHint": "Bu proksiniň Cloudflare-a nädip ýetýändigi. Ikisi bolsa, ikinjisi birinjiniň içinde işleýär, bu has köp gizleýär, ýöne haýalrak.",
+        "wireGuardHint": "Çalt. Käbir ulgamlar ony tanap petikleýär.",
+        "masqueHint": "Adaty web trafigine meňzeýär.",
+        "transportSubtitle": "Trafigiň Cloudflare-a nädip barýandygy.",
+        "http3Hint": "Ulgam UDP-ni geçirende has çalt.",
+        "http2Hint": "UDP-ni haýallatýan ýa-da petikleýän ulgamlar üçin.",
+        "exitCountry": "Çykyş ýurdy",
+        "exitCountryPsiphonHint": "Psiphon ilkinji aragatnaşygy şu ýurtdan edýär, soňra trafik göni gidýär.",
+        "exitCountryNat64Hint": "Trafik şu ýurtdaky köpçülik şlýuzy arkaly geçýär. Ol trafigiňizi okap bilmeýär.",
+        "obfuscation": "Obfuskasiýa",
+        "obfuscationHint": "Baglanyşygyň başlangyjyny gizleýän goşmaça paketler. Awto nämäniň geçýändigini gözleýär.",
+        "off": "Öçük",
+        "endpointSubtitle": "Bu proksiniň baglanýan Cloudflare salgysy.",
+        "endpointHint": "Gözletmek üçin boş goýuň ýa-da `162.159.198.2:443` ýaly birini giriziň.",
+        "scan": "Skanerlemegiň çuňlugy",
+        "scanHint": "Näçe salgy synanyşmaly. Stealth az sanysyny haýal synanyşýar, şeýdip az üns çekýär.",
+        "scanFast": "Çalt",
+        "scanBalanced": "Deňagramly",
+        "scanThorough": "Düýpli",
+        "scanStealth": "Stealth",
+        "ipVersion": "IP wersiýasy",
+        "reviewTwoSubtitle": "Bu biri-biriniň içinde iki endpoint goşýar. Sazlamalaryny üýtgetmek üçin sanawdaky birine basyň.",
+        "serverNameHint": "Süzgüçleriň görýän saýt ady. Birnäçesini otur bilen aýryň."
+      },
+      "proxies": "Proksiler",
+      "endpoints": "Endpointler",
+      "addProxy": "Proksi goş",
+      "search": "Proksileri gözle",
+      "editAsJson": "JSON hökmünde üýtget",
+      "jsonTitle": "JSON görnüşinde konfigurasiýa",
+      "emptyTitle": "Entek proksi ýok",
+      "emptyBody": "Protokol saýlaň, gysga ussat serweri, transporty we howpsuzlygy sazlar. Soňra her sazlamany üýtgedip bilersiňiz.",
+      "noMatch": "“$query” bilen gabat gelýän proksi ýok.",
+      "duplicate": "Dublirle",
+      "remove": "Aýyr",
+      "removed": "$name aýryldy",
+      "removedDetour": "$name aýryldy. Ol arkaly baglanýan proksiler indi göni baglanýar.",
+      "invalidJson": "Dogry JSON däl: $error",
+      "notAnObject": "Konfigurasiýa JSON obýekti bolmaly.",
+      "unparsable": "Bu konfigurasiýa JSON däl, şonuň üçin tekst hökmünde görkezilýär.",
+      "learnMore": "Giňräk öwren",
+      "docs": "Resminama",
+      "newItem": "Täze $protocol",
+      "editItem": "Proksini üýtget",
+      "discardTitle": "Üýtgeşmeler taşlansynmy?",
+      "discardBody": "Bu proksi üçin edilen üýtgeşmeler ýitirler.",
+      "general": "Umumy",
+      "security": "Howpsuzlyk",
+      "transport": "Transport",
+      "multiplex": "Multiplex",
+      "otherOptions": "Beýleki sazlamalar",
+      "connectionOptions": "Baglanyşyk sazlamalary",
+      "connectionOptionsHint": "Ýadronyň serwere nädip ýetýändigi: başga proksi, interfeýs, wagt çäkleri we paket hilleri arkaly.",
+      "addOption": "Sazlama goş",
+      "searchOptions": "Sazlamalary gözle",
+      "required": "Hökman",
+      "invalidNumber": "San giriziň",
+      "outOfRange": "$min bilen $max aralygynda",
+      "invalidFormat": "Dogry baha däl.",
+      "durationHint": "Mysal üçin 30s, 5m ýa-da 1h",
+      "defaultValue": "Adaty",
+      "none": "Ýok",
+      "kind": "Görnüşi",
+      "addItem": "Goş",
+      "addEntry": "Ýazgy goş",
+      "addValueHint": "Baha goş",
+      "entryName": "Ady",
+      "entryValue": "Baha",
+      "unknownProtocol": "Ýadro “$type” protokolyny tanamaýar, şonuň üçin ol JSON hökmünde üýtgedilýär.",
+      "formView": "Forma",
+      "jsonView": "JSON",
+      "tagTaken": "Başga proksi eýýäm bu ady ulanýar.",
+      "loadFailed": "Konfigurasiýa redaktory ýüklenmedi: $error",
+      "pickTitle": "Proksi goş",
+      "pickSubtitle": "Serweriňiziň ulanýan protokolyny saýlaň.",
+      "pickSearch": "Protokollary gözle",
+      "endpointBadge": "Endpoint",
+      "addFromQr": "QR kody skanerle",
+      "addFromClipboard": "Baglanyşyklary buferden goý",
+      "addManually": "Özüň sazla",
+      "addManuallyHint": "Protokol saýlaň we serweri dolduryň",
+      "importEmpty": "Proksi baglanyşygy tapylmady.",
+      "importFailed": "Baglanyşyklary okap bolmady: $error",
+      "deviceFields": "Bu enjamyň faýllary we ulgam interfeýsleri ulanylmaýar: ${fields}. Sertifikatlary we açarlary konfigurasiýanyň özüne goýuň.",
+      "importProtected": "Goralan profili başga profile goşup bolmaýar.",
+      "imported(plural, param=count)": {
+        "one": "$count proksi goşuldy",
+        "other": "$count proksi goşuldy"
+      },
+      "cleanUp": {
+        "duplicates": "Dublikatlar",
+        "duplicateOf": "“$name” bilen şol bir",
+        "unreadableHint": "Protokol ýok ýa-da bu programma tanamaýan protokol"
+      },
+      "category": {
+        "popular": "Meşhur",
+        "wireguard": "WireGuard, WARP we MASQUE",
+        "unblock": "Kyn ulgamlar üçin",
+        "dnsTunnel": "DNS tunelleri",
+        "other": "Beýleki"
+      },
+      "wizard": {
+        "next": "Indiki",
+        "back": "Yza",
+        "skip": "Geç",
+        "createDraft": "Garalama döret",
+        "step": "$total içinden $n-nji ädim",
+        "missing": "Ilki * bilen bellenen meýdanlary dolduryň.",
+        "basicsTitle": "Serwer",
+        "basicsSubtitle": "Bu proksä at beriň we serweriniň nirededigini aýdyň.",
+        "nameLabel": "Ady",
+        "nameHint": "Proksi sanawynda görkezilýär.",
+        "credentialsTitle": "Hasap",
+        "credentialsSubtitle": "Serweriň sizi içeri goýbermegi üçin gerek zatlar. Muny üpjün edijiňiz berýär.",
+        "transportTitle": "Transport",
+        "transportSubtitle": "Trafigiň serwere nädip barýandygy. Serweriň sazlanan görnüşini saýlaň.",
+        "transportNone": "TCP",
+        "transportNoneHint": "Hiç zatsyz, göni TCP arkaly. Ulgam rugsat berse, iň çalt.",
+        "transportWs": "Web saýtyň WebSocket-ine meňzeýär. Cloudflare ýaly CDN-ler arkaly işleýär.",
+        "transportGrpc": "HTTP/2 üstündäki gRPC-ä meňzeýär. gRPC geçirýän CDN-ler arkaly işleýär.",
+        "transportHttpupgrade": "Ýönekeý HTTP upgrade, WebSocket-den ýeňil. Köp CDN-ler arkaly işleýär.",
+        "transportXhttp": "Xray-yň XHTTP-i: trafigi adaty HTTP haýyşlaryna bölýär. Web gezmekden tapawutlandyrmak kyn.",
+        "transportHttp": "HTTP/2 akymlary, arada CDN-siz.",
+        "transportQuic": "UDP arkaly QUIC. Çalt, ýöne käbir ulgamlar UDP-ni petikleýär.",
+        "securityTitle": "Howpsuzlyk",
+        "securitySubtitle": "Baglanyşygyň nähili şifrlenýändigi we ulgamda nähili görünýändigi.",
+        "securityNone": "Ýok",
+        "securityNoneHint": "TLS ýok. Protokol özi şifrlemese, ýolda islendik adam trafigi okap biler.",
+        "securityTls": "TLS",
+        "securityTlsHint": "Islendik HTTPS saýty ýaly şifrlenýär, we serweriň sertifikaty barlanýar.",
+        "securityReality": "REALITY",
+        "securityRealityHint": "Hakyky saýtyň şahsyýetini karz alýan TLS. Serwerde domen ýa-da sertifikat gerek däl.",
+        "reviewTitle": "Gözden geçir",
+        "reviewSubtitle": "Garalama redaktorda açylýar, şol ýerde goşmazdan öň her sazlamany üýtgedip bilersiňiz."
+      },
+      "manual": {
+        "title": "Täze profil",
+        "entry": "Proksilerden profil gur",
+        "entryHint": "VLESS, WireGuard, WARP we başga proksileri ussat we forma bilen birin-birin goşuň.",
+        "subscriptionTitle": "Abunalyk baglanyşygy",
+        "nameHint": "Mysal üçin Meniň serwerlerim",
+        "empty": "Ilki azyndan bir proksi goşuň."
+      },
+      "jsonEditor": {
+        "title": "Konfigurasiýa redaktory:",
+        "results": "$n netije",
+        "changeEditor": "Redaktory üýtget",
+        "tree": "Agaç",
+        "text": "Tekst",
+        "expandAll": "Hemmesini aç",
+        "collapseAll": "Hemmesini ýygna",
+        "format": "Formatla",
+        "copy": "Göçür",
+        "select": "$path saýla",
+        "addObject": "Täze obýekt goş",
+        "insert": "Goş",
+        "append": "Soňuna goş",
+        "string": "Setir",
+        "number": "San",
+        "boolean": "Boolean",
+        "object": "Obýekt",
+        "list": "Sanaw",
+        "delete": "Poz",
+        "search": "Gözle",
+        "next": "Indiki",
+        "previous": "Öňki"
       }
     },
     "logs": {
@@ -374,7 +917,14 @@
       "buffer": "Bufer",
       "diagnostics": "Diagnostika hasabaty",
       "diagnosticsMsg": "Çökme hasabatlary, žurnallar we serwersiz, parollarsyz sazlamalaryňyz, bir zip faýlda",
-      "fullReport": "Doly hasabat"
+      "fullReport": "Doly hasabat",
+      "toPhone": {
+        "title": "Telefonyňyza ýükläň",
+        "scan": "$name faýlyny ýüklemek üçin bu kody telefonyňyzyň kamerasy bilen skanerläň.",
+        "sameNetwork": "Telefonyňyz we bu telewizor bir Wi-Fi ulgamynda bolmaly.",
+        "noNetwork": "Bu telewizor ýerli ulgamda däl. Faýly telefonyňyza ýüklemek üçin ony Wi-Fi-a birikdiriň.",
+        "downloaded": "Telefonyňyza ýüklendi"
+      }
     },
     "about": {
       "title": "Programma barada",
@@ -382,17 +932,33 @@
       "checkForUpdate": "Täzelenmäni barla",
       "betaUpdates": "Beta täzelenmeler",
       "betaUpdatesMsg": "Täze wersiýalary hemmeler üçin çykmanka alyň",
+      "autoCheckUpdates": "Täzelenmeleri barla",
+      "autoCheckUpdatesMsg": "Programma başlanda we işleýän wagty täze wersiýany gözle: günde bir gezek ýa-da beta täzelenmeler bilen her 6 sagatdan. Täze wersiýalar täze petiklerden köplenç geçýär",
       "openWorkingDir": "Iş bukjasyny aç",
       "sourceCode": "Çeşme kody",
       "telegramChannel": "Telegram kanaly",
       "termsAndConditions": "Ulanyş şertleri",
       "privacyPolicy": "Gizlinlik syýasaty",
       "reportProblem": "Problema barada habar ber",
-      "reportProblemMsg": "Žurnallary we programmanyň ýagdaýyny ösdürijilere iberiň"
+      "reportProblemMsg": "Žurnallary we programmanyň ýagdaýyny ösdürijilere iberiň",
+      "appCommit": "Programmanyň commit-i",
+      "coreVersion": "Ýadro"
     },
     "settings": {
       "title": "Sazlamalar",
       "resetTunnel": "VPN profilini başlangyja gaýtar",
+      "hotkeys": {
+        "title": "Klawiatura gysga ýollary",
+        "toggleConnection": "Baglan ýa-da baglanyşygy kes",
+        "cycleServiceMode": "Indiki hyzmat rejimine geç",
+        "off": "Öçük",
+        "failed": "Hasaba alyp bolmady: başga programma tarapyndan eýelenen ýa-da bu ýerde goldanylmaýar",
+        "failedLinux": "Hasaba alyp bolmady: başga programma tarapyndan eýelenen ýa-da bu ýerde goldanylmaýar (Wayland). Munuň ýerine iş stolyňyzyň klawiatura sazlamalarynda “HiddifyCli app toggle” buýrugyny gysga ýola baglap bilersiňiz.",
+        "recordMsg": "Ctrl, Alt, Shift ýa-da ${meta} basyp duruň we harp, san, F1-den F12-ä çenli ýa-da Space basyň. Esc ýatyrýar.",
+        "needModifier": "Düwme bilen bilelikde Ctrl, Alt, Shift ýa-da ${meta} basyp duruň",
+        "unsupportedKey": "Bu düwmäni ulanyp bolmaýar: harp, san, F1-den F12-ä çenli ýa-da Space saýlaň",
+        "inUse": "Bu gysga ýol eýýäm başga hereket üçin bellenen"
+      },
       "options": {
         "import": {
           "clipboard": "Sazlamalary buferden import et",
@@ -405,6 +971,10 @@
           "allToFile": "Ähli sazlamalary faýla export et"
         },
         "reset": "Sazlamalary başlangyja gaýtar"
+      },
+      "subscription": {
+        "title": "Enjam maglumaty",
+        "subtitle": "User agent, enjam ID-si we konfigurasiýa şifrlemesiniň açary"
       },
       "general": {
         "title": "Umumy",
@@ -420,11 +990,19 @@
         "enableAnalytics": "Analitikany işjeňleşdir",
         "enableAnalyticsMsg": "Programmany gowulandyrmaga kömek etmek üçin enjamyňyzdan analitika we çökme hasabatlaryny iber",
         "dynamicNotification": "Tizligi bildirişde görkez",
+        "externalControl": "Başga programmalardan dolandyr",
+        "externalControlMsg": "Shortcuts, Tasker we başga programmalar VPN-i baglap we kesip bilýär. Öçük bolanda, olar diňe Hiddify-y açýar.",
         "hapticFeedback": "Titreme jogaby",
         "alwaysOnVpn": "Hemişe açyk VPN",
         "actionAtClosing": "Penjire ýapylanda",
         "autoStart": "Girilende başla",
+        "autoStartMsg": "Çykanyňyzda baglanyşykly bolsa, gaýtadan baglanýar",
         "silentStart": "Kiçeldilen başla",
+        "keepInDock": "Dock-da sakla",
+        "keepInTaskbar": "Tapgyrlar panelinde sakla",
+        "keepInDockMsg": "Penjire gizlenende nyşan galýar; penjiräni açmak üçin oňa basyň",
+        "trayModeLetter": "Tray nyşanynda rejimi görkez",
+        "trayModeLetterMsg": "Baglanylanda kiçijik harp rejimi görkezýär: VPN üçin V, proksi üçin P, ulgam proksisi üçin S, marşrutizator üçin R",
         "ignoreBatteryOptimizations": "Batareýa optimizasiýasyny öçür",
         "ignoreBatteryOptimizationsMsg": "VPN-iň iň oňat işlemegi üçin çäklendirmeleri aýyr",
         "memoryLimit": "Ýat çägi",
@@ -433,6 +1011,12 @@
         "clashApiPort": "Clash API porty",
         "useSystemTlsEngine": "Mümkin bolsa ulgamyň TLS-ini ulan",
         "useSystemTlsEngineMsg": "TLS barmak yzy bolmadyk baglanyşyklar bu enjamda barlagdan geçenden soň macOS, iOS ýa-da Windows-yň TLS-ini ulanýar; ýogsam Chrome ýaly görünýär.",
+        "certificateStore": {
+          "title": "Ynamly kök sertifikatlar",
+          "chrome": "Chrome-yň sanawy (maslahat berilýär)",
+          "mozilla": "Mozilla-nyň sanawy",
+          "system": "Bu enjamyň sanawy"
+        },
         "uploadTestSize": "Ýükläp bermek synagynyň ululygy",
         "megabytes": "$n MB",
         "speedTest": "Tizlik synagy",
@@ -456,7 +1040,54 @@
           "full": "Full"
         },
         "autoLightFrom": "Light theme from",
-        "autoDarkFrom": "Dark theme from"
+        "autoDarkFrom": "Dark theme from",
+        "subscriptionUserAgent": "Abunalygyň user agent-i",
+        "subscriptionUserAgentDefault": "Adaty: $userAgent",
+        "sendHwid": "Enjam ID-sini iber (HWID)",
+        "sendHwidMsg": "Üpjün edijiňize enjamlaryňyzy sanamaga mümkinçilik berýär, enjam sany çäkli abunalyklar üçin",
+        "hwid": "Enjam ID-si (HWID)",
+        "hwidMsg": "Her abunalyk domeni şundan düzülen öz ID-sini alýar. Ony islendik bahada belläň ýa-da täze tötänleýin ID üçin başlangyja gaýtaryň.",
+        "hwidAsIsMsg": "Her abunalyga şol bolşy ýaly iberilýär. Ony islendik bahada belläň, mysal üçin başga programmanyň HWID-i, ýa-da täze tötänleýin ID üçin başlangyja gaýtaryň.",
+        "uniqueHwid": "Her üpjün edijä başga enjam ID-si",
+        "uniqueHwidMsg": "Iki üpjün ediji bir enjamy görýändigini bilip bilmeýär. Aşakdaky enjam ID-sini şol bolşy ýaly ibermek üçin öçüriň."
+      },
+      "autoSelect": {
+        "title": "Awto saýlaw",
+        "subtitle": "Serweriň siziň üçin nähili saýlanýandygy",
+        "goal": "Maksat",
+        "lowest": "Iň çalt",
+        "lowestDescription": "Iň pes pingli serwer; ýaýdan äşgär çalt bolana geçýär",
+        "stable": "Iň durnukly",
+        "stableDescription": "Çalt serwerde başlaýar we işlemän durýança onda galýar",
+        "spread": "Paýla",
+        "spreadDescription": "Programmalary we saýtlary üç gowy serwere paýlaýar; her saýt öz serwerini saklaýar",
+        "firstAlive": "Ilkinji işleýän",
+        "firstAliveDescription": "Profiliň tertibinde profiliň işleýän ilkinji serweri",
+        "gaming": "Oýun",
+        "gamingDescription": "Pes we durnukly ping: serwerler jitter üçin hem her minut barlanýar",
+        "streaming": "Strim",
+        "streamingDescription": "Çalt we durnukly, serweri seýrek çalyşýar: serwerler jitter üçin hem barlanýar",
+        "speed": "Iň ýokary tizlik",
+        "speedDescription": "Iň az pingli däl-de, iň çalt ýükleýän serwer: her barlagdan soň iň çalt serwerler birin-birin 512 KB ýa-da has köp ýükleýär. Has köp trafik sarp edýär",
+        "checkInterval": "Serwerleri barlamak aralygy",
+        "checkIntervalDefault": "$interval, bu maksat üçin adaty",
+        "checkIntervalMinutes(plural)": {
+          "one": "$n minut",
+          "other": "$n minut"
+        },
+        "jitterNote": "Oýun we strim her serweriň jitter-ini hem, ýagny pinginiň näçe tolgunýandygyny ölçeýär: her barlagda birnäçe goşmaça haýyş.",
+        "realSpeedTest": "Serwerleri hakyky geçirme bilen barla",
+        "realSpeedTestDescription": "Iň çalt serwerler ýüklemegi we ýükläp almagy hem göterip bilmeli; şowsuz bolany diňe başga hiç zat işlemese ulanylýar",
+        "realSpeedTestWarning": "Bu internet trafigini köp sarp edýär: serwerleriň her barlagyndan soň saýlan ululyklaryňyz olaryň birnäçesi arkaly iberilýär we alynýar. Çäkli trafik planynda muňa gaçyň.",
+        "realSpeedTestNoSize": "Ýükläp bermegiň ýa-da ýükläp almagyň ululygyny saýlaň: ikisi hem “Ýok” bolsa hiç zat barlanmaýar.",
+        "realSpeedTestUpload": "Ýükläp bermek ululygy",
+        "realSpeedTestDownload": "Ýükläp almak ululygy",
+        "realSpeedTestMark": "Her barlagdan soň şeýle barlanan serwerler proksiler sahypasynda tizlikölçeg belgisini alýar: geçen bolsa ýaşyl, şowsuz bolsa gyzyl.",
+        "realSpeedTestNone": "Ýok",
+        "realSpeedTestKb": "$size KB",
+        "manualNote": "Proksiler sahypasynda el bilen saýlan serweriňiz bu ýerde ýene maksat saýlaýyňyza çenli saklanýar.",
+        "balanceGroup": "Awto",
+        "spreadNow": "birnäçe serwer"
       },
       "routing": {
         "title": "Ugrukdyrma",
@@ -497,6 +1128,39 @@
             "validDomainSuffixEx": ".com ýa-da .ir",
             "validDomainSuffix": "Dogry “Domen goşulmasy”, mysal üçin\n@:pages.settings.routing.routeRule.rule.validDomainSuffixEx",
             "builtinReadOnly": "Içine gurlan düzgüni üýtgedip bolmaýar. Ony dublirläp, nusgany üýtgediň.",
+            "proxyFilterTitle": "Haýsy proksiler",
+            "proxyFilterModes": {
+              "all": "Ähli proksiler",
+              "contains": "Ady şuny öz içine alýar",
+              "exact": "Ady",
+              "regex": "Regex"
+            },
+            "proxyFilterExample": {
+              "contains": "germany",
+              "exact": "Germany 1",
+              "regex": "🇩🇪|germany"
+            },
+            "proxyFilterAll": "Bu düzgüniň trafigi profiliň her proksisini ulanyp biler.",
+            "proxyFilterContains": "Bu düzgüniň trafigi diňe ady “$text” öz içine alýan proksiler arkaly geçýär.",
+            "proxyFilterExact": "Bu düzgüniň trafigi diňe ady “$text” bolan proksi arkaly geçýär.",
+            "proxyFilterRegex": "Bu düzgüniň trafigi diňe ady $text bilen gabat gelýän proksiler arkaly geçýär.",
+            "proxyFilterGroup": "Uly we kiçi harplar birmeňzeş. Olar proksiler sahypasynda öz toparyny alýar ýa-da diňe biri gabat gelse, düzgün ony göni ulanýar; hiç biri gabat gelmese, esasy proksi ulanylýar.",
+            "proxyFilterHint": "Ähli proksiler. Ýa-da diňe ady gabat gelýänler, mysal üçin 🇩🇪|germany: olar proksiler sahypasynda öz toparyny alýar ýa-da diňe biri gabat gelse, düzgün ony göni ulanýar",
+            "proxyFilterContainsAny": "Bu düzgüniň trafigi diňe ady şularyň islendigini öz içine alýan proksiler arkaly geçýär.",
+            "proxyFilterExactAny": "Bu düzgüniň trafigi diňe şu atly proksiler arkaly geçýär.",
+            "proxyFilterChoose": "Proksileri saýla",
+            "proxyFilterMissing": "Işjeň profiliň hiç bir proksisi gabat gelenok: $names",
+            "proxyFilterMissingAll": "Işjeň profiliň hiç bir proksisi gabat gelenok, şonuň üçin bu düzgün esasy proksini ulanýar.",
+            "proxyDnsTitle": "Bu düzgüniň DNS serweri",
+            "proxyDnsHint": "Hökmany däl. Bu düzgüniň domenlerini diňe şu serwer ýokarda saýlanan proksileriň üsti bilen gözleýär. Olaryň hiç biri elýeterli bolmasa ýa-da goşmaça howpsuzlyk açyk bolsa, düzgün bloklanýar.",
+            "proxyDnsInvalid": "IP bolan salgy giriziň, meselem https://1.1.1.1/dns-query ýa-da tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Ilki bu düzgüniň proksilerini ady boýunça saýlaň.",
+            "proxyDnsNeedsDomain": "Bu düzgüne domen goşuň: onuň DNS serweri diňe düzgüniň öz domenlerini gözleýär.",
+            "proxyDnsOnlyDomains": "Öz DNS serweri bolan düzgünde diňe domenler bolup biler. Aýryň: ${conditions}",
+            "proxyDnsFakeDns": "Galp DNS açyk wagty düzgüniň öz DNS serweri bolup bilmez. DNS sazlamalarynda galp DNS-i öçüriň.",
+            "proxyFilterGroupBlocked": "Baş we setir harplar deňdir. Hiç biri gabat gelmese, düzgün bloklanýar.",
+            "proxyFilterMissingAllBlocked": "Işjeň profiliň hiç bir proksisi gabat gelenok, şonuň üçin bu düzgün bloklanýar.",
+            "validProxyFilter": "Dogry regulýar aňlatma, mysal üçin 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Ady",
               "outbound": "Gabat gelse çykyş",
@@ -513,7 +1177,9 @@
               "domain": "Domen",
               "domain_suffixe": "Domen goşulmasy",
               "domain_keyword": "Domen açar sözi",
-              "domain_regex": "Domen regex"
+              "domain_regex": "Domen regex",
+              "proxy_filter": "Proksi süzgüji",
+              "proxy_dns": "DNS serweri"
             },
             "outbound(map)": {
               "proxy": "Proksi",
@@ -586,6 +1252,11 @@
               "other": "$n goşuldy"
             },
             "title": "Üýtgeşmeleriňizi paýlaşyň",
+            "bot": {
+              "where": "Bu programma atlaryny bir faýl hökmünde biziň Telegram botumyz $bot-a iberýär. GitHub hasaby gerek däl. Ilki boty açyň, soňra faýly iberip, Telegram-da boty saýlaň.",
+              "open": "Boty aç",
+              "send": "Faýly iber"
+            },
             "action": "GitHub-da dowam et"
           },
           "options": {
@@ -635,8 +1306,13 @@
           "br": "Braziliýa (br)",
           "other": "Başga"
         },
+        "githubProxy": "GitHub proksisi",
+        "githubProxyNone": "Ýok: GitHub petiklenen bolsa, programmanyň sanawlary we täzelenmeleri jsDelivr-den gelýär",
         "resolveDestination": "Barmaly ýeri çöz",
+        "resolveDestinationHint": "Domenleri ilki gözleýär, şeýdip IP düzgünleri (sebit, LAN) olara hem ulanylýar; birneme haýal",
         "ipv6Route": "IPv6",
+        "combineNetworks": "Internet baglanyşyklaryny birleşdir",
+        "combineNetworksHint": "Proksileriňize ýetmek üçin Wi-Fi, mobil data we Ethernet-i bir wagtda ulanýar. Wi-Fi-da hem mobil datany ulanýar.",
         "ipv6RouteHelpTitle": "IPv6 näme üçin öçük?",
         "ipv6RouteTurnOnTitle": "IPv6 açylsynmy?",
         "ipv6RouteTurnOn": "Aç",
@@ -648,15 +1324,43 @@
           "ipv4OnlyDescription": "Programmalar diňe IPv4 ulanýar. IPv6 derrew ret edilýär.",
           "preferIpv4Description": "Ilki IPv4. IPv6 diňe ony göterýändigi barlanan proksi arkaly.",
           "preferIpv6Description": "Ilki IPv6, diňe ony göterýändigi barlanan proksi arkaly."
+        },
+        "blockQuic": "QUIC-i petik",
+        "blockQuicHelp": "QUIC (HTTP/3) UDP arkaly işleýär. Serweriňize baglanyşyk TCP arkaly işleýän bolsa (mysal üçin XHTTP, WebSocket ýa-da gRPC), onuň içindäki QUIC haýal bolýar we programmalar TCP-e geçmezden öň garaşýar.\n\nQUIC-i petiklemek ony derrew ret edýär, şonuň üçin programmalar TCP-ni gös-göni ulanýar. Göni gidýän trafik QUIC-ini saklaýar.\n\nAdaty ýagdaýda açyk. QUIC gerek bolan abunalyk \"block-quic: false\" sözbaşysy bilen ony öz serwerleri üçin öçürip biler.",
+        "blockQuicHint": "Programmalar derrew TCP ulanýar; abunalyk ony öz serwerleri üçin öçürip biler",
+        "strictProxyFilter": "Gabat gelýän proksisi ýok düzgünleri blokla",
+        "strictProxyFilterHint": "Düzgüniň süzgüjine hiç bir proksi gabat gelmese ýa-da goşmaça howpsuzlyk açyk bolsa, onuň trafigi esasy proksini ulanmagyň ýerine bloklanýar",
+        "unownedTun": "Programmasyz baglanyşyklar",
+        "unownedTunHelp": "VPN-den çykarylan programma baglanyşygyny VPN ulgamyna bilkastlaýyn baglap biler. Onda Android şol baglanyşyk üçin programma barada habar bermeýär, we ol serweriňiz arkaly çykýar, bu bolsa şol programma serweriň salgysyny görkezýär.\n\nPetik şeýle baglanyşyklary ret edýär. Aýlaw olary proksiden daşarda göni iberýär. Diňe Android 10 ýa-da has täzesinde; käbir trafik işlemese, muny öçüriň.",
+        "unownedTunModes": {
+          "off": "Öçük",
+          "block": "Petik",
+          "bypass": "Aýlaw",
+          "offDescription": "Adaty düzgünleri yzarla.",
+          "blockDescription": "Android-iň programma bilen baglanyşdyryp bilmeýän baglanyşyklaryny ret et.",
+          "bypassDescription": "Android-iň programma bilen baglanyşdyryp bilmeýän baglanyşyklaryny proksi arkaly däl-de, göni iber."
+        },
+        "defaultOutbound": "Beýleki trafik",
+        "defaultOutboundHelp": "Ýokardaky hiç bir düzgün gabat gelmedik trafigiň nirä gidýändigi.\n\nProksi ony serweriňiz arkaly iberýär. Göni ony proksisiz çykarýar, şonuň üçin diňe düzgünleriňiziň proksä iberýän trafigi ony ulanýar. Petik ony ret edýär, şonuň üçin diňe düzgünleriňiziň proksä ýa-da göni iberýän trafigi baglanyp bilýär.\n\nProksini diňe birnäçe programma üçin ulanmak üçin “Gabat gelse çykyş” Proksi edilip bellenen we programmalaryň proses atlary bolan düzgün goşuň, soňra muny Göni edip belläň. Atlar entek serweriňiz arkaly gözlenýär.",
+        "defaultOutboundModes": {
+          "proxy": "Proksi",
+          "direct": "Göni",
+          "block": "Petik",
+          "proxyDescription": "Hiç bir düzgüne gabat gelmeýän trafik proksi arkaly geçýär",
+          "directDescription": "Proksini diňe düzgünleriňiziň proksä iberýän trafigi ulanýar",
+          "blockDescription": "Hiç bir düzgüne gabat gelmeýän trafik petiklenýär"
         }
       },
       "dns": {
         "title": "DNS",
         "remoteDns": "Daşarky DNS",
+        "remoteDnsOnly": "Diňe daşarky DNS-iňizi ulan",
+        "remoteDnsOnlySubtitle": "Proksi arkaly açylýan saýtlar üçin ätiýaçlyk DNS serweri ulanylmaýar. Siziňki jogap bermeýän bolsa, olar açylmaz.",
         "remoteDnsDomainStrategy": "Daşarky DNS domen strategiýasy",
         "directDns": "Çykyş serwer çözüjisi (göni)",
         "directDnsDomainStrategy": "Çykyş domen strategiýasy",
         "enableFakeDns": "Galp DNS-i aç",
+        "fakeDnsRule": "Açyp bolmaýar: “${rule}” düzgüniniň öz DNS serweri bar",
         "domainStrategy": {
           "auto": "Awto",
           "preferIpv6": "IPv6-ny makul bil",
@@ -681,6 +1385,17 @@
           "router": "Marşrutizator"
         },
         "strictRoute": "Berk ugur",
+        "autoRedirect": "Awto ugrukdyrma (nftables)",
+        "autoRedirectHint": "Linux-da has çalt ugrukdyrma. Bu enjamdaky başga VPN (OpenVPN, WireGuard) öz ulgamlaryna ýetip bilmese, muny öçüriň.",
+        "excludedRanges": {
+          "title": "Çykarylan aralyklar",
+          "none": "Ýok: hemme zat VPN arkaly geçýär",
+          "offByKillSwitch": "Kill switch açyk bolanda öçük",
+          "hint": "Bu salgylar VPN-den daşarda galýar, ol öçük ýaly: başga VPN-iň serweri, Tailscale enjamlary, öz ulgamyňyz. Olardaky proksi, saýt ýa-da DNS serweri hem VPN-den daşarda geçýär.",
+          "tailscale": "Tailscale",
+          "addHint": "IP ýa-da aralyk, mysal üçin 10.8.0.0/24",
+          "invalid": "IP salgysy ýa-da aralygy däl"
+        },
         "tunImplementation": "TUN durmuşa geçirilişi",
         "tunImplementations": {
           "sing15": "Sing 15",
@@ -688,16 +1403,24 @@
           "system": "Ulgam",
           "gvisor": "gVisor"
         },
+        "tunNotWithKillSwitch": "System we Mixed kill switch bilen işlemeýär",
         "mixedPort": "Proksi porty (SOCKS5/4, HTTP)",
         "tproxyPort": "Transparent proksi porty",
         "directPort": "Göni port",
         "redirectPort": "Ugrukdyrma porty",
         "lanSharing": "Ýerli ulgamda paýlaş",
+        "lanAllowedIps": "Rugsat berlen enjamlar",
+        "lanAllowedIpsAll": "Ulgamdaky her enjam. IP salgylary ýa-da aralyklary bilen çäklendiriň, mysal üçin 192.168.1.20, 192.168.1.0/24",
+        "lanTrustedWifi": "Diňe şu Wi-Fi ulgamlarynda paýla",
+        "lanTrustedWifiAll": "Her ulgam. Başga ýerde, mysal üçin köpçülik Wi-Fi-da, paýlaşmagy togtatmak üçin Wi-Fi atlaryny ; bilen aýryp beriň",
+        "lanTrustWired": "Simli ulgamda hem paýla",
         "connectionSharing": "Baglanyşygy paýlaşmak",
         "qrCode": "QR kod",
         "closedInVpn": "paýlaşylmasa, VPN rejiminde ýapyk",
         "proxySecret": "Proksi gizlin sözi",
         "noSecret": "Gizlin söz ýok: porta ýetip bilýän islendik programma ýa-da enjam ony ulanyp biler",
+        "vpnNeedsSecret": "VPN rejiminde paýlaşmak üçin proksi gizlin sözüni belläň",
+        "killSwitchBlocksLan": "Kill switch ýerli ulgamy petikleýär. Paýlaşmak üçin ol ýerde oňa rugsat beriň.",
         "generateSecret": "Täzesini döret",
         "removeSecret": "Gizlin söz aýrylsynmy?",
         "removeSecretMsg": "Gizlin söz bolmasa, bu enjamdaky islendik programma we paýlaşylanda ulgamdaky islendik enjam proksini ulanyjy ady we paroly bolmazdan ulanyp biler. Muny öz howpuňyza aýyrýarsyňyz.",
@@ -712,11 +1435,16 @@
         "otherPorts": "Beýleki portlar",
         "closedInVpnLocal": "VPN rejiminde ýapyk"
       },
+      "advanced": {
+        "title": "Giňişleýin",
+        "subtitle": "Ulgamyňyzy seljermek üçin gurallar"
+      },
       "tlsTricks": {
         "title": "TLS hilleri",
         "enable": "Fragmenti aç",
         "packets": "Bölekleme paketleri",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, diňe serweriň adyna çenli (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",
@@ -730,6 +1458,19 @@
         "padding": {
           "enable": "Doldurmany aç",
           "size": "Doldurma ululygy"
+        },
+        "spoof": {
+          "sni": "SNI spoof (synag)",
+          "off": "Öçük",
+          "method": "SNI spoof usuly",
+          "needsAdmin": "Administrator (root) rugsady gerek. Onsuz baglanmagy saýlamadyk bolsaňyz, Hiddify baglananyňyzda ony soraýar; onsuz SNI spoof öçük galýar.",
+          "needsRoot": "Hiddify-yň bu enjamda ýok root rugsady gerek: SNI spoof öçük galýar.",
+          "needsVpnMode": "Hiddify-yň diňe VPN rejiminde bar root rugsady gerek: proksi rejiminde SNI spoof öçük galýar.",
+          "ttl": "SNI spoof TTL",
+          "ttlDefault": "Adaty (8)",
+          "fakeTtlInfo": "fake-ttl üçin root rugsady gerek däl. Galp paket kiçi TTL bilen iberilýär, şonuň üçin ol serwere hiç haçan ýetmeýär: TTL-i serwere çenli böküşleriň sanyndan kiçi belläň. Baglanyşyk şowsuz bolsa, ony peseldiň.",
+          "embedInfo": "embed üçin root rugsady gerek däl. Baglanyşyk şowsuz bolsa, SNI spoof-y öçüriň.",
+          "useFakeTtl": "fake-ttl usulyny saýlaň: ol bu ýerde root rugsadysyz işleýär. Beýleki usullara root gerek, şonuň üçin olar bilen SNI spoof öçük galýar."
         }
       },
       "chain": {
@@ -766,7 +1507,8 @@
             "msg": "Esasy profiliňize ynanylmasa-da, maglumatyňyzy gizlin saklamak üçin goşmaça galkan goşýar"
           },
           "mainProfile": {
-            "title": "Esasy profil"
+            "title": "Esasy profil",
+            "ownChain": "Bu profiliň öz sazlamasy bar"
           },
           "unblocker": {
             "title": "Petik aýyryjy",
@@ -817,7 +1559,10 @@
             "count": "Barlanjak salgylar",
             "concurrency": "Paralel barlaglar",
             "ports": "Portlar",
-            "cidrs": "Aralyklar"
+            "cidrs": "Aralyklar",
+            "colos": "Diňe şu maglumat merkezleri",
+            "excludeColos": "Aýrylan maglumat merkezleri",
+            "colosHint": "Aeroport kodlary, meselem FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",
@@ -828,6 +1573,7 @@
             "keepalive": "UDP keepalive (s)",
             "packetSize": "Başlangyç paket ululygy",
             "reconnectDelay": "Gaýtadan baglanmak gijikmesi (s)",
+            "disableConnectionId": "QUIC baglanyşyk ID-sini öçür",
             "tlsInsecure": "TLS barlagyny geçir",
             "fragment": "TLS fragmenti",
             "fragmentDelay": "Fragment ätiýaçlyk gijikmesi (ms)",
@@ -845,6 +1591,18 @@
         },
         "psiphon": {
           "selectServerRegion": "Serwer sebitini saýla",
+          "protocolMode": "Protokol",
+          "protocolModes": {
+            "auto": "@:common.auto",
+            "direct": "Psiphon serwerlerine göni",
+            "cdn": "CDN fronting",
+            "inproxy": "Conduit (in-proxy)"
+          },
+          "oslRootUrl": "Obfuskasiýa edilen serwer sanawynyň (OSL) URL-y",
+          "beastMode": "Beast rejimi",
+          "beastModeMsg": "Başdan berk gözle: ähli protokollar we has köp serwer bir wagtda. Batareýany we trafigi has köp sarp edýär.",
+          "keepServer": "Şol bir Psiphon çykyş IP-ni sakla",
+          "keepServerMsg": "Gaýtadan baglanandan soň çykyş IP üýtgemez ýaly soňky Psiphon serwerine has uzak garaş. Abunalygyňyzdaky Psiphon üçin hem. Ol serwer indi işlemese, gaýtadan baglanmak haýalrak bolýar.",
           "regions": {
             "auto": "@:common.auto",
             "at": "Awstriýa (at)",
@@ -885,6 +1643,407 @@
           "conduitPairingId": "Conduit jübüt ID-si"
         }
       }
+    },
+    "filternet": {
+      "title": "Filternet-i seljer",
+      "entrySubtitle": "Internetiňiz we onuň süzgüçlenişi barada doly hasabat, saklamak ýa-da şikaýat bermek üçin",
+      "intro": "Internetiňizi bu enjamdan VPN-siz barlaýar we brauzerde açyp, PDF hökmünde saklap ýa-da şikaýat bilen iberip boljak hasabat ýazýar. Ol bir-iki minut dowam edýär we tizlik synagy üçin käbir synag faýllaryny ýükleýär.",
+      "checks": "Ol DNS-i (we jogaplaryň galpdygyny), DNS over HTTPS, TLS, QUIC we DoQ-ny, haýsy saýtlaryň ady (SNI) boýunça petiklenendigini, Fastly we bulut üpjün edijilerini barlaýar, ýurduňyzyň içindäki serwerler bilen daşary ýurt serwerleriniň tizligini deňeşdirýär. Şondan ejiz antennany, modemi ýa-da Wi-Fi-y operatoryňyzyň süzgüçlemesinden tapawutlandyrýar we nämäniň geçip biljekdigini maslahat berýär.",
+      "privacy": "IP salgyňyz hasabatda gizlenýär. Hiç zat hiç ýere iberilmeýär: hasabat paýlaşýançaňyz şu enjamda galýar.",
+      "credit": "FilterNet bilen döredildi",
+      "creditSubtitle": "Aiden Azad (V7lthronyx) tarapyndan, MIT ygtyýarnamasy bilen açyk çeşme. Taslamany görmek üçin basyň.",
+      "disconnectFirst": "Ilki baglanyşygy kesiň: VPN açyk wagty synaglar ol arkaly geçýär we internetiňiz barada hiç zat aýtmaýar.",
+      "start": "Seljer",
+      "again": "Gaýtadan seljer",
+      "stop": "Togtat",
+      "running": "Seljerilýär: ${percent}%",
+      "stages": {
+        "region": "Taýýarlanylýar",
+        "probes": "DNS, TLS, QUIC we petiklenen saýtlar barlanýar",
+        "speedtest": "Içerki we halkara tizlik deňeşdirilýär",
+        "analyze": "Hasabat ýazylýar"
+      },
+      "done": "Hasabat taýýar.",
+      "open": "Hasabaty aç",
+      "save": "Sakla",
+      "failed": "Seljeriş tamamlanmady: ${error}",
+      "noReport": "ýadro hasabatsyz gutardy"
+    },
+    "networkCheck": {
+      "title": "Ulgam barlagy",
+      "entry": "Ulgamy barla",
+      "entryMsg": "VPN-siz ulgamyňyzyň nämä rugsat berýändigini görüň",
+      "intro": "Bu enjamdan VPN-siz ulgamyňyzyň nämä rugsat berýändigini barlaýar we çykyp biljek proksi görnüşini maslahat berýär. Ol birnäçe sekunt dowam edýär we on töweregi baglanyşyk edýär.",
+      "disconnectFirst": "Ilki baglanyşygy kesiň: VPN açyk wagty barlaglar ol arkaly geçýär we ulgamyňyz barada hiç zat aýtmaýar.",
+      "start": "Barla",
+      "again": "Gaýtadan barla",
+      "failed": "Barlag işlemedi: ${error}",
+      "answered": "${total} içinden ${ok} jogap berdi",
+      "time": "${ms} ms",
+      "checks": {
+        "http": {
+          "title": "Ýönekeý HTTP",
+          "about": "Baglanyşyk barlag serwerine haýyş. Munuň ýerine giriş sahypasy ýa-da süzgüç jogap berip biler."
+        },
+        "systemDns": {
+          "title": "Siziň DNS-iňiz",
+          "about": "Atlar enjamyň öz DNS serwerleri bilen gözlenýär, DNS tunelleriniň öz serwerine ýetişi ýaly."
+        },
+        "udpDns": {
+          "title": "UDP arkaly köpçülik DNS",
+          "about": "Ady köpçülik çözüjilerinde gözlenýär. 10.10.34.x-däki jogap süzgüç tarapyndan goýberilen."
+        },
+        "tls": {
+          "title": "TLS (HTTPS)",
+          "about": "Chrome-yň edişi ýaly meşhur saýtlar bilen handshake. Proksileriň köpüsine gerek."
+        },
+        "quic": {
+          "title": "QUIC (UDP)",
+          "about": "Meşhur saýtlar bilen QUIC handshake. UDP arkaly protokollara gerek."
+        },
+        "ipv6": {
+          "title": "IPv6",
+          "about": "Köpçülik IPv6 salgylaryna baglanyşyk."
+        }
+      },
+      "status": {
+        "checking": "Barlanýar",
+        "ok": "Işleýär",
+        "partial": "Bölekleýin",
+        "failed": "Petiklenen"
+      },
+      "suggestion": {
+        "open": {
+          "title": "Ulgam açyk ýaly görünýär",
+          "text": "TLS barlanan her saýta ýetýär. Islendik protokol işlemeli."
+        },
+        "openNoUdp": {
+          "title": "Açyk, ýöne UDP petiklenen ýaly",
+          "text": "TLS barlanan her saýta ýetýär, ýöne QUIC jogap almaýar. TLS arkaly proksileri ulanyň: Hysteria2, TUIC, WireGuard we UDP arkaly beýlekiler işlemän biler."
+        },
+        "tls": {
+          "title": "TLS arkaly proksileri ulanyň",
+          "text": "TLS diňe käbir saýtlara ýetýär. REALITY bilen, CDN-iň aňyrsyndaky ýa-da TLS fragment bilen proksiler işlemeli."
+        },
+        "udp": {
+          "title": "UDP arkaly protokollary synanyşyň",
+          "text": "TLS petiklenen, ýöne QUIC geçýär. Hysteria2, TUIC, WireGuard ýa-da WARP işläp biler."
+        },
+        "plain": {
+          "title": "TLS-siz proksileri synanyşyň",
+          "text": "Diňe ýönekeý HTTP çykýar. 80-nji portda WebSocket ýa-da HTTP arkaly VMess ýa-da VLESS, belki CDN-iň aňyrsynda, işläp biler."
+        },
+        "dnsTunnel": {
+          "title": "DNS tunelini ulanyň",
+          "text": "Diňe DNS çykýar. DNS tuneli (DNSTT, MasterDNS, Soar) galan ýeke-täk ýol: haýal, ýöne işläp biler."
+        },
+        "captive": {
+          "title": "Ulgama giriň",
+          "text": "Saýtlaryň ýerine ulgamyň sahypasy jogap berýär. Brauzeri açyň, girip, soňra gaýtadan barlaň."
+        },
+        "offline": {
+          "title": "Hiç zat çykmaýar",
+          "text": "Hiç bir barlag jogap almady. Enjamyň onlaýndygyna göz ýetiriň: ulgam häzir hemme zady petikläp biler."
+        }
+      }
+    },
+    "leakTest": {
+      "title": "Syzma synagy",
+      "entry": "Syzmalary barla",
+      "again": "Gaýtadan barla",
+      "hero": {
+        "running": "Baglanyşygyňyz barlanýar…",
+        "progress": "${total} barlagyň ${done} sanysy tamamlandy",
+        "safe": "Syzma tapylmady",
+        "safeMsg": "Saýtlar sizi däl, proksiňizi görýär.",
+        "unsure": "Bir zady barlaň",
+        "unsureMsg": "Proksiňizden daşardaky serwer peýda bolýar. Onuň siziňkidigini aşakda görüň.",
+        "leak": "Baglanyşygyňyz syzýar",
+        "leakMsg": "Saýtlar öz ulgamyňyzy görüp bilýär. Muny nädip düzetmelidigini aşakda görüň.",
+        "routing": "Käbir saýtlar proksiňizi aýlap geçýär",
+        "routingMsg": "Syzma tapylmady, ýöne ugrukdyrma sazlamalaryňyz käbir saýtlary göni iberýär. Olar öz salgyňyzy görýär.",
+        "unknown": "Synag tamamlanmady",
+        "unknownMsg": "Synag serwerleriniň biri jogap bermedi. Birazdan gaýtadan synanyşyň.",
+        "disconnected": "Synagy işletmek üçin baglanyň",
+        "disconnectedMsg": "Synag baglanyşykly wagtyňyz saýtlaryň siz barada näme bilip biljekdigini barlaýar.",
+        "waiting": "Baglanyşyga garaşylýar…",
+        "noTestPort": "Synag baglanyşyga ýetip bilmeýär",
+        "noTestPortMsg": "Android Hiddify-yň özüni VPN-den daşarda saklaýar, şonuň üçin synag baglanyşygyň hususy porty arkaly geçýär we ol açylmady. Gaýtadan baglanyň, soňra ýene barlaň."
+      },
+      "route": {
+        "you": "Siz",
+        "proxy": "Proksi",
+        "sites": "Saýtlar"
+      },
+      "identity": {
+        "title": "Saýtlaryň görýän zady",
+        "throughProxy": "Proksi arkaly salgyňyz",
+        "withoutProxy": "Öz salgyňyz",
+        "notFound": "Anyklap bolmady",
+        "hint": "Salgyny görkezmek üçin ona basyň, göçürmek üçin basyp duruň.",
+        "region": "Sebitiňiz",
+        "regionFrom": "${sources} boýunça"
+      },
+      "kind": {
+        "proxy": "Siziň proksiňiz",
+        "publicDns": "Köpçülik DNS",
+        "yours": "Siziň ulgamyňyz",
+        "other": "Siziň proksiňiz däl",
+        "yourCountry": "Siziň ýurduňyz",
+        "configuredDns": "Siziň DNS-iňiz"
+      },
+      "source": {
+        "network": "mobil ulgam",
+        "sim": "SIM karta",
+        "timeZone": "wagt guşagy",
+        "setting": "sebit sazlamasy",
+        "language": "dil"
+      },
+      "dns": {
+        "title": "DNS",
+        "about": "DNS saýtlaryň atlaryny salgylara öwürýär. Jogap berýän her bir baryp görýän saýtyňyzy görüp bilýär.",
+        "checking": "Haýsy serwerleriň jogap berýändigi barlanýar…",
+        "safe": "Saýt atlary proksiňiz arkaly gözlenýär",
+        "unsure": "Proksiňizden daşardaky DNS serweri jogap berýär",
+        "leak": "Öz ulgamyňyz baryp görýän saýtlaryňyzy görýär",
+        "leakCountry": "Ýurduňyzdaky DNS serweri baryp görýän saýtlaryňyzy görýär",
+        "unknown": "DNS synag serweri jogap bermedi",
+        "servers": "Jogap beren serwerler",
+        "unsureTip": "${org} internet üpjünçiňiz bolsa, DNS-iňiz syzýar. Bolmasa, bu serweri proksiňiz saýlady we ol sizi aýan etmeýär.",
+        "leakTipProxy": "Proksi rejiminde proksi ulanmaga sazlanmadyk programmalar atlary özleri gözleýär. VPN rejimi her programmanyň DNS-ini proksi arkaly iberýär.",
+        "leakTipVpn": "Atlar proksiden daşarda gözlenýär. Daşarky DNS-i 1.1.1.1 ýaly köpçülik serwere belläň.",
+        "notAnswered": "Jogap berýän siziň DNS serweriňiz däl",
+        "notAnsweredTip": "${server} proksiňiz arkaly jogap bermedi, şonuň üçin Hiddify ätiýaçlyk DNS serwerinden sorady. Gözlegleriňiz henizem proksi arkaly geçýär. Salgyny barlaň ýa-da başga DNS serweri saýlaň.",
+        "yourServer": "Siziň DNS serweriňiz",
+        "answered": "Gözlegleriňize proksiňiz arkaly jogap berýär",
+        "notAnsweredShort": "Jogap bermedi: ätiýaçlyk serwer berdi",
+        "notFound": "Salgysyny tapyp bolmady"
+      },
+      "webrtc": {
+        "title": "WebRTC",
+        "about": "Brauzerler jaňlar üçin WebRTC ulanýar. Islendik saýt ondan salgyňyzy sorap biler, hatda proksi arkaly hem.",
+        "checking": "STUN serwerlerinden salgyňyz soralýar…",
+        "safe": "WebRTC diňe proksiňiziň salgysyny görkezýär",
+        "blocked": "UDP çykmaýar, şonuň üçin WebRTC salgy görkezmeýär",
+        "blockedTip": "UDP petiklenen wagty brauzerdäki jaňlar işlemän biler.",
+        "unsure": "WebRTC proksiňiziň däl salgysyny görkezýär",
+        "leak": "WebRTC öz salgyňyzy görkezýär",
+        "leakCountry": "WebRTC ýurduňyzdaky salgyny görkezýär",
+        "noAnswer": "Jogap ýok",
+        "unsureTip": "${org} internet üpjünçiňiz bolsa, WebRTC sizi aýan edýär.",
+        "leakTipProxy": "Proksi rejiminde UDP proksi arkaly geçmeýär. VPN rejimini ulanyň ýa-da brauzeriňizde WebRTC-ni öçüriň.",
+        "leakTipV6": "IPv6 trafigiňiz proksini aýlap geçýär. Ugrukdyrma sazlamalarynda IPv6-ny açyň ýa-da bu enjamda IPv6-ny öçüriň.",
+        "leakTipVpn": "UDP proksini aýlap geçýär. Brauzeriňizde WebRTC-ni öçüriň ýa-da ony petikleýän giňeltmäni ulanyň."
+      },
+      "routing": {
+        "title": "Ugrukdyrma",
+        "about": "Ugrukdyrma düzgünleri käbir saýtlary ýa-da programmalary proksini aýlap göni iberip biler. Ol saýtlar öz salgyňyzy görýär, internet üpjünçiňiz bolsa haýsylaryna baryp görýändigiňizi görýär.",
+        "safe": "Hemme zat proksiňiz arkaly geçýär",
+        "region": "${region} saýtlary proksiňizi aýlap geçýär",
+        "rules": "Öz düzgünleriňiz käbir trafigi proksiňizi aýlap iberýär",
+        "both": "${region} saýtlary we öz düzgünleriňiz proksiňizi aýlap geçýär",
+        "regionTip": "${region} saýtlaryna göni baglanylýar: olar öz salgyňyzy görýär, internet üpjünçiňiz bolsa olary görýär. Olar hem proksi arkaly geçmeli bolsa, ugrukdyrma sazlamalarynda sebit düzgünini öçüriň. Kill switch hem olary proksi arkaly geçirýär.",
+        "rulesTip": "Bu düzgünleriň gabat gelýän zady öz salgyňyz bilen göni baglanylýar. Muňa isleýän zadyňyzdygyna göz ýetiriň.",
+        "yourRules": "Göni geçýän düzgünleriňiz"
+      },
+      "browser": {
+        "title": "Kukiler we barmak yzy",
+        "verdict": "Proksiden däl, brauzeriňizden bagly",
+        "about": "Saýtlar sizi salgyňyzdan başga kukiler we brauzeriňiziň jikme-jiklikleri arkaly tanap biler. Proksi muny üýtgedip bilmeýär, ýöne brauzeriňiz üýtgedip biler.",
+        "tipPrivate": "Size bagly bolmagyny islemeýän saýtlaryňyz üçin hususy penjire ulanyň.",
+        "tipCookies": "Üçünji tarap kukilerini petikläň we yzarlamadan goragy açyň.",
+        "browsers": "Barmak yzyna garşy durýan brauzerler",
+        "browsersAbout": "Saýt brauzeriňizi penjiresiniň ululygy, wagt guşagy, operasion ulgamy, wersiýasy, şriftleri we canvas çyzýşy hem-de ses çalyşy boýunça tapawutlandyryp biler. Bu brauzerler muny iki usulyň biri bilen gizleýär.",
+        "randomOrder": "Tötänleýin tertipde, her gezek täze görkezilýär: hiç biri beýlekilerden ýokary goýulmaýar.",
+        "uniform": "Hemmeler ýaly görünýär",
+        "randomized": "Her saýt üçin üýtgeýär",
+        "mullvad": "Mullvad Browser: her ulanyjy birmeňzeş görünýär, standart penjire ululygy (letterboxing), UTC wagt guşagy, bir OS we wersiýa setiri bilen, canvas, ses ýa-da şrift yzlary ýok. Tor Project bilen döredilen, Tor ulgamysyz; ony proksiňiz bilen ulanyň.",
+        "tor": "Tor Browser: Mullvad Browser bilen şol bir birmeňzeş märeke, Tor ulgamy arkaly.",
+        "librewolf": "LibreWolf: barmak yzyna garşylygy açylan Firefox, letterboxing, UTC wagt guşagy we içine gurlan uBlock Origin bilen.",
+        "brave": "Brave: yzarlaýjylary petikleýär we her saýt üçin habar berýän canvas, ses we şrift bahalaryny üýtgedýär, şeýdip barmak yzy size eýermeýär. Ol penjiräňiziň hakyky ululygyny habar berýär.",
+        "extensions": "Giňeltmeler howply. Olaryň her biri açýan sahypalaryňyzy, kukileriňizi we ýazýan zatlaryňyzy okap, daşary iberip biler; goşan her biriňiz brauzeriňizi tapawutlandyrmagy aňsatlaşdyrýar. Brauzer bilen gelenleri saklaň (Mullvad Browser we LibreWolf-da uBlock Origin) we doly ynanmaýan başga zadyňyzy gurmaň.",
+        "tipTest": "Brauzeriňiziň saýtlara näderejede ýeke-täk görünýändigini görüň.",
+        "test": "Brauzeriňizi barla"
+      },
+      "action": {
+        "useVpn": "VPN rejimini ulan",
+        "dnsSettings": "DNS sazlamalary",
+        "routingSettings": "Ugrukdyrma sazlamalary"
+      },
+      "details": {
+        "network": "Ulgam",
+        "range": "Aralyk",
+        "place": "Ýer",
+        "timeZone": "Wagt guşagy",
+        "registered": "${country} ýurdunda hasaba alnan"
+      },
+      "ipv6": {
+        "title": "IPv4 we IPv6",
+        "about": "Köp ulgam IPv4-iň ýanynda IPv6 hem geçirýär. Proksi diňe IPv4 geçirýän bolsa, IPv6 trafigi ony aýlap geçip, öz salgyňyzy görkezip biler.",
+        "checking": "Salgyňyz IPv4 we IPv6 arkaly barlanýar…",
+        "safe": "IPv6 proksiňiz arkaly geçýär",
+        "none": "IPv6 çykmaýar, şonuň üçin syzyp bilmeýär",
+        "unsure": "IPv6 proksiňiziň däl ulgamyndan çykýar",
+        "leak": "IPv6 proksiňizi aýlap geçýär",
+        "leakCountry": "IPv6 ýurduňyzdaky salgyny görkezýär",
+        "unknown": "IPv4 we IPv6 synag serwerleri jogap bermedi",
+        "unsureTip": "${org} internet üpjünçiňiz bolsa, IPv6 trafigiňiz proksini aýlap geçýär. Ugrukdyrma sazlamalarynda IPv6-ny açyň ýa-da bu enjamda IPv6-ny öçüriň.",
+        "leakTip": "IPv6 trafigiňiz proksini aýlap geçýär. Ugrukdyrma sazlamalarynda IPv6-ny açyň ýa-da bu enjamda IPv6-ny öçüriň.",
+        "noAnswer": "Çykmaýar",
+        "preferred": "Ilki synanyşylan",
+        "fallback": "Ätiýaçlyk"
+      },
+      "torrent": {
+        "title": "Torrent",
+        "about": "Torrent kliýenti trekerlere we deň-duşlara özüne ýetip boljak salgyny habar berýär. Ol brauzeriňiz geçmese-de, proksini aýlap geçip biler.",
+        "idle": "Hökman däl: torrent kliýentiňizi synagdan geçiriň",
+        "waiting": "Torrent kliýentiňize garaşylýar…",
+        "safe": "Torrent kliýentiňiz proksiňiziň salgysyny görkezýär",
+        "unsure": "Torrent kliýentiňiz proksiňiziň däl salgysyny görkezýär",
+        "leak": "Torrent kliýentiňiz öz salgyňyzy görkezýär",
+        "leakCountry": "Torrent kliýentiňiz ýurduňyzdaky salgyny görkezýär",
+        "howTo": "Bu magnet baglanyşygyny torrent kliýentiňize goşuň. Ol hiç zat ýüklemeýär: onuň ýeke-täk trekeri, ipleak.net, kliýentiňiziň habar berýän salgysyny bellýär. Netijeler şu ýerde birnäçe sekuntdan görünýär.",
+        "start": "Magnet baglanyşygyny al",
+        "copy": "Baglanyşygy göçür",
+        "open": "Torrent programmasynda aç",
+        "port": "Port ${port}",
+        "unsureTip": "${org} internet üpjünçiňiz bolsa, torrent kliýentiňiz proksini aýlap geçýär.",
+        "leakTip": "Torrent kliýentiňiz proksini aýlap geçýär. VPN rejimini ulanyň ýa-da kliýentiň proksisini Hiddify-yň ýerli proksisine belläň.",
+        "noAnswer": "ipleak.net jogap bermedi. Gaýtadan synanyşylýar…"
+      },
+      "services": {
+        "title": "Hyzmatlar",
+        "about": "Her hyzmatdan ulanylýan proksi arkaly, brauzer ýaly, onuň şol ýerde işleýändigini we sizi haýsy ýurtda görkezýändigini soraýar. Nähili barlanandygyny görmek üçin hyzmata basyň.",
+        "running": "${total} içinden ${done} jogap berdi",
+        "summary": "${total} içinden ${available} işleýär"
+      },
+      "more": {
+        "title": "Saýtlaryň ýene näme görýär",
+        "verdict": "Brauzeriňizden we enjamyňyzdan bagly",
+        "about": "Salgyňyzdan başga, brauzer saýtlara wagt guşagyňyzy we diller barada aýdýar we ýerleşýän ýeriňizi soraýyp biler. Proksi bularyň hiç birini üýtgetmeýär.",
+        "timeZone": "Wagt guşagy",
+        "languages": "Diller",
+        "unknown": "Näbelli",
+        "mismatch": "Wagt guşagyňyz ${country} ýurdunda, ýöne salgyňyz başga ýerde: saýtlar proksi ulanýandygyňyzy bilip biler.",
+        "suggestZone": "Salgyňyz ${zone} wagt guşagynda ýaly görünýär. Bu IP-den çak. Ony gabat getirmek üçin bu enjamy şol wagt guşagyna belläň, baglanyşygy kesenden soň yzyna gaýtaryň.",
+        "dateSettings": "Sene we wagt sazlamalary",
+        "tipLocation": "Brauzerlere ýerleşýän ýeriňizi ulanmaga rugsat bermäň ýa-da her gezek soratdyryň.",
+        "test": "ipleak.net-de doly barlag"
+      },
+      "copied": "Göçürildi",
+      "privacy": "Synag ipleak.net, bash.ws, ip.sb we Google bilen Cloudflare-yň STUN serwerlerinden soraýar. Hiddify-a hiç zat gitmeýär."
+    },
+    "connections": {
+      "title": "Baglanyşyklar",
+      "notRunning": "VPN arkaly näme geçýändigini görmek üçin baglanyň.",
+      "empty": "Häzir baglanyşyk ýok.",
+      "error": "Baglanyşyklary okap bolmady: ${message}",
+      "filter": "Gözläň ýa-da barlamak üçin saýt ýazyň",
+      "noMatch": "Häzir ${query} üçin baglanyşyk ýok. Birniň nirä gidjekdigini barlaň:",
+      "testRoute": "Ugry barla",
+      "routeOf": "${query} ugry",
+      "count": "${n} baglanyşyk",
+      "close": "Baglanyşygy ýap",
+      "closeAll": "Ähli baglanyşyklary ýap",
+      "closeFailed": "Ýapyp bolmady: ${message}",
+      "finalRule": "Düzgün ýok: soňky çykyş",
+      "showPrograms": "Programma atlaryny görkez",
+      "showProgramsMsg": "Her baglanyşygy haýsy programmanyň açandygyny ulgamdan soraýar. CPU-ny birneme köpräk ulanýar we gaýtadan baglanýar.",
+      "routeTest": {
+        "title": "Ugry barla",
+        "subtitle": "Saýt nirä gider? Hiç zat açylmaýar.",
+        "hint": "Domen, IP salgysy ýa-da baglanyşyk",
+        "site": "Saýt",
+        "address": "IP salgysy (hökman däl)",
+        "addressHelp": "DNS-den soramagyň ýerine ulanylýar",
+        "app": "Programma (hökman däl)",
+        "chooseApp": "Programma saýla",
+        "port": "Port",
+        "offlineNote": "Baglanylmadyk, şonuň üçin DNS-den soralmady. Düzgünleri IP salgysy boýunça hem barlamak üçin saýtyň IP salgysyny giriziň.",
+        "missingRuleSets": "Bu düzgün sanawlaryny ýükläp bolmady, şonuň üçin barlanmady: ${names}",
+        "test": "Barla",
+        "dnsAnswer": "DNS jogaby",
+        "dnsServers": "DNS serwerleri",
+        "dnsRules": "DNS düzgünleri",
+        "noDnsRule": "Hiç bir DNS düzgüni gabat gelmedi: adaty serwer",
+        "rule": "Ugrukdyrma düzgüni",
+        "noRule": "Hiç bir düzgün gabat gelmedi: soňky çykyş",
+        "outbound": "Şu arkaly geçýär",
+        "blocked": "Petiklenen",
+        "dnsHijack": "Programmanyň öz DNS-i jogap berdi",
+        "error": "Barlap bolmady: ${message}",
+        "note": "Saýtyň ady haýyşda görünýär diýip hasap edýär. Hakyky baglanyşyk tapawutly bolup biler, mysal üçin programmanyň okap bilmeýän baglanyşygy."
+      }
+    },
+    "killSwitch": {
+      "title": "Kill switch",
+      "subtitle": "VPN öçse hem syzma ýok",
+      "on": "Açyk",
+      "off": "Öçük",
+      "modeLocked": "Kill switch VPN rejimini açyk saklaýar",
+      "stopHint": "Kill switch açyk. Togtatmak üçin düwmäni basyp duruň ýa-da kill switch-i onuň sazlamalarynda öçüriň.",
+      "holdToStop": "Togtatmak üçin basyp duruň",
+      "tipBlocks": "VPN-i aýlap hiç zat çykmaýar",
+      "tipHold": "Togtatmak üçin baglan düwmesini basyp duruň",
+      "tipStrict": "VPN rejimi, berk ugurlar, sebit aýlawy ýok",
+      "tipCustomRouting": "VPN rejimi, berk ugurlar, öz ugrukdyrma düzgünleriňiz",
+      "heroOn": "Trafigiňiz diňe VPN arkaly çykyp biler",
+      "heroOff": "Hiç zat VPN-den daşarda çykmasyn diýip ony açyň",
+      "how": {
+        "title": "Ol sizi nädip goraýar",
+        "vpn": "Berk ugurlar bilen VPN rejiminde işleýär, şonuň üçin her programma tunel arkaly geçýär.",
+        "region": "Sebitiňiziň saýtlary hem proksini aýlap däl, onuň arkaly geçýär.",
+        "customRouting": "Ýörite ugrukdyrma açyk: sebitiňiziň saýtlary we ugrukdyrma düzgünleriňiziň göni iberýänleri proksini aýlap geçýär we öz IP-ňizi görýär.",
+        "drop": "VPN baglanýan wagty, ol öçse ýa-da Hiddify özi togtasa, trafik göni çykmaryň ýerine petiklenýär."
+      },
+      "options": "Sazlamalar",
+      "firewall": "Firewall petigi",
+      "firewallSubtitle": "Ulgam firewall düzgüni tunelden daşardaky hemme zady petikleýär, ýadro çöken ýagdaýynda hem.",
+      "firewallStatus": "Firewall",
+      "firewallActive": "Işjeň: tunelden daşardaky trafik petiklenýär",
+      "firewallInactive": "Işjeň däl",
+      "firewallUnknown": "Anyklap bolmaýar: barlamak üçin bir gezek baglanyň",
+      "firewallCheck": "Barla",
+      "allowLan": "Ýerli ulgama rugsat ber",
+      "allowLanSubtitle": "Trafik petiklenende hem printerler, NAS we marşrutizatoryňyz işlemegini dowam edýär.",
+      "applePush": "Push bildirişleri VPN arkaly",
+      "applePushSubtitle": "Apple bildirişleri proksi ulanýar we ol öçük bolsa togtaýar. iOS 16.4 ýa-da has täze. Ulanmak üçin gaýtadan baglanyň.",
+      "applePushTurnsOn": "Kill switch-i açýar.",
+      "customRouting": "Ýörite ugrukdyrma",
+      "customRoutingSubtitle": "Sebitiňiz we ugrukdyrma düzgünleriňiz kill switch-siz ýaly ulanylýar. Göni iberilen saýtlar öz IP-ňizi görýär.",
+      "customRoutingWarning": {
+        "title": "Ýörite ugrukdyrma açylsynmy?",
+        "msg": "Sebitiňiziň saýtlary we ugrukdyrma düzgünleriňiziň göni iberýänleri proksini aýlap geçer. Olar IP-ňizi syzdyryp biler: VPN-iň däl-de, öz IP-ňizi we ulgamyňyzy görýär.",
+        "confirm": "Aç"
+      },
+      "hold": "Togtatmak üçin basyp duruň",
+      "holdSubtitle": "Baglan düwmesine, tray-a, bildirişe ýa-da plitka basmak VPN-i togtatmaýar.",
+      "quick": "Çalt sazlamalarda görkez",
+      "quickSubtitle": "Kill switch açyk wagty, ol hemişe şol ýerde görkezilýär.",
+      "exitTimeZone": "Gabat gelýän wagt guşagyny maslahat ber",
+      "exitTimeZoneSubtitle": "Syzma synagy bu enjamyň wagt guşagyny serweriňiziňki bilen deňeşdirýär we serwer üýtgände ýene barlaýar. Ol wagt guşagyny hiç haçan özi üýtgetmeýär.",
+      "alwaysOn": "Hemişe açyk VPN",
+      "alwaysOnSubtitle": "Hiddify işlemeýän wagty hem trafik petiklenen galar ýaly, Android sazlamalarynda “VPN-siz baglanyşyklary petikle” sazlamasyny hem açyň.",
+      "leakTest": "Syzmalary barla",
+      "leakTestSubtitle": "Saýtlaryň siz barada näme bilip biljekdigini görüň",
+      "warning": {
+        "title": "Kill switch açylsynmy?",
+        "intro": "Hiddify her baýty VPN-iň içinde saklar. Bu şeýle hem şuny aňladýar:",
+        "noInternet": "VPN öçse ýa-da baglanyp bilmese, ol gaýtadan baglanýança ýa-da kill switch-i öçürýänçäňiz internetiňiz bolmaz.",
+        "vpnMode": "VPN rejimi hökman we ol açyk wagty üýtgedip bolmaýar.",
+        "admin": "Bu kompýuterde ol firewall düzgünini saklamak üçin administrator hukugy bilen işleýär.",
+        "region": "Sebitiňiziň saýtlary hem proksi arkaly geçýär: olar haýalrak bolup biler, diňe ýurduňyzyň içinden açylýan saýtlar açylmazlygy mümkin. Kill switch-iň sazlamalaryndaky ýörite ugrukdyrma olary göni iberýär.",
+        "hold": "Baglanyşygy kesmek üçin baglan düwmesini basyp duruň.",
+        "confirm": "Aç",
+        "system": "Apple-yň VPN-i ähli trafigi tunele iberýär we tunel öçük wagty ony petikleýär. Firewall düzgüni ýa-da administrator hukugy gerek däl."
+      },
+      "bySystem": "Ulgam tarapyndan saklanýar",
+      "bySystemSubtitle": "Apple-yň VPN-i ähli trafigi tunele iberýär we tunel öçük wagty ony petikleýär. Firewall düzgüni ýa-da administrator hukugy gerek däl.",
+      "releaseFailed": {
+        "title": "Firewall henizem açyk",
+        "msg": "Hiddify kill switch firewall-ny aýryp bilmedi, şonuň üçin internetiňiz henizem petiklenen bolup biler. Hiddify fonda synanyşmagy dowam edýär. Indi gaýtadan synanyşýarsyňyzmy?",
+        "retry": "Gaýtadan synanyş"
+      }
     }
   },
   "components": {
@@ -910,6 +2069,25 @@
         "other": "$days gün galdy"
       },
       "remainingUnlimited": "Çäksiz",
+      "updatedJustNow": "Häzir täzelendi",
+      "updatedMinutesAgo(plural, param=n)": {
+        "one": "$n minut öň täzelendi",
+        "other": "$n minut öň täzelendi"
+      },
+      "updatedHoursAgo(plural, param=n)": {
+        "one": "$n sagat öň täzelendi",
+        "other": "$n sagat öň täzelendi"
+      },
+      "updatedDaysAgo(plural, param=n)": {
+        "one": "$n gün öň täzelendi",
+        "other": "$n gün öň täzelendi"
+      },
+      "updatedShort": {
+        "now": "häzir",
+        "minutes": "${n} min",
+        "hours": "${n} sag",
+        "days": "${n} gün"
+      },
       "remainingTrafficSemanticLabel": "${total} trafigiň ${consumed} sarp edildi",
       "remainingTraffic": "Galan trafik",
       "openWebPage": "Web sahypany aç",
@@ -923,7 +2101,8 @@
       "title": "Tertibi",
       "sort": {
         "name": "Elipbiý boýunça",
-        "lastUpdate": "Soňky täzelenen"
+        "lastUpdate": "Soňky täzelenen",
+        "manual": "Meniň tertibim"
       },
       "direction": {
         "newestFirst": "Ilki iň täzeler",
@@ -981,6 +2160,10 @@
         "title": "Profil goşulsynmy?",
         "message": "“${host}” saýtyndan daşarky baglanyşyk täze profil goşmak isleýär. Import edilsinmi?"
       },
+      "addProfileFromFilesWarning": {
+        "title": "Faýllardan profiller goşulsynmy?",
+        "message": "Bu faýllar Hiddify bilen açyldy:\n${names}\nOlary profil hökmünde goşalymy?"
+      },
       "importRouteRuleByDeepLinkWarning": {
         "title": "Ugrukdyrma düzgüni import edilsinmi?",
         "message": "Ugrukdyrma düzgünleri trafigiňiziň nirä gidýändigini kesgitleýär.\nOlary diňe ynanýan çeşmäňizden import ediň."
@@ -1034,6 +2217,20 @@
           "cons": [
             "Ulgam proksisini äsgermeýän programmalar, mysal üçin Telegram, köp oýunlar we käbir täzeleme gurallary goralmaýar.",
             "Olar işlemese, munuň ýerine VPN rejimini saýlaň."
+          ]
+        },
+        "routerMode": "Marşrutizator rejimi",
+        "routerCovers": "Bu kompýuter we ony şlýuz hökmünde ulanýan enjamlar",
+        "useRouter": "Marşrutizator rejimini ulan",
+        "helpRouter": {
+          "what": "Tutuş ulgam üçin VPN rejimi: Hiddify şlýuzy bu kompýuter bolan telefonlaryň, telewizorlaryň we kompýuterleriň trafigini hem göterýär, olarda hiç zat sazlamaly däl.",
+          "pros": [
+            "Bu kompýuteriň aňyrsyndaky her enjam Hiddify arkaly geçýär.",
+            "nftables ulanýar, şonuň üçin çalt we proksileri äsgermeýän programmalar üçin hem işleýär."
+          ],
+          "cons": [
+            "VPN rejimi ýaly administrator rugsady gerek.",
+            "Beýleki enjamlar bu kompýuteri şlýuz hökmünde ulanmaly."
           ]
         }
       },
@@ -1098,8 +2295,120 @@
       "country": "Ýurt",
       "tapToTest": "Barlamak üçin basyň",
       "error": "Näme üçin şowsuz boldy",
+      "errors": "Ýalňyşlyklar",
+      "fieldNotRead": "Okap bolmady, şonuň üçin ulanylmaýar",
+      "realityRejected": "Serwer bu programmany kabul etmedi: baglanyşyk köne bolmagy mümkin (onuň açary, gysga id-si ýa-da serwer ady üýtgän). Baglanyşygy üpjün edijiňizden gaýtadan alyň we enjamyň senesiniň we wagtynyň dogrudygyny barlaň.",
       "keepLoaded": "Proksini berkit",
-      "keepLoadedBody": "Pingi nähili bolsa-da, iň çaltlaryň ýanynda ýüklenen we barlanan bolup galýar."
+      "keepLoadedBody": "Pingi nähili bolsa-da, iň çaltlaryň ýanynda ýüklenen we barlanan bolup galýar.",
+      "changeCountry": "Ýurdy üýtget",
+      "services": "Hyzmatlar"
+    },
+    "serviceCheck": {
+      "title": "Hyzmat barlagy",
+      "subtitle": "Bu hyzmatlaryň şu proksi arkaly işleýändigi we ony nirede görkezýändigi",
+      "checkAgain": "Gaýtadan barla",
+      "request": "Başga hyzmaty sora",
+      "failed": "Barlag işlemedi: ${error}",
+      "seenAs": "${ip} hökmünde görünýär",
+      "categories": {
+        "ai": "AI",
+        "streaming": "Strim",
+        "social": "Sosial",
+        "ipReputation": "IP abraýy"
+      },
+      "status": {
+        "checking": "Barlanýar…",
+        "available": "Elýeterli",
+        "partial": "Bölekleýin",
+        "blocked": "Petiklenen",
+        "unknown": "Näbelli",
+        "failed": "Jogap ýok"
+      },
+      "services": {
+        "googleSearch": "Google gözlegi",
+        "wikipediaEditing": "Wikipedia redaktirlemesi",
+        "steam": "Steam dükany",
+        "ipType": "Salgynyň görnüşi"
+      },
+      "details": {
+        "originalsOnly": "Diňe Netflix originallary",
+        "captcha": "Google CAPTCHA soraýar",
+        "editingBlocked": "Bu salgydan edilýän üýtgetmeler petiklenen",
+        "notOffered": "Bu sebitde hödürlenmeýär",
+        "challenge": "Saýt brauzerden adamdygyny subut etmegini soraýar",
+        "googlePlaces": "Google bu salgyny ${country} ýurdy hasaplaýar we şol ýurda görä işläp biler",
+        "offeredFrom": "${price} bahadan satylýar",
+        "noPlan": "Sahypada plan ýok we sebäp görkezilmeýär",
+        "addressCountry": "Sahypa sebiti aýtmaýar; salgynyň ýurdy kesgitleýär",
+        "telegramAppsOnly": "Programmalar baglanýar, ýöne t.me açylmaýar",
+        "telegramSiteOnly": "t.me açylýar, ýöne Telegram serweri programmalara jogap bermeýär",
+        "awsSiteOnly": "aws.amazon.com açylýar, ýöne konsolyň giriş sahypasy açylmaýar",
+        "awsConsoleOnly": "Konsolyň giriş sahypasy açylýar, ýöne aws.amazon.com açylmaýar"
+      },
+      "sheet": {
+        "howChecked": "Nähili barlanýar",
+        "requests": "Proksi arkaly haýyşlar",
+        "noRequests": "Barlag haýyş etmedi",
+        "noAnswer": "Jogap ýok",
+        "time": "${ms} ms",
+        "error": "Jogap ýok: ${error}",
+        "redirects": "Şu arkaly ugrukdyryldy",
+        "location": "Şu ýere ugrukdyrýar",
+        "found": "Netije nämä daýanýar",
+        "answer": "Jogap",
+        "copy": "Jikme-jiklikleri göçür",
+        "copied": "Göçürildi",
+        "report": "Nädogry netijäni habar ber"
+      },
+      "about": {
+        "chatgpt": "OpenAI-yň API-sinden ýurduň goldanylýandygyny soraýar: ChatGPT hödürlenmeýän ýerinde ol \"unsupported_country\" diýip jogap berýär. Ýurt chatgpt.com-yň öňündäki Cloudflare-yň salgyny goýan ýeridir.",
+        "claude": "claude.ai-ny ugrukdyrmasyna eýermän açýar: Claude hödürlenmeýän ýerinde ol gelijini “sebitde elýeterli däl” sahypasyna iberýär. Ýurt claude.ai-yň öňündäki Cloudflare-yň salgyny goýan ýeridir.",
+        "gemini": "gemini.google.com-y açýar, ol CAPTCHA-syz jogap bermeli, hyzmatlaryň görýän salgysynyň ýurduny gözleýär we ony Google-yň Gemini hödürlenýän ýurtlar sanawynda tapýar. Google-yň öz sahypasy käwagt VPN çykyşlaryny ulanyjylarynyň gelýän ýurtlary hasaplaýar. Gemini şol ýurtda hödürlenmeýän bolsa, netije Näbelli bolýar.",
+        "grok": "grok.com-y açýar we xAI-yň salgyny goýan ýurduny hem-de sahypanyň Grok-yň şol ýerde elýeterli däldigini aýdýandygyny okaýar.",
+        "copilot": "copilot.microsoft.com-y açýar, ol jogap bermeli, we hyzmatlaryny Copilot bilen paýlaşýan Bing-iň salgyny goýan sebitini okaýar.",
+        "antigravity": "antigravity.google-y açýar, ol jogap bermeli, hyzmatlaryň görýän salgysynyň ýurduny gözleýär we ony Google-yň Antigravity hödürlenýän ýurtlar sanawynda tapýar. Google salgyny sanawda ýok ýurt hasaplasa, netije Näbelli bolýar. Antigravity Google hasabyňyzyň ýurduna hem görä işleýär, ony hiç bir barlag görüp bilmeýär.",
+        "netflix": "Netflix bar ýerinde hödürlenýän Netflix originalyny we diňe Netflix salgyny öý hasaplaýan ýerinde hödürlenýän ygtyýarly sernamany açýar. Ýurt Netflix-iň ugrukdyrýan salgysynda bar. Diňe original: diňe originallar.",
+        "youtubePremium": "youtube.com/premium-y açýar we satylýan plany gözleýär (onuň bahasy, synag düwmesi). YouTube Premium-y diňe salgyny goýýan ýerinde satýar, başga ýerde “Premium ýurduňyzda elýeterli däl” diýýär; onuň “mahabatsyz” teksti we ýurdy sahypada hemme ýerde bar, şonuň üçin olar ýeke özi hiç zady kesgitlemeýär.",
+        "spotify": "spotify.com/premium-y ugrukdyrmasyna eýermän açýar we gelijini iberýän ýurduny okaýar.",
+        "primeVideo": "primevideo.com-y açýar we sahypanyň territoriýasyny hem-de onuň hyzmatyň şol ýerde çäklidigini aýdýandygyny okaýar.",
+        "tiktok": "tiktok.com-y açýar we sahypanyň sebitini okaýar. TikTok käbir salgylara ilki görkezýän gysga sahypa ýaly sahypa hiç zat aýtmasa, salgynyň ýurdy kesgitleýär: TikTok Hytaýda, Gonkongda we Hindistanda hödürlenmeýär.",
+        "discord": "Discord-yň API-sinden programmalarynyň nirä baglanýandygyny soraýar: ol hasapsyz jogap berýär. Ses we wideo jaňlar barlanmaýar.",
+        "telegram": "Telegram programmalarynyň baglanýan serwerleriniň birine baglanyşygyň ilkinji habaryny iberýär, hasap gerek däl, we t.me-ni açýar. Diňe biri jogap berse, netije Bölekleýin bolýar. Ses we wideo jaňlar barlanmaýar.",
+        "linkedin": "linkedin.com-y açýar, ol LinkedIn-iň öz sahypasy bilen jogap bermeli. LinkedIn ynanmaýan salgylaryny ret edýär (HTTP 999). Görkezilýän ýurt salgynyň ýurdudyr we hiç zady kesgitlemeýär. LinkedIn girilende şonda-da şahsyýetiňizi tassyklamagy sorap biler, muny hiç bir barlag görüp bilmeýär.",
+        "googleSearch": "Google-da gözleýär: Google bot hasaplaýan salgysyny CAPTCHA sahypasyna iberýär ýa-da “gaty köp haýyş” bilen ret edýär.",
+        "wikipediaEditing": "Wikipedia-nyň sandbox-yň redaktirleme sahypasyny açýar, ol Wikipedia açyk proksileri we hosting ulgamlaryny petikleýändigi üçin salgydan edilýän üýtgetmeleriň petiklenende aýdýar.",
+        "steam": "Steam dükanyny açýar we onuň nyrhlary görkezýän ýurduny okaýar.",
+        "notebooklm": "notebooklm.google.com-y açýar, ol CAPTCHA-syz jogap bermeli, hyzmatlaryň görýän salgysynyň ýurduny gözleýär we ony Google-yň NotebookLM hödürlenýän ýurtlar sanawynda, ýagny Gemini web programmasynyň ýurtlarynda tapýar. Google salgyny sanawda ýok ýurt hasaplasa, netije Näbelli bolýar. NotebookLM Google hasabyňyzyň ýurduna hem görä işleýär, ony hiç bir barlag görüp bilmeýär.",
+        "qwen": "chat.qwen.ai-ny açýar, ol salgyny yzyna gaýtarman ýa-da Qwen-iň sebitde elýeterli däldigini aýtman jogap bermeli. Qwen ýurtlaryň sanawyny çap etmeýär, şonuň üçin başga hiç zat kesgitlemeýär; görkezilen ýurt salgynyňky.",
+        "metaAi": "Meta AI programmasynyň we onuň Muse modelleriniň sahypasy meta.ai-ny açýar, ol salgyny yzyna gaýtarman ýa-da Meta AI-nyň sebitde elýeterli däldigini aýtman jogap bermeli. Meta ony sanksiýa salnan ýurtlarda, Russiýada we Hytaýda hiç ýerde hödürlemeýär: şol ýerde salgynyň ýurdy kesgitleýär.",
+        "perplexity": "perplexity.ai-ny açýar. Sahypa köp proksi üçin edişi ýaly ilki brauzerden adamdygyny subut etmegini soraýan bolsa, onuň ýerine hasapsyz jogap berýän Perplexity-iň API-sinden soraýar. Görkezilen ýurt sahypanyň salgyny goýan ýurdydyr.",
+        "youtubeMusic": "youtube.com/musicpremium-y açýar we YouTube Premium ýaly satylýan plany gözleýär (onuň bahasy, synag düwmesi). YouTube Music Premium-y diňe salgyny goýýan ýerinde satýar, başga ýerde “Premium ýurduňyzda elýeterli däl” diýýär.",
+        "playstation": "playstation.com-y ugrukdyrmasyna eýermän açýar. Sony-niň ulgamy ynanmaýan salgylaryny ret edýär (“Access Denied”) we galanlaryny öz ýurdunyň saýtyna iberýär. PlayStation Network Russiýada, Belarusda we sanksiýa salnan ýurtlarda hödürlenmeýär.",
+        "aws": "aws.amazon.com-y we AWS konsolynyň giriş sahypasyny açýar. Diňe biri açylsa, netije Bölekleýin bolýar. AWS hasabyňyzyň ýurduna we töleg kartyna hem görä işleýär, ony hiç bir barlag görüp bilmeýär.",
+        "ipType": "ipquery.io-dan hyzmatlaryň görýän salgysynyň nirededigini we onuň datasentere, VPN-e, proksä ýa-da Tor-a degişlidigini soraýar, saýtlaryň ony ret etmeginiň sebäbi şol, onuň töwekgelçilik bahasy we ulgamy bilen. ipquery.io jogap bermese, Cloudflare ýurdy aýdýar."
+      },
+      "address": {
+        "title": "Hyzmatlaryň görýän salgysy",
+        "network": "Ulgam",
+        "isp": "Üpjün ediji",
+        "timeZone": "Wagt guşagy",
+        "coordinates": "Koordinatalar",
+        "risk": "Töwekgelçilik bahasy",
+        "riskLow": "pes",
+        "riskMedium": "orta",
+        "riskHigh": "ýokary",
+        "kinds": {
+          "residential": "Öý",
+          "datacenter": "Datasenter",
+          "vpn": "VPN",
+          "proxy": "Proksi",
+          "tor": "Tor",
+          "mobile": "Mobil"
+        },
+        "source": "${source} boýunça",
+        "copy": "Salgyny göçür",
+        "copied": "Salgy göçürildi"
+      }
     },
     "windowClosing": {
       "askEachTime": "Her gezek soramak",
@@ -1119,7 +2428,8 @@
       "hidePassword": "Paroly gizle"
     },
     "qrScanner": {
-      "notFound": "Bu suratda QR kod tapylmady"
+      "notFound": "Bu suratda QR kod tapylmady",
+      "cameraFailed": "Kamera işlemedi. Munuň ýerine koduň suratyny saýlap bilersiňiz."
     },
     "crashReport": {
       "recommended": "Maslahat berilýär",
@@ -1131,6 +2441,23 @@
       "notEncrypted": "Loglar şifrlenmedik",
       "title": "Hiddify soňky gezek çöküpdi",
       "msg": "Düzetmegimiz üçin hasabat iberiň. Loglar hem goşulýar.",
+      "outOfMemoryTitle": "iOS VPN-i ýapdy",
+      "outOfMemoryMsg": "Ol iOS-yň rugsat berýänden köp ýat talap etdi. Düzetmegimiz üçin hasabat iberiň. Žurnallar hem goşulýar.",
+      "closedByDeviceTitle": "Enjamyňyz Hiddify-y ýapdy",
+      "closedByDeviceMsg": "VPN togtady, ýöne bu çökme däldi. Ony açyk saklamak üçin Hiddify üçin batareýa tygşytlamagy öçüriň we telefonyňyzda şeýle sazlama bar bolsa, awtomatiki başlamaga rugsat beriň.",
+      "closedByDeviceSteps": {
+        "msg": "VPN hem togtady. Bu çökme däldi. Ony açyk saklamaga kömek etmek üçin:",
+        "recents": "Soňky programmalarda saklaň",
+        "recentsMsg": "Hiddify-y süýşürip aýyrmaň ýa-da ony şol ýerde gulplaň.",
+        "battery": "Batareýa",
+        "batteryMsg": "Hiddify-y çäklendirmesiz işlemäge goýuň.",
+        "batteryButton": "Optimizasiýany öçür",
+        "autostart": "Awtomatiki başlamak",
+        "autostartMsg": "Telefonyňyzda şeýle sazlama bar bolsa, oňa rugsat beriň.",
+        "appSettings": "Programma sazlamalaryny aç",
+        "sendReport": "Hasabat iber",
+        "dontShowAgain": "Gaýtadan görkezme"
+      },
       "sendHiddify": "Hiddify-a iber",
       "sendHiddifyMsg": "Programma hasabaty özi ýükleýär",
       "sent": "Hasabat iberildi. Sag boluň!",
@@ -1207,16 +2534,28 @@
       "pickByHand": "Proksileri özüňiz saýlaň",
       "region": "Sebit",
       "anyRegion": "Islendik sebit",
+      "sameCountry": "Çykyş serweriň ýurdunda",
+      "sameCountryHint": "Serweri we çykyşy dürli ýurtlarda bolan proksileri we CDN-iň aňyrsyndaky käbirlerini çykarýar",
+      "kind": "Protokol",
+      "anyKind": "Islendik protokol",
+      "protocols": "Protokollar",
+      "transports": "Transportlar",
       "keepAnswering": "Işleýänlerini sakla",
       "keepingAnswering": "Diňe işleýänler işleýär",
       "answering": "Işleýär",
       "everyOne": "Hemmesi",
+      "keepingFirst": "Işleýän ilkinji $n oýa galýar, galanlary uklaýar",
       "quick": "Çalt synag",
       "quickHint": "Iň çaltlary tapylandan soň durýar",
       "quickHelp": "Ol näme edýär?",
       "quickFirst": "Ilki geçen gezekki iň çaltlar barlanýar",
       "quickStop": "Galanlary öň haýal bolan bolsa, synag durýar",
-      "quickNew": "Täze proksiler we bir günden bäri barlanmadyklary hemişe barlanýar"
+      "quickNew": "Täze proksiler we bir günden bäri barlanmadyklary hemişe barlanýar",
+      "firstFound": "Ilkinji işleýäniň üstünde dur",
+      "firstFoundHint": "$found proksi işleýänden soň durýar, iň çalt $keep sanysyny saklaýar",
+      "firstFoundStop": "$found proksi jogap berenden soň synag derrew durýar; olaryň iň çalt $keep sanysy galýar, galanlary barlanmaýar",
+      "firstFoundSaves": "Az proksi işleýän uly abunalykda trafigi, batareýany we ýady tygşytlaýar",
+      "firstFoundLater": "Her sagat galanlary gaýtadan barlanýar we has çalt biri orun alýar"
     },
     "keepTags": {
       "title": "Proksileri saýla",
@@ -1238,6 +2577,9 @@
       "wake": "Barlamak üçin hemmesini işlet",
       "offline": "Pinglerini görmek we barlamak üçin baglanyň.",
       "offlineTitle": "Baglanylmadyk",
+      "otherProfileTitle": "Işjeň profil däl",
+      "otherProfile": "Başga profil işjeň. Pingini görmek üçin şuňa geçiň we baglanyň.",
+      "switchProfile": "Geç",
       "shown": "$n görkezildi",
       "noMatch": "Gabat gelýän proksi ýok",
       "chosenHint": "Saýlamak üçin ýokardaky proksä basyň",
@@ -1246,6 +2588,8 @@
       "protocol": "Protokol",
       "country": "Sebit",
       "anyProtocol": "Islendik protokol",
+      "transport": "Transport",
+      "anyTransport": "Islendik transport",
       "anyCountry": "Islendik sebit",
       "otherCountries": "Beýlekiler"
     },
@@ -1293,6 +2637,19 @@
       "join": "Kanala goşul"
     }
   },
+  "desktopControl": {
+    "profiles": "Profil",
+    "proxies": "Proksi",
+    "moreProxies": "Ähli proksiler…",
+    "copyProxyCommand": "Terminal proksi buýrugyny göçür",
+    "shellPosix": "Bash / Zsh",
+    "shellPowershell": "PowerShell",
+    "shellCmd": "Command Prompt",
+    "proxyCommandCopied": "Proksi buýrugy göçürildi: ony terminala goýuň",
+    "localPortClosed": "Ýerli proksi VPN rejiminde ýapyk. Ony terminaldan ulanmak üçin Ýerli proksi astynda “VPN rejiminde açyk sakla” sazlamasyny açyň.",
+    "killSwitchKeepsVpn": "Kill switch VPN rejimini saklaýar",
+    "noOtherMode": "Geçip boljak başga rejim ýok"
+  },
   "connection": {
     "tapToConnect": "Baglanmak üçin basyň",
     "connect": "Baglan",
@@ -1309,6 +2666,8 @@
     "errorDetails": "Säwligiň jikme-jiklikleri",
     "reconnect": "Gaýtadan baglan",
     "reconnectMsg": "Üýtgeşmeleri ulanmak üçin gaýtadan baglanylýar…",
+    "linkConnectAsk": "Baglanyşyk Hiddify-dan baglanmagy soraýar. Indi baglanylsynmy?",
+    "linkDisconnectAsk": "Baglanyşyk Hiddify-dan baglanyşygy kesmegi soraýar. Indi kesilsinmi?",
     "forwarding": {
       "title": "Windows-daky IP gönükdirme VPN-i petikleýär",
       "message": "Ol “${adapter}” üçin açyk. Öçürseňiz, ondaky mobil hotspot we internet paýlaşmak togtaýar. Baglanyşygy keseniňizde Hiddify ony gaýtadan açýar.",
@@ -1339,6 +2698,8 @@
     }
   },
   "errors": {
+    "githubUnreachable": "GitHub-dan ýükläp bolmady, ol bu ulgamda petiklenen bolmagy mümkin. Proksä baglanyp gaýtadan synanyşyň ýa-da Sazlamalar › Ugrukdyrma bölüminde GitHub proksisini belläň.",
+    "tryAgain": "Gaýtadan synanyş",
     "unexpected": "Garaşylmadyk säwlik",
     "connection": {
       "unexpected": "Garaşylmadyk baglanyşyk säwligi",
@@ -1352,7 +2713,36 @@
       "notFound": "Profil tapylmady",
       "invalidConfig": "Nädogry konfigurasiýa",
       "invalidUrl": "Nädogry URL",
-      "canceledByUser": "Ulanyjy tarapyndan ýatyryldy"
+      "canceledByUser": "Ulanyjy tarapyndan ýatyryldy",
+      "content": {
+        "empty": {
+          "title": "Abunalyk boş",
+          "why": "VPN üpjün edijisiniň serweri bu baglanyşykda hiç zat ibermedi."
+        },
+        "html": {
+          "title": "Baglanyşyk web sahypany açdy",
+          "why": "VPN üpjün edijisiniň serweri abunalyk däl-de, web sahypa iberdi. Baglanyşyk ýalňyş bolup biler ýa-da sahypa size girmegi soraýar."
+        },
+        "text": {
+          "title": "Bu ýönekeý tekst",
+          "why": "Onda baglanyşyk ýa-da konfigurasiýa ýok. Baglanyşygyň ýa-da konfigurasiýanyň hemmesini göçüriň we gaýtadan synanyşyň."
+        },
+        "unreadable": {
+          "title": "Abunalykda serwer tapylmady",
+          "why": "Hiddify alan zadynda hiç bir serweri okap bilmedi."
+        },
+        "tips": [
+          "Baglanyşygy VPN üpjün edijiňizden gaýtadan alyň we ony bütin göçüriň",
+          "Baglanyşyk başga programma üçin ýasalan bolmagy mümkin: VPN üpjün edijiňizden Hiddify-da işleýän baglanyşyk soraň"
+        ],
+        "received": "Alnan zat",
+        "headers": "Sözbaşylar",
+        "body": "Mazmun",
+        "noHeaders": "Sözbaşy ýok: mazmun goýuldy ýa-da açyldy",
+        "truncated": "$total baýtyň ilkinji $shown-i",
+        "copy": "Alnan zady göçür",
+        "reason": "Sebäbi"
+      }
     },
     "download": {
       "details": "Jikme-jiklikler",
@@ -1386,6 +2776,14 @@
         "tips": [
           "Baglanyşygyň hemmesini göçürendigiňizi barlaň",
           "VPN üpjün edijiňizden täze baglanyşyk soraň: abunalyk aýrylan bolmagy mümkin"
+        ]
+      },
+      "authRequired": {
+        "title": "Bu baglanyşyga ulanyjy ady we parol gerek",
+        "why": "Bu abunalygyň serweri girmegiňizi soraýar.",
+        "tips": [
+          "Baglanyşygy gaýtadan goşuň we VPN üpjün edijiňiziň beren ulanyjy adyny we paroly giriziň",
+          "Olar ýok bolsa, VPN üpjün edijiňiz bilen habarlaşyň"
         ]
       },
       "denied": {
@@ -1492,7 +2890,8 @@
       "unexpected": "Garaşylmadyk şowsuzlyk",
       "missingVpnPermission": "VPN rugsady ýok",
       "missingNotificationPermission": "Bildiriş rugsady ýok",
-      "core": "Ýadro säwligi"
+      "core": "Ýadro säwligi",
+      "serviceLost": "VPN hyzmaty togtady"
     },
     "singbox": {
       "serviceNotRunning": "Hyzmat işlemeýär",
@@ -1500,6 +2899,7 @@
       "missingPrivilegeMsg": "VPN rejimi başlap bilmeýär. Programmany administrator hökmünde täzeden işlediň ýa-da hyzmat rejimini üýtgediň.",
       "tunAddressInUse": "Başga VPN işjeň",
       "tunAddressInUseMsg": "VPN rejimi başlap bilmeýär. Beýleki VPN-i öçüriň ýa-da hyzmat rejimini üýtgediň.",
+      "ruleDns": "“${rule}” düzgüni sebäpli birigip bolmaýar",
       "portUnavailable": "${port} porty elýeterli däl",
       "portUnavailableMsg": "Ony ulgam ýa-da başga programma ulanýar. Sazlamalarda başga port saýlaň.",
       "portUnavailableOffer": "Ony ulgam ýa-da başga programma ulanýar. Hiddify onuň ýerine ${newPort} portuny ulanyp biler. ${port} porty bilen sazlan programmalaryňyza we enjamlaryňyza täze port gerek.",
