@@ -6,10 +6,14 @@
         <exclude domain="file" path="grpc/" />
         <exclude domain="external" path="data/AppSettings.db/" />
         <exclude domain="root" path="app_flutter/data/AppSettings.db/" />
+        <exclude domain="external" path="data/panel.db" />
+        <exclude domain="root" path="app_flutter/data/panel.db" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="grpc/" />
         <exclude domain="external" path="data/AppSettings.db/" />
         <exclude domain="root" path="app_flutter/data/AppSettings.db/" />
+        <exclude domain="external" path="data/panel.db" />
+        <exclude domain="root" path="app_flutter/data/panel.db" />
     </device-transfer>
 </data-extraction-rules>

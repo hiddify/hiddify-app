@@ -7,17 +7,22 @@ import 'package:material_ui/material_ui.dart';
 
 /// Asks, once for a server, whether its key is trusted. Pops true when it is.
 class TrustServerDialog extends ConsumerWidget {
-  const TrustServerDialog({super.key, required this.host, required this.certificateKey});
+  const TrustServerDialog({super.key, required this.host, required this.certificateKey, this.changed = false});
 
   final String host;
   final String certificateKey;
+
+  /// Another key of this server was trusted before: somebody else may be answering.
+  final bool changed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translationsProvider).requireValue;
     final text = t.pages.settings.panel.trust;
     return AlertDialog(
-      icon: const Icon(Icons.handshake_rounded, size: 32),
+      icon: changed
+          ? Icon(Icons.gpp_maybe_rounded, size: 32, color: Theme.of(context).colorScheme.error)
+          : const Icon(Icons.handshake_rounded, size: 32),
       title: Text(text.title, textAlign: TextAlign.center),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 360),
@@ -25,7 +30,10 @@ class TrustServerDialog extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(text.message(host: host), textAlign: TextAlign.center),
+              Text(
+                changed ? t.pages.profiles.credentials.trustChangedMsg(name: host) : text.message(host: host),
+                textAlign: TextAlign.center,
+              ),
               const Gap(20),
               SecurityCode(certificateKey: certificateKey),
             ],

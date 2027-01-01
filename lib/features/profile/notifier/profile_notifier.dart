@@ -72,7 +72,14 @@ Future<bool> askToTrustServer(Ref ref, String link, ProfileFailure? failure) asy
   final dialogs = ref.read(dialogNotifierProvider.notifier);
   final known = ref.read(TrustedServers.keys);
   final keys = ref.read(TrustedServers.keys.notifier);
-  if (await dialogs.show<bool>(TrustServerDialog(host: Uri.parse(link.trim()).host, certificateKey: key)) != true) return false;
+  final trusted = await dialogs.show<bool>(
+    TrustServerDialog(
+      host: Uri.parse(link.trim()).host,
+      certificateKey: key,
+      changed: known[server] != null && known[server] != key,
+    ),
+  );
+  if (trusted != true) return false;
   await keys.update({...known, server: key});
   return true;
 }
