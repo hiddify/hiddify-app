@@ -74,8 +74,13 @@ class RouteTestState {
 /// both show the same test, and its search box tests with the same fields as the card.
 @riverpod
 class RouteTestNotifier extends _$RouteTestNotifier with AppLogger {
+  /// The port field as it was before a search with a port filled it in; null while the field is the
+  /// user's own.
+  int? _portBeforeSearch;
+
   @override
   RouteTestState? build() {
+    _portBeforeSearch = null;
     // connecting or disconnecting changes what answers the test, and how much of it
     ref.listen(serviceRunningProvider, (_, _) {
       if (state case final test?) state = RouteTestState(test.query);
@@ -88,20 +93,26 @@ class RouteTestNotifier extends _$RouteTestNotifier with AppLogger {
 
   /// Changes the fields. The result was of the old ones, so it goes; so does one still to come.
   void edit(RouteTestQuery query) {
+    if (query.port != state?.query.port) _portBeforeSearch = null;
     if (query != state?.query) state = RouteTestState(query);
   }
 
-  /// Tests another site, or an IP address alone, from the same program, port and network. Each goes in
-  /// its own field; the other field was of the old test, so it goes.
+  /// Tests another site, or an IP address, from the same program, port and network. Each goes in its own
+  /// field; the other field was of the old test, so it goes. A port written after it goes in the port
+  /// field, as the core takes one in the site over that field; it is of this search only, so the next
+  /// one without a port gets the port from before.
   Future<void> testSite(String target) {
     final query = state?.query ?? const RouteTestQuery();
-    final site = target.trim();
+    final (site, port) = _splitPort(target.trim());
     final address = _bareAddress(site);
+    final ownPort = _portBeforeSearch ?? query.port;
+    final next = query.copyWith(port: port ?? ownPort);
     edit(
       address != null
-          ? query.copyWith(target: '', address: address)
-          : query.copyWith(target: site, address: site == query.target ? null : ''),
+          ? next.copyWith(target: '', address: address)
+          : next.copyWith(target: site, address: site == query.target ? null : ''),
     );
+    _portBeforeSearch = port == null ? null : ownPort;
     return test();
   }
 
@@ -129,7 +140,10 @@ class RouteTestNotifier extends _$RouteTestNotifier with AppLogger {
     state = RouteTestState(query, result);
   }
 
-  void close() => state = null;
+  void close() {
+    _portBeforeSearch = null;
+    state = null;
+  }
 
   /// The profile and the options a connect would start with.
   Future<({String configPath, SingboxConfigOption options})> _whatWouldRun() async {
@@ -145,6 +159,14 @@ class RouteTestNotifier extends _$RouteTestNotifier with AppLogger {
       options: await withChainProfileContentFrom(options, paths, ref.read(chainHopFiltersProvider).of),
     );
   }
+}
+
+/// [text] without the port at its end, and that port: of `domain:port`, `IPv4:port` and `[IPv6]:port`.
+/// Anything else stays whole, with no port: a link, an IPv6 address without brackets, a port out of range.
+(String, int?) _splitPort(String text) {
+  final match = RegExp(r'^(\[[^\[\]/]+\]|[^\s:/@\[\]]+):(\d{1,5})$').firstMatch(text);
+  final port = match == null ? 0 : int.parse(match[2]!);
+  return port > 0 && port <= 65535 ? (match![1]!, port) : (text, null);
 }
 
 /// The IP address [text] is, without the brackets of an IPv6 one; null when it is anything else, also

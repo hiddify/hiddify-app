@@ -186,7 +186,7 @@ void main() {
     expect(find.text('Route of example.org'), findsNothing);
   });
 
-  // #3199
+  // #3199, #3217
   testWidgets('puts an IP address from the search box in its own field', (tester) async {
     final core = _Core();
     final container = await pump(tester, core: core);
@@ -194,20 +194,24 @@ void main() {
     String textOf(String label) => tester.widget<TextField>(fieldOf(label)).controller!.text;
 
     // in this order: each test also replaces what the one before left in the other field
-    for (final (typed, site, address) in [
-      ('example.com', 'example.com', ''),
-      (' 203.0.113.7 ', '', '203.0.113.7'),
-      ('203.0.113.7:8443', '203.0.113.7:8443', ''),
-      ('2001:db8::7', '', '2001:db8::7'),
-      ('https://203.0.113.7/a', 'https://203.0.113.7/a', ''),
-      ('[2001:db8::8]', '', '2001:db8::8'),
-      ('[2001:db8::8]:443', '[2001:db8::8]:443', ''),
-      ('203.0.113.0/24', '203.0.113.0/24', ''),
+    for (final (typed, site, address, port) in [
+      ('example.com', 'example.com', '', 0),
+      (' 203.0.113.7 ', '', '203.0.113.7', 0),
+      ('203.0.113.7:8443', '', '203.0.113.7', 8443),
+      ('2001:db8::7', '', '2001:db8::7', 0),
+      ('https://203.0.113.7:8443/a', 'https://203.0.113.7:8443/a', '', 0),
+      ('[2001:db8::8]', '', '2001:db8::8', 0),
+      ('[2001:db8::8]:443', '', '2001:db8::8', 443),
+      ('203.0.113.0/24', '203.0.113.0/24', '', 0),
+      ('example.com:8443', 'example.com', '', 8443),
+      ('example.com:70000', 'example.com:70000', '', 0),
+      ('example.com:0', 'example.com:0', '', 0),
     ]) {
       await notifier.testSite(typed);
       await tester.pumpAndSettle();
-      expect(core.asked.last, RouteTestQuery(target: site, address: address), reason: typed);
+      expect(core.asked.last, RouteTestQuery(target: site, address: address, port: port), reason: typed);
       expect((textOf('Site'), textOf('IP address (optional)')), (site, address), reason: typed);
+      expect(textOf('Port'), port == 0 ? '' : '$port', reason: typed);
       expect(find.text('Route of ${site.isEmpty ? address : site}'), findsOneWidget);
     }
 
@@ -217,6 +221,40 @@ void main() {
     await notifier.testSite('203.0.113.7');
     await tester.pumpAndSettle();
     expect(core.asked.last, from.copyWith(target: '', address: '203.0.113.7'));
+  });
+
+  // #3217
+  testWidgets('a port from the search box is of that search only', (tester) async {
+    final core = _Core();
+    final container = await pump(tester, core: core);
+    final notifier = container.read(routeTestNotifierProvider.notifier);
+    Future<int> portAfter(String typed) async {
+      await notifier.testSite(typed);
+      await tester.pumpAndSettle();
+      return core.asked.last.port;
+    }
+
+    // the same address with another port, from the card
+    expect(await portAfter('203.0.113.7:445'), 445);
+    await tester.enterText(fieldOf('Port'), '80');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Test'));
+    await tester.pumpAndSettle();
+    expect(core.asked.last, const RouteTestQuery(address: '203.0.113.7', port: 80));
+
+    // 80 is the user's now: it comes back after searches with a port of their own
+    expect(await portAfter('example.com:8443'), 8443);
+    await tester.enterText(fieldOf('App (optional)'), 'curl');
+    await tester.pumpAndSettle();
+    expect(await portAfter('example.org:8444'), 8444);
+    expect(await portAfter('example.com'), 80);
+    expect(await portAfter('example.org'), 80);
+
+    // nothing stays after the card was closed
+    await portAfter('example.com:8443');
+    notifier.close();
+    await tester.pumpAndSettle();
+    expect(await portAfter('example.com'), 0);
   });
 
   testWidgets('picks the app from a list with a search', (tester) async {
