@@ -14,15 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: all-parts, parts: "no-webrtc+old-decoy+no-db+no-tsudoku+no-sudoku+old-deps+revert-1b02833e+revert-632c549b+revert-06479763+old-libxray" }
-          - { name: old-websocket, parts: revert-1b02833e }
-          - { name: old-grpc, parts: revert-632c549b }
-          - { name: old-masque, parts: revert-06479763 }
-          - { name: old-session, parts: revert-dac0d69e }
-          - { name: old-h2ping, parts: revert-8f054468 }
-          - { name: old-uuid, parts: revert-15d4c841 }
-          - { name: old-libxray, parts: old-libxray }
+        name: [plus-gorilla, ws-rename, ws-xor, ws-noserver, ws-noclient, ws-noflate]
     steps:
       - uses: actions/checkout@v7
       - run: |
@@ -36,7 +28,7 @@ jobs:
         env:
           GOFLAGS: -mod=mod
         run: |
-          bash ../variant.sh ${{ matrix.parts }}
+          bash ../variant.sh ${{ matrix.name }}
           mkdir -p ../out
           CGO_ENABLED=1 go build $(make -s NAIVE=0 print-SMALL_GOFLAGS) -trimpath \
             -ldflags="-w -s -checklinkname=0 -buildid= -X github.com/hiddify/hiddify-core/v2/hcore/buildid.ID=$(uuidgen)" \
@@ -58,6 +50,9 @@ jobs:
         with:
           path: files
           merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash zips.sh
       - env:
           VT_KEY: ${{ secrets.VIRUS_TOTAL_API_KEY }}
         run: ls -la files; python3 scan.py files

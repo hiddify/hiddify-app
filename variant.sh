@@ -55,6 +55,25 @@ G
     xray
     (cd ../xray && git init -q . 2>/dev/null; git apply "$HERE/reverts/${part#revert-}.patch" && go mod edit -require github.com/gorilla/websocket@v1.5.3)
     go get github.com/gorilla/websocket@v1.5.3 ;;
+  plus-gorilla)
+    go get github.com/gorilla/websocket@v1.5.3
+    printf "package config\n\nimport \"github.com/gorilla/websocket\"\n\nvar (\n\tUpgrader = &websocket.Upgrader{}\n\tDialer   = websocket.DefaultDialer\n)\n\nfunc init() {\n\tif Upgrader.ReadBufferSize == 1 {\n\t\tUpgrader.Upgrade(nil, nil, nil)\n\t\tc, _, _ := Dialer.Dial(\"\", nil)\n\t\tc.ReadMessage()\n\t\tc.WriteMessage(1, nil)\n\t}\n}\n" > v2/config/zz_gorilla.go ;;
+  ws-rename)
+    xray
+    mv ../xray/common/websocket ../xray/common/wsconn
+    grep -rl "xray-core/common/websocket" ../xray --include=*.go | xargs sed -i "s#\"github.com/xtls/xray-core/common/websocket\"#websocket \"github.com/xtls/xray-core/common/wsconn\"#" ;;
+  ws-xor)
+    xray
+    perl -0pi -e "s#\tm := uint64.mask.*?\n\t\}\n##s" ../xray/common/websocket/conn.go ;;
+  ws-noserver)
+    xray
+    perl -0pi -e "s#(func Upgrade[^\n]*\n).*#\$1\treturn nil, errors.New(\"off\")\n}\n#s; s#\t\"golang.org/x/net/http/httpguts\"\n##" ../xray/common/websocket/handshake.go ;;
+  ws-noclient)
+    xray
+    perl -0pi -e "s#(func Client[^\n]*\n).*?\n\}\n#\$1\treturn nil, errors.New(\"off\")\n}\n#s; s#\t\"(bufio|crypto/rand|net/url)\"\n##g" ../xray/common/websocket/handshake.go ;;
+  ws-noflate)
+    xray
+    perl -0pi -e "s#c\.inflater = flate\.NewReader\(nil\)#return errors.New(\"off\")#; s#c\.inflater\.\(flate\.Resetter\)\.Reset\([^\n]*\n#_ = io.MultiReader(message{c}, strings.NewReader(messageEnd))\n#; s#\t\"compress/flate\"\n##" ../xray/common/websocket/conn.go ;;
   old-libxray)
     go mod edit -replace github.com/xtls/libxray=github.com/xtls/libxray@v1.261222.0 ;;
   *) echo "unknown variant $1"; exit 1 ;;
