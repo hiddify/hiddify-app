@@ -504,6 +504,12 @@ abstract class SingboxPanelOption with _$SingboxPanelOption {
     /// Lets the users come from the internet too, at the address [host].
     @Default(false) bool internet,
     @Default('') String host,
+
+    /// The port of the share pages.
+    @Default(0) int pagePort,
+
+    /// What the links are made of, from the app's core: the VPN's may be another one, and has to serve the same.
+    @Default('') String keys,
     @Default(<SingboxPanelUser>[]) List<SingboxPanelUser> users,
   }) = _SingboxPanelOption;
 

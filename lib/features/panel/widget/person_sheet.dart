@@ -9,8 +9,10 @@ import 'package:hiddify/core/router/go_router/go_router_notifier.dart';
 import 'package:hiddify/features/common/qr_code_dialog.dart';
 import 'package:hiddify/features/connection/notifier/connection_notifier.dart';
 import 'package:hiddify/features/panel/notifier/panel_notifier.dart';
+import 'package:hiddify/features/panel/widget/panel_prompts.dart';
 import 'package:hiddify/features/panel/widget/person_dialogs.dart';
 import 'package:hiddify/features/panel/widget/trust_server_dialog.dart';
+import 'package:hiddify/features/settings/data/config_option_repository.dart';
 import 'package:hiddify/singbox/model/singbox_config_option.dart';
 import 'package:hiddify/utils/utils.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -48,6 +50,7 @@ class PersonSheet extends HookConsumerWidget {
     final status = ref.watch(panelStatusProvider).value;
     final item = status?.traffic.where((item) => item.id == id).firstOrNull;
     final away = useState(false);
+    final pagePort = ref.watch(ConfigOptions.panelPagePort);
     if (user == null) return const SizedBox.shrink(); // deleted just now: the sheet closes
 
     final local = item?.page ?? '';
@@ -98,7 +101,15 @@ class PersonSheet extends HookConsumerWidget {
             const Gap(20),
           ],
           if (link.isEmpty)
-            _NoCode(text: !running ? text.connectFirst : (status == null ? null : text.noNetwork))
+            running && pagePortTaken(status, pagePort)
+                ? _NoCode(
+                    text: '${text.pagePortTaken(port: pagePort)}. ${text.pagePortTakenHint}',
+                    action: FilledButton.tonal(
+                      onPressed: () => changePagePort(ref, problem: status),
+                      child: Text(text.changePort),
+                    ),
+                  )
+                : _NoCode(text: !running ? text.connectFirst : (status == null ? null : text.noNetwork))
           else ...[
             QrCodeImage(link, size: 220),
             const Gap(16),
@@ -142,16 +153,17 @@ class PersonSheet extends HookConsumerWidget {
 
 /// Stands where the code comes: loading, or why there is none.
 class _NoCode extends StatelessWidget {
-  const _NoCode({this.text});
+  const _NoCode({this.text, this.action});
 
   final String? text;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
       width: double.infinity,
-      height: 200,
+      constraints: const BoxConstraints(minHeight: 200),
       alignment: Alignment.center,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -166,6 +178,7 @@ class _NoCode extends StatelessWidget {
                 Icon(Icons.qr_code_2_rounded, size: 48, color: theme.colorScheme.onSurfaceVariant),
                 const Gap(12),
                 Text(text!, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+                if (action case final action?) ...[const Gap(12), action],
               ],
             ),
     );

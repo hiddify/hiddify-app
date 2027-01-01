@@ -401,8 +401,9 @@ abstract class ConfigOptions {
   );
 
   /// The servers of the people the connection is shared with (features/panel), while it is shared. The
-  /// plain one, SOCKS and HTTP, has the sharing port.
-  static final panelSocks = PreferencesNotifier.create<bool, bool>("panel-socks", true);
+  /// plain one, SOCKS and HTTP, has the sharing port. Anyone on the network can read along, so it is off until the user
+  /// turns it on, knowing that.
+  static final panelSocks = PreferencesNotifier.create<bool, bool>("panel-socks", false);
 
   static final panelHysteria2 = PreferencesNotifier.create<bool, bool>("panel-hysteria2", true);
   static final panelHysteria2Port = _panelPort("panel-hysteria2-port", 12341);
@@ -412,6 +413,9 @@ abstract class ConfigOptions {
 
   static final panelShadowsocks = PreferencesNotifier.create<bool, bool>("panel-shadowsocks", true);
   static final panelShadowsocksPort = _panelPort("panel-shadowsocks-port", 12344);
+
+  /// The port of the share pages, which every link has in it.
+  static final panelPagePort = _panelPort("panel-page-port", 12342);
 
   static final panelIkev2 = PreferencesNotifier.create<bool, bool>("panel-ikev2", false);
 
@@ -784,6 +788,7 @@ abstract class ConfigOptions {
     "unblocker.psiphon.conduit-pairing-id",
     "panel.users",
     "panel.host",
+    "panel.keys",
     "panel-host",
   };
 
@@ -847,6 +852,7 @@ abstract class ConfigOptions {
     "panel-vless-port": panelVlessPort,
     "panel-shadowsocks": panelShadowsocks,
     "panel-shadowsocks-port": panelShadowsocksPort,
+    "panel-page-port": panelPagePort,
     "panel-ikev2": panelIkev2,
     "panel-internet": panelInternet,
     "panel-host": panelHost,
@@ -974,6 +980,10 @@ abstract class ConfigOptions {
   });
 
   static SingboxPanelOption _panel(Ref ref) {
+    // asked of the core only while the connection is shared
+    final users = ref.watch(allowConnectionFromLan)
+        ? ref.watch(panelUsersNotifierProvider).value ?? const <SingboxPanelUser>[]
+        : const <SingboxPanelUser>[];
     int port(StateNotifierProvider<PreferencesNotifier<bool, bool>, bool> on, StateNotifierProvider<PreferencesNotifier<int, int>, int> port) =>
         ref.watch(on) ? ref.watch(port) : 0;
     return SingboxPanelOption(
@@ -984,8 +994,9 @@ abstract class ConfigOptions {
       ikev2: ref.watch(panelIkev2),
       internet: ref.watch(panelInternet),
       host: ref.watch(panelHost),
-      // asked of the core only while the connection is shared
-      users: ref.watch(allowConnectionFromLan) ? ref.watch(panelUsersNotifierProvider).value ?? const [] : const [],
+      pagePort: ref.watch(panelPagePort),
+      keys: users.isEmpty ? '' : ref.read(panelUsersNotifierProvider.notifier).keys,
+      users: users,
     );
   }
 

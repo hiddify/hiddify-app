@@ -1396,25 +1396,40 @@ const ExportLinksRequest$json = {
 
 /// Descriptor for `ExportLinksRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List exportLinksRequestDescriptor =
-    $convert.base64Decode('ChJFeHBvcnRMaW5rc1JlcXVlc3QSGAoHY29udGVudBgBIAEoDFIHY29udGVudA==');
+    $convert.base64Decode(
+        'ChJFeHBvcnRMaW5rc1JlcXVlc3QSGAoHY29udGVudBgBIAEoDFIHY29udGVudA==');
 
 @$core.Deprecated('Use exportLinksResponseDescriptor instead')
 const ExportLinksResponse$json = {
   '1': 'ExportLinksResponse',
   '2': [
-    {'1': 'links', '3': 1, '4': 3, '5': 11, '6': '.hcore.ExportedLink', '10': 'links'},
-    {'1': 'skipped', '3': 2, '4': 3, '5': 11, '6': '.hcore.SkippedLink', '10': 'skipped'},
+    {
+      '1': 'links',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.hcore.ExportedLink',
+      '10': 'links'
+    },
+    {
+      '1': 'skipped',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.hcore.SkippedLink',
+      '10': 'skipped'
+    },
     {'1': 'skipped_links', '3': 3, '4': 1, '5': 5, '10': 'skippedLinks'},
     {'1': 'error', '3': 4, '4': 1, '5': 9, '10': 'error'},
   ],
 };
 
 /// Descriptor for `ExportLinksResponse`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List exportLinksResponseDescriptor =
-    $convert.base64Decode('ChNFeHBvcnRMaW5rc1Jlc3BvbnNlEikKBWxpbmtzGAEgAygLMhMuaGNvcmUuRXhwb3J0ZWRMaW'
-        '5rUgVsaW5rcxIsCgdza2lwcGVkGAIgAygLMhIuaGNvcmUuU2tpcHBlZExpbmtSB3NraXBwZWQS'
-        'IwoNc2tpcHBlZF9saW5rcxgDIAEoBVIMc2tpcHBlZExpbmtzEhQKBWVycm9yGAQgASgJUgVlcn'
-        'Jvcg==');
+final $typed_data.Uint8List exportLinksResponseDescriptor = $convert.base64Decode(
+    'ChNFeHBvcnRMaW5rc1Jlc3BvbnNlEikKBWxpbmtzGAEgAygLMhMuaGNvcmUuRXhwb3J0ZWRMaW'
+    '5rUgVsaW5rcxIsCgdza2lwcGVkGAIgAygLMhIuaGNvcmUuU2tpcHBlZExpbmtSB3NraXBwZWQS'
+    'IwoNc2tpcHBlZF9saW5rcxgDIAEoBVIMc2tpcHBlZExpbmtzEhQKBWVycm9yGAQgASgJUgVlcn'
+    'Jvcg==');
 
 @$core.Deprecated('Use exportedLinkDescriptor instead')
 const ExportedLink$json = {
@@ -1427,9 +1442,9 @@ const ExportedLink$json = {
 };
 
 /// Descriptor for `ExportedLink`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List exportedLinkDescriptor =
-    $convert.base64Decode('CgxFeHBvcnRlZExpbmsSEgoEbmFtZRgBIAEoCVIEbmFtZRISCgRsaW5rGAIgASgJUgRsaW5rEh'
-        'IKBGxvc3QYAyADKAlSBGxvc3Q=');
+final $typed_data.Uint8List exportedLinkDescriptor = $convert.base64Decode(
+    'CgxFeHBvcnRlZExpbmsSEgoEbmFtZRgBIAEoCVIEbmFtZRISCgRsaW5rGAIgASgJUgRsaW5rEh'
+    'IKBGxvc3QYAyADKAlSBGxvc3Q=');
 
 @$core.Deprecated('Use changeHiddifySettingsRequestDescriptor instead')
 const ChangeHiddifySettingsRequest$json = {
@@ -2640,13 +2655,14 @@ const PanelUserList$json = {
       '6': '.hcore.PanelUser',
       '10': 'users'
     },
+    {'1': 'keys', '3': 2, '4': 1, '5': 9, '10': 'keys'},
   ],
 };
 
 /// Descriptor for `PanelUserList`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List panelUserListDescriptor = $convert.base64Decode(
-    'Cg1QYW5lbFVzZXJMaXN0EiYKBXVzZXJzGAEgAygLMhAuaGNvcmUuUGFuZWxVc2VyUgV1c2Vycw'
-    '==');
+    'Cg1QYW5lbFVzZXJMaXN0EiYKBXVzZXJzGAEgAygLMhAuaGNvcmUuUGFuZWxVc2VyUgV1c2Vycx'
+    'ISCgRrZXlzGAIgASgJUgRrZXlz');
 
 @$core.Deprecated('Use panelUserIDDescriptor instead')
 const PanelUserID$json = {
@@ -2694,6 +2710,9 @@ const PanelStatusResponse$json = {
     {'1': 'page_key', '3': 3, '4': 1, '5': 9, '10': 'pageKey'},
     {'1': 'public_addresses', '3': 4, '4': 3, '5': 9, '10': 'publicAddresses'},
     {'1': 'ikev2_available', '3': 5, '4': 1, '5': 8, '10': 'ikev2Available'},
+    {'1': 'page_error', '3': 6, '4': 1, '5': 9, '10': 'pageError'},
+    {'1': 'page_port', '3': 7, '4': 1, '5': 13, '10': 'pagePort'},
+    {'1': 'free_page_port', '3': 8, '4': 1, '5': 13, '10': 'freePagePort'},
   ],
 };
 
@@ -2702,4 +2721,6 @@ final $typed_data.Uint8List panelStatusResponseDescriptor = $convert.base64Decod
     'ChNQYW5lbFN0YXR1c1Jlc3BvbnNlEi0KB3RyYWZmaWMYASADKAsyEy5oY29yZS5QYW5lbFRyYW'
     'ZmaWNSB3RyYWZmaWMSHAoJYWRkcmVzc2VzGAIgAygJUglhZGRyZXNzZXMSGQoIcGFnZV9rZXkY'
     'AyABKAlSB3BhZ2VLZXkSKQoQcHVibGljX2FkZHJlc3NlcxgEIAMoCVIPcHVibGljQWRkcmVzc2'
-    'VzEicKD2lrZXYyX2F2YWlsYWJsZRgFIAEoCFIOaWtldjJBdmFpbGFibGU=');
+    'VzEicKD2lrZXYyX2F2YWlsYWJsZRgFIAEoCFIOaWtldjJBdmFpbGFibGUSHQoKcGFnZV9lcnJv'
+    'chgGIAEoCVIJcGFnZUVycm9yEhsKCXBhZ2VfcG9ydBgHIAEoDVIIcGFnZVBvcnQSJAoOZnJlZV'
+    '9wYWdlX3BvcnQYCCABKA1SDGZyZWVQYWdlUG9ydA==');
