@@ -44,6 +44,7 @@
     "hide": "Sembunyikan",
     "exit": "Keluar",
     "reset": "Setel ulang",
+    "invalidValue": "Nilai tidak valid",
     "done": "Selesai",
     "decline": "Tolak",
     "agree": "Setuju",
@@ -103,11 +104,53 @@
   "pages": {
     "home": {
       "title": "Beranda",
-      "quickSettings": "Pengaturan cepat"
+      "quickSettings": "Pengaturan cepat",
+      "quickSettingsEdit": "Pilih pengaturan yang ditampilkan di lembar ini",
+      "quickSettingsCustomize": "Kustomisasi",
+      "quickSettingsEditDone": "Selesai",
+      "tapProfileToSwitch": "Ketuk profil untuk berganti profil"
+    },
+    "homeWidget": {
+      "openApp": "Buka Hiddify",
+      "tapAgainToStop": "Ketuk lagi untuk menghentikan",
+      "actions": {
+        "update": "Perbarui langganan",
+        "profile": "Pilih profil",
+        "extra": "Keamanan tambahan",
+        "unblocker": "Pembuka blokir",
+        "ipv6": "IPv6",
+        "apps": "Perutean per aplikasi",
+        "lan": "Berbagi koneksi",
+        "killswitch": "Kill switch",
+        "mode": "Mode proxy"
+      },
+      "config": {
+        "title": "Pengaturan widget",
+        "buttons": "Tombol",
+        "buttonsHint": "Ditampilkan dalam satu baris di bawah widget",
+        "save": "Simpan",
+        "noProfiles": "Buka Hiddify sekali untuk menampilkan daftar profil Anda di sini."
+      }
     },
     "proxies": {
       "title": "Proxy",
       "sort": "Urutkan proxy",
+      "filter": {
+        "title": "Filter proxy",
+        "hopNote": "Hanya dipakai saat $hop mengambil proxy dari “$profile”.",
+        "subtitle": "Hanya proxy yang cocok yang berjalan. Yang lebih lambat beristirahat.",
+        "maxPing": "Ping tertinggi (ms)",
+        "currentPing": "Proxy saat ini: $ping ms",
+        "more": "Opsi lainnya",
+        "protocol": "Protokol",
+        "any": "Apa saja",
+        "clear": "Bersihkan",
+        "noMatch": "Tidak ada proxy yang cocok dengan filter",
+        "hide": "Sembunyikan",
+        "insecure": "Tidak aman",
+        "invalid": "Tidak valid"
+      },
+      "invalidConfig": "Konfigurasi ini memiliki kesalahan, sehingga tidak dapat tersambung",
       "testDelay": "Uji latensi",
       "empty": "Tidak ada proxy yang tersedia",
       "connectToSeeProxies": "Sambungkan untuk melihat proksi",
@@ -116,23 +159,40 @@
       "unknownIp": "IP tidak dikenal",
       "checkingIp": "Memeriksa IP…",
       "switchFailed": "Tidak dapat beralih ke proxy ini. Coba lagi.",
+      "testFailed": "Tidak dapat menguji proxy. Coba lagi.",
       "notResponding": "Tidak merespons",
       "noneResponding": "Tidak ada proxy yang merespons",
+      "mainGroup": "Utama",
+      "ruleGroupNote": "Aturan perutean mengirim situs-situsnya melalui grup ini: proxy yang namanya cocok dengan “${filter}”. Pilih salah satunya, atau biarkan “Tercepat” yang memilih.",
+      "deepSearch": {
+        "title": "Lanjutkan pencarian?",
+        "message": "${name} mencari jalur untuk menembus (endpoint WARP atau rute Psiphon) selama satu menit dan tidak menemukan apa pun. Pencarian mendalam terus mencari tanpa batas waktu. Ini bisa memakan waktu berjam-jam dan banyak baterai serta CPU.",
+        "start": "Pencarian mendalam",
+        "notNow": "Jangan sekarang",
+        "failed": "Tidak dapat memulai pencarian mendalam.",
+        "regionTitle": "Tidak ada server di ${region}?",
+        "regionMessage": "${name} mencari server Psiphon di ${region} selama satu menit dan tidak menemukan satu pun: jaringan ini mungkin memblokir semua server di sana. Dengan negara mana saja, Psiphon dapat memakai lebih banyak server, dan rute melalui CDN. Pencarian mendalam terus mencari hanya di ${region}, tanpa batas waktu; ini bisa memakan waktu berjam-jam dan banyak baterai serta CPU.",
+        "anyRegion": "Gunakan negara mana saja"
+      },
       "sortOptions": {
         "unsorted": "Default",
         "name": "Berdasarkan abjad",
         "delay": "Berdasarkan latensi",
         "usage": "Berdasarkan penggunaan",
         "upload": "Menurut kecepatan unggah",
-        "download": "Menurut kecepatan unduh"
+        "download": "Menurut kecepatan unduh",
+        "lastUse": "Berdasarkan penggunaan terakhir"
       },
       "ipInfo": {
         "address": "Alamat IP",
         "country": "Negara",
-        "organization": "Organisasi"
+        "organization": "Organisasi",
+        "serverCountry": "Negara server",
+        "exitCountry": "Negara keluar"
       },
       "delay": {
         "result": "Latensi: ${delay}ms",
+        "ping": "${ms} ms",
         "timeout": "Waktu tes latensi habis",
         "unavailable": "Tidak tersedia",
         "testing": "Latensi: sedang menguji…"
@@ -147,6 +207,16 @@
         "resting": "Tidur"
       },
       "signalStyle": "Gaya sinyal",
+      "usedBefore": "Pernah dipakai",
+      "clearUsedMarks": "Hapus tanda pernah dipakai",
+      "clearUsedMarksFailed": "Tidak dapat menghapus tanda pernah dipakai. Coba lagi.",
+      "flag": {
+        "title": "Bendera menampilkan",
+        "bubble": "Negara keluar, server dalam gelembung",
+        "both": "Server dan keluar, terbagi",
+        "server": "Negara server",
+        "exit": "Negara keluar"
+      },
       "keepTop": {
         "picking": "Mencari $keep tercepat dari $count…",
         "pickingBody": "Semua proxy diuji sekali; lalu hanya yang tercepat tetap berjalan.",
@@ -171,6 +241,8 @@
         "restingHint": "Proxy yang tidur tidak dimuat. Ketuk satu untuk membangunkannya: proxy dimuat dan diuji. Tekan lama untuk menyematkannya.",
         "restingTitle": "$n proxy sedang tidur sebentar",
         "restingWhy": "Hanya yang tercepat yang tetap aktif, agar perangkat Anda tetap cepat serta hemat baterai dan data. Ketuk salah satunya untuk membangunkannya.",
+        "retest": "Uji lagi",
+        "retesting": "Menguji… $n tersisa",
         "fasterElsewhere": "$n proxy di wilayah lain lebih cepat",
         "anyRegion": "Tampilkan semua wilayah",
         "running": "berjalan",
@@ -188,7 +260,8 @@
         "test": "Uji kecepatan unggah",
         "failed": "Uji kecepatan tidak dapat dimulai",
         "hint": "Ketuk: kecepatan unggah · Tahan: kecepatan unduh",
-        "hintBoth": "Ketuk: kedua kecepatan · Tahan: kecepatan unduh"
+        "hintBoth": "Ketuk: kedua kecepatan · Tahan: kecepatan unduh",
+        "queued": "Menunggu giliran untuk diuji"
       },
       "speedCheck": {
         "title": "Pemeriksaan kecepatan otomatis",
@@ -233,6 +306,24 @@
         "editConfirm": "Salin dan edit",
         "savedAsProfile": "Disalin ke profil baru “${name}”",
         "failed": "Tidak dapat membaca konfigurasi proxy ini"
+      },
+      "insecure": {
+        "badge": "Tidak aman",
+        "title": "Proxy ini tidak aman",
+        "plaintext": "Tidak ada yang mengenkripsi lalu lintas antara perangkat ini dan server proxy: tidak memakai TLS dan tidak punya enkripsi sendiri. Jaringan Anda, ISP Anda, atau siapa pun yang memfilternya dapat membaca dan mengubah apa yang Anda kirim dan terima.",
+        "noCipher": "Enkripsi proxy ini dimatikan (metode \"none\") dan tidak ada TLS yang menggantikannya. Jaringan Anda, ISP Anda, atau siapa pun yang memfilternya dapat membaca dan mengubah apa yang Anda kirim dan terima.",
+        "weakCipher": "Proxy ini hanya mengacak lalu lintas dengan metode yang lemah (seperti table, rc4, atau xor) yang dapat dibongkar siapa pun di tengah jalan, sehingga lalu lintas dapat dibaca dan diubah.",
+        "tlsInsecure": "Proxy ini memakai TLS dalam mode tidak aman tanpa sertifikat yang disematkan: proxy menerima sertifikat apa pun, sehingga siapa pun di tengah jalan dapat menyamar sebagai server dan membaca atau mengubah lalu lintas Anda.",
+        "unknown": "Inti menandai proxy ini sebagai tidak aman ($reason).",
+        "advice": "Situs dengan HTTPS tetap terlindungi, tetapi semua yang lain, termasuk DNS dan situs yang Anda kunjungi, dapat terlihat. Pilih proxy dengan TLS, REALITY, atau enkripsi sendiri, atau minta penyedia Anda untuk konfigurasi yang aman."
+      },
+      "serverUpgrade": {
+        "badge": "Server perlu diperbarui",
+        "title": "Server ini perlu diperbarui",
+        "realityClassicalKeyShare": "Server REALITY ini tidak menjawab handshake versi Hiddify saat ini, sehingga Hiddify terhubung dengan handshake yang lebih lama dan lebih kecil. Cara cadangan itu bersifat sementara dan akan dihapus pada ${date}: setelah itu, server berhenti berfungsi dengan Hiddify kecuali diperbarui.",
+        "unknown": "Server ini bergantung pada mode kompatibilitas ($id) yang akan dihapus pada ${date}.",
+        "advice": "Jika Anda mengelola server ini, perbarui inti Xray-nya ke versi terbaru (di 3x-ui, Marzban, atau panel Anda). Jika bukan, kirim pesan ini ke penyedia Anda.",
+        "profile": "Server dari profil ini perlu diperbarui"
       }
     },
     "profiles": {
@@ -276,17 +367,59 @@
           "footer": "Halaman ini hanya berfungsi saat “Tambah profil” terbuka di TV, dan hanya di jaringan lokal Anda."
         }
       },
+      "fromDevice": {
+        "button": "Perangkat lain",
+        "title": "Tambah dari perangkat lain",
+        "scan": "Di ponsel dengan Hiddify, pindai kode ini dari Bagikan › Kirim ke perangkat lain. Atau pindai dengan kamera ponsel apa pun, atau ketik alamat di bawah di Hiddify atau browser pada perangkat lain.",
+        "sameNetwork": "Kedua perangkat harus berada di jaringan lokal yang sama. Jika firewall bertanya, izinkan Hiddify di jaringan pribadi.",
+        "noNetwork": "Komputer ini tidak terhubung ke jaringan lokal. Hubungkan ke Wi-Fi atau kabel untuk menambahkan tautan dari perangkat lain.",
+        "locked": "Terlalu banyak kode salah dicoba, jadi ini dikunci. Tutup lalu buka lagi untuk mendapatkan kode baru.",
+        "received": "Diterima dari perangkat lain",
+        "from": "Dari $address",
+        "page": {
+          "title": "Kirim ke Hiddify di komputer Anda",
+          "intro": "Tambahkan langganan ke komputer Anda dalam empat langkah cepat.",
+          "steps": {
+            "network": {
+              "title": "Gunakan jaringan yang sama",
+              "body": "Perangkat ini dan komputer harus berada di jaringan lokal yang sama, jika tidak halaman ini tidak bisa menjangkau komputer."
+            },
+            "copy": {
+              "title": "Salin tautan Anda",
+              "body": "Salin tautan langganan dari penyedia, atau tautan proxy atau konfigurasi apa pun."
+            },
+            "paste": {
+              "title": "Tempel di sini",
+              "body": "Ketuk kotak di bawah, tempel tautan, lalu ketuk “Kirim”."
+            },
+            "confirm": {
+              "title": "Konfirmasi di komputer",
+              "body": "Tautan muncul di Hiddify pada komputer. Klik Impor di sana. Tidak ada yang ditambahkan sebelum Anda melakukannya."
+            }
+          },
+          "label": "Tautan langganan",
+          "hint": "Tempel tautan langganan atau konfigurasi",
+          "send": "Kirim",
+          "sentTitle": "Terkirim ke komputer Anda",
+          "sent": "Sekarang klik Impor di komputer untuk menambahkannya. Anda bisa mengirim tautan lain di bawah.",
+          "empty": "Tempel tautan terlebih dahulu.",
+          "footer": "Halaman ini hanya berfungsi saat “Perangkat lain” terbuka di Hiddify pada komputer, dan hanya di jaringan lokal Anda."
+        }
+      },
       "qrImage": {
         "button": "QR di layar",
         "found": {
+          "one": "$n kode QR ditemukan",
           "other": "$n kode QR ditemukan"
         },
         "add": {
+          "one": "Tambah $n profil",
           "other": "Tambah $n profil"
         },
         "noCode": "Kode QR tidak ditemukan",
         "unreadable": "Tidak dapat membaca gambar",
         "failed": "Tidak dapat menangkap layar",
+        "unsupported": "Desktop ini tidak mengizinkan aplikasi menangkap layar. Simpan kode QR sebagai gambar lalu tambahkan dengan File.",
         "permission": {
           "title": "Izinkan perekaman layar",
           "message": "Aktifkan Hiddify di Pengaturan Sistem.",
@@ -301,14 +434,79 @@
         "clipboardEmpty": "Salin dulu tautan, konfigurasi, atau gambar kode QR",
         "fileEmpty": "Tidak ada profil atau kode QR di file ini"
       },
+      "severalLinks": {
+        "title": "Tambah ${n} profil?",
+        "message": "Teks ini berisi tautan ke:\n${hosts}",
+        "all": "Tambah semua",
+        "one": "Hanya yang pertama"
+      },
+      "duplicate": {
+        "title": "Profil sudah ditambahkan",
+        "message": "“${name}” sudah ada di profil Anda. Gunakan profil itu, atau tambahkan salinannya sebagai profil baru?",
+        "useExisting": "Gunakan yang ada",
+        "addCopy": "Tambah salinan"
+      },
       "update": "Perbarui profil",
       "viewAllProfiles": "Lihat semua profil",
       "activeProfileName": "Nama profil aktif: “${name}”",
       "nonActiveProfileName": "Pilih “${name}” sebagai profil aktif",
+      "serverless": "Tanpa server",
+      "serverlessHint": "Hanya tanpa server: proxy-nya terhubung langsung ke situs, tanpa server di antaranya. Situs yang diblokir berdasarkan IP tetap tidak dapat dijangkau.",
       "freeSubNotFound": "Tidak ada langganan gratis yang ditemukan",
       "freeSubNotFoundForRegion": "Tidak ada langganan gratis yang ditemukan untuk wilayah “${region}”",
       "failedToLoad": "Gagal memuat",
       "updateSubscriptions": "Perbarui langganan",
+      "credentials": {
+        "subscriptionTitle": "Masuk ke langganan",
+        "subscriptionMsg": "Server tautan ini meminta nama pengguna dan kata sandi. Keduanya disimpan di tautan profil.",
+        "openvpnTitle": "Masuk ke server OpenVPN",
+        "openvpnMsg": "“${name}” meminta nama pengguna dan kata sandi. Keduanya disimpan di profil.",
+        "sstpTitle": "Masuk ke server SSTP",
+        "openconnectTitle": "Masuk ke server OpenConnect",
+        "wrong": "Nama pengguna atau kata sandi salah. Coba lagi.",
+        "username": "Nama pengguna",
+        "trustTitle": "Percayai server ini?",
+        "trustMsg": "Sertifikat “${name}” tidak ditandatangani oleh otoritas yang ada di profilnya. Percayai hanya jika Anda mengenal server ini, misalnya saat penyedia Anda memberi sidik jari ini. Profil kemudian hanya menerima sertifikat ini.",
+        "trustChangedMsg": "Sertifikat “${name}” bukan yang Anda percayai sebelumnya. Mungkin ada pihak yang mencegat koneksi. Percayai yang baru hanya jika penyedia Anda memberi tahu bahwa sertifikatnya berubah.",
+        "fingerprint": "Sidik jari SHA-256",
+        "publicKeyFingerprint": "Sidik jari SHA-256 dari kunci publik",
+        "trust": "Percayai",
+        "saved": "Disimpan, menyambung ulang",
+        "saveFailed": "Tidak dapat menyimpannya di profil",
+        "challengeMsg": "“${name}” memerlukan satu langkah lagi untuk masuk. Jawaban Anda tidak disimpan.",
+        "challengeAnswer": "Kode",
+        "challengeFailed": "Server tidak lagi menunggu jawaban ini. Sambungkan ulang untuk mencoba lagi.",
+        "browserMsg": "Masuk ke “${name}” di jendela browser yang terbuka.",
+        "browserMissing": "Untuk masuk, instal Chrome, Edge, atau Chromium, lalu sambungkan ulang.",
+        "browserFailed": "Halaman masuk tidak terbuka. Sambungkan ulang untuk mencoba lagi.",
+        "browserOldSystem": "Jika halaman ini tidak termuat, perbarui sistem Anda: dalam mode VPN, proses masuk memerlukan ${system} atau yang lebih baru."
+      },
+      "protection": {
+        "fullMsg": "Profil ini dienkripsi oleh penyedianya. Anda dapat terhubung dengannya, tetapi konfigurasinya tidak dapat dilihat, diedit, atau dibagikan.",
+        "fieldsMsg": "Server, alamat, dan rahasia di profil ini dienkripsi. Anda dapat mengubah pengaturan lainnya.",
+        "cannotUnderstand": "Saya tidak mengerti tautan ini. Jika ini konten terenkripsi, masukkan kata sandinya.",
+        "subscriptionLocked": "Langganan ini tampaknya terkunci. Jika ya, masukkan kata sandinya. Aplikasi menyimpan kata sandi bersama profil untuk pembaruan berikutnya.",
+        "wrongPassword": "Kata sandi salah. Coba lagi.",
+        "password": "Kata sandi",
+        "showPassword": "Tampilkan kata sandi",
+        "hidePassword": "Sembunyikan kata sandi",
+        "encryptedValue": "Terenkripsi",
+        "replace": "Ganti",
+        "unlock": "Buka kunci dengan kata sandi",
+        "unlockMsg": "Masukkan kata sandi dekripsi yang diberikan penyedia untuk mengubah profil ini menjadi profil biasa.",
+        "unlocked": "Profil ini sekarang menjadi profil biasa",
+        "cannotOpen": "Build Hiddify ini tidak dapat membuka konfigurasi yang dienkripsi untuk aplikasi. Gunakan build resmi.",
+        "notALinkOrConfig": "Konten terenkripsi tidak dapat dibuka: ${reason}",
+        "persian": "Persia",
+        "english": "Inggris",
+        "lockPassword": "Kata sandi (opsional)",
+        "length": "${chars} karakter, ${sms} SMS",
+        "decryptionPassword": "Kata sandi dekripsi (opsional)",
+        "decryptionPasswordHint": "Dengan kata sandi ini, dan hanya dengannya, konfigurasi dapat dikembalikan menjadi konfigurasi biasa",
+        "publicKey": "Kunci publik enkripsi konfigurasi",
+        "publicKeyMsg": "Penyedia mengenkripsi konfigurasi untuk Hiddify dengan kunci ini (HiddifyCli config encrypt)."
+      },
+      "reorder": "Seret untuk mengurutkan ulang",
       "share": {
         "title": "Bagikan profil",
         "scanHint": "Pindai dengan Hiddify di perangkat lain untuk menambahkan profil ini",
@@ -319,7 +517,91 @@
         "copy": "Salin",
         "shareFile": "Bagikan",
         "saveFile": "Simpan",
-        "tooLargeToCopy": "Terlalu besar untuk papan klip: bagikan atau simpan sebagai berkas"
+        "tooLargeToCopy": "Terlalu besar untuk papan klip: bagikan atau simpan sebagai berkas",
+        "toDevice": {
+          "button": "Kirim ke perangkat lain",
+          "scanHint": "Di perangkat lain, buka Hiddify dan ketuk + untuk menambah profil: TV menampilkan kodenya di sana, komputer menampilkannya di bawah “Perangkat lain”. Lalu pindai. Kedua perangkat harus berada di jaringan yang sama.",
+          "typeHint": "Di perangkat lain, buka Hiddify, ketuk + untuk menambah profil, lalu pilih “Perangkat lain” (TV menampilkannya sendiri). Ketik alamat yang ditampilkan. Kedua perangkat harus berada di jaringan yang sama.",
+          "typeLabel": "Alamat",
+          "send": "Kirim",
+          "sent": "Terkirim. Tekan Impor di perangkat lain untuk menambahkannya.",
+          "notCode": "Itu bukan alamat yang ditampilkan Hiddify untuk ini. Di perangkat lain, ketuk + untuk menambah profil agar alamatnya muncul.",
+          "expired": "Perangkat lain tidak menerima tautan di alamat ini. Periksa alamatnya, atau buka lagi di sana dan gunakan alamat yang baru.",
+          "busy": "Terlalu banyak tautan yang menunggu di perangkat lain. Impor atau buang tautan itu di sana, lalu coba lagi.",
+          "unreachable": "Tidak dapat menjangkau perangkat lain. Pastikan kedua perangkat berada di jaringan yang sama dan firewall-nya mengizinkan Hiddify."
+        },
+        "mode": {
+          "lockStep": "Kunci",
+          "lockStepHint": "Enkripsi untuk aplikasi Hiddify",
+          "lockNone": "Tidak ada",
+          "lockNoneHint": "Siapa pun dapat membacanya",
+          "lockFields": "Bagian penting",
+          "lockFieldsHint": "Server, alamat, dan kunci dienkripsi; sisanya tetap dapat diedit",
+          "lockWhole": "Semua",
+          "lockWholeHint": "Semuanya dienkripsi; hanya Hiddify yang dapat menjalankannya",
+          "linkOnly": "Hanya tautannya yang disamarkan: isi langganan datang apa adanya dari servernya",
+          "noLockEncrypted": "Sudah terenkripsi: hanya dapat disamarkan",
+          "disguiseStep": "Samarkan",
+          "disguiseStepHint": "Buat tampak seperti teks biasa",
+          "disguiseNone": "Normal",
+          "disguiseNoneHint": "Teks apa adanya",
+          "methodNames": {
+            "letters": "Huruf",
+            "mini": "Mini",
+            "compact": "Kata",
+            "sentence": "Kalimat",
+            "stealth": "Tersembunyi",
+            "zwc": "Tak terlihat",
+            "compressed": "Terkompresi"
+          },
+          "methodHints": {
+            "letters": "Huruf dan angka bahasa tersebut, yang terpendek",
+            "mini": "Kode pendek di dalam kalimat",
+            "compact": "Daftar kata, mudah dibacakan",
+            "sentence": "Kalimat yang tampak alami",
+            "stealth": "Huruf mirip di dalam teks biasa, hanya untuk beberapa byte",
+            "zwc": "Karakter tak terlihat di dalam teks biasa: hanya untuk aplikasi pesan, SMS dapat menghapusnya",
+            "compressed": "Kompresi gz:// atau zstd:// standar; lebih pendek hanya untuk teks panjang, tidak disamarkan"
+          },
+          "addDecryptionPassword": "Tambah kata sandi dekripsi",
+          "openStep": "Kata sandi pembuka",
+          "openStepHint": "Diperlukan untuk membuka teks",
+          "openNone": "Tidak ada",
+          "openDevice": "ID perangkat",
+          "openPassword": "Kata sandi",
+          "openNoneHint": "Siapa pun dengan Hiddify dapat membukanya",
+          "openNoneReadableHint": "Siapa pun dengan Hiddify dapat membukanya, dan teksnya sendiri dapat dibaca",
+          "openNoneDisguisedHint": "Teks yang disamarkan selalu dienkripsi untuk aplikasi Hiddify: Hiddify mana pun dapat membukanya",
+          "openDeviceHint": "Hiddify membukanya sendiri hanya di perangkat dengan ID ini; di tempat lain ID ini menjadi kata sandinya. Tempel ID penerima agar menjadi miliknya. Jika dikosongkan, cukup aplikasi Hiddify.",
+          "openPasswordHint": "Hiddify membukanya hanya dengan kata sandi ini. Jika dikosongkan, cukup aplikasi Hiddify.",
+          "deviceId": "ID perangkat (HWID)",
+          "shareText": "Kirim teks",
+          "shareTextHint": "Teksnya sendiri, ke aplikasi pesan atau SMS",
+          "shareFile": "Kirim file",
+          "shareFileHint": "File .${ext}, sebagai lampiran",
+          "saveDevice": "Simpan",
+          "saveDeviceHint": "Simpan di perangkat ini sebagai file .${ext}",
+          "tooLongForMethod": "Teks ini terlalu panjang untuk metode ini",
+          "qrShortest": "Terlalu panjang untuk kode QR apa adanya: kodenya memuat isi yang sama dalam bentuk terpendek",
+          "miniBefore": "Teks sebelum kode",
+          "miniAfter": "Teks setelah kode",
+          "miniHint": "Kode ditempatkan di antara keduanya. Kosongkan untuk kalimat siap pakai.",
+          "carrierTitle": "Teks pembawa",
+          "carrierZwcHint": "Pesan yang terlihat; datanya tersembunyi tak terlihat di dalamnya. Kosongkan untuk yang siap pakai.",
+          "carrierStealthHint": "Teks biasa yang huruf-huruf miripnya membawa data; makin panjang, makin banyak muatannya. Kosongkan untuk yang siap pakai.",
+          "langTitle": "Bahasa teks",
+          "langRu": "Rusia",
+          "langZh": "Tionghoa",
+          "noGain": "Tidak ada penghematan",
+          "result": "Siap dibagikan",
+          "chars": "${n} karakter",
+          "sms": "${n} SMS",
+          "smsUnsupported": "Tidak didukung di SMS: operator menghapus karakter tak terlihat. Kirim lewat aplikasi pesan.",
+          "showAll": "Ketuk untuk melihat seluruh teks",
+          "fullText": "Seluruh teks",
+          "viewQr": "Kode QR",
+          "tooLongForQr": "Terlalu panjang untuk kode QR: salin, kirim, atau simpan"
+        }
       },
       "msg": {
         "save": {
@@ -328,7 +610,9 @@
         "invalidUrl": "URL tidak valid",
         "skippedLinks": "Konfigurasi yang tidak dapat dibaca: ${count}\n${reason}",
         "add": {
-          "failure": "Gagal menambahkan profil"
+          "failure": "Gagal menambahkan profil",
+          "filesPartial": "${added} ditambahkan\n${failed} gagal: ${names}",
+          "tooManyLinks": "Terlalu banyak tautan: ${count}\nTambahkan maksimal ${max} sekaligus."
         },
         "update": {
           "success": "Profil diperbarui",
@@ -365,6 +649,42 @@
           "updateFailing": "Pembaruan terus gagal",
           "updateFailingSince": "Pembaruan gagal sejak ${date}"
         }
+      },
+      "updateAll": {
+        "title": "Memperbarui langganan",
+        "doneTitle": "Pembaruan selesai",
+        "preparing": "Bersiap…",
+        "progress": "${done} dari ${total}",
+        "background": "Lanjutkan di latar belakang",
+        "pill": "Memperbarui ${done}/${total}",
+        "pillDone": "Pembaruan selesai",
+        "waiting": "Menunggu",
+        "updating": "Memperbarui…",
+        "updated": "Diperbarui",
+        "local(plural, param=count)": {
+          "one": "$count profil dari file tidak memiliki tautan untuk diperbarui",
+          "other": "$count profil dari file tidak memiliki tautan untuk diperbarui"
+        },
+        "stat": {
+          "updated": "Diperbarui",
+          "files": "File",
+          "failed": "Gagal"
+        },
+        "allGood": "Semua langganan sudah terbaru",
+        "none": "Tidak ada langganan untuk diperbarui",
+        "gone": {
+          "title": "Sudah tidak ada",
+          "hint": "Server penyedia menyatakan langganan ini tidak ada. Hapus?"
+        },
+        "stale": {
+          "title": "Gagal selama lebih dari 3 hari",
+          "hint": "Langganan ini tidak diperbarui selama lebih dari 3 hari. Hapus?",
+          "since": "Gagal sejak ${date}",
+          "delete(plural, param=count)": {
+            "one": "Hapus $count",
+            "other": "Hapus $count"
+          }
+        }
       }
     },
     "profileDetails": {
@@ -395,10 +715,185 @@
         "namesHint": "Satu per baris: teks atau ekspresi reguler",
         "onlyThese": "Hanya ini",
         "removeThese": "Hapus ini",
+        "onlyTheseHint": "Hanya yang dicentang yang dipertahankan. Semua yang lain dihapus.",
+        "removeTheseHint": "Yang dicentang dihapus. Semua yang lain dipertahankan.",
         "noneLeft": "Jika filter tidak menyisakan proxy, semuanya dipakai.",
         "noneLeftNow": "Filter tidak menyisakan proxy, jadi semuanya dipakai.",
         "filteredOut": "Tersaring",
         "filteredOutCount": "Tersaring: $count dari $total. Tetap ada di profil, tetapi tidak dipakai."
+      }
+    },
+    "configEditor": {
+      "aether": {
+        "title": "Aether",
+        "hint": "Cloudflare WARP gratis, diatur sesuai keinginan Anda",
+        "protocol": "Protokol",
+        "protocolHint": "Cara proxy ini menjangkau Cloudflare. Jika memilih dua, yang kedua berjalan di dalam yang pertama, sehingga lebih tersembunyi tetapi lebih lambat.",
+        "wireGuardHint": "Cepat. Beberapa jaringan mengenali dan memblokirnya.",
+        "masqueHint": "Tampak seperti lalu lintas web biasa.",
+        "transportSubtitle": "Cara lalu lintas dikirim ke Cloudflare.",
+        "http3Hint": "Lebih cepat, jika jaringan mengizinkan UDP.",
+        "http2Hint": "Untuk jaringan yang memperlambat atau memblokir UDP.",
+        "exitCountry": "Negara keluar",
+        "exitCountryPsiphonHint": "Psiphon melakukan kontak pertama dari negara ini, lalu lalu lintas berjalan langsung.",
+        "exitCountryNat64Hint": "Lalu lintas melewati gateway publik di negara ini. Gateway tidak dapat membaca lalu lintas Anda.",
+        "obfuscation": "Obfuskasi",
+        "obfuscationHint": "Paket tambahan yang menyembunyikan awal koneksi. Otomatis mencari yang bisa lolos.",
+        "off": "Nonaktif",
+        "endpointSubtitle": "Alamat Cloudflare yang dituju proxy ini.",
+        "endpointHint": "Kosongkan untuk memindai satu alamat, atau masukkan alamat seperti `162.159.198.2:443`.",
+        "scan": "Kedalaman pemindaian",
+        "scanHint": "Berapa banyak alamat yang dicoba. Siluman mencoba beberapa saja, perlahan, agar tidak menarik perhatian.",
+        "scanFast": "Cepat",
+        "scanBalanced": "Seimbang",
+        "scanThorough": "Menyeluruh",
+        "scanStealth": "Siluman",
+        "ipVersion": "Versi IP",
+        "reviewTwoSubtitle": "Ini menambahkan dua endpoint, satu di dalam yang lain. Ketuk salah satu di daftar untuk mengubah opsinya.",
+        "serverNameHint": "Nama situs yang dilihat filter. Pisahkan beberapa dengan koma."
+      },
+      "proxies": "Proxy",
+      "endpoints": "Endpoint",
+      "addProxy": "Tambah proxy",
+      "search": "Cari proxy",
+      "editAsJson": "Edit sebagai JSON",
+      "jsonTitle": "Konfigurasi sebagai JSON",
+      "emptyTitle": "Belum ada proxy",
+      "emptyBody": "Pilih protokol dan panduan singkat akan mengatur server, transportasi, dan keamanan. Anda dapat mengubah setiap opsi setelahnya.",
+      "noMatch": "Tidak ada proxy yang cocok dengan “$query”.",
+      "duplicate": "Gandakan",
+      "remove": "Hapus",
+      "removed": "$name dihapus",
+      "removedDetour": "$name dihapus. Proxy yang terhubung melaluinya kini terhubung langsung.",
+      "invalidJson": "JSON tidak valid: $error",
+      "notAnObject": "Konfigurasi harus berupa objek JSON.",
+      "unparsable": "Konfigurasi ini bukan JSON, jadi ditampilkan sebagai teks.",
+      "learnMore": "Pelajari selengkapnya",
+      "docs": "Dokumentasi",
+      "newItem": "$protocol baru",
+      "editItem": "Edit proxy",
+      "discardTitle": "Buang perubahan?",
+      "discardBody": "Perubahan Anda pada proxy ini akan hilang.",
+      "general": "Umum",
+      "security": "Keamanan",
+      "transport": "Transportasi",
+      "multiplex": "Multipleks",
+      "otherOptions": "Opsi lainnya",
+      "connectionOptions": "Opsi koneksi",
+      "connectionOptionsHint": "Cara inti menjangkau server: melalui proxy lain, antarmuka jaringan, batas waktu, dan trik paket.",
+      "addOption": "Tambah opsi",
+      "searchOptions": "Cari opsi",
+      "required": "Wajib diisi",
+      "invalidNumber": "Masukkan angka",
+      "outOfRange": "Antara $min dan $max",
+      "invalidFormat": "Nilai tidak valid.",
+      "durationHint": "Contoh: 30s, 5m, atau 1h",
+      "defaultValue": "Default",
+      "none": "Tidak ada",
+      "kind": "Jenis",
+      "addItem": "Tambah",
+      "addEntry": "Tambah entri",
+      "addValueHint": "Tambah nilai",
+      "entryName": "Nama",
+      "entryValue": "Nilai",
+      "unknownProtocol": "Inti tidak mengenal protokol “$type”, jadi diedit sebagai JSON.",
+      "formView": "Formulir",
+      "jsonView": "JSON",
+      "tagTaken": "Proxy lain sudah memakai nama ini.",
+      "loadFailed": "Editor konfigurasi tidak dapat dimuat: $error",
+      "pickTitle": "Tambah proxy",
+      "pickSubtitle": "Pilih protokol yang dipakai server Anda.",
+      "pickSearch": "Cari protokol",
+      "endpointBadge": "Endpoint",
+      "addFromQr": "Pindai kode QR",
+      "addFromClipboard": "Tempel tautan dari papan klip",
+      "addManually": "Atur manual",
+      "addManuallyHint": "Pilih protokol lalu isi data server",
+      "importEmpty": "Tautan proxy tidak ditemukan.",
+      "importFailed": "Tidak dapat membaca tautan: $error",
+      "deviceFields": "File dan antarmuka jaringan di perangkat ini tidak dipakai: ${fields}. Letakkan sertifikat dan kunci di dalam konfigurasi itu sendiri.",
+      "importProtected": "Profil yang dilindungi tidak dapat ditambahkan ke profil lain.",
+      "imported(plural, param=count)": {
+        "one": "$count proxy ditambahkan",
+        "other": "$count proxy ditambahkan"
+      },
+      "cleanUp": {
+        "duplicates": "Duplikat",
+        "duplicateOf": "Sama dengan “$name”",
+        "unreadableHint": "Tanpa protokol, atau protokol yang tidak dikenal aplikasi ini"
+      },
+      "category": {
+        "popular": "Populer",
+        "wireguard": "WireGuard, WARP, dan MASQUE",
+        "unblock": "Untuk jaringan sulit",
+        "dnsTunnel": "Tunnel DNS",
+        "other": "Lainnya"
+      },
+      "wizard": {
+        "next": "Berikutnya",
+        "back": "Kembali",
+        "skip": "Lewati",
+        "createDraft": "Buat draf",
+        "step": "Langkah $n dari $total",
+        "missing": "Isi dulu kolom yang bertanda *.",
+        "basicsTitle": "Server",
+        "basicsSubtitle": "Beri nama proxy ini dan tentukan lokasi servernya.",
+        "nameLabel": "Nama",
+        "nameHint": "Ditampilkan di daftar proxy.",
+        "credentialsTitle": "Akun",
+        "credentialsSubtitle": "Yang diperlukan server agar Anda dapat masuk. Penyedia Anda memberikannya.",
+        "transportTitle": "Transportasi",
+        "transportSubtitle": "Cara lalu lintas dikirim ke server. Pilih sesuai pengaturan server.",
+        "transportNone": "TCP",
+        "transportNoneHint": "Langsung lewat TCP, tanpa lapisan tambahan. Tercepat, jika jaringan mengizinkan.",
+        "transportWs": "Tampak seperti WebSocket situs web. Berfungsi melalui CDN seperti Cloudflare.",
+        "transportGrpc": "Tampak seperti gRPC melalui HTTP/2. Berfungsi melalui CDN yang meneruskan gRPC.",
+        "transportHttpupgrade": "Upgrade HTTP biasa, lebih ringan daripada WebSocket. Berfungsi melalui sebagian besar CDN.",
+        "transportXhttp": "XHTTP dari Xray: memecah lalu lintas menjadi permintaan HTTP biasa. Sulit dibedakan dari penjelajahan web.",
+        "transportHttp": "Aliran HTTP/2, tanpa CDN di antaranya.",
+        "transportQuic": "QUIC melalui UDP. Cepat, tetapi sebagian jaringan memblokir UDP.",
+        "securityTitle": "Keamanan",
+        "securitySubtitle": "Cara koneksi dienkripsi, dan tampilannya di jaringan.",
+        "securityNone": "Tidak ada",
+        "securityNoneHint": "Tanpa TLS. Siapa pun di tengah jalan dapat membaca lalu lintas kecuali protokolnya mengenkripsi sendiri.",
+        "securityTls": "TLS",
+        "securityTlsHint": "Dienkripsi seperti situs HTTPS mana pun, dan sertifikat server diperiksa.",
+        "securityReality": "REALITY",
+        "securityRealityHint": "TLS yang meminjam identitas situs sungguhan. Tidak memerlukan domain atau sertifikat di server.",
+        "reviewTitle": "Tinjau",
+        "reviewSubtitle": "Draf dibuka di editor, tempat Anda dapat mengubah setiap opsi sebelum menambahkannya."
+      },
+      "manual": {
+        "title": "Profil baru",
+        "entry": "Buat profil dari proxy",
+        "entryHint": "Tambahkan VLESS, WireGuard, WARP, dan proxy lain satu per satu, dengan panduan dan formulir.",
+        "subscriptionTitle": "Tautan langganan",
+        "nameHint": "Contoh: Server saya",
+        "empty": "Tambahkan setidaknya satu proxy dulu."
+      },
+      "jsonEditor": {
+        "title": "Editor konfigurasi:",
+        "results": "$n hasil",
+        "changeEditor": "Ganti editor",
+        "tree": "Pohon",
+        "text": "Teks",
+        "expandAll": "Bentangkan semua",
+        "collapseAll": "Ciutkan semua",
+        "format": "Format",
+        "copy": "Salin",
+        "select": "Pilih $path",
+        "addObject": "Tambah objek baru",
+        "insert": "Sisipkan",
+        "append": "Tambahkan di akhir",
+        "string": "String",
+        "number": "Angka",
+        "boolean": "Boolean",
+        "object": "Objek",
+        "list": "Daftar",
+        "delete": "Hapus",
+        "search": "Cari",
+        "next": "Berikutnya",
+        "previous": "Sebelumnya"
       }
     },
     "logs": {
@@ -422,7 +917,14 @@
       "buffer": "Bufer",
       "diagnostics": "Laporan diagnostik",
       "diagnosticsMsg": "Laporan kerusakan, log, dan pengaturan Anda tanpa server atau kata sandi, dalam satu file zip",
-      "fullReport": "Laporan lengkap"
+      "fullReport": "Laporan lengkap",
+      "toPhone": {
+        "title": "Unduh di ponsel Anda",
+        "scan": "Pindai kode ini dengan kamera ponsel untuk mengunduh $name.",
+        "sameNetwork": "Ponsel dan TV ini harus terhubung ke jaringan Wi-Fi yang sama.",
+        "noNetwork": "TV ini tidak terhubung ke jaringan lokal. Hubungkan ke Wi-Fi untuk mengunduh file di ponsel Anda.",
+        "downloaded": "Diunduh ke ponsel Anda"
+      }
     },
     "about": {
       "title": "Tentang",
@@ -430,17 +932,33 @@
       "checkForUpdate": "Periksa pembaruan",
       "betaUpdates": "Pembaruan beta",
       "betaUpdatesMsg": "Dapatkan versi baru sebelum dirilis untuk semua orang",
+      "autoCheckUpdates": "Periksa pembaruan",
+      "autoCheckUpdatesMsg": "Cari versi baru saat aplikasi dimulai dan selama berjalan: sekali sehari, atau setiap 6 jam dengan pembaruan beta. Versi baru sering lolos dari pemblokiran baru",
       "openWorkingDir": "Buka direktori kerja",
       "sourceCode": "Kode sumber",
       "telegramChannel": "Saluran Telegram",
       "termsAndConditions": "Syarat dan ketentuan",
       "privacyPolicy": "Kebijakan privasi",
       "reportProblem": "Laporkan masalah",
-      "reportProblemMsg": "Kirim log dan status aplikasi ke pengembang"
+      "reportProblemMsg": "Kirim log dan status aplikasi ke pengembang",
+      "appCommit": "Commit aplikasi",
+      "coreVersion": "Inti"
     },
     "settings": {
       "title": "Pengaturan",
       "resetTunnel": "Setel ulang profil VPN",
+      "hotkeys": {
+        "title": "Pintasan keyboard",
+        "toggleConnection": "Hubungkan atau putuskan",
+        "cycleServiceMode": "Beralih ke mode layanan berikutnya",
+        "off": "Nonaktif",
+        "failed": "Tidak dapat didaftarkan: dipakai aplikasi lain atau tidak didukung di sini",
+        "failedLinux": "Tidak dapat didaftarkan: dipakai aplikasi lain atau tidak didukung di sini (Wayland). Sebagai gantinya, Anda dapat mengikat “HiddifyCli app toggle” ke sebuah pintasan di pengaturan keyboard desktop Anda.",
+        "recordMsg": "Tahan Ctrl, Alt, Shift, atau ${meta} lalu tekan huruf, angka, F1 sampai F12, atau Spasi. Esc untuk membatalkan.",
+        "needModifier": "Tahan Ctrl, Alt, Shift, atau ${meta} bersama tombolnya",
+        "unsupportedKey": "Tombol ini tidak dapat dipakai: pilih huruf, angka, F1 sampai F12, atau Spasi",
+        "inUse": "Pintasan ini sudah dipakai untuk tindakan lainnya"
+      },
       "options": {
         "import": {
           "clipboard": "Impor opsi dari papan klip",
@@ -453,6 +971,10 @@
           "allToFile": "Ekspor semua opsi ke file"
         },
         "reset": "Setel ulang opsi"
+      },
+      "subscription": {
+        "title": "Info perangkat",
+        "subtitle": "User agent, ID perangkat, dan kunci enkripsi konfigurasi"
       },
       "general": {
         "title": "Umum",
@@ -476,6 +998,9 @@
         "autoStart": "Mulai saat masuk",
         "autoStartMsg": "Tersambung lagi jika tersambung saat Anda keluar dari aplikasi",
         "silentStart": "Mulai diminimalkan",
+        "keepInDock": "Pertahankan di Dock",
+        "keepInTaskbar": "Pertahankan di taskbar",
+        "keepInDockMsg": "Ikon tetap ada saat jendela disembunyikan; klik ikon untuk membuka jendela",
         "trayModeLetter": "Tampilkan mode di ikon baki sistem",
         "trayModeLetterMsg": "Saat terhubung, huruf kecil menunjukkan mode: V untuk VPN, P untuk proxy, S untuk proxy sistem, R untuk router",
         "ignoreBatteryOptimizations": "Nonaktifkan optimasi baterai",
@@ -486,6 +1011,12 @@
         "clashApiPort": "Port API Clash",
         "useSystemTlsEngine": "Gunakan TLS sistem jika tersedia",
         "useSystemTlsEngineMsg": "Koneksi tanpa sidik jari TLS menggunakan TLS macOS, iOS, atau Windows setelah lolos pemeriksaan di perangkat ini; jika tidak, koneksi akan terlihat seperti Chrome.",
+        "certificateStore": {
+          "title": "Sertifikat root tepercaya",
+          "chrome": "Daftar Chrome (disarankan)",
+          "mozilla": "Daftar Mozilla",
+          "system": "Daftar perangkat ini"
+        },
         "uploadTestSize": "Ukuran uji unggah",
         "megabytes": "$n MB",
         "speedTest": "Tes kecepatan",
@@ -509,7 +1040,54 @@
           "full": "Full"
         },
         "autoLightFrom": "Light theme from",
-        "autoDarkFrom": "Dark theme from"
+        "autoDarkFrom": "Dark theme from",
+        "subscriptionUserAgent": "User agent langganan",
+        "subscriptionUserAgentDefault": "Default: $userAgent",
+        "sendHwid": "Kirim ID perangkat (HWID)",
+        "sendHwidMsg": "Memungkinkan penyedia Anda menghitung perangkat Anda, untuk langganan yang dibatasi jumlah perangkat",
+        "hwid": "ID perangkat (HWID)",
+        "hwidMsg": "Setiap domain langganan mendapat ID sendiri yang dibuat dari ID ini. Atur ke nilai apa pun, atau setel ulang untuk membuat ID acak yang baru.",
+        "hwidAsIsMsg": "Dikirim apa adanya ke setiap langganan. Atur ke nilai apa pun, seperti HWID aplikasi lain, atau setel ulang untuk membuat ID acak yang baru.",
+        "uniqueHwid": "ID perangkat berbeda untuk tiap penyedia",
+        "uniqueHwidMsg": "Dua penyedia tidak dapat mengetahui bahwa mereka melihat perangkat yang sama. Nonaktifkan untuk mengirim ID perangkat di bawah apa adanya."
+      },
+      "autoSelect": {
+        "title": "Pilih otomatis",
+        "subtitle": "Cara server dipilihkan untuk Anda",
+        "goal": "Tujuan",
+        "lowest": "Tercepat",
+        "lowestDescription": "Server dengan ping terendah; berpindah ke server yang jelas lebih cepat",
+        "stable": "Paling stabil",
+        "stableDescription": "Mulai di server yang cepat dan bertahan di sana sampai berhenti berfungsi",
+        "spread": "Sebar",
+        "spreadDescription": "Menyebarkan aplikasi dan situs ke tiga server yang bagus; setiap situs tetap di servernya sendiri",
+        "firstAlive": "Pertama yang berfungsi",
+        "firstAliveDescription": "Server pertama profil yang berfungsi, sesuai urutan profil",
+        "gaming": "Gaming",
+        "gamingDescription": "Ping rendah dan stabil: server juga diuji jitter-nya, setiap menit",
+        "streaming": "Streaming",
+        "streamingDescription": "Cepat dan stabil, jarang berganti server: server juga diuji jitter-nya",
+        "speed": "Kecepatan tertinggi",
+        "speedDescription": "Server dengan unduhan tercepat, bukan yang ping-nya terendah: setelah setiap tes, server tercepat mengunduh 512 KB atau lebih, satu per satu. Memakai lebih banyak data",
+        "checkInterval": "Uji server setiap",
+        "checkIntervalDefault": "$interval, default untuk tujuan ini",
+        "checkIntervalMinutes(plural)": {
+          "one": "$n menit",
+          "other": "$n menit"
+        },
+        "jitterNote": "Gaming dan streaming juga mengukur jitter setiap server, yaitu seberapa besar ping-nya naik turun: beberapa permintaan lebih banyak per tes.",
+        "realSpeedTest": "Periksa server dengan transfer nyata",
+        "realSpeedTestDescription": "Server tercepat juga harus mampu mengunggah dan mengunduh; server yang gagal dipakai hanya jika tidak ada yang lain yang berfungsi",
+        "realSpeedTestWarning": "Ini memakai banyak bandwidth internet: setelah setiap tes server, ukuran yang Anda pilih dikirim dan diterima melalui beberapa server. Hindari pada paket data terbatas.",
+        "realSpeedTestNoSize": "Pilih ukuran unggah atau unduh: jika keduanya Tidak ada, tidak ada yang diuji.",
+        "realSpeedTestUpload": "Ukuran unggah",
+        "realSpeedTestDownload": "Ukuran unduh",
+        "realSpeedTestMark": "Setelah setiap tes, server yang diperiksa dengan cara ini mendapat tanda speedometer di halaman proxy: hijau jika lolos, merah jika gagal.",
+        "realSpeedTestNone": "Tidak ada",
+        "realSpeedTestKb": "$size KB",
+        "manualNote": "Server yang Anda pilih manual di halaman proxy dipertahankan sampai Anda memilih tujuan di sini lagi.",
+        "balanceGroup": "Otomatis",
+        "spreadNow": "beberapa server"
       },
       "routing": {
         "title": "Perutean",
@@ -550,6 +1128,39 @@
             "validDomainSuffixEx": ".com atau .ir",
             "validDomainSuffix": "“Sufiks domain” yang valid seperti\n@:pages.settings.routing.routeRule.rule.validDomainSuffixEx",
             "builtinReadOnly": "Aturan bawaan tidak dapat diubah. Gandakan aturan itu lalu edit salinannya.",
+            "proxyFilterTitle": "Proxy mana",
+            "proxyFilterModes": {
+              "all": "Semua proxy",
+              "contains": "Nama mengandung",
+              "exact": "Nama adalah",
+              "regex": "Regex"
+            },
+            "proxyFilterExample": {
+              "contains": "germany",
+              "exact": "Germany 1",
+              "regex": "🇩🇪|germany"
+            },
+            "proxyFilterAll": "Lalu lintas aturan ini dapat memakai setiap proxy di profil.",
+            "proxyFilterContains": "Lalu lintas aturan ini hanya melewati proxy yang namanya mengandung “$text”.",
+            "proxyFilterExact": "Lalu lintas aturan ini hanya melewati proxy bernama “$text”.",
+            "proxyFilterRegex": "Lalu lintas aturan ini hanya melewati proxy yang namanya cocok dengan $text.",
+            "proxyFilterGroup": "Huruf besar dan kecil dianggap sama. Proxy yang cocok mendapat grup sendiri di halaman proxy, atau, jika hanya satu yang cocok, aturan memakainya langsung; jika tidak ada yang cocok, proxy utama dipakai.",
+            "proxyFilterHint": "Semua proxy. Atau hanya yang namanya cocok, misalnya 🇩🇪|germany: proxy tersebut mendapat grup sendiri di halaman proxy, atau, jika hanya satu yang cocok, aturan memakainya langsung",
+            "proxyFilterContainsAny": "Lalu lintas aturan ini hanya melewati proxy yang namanya mengandung salah satu dari ini.",
+            "proxyFilterExactAny": "Lalu lintas aturan ini hanya melewati proxy dengan nama-nama ini.",
+            "proxyFilterChoose": "Pilih proxy",
+            "proxyFilterMissing": "Tidak ada proxy di profil aktif yang cocok: $names",
+            "proxyFilterMissingAll": "Tidak ada proxy di profil aktif yang cocok, jadi aturan ini memakai proxy utama.",
+            "proxyDnsTitle": "Server DNS aturan ini",
+            "proxyDnsHint": "Opsional. Hanya server ini yang mencari domain aturan ini, melalui proxy yang dipilih di atas. Jika tidak ada yang tersedia, atau keamanan tambahan aktif, aturan ini diblokir.",
+            "proxyDnsInvalid": "Masukkan alamat dengan IP, seperti https://1.1.1.1/dns-query atau tls://8.8.8.8",
+            "proxyDnsNeedsFilter": "Pilih dulu proxy aturan ini berdasarkan nama.",
+            "proxyDnsNeedsDomain": "Tambahkan domain ke aturan ini: server DNS-nya hanya mencari domain milik aturan ini.",
+            "proxyDnsOnlyDomains": "Aturan dengan server DNS sendiri hanya boleh berisi domain. Hapus: ${conditions}",
+            "proxyDnsFakeDns": "Aturan tidak bisa punya server DNS sendiri selama DNS palsu aktif. Matikan DNS palsu di pengaturan DNS.",
+            "proxyFilterGroupBlocked": "Huruf besar dan kecil dianggap sama. Jika tidak ada yang cocok, aturan ini diblokir.",
+            "proxyFilterMissingAllBlocked": "Tidak ada proxy di profil aktif yang cocok, jadi aturan ini diblokir.",
+            "validProxyFilter": "Ekspresi reguler yang valid, seperti 🇩🇪|germany",
             "tileTitle(map)": {
               "name": "Nama",
               "outbound": "Keluar jika cocok",
@@ -566,7 +1177,9 @@
               "domain": "Domain",
               "domain_suffixe": "Sufiks domain",
               "domain_keyword": "Kata kunci domain",
-              "domain_regex": "Regex domain"
+              "domain_regex": "Regex domain",
+              "proxy_filter": "Filter proxy",
+              "proxy_dns": "Server DNS"
             },
             "outbound(map)": {
               "proxy": "Proxy",
@@ -639,6 +1252,11 @@
               "other": "$n ditambahkan"
             },
             "title": "Bagikan perubahan Anda",
+            "bot": {
+              "where": "Mengirim nama-nama aplikasi ini sebagai satu file ke bot Telegram kami, $bot. Tidak perlu akun GitHub. Buka bot terlebih dahulu, lalu kirim file dan pilih bot di Telegram.",
+              "open": "Buka bot",
+              "send": "Kirim file"
+            },
             "action": "Lanjutkan di GitHub"
           },
           "options": {
@@ -688,7 +1306,10 @@
           "br": "Brasil (br)",
           "other": "Lainnya"
         },
+        "githubProxy": "Proxy GitHub",
+        "githubProxyNone": "Tidak ada: jika GitHub diblokir, daftar dan pembaruan aplikasi berasal dari jsDelivr",
         "resolveDestination": "Resolusi tujuan",
+        "resolveDestinationHint": "Mencari domain lebih dulu agar aturan IP (wilayah, LAN) juga berlaku untuknya; sedikit lebih lambat",
         "ipv6Route": "IPv6",
         "combineNetworks": "Gabungkan koneksi internet",
         "combineNetworksHint": "Memakai Wi-Fi, data seluler, dan Ethernet secara bersamaan untuk menjangkau proxy Anda. Data seluler tetap terpakai meski ada Wi-Fi.",
@@ -713,6 +1334,21 @@
           "ipv4OnlyDescription": "Aplikasi hanya memakai IPv4. IPv6 langsung ditolak.",
           "preferIpv4Description": "IPv4 dulu. IPv6 hanya lewat proxy yang terbukti mendukungnya.",
           "preferIpv6Description": "IPv6 dulu, hanya lewat proxy yang terbukti mendukungnya."
+        },
+        "blockQuic": "Blokir QUIC",
+        "blockQuicHelp": "QUIC (HTTP/3) berjalan melalui UDP. Saat koneksi ke server Anda berjalan melalui TCP (misalnya XHTTP, WebSocket, atau gRPC), QUIC di dalamnya lambat, dan aplikasi menunggu sebelum beralih ke TCP.\n\nMemblokir QUIC menolaknya seketika, sehingga aplikasi langsung memakai TCP. Lalu lintas yang berjalan langsung tetap memakai QUIC.\n\nAktif secara default. Langganan yang memerlukan QUIC dapat menonaktifkannya untuk servernya sendiri dengan header \"block-quic: false\".",
+        "blockQuicHint": "Aplikasi langsung memakai TCP; langganan dapat menonaktifkannya untuk servernya",
+        "strictProxyFilter": "Blokir aturan tanpa proxy yang cocok",
+        "strictProxyFilterHint": "Jika tidak ada proxy yang cocok dengan filter aturan, atau keamanan tambahan aktif, lalu lintasnya diblokir alih-alih memakai proxy utama",
+        "unownedTun": "Koneksi tanpa aplikasi",
+        "unownedTunHelp": "Aplikasi yang dikecualikan dari VPN tetap dapat dengan sengaja mengikat koneksinya ke jaringan VPN. Android lalu melaporkan tidak ada aplikasi untuk koneksi itu, dan koneksi keluar melalui server Anda, yang menunjukkan alamat server ke aplikasi tersebut.\n\nBlokir menolak koneksi semacam itu. Lewati mengirimnya langsung, di luar proxy. Hanya untuk Android 10 atau lebih baru; jika ada lalu lintas yang berhenti berfungsi, nonaktifkan.",
+        "unownedTunModes": {
+          "off": "Nonaktif",
+          "block": "Blokir",
+          "bypass": "Lewati",
+          "offDescription": "Ikuti aturan yang biasa.",
+          "blockDescription": "Tolak koneksi yang tidak dapat dilacak Android ke suatu aplikasi.",
+          "bypassDescription": "Kirim langsung koneksi yang tidak dapat dilacak Android ke suatu aplikasi, tidak melalui proxy."
         }
       },
       "dns": {
@@ -724,6 +1360,7 @@
         "directDns": "Penyelesai server keluar (langsung)",
         "directDnsDomainStrategy": "Strategi domain keluar",
         "enableFakeDns": "Aktifkan DNS palsu",
+        "fakeDnsRule": "Tidak bisa diaktifkan: aturan “${rule}” punya server DNS sendiri",
         "domainStrategy": {
           "auto": "Otomatis",
           "preferIpv6": "Pilih IPv6",
@@ -748,6 +1385,17 @@
           "router": "Router"
         },
         "strictRoute": "Rute ketat",
+        "autoRedirect": "Alihkan otomatis (nftables)",
+        "autoRedirectHint": "Perutean lebih cepat di Linux. Nonaktifkan jika VPN lain di perangkat ini (OpenVPN, WireGuard) tidak dapat menjangkau jaringannya.",
+        "excludedRanges": {
+          "title": "Rentang yang dikecualikan",
+          "none": "Tidak ada: semuanya melalui VPN",
+          "offByKillSwitch": "Nonaktif saat kill switch aktif",
+          "hint": "Alamat-alamat ini tidak melalui VPN, seolah-olah VPN mati: server VPN lain, perangkat Tailscale, jaringan milik Anda. Proxy, situs, atau server DNS di dalamnya juga berada di luar VPN.",
+          "tailscale": "Tailscale",
+          "addHint": "IP atau rentang, misalnya 10.8.0.0/24",
+          "invalid": "Bukan alamat IP atau rentang"
+        },
         "tunImplementation": "Implementasi TUN",
         "tunImplementations": {
           "sing15": "Sing 15",
@@ -761,6 +1409,11 @@
         "directPort": "Port langsung",
         "redirectPort": "Port pengalihan",
         "lanSharing": "Berbagi VPN yang aman",
+        "lanAllowedIps": "Perangkat yang diizinkan",
+        "lanAllowedIpsAll": "Setiap perangkat di jaringan. Batasi dengan alamat IP atau rentang, misalnya 192.168.1.20, 192.168.1.0/24",
+        "lanTrustedWifi": "Bagikan hanya di jaringan Wi-Fi ini",
+        "lanTrustedWifiAll": "Setiap jaringan. Tulis nama Wi-Fi, dipisahkan dengan ;, untuk berhenti berbagi di tempat lain, seperti Wi-Fi publik",
+        "lanTrustWired": "Bagikan juga di jaringan kabel",
         "connectionSharing": "Berbagi koneksi",
         "qrCode": "Kode QR",
         "closedInVpn": "tertutup di mode VPN, kecuali dibagikan",
@@ -782,11 +1435,16 @@
         "otherPorts": "Port lain",
         "closedInVpnLocal": "tertutup dalam mode VPN"
       },
+      "advanced": {
+        "title": "Lanjutan",
+        "subtitle": "Alat untuk menganalisis jaringan Anda"
+      },
       "tlsTricks": {
         "title": "Trik TLS",
         "enable": "Aktifkan Fragment",
         "packets": "Paket Fragment",
         "packetsTlsHello": "TLS Hello",
+        "packetsSni": "TLS Hello, hanya sampai nama server (SNI)",
         "packets1_1": "1-1",
         "packets1_2": "1-2",
         "packets1_3": "1-3",
@@ -800,6 +1458,19 @@
         "padding": {
           "enable": "Aktifkan padding",
           "size": "Ukuran padding"
+        },
+        "spoof": {
+          "sni": "Spoof SNI (eksperimental)",
+          "off": "Nonaktif",
+          "method": "Metode spoof SNI",
+          "needsAdmin": "Memerlukan izin administrator (root). Hiddify memintanya saat Anda menyambung, kecuali Anda memilih menyambung tanpa izin itu; tanpa izin itu spoof SNI tetap nonaktif.",
+          "needsRoot": "Memerlukan izin root, yang tidak dimiliki Hiddify di perangkat ini: spoof SNI tetap nonaktif.",
+          "needsVpnMode": "Memerlukan izin root, yang dimiliki Hiddify hanya dalam mode VPN: dalam mode proxy spoof SNI tetap nonaktif.",
+          "ttl": "TTL spoof SNI",
+          "ttlDefault": "Default (8)",
+          "fakeTtlInfo": "fake-ttl tidak memerlukan izin root. Paket palsu dikirim dengan TTL kecil agar tidak pernah sampai ke server: atur TTL lebih rendah daripada jumlah hop ke server. Jika koneksi gagal, turunkan nilainya.",
+          "embedInfo": "embed tidak memerlukan izin root. Jika koneksi gagal, matikan pemalsuan SNI.",
+          "useFakeTtl": "Pilih metode fake-ttl: berfungsi di sini tanpa izin root. Metode lain memerlukan root, sehingga dengan metode itu spoof SNI tetap nonaktif."
         }
       },
       "chain": {
@@ -888,7 +1559,10 @@
             "count": "Alamat yang diuji",
             "concurrency": "Uji paralel",
             "ports": "Port",
-            "cidrs": "Rentang"
+            "cidrs": "Rentang",
+            "colos": "Hanya pusat data ini",
+            "excludeColos": "Pusat data yang dikecualikan",
+            "colosHint": "Kode bandara, seperti FRA, AMS"
           },
           "masque": {
             "title": "MASQUE",
@@ -899,6 +1573,7 @@
             "keepalive": "Keepalive UDP (dtk)",
             "packetSize": "Ukuran paket awal",
             "reconnectDelay": "Jeda sambung ulang (dtk)",
+            "disableConnectionId": "Nonaktifkan ID koneksi QUIC",
             "tlsInsecure": "Lewati verifikasi TLS",
             "fragment": "Fragment TLS",
             "fragmentDelay": "Jeda cadangan Fragment (ms)",
@@ -916,6 +1591,18 @@
         },
         "psiphon": {
           "selectServerRegion": "Pilih wilayah server",
+          "protocolMode": "Protokol",
+          "protocolModes": {
+            "auto": "@:common.auto",
+            "direct": "Langsung ke server Psiphon",
+            "cdn": "CDN fronting",
+            "inproxy": "Conduit (in-proxy)"
+          },
+          "oslRootUrl": "URL daftar server tersamar (OSL)",
+          "beastMode": "Mode Beast",
+          "beastModeMsg": "Cari dengan gigih sejak awal: semua protokol dan lebih banyak server sekaligus. Memakai lebih banyak baterai dan data.",
+          "keepServer": "Pertahankan IP keluar Psiphon yang sama",
+          "keepServerMsg": "Setelah menyambung ulang, tunggu lebih lama untuk server Psiphon terakhir agar IP keluar tetap sama. Berlaku juga untuk Psiphon di langganan Anda. Menyambung ulang lebih lambat jika server itu tidak lagi berfungsi.",
           "regions": {
             "auto": "@:common.auto",
             "at": "Austria (at)",
@@ -956,6 +1643,407 @@
           "conduitPairingId": "ID pemasangan Conduit"
         }
       }
+    },
+    "filternet": {
+      "title": "Analisis filternet",
+      "entrySubtitle": "Laporan lengkap tentang internet Anda dan pemfilterannya, untuk disimpan atau diajukan sebagai keluhan",
+      "intro": "Menguji internet Anda dari perangkat ini, tanpa VPN, dan menulis laporan yang dapat dibuka di browser, disimpan sebagai PDF, atau dikirim bersama keluhan. Prosesnya memakan waktu satu atau dua menit dan mengunduh beberapa file uji untuk tes kecepatan.",
+      "checks": "Memeriksa DNS (dan apakah jawabannya dipalsukan), DNS over HTTPS, TLS, QUIC dan DoQ, situs mana yang diblokir berdasarkan nama (SNI), Fastly dan penyedia cloud, serta membandingkan kecepatan ke server di dalam negeri Anda dengan server di luar negeri. Dari situ dapat dibedakan antena, modem, atau Wi-Fi yang lemah dari pemfilteran oleh operator Anda, dan disarankan apa yang bisa lolos.",
+      "privacy": "Alamat IP Anda disembunyikan dalam laporan. Tidak ada yang dikirim ke mana pun: laporan tetap di perangkat ini sampai Anda membagikannya.",
+      "credit": "Dibuat dengan FilterNet",
+      "creditSubtitle": "Oleh Aiden Azad (V7lthronyx), sumber terbuka dengan lisensi MIT. Ketuk untuk melihat proyeknya.",
+      "disconnectFirst": "Putuskan koneksi dulu: saat VPN aktif, tes melewatinya dan tidak menunjukkan apa pun tentang internet Anda.",
+      "start": "Analisis",
+      "again": "Analisis lagi",
+      "stop": "Berhenti",
+      "running": "Menganalisis: ${percent}%",
+      "stages": {
+        "region": "Bersiap",
+        "probes": "Menguji DNS, TLS, QUIC, dan situs yang diblokir",
+        "speedtest": "Membandingkan kecepatan domestik dan internasional",
+        "analyze": "Menulis laporan"
+      },
+      "done": "Laporan sudah siap.",
+      "open": "Buka laporan",
+      "save": "Simpan",
+      "failed": "Analisis tidak selesai: ${error}",
+      "noReport": "inti berhenti tanpa laporan"
+    },
+    "networkCheck": {
+      "title": "Pemeriksaan jaringan",
+      "entry": "Periksa jaringan",
+      "entryMsg": "Lihat apa yang diizinkan jaringan Anda tanpa VPN",
+      "intro": "Menguji dari perangkat ini, tanpa VPN, apa yang diizinkan jaringan Anda, dan menyarankan jenis proxy yang bisa lolos. Prosesnya hanya beberapa detik dan membuat sekitar selusin koneksi.",
+      "disconnectFirst": "Putuskan koneksi dulu: saat VPN aktif, pemeriksaan melewatinya dan tidak menunjukkan apa pun tentang jaringan Anda.",
+      "start": "Periksa",
+      "again": "Periksa lagi",
+      "failed": "Pemeriksaan tidak berjalan: ${error}",
+      "answered": "${ok} dari ${total} menjawab",
+      "time": "${ms} ms",
+      "checks": {
+        "http": {
+          "title": "HTTP biasa",
+          "about": "Permintaan ke server pemeriksa konektivitas. Halaman login atau filter mungkin yang menjawab."
+        },
+        "systemDns": {
+          "title": "DNS Anda",
+          "about": "Nama dicari dengan server DNS milik perangkat sendiri, seperti cara tunnel DNS menjangkau servernya."
+        },
+        "udpDns": {
+          "title": "DNS publik melalui UDP",
+          "about": "Sebuah nama dicari di resolver publik. Jawaban di 10.10.34.x disisipkan oleh filter."
+        },
+        "tls": {
+          "title": "TLS (HTTPS)",
+          "about": "Handshake seperti yang dibuat Chrome, dengan situs-situs terkenal. Sebagian besar proxy memerlukannya."
+        },
+        "quic": {
+          "title": "QUIC (UDP)",
+          "about": "Handshake QUIC dengan situs-situs terkenal. Protokol berbasis UDP memerlukannya."
+        },
+        "ipv6": {
+          "title": "IPv6",
+          "about": "Koneksi ke alamat IPv6 publik."
+        }
+      },
+      "status": {
+        "checking": "Memeriksa",
+        "ok": "Berfungsi",
+        "partial": "Sebagian",
+        "failed": "Diblokir"
+      },
+      "suggestion": {
+        "open": {
+          "title": "Jaringan tampak terbuka",
+          "text": "TLS menjangkau semua situs yang diuji. Protokol apa pun seharusnya berfungsi."
+        },
+        "openNoUdp": {
+          "title": "Terbuka, tetapi UDP tampaknya diblokir",
+          "text": "TLS menjangkau semua situs yang diuji, tetapi QUIC tidak mendapat jawaban. Gunakan proxy melalui TLS: Hysteria2, TUIC, WireGuard, dan protokol UDP lainnya mungkin tidak berfungsi."
+        },
+        "tls": {
+          "title": "Gunakan proxy melalui TLS",
+          "text": "TLS hanya menjangkau beberapa situs. Proxy dengan REALITY, di belakang CDN, atau dengan TLS fragment seharusnya berfungsi."
+        },
+        "udp": {
+          "title": "Coba protokol melalui UDP",
+          "text": "TLS diblokir tetapi QUIC lolos. Hysteria2, TUIC, WireGuard, atau WARP mungkin berfungsi."
+        },
+        "plain": {
+          "title": "Coba proxy tanpa TLS",
+          "text": "Hanya HTTP biasa yang bisa keluar. VMess atau VLESS melalui WebSocket atau HTTP di port 80, mungkin di belakang CDN, mungkin berfungsi."
+        },
+        "dnsTunnel": {
+          "title": "Gunakan tunnel DNS",
+          "text": "Hanya DNS yang bisa keluar. Tunnel DNS (DNSTT, MasterDNS, Soar) adalah satu-satunya yang tersisa: lambat, tetapi mungkin berfungsi."
+        },
+        "captive": {
+          "title": "Masuk ke jaringan",
+          "text": "Halaman milik jaringan menjawab sebagai ganti situs. Buka browser, masuk, lalu periksa lagi."
+        },
+        "offline": {
+          "title": "Tidak ada yang bisa keluar",
+          "text": "Tidak ada pemeriksaan yang mendapat jawaban. Pastikan perangkat daring: jaringan mungkin memblokir semuanya saat ini."
+        }
+      }
+    },
+    "leakTest": {
+      "title": "Tes kebocoran",
+      "entry": "Periksa kebocoran",
+      "again": "Uji lagi",
+      "hero": {
+        "running": "Memeriksa koneksi Anda…",
+        "progress": "${done} dari ${total} pemeriksaan selesai",
+        "safe": "Tidak ada kebocoran",
+        "safeMsg": "Situs melihat proxy Anda, bukan Anda.",
+        "unsure": "Periksa satu hal",
+        "unsureMsg": "Ada server di luar proxy Anda yang muncul. Lihat di bawah apakah itu milik Anda.",
+        "leak": "Koneksi Anda bocor",
+        "leakMsg": "Situs dapat melihat jaringan Anda sendiri. Lihat di bawah cara memperbaikinya.",
+        "routing": "Beberapa situs melewati proxy Anda",
+        "routingMsg": "Tidak ada kebocoran, tetapi pengaturan perutean Anda mengirim beberapa situs secara langsung. Situs itu melihat alamat Anda sendiri.",
+        "unknown": "Tes tidak selesai",
+        "unknownMsg": "Server tes tidak menjawab. Coba lagi sebentar lagi.",
+        "disconnected": "Sambungkan untuk menjalankan tes",
+        "disconnectedMsg": "Tes ini memeriksa apa yang dapat diketahui situs tentang Anda saat Anda tersambung.",
+        "waiting": "Menunggu koneksi…",
+        "noTestPort": "Tes tidak dapat menjangkau koneksi",
+        "noTestPortMsg": "Android menjaga Hiddify sendiri tetap di luar VPN, jadi tes berjalan melalui port privat koneksi, dan port itu tidak terbuka. Sambungkan ulang, lalu uji lagi."
+      },
+      "route": {
+        "you": "Anda",
+        "proxy": "Proxy",
+        "sites": "Situs"
+      },
+      "identity": {
+        "title": "Yang dilihat situs",
+        "throughProxy": "Alamat Anda melalui proxy",
+        "withoutProxy": "Alamat Anda sendiri",
+        "notFound": "Tidak dapat diketahui",
+        "hint": "Ketuk alamat untuk menampilkannya, tahan untuk menyalinnya.",
+        "region": "Wilayah Anda",
+        "regionFrom": "Dari ${sources} Anda"
+      },
+      "kind": {
+        "proxy": "Proxy Anda",
+        "publicDns": "DNS publik",
+        "yours": "Jaringan Anda",
+        "other": "Bukan proxy Anda",
+        "yourCountry": "Negara Anda",
+        "configuredDns": "DNS Anda"
+      },
+      "source": {
+        "network": "jaringan seluler",
+        "sim": "kartu SIM",
+        "timeZone": "zona waktu",
+        "setting": "pengaturan wilayah",
+        "language": "bahasa"
+      },
+      "dns": {
+        "title": "DNS",
+        "about": "DNS mengubah nama situs menjadi alamat. Siapa pun yang menjawab dapat melihat setiap situs yang Anda kunjungi.",
+        "checking": "Memeriksa server mana yang menjawab…",
+        "safe": "Nama situs dicari melalui proxy Anda",
+        "unsure": "Server DNS di luar proxy Anda yang menjawab",
+        "leak": "Jaringan Anda sendiri melihat situs yang Anda kunjungi",
+        "leakCountry": "Server DNS di negara Anda melihat situs yang Anda kunjungi",
+        "unknown": "Server tes DNS tidak menjawab",
+        "servers": "Server yang menjawab",
+        "unsureTip": "Jika ${org} adalah penyedia internet Anda, DNS Anda bocor. Jika bukan, proxy Anda yang memilih server ini, dan server ini tidak mengungkap Anda.",
+        "leakTipProxy": "Dalam mode proxy, aplikasi yang tidak diatur memakai proxy mencari nama sendiri. Mode VPN mengirim DNS setiap aplikasi melalui proxy.",
+        "leakTipVpn": "Nama dicari di luar proxy. Atur DNS jarak jauh ke server publik, seperti 1.1.1.1.",
+        "notAnswered": "Server DNS Anda bukan yang menjawab",
+        "notAnsweredTip": "${server} tidak menjawab melalui proxy Anda, jadi Hiddify menanyakan server DNS cadangan. Pencarian Anda tetap melalui proxy. Periksa alamatnya, atau pilih server DNS lain.",
+        "yourServer": "Server DNS Anda",
+        "answered": "Menjawab pencarian Anda, melalui proxy Anda",
+        "notAnsweredShort": "Tidak menjawab: server cadangan yang menjawab",
+        "notFound": "Tidak dapat menemukan alamatnya"
+      },
+      "webrtc": {
+        "title": "WebRTC",
+        "about": "Browser memakai WebRTC untuk panggilan. Situs mana pun dapat menanyakan alamat Anda melaluinya, bahkan lewat proxy.",
+        "checking": "Menanyakan alamat Anda ke server STUN…",
+        "safe": "WebRTC hanya menampilkan alamat proxy Anda",
+        "blocked": "Tidak ada UDP yang keluar, jadi WebRTC tidak menampilkan alamat",
+        "blockedTip": "Panggilan di browser mungkin tidak berfungsi saat UDP diblokir.",
+        "unsure": "WebRTC menampilkan alamat yang bukan milik proxy Anda",
+        "leak": "WebRTC menampilkan alamat Anda sendiri",
+        "leakCountry": "WebRTC menampilkan alamat di negara Anda",
+        "noAnswer": "Tidak ada jawaban",
+        "unsureTip": "Jika ${org} adalah penyedia internet Anda, WebRTC mengungkap Anda.",
+        "leakTipProxy": "Dalam mode proxy, UDP tidak melalui proxy. Gunakan mode VPN, atau nonaktifkan WebRTC di browser Anda.",
+        "leakTipV6": "Lalu lintas IPv6 Anda melewati proxy. Aktifkan IPv6 di pengaturan perutean, atau nonaktifkan IPv6 di perangkat ini.",
+        "leakTipVpn": "UDP melewati proxy. Nonaktifkan WebRTC di browser Anda, atau gunakan ekstensi yang memblokirnya."
+      },
+      "routing": {
+        "title": "Perutean",
+        "about": "Aturan perutean dapat mengirim beberapa situs atau aplikasi secara langsung, melewati proxy. Situs itu melihat alamat Anda sendiri, dan penyedia internet Anda melihat situs mana yang Anda kunjungi.",
+        "safe": "Semuanya melalui proxy Anda",
+        "region": "Situs di ${region} melewati proxy Anda",
+        "rules": "Aturan Anda sendiri mengirim sebagian lalu lintas melewati proxy",
+        "both": "Situs di ${region} dan aturan Anda sendiri melewati proxy",
+        "regionTip": "Situs di ${region} dijangkau secara langsung: situs itu melihat alamat Anda sendiri, dan penyedia internet Anda melihatnya. Nonaktifkan aturan wilayah di pengaturan perutean jika situs itu juga harus melalui proxy. Kill switch juga mengirimnya melalui proxy.",
+        "rulesTip": "Apa pun yang cocok dengan aturan ini dijangkau secara langsung, dengan alamat Anda sendiri. Pastikan ini yang Anda inginkan.",
+        "yourRules": "Aturan Anda yang berjalan langsung"
+      },
+      "browser": {
+        "title": "Cookie dan sidik jari",
+        "verdict": "Tergantung browser Anda, bukan proxy",
+        "about": "Situs dapat mengenali Anda lewat cookie dan detail browser Anda, apa pun alamat Anda. Proxy tidak dapat mengubahnya, tetapi browser Anda bisa.",
+        "tipPrivate": "Gunakan jendela privat untuk situs yang tidak ingin Anda kaitkan dengan diri Anda.",
+        "tipCookies": "Blokir cookie pihak ketiga dan aktifkan perlindungan pelacakan.",
+        "browsers": "Browser yang tahan terhadap fingerprinting",
+        "browsersAbout": "Situs dapat membedakan browser Anda dari ukuran jendela, zona waktu, sistem operasi, versi, font, serta cara menggambar canvas dan memutar audio. Browser ini menyembunyikan hal itu, dengan salah satu dari dua cara.",
+        "randomOrder": "Diurutkan secara acak, berbeda setiap kali: tidak ada yang diunggulkan di atas yang lain.",
+        "uniform": "Tampak seperti semua orang",
+        "randomized": "Berubah untuk setiap situs",
+        "mullvad": "Mullvad Browser: setiap pengguna tampak sama, dengan ukuran jendela standar (letterboxing), zona waktu UTC, satu string OS dan versi, serta tanpa jejak canvas, audio, atau font. Dibuat bersama Tor Project, tanpa jaringan Tor; gunakan bersama proxy Anda.",
+        "tor": "Tor Browser: kerumunan seragam yang sama seperti Mullvad Browser, melalui jaringan Tor.",
+        "librewolf": "LibreWolf: Firefox dengan resistensi fingerprinting diaktifkan, letterboxing, zona waktu UTC, dan uBlock Origin bawaan.",
+        "brave": "Brave: memblokir pelacak dan mengubah nilai canvas, audio, dan font yang dilaporkannya untuk setiap situs, sehingga sidik jari tidak mengikuti Anda. Brave melaporkan ukuran jendela Anda yang sebenarnya.",
+        "extensions": "Ekstensi berbahaya. Setiap ekstensi dapat membaca halaman yang Anda buka, cookie, dan apa yang Anda ketik, lalu mengirimkannya; dan setiap ekstensi yang Anda tambahkan membuat browser Anda lebih mudah dikenali. Pertahankan yang disertakan browser (uBlock Origin di Mullvad Browser dan LibreWolf), dan jangan pasang yang lain kecuali Anda sepenuhnya memercayainya.",
+        "tipTest": "Lihat seberapa unik browser Anda tampak bagi situs.",
+        "test": "Uji browser Anda"
+      },
+      "action": {
+        "useVpn": "Gunakan mode VPN",
+        "dnsSettings": "Pengaturan DNS",
+        "routingSettings": "Pengaturan perutean"
+      },
+      "details": {
+        "network": "Jaringan",
+        "range": "Rentang",
+        "place": "Tempat",
+        "timeZone": "Zona waktu",
+        "registered": "Terdaftar di ${country}"
+      },
+      "ipv6": {
+        "title": "IPv4 dan IPv6",
+        "about": "Banyak jaringan membawa IPv6 di samping IPv4. Jika proxy hanya membawa IPv4, lalu lintas IPv6 dapat melewatinya dan menampilkan alamat Anda sendiri.",
+        "checking": "Memeriksa alamat Anda melalui IPv4 dan IPv6…",
+        "safe": "IPv6 melalui proxy Anda",
+        "none": "Tidak ada IPv6 yang keluar, jadi tidak bisa bocor",
+        "unsure": "IPv6 keluar dari jaringan yang bukan milik proxy Anda",
+        "leak": "IPv6 melewati proxy Anda",
+        "leakCountry": "IPv6 menampilkan alamat di negara Anda",
+        "unknown": "Server tes IPv4 dan IPv6 tidak menjawab",
+        "unsureTip": "Jika ${org} adalah penyedia internet Anda, lalu lintas IPv6 Anda melewati proxy. Aktifkan IPv6 di pengaturan perutean, atau nonaktifkan IPv6 di perangkat ini.",
+        "leakTip": "Lalu lintas IPv6 Anda melewati proxy. Aktifkan IPv6 di pengaturan perutean, atau nonaktifkan IPv6 di perangkat ini.",
+        "noAnswer": "Tidak bisa keluar",
+        "preferred": "Dicoba pertama",
+        "fallback": "Cadangan"
+      },
+      "torrent": {
+        "title": "Torrent",
+        "about": "Klien torrent memberi tahu tracker dan peer alamat yang dapat dihubungi. Alamat ini dapat melewati proxy meskipun browser Anda tidak.",
+        "idle": "Opsional: uji klien torrent Anda",
+        "waiting": "Menunggu klien torrent Anda…",
+        "safe": "Klien torrent Anda menampilkan alamat proxy Anda",
+        "unsure": "Klien torrent Anda menampilkan alamat yang bukan milik proxy Anda",
+        "leak": "Klien torrent Anda menampilkan alamat Anda sendiri",
+        "leakCountry": "Klien torrent Anda menampilkan alamat di negara Anda",
+        "howTo": "Tambahkan tautan magnet ini ke klien torrent Anda. Tidak ada yang diunduh: satu-satunya tracker-nya, di ipleak.net, mencatat alamat yang diumumkan klien Anda. Hasil muncul di sini dalam beberapa detik.",
+        "start": "Dapatkan tautan magnet",
+        "copy": "Salin tautan",
+        "open": "Buka di aplikasi torrent",
+        "port": "Port ${port}",
+        "unsureTip": "Jika ${org} adalah penyedia internet Anda, klien torrent Anda melewati proxy.",
+        "leakTip": "Klien torrent Anda melewati proxy. Gunakan mode VPN, atau atur proxy klien ke proxy lokal Hiddify.",
+        "noAnswer": "ipleak.net tidak menjawab. Mencoba lagi…"
+      },
+      "services": {
+        "title": "Layanan",
+        "about": "Menanyakan setiap layanan melalui proxy yang dipakai, seperti yang dilakukan browser, apakah layanan itu berfungsi di sana dan di negara mana layanan menempatkan Anda. Ketuk layanan untuk melihat cara pemeriksaannya.",
+        "running": "${done} dari ${total} menjawab",
+        "summary": "${available} dari ${total} berfungsi"
+      },
+      "more": {
+        "title": "Yang juga dilihat situs",
+        "verdict": "Tergantung browser dan perangkat Anda",
+        "about": "Selain alamat Anda, browser memberi tahu situs zona waktu dan bahasa Anda, dan dapat meminta lokasi Anda. Proxy tidak mengubah satu pun dari ini.",
+        "timeZone": "Zona waktu",
+        "languages": "Bahasa",
+        "unknown": "Tidak diketahui",
+        "mismatch": "Zona waktu Anda ada di ${country}, tetapi alamat Anda di tempat lain: situs dapat mengetahui bahwa Anda memakai proxy.",
+        "suggestZone": "Alamat Anda tampaknya berada di zona waktu ${zone}. Ini perkiraan dari IP Anda. Agar cocok, atur perangkat ini ke zona waktu tersebut, lalu kembalikan saat Anda memutuskan koneksi.",
+        "dateSettings": "Pengaturan tanggal dan waktu",
+        "tipLocation": "Jangan izinkan browser memakai lokasi Anda, atau biarkan mereka bertanya setiap kali.",
+        "test": "Pemeriksaan lengkap di ipleak.net"
+      },
+      "copied": "Disalin",
+      "privacy": "Tes ini menanyakan ipleak.net, bash.ws, ip.sb, dan server STUN milik Google dan Cloudflare. Tidak ada yang dikirim ke Hiddify."
+    },
+    "connections": {
+      "title": "Koneksi",
+      "notRunning": "Sambungkan untuk melihat apa yang melewati VPN.",
+      "empty": "Tidak ada koneksi saat ini.",
+      "error": "Tidak dapat membaca koneksi: ${message}",
+      "filter": "Cari, atau ketik situs untuk diuji",
+      "noMatch": "Tidak ada koneksi ke ${query} saat ini. Uji ke mana koneksi akan diarahkan:",
+      "testRoute": "Uji rute",
+      "routeOf": "Rute ${query}",
+      "count": "${n} koneksi",
+      "close": "Tutup koneksi",
+      "closeAll": "Tutup semua koneksi",
+      "closeFailed": "Tidak dapat menutup: ${message}",
+      "finalRule": "Tanpa aturan: keluar akhir",
+      "showPrograms": "Tampilkan nama program",
+      "showProgramsMsg": "Menanyakan ke sistem program mana yang membuka setiap koneksi. Memakai sedikit lebih banyak CPU, dan menyambung ulang.",
+      "routeTest": {
+        "title": "Uji rute",
+        "subtitle": "Ke mana sebuah situs akan diarahkan? Tidak ada yang dibuka.",
+        "hint": "Domain, alamat IP, atau tautan",
+        "site": "Situs",
+        "address": "Alamat IP (opsional)",
+        "addressHelp": "Dipakai sebagai ganti menanyakan DNS",
+        "app": "Aplikasi (opsional)",
+        "chooseApp": "Pilih aplikasi",
+        "port": "Port",
+        "offlineNote": "Tidak tersambung, jadi DNS tidak ditanyakan. Untuk memeriksa aturan berdasarkan alamat IP juga, masukkan alamat IP situs.",
+        "missingRuleSets": "Tidak dapat mengunduh daftar aturan ini, jadi tidak diperiksa: ${names}",
+        "test": "Uji",
+        "dnsAnswer": "Jawaban DNS",
+        "dnsServers": "Server DNS",
+        "dnsRules": "Aturan DNS",
+        "noDnsRule": "Tidak ada aturan DNS yang cocok: server default",
+        "rule": "Aturan rute",
+        "noRule": "Tidak ada aturan yang cocok: keluar akhir",
+        "outbound": "Melalui",
+        "blocked": "Diblokir",
+        "dnsHijack": "Dijawab oleh DNS bawaan aplikasi",
+        "error": "Tidak dapat menguji: ${message}",
+        "note": "Mengasumsikan nama situs terlihat dalam permintaan. Koneksi sebenarnya dapat berbeda, misalnya yang tidak dapat dibaca aplikasi."
+      }
+    },
+    "killSwitch": {
+      "title": "Kill switch",
+      "subtitle": "Tanpa kebocoran, bahkan jika VPN terputus",
+      "on": "Aktif",
+      "off": "Nonaktif",
+      "modeLocked": "Kill switch menjaga mode VPN tetap aktif",
+      "stopHint": "Kill switch aktif. Tahan tombol untuk berhenti, atau nonaktifkan kill switch di pengaturannya.",
+      "holdToStop": "Tahan untuk berhenti",
+      "tipBlocks": "Tidak ada yang keluar melewati VPN",
+      "tipHold": "Tahan tombol sambung untuk berhenti",
+      "tipStrict": "Mode VPN, rute ketat, tanpa bypass wilayah",
+      "tipCustomRouting": "Mode VPN, rute ketat, aturan perutean Anda",
+      "heroOn": "Lalu lintas Anda hanya dapat keluar melalui VPN",
+      "heroOff": "Aktifkan agar tidak ada yang keluar di luar VPN",
+      "how": {
+        "title": "Cara kerjanya melindungi Anda",
+        "vpn": "Berjalan dalam mode VPN dengan rute ketat, sehingga setiap aplikasi melalui tunnel.",
+        "region": "Situs di wilayah Anda juga melalui proxy, tidak melewatinya.",
+        "customRouting": "Perutean kustom aktif: situs di wilayah Anda dan situs yang dikirim langsung oleh aturan perutean Anda melewati proxy dan melihat IP Anda sendiri.",
+        "drop": "Saat VPN menyambung, dan jika terputus atau Hiddify berhenti sendiri, lalu lintas diblokir dan tidak keluar secara langsung."
+      },
+      "options": "Opsi",
+      "firewall": "Blokir firewall",
+      "firewallSubtitle": "Aturan firewall sistem memblokir semua yang berada di luar tunnel, juga jika inti mengalami crash.",
+      "firewallStatus": "Firewall",
+      "firewallActive": "Aktif: lalu lintas di luar tunnel diblokir",
+      "firewallInactive": "Tidak aktif",
+      "firewallUnknown": "Tidak dapat diketahui: sambungkan sekali untuk memeriksa",
+      "firewallCheck": "Periksa",
+      "allowLan": "Izinkan jaringan lokal",
+      "allowLanSubtitle": "Printer, NAS, dan router Anda tetap berfungsi saat lalu lintas diblokir.",
+      "applePush": "Notifikasi push melalui VPN",
+      "applePushSubtitle": "Notifikasi Apple memakai proxy dan berhenti jika proxy mati. iOS 16.4 atau lebih baru. Sambungkan ulang untuk menerapkan.",
+      "applePushTurnsOn": "Mengaktifkan kill switch.",
+      "customRouting": "Perutean kustom",
+      "customRoutingSubtitle": "Wilayah dan aturan perutean Anda berlaku seperti tanpa kill switch. Situs yang dikirim langsung melihat IP Anda sendiri.",
+      "customRoutingWarning": {
+        "title": "Aktifkan perutean kustom?",
+        "msg": "Situs di wilayah Anda dan situs yang dikirim langsung oleh aturan perutean Anda akan melewati proxy. IP Anda mungkin bocor: situs melihat IP dan jaringan Anda sendiri, bukan milik VPN.",
+        "confirm": "Aktifkan"
+      },
+      "hold": "Tahan untuk berhenti",
+      "holdSubtitle": "Ketukan pada tombol sambung, baki sistem, notifikasi, atau ubin tidak menghentikan VPN.",
+      "quick": "Tampilkan di pengaturan cepat",
+      "quickSubtitle": "Selama kill switch aktif, selalu ditampilkan di sana.",
+      "exitTimeZone": "Sarankan zona waktu yang cocok",
+      "exitTimeZoneSubtitle": "Tes kebocoran membandingkan zona waktu perangkat ini dengan zona waktu server Anda, dan memeriksa lagi saat server berganti. Zona waktu tidak pernah diubah olehnya.",
+      "alwaysOn": "VPN selalu aktif",
+      "alwaysOnSubtitle": "Aktifkan juga Blokir koneksi tanpa VPN di pengaturan Android, agar lalu lintas tetap diblokir bahkan saat Hiddify tidak berjalan.",
+      "leakTest": "Periksa kebocoran",
+      "leakTestSubtitle": "Lihat apa yang dapat diketahui situs tentang Anda",
+      "warning": {
+        "title": "Aktifkan kill switch?",
+        "intro": "Hiddify akan menjaga setiap byte tetap di dalam VPN. Itu juga berarti:",
+        "noInternet": "Jika VPN terputus atau tidak dapat tersambung, Anda tidak punya internet sampai tersambung lagi atau Anda menonaktifkan kill switch.",
+        "vpnMode": "Mode VPN diperlukan dan tidak dapat diubah selama kill switch aktif.",
+        "admin": "Di komputer ini, kill switch berjalan dengan hak administrator, untuk mempertahankan aturan firewall.",
+        "region": "Situs di wilayah Anda juga melalui proxy: bisa lebih lambat, dan situs yang hanya terbuka dari dalam negeri Anda mungkin tidak terbuka. Perutean kustom di opsi kill switch mengirimnya langsung.",
+        "hold": "Untuk memutuskan koneksi, tahan tombol sambung.",
+        "confirm": "Aktifkan",
+        "system": "VPN Apple mengirim semua lalu lintas ke tunnel dan memblokirnya saat tunnel mati. Tidak perlu aturan firewall atau hak administrator."
+      },
+      "bySystem": "Dijaga oleh sistem",
+      "bySystemSubtitle": "VPN Apple mengirim semua lalu lintas ke tunnel dan memblokirnya saat tunnel mati. Tidak perlu aturan firewall atau hak administrator.",
+      "releaseFailed": {
+        "title": "Firewall masih aktif",
+        "msg": "Hiddify tidak dapat menghapus firewall kill switch, jadi internet Anda mungkin masih diblokir. Hiddify terus mencoba di latar belakang. Coba lagi sekarang?",
+        "retry": "Coba lagi"
+      }
     }
   },
   "components": {
@@ -981,6 +2069,25 @@
         "other": "Sisa $days hari"
       },
       "remainingUnlimited": "Tanpa batas",
+      "updatedJustNow": "Baru saja diperbarui",
+      "updatedMinutesAgo(plural, param=n)": {
+        "one": "Diperbarui $n menit lalu",
+        "other": "Diperbarui $n menit lalu"
+      },
+      "updatedHoursAgo(plural, param=n)": {
+        "one": "Diperbarui $n jam lalu",
+        "other": "Diperbarui $n jam lalu"
+      },
+      "updatedDaysAgo(plural, param=n)": {
+        "one": "Diperbarui $n hari lalu",
+        "other": "Diperbarui $n hari lalu"
+      },
+      "updatedShort": {
+        "now": "baru saja",
+        "minutes": "${n} mnt",
+        "hours": "${n} jam",
+        "days": "${n} hr"
+      },
       "remainingTrafficSemanticLabel": "${consumed} dari ${total} lalu lintas terpakai",
       "remainingTraffic": "Sisa lalu lintas",
       "openWebPage": "Buka halaman web",
@@ -994,7 +2101,8 @@
       "title": "Urut berdasarkan",
       "sort": {
         "name": "Menurut abjad",
-        "lastUpdate": "Terakhir diperbarui"
+        "lastUpdate": "Terakhir diperbarui",
+        "manual": "Urutan saya"
       },
       "direction": {
         "newestFirst": "Terbaru dulu",
@@ -1052,6 +2160,10 @@
         "title": "Tambah profil?",
         "message": "Tautan eksternal dari “${host}” ingin menambahkan profil baru. Impor?"
       },
+      "addProfileFromFilesWarning": {
+        "title": "Tambah profil dari file?",
+        "message": "File ini dibuka dengan Hiddify:\n${names}\nTambahkan sebagai profil?"
+      },
       "importRouteRuleByDeepLinkWarning": {
         "title": "Impor aturan rute?",
         "message": "Aturan rute menentukan ke mana lalu lintas Anda pergi.\nHanya impor dari sumber yang Anda percayai."
@@ -1105,6 +2217,20 @@
           "cons": [
             "Aplikasi yang mengabaikan proxy sistem, seperti Telegram, banyak game, dan beberapa alat pembaruan, tidak terlindungi.",
             "Jika tidak berfungsi, pilih mode VPN."
+          ]
+        },
+        "routerMode": "Mode router",
+        "routerCovers": "Komputer ini dan perangkat yang menjadikannya gateway",
+        "useRouter": "Gunakan mode router",
+        "helpRouter": {
+          "what": "Mode VPN untuk seluruh jaringan: Hiddify juga membawa lalu lintas ponsel, TV, dan komputer yang gateway-nya adalah komputer ini, tanpa perlu pengaturan apa pun di perangkat tersebut.",
+          "pros": [
+            "Setiap perangkat di belakang komputer ini melalui Hiddify.",
+            "Memakai nftables, jadi cepat dan tetap berfungsi untuk aplikasi yang mengabaikan proxy."
+          ],
+          "cons": [
+            "Memerlukan izin administrator, seperti mode VPN.",
+            "Perangkat lain harus memakai komputer ini sebagai gateway."
           ]
         }
       },
@@ -1169,8 +2295,120 @@
       "country": "Negara",
       "tapToTest": "Ketuk untuk menguji",
       "error": "Penyebab kegagalan",
+      "errors": "Kesalahan",
+      "fieldNotRead": "Tidak dapat dibaca, jadi tidak digunakan",
+      "realityRejected": "Server tidak menerima aplikasi ini: tautannya kemungkinan sudah usang (kunci, short id, atau nama servernya berubah). Dapatkan lagi tautannya dari penyedia Anda, dan pastikan tanggal serta waktu perangkat sudah benar.",
       "keepLoaded": "Sematkan proxy",
-      "keepLoadedBody": "Proxy tetap dimuat dan diuji bersama yang tercepat, berapa pun pingnya."
+      "keepLoadedBody": "Proxy tetap dimuat dan diuji bersama yang tercepat, berapa pun pingnya.",
+      "changeCountry": "Ganti negara",
+      "services": "Layanan"
+    },
+    "serviceCheck": {
+      "title": "Pemeriksaan layanan",
+      "subtitle": "Apakah layanan ini berfungsi melalui proxy ini, dan di mana layanan menempatkannya",
+      "checkAgain": "Periksa lagi",
+      "request": "Minta layanan lain",
+      "failed": "Pemeriksaan tidak dapat dijalankan: ${error}",
+      "seenAs": "Terlihat sebagai ${ip}",
+      "categories": {
+        "ai": "AI",
+        "streaming": "Streaming",
+        "social": "Sosial",
+        "ipReputation": "Reputasi IP"
+      },
+      "status": {
+        "checking": "Memeriksa…",
+        "available": "Tersedia",
+        "partial": "Sebagian",
+        "blocked": "Diblokir",
+        "unknown": "Tidak diketahui",
+        "failed": "Tidak ada jawaban"
+      },
+      "services": {
+        "googleSearch": "Google Search",
+        "wikipediaEditing": "Pengeditan Wikipedia",
+        "steam": "Toko Steam",
+        "ipType": "Jenis alamat"
+      },
+      "details": {
+        "originalsOnly": "Hanya Netflix original",
+        "captcha": "Google meminta CAPTCHA",
+        "editingBlocked": "Suntingan dari alamat ini diblokir",
+        "notOffered": "Tidak ditawarkan di wilayah ini",
+        "challenge": "Situs meminta browser membuktikan bahwa penggunanya manusia",
+        "googlePlaces": "Google mengira alamat ini berasal dari ${country} dan mungkin mengikuti negara itu",
+        "offeredFrom": "Dijual mulai ${price}",
+        "noPlan": "Halaman tidak menawarkan paket dan tidak memberi alasan",
+        "addressCountry": "Halaman tidak menyebut wilayah; negara alamat yang menentukan",
+        "telegramAppsOnly": "Aplikasi tersambung, tetapi t.me tidak terbuka",
+        "telegramSiteOnly": "t.me terbuka, tetapi server Telegram tidak menjawab aplikasi",
+        "awsSiteOnly": "aws.amazon.com terbuka, tetapi halaman masuk konsol tidak",
+        "awsConsoleOnly": "Halaman masuk konsol terbuka, tetapi aws.amazon.com tidak"
+      },
+      "sheet": {
+        "howChecked": "Cara pemeriksaannya",
+        "requests": "Permintaan melalui proxy",
+        "noRequests": "Pemeriksaan tidak membuat permintaan",
+        "noAnswer": "Tidak ada jawaban",
+        "time": "${ms} ms",
+        "error": "Tidak ada jawaban: ${error}",
+        "redirects": "Dialihkan melalui",
+        "location": "Dialihkan ke",
+        "found": "Dasar dari hasil ini",
+        "answer": "Jawabannya",
+        "copy": "Salin detail",
+        "copied": "Disalin",
+        "report": "Laporkan hasil yang salah"
+      },
+      "about": {
+        "chatgpt": "Menanyakan API OpenAI apakah negaranya didukung: API menjawab \"unsupported_country\" di tempat ChatGPT tidak ditawarkan. Negaranya adalah tempat Cloudflare, di depan chatgpt.com, menempatkan alamat.",
+        "claude": "Membuka claude.ai tanpa mengikuti pengalihannya: di tempat Claude tidak ditawarkan, pengunjung dikirim ke halaman \"tidak tersedia di wilayah ini\". Negaranya adalah tempat Cloudflare, di depan claude.ai, menempatkan alamat.",
+        "gemini": "Membuka gemini.google.com, yang harus menjawab tanpa CAPTCHA, mencari negara dari alamat yang dilihat layanan, dan mencarinya di daftar negara Google tempat Gemini ditawarkan. Halaman Google sendiri kadang menganggap alamat keluar VPN sebagai negara asal penggunanya. Jika Gemini tidak ditawarkan di negara itu, hasilnya Tidak diketahui.",
+        "grok": "Membuka grok.com dan membaca negara tempat xAI menempatkan alamat, serta apakah halaman menyebut Grok tidak tersedia di sana.",
+        "copilot": "Membuka copilot.microsoft.com, yang harus menjawab, dan membaca wilayah tempat Bing, yang layanannya dipakai bersama Copilot, menempatkan alamat.",
+        "antigravity": "Membuka antigravity.google, yang harus menjawab, mencari negara dari alamat yang dilihat layanan, dan mencarinya di daftar negara Google tempat Antigravity ditawarkan. Jika Google mengira alamat berasal dari negara yang tidak ada di daftar, hasilnya Tidak diketahui. Antigravity juga mengikuti negara akun Google Anda, yang tidak dapat dilihat pemeriksaan mana pun.",
+        "netflix": "Membuka sebuah Netflix original, yang ditawarkan di mana pun Netflix ada, dan sebuah judul berlisensi, yang hanya ditawarkan di tempat Netflix menganggap alamat sebagai alamat rumah. Negaranya ada di alamat tujuan pengalihan Netflix. Hanya original: hanya Netflix original.",
+        "youtubePremium": "Membuka youtube.com/premium dan mencari paket yang dijual (harganya, tombol uji coba). YouTube menjual Premium hanya di tempat ia menempatkan alamat, dan menyatakan \"Premium tidak tersedia di negara Anda\" di tempat lain; teks \"bebas iklan\" dan negaranya ada di halaman di mana pun, jadi keduanya saja tidak menentukan apa-apa.",
+        "spotify": "Membuka spotify.com/premium tanpa mengikuti pengalihannya, dan membaca negara tujuan pengunjung dialihkan.",
+        "primeVideo": "Membuka primevideo.com dan membaca teritori halaman, serta apakah halaman menyebut layanan dibatasi di sana.",
+        "tiktok": "Membuka tiktok.com dan membaca wilayah halaman. Jika halaman tidak menyebutnya, seperti halaman pendek yang pertama disajikan TikTok untuk beberapa alamat, negara alamat yang menentukan: TikTok tidak ditawarkan di Tiongkok, Hong Kong, dan India.",
+        "discord": "Menanyakan API Discord ke mana aplikasinya terhubung: API menjawab tanpa akun. Panggilan suara dan video tidak diperiksa.",
+        "telegram": "Mengirim pesan pertama sebuah koneksi, yang tidak memerlukan akun, ke salah satu server tempat aplikasi Telegram terhubung, lalu membuka t.me. Jika hanya satu yang menjawab, hasilnya Sebagian. Panggilan suara dan video tidak diperiksa.",
+        "linkedin": "Membuka linkedin.com, yang harus menjawab dengan halaman LinkedIn sendiri. LinkedIn menolak alamat yang tidak dipercayainya (HTTP 999). Negara yang ditampilkan adalah negara alamat itu dan tidak menentukan apa pun. LinkedIn tetap bisa meminta verifikasi saat Anda masuk, dan itu tidak dapat dilihat oleh pemeriksaan apa pun.",
+        "googleSearch": "Mencari di Google: Google mengirim alamat yang dianggapnya bot ke halaman CAPTCHA, atau menolak dengan \"terlalu banyak permintaan\".",
+        "wikipediaEditing": "Membuka halaman edit sandbox Wikipedia, yang menyatakan jika suntingan dari alamat itu diblokir, karena Wikipedia memblokir proxy terbuka dan jaringan hosting.",
+        "steam": "Membuka toko Steam dan membaca negara tempat harga ditampilkan.",
+        "notebooklm": "Membuka notebooklm.google.com, yang harus menjawab tanpa CAPTCHA, mencari negara dari alamat yang dilihat layanan, dan mencarinya di daftar negara Google tempat NotebookLM ditawarkan, yaitu negara aplikasi web Gemini. Jika Google mengira alamat berasal dari negara yang tidak ada di daftar, hasilnya Tidak diketahui. NotebookLM juga mengikuti negara akun Google Anda, yang tidak dapat dilihat pemeriksaan mana pun.",
+        "qwen": "Membuka chat.qwen.ai, yang harus menjawab tanpa menolak alamat atau menyebut Qwen tidak tersedia di wilayah ini. Qwen tidak menerbitkan daftar negara, jadi tidak ada hal lain yang menentukan; negara yang ditampilkan adalah negara alamat.",
+        "metaAi": "Membuka meta.ai, situs aplikasi Meta AI dan model Muse-nya, yang harus menjawab tanpa menolak alamat atau menyebut Meta AI tidak tersedia di wilayah ini. Meta tidak menawarkannya di negara-negara yang terkena sanksi, Rusia, dan Tiongkok: di sana negara alamat yang menentukan.",
+        "perplexity": "Membuka perplexity.ai. Jika situs lebih dulu meminta browser membuktikan bahwa penggunanya manusia, seperti yang dilakukan untuk banyak proxy, pemeriksaan menanyakan API Perplexity, yang menjawab tanpa akun. Negara yang ditampilkan adalah tempat situs menempatkan alamat.",
+        "youtubeMusic": "Membuka youtube.com/musicpremium dan mencari paket yang dijual (harganya, tombol uji coba), seperti pada YouTube Premium. YouTube menjual Music Premium hanya di tempat ia menempatkan alamat, dan menyatakan \"Premium tidak tersedia di negara Anda\" di tempat lain.",
+        "playstation": "Membuka playstation.com tanpa mengikuti pengalihannya. Jaringan Sony menolak alamat yang tidak dipercayainya (\"Access Denied\") dan mengirim yang lain ke situs negara masing-masing. PlayStation Network tidak ditawarkan di Rusia, Belarus, dan negara-negara yang terkena sanksi.",
+        "aws": "Membuka aws.amazon.com dan halaman masuk konsol AWS. Jika hanya satu yang terbuka, hasilnya Sebagian. AWS juga mengikuti negara dan kartu pembayaran akun Anda, yang tidak dapat dilihat pemeriksaan mana pun.",
+        "ipType": "Menanyakan ke ipquery.io di mana alamat yang dilihat layanan berada, dan apakah alamat itu milik datacenter, VPN, proxy, atau Tor, yang membuat situs menolaknya, beserta skor risiko dan jaringannya. Cloudflare menyebutkan negaranya jika ipquery.io tidak menjawab."
+      },
+      "address": {
+        "title": "Alamat yang dilihat layanan",
+        "network": "Jaringan",
+        "isp": "Penyedia",
+        "timeZone": "Zona waktu",
+        "coordinates": "Koordinat",
+        "risk": "Skor risiko",
+        "riskLow": "rendah",
+        "riskMedium": "sedang",
+        "riskHigh": "tinggi",
+        "kinds": {
+          "residential": "Rumahan",
+          "datacenter": "Datacenter",
+          "vpn": "VPN",
+          "proxy": "Proxy",
+          "tor": "Tor",
+          "mobile": "Seluler"
+        },
+        "source": "Menurut ${source}",
+        "copy": "Salin alamat",
+        "copied": "Alamat disalin"
+      }
     },
     "windowClosing": {
       "askEachTime": "Tanyakan setiap kali",
@@ -1190,7 +2428,8 @@
       "hidePassword": "Sembunyikan kata sandi"
     },
     "qrScanner": {
-      "notFound": "Tidak ada kode QR di gambar ini"
+      "notFound": "Tidak ada kode QR di gambar ini",
+      "cameraFailed": "Kamera tidak menyala. Anda dapat memilih gambar kodenya."
     },
     "crashReport": {
       "recommended": "Disarankan",
@@ -1202,6 +2441,8 @@
       "notEncrypted": "Log tidak terenkripsi",
       "title": "Hiddify mengalami crash terakhir kali",
       "msg": "Kirim laporan agar kami bisa memperbaikinya. Log ikut terkirim.",
+      "outOfMemoryTitle": "iOS menutup VPN",
+      "outOfMemoryMsg": "VPN memerlukan memori lebih banyak daripada yang diizinkan iOS. Kirim laporan agar kami dapat memperbaikinya. Log ikut dikirim.",
       "closedByDeviceTitle": "Perangkat Anda menutup Hiddify",
       "closedByDeviceMsg": "VPN berhenti, tetapi ini bukan crash. Agar tetap aktif, matikan penghemat baterai untuk Hiddify, dan izinkan mulai otomatis jika ponsel Anda memiliki setelan itu.",
       "closedByDeviceSteps": {
@@ -1295,6 +2536,10 @@
       "anyRegion": "Wilayah apa pun",
       "sameCountry": "Keluar di negara server",
       "sameCountryHint": "Mengecualikan proksi yang server dan titik keluarnya berada di negara berbeda, dan sebagian proksi di belakang CDN",
+      "kind": "Protokol",
+      "anyKind": "Protokol apa saja",
+      "protocols": "Protokol",
+      "transports": "Transportasi",
       "keepAnswering": "Pertahankan yang merespons",
       "keepingAnswering": "Hanya yang merespons berjalan",
       "answering": "Merespons",
@@ -1305,7 +2550,12 @@
       "quickHelp": "Apa fungsinya?",
       "quickFirst": "Yang tercepat sebelumnya diuji lebih dulu",
       "quickStop": "Tes berhenti setelah sisanya sebelumnya lebih lambat",
-      "quickNew": "Proxy baru, dan yang belum dites selama sehari, selalu diuji"
+      "quickNew": "Proxy baru, dan yang belum dites selama sehari, selalu diuji",
+      "firstFound": "Berhenti di yang pertama berfungsi",
+      "firstFoundHint": "Berhenti setelah $found proxy berfungsi, mempertahankan $keep tercepat",
+      "firstFoundStop": "Pengujian berhenti begitu $found proxy menjawab; $keep tercepat di antaranya dipertahankan, sisanya tidak diuji",
+      "firstFoundSaves": "Menghemat data, baterai, dan memori pada langganan besar yang hanya sedikit proxy-nya berfungsi",
+      "firstFoundLater": "Setiap jam yang lain diuji lagi, dan yang lebih cepat mengambil tempat"
     },
     "keepTags": {
       "title": "Pilih proksi",
@@ -1338,6 +2588,8 @@
       "protocol": "Protokol",
       "country": "Negara",
       "anyProtocol": "Protokol apa pun",
+      "transport": "Transportasi",
+      "anyTransport": "Transportasi apa saja",
       "anyCountry": "Negara apa pun",
       "otherCountries": "Lainnya"
     },
@@ -1385,6 +2637,19 @@
       "join": "Gabung kanal"
     }
   },
+  "desktopControl": {
+    "profiles": "Profil",
+    "proxies": "Proxy",
+    "moreProxies": "Semua proxy…",
+    "copyProxyCommand": "Salin perintah proxy terminal",
+    "shellPosix": "Bash / Zsh",
+    "shellPowershell": "PowerShell",
+    "shellCmd": "Command Prompt",
+    "proxyCommandCopied": "Perintah proxy disalin: tempel di terminal",
+    "localPortClosed": "Proxy lokal ditutup dalam mode VPN. Untuk memakainya dari terminal, aktifkan \"Tetap terbuka dalam mode VPN\" di bawah Proksi lokal.",
+    "killSwitchKeepsVpn": "Kill switch mempertahankan mode VPN",
+    "noOtherMode": "Tidak ada mode lain untuk dialihkan"
+  },
   "connection": {
     "tapToConnect": "Ketuk untuk menyambungkan",
     "connect": "Sambungkan",
@@ -1401,6 +2666,8 @@
     "errorDetails": "Detail kesalahan",
     "reconnect": "Sambungkan kembali",
     "reconnectMsg": "Menyambungkan kembali untuk menerapkan perubahan…",
+    "linkConnectAsk": "Sebuah tautan meminta Hiddify untuk menyambung. Sambungkan sekarang?",
+    "linkDisconnectAsk": "Sebuah tautan meminta Hiddify untuk memutuskan koneksi. Putuskan sekarang?",
     "forwarding": {
       "title": "Penerusan IP di Windows memblokir VPN",
       "message": "Fitur ini aktif untuk “${adapter}”. Mematikannya akan menghentikan hotspot seluler dan berbagi internet di adaptor itu. Hiddify menyalakannya lagi saat Anda memutuskan koneksi.",
@@ -1431,6 +2698,8 @@
     }
   },
   "errors": {
+    "githubUnreachable": "Tidak dapat mengunduh dari GitHub, yang mungkin diblokir di jaringan ini. Sambungkan ke proxy lalu coba lagi, atau atur proxy GitHub di Pengaturan › Perutean.",
+    "tryAgain": "Coba lagi",
     "unexpected": "Kesalahan tak terduga",
     "connection": {
       "unexpected": "Kesalahan koneksi tak terduga",
@@ -1444,7 +2713,36 @@
       "notFound": "Profil tidak ditemukan",
       "invalidConfig": "Konfigurasi tidak valid",
       "invalidUrl": "URL tidak valid",
-      "canceledByUser": "Dibatalkan oleh pengguna"
+      "canceledByUser": "Dibatalkan oleh pengguna",
+      "content": {
+        "empty": {
+          "title": "Langganan kosong",
+          "why": "Server penyedia VPN tidak mengirim apa pun di tautan ini."
+        },
+        "html": {
+          "title": "Tautan membuka halaman web",
+          "why": "Server penyedia VPN mengirim halaman web, bukan langganan. Tautannya mungkin salah, atau halaman meminta Anda masuk."
+        },
+        "text": {
+          "title": "Ini teks biasa",
+          "why": "Tidak ada tautan atau konfigurasi di dalamnya. Salin seluruh tautan atau konfigurasi lalu coba lagi."
+        },
+        "unreadable": {
+          "title": "Tidak ada server di langganan",
+          "why": "Hiddify tidak dapat membaca satu pun server dari yang diterimanya."
+        },
+        "tips": [
+          "Dapatkan lagi tautan dari penyedia VPN Anda dan salin secara utuh",
+          "Tautan mungkin dibuat untuk aplikasi lain: minta penyedia VPN Anda tautan yang berfungsi di Hiddify"
+        ],
+        "received": "Yang diterima",
+        "headers": "Header",
+        "body": "Konten",
+        "noHeaders": "Tanpa header: konten ditempel atau dibuka",
+        "truncated": "$shown byte pertama dari $total",
+        "copy": "Salin yang diterima",
+        "reason": "Alasan"
+      }
     },
     "download": {
       "details": "Detail",
@@ -1478,6 +2776,14 @@
         "tips": [
           "Pastikan Anda menyalin seluruh tautan",
           "Minta tautan baru ke penyedia VPN Anda: langganan mungkin sudah dihapus"
+        ]
+      },
+      "authRequired": {
+        "title": "Tautan ini memerlukan nama pengguna dan kata sandi",
+        "why": "Server langganan ini meminta Anda masuk.",
+        "tips": [
+          "Tambahkan lagi tautannya dan masukkan nama pengguna serta kata sandi yang diberikan penyedia VPN Anda",
+          "Hubungi penyedia VPN Anda jika Anda tidak memilikinya"
         ]
       },
       "denied": {
@@ -1584,7 +2890,8 @@
       "unexpected": "Kegagalan tak terduga",
       "missingVpnPermission": "Izin VPN hilang",
       "missingNotificationPermission": "Izin notifikasi hilang",
-      "core": "Kesalahan inti"
+      "core": "Kesalahan inti",
+      "serviceLost": "Layanan VPN berhenti"
     },
     "singbox": {
       "serviceNotRunning": "Layanan tidak berjalan",
@@ -1592,6 +2899,7 @@
       "missingPrivilegeMsg": "Mode VPN tidak dapat dimulai. Mulai ulang aplikasi sebagai administrator atau ubah mode layanan.",
       "tunAddressInUse": "VPN lain sedang aktif",
       "tunAddressInUseMsg": "Mode VPN tidak dapat dimulai. Matikan VPN lain atau ubah mode layanan.",
+      "ruleDns": "Tidak bisa terhubung karena aturan “${rule}”",
       "portUnavailable": "Port ${port} tidak tersedia",
       "portUnavailableMsg": "Sistem atau aplikasi lain sedang menggunakannya. Pilih port lain di pengaturan.",
       "portUnavailableOffer": "Sistem atau aplikasi lain sedang menggunakannya. Hiddify dapat menggunakan port ${newPort} sebagai gantinya. Aplikasi dan perangkat yang Anda atur dengan port ${port} memerlukan port yang baru.",
