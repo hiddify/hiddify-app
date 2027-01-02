@@ -89,7 +89,8 @@ offered as a report on the next start; a report is a diagnostics zip built by th
    and the core keeps the whole zip under 10 MB by taking less of each file when it must.
 3. It is sent to Sentry, or by the user (`crash_report_dialog.dart`). For Telegram the bot is opened first, as it
    takes a file only once it was started; a phone then sends the file from its share sheet or downloads it, a
-   desktop saves it to attach by hand. Email and GitHub save the file first. The unencrypted copy is only saved,
+   desktop saves it to attach by hand. Email and GitHub save the file first. A save that fails
+   says why under "Could not save the file" (`saveFailureReason`). The unencrypted copy is only saved,
    never shared.
 
 A trace session sets the level to trace for 10 minutes. The core is also given `log-level-until` and

@@ -259,7 +259,18 @@ Future<bool> saveFileAs(
     return true;
   } catch (e, stack) {
     _log.error('saving logs failed', e, stack);
-    notifications.showErrorToast(t.pages.logs.fileSaveFailed);
+    // the reason too: when it is the report of a crash that can not be saved, a picture of this message is
+    // all that reaches us
+    notifications.showErrorToast('${t.pages.logs.fileSaveFailed}\n${saveFailureReason(e)}');
     return false;
   }
 }
+
+/// Why [FilePicker.saveFile], or reading the file for it, failed, in the system's words.
+@visibleForTesting
+String saveFailureReason(Object error) => switch (error) {
+  PlatformException(:final code, :final message?) when message.isNotEmpty => '$message ($code)',
+  PlatformException(:final code) => code,
+  FileSystemException(:final message, :final osError) => osError?.message ?? message,
+  _ => '$error',
+};
